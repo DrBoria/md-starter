@@ -4,7 +4,7 @@ export const vikingTheme = css`
   height: ${({ theme }) => theme.elements.form.height};
   width: ${({ theme }) => theme.elements.icons.width};
   background-color: ${({ theme }) => theme.colors.overlay};
-  border: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.disabled};
+  border: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.disabled};
   clip-path: polygon(5% 0, 100% 0, 95% 100%, 0% 100%);
   padding: ${({ theme }) => theme.offsets.elementContent};
   
@@ -22,7 +22,7 @@ export const vikingTheme = css`
         border-radius: 0;
         clip-path: polygon(10% 0, 100% 0, 90% 100%, 0% 100%);
         background-color: ${({ theme }) => theme.colors.disabled};
-        border: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.overlay};
+        border: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.overlay};
      }
   }
 

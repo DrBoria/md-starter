@@ -14,7 +14,7 @@ export const ToolTipText = styled.span<{ $position: string }>`
   background-color: ${({ theme }) => theme.colors.sectionContent};
   color: ${({ theme }) => theme.colors.section};
   text-align: center;
-  border-radius: ${({ theme }) => theme.border.radius}px;
+  border-radius: ${({ theme }) => theme.border.radius};
   padding: ${({ theme }) => theme.offsets.elementContent};
   position: absolute;
   z-index: ${({ theme }) => theme.zIndex.navigationElement};

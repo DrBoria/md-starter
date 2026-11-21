@@ -801,562 +801,6 @@
    }
   ]
  },
- "Calendar__viking": {
-  "count": 50,
-  "total": 52,
-  "diffs": [
-   {
-    "i": 2,
-    "tag": "div",
-    "text": "SunMonTueWedThuFriSat1234",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(0, 0, 0)"
-     ]
-    }
-   },
-   {
-    "i": 3,
-    "tag": "div",
-    "text": "Sun",
-    "d": {
-     "border": [
-      "",
-      "0px none rgb(48, 213, 200)"
-     ]
-    }
-   },
-   {
-    "i": 4,
-    "tag": "div",
-    "text": "Mon",
-    "d": {
-     "border": [
-      "",
-      "0px none rgb(48, 213, 200)"
-     ]
-    }
-   },
-   {
-    "i": 5,
-    "tag": "div",
-    "text": "Tue",
-    "d": {
-     "border": [
-      "",
-      "0px none rgb(48, 213, 200)"
-     ]
-    }
-   },
-   {
-    "i": 6,
-    "tag": "div",
-    "text": "Wed",
-    "d": {
-     "border": [
-      "",
-      "0px none rgb(48, 213, 200)"
-     ]
-    }
-   },
-   {
-    "i": 7,
-    "tag": "div",
-    "text": "Thu",
-    "d": {
-     "border": [
-      "",
-      "0px none rgb(48, 213, 200)"
-     ]
-    }
-   },
-   {
-    "i": 8,
-    "tag": "div",
-    "text": "Fri",
-    "d": {
-     "border": [
-      "",
-      "0px none rgb(48, 213, 200)"
-     ]
-    }
-   },
-   {
-    "i": 9,
-    "tag": "div",
-    "text": "Sat",
-    "d": {
-     "border": [
-      "",
-      "0px none rgb(48, 213, 200)"
-     ]
-    }
-   },
-   {
-    "i": 10,
-    "tag": "div",
-    "text": "1",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 11,
-    "tag": "div",
-    "text": "2",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 12,
-    "tag": "div",
-    "text": "3",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 13,
-    "tag": "div",
-    "text": "4",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 14,
-    "tag": "div",
-    "text": "5",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 15,
-    "tag": "div",
-    "text": "6",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 16,
-    "tag": "div",
-    "text": "7",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 17,
-    "tag": "div",
-    "text": "8",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 18,
-    "tag": "div",
-    "text": "9",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 19,
-    "tag": "div",
-    "text": "10",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 20,
-    "tag": "div",
-    "text": "11",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 21,
-    "tag": "div",
-    "text": "12",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 22,
-    "tag": "div",
-    "text": "13",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 23,
-    "tag": "div",
-    "text": "14",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 24,
-    "tag": "div",
-    "text": "15",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 25,
-    "tag": "div",
-    "text": "16",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 26,
-    "tag": "div",
-    "text": "17",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 27,
-    "tag": "div",
-    "text": "18",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 28,
-    "tag": "div",
-    "text": "19",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 29,
-    "tag": "div",
-    "text": "20",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 30,
-    "tag": "div",
-    "text": "21",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 31,
-    "tag": "div",
-    "text": "22",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 32,
-    "tag": "div",
-    "text": "23",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 33,
-    "tag": "div",
-    "text": "24",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 34,
-    "tag": "div",
-    "text": "25",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 35,
-    "tag": "div",
-    "text": "26",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 36,
-    "tag": "div",
-    "text": "27",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 37,
-    "tag": "div",
-    "text": "28",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 38,
-    "tag": "div",
-    "text": "29",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 39,
-    "tag": "div",
-    "text": "30",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 40,
-    "tag": "div",
-    "text": "1",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(55, 75, 78)"
-     ]
-    }
-   },
-   {
-    "i": 41,
-    "tag": "div",
-    "text": "2",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(55, 75, 78)"
-     ]
-    }
-   },
-   {
-    "i": 42,
-    "tag": "div",
-    "text": "3",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(55, 75, 78)"
-     ]
-    }
-   },
-   {
-    "i": 43,
-    "tag": "div",
-    "text": "4",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(55, 75, 78)"
-     ]
-    }
-   },
-   {
-    "i": 44,
-    "tag": "div",
-    "text": "5",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(55, 75, 78)"
-     ]
-    }
-   },
-   {
-    "i": 45,
-    "tag": "div",
-    "text": "6",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(55, 75, 78)"
-     ]
-    }
-   },
-   {
-    "i": 46,
-    "tag": "div",
-    "text": "7",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(55, 75, 78)"
-     ]
-    }
-   },
-   {
-    "i": 47,
-    "tag": "div",
-    "text": "8",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(55, 75, 78)"
-     ]
-    }
-   },
-   {
-    "i": 48,
-    "tag": "div",
-    "text": "9",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(55, 75, 78)"
-     ]
-    }
-   },
-   {
-    "i": 49,
-    "tag": "div",
-    "text": "10",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(55, 75, 78)"
-     ]
-    }
-   },
-   {
-    "i": 50,
-    "tag": "div",
-    "text": "11",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(55, 75, 78)"
-     ]
-    }
-   },
-   {
-    "i": 51,
-    "tag": "div",
-    "text": "12",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(55, 75, 78)"
-     ]
-    }
-   }
-  ]
- },
  "HtmlEditor__liquidGlass": {
   "count": 61,
   "total": 73,
@@ -1368,19 +812,19 @@
     "d": {
      "backgroundColor": [
       "rgba(0, 0, 0, 0)",
-      "rgba(255, 255, 255, 0.2)"
+      "rgb(255, 255, 255)"
+     ],
+     "borderRadius": [
+      "12px",
+      "4px"
      ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "1px solid rgb(31, 41, 55)"
+      "1px solid rgb(0, 0, 0)"
      ],
      "boxShadow": [
       "none",
       "rgba(0, 0, 0, 0.1) 0px 2px 4px 0px"
-     ],
-     "backdropFilter": [
-      "none",
-      "blur(10px)"
      ]
     }
    },
@@ -1391,7 +835,7 @@
     "d": {
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1402,7 +846,7 @@
     "d": {
      "color": [
       "rgb(56, 58, 66)",
-      "rgb(31, 41, 55)"
+      "rgb(0, 0, 0)"
      ],
      "borderRadius": [
       "4.5px",
@@ -1410,11 +854,11 @@
      ],
      "border": [
       "0px none rgb(56, 58, 66)",
-      "0px none rgb(31, 41, 55)"
+      "0px none rgb(0, 0, 0)"
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1425,7 +869,7 @@
     "d": {
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1444,7 +888,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1455,7 +899,7 @@
     "d": {
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1474,7 +918,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1485,7 +929,7 @@
     "d": {
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1504,7 +948,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1515,7 +959,7 @@
     "d": {
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1534,7 +978,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1545,7 +989,7 @@
     "d": {
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1564,7 +1008,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1575,7 +1019,7 @@
     "d": {
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1594,7 +1038,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1605,7 +1049,7 @@
     "d": {
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1624,7 +1068,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1635,7 +1079,7 @@
     "d": {
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1654,7 +1098,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1665,7 +1109,7 @@
     "d": {
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1684,7 +1128,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1695,7 +1139,7 @@
     "d": {
      "color": [
       "rgb(255, 255, 255)",
-      "rgb(31, 41, 55)"
+      "rgb(0, 0, 0)"
      ],
      "backgroundColor": [
       "rgb(59, 130, 246)",
@@ -1703,11 +1147,11 @@
      ],
      "border": [
       "0px none rgb(255, 255, 255)",
-      "0px none rgb(31, 41, 55)"
+      "0px none rgb(0, 0, 0)"
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1775,23 +1219,19 @@
      ],
      "backgroundColor": [
       "rgba(0, 0, 0, 0)",
-      "rgba(255, 255, 255, 0.2)"
+      "rgb(255, 255, 255)"
      ],
      "borderRadius": [
       "0px",
-      "12px"
+      "4px"
      ],
      "border": [
       "0px none rgb(36, 41, 47)",
-      "1px solid rgb(31, 41, 55)"
+      "1px solid rgb(0, 0, 0)"
      ],
      "boxShadow": [
       "none",
       "rgba(0, 0, 0, 0.1) 0px 2px 4px 0px"
-     ],
-     "backdropFilter": [
-      "none",
-      "blur(10px)"
      ]
     }
    },
@@ -1802,7 +1242,7 @@
     "d": {
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1832,7 +1272,7 @@
     "d": {
      "color": [
       "rgb(56, 58, 66)",
-      "rgb(31, 41, 55)"
+      "rgb(0, 0, 0)"
      ],
      "backgroundColor": [
       "rgb(250, 250, 250)",
@@ -1844,11 +1284,11 @@
      ],
      "border": [
       "0px none rgb(56, 58, 66)",
-      "0px none rgb(31, 41, 55)"
+      "0px none rgb(0, 0, 0)"
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1871,7 +1311,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1890,7 +1330,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1909,7 +1349,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1928,7 +1368,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1947,7 +1387,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1966,7 +1406,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -1985,7 +1425,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2004,7 +1444,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2023,7 +1463,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2046,7 +1486,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2057,15 +1497,15 @@
     "d": {
      "color": [
       "rgb(255, 255, 255)",
-      "rgb(31, 41, 55)"
+      "rgb(0, 0, 0)"
      ],
      "border": [
       "0px none rgb(255, 255, 255)",
-      "0px none rgb(31, 41, 55)"
+      "0px none rgb(0, 0, 0)"
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2156,23 +1596,19 @@
      ],
      "backgroundColor": [
       "rgba(0, 0, 0, 0)",
-      "rgba(255, 255, 255, 0.2)"
+      "rgb(255, 255, 255)"
      ],
      "borderRadius": [
       "0px",
-      "12px"
+      "4px"
      ],
      "border": [
       "0px none rgb(36, 41, 47)",
-      "1px solid rgb(31, 41, 55)"
+      "1px solid rgb(0, 0, 0)"
      ],
      "boxShadow": [
       "none",
       "rgba(0, 0, 0, 0.1) 0px 2px 4px 0px"
-     ],
-     "backdropFilter": [
-      "none",
-      "blur(10px)"
      ]
     }
    },
@@ -2195,7 +1631,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2225,7 +1661,7 @@
     "d": {
      "color": [
       "rgb(17, 99, 41)",
-      "rgb(31, 41, 55)"
+      "rgb(0, 0, 0)"
      ],
      "borderRadius": [
       "0px",
@@ -2233,11 +1669,11 @@
      ],
      "border": [
       "0px none rgb(17, 99, 41)",
-      "0px none rgb(31, 41, 55)"
+      "0px none rgb(0, 0, 0)"
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2260,7 +1696,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2279,7 +1715,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2298,7 +1734,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2309,7 +1745,7 @@
     "d": {
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2328,7 +1764,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2339,7 +1775,7 @@
     "d": {
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2358,7 +1794,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2377,7 +1813,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2400,7 +1836,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2419,7 +1855,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2428,17 +1864,9 @@
     "tag": "div",
     "text": "Preview:Edit this content",
     "d": {
-     "color": [
-      "rgb(0, 0, 0)",
-      "rgb(31, 41, 55)"
-     ],
-     "border": [
-      "0px none rgb(0, 0, 0)",
-      "0px none rgb(31, 41, 55)"
-     ],
      "textShadow": [
       "none",
-      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2499,13 +1927,21 @@
     "tag": "div",
     "text": "<h1>Hello World</h1><p>Th",
     "d": {
+     "backgroundColor": [
+      "rgb(24, 32, 34)",
+      "rgb(255, 255, 255)"
+     ],
+     "borderRadius": [
+      "0px",
+      "4px"
+     ],
+     "border": [
+      "1px solid rgb(236, 240, 241)",
+      "1px solid rgb(0, 0, 0)"
+     ],
      "boxShadow": [
       "rgba(0, 0, 0, 0.95) 4px 4px 12px 0px inset, rgba(255, 255, 255, 0.05) -1px -1px 2px 0px inset",
-      "rgba(0, 0, 0, 0.3) 0px 2px 4px 0px"
-     ],
-     "backdropFilter": [
-      "none",
-      "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")"
+      "rgba(0, 0, 0, 0.1) 0px 2px 4px 0px"
      ]
     }
    },
@@ -2516,7 +1952,7 @@
     "d": {
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2525,13 +1961,21 @@
     "tag": "pre",
     "text": "<h1>Hello World</h1><p>Th",
     "d": {
+     "color": [
+      "rgb(236, 240, 241)",
+      "rgb(0, 0, 0)"
+     ],
      "borderRadius": [
       "4.5px",
       "4.2px"
      ],
+     "border": [
+      "0px none rgb(236, 240, 241)",
+      "0px none rgb(0, 0, 0)"
+     ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2542,7 +1986,7 @@
     "d": {
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2561,7 +2005,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2572,7 +2016,7 @@
     "d": {
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2591,7 +2035,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2602,7 +2046,7 @@
     "d": {
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2621,7 +2065,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2632,7 +2076,7 @@
     "d": {
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2651,7 +2095,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2662,7 +2106,7 @@
     "d": {
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2681,7 +2125,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2692,7 +2136,7 @@
     "d": {
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2711,7 +2155,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2722,7 +2166,7 @@
     "d": {
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2741,7 +2185,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2752,7 +2196,7 @@
     "d": {
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2771,7 +2215,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2782,7 +2226,7 @@
     "d": {
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2801,7 +2245,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2812,7 +2256,7 @@
     "d": {
      "color": [
       "rgb(8, 26, 24)",
-      "rgb(236, 240, 241)"
+      "rgb(0, 0, 0)"
      ],
      "backgroundColor": [
       "rgb(48, 213, 200)",
@@ -2820,7 +2264,7 @@
      ],
      "border": [
       "0px none rgb(8, 26, 24)",
-      "0px none rgb(236, 240, 241)"
+      "0px none rgb(0, 0, 0)"
      ],
      "boxShadow": [
       "rgba(0, 0, 0, 0.6) 1px 1px 2px 0px inset, rgba(255, 255, 255, 0.05) -0.5px -0.5px 1px 0px inset, rgba(0, 0, 0, 0.6) 0px 5px 15px 0px, rgba(48, 213, 200, 0.2) 0px 0px 10px 0px",
@@ -2828,7 +2272,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2896,19 +2340,19 @@
      ],
      "backgroundColor": [
       "rgba(0, 0, 0, 0)",
-      "rgb(24, 32, 34)"
+      "rgb(255, 255, 255)"
+     ],
+     "borderRadius": [
+      "0px",
+      "4px"
      ],
      "border": [
       "0px none rgb(36, 41, 47)",
-      "1px solid rgb(236, 240, 241)"
+      "1px solid rgb(0, 0, 0)"
      ],
      "boxShadow": [
       "none",
-      "rgba(0, 0, 0, 0.3) 0px 2px 4px 0px"
-     ],
-     "backdropFilter": [
-      "none",
-      "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")"
+      "rgba(0, 0, 0, 0.1) 0px 2px 4px 0px"
      ]
     }
    },
@@ -2930,7 +2374,7 @@
     "d": {
      "textShadow": [
       "none",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -2964,7 +2408,7 @@
     "d": {
      "color": [
       "rgb(56, 58, 66)",
-      "rgb(236, 240, 241)"
+      "rgb(0, 0, 0)"
      ],
      "backgroundColor": [
       "rgb(250, 250, 250)",
@@ -2976,11 +2420,11 @@
      ],
      "border": [
       "0px none rgb(56, 58, 66)",
-      "0px none rgb(236, 240, 241)"
+      "0px none rgb(0, 0, 0)"
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3003,7 +2447,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3022,7 +2466,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3041,7 +2485,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3060,7 +2504,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3079,7 +2523,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3098,7 +2542,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3117,7 +2561,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3136,7 +2580,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3155,7 +2599,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3182,7 +2626,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3193,15 +2637,15 @@
     "d": {
      "color": [
       "rgb(8, 26, 24)",
-      "rgb(236, 240, 241)"
+      "rgb(0, 0, 0)"
      ],
      "border": [
       "0px none rgb(8, 26, 24)",
-      "0px none rgb(236, 240, 241)"
+      "0px none rgb(0, 0, 0)"
      ],
      "textShadow": [
       "none",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3292,23 +2736,23 @@
      ],
      "backgroundColor": [
       "rgba(0, 0, 0, 0)",
-      "rgb(24, 32, 34)"
+      "rgb(255, 255, 255)"
+     ],
+     "borderRadius": [
+      "0px",
+      "4px"
      ],
      "border": [
       "0px none rgb(36, 41, 47)",
-      "1px solid rgb(236, 240, 241)"
+      "1px solid rgb(0, 0, 0)"
      ],
      "boxShadow": [
       "none",
-      "rgba(0, 0, 0, 0.3) 0px 2px 4px 0px"
+      "rgba(0, 0, 0, 0.1) 0px 2px 4px 0px"
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
       "none"
-     ],
-     "backdropFilter": [
-      "none",
-      "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")"
      ]
     }
    },
@@ -3331,7 +2775,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3365,7 +2809,7 @@
     "d": {
      "color": [
       "rgb(17, 99, 41)",
-      "rgb(236, 240, 241)"
+      "rgb(0, 0, 0)"
      ],
      "borderRadius": [
       "0px",
@@ -3373,11 +2817,11 @@
      ],
      "border": [
       "0px none rgb(17, 99, 41)",
-      "0px none rgb(236, 240, 241)"
+      "0px none rgb(0, 0, 0)"
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3400,7 +2844,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3419,7 +2863,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3438,7 +2882,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3449,7 +2893,7 @@
     "d": {
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3468,7 +2912,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3479,7 +2923,7 @@
     "d": {
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3498,7 +2942,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3517,7 +2961,7 @@
      ],
      "textShadow": [
       "rgba(0, 0, 0, 0.6) 0px 5px 15px",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3544,7 +2988,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3563,7 +3007,7 @@
      ],
      "textShadow": [
       "none",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3572,17 +3016,9 @@
     "tag": "div",
     "text": "Preview:Edit this content",
     "d": {
-     "color": [
-      "rgb(0, 0, 0)",
-      "rgb(236, 240, 241)"
-     ],
-     "border": [
-      "0px none rgb(0, 0, 0)",
-      "0px none rgb(236, 240, 241)"
-     ],
      "textShadow": [
       "none",
-      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+      "rgba(0, 0, 0, 0.3) 0px 1px 2px"
      ]
     }
    },
@@ -3630,286 +3066,29 @@
    }
   ]
  },
- "Switch__liquidGlass": {
-  "count": 16,
-  "total": 60,
-  "diffs": [
-   {
-    "i": 5,
-    "tag": "label",
-    "text": "",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ]
-    }
-   },
-   {
-    "i": 7,
-    "tag": "span",
-    "text": "",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ]
-    }
-   },
-   {
-    "i": 12,
-    "tag": "label",
-    "text": "",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ]
-    }
-   },
-   {
-    "i": 14,
-    "tag": "span",
-    "text": "",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ]
-    }
-   },
-   {
-    "i": 22,
-    "tag": "label",
-    "text": "",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ]
-    }
-   },
-   {
-    "i": 24,
-    "tag": "span",
-    "text": "",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ]
-    }
-   },
-   {
-    "i": 28,
-    "tag": "label",
-    "text": "",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ]
-    }
-   },
-   {
-    "i": 30,
-    "tag": "span",
-    "text": "",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ]
-    }
-   },
-   {
-    "i": 35,
-    "tag": "label",
-    "text": "",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ]
-    }
-   },
-   {
-    "i": 37,
-    "tag": "span",
-    "text": "",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ]
-    }
-   },
-   {
-    "i": 47,
-    "tag": "label",
-    "text": "",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ]
-    }
-   },
-   {
-    "i": 49,
-    "tag": "span",
-    "text": "",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ]
-    }
-   },
-   {
-    "i": 52,
-    "tag": "label",
-    "text": "",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ]
-    }
-   },
-   {
-    "i": 54,
-    "tag": "span",
-    "text": "",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ]
-    }
-   },
-   {
-    "i": 57,
-    "tag": "label",
-    "text": "",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ]
-    }
-   },
-   {
-    "i": 59,
-    "tag": "span",
-    "text": "",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ]
-    }
-   }
-  ]
- },
- "Switch__viking": {
-  "count": 8,
-  "total": 60,
-  "diffs": [
-   {
-    "i": 5,
-    "tag": "label",
-    "text": "",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(0, 0, 0)"
-     ]
-    }
-   },
-   {
-    "i": 12,
-    "tag": "label",
-    "text": "",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(0, 0, 0)"
-     ]
-    }
-   },
-   {
-    "i": 22,
-    "tag": "label",
-    "text": "",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(0, 0, 0)"
-     ]
-    }
-   },
-   {
-    "i": 28,
-    "tag": "label",
-    "text": "",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(0, 0, 0)"
-     ]
-    }
-   },
-   {
-    "i": 35,
-    "tag": "label",
-    "text": "",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(0, 0, 0)"
-     ]
-    }
-   },
-   {
-    "i": 47,
-    "tag": "label",
-    "text": "",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(0, 0, 0)"
-     ]
-    }
-   },
-   {
-    "i": 52,
-    "tag": "label",
-    "text": "",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(0, 0, 0)"
-     ]
-    }
-   },
-   {
-    "i": 57,
-    "tag": "label",
-    "text": "",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(0, 0, 0)"
-     ]
-    }
-   }
-  ]
- },
  "TokenInputField__liquidGlass": {
   "count": 16,
   "total": 38,
   "diffs": [
+   {
+    "i": 4,
+    "tag": "fieldset",
+    "text": "API TokenEnter your API t",
+    "d": {
+     "backgroundColor": [
+      "rgba(0, 0, 0, 0)",
+      "rgba(255, 255, 255, 0.2)"
+     ],
+     "borderRadius": [
+      "0px",
+      "12px"
+     ],
+     "border": [
+      "0px none rgb(0, 0, 0)",
+      "1px solid rgb(31, 41, 55)"
+     ]
+    }
+   },
    {
     "i": 5,
     "tag": "label",
@@ -3941,21 +3120,6 @@
     }
    },
    {
-    "i": 8,
-    "tag": "input",
-    "text": "",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
-     "border": [
-      "1px solid rgb(31, 41, 55)",
-      "2px inset rgb(118, 118, 118)"
-     ]
-    }
-   },
-   {
     "i": 9,
     "tag": "button",
     "text": "Show",
@@ -3971,6 +3135,25 @@
      "backdropFilter": [
       "none",
       "blur(10px)"
+     ]
+    }
+   },
+   {
+    "i": 13,
+    "tag": "fieldset",
+    "text": "Access KeyEnter your acce",
+    "d": {
+     "backgroundColor": [
+      "rgba(0, 0, 0, 0)",
+      "rgba(255, 255, 255, 0.2)"
+     ],
+     "borderRadius": [
+      "0px",
+      "12px"
+     ],
+     "border": [
+      "0px none rgb(0, 0, 0)",
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4005,21 +3188,6 @@
     }
    },
    {
-    "i": 17,
-    "tag": "input",
-    "text": "",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
-     "border": [
-      "1px solid rgb(31, 41, 55)",
-      "2px inset rgb(118, 118, 118)"
-     ]
-    }
-   },
-   {
     "i": 18,
     "tag": "button",
     "text": "Show",
@@ -4035,6 +3203,25 @@
      "backdropFilter": [
       "none",
       "blur(10px)"
+     ]
+    }
+   },
+   {
+    "i": 22,
+    "tag": "fieldset",
+    "text": "Read Only TokenThis token",
+    "d": {
+     "backgroundColor": [
+      "rgba(0, 0, 0, 0)",
+      "rgba(255, 255, 255, 0.2)"
+     ],
+     "borderRadius": [
+      "0px",
+      "12px"
+     ],
+     "border": [
+      "0px none rgb(0, 0, 0)",
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4069,21 +3256,6 @@
     }
    },
    {
-    "i": 26,
-    "tag": "input",
-    "text": "",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
-     "border": [
-      "1px solid rgb(31, 41, 55)",
-      "2px inset rgb(118, 118, 118)"
-     ]
-    }
-   },
-   {
     "i": 27,
     "tag": "button",
     "text": "Show",
@@ -4099,6 +3271,25 @@
      "backdropFilter": [
       "none",
       "blur(10px)"
+     ]
+    }
+   },
+   {
+    "i": 31,
+    "tag": "fieldset",
+    "text": "Interactive TokenTry typi",
+    "d": {
+     "backgroundColor": [
+      "rgba(0, 0, 0, 0)",
+      "rgba(255, 255, 255, 0.2)"
+     ],
+     "borderRadius": [
+      "0px",
+      "12px"
+     ],
+     "border": [
+      "0px none rgb(0, 0, 0)",
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4129,21 +3320,6 @@
      "border": [
       "0px none rgb(55, 65, 81)",
       "0px none rgb(31, 41, 55)"
-     ]
-    }
-   },
-   {
-    "i": 35,
-    "tag": "input",
-    "text": "",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
-     "border": [
-      "1px solid rgb(31, 41, 55)",
-      "2px inset rgb(118, 118, 118)"
      ]
     }
    },
@@ -4169,24 +3345,9 @@
   ]
  },
  "TokenInputField__viking": {
-  "count": 24,
+  "count": 16,
   "total": 38,
   "diffs": [
-   {
-    "i": 4,
-    "tag": "fieldset",
-    "text": "API TokenEnter your API t",
-    "d": {
-     "backgroundColor": [
-      "rgb(24, 32, 34)",
-      "rgba(0, 0, 0, 0)"
-     ],
-     "border": [
-      "1px solid rgb(236, 240, 241)",
-      "0px none rgb(0, 0, 0)"
-     ]
-    }
-   },
    {
     "i": 5,
     "tag": "label",
@@ -4217,17 +3378,6 @@
      ],
      "border": [
       "0px none rgb(189, 195, 199)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 8,
-    "tag": "input",
-    "text": "",
-    "d": {
-     "border": [
-      "",
       "0px none rgb(236, 240, 241)"
      ]
     }
@@ -4275,21 +3425,6 @@
     }
    },
    {
-    "i": 13,
-    "tag": "fieldset",
-    "text": "Access KeyEnter your acce",
-    "d": {
-     "backgroundColor": [
-      "rgb(24, 32, 34)",
-      "rgba(0, 0, 0, 0)"
-     ],
-     "border": [
-      "1px solid rgb(236, 240, 241)",
-      "0px none rgb(0, 0, 0)"
-     ]
-    }
-   },
-   {
     "i": 14,
     "tag": "label",
     "text": "Access Key",
@@ -4319,17 +3454,6 @@
      ],
      "border": [
       "0px none rgb(189, 195, 199)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 17,
-    "tag": "input",
-    "text": "",
-    "d": {
-     "border": [
-      "",
       "0px none rgb(236, 240, 241)"
      ]
     }
@@ -4377,21 +3501,6 @@
     }
    },
    {
-    "i": 22,
-    "tag": "fieldset",
-    "text": "Read Only TokenThis token",
-    "d": {
-     "backgroundColor": [
-      "rgb(24, 32, 34)",
-      "rgba(0, 0, 0, 0)"
-     ],
-     "border": [
-      "1px solid rgb(236, 240, 241)",
-      "0px none rgb(0, 0, 0)"
-     ]
-    }
-   },
-   {
     "i": 23,
     "tag": "label",
     "text": "Read Only Token",
@@ -4421,17 +3530,6 @@
      ],
      "border": [
       "0px none rgb(189, 195, 199)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 26,
-    "tag": "input",
-    "text": "",
-    "d": {
-     "border": [
-      "",
       "0px none rgb(236, 240, 241)"
      ]
     }
@@ -4479,21 +3577,6 @@
     }
    },
    {
-    "i": 31,
-    "tag": "fieldset",
-    "text": "Interactive TokenTry typi",
-    "d": {
-     "backgroundColor": [
-      "rgb(24, 32, 34)",
-      "rgba(0, 0, 0, 0)"
-     ],
-     "border": [
-      "1px solid rgb(236, 240, 241)",
-      "0px none rgb(0, 0, 0)"
-     ]
-    }
-   },
-   {
     "i": 32,
     "tag": "label",
     "text": "Interactive Token",
@@ -4524,17 +3607,6 @@
      "border": [
       "0px none rgb(189, 195, 199)",
       "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 35,
-    "tag": "input",
-    "text": "",
-    "d": {
-     "border": [
-      "",
-      "0px none rgb(48, 213, 200)"
      ]
     }
    },
@@ -4582,61 +3654,18 @@
    }
   ]
  },
- "Breadcrumbs__liquidGlass": {
-  "count": 2,
-  "total": 28,
-  "diffs": [
-   {
-    "i": 11,
-    "tag": "div",
-    "text": "Dashboard",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ]
-    }
-   },
-   {
-    "i": 27,
-    "tag": "div",
-    "text": "Profile",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ]
-    }
-   }
-  ]
- },
  "Pagination__liquidGlass": {
-  "count": 28,
+  "count": 26,
   "total": 48,
   "diffs": [
-   {
-    "i": 5,
-    "tag": "button",
-    "text": "Prev",
-    "d": {
-     "border": [
-      "1px solid rgb(156, 163, 175)",
-      "0px none rgb(156, 163, 175)"
-     ]
-    }
-   },
    {
     "i": 6,
     "tag": "button",
     "text": "1",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(255, 255, 255)"
      ]
     }
    },
@@ -4645,13 +3674,9 @@
     "tag": "button",
     "text": "2",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4660,13 +3685,9 @@
     "tag": "button",
     "text": "3",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4675,13 +3696,9 @@
     "tag": "button",
     "text": "4",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4690,13 +3707,9 @@
     "tag": "button",
     "text": "5",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4705,13 +3718,9 @@
     "tag": "button",
     "text": "1",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4720,13 +3729,9 @@
     "tag": "button",
     "text": "3",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4735,13 +3740,9 @@
     "tag": "button",
     "text": "4",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4750,13 +3751,9 @@
     "tag": "button",
     "text": "5",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4765,13 +3762,9 @@
     "tag": "button",
     "text": "6",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4780,13 +3773,9 @@
     "tag": "button",
     "text": "7",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(255, 255, 255)"
      ]
     }
    },
@@ -4795,13 +3784,9 @@
     "tag": "button",
     "text": "8",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4810,13 +3795,9 @@
     "tag": "button",
     "text": "9",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4825,13 +3806,9 @@
     "tag": "button",
     "text": "10",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4840,13 +3817,9 @@
     "tag": "button",
     "text": "11",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4855,13 +3828,9 @@
     "tag": "button",
     "text": "12",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4870,24 +3839,9 @@
     "tag": "button",
     "text": "20",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
-     ]
-    }
-   },
-   {
-    "i": 35,
-    "tag": "button",
-    "text": "Prev",
-    "d": {
-     "border": [
-      "1px solid rgb(156, 163, 175)",
-      "0px none rgb(156, 163, 175)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4896,13 +3850,9 @@
     "tag": "button",
     "text": "1",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(255, 255, 255)"
      ]
     }
    },
@@ -4911,13 +3861,9 @@
     "tag": "button",
     "text": "2",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4926,13 +3872,9 @@
     "tag": "button",
     "text": "3",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4941,13 +3883,9 @@
     "tag": "button",
     "text": "4",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4956,13 +3894,9 @@
     "tag": "button",
     "text": "5",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4971,13 +3905,9 @@
     "tag": "button",
     "text": "6",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -4986,13 +3916,9 @@
     "tag": "button",
     "text": "7",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -5001,13 +3927,9 @@
     "tag": "button",
     "text": "8",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -5016,41 +3938,9 @@
     "tag": "button",
     "text": "10",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
-     ]
-    }
-   }
-  ]
- },
- "Pagination__viking": {
-  "count": 2,
-  "total": 48,
-  "diffs": [
-   {
-    "i": 5,
-    "tag": "button",
-    "text": "Prev",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(55, 75, 78)"
-     ]
-    }
-   },
-   {
-    "i": 35,
-    "tag": "button",
-    "text": "Prev",
-    "d": {
-     "border": [
-      "1px solid rgb(55, 75, 78)",
-      "0px none rgb(55, 75, 78)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    }
@@ -5107,7 +3997,7 @@
   ]
  },
  "Tabs__viking": {
-  "count": 4,
+  "count": 2,
   "total": 37,
   "diffs": [
    {
@@ -5122,17 +4012,6 @@
     }
    },
    {
-    "i": 6,
-    "tag": "button",
-    "text": "Tab 1",
-    "d": {
-     "border": [
-      "",
-      "0px none rgb(48, 213, 200)"
-     ]
-    }
-   },
-   {
     "i": 18,
     "tag": "div",
     "text": "InformationSettings",
@@ -5142,22 +4021,11 @@
       ""
      ]
     }
-   },
-   {
-    "i": 19,
-    "tag": "button",
-    "text": "Information",
-    "d": {
-     "border": [
-      "",
-      "0px none rgb(48, 213, 200)"
-     ]
-    }
    }
   ]
  },
  "Card_1__liquidGlass": {
-  "count": 3,
+  "count": 2,
   "total": 10,
   "diffs": [
    {
@@ -5189,26 +4057,11 @@
       "0px none rgb(31, 41, 55)"
      ]
     }
-   },
-   {
-    "i": 9,
-    "tag": "a",
-    "text": "Read more →",
-    "d": {
-     "color": [
-      "rgb(59, 130, 246)",
-      "rgb(31, 41, 55)"
-     ],
-     "border": [
-      "0px none rgb(59, 130, 246)",
-      "0px none rgb(31, 41, 55)"
-     ]
-    }
    }
   ]
  },
  "Card_1__viking": {
-  "count": 3,
+  "count": 2,
   "total": 10,
   "diffs": [
    {
@@ -5237,21 +4090,6 @@
      ],
      "border": [
       "0px none rgb(0, 0, 0)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
-    "i": 9,
-    "tag": "a",
-    "text": "Read more →",
-    "d": {
-     "color": [
-      "rgb(48, 213, 200)",
-      "rgb(236, 240, 241)"
-     ],
-     "border": [
-      "0px none rgb(48, 213, 200)",
       "0px none rgb(236, 240, 241)"
      ]
     }
@@ -5423,7 +4261,7 @@
      ],
      "border": [
       "0px none rgb(0, 0, 0)",
-      "0px none rgb(31, 41, 55)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -5440,9 +4278,17 @@
       "rgb(158, 158, 158)",
       "rgb(31, 41, 55)"
      ],
+     "borderRadius": [
+      "50%",
+      "12px"
+     ],
      "border": [
       "0px none rgb(0, 0, 0)",
       "0px none rgb(31, 41, 55)"
+     ],
+     "boxShadow": [
+      "none",
+      "color(srgb 0.231373 0.509804 0.964706 / 0.2) 0px 0px 10px 0px"
      ]
     }
    },
@@ -5531,7 +4377,7 @@
      ],
      "border": [
       "0px none rgb(0, 0, 0)",
-      "0px none rgb(31, 41, 55)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -5548,9 +4394,17 @@
       "rgb(158, 158, 158)",
       "rgb(31, 41, 55)"
      ],
+     "borderRadius": [
+      "50%",
+      "12px"
+     ],
      "border": [
       "0px none rgb(0, 0, 0)",
       "0px none rgb(31, 41, 55)"
+     ],
+     "boxShadow": [
+      "none",
+      "color(srgb 0.231373 0.509804 0.964706 / 0.2) 0px 0px 10px 0px"
      ]
     }
    },
@@ -5639,7 +4493,7 @@
      ],
      "border": [
       "0px none rgb(0, 0, 0)",
-      "0px none rgb(31, 41, 55)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -5656,9 +4510,17 @@
       "rgb(158, 158, 158)",
       "rgb(31, 41, 55)"
      ],
+     "borderRadius": [
+      "50%",
+      "12px"
+     ],
      "border": [
       "0px none rgb(0, 0, 0)",
       "0px none rgb(31, 41, 55)"
+     ],
+     "boxShadow": [
+      "none",
+      "color(srgb 0.231373 0.509804 0.964706 / 0.2) 0px 0px 10px 0px"
      ]
     }
    },
@@ -5747,7 +4609,7 @@
      ],
      "border": [
       "0px none rgb(0, 0, 0)",
-      "0px none rgb(31, 41, 55)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -5764,9 +4626,17 @@
       "rgb(158, 158, 158)",
       "rgb(31, 41, 55)"
      ],
+     "borderRadius": [
+      "50%",
+      "12px"
+     ],
      "border": [
       "0px none rgb(0, 0, 0)",
       "0px none rgb(31, 41, 55)"
+     ],
+     "boxShadow": [
+      "none",
+      "color(srgb 0.231373 0.509804 0.964706 / 0.2) 0px 0px 10px 0px"
      ]
     }
    },
@@ -5855,7 +4725,7 @@
      ],
      "border": [
       "0px none rgb(0, 0, 0)",
-      "0px none rgb(31, 41, 55)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -5872,9 +4742,17 @@
       "rgb(158, 158, 158)",
       "rgb(31, 41, 55)"
      ],
+     "borderRadius": [
+      "50%",
+      "12px"
+     ],
      "border": [
       "0px none rgb(0, 0, 0)",
       "0px none rgb(31, 41, 55)"
+     ],
+     "boxShadow": [
+      "none",
+      "color(srgb 0.231373 0.509804 0.964706 / 0.2) 0px 0px 10px 0px"
      ]
     }
    },
@@ -5963,7 +4841,7 @@
      ],
      "border": [
       "0px none rgb(0, 0, 0)",
-      "0px none rgb(31, 41, 55)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -5980,9 +4858,17 @@
       "rgb(158, 158, 158)",
       "rgb(31, 41, 55)"
      ],
+     "borderRadius": [
+      "50%",
+      "12px"
+     ],
      "border": [
       "0px none rgb(0, 0, 0)",
       "0px none rgb(31, 41, 55)"
+     ],
+     "boxShadow": [
+      "none",
+      "color(srgb 0.231373 0.509804 0.964706 / 0.2) 0px 0px 10px 0px"
      ]
     }
    },
@@ -6071,7 +4957,7 @@
      ],
      "border": [
       "0px none rgb(0, 0, 0)",
-      "0px none rgb(31, 41, 55)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -6088,9 +4974,17 @@
       "rgb(158, 158, 158)",
       "rgb(31, 41, 55)"
      ],
+     "borderRadius": [
+      "50%",
+      "12px"
+     ],
      "border": [
       "0px none rgb(0, 0, 0)",
       "0px none rgb(31, 41, 55)"
+     ],
+     "boxShadow": [
+      "none",
+      "color(srgb 0.231373 0.509804 0.964706 / 0.2) 0px 0px 10px 0px"
      ]
     }
    },
@@ -6179,7 +5073,7 @@
      ],
      "border": [
       "0px none rgb(0, 0, 0)",
-      "0px none rgb(31, 41, 55)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -6196,9 +5090,17 @@
       "rgb(158, 158, 158)",
       "rgb(31, 41, 55)"
      ],
+     "borderRadius": [
+      "50%",
+      "12px"
+     ],
      "border": [
       "0px none rgb(0, 0, 0)",
       "0px none rgb(31, 41, 55)"
+     ],
+     "boxShadow": [
+      "none",
+      "color(srgb 0.231373 0.509804 0.964706 / 0.2) 0px 0px 10px 0px"
      ]
     }
    },
@@ -6287,7 +5189,7 @@
      ],
      "border": [
       "0px none rgb(0, 0, 0)",
-      "0px none rgb(31, 41, 55)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -6304,9 +5206,17 @@
       "rgb(158, 158, 158)",
       "rgb(31, 41, 55)"
      ],
+     "borderRadius": [
+      "50%",
+      "12px"
+     ],
      "border": [
       "0px none rgb(0, 0, 0)",
       "0px none rgb(31, 41, 55)"
+     ],
+     "boxShadow": [
+      "none",
+      "color(srgb 0.231373 0.509804 0.964706 / 0.2) 0px 0px 10px 0px"
      ]
     }
    },
@@ -6395,7 +5305,7 @@
      ],
      "border": [
       "0px none rgb(0, 0, 0)",
-      "0px none rgb(31, 41, 55)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -6412,9 +5322,17 @@
       "rgb(158, 158, 158)",
       "rgb(31, 41, 55)"
      ],
+     "borderRadius": [
+      "50%",
+      "12px"
+     ],
      "border": [
       "0px none rgb(0, 0, 0)",
       "0px none rgb(31, 41, 55)"
+     ],
+     "boxShadow": [
+      "none",
+      "color(srgb 0.231373 0.509804 0.964706 / 0.2) 0px 0px 10px 0px"
      ]
     }
    },
@@ -6449,13 +5367,9 @@
     "tag": "button",
     "text": "1",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -6464,13 +5378,9 @@
     "tag": "button",
     "text": "2",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(255, 255, 255)"
      ]
     }
    },
@@ -6479,13 +5389,9 @@
     "tag": "button",
     "text": "3",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -6494,13 +5400,9 @@
     "tag": "button",
     "text": "4",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -6509,13 +5411,9 @@
     "tag": "button",
     "text": "5",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -6524,13 +5422,9 @@
     "tag": "button",
     "text": "6",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -6539,13 +5433,9 @@
     "tag": "button",
     "text": "7",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -6554,13 +5444,9 @@
     "tag": "button",
     "text": "8",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -6569,13 +5455,9 @@
     "tag": "button",
     "text": "10",
     "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ],
      "border": [
       "1px solid rgb(156, 163, 175)",
-      "2px outset rgb(0, 0, 0)"
+      "1px solid rgb(31, 41, 55)"
      ]
     }
    },
@@ -6680,7 +5562,7 @@
   ]
  },
  "TableContainer__viking": {
-  "count": 32,
+  "count": 22,
   "total": 165,
   "diffs": [
    {
@@ -6754,17 +5636,6 @@
     }
    },
    {
-    "i": 22,
-    "tag": "div",
-    "text": "ACTIVE",
-    "d": {
-     "border": [
-      "1px solid rgb(236, 240, 241)",
-      "0px none rgb(236, 240, 241)"
-     ]
-    }
-   },
-   {
     "i": 23,
     "tag": "div",
     "text": "",
@@ -6773,24 +5644,9 @@
       "rgb(158, 158, 158)",
       "rgb(236, 240, 241)"
      ],
-     "borderRadius": [
-      "0px",
-      "50%"
-     ],
      "boxShadow": [
       "rgba(48, 213, 200, 0.15) 0px 0px 5px 0px",
-      "none"
-     ]
-    }
-   },
-   {
-    "i": 35,
-    "tag": "div",
-    "text": "ACTIVE",
-    "d": {
-     "border": [
-      "1px solid rgb(236, 240, 241)",
-      "0px none rgb(236, 240, 241)"
+      "color(srgb 0.188235 0.835294 0.784314 / 0.2) 0px 0px 10px 0px"
      ]
     }
    },
@@ -6803,24 +5659,9 @@
       "rgb(158, 158, 158)",
       "rgb(236, 240, 241)"
      ],
-     "borderRadius": [
-      "0px",
-      "50%"
-     ],
      "boxShadow": [
       "rgba(48, 213, 200, 0.15) 0px 0px 5px 0px",
-      "none"
-     ]
-    }
-   },
-   {
-    "i": 48,
-    "tag": "div",
-    "text": "ACTIVE",
-    "d": {
-     "border": [
-      "1px solid rgb(236, 240, 241)",
-      "0px none rgb(236, 240, 241)"
+      "color(srgb 0.188235 0.835294 0.784314 / 0.2) 0px 0px 10px 0px"
      ]
     }
    },
@@ -6833,24 +5674,9 @@
       "rgb(158, 158, 158)",
       "rgb(236, 240, 241)"
      ],
-     "borderRadius": [
-      "0px",
-      "50%"
-     ],
      "boxShadow": [
       "rgba(48, 213, 200, 0.15) 0px 0px 5px 0px",
-      "none"
-     ]
-    }
-   },
-   {
-    "i": 61,
-    "tag": "div",
-    "text": "ACTIVE",
-    "d": {
-     "border": [
-      "1px solid rgb(236, 240, 241)",
-      "0px none rgb(236, 240, 241)"
+      "color(srgb 0.188235 0.835294 0.784314 / 0.2) 0px 0px 10px 0px"
      ]
     }
    },
@@ -6863,24 +5689,9 @@
       "rgb(158, 158, 158)",
       "rgb(236, 240, 241)"
      ],
-     "borderRadius": [
-      "0px",
-      "50%"
-     ],
      "boxShadow": [
       "rgba(48, 213, 200, 0.15) 0px 0px 5px 0px",
-      "none"
-     ]
-    }
-   },
-   {
-    "i": 74,
-    "tag": "div",
-    "text": "ACTIVE",
-    "d": {
-     "border": [
-      "1px solid rgb(236, 240, 241)",
-      "0px none rgb(236, 240, 241)"
+      "color(srgb 0.188235 0.835294 0.784314 / 0.2) 0px 0px 10px 0px"
      ]
     }
    },
@@ -6893,24 +5704,9 @@
       "rgb(158, 158, 158)",
       "rgb(236, 240, 241)"
      ],
-     "borderRadius": [
-      "0px",
-      "50%"
-     ],
      "boxShadow": [
       "rgba(48, 213, 200, 0.15) 0px 0px 5px 0px",
-      "none"
-     ]
-    }
-   },
-   {
-    "i": 87,
-    "tag": "div",
-    "text": "ACTIVE",
-    "d": {
-     "border": [
-      "1px solid rgb(236, 240, 241)",
-      "0px none rgb(236, 240, 241)"
+      "color(srgb 0.188235 0.835294 0.784314 / 0.2) 0px 0px 10px 0px"
      ]
     }
    },
@@ -6923,24 +5719,9 @@
       "rgb(158, 158, 158)",
       "rgb(236, 240, 241)"
      ],
-     "borderRadius": [
-      "0px",
-      "50%"
-     ],
      "boxShadow": [
       "rgba(48, 213, 200, 0.15) 0px 0px 5px 0px",
-      "none"
-     ]
-    }
-   },
-   {
-    "i": 100,
-    "tag": "div",
-    "text": "ACTIVE",
-    "d": {
-     "border": [
-      "1px solid rgb(236, 240, 241)",
-      "0px none rgb(236, 240, 241)"
+      "color(srgb 0.188235 0.835294 0.784314 / 0.2) 0px 0px 10px 0px"
      ]
     }
    },
@@ -6953,24 +5734,9 @@
       "rgb(158, 158, 158)",
       "rgb(236, 240, 241)"
      ],
-     "borderRadius": [
-      "0px",
-      "50%"
-     ],
      "boxShadow": [
       "rgba(48, 213, 200, 0.15) 0px 0px 5px 0px",
-      "none"
-     ]
-    }
-   },
-   {
-    "i": 113,
-    "tag": "div",
-    "text": "ACTIVE",
-    "d": {
-     "border": [
-      "1px solid rgb(236, 240, 241)",
-      "0px none rgb(236, 240, 241)"
+      "color(srgb 0.188235 0.835294 0.784314 / 0.2) 0px 0px 10px 0px"
      ]
     }
    },
@@ -6983,24 +5749,9 @@
       "rgb(158, 158, 158)",
       "rgb(236, 240, 241)"
      ],
-     "borderRadius": [
-      "0px",
-      "50%"
-     ],
      "boxShadow": [
       "rgba(48, 213, 200, 0.15) 0px 0px 5px 0px",
-      "none"
-     ]
-    }
-   },
-   {
-    "i": 126,
-    "tag": "div",
-    "text": "ACTIVE",
-    "d": {
-     "border": [
-      "1px solid rgb(236, 240, 241)",
-      "0px none rgb(236, 240, 241)"
+      "color(srgb 0.188235 0.835294 0.784314 / 0.2) 0px 0px 10px 0px"
      ]
     }
    },
@@ -7013,24 +5764,9 @@
       "rgb(158, 158, 158)",
       "rgb(236, 240, 241)"
      ],
-     "borderRadius": [
-      "0px",
-      "50%"
-     ],
      "boxShadow": [
       "rgba(48, 213, 200, 0.15) 0px 0px 5px 0px",
-      "none"
-     ]
-    }
-   },
-   {
-    "i": 139,
-    "tag": "div",
-    "text": "ACTIVE",
-    "d": {
-     "border": [
-      "1px solid rgb(236, 240, 241)",
-      "0px none rgb(236, 240, 241)"
+      "color(srgb 0.188235 0.835294 0.784314 / 0.2) 0px 0px 10px 0px"
      ]
     }
    },
@@ -7043,13 +5779,9 @@
       "rgb(158, 158, 158)",
       "rgb(236, 240, 241)"
      ],
-     "borderRadius": [
-      "0px",
-      "50%"
-     ],
      "boxShadow": [
       "rgba(48, 213, 200, 0.15) 0px 0px 5px 0px",
-      "none"
+      "color(srgb 0.188235 0.835294 0.784314 / 0.2) 0px 0px 10px 0px"
      ]
     }
    },
@@ -7148,57 +5880,6 @@
      "border": [
       "0px none rgb(44, 62, 80)",
       "0px none rgb(236, 240, 241)"
-     ]
-    }
-   }
-  ]
- },
- "Tooltip__liquidGlass": {
-  "count": 1,
-  "total": 5,
-  "diffs": [
-   {
-    "i": 4,
-    "tag": "span",
-    "text": "tooltip value",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
-     ]
-    }
-   }
-  ]
- },
- "Tooltip__viking": {
-  "count": 1,
-  "total": 5,
-  "diffs": [
-   {
-    "i": 4,
-    "tag": "span",
-    "text": "tooltip value",
-    "d": {
-     "border": [
-      "1px solid rgb(48, 213, 200)",
-      "0px none rgb(8, 26, 24)"
-     ]
-    }
-   }
-  ]
- },
- "Typography_1__liquidGlass": {
-  "count": 1,
-  "total": 15,
-  "diffs": [
-   {
-    "i": 14,
-    "tag": "label",
-    "text": "Label Text",
-    "d": {
-     "borderRadius": [
-      "12px",
-      "0px"
      ]
     }
    }

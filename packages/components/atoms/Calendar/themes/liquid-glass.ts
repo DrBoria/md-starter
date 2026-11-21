@@ -3,9 +3,9 @@ import { css } from "styled-components";
 export const liquidGlassTheme = css`
   background: ${({ theme }) => theme.colors.overlay};
   backdrop-filter: ${({ theme }) => theme.effects.texture};
-  border-radius: ${({ theme }) => theme.border.radius}px;
+  border-radius: ${({ theme }) => theme.border.radius};
   padding: ${({ theme }) => theme.offsets.section};
-  border: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.overlayActive};
+  border: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.overlayActive};
 
   .header-cell {
     background: transparent;

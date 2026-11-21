@@ -8,8 +8,8 @@ const floatUp = keyframes`
 export const liquidGlassTheme = css`
   background: ${({ theme }) => theme.colors.overlay};
   backdrop-filter: ${({ theme }) => theme.effects.texture};
-  border: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.overlayActive};
-  border-radius: ${({ theme }) => theme.border.radius}px;
+  border: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.overlayActive};
+  border-radius: ${({ theme }) => theme.border.radius};
   color: ${({ theme }) => theme.colors.sectionContent};
   box-shadow: ${({ theme }) => theme.shadows.notification};
   animation: ${floatUp} 0.3s ease-out forwards;

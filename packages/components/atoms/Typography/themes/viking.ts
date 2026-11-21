@@ -16,7 +16,7 @@ export const vikingTheme = css`
 
   label {
     background: ${({ theme }) => theme.colors.labelBackground};
-    border: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.sectionContent};
+    border: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.sectionContent};
     padding: ${({ theme }) => theme.offsets.elementContent};
     color: ${({ theme }) => theme.colors.labelContent};
   }

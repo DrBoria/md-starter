@@ -24,8 +24,8 @@ export const StyledInput = styled.input<TInputProps>`
   color: ${({ theme }) => theme.colors.sectionContent};
   font: ${basicFont};
   background: ${({ theme }) => theme.colors.overlay};
-  border: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.sectionContent};
-  border-radius: ${({ theme }) => theme.border.radius}px;
+  border: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.sectionContent};
+  border-radius: ${({ theme }) => theme.border.radius};
   
   &::placeholder {
     color: ${({ theme }) => theme.colors.labelContent};

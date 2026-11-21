@@ -3,7 +3,7 @@ import { css } from "styled-components";
 export const liquidGlassTheme = css<{ $active?: boolean }>`
   background: ${({ theme }) => theme.colors.overlay};
   backdrop-filter: ${({ theme }) => theme.effects.texture};
-  border: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.overlayActive};
+  border: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.overlayActive};
   border-radius: 50%;
   width: ${({ theme }) => theme.elements.icons.width};
   height: ${({ theme }) => theme.elements.icons.height};

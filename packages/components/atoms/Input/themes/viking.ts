@@ -4,11 +4,11 @@ export const vikingTheme = css`
   background-color: ${({ theme }) => theme.colors.overlay}; 
   background-image: ${({ theme }) => theme.effects.texture};
   border: none;
-  border-radius: ${({ theme }) => theme.border.radius}px;
+  border-radius: ${({ theme }) => theme.border.radius};
   color: ${({ theme }) => theme.colors.sectionContent};
   box-shadow: ${({ theme }) => theme.effects.depth.inner.medium};
   clip-path: ${({ theme }) => theme.geometry.shape};
-  border-bottom: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.disabled};
+  border-bottom: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.disabled};
 
   &::placeholder {
       color: ${({ theme }) => theme.colors.labelContent};

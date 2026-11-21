@@ -4,22 +4,22 @@ export const liquidGlassTheme = css`
   &[data-orientation="vertical"] {
      background: ${({ theme }) => theme.colors.overlay};
      backdrop-filter: ${({ theme }) => theme.effects.texture};
-     border: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.overlayActive};
-     border-radius: ${({ theme }) => theme.border.radius}px;
+     border: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.overlayActive};
+     border-radius: ${({ theme }) => theme.border.radius};
   }
 
   .tab-list {
      background: ${({ theme }) => theme.colors.overlayActive};
      
      &[data-orientation="vertical"] {
-        border-right: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.overlay};
+        border-right: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.overlay};
      }
   }
 
   .tab-button {
      transition: all 0.3s ease;
      opacity: 0.7;
-     border-radius: ${({ theme }) => theme.border.radius}px;
+     border-radius: ${({ theme }) => theme.border.radius};
      margin: ${({ theme }) => theme.offsets.elementContent};
      
      &:hover {
@@ -33,7 +33,7 @@ export const liquidGlassTheme = css`
          box-shadow: ${({ theme }) => theme.shadows.section};
          
          &[data-orientation="vertical"] {
-            border-left: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.sectionContent};
+            border-left: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.sectionContent};
          }
      }
   }

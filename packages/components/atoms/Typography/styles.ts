@@ -72,7 +72,7 @@ export const StyledLabel = styled.label<TWithBasicElementOffsets>`
   padding: ${({ theme }) => theme.offsets.elementContent};
   color: ${({ theme }) => theme.colors.labelContent};
   background-color: ${({ theme }) => theme.colors.labelBackground};
-  border-radius: ${({ theme }) => theme.border.radius}px;
+  border-radius: ${({ theme }) => theme.border.radius};
   
   ${themeStyles}
 `;

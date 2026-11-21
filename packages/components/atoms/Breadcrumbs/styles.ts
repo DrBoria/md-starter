@@ -38,7 +38,7 @@ export const ActiveBreadcrumb = styled.div`
   font-weight: 500;
   padding: ${({ theme }) => theme.offsets.elementContent};
   background-color: ${({ theme }) => theme.colors.overlay};
-  border-radius: ${({ theme }) => theme.border.radius}px;
+  border-radius: ${({ theme }) => theme.border.radius};
   
   /* Class for targeting in theme files */
   &.active-crumb { /* empty */ } 

@@ -9,7 +9,7 @@ export const SwitchLabel = styled.label<{ $size?: "small" | "default" }>`
   height: calc(${({ theme }) => theme.elements.form.height} * 0.48);
   cursor: pointer;
   background-color: ${({ theme }) => theme.colors.disabled};
-  border-radius: ${({ theme }) => theme.border.radius}px;
+  border-radius: ${({ theme }) => theme.border.radius};
   transition: 0.4s;
 
   /* Theme Support */
@@ -42,7 +42,7 @@ export const Slider = styled.span<{ $size?: "small" | "default" }>`
   inset: 0;
   background-color: transparent;
   transition: 0.4s;
-  border-radius: ${({ theme }) => theme.border.radius}px;
+  border-radius: ${({ theme }) => theme.border.radius};
   
   /* The Knob */
   &::before {

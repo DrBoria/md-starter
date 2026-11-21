@@ -15,11 +15,20 @@ export const PageNumber = styled.button<{ $active: boolean }>`
   background-color: ${({ $active, theme }) =>
     $active ? theme.colors.highlighted : theme.colors.overlay};
   color: ${({ $active, theme }) => ($active ? theme.colors.highlightedContent : theme.colors.sectionContent)};
-  border: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.disabled};
+  /*
+   * The border width and radius are COMPLETE CSS lengths from the theme
+   * (README §5.4). The colour traces the button's own content colour
+   * (currentColor), which is the entityContent pair per README §4.1 — the
+   * baseline used the legacy colors.disabled token, so the accent/selection
+   * border adopts the pair colour instead of a stored grey (decision В1).
+   * An explicit border on every button also prevents the browser's native
+   * 2px outset button border from leaking through.
+   */
+  border: ${({ theme }) => theme.border.size} solid currentColor;
   margin: 0 ${({ theme }) => theme.offsets.elementContent};
   padding: ${({ theme }) => theme.offsets.elementContent};
   cursor: pointer;
-  border-radius: ${({ theme }) => theme.border.radius}px;
+  border-radius: ${({ theme }) => theme.border.radius};
   font-weight: ${({ $active }) => ($active ? "bold" : "normal")};
 
   &:hover {
@@ -47,7 +56,8 @@ export const ArrowButton = styled.button`
   }
 
   &:disabled {
-  border: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.disabled};
+    /* Border traces the disabled content colour (state, not a stored zone). */
+    border: ${({ theme }) => theme.border.size} solid currentColor;
     color: ${({ theme }) => theme.colors.disabled};
     cursor: not-allowed;
   }

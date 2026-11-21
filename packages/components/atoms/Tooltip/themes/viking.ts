@@ -8,7 +8,7 @@ const fadeIn = keyframes`
 export const vikingTheme = css`
   background: ${({ theme }) => theme.colors.section};
   color: ${({ theme }) => theme.colors.highlightedContent};
-  border: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.highlighted};
+  border: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.highlighted};
   border-radius: 0;
   font-family: ${({ theme }) => theme.fontFamily};
   text-transform: uppercase;

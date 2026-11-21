@@ -2,7 +2,7 @@ import { css } from "styled-components";
 
 export const vikingTheme = css`
   &[data-orientation="vertical"] {
-     border: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.sectionContent};
+     border: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.sectionContent};
      background: ${({ theme }) => theme.colors.section};
   }
 
@@ -10,7 +10,7 @@ export const vikingTheme = css`
      background: ${({ theme }) => theme.colors.overlay};
      
      &[data-orientation="vertical"] {
-        border-right: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.sectionContent};
+        border-right: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.sectionContent};
      }
   }
 
@@ -33,11 +33,11 @@ export const vikingTheme = css`
          color: ${({ theme }) => theme.colors.highlighted};
          
          &[data-orientation="horizontal"] {
-            border-bottom: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.highlighted};
+            border-bottom: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.highlighted};
          }
          
          &[data-orientation="vertical"] {
-            border-left: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.highlighted};
+            border-left: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.highlighted};
             background: ${({ theme }) => theme.colors.overlayActive};
          }
      }

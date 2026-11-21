@@ -20,7 +20,7 @@ export const TabsContainer = styled.div<{ $orientation: 'horizontal' | 'vertical
       `}
       min-height: 0;
       border: ${theme.border.size} solid ${theme.colors.sectionContent};
-      border-radius: ${theme.border.radius}px;
+      border-radius: ${theme.border.radius};
       background: ${theme.colors.section};
       overflow: hidden;
   `}

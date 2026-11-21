@@ -3,8 +3,8 @@ import { css } from "styled-components";
 export const liquidGlassTheme = css`
   background: ${({ theme }) => theme.colors.overlay};
   backdrop-filter: ${({ theme }) => theme.effects.texture};
-  border: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.overlayActive};
-  border-radius: ${({ theme }) => theme.border.radius}px;
+  border: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.overlayActive};
+  border-radius: ${({ theme }) => theme.border.radius};
   color: ${({ theme }) => theme.colors.sectionContent};
   transition: all 0.3s ease;
   

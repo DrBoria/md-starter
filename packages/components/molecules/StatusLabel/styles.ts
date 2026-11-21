@@ -11,6 +11,9 @@ export const StateContainer = styled.div<{ $status?: string }>`
   gap: ${({ theme }) => theme.offsets.elementContent};
   position: relative;
   padding: ${({ theme }) => theme.offsets.elementContent};
+  /* The badge is a section surface separated from its neighbours by a border
+     in the section content colour (В3); the radius is the theme's. */
+  border: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.sectionContent};
   border-radius: ${({ theme }) => theme.border.radius};
   background-color: ${({ $status = "", theme }) => theme.colors.status?.[$status]?.background ?? theme.colors.section};
   color: ${({ $status = "", theme }) => theme.colors.status?.[$status]?.content ?? theme.colors.sectionContent};
@@ -23,8 +26,14 @@ export const StateContainer = styled.div<{ $status?: string }>`
 export const StatusDot = styled.div`
   width: ${({ theme }) => theme.elements.icons.width};
   height: ${({ theme }) => theme.elements.icons.height};
-  border-radius: 50%;
+  /* The dot's silhouette is the theme's surface radius: viking (0) is square,
+     glass (12px, clamped to half the 20px dot) is round. */
+  border-radius: ${({ theme }) => theme.border.radius};
   background-color: currentColor;
+  /* The baseline viking dot carried a weak accent glow; glow is a shadow in
+     the accent colour, derived — the same pattern the Button uses (README §5.3).
+     The blur radius is derived from the dot size (half of it), not stored. */
+  box-shadow: 0 0 calc(${({ theme }) => theme.elements.icons.width} / 2) color-mix(in srgb, ${({ theme }) => theme.colors.highlighted} 20%, transparent);
   position: relative;
   flex-shrink: 0;
 `;
