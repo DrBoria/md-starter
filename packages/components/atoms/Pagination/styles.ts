@@ -43,7 +43,7 @@ export const ArrowButton = styled.button`
 
   &:hover {
     color: ${({ theme }) => theme.colors.highlightedContent};
-    text-shadow: ${({ theme }) => theme.shadows.small};
+    text-shadow: ${({ theme }) => theme.shadows.content};
   }
 
   &:disabled {

@@ -73,11 +73,6 @@ export interface ThemeInterface<TStatus extends string = string> {
         notification: string;
         /** The only shadow placed on entityContent — a text-shadow: ink/blots or text glow (README §5.2). */
         content: string;
-
-        /** Legacy size scale — kept until components stop reading it (README §5.2). */
-        small: string;
-        medium: string;
-        large: string;
     };
 
     /**
@@ -186,13 +181,32 @@ export interface ThemeInterface<TStatus extends string = string> {
          * mechanism that paints it.
          */
         shape: string;
+        /**
+         * What the object IMPRINTS on its surroundings: a ready CSS fragment a
+         * component places into `::before`/`::after` (an inner outline, an
+         * engraved frame). `'none'` when the theme leaves no impression
+         * (README §5.4). It is theme DATA, computed from the theme's own
+         * shape/colour/border values — never hardcoded in a component.
+         */
+        imprint: string;
     };
 
     font: {
+        /** Font family per role. There is no `code` role: a code surface is a
+         * ZONE THEME whose `text` role IS monospace (README §5.5, §6). */
         family: {
             text: string;
             title: string;
-            code: string;
+        };
+        /** Font weight per role (`'400'`, `'700'`), applied where that role is painted. */
+        weight: {
+            text: string;
+            title: string;
+        };
+        /** `text-transform` per role (`'none'`, `'uppercase'`, …). */
+        transform: {
+            text: string;
+            title: string;
         };
         sizes: {
             small: string;

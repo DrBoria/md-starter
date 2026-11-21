@@ -21,7 +21,7 @@ export const FilterDropdown = styled.div`
   min-width: ${({ theme }) => theme.screens.mobile.width}px;
   padding: ${({ theme }) => `calc(2 * ${theme.offsets.elementContent})`};
   background-color: ${({ theme }) => theme.colors.section};
-  box-shadow: ${({ theme }) => theme.shadows.medium};
+  box-shadow: ${({ theme }) => theme.shadows.notification};
   border-radius: ${({ theme }) => `calc(2 * ${theme.variables.border.radius}px)`};
   z-index: ${({ theme }) => theme.zIndex.overlay};
 `;

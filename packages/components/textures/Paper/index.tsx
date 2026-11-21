@@ -22,7 +22,7 @@ export const PaperTexture = () => (
 export const PaperContainer = styled.div`
   background-color: ${({ theme }) => theme.colors.section};
   background-image: ${({ theme }) => theme.effects.texture};
-  box-shadow: ${({ theme }) => theme.shadows.large};
+  box-shadow: ${({ theme }) => theme.shadows.section};
   color: ${({ theme }) => theme.colors.sectionContent};
   font-family: ${({ theme }) => theme.font.family.title};
   box-sizing: border-box;

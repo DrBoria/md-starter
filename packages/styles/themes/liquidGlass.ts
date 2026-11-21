@@ -2,6 +2,19 @@
 import type { ThemeInterface } from './types';
 import baseTheme from './baseTheme';
 
+// Border thickness shared by every glass surface and the imprint frame.
+const liquidGlassBorderSize = '1px';
+// Corner radius of every glass surface; the imprint frame follows it.
+const liquidGlassRadius = '12px';
+// Glass text colour; the imprint frame traces it.
+const liquidGlassSectionContent = '#1f2937';
+
+// What a glass surface imprints on itself: a 1px frame at the very edge, in the
+// content colour, following the corner radius. opacity 0.35 keeps it a subtle
+// glass rim instead of a competing border (the frame is required by design).
+const liquidGlassImprint = (() =>
+  `content: ''; position: absolute; inset: 0; pointer-events: none; border: ${liquidGlassBorderSize} solid ${liquidGlassSectionContent}; border-radius: ${liquidGlassRadius}; opacity: 0.35;`)();
+
 const liquidGlass = {
   theme: 'liquidGlass',
 
@@ -13,19 +26,16 @@ const liquidGlass = {
     animatedElements: 10,
   },
   border: {
-    radius: '12px',
-    size: '1px',
+    radius: liquidGlassRadius,
+    size: liquidGlassBorderSize,
   },
   shadows: {
-    // Zones by semantics (README §5.2); the size scale is legacy kept for
-    // components that still read it.
+    // Shown by zone of application (README §5.2); the `small/medium/large`
+    // scale is gone — a shadow is named after where it is applied.
     section: '0 2px 4px rgba(0,0,0,0.1)',
     notification: '0 8px 16px rgba(0,0,0,0.2)',
     // Subtle text-shadow derived from `colors.sectionContent` (#1f2937 → rgb(31,41,55)).
     content: '0 1px 2px rgba(31, 41, 55, 0.25)',
-    small: '0 2px 4px rgba(0,0,0,0.1)',
-    medium: '0 4px 8px rgba(0,0,0,0.15)',
-    large: '0 8px 16px rgba(0,0,0,0.2)',
   },
 
   animation: {
@@ -46,7 +56,7 @@ const liquidGlass = {
 
   colors: {
     section: 'rgb(255 255 255 / 20%)',
-    sectionContent: '#1f2937',
+    sectionContent: liquidGlassSectionContent,
     overlay: 'rgba(0, 0, 0, 0.05)',
     overlayActive: 'rgba(0, 0, 0, 0.1)',
     highlighted: '#3b82f6',
@@ -110,13 +120,25 @@ const liquidGlass = {
 
   geometry: {
     shape: 'none',
+    // The required glass frame, built from this theme's own content colour,
+    // border thickness and corner radius above.
+    imprint: liquidGlassImprint,
   },
 
   font: {
+    // Roles only: a code surface is a zone theme, not a `code` family.
     family: {
       text: '"Inter", sans-serif',
       title: '"Inter", sans-serif',
-      code: 'monospace',
+    },
+    // Inter stays regular-weight and sentence-case: a calm, neutral body.
+    weight: {
+      text: '400',
+      title: '400',
+    },
+    transform: {
+      text: 'none',
+      title: 'none',
     },
     sizes: baseTheme.font.sizes,
     spacing: 'normal',

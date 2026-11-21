@@ -342,9 +342,11 @@ and `font`.
 |---|---|
 | `color` | `colors.<entity>Content` |
 | `fill`, `stroke` (icons) | `colors.<entity>Content` (or `currentColor`) |
-| `font-family` | `font.family.text / title / code` |
+| `font-family` | `font.family.text / title` — there is no `code` role: a code surface is a zone theme whose `text` role IS monospace (§6) |
 | `font-size` | `font.sizes.*` (the only allowed scale — typographic, it is universal) |
-| `font-weight`, `letter-spacing`, `line-height`, `text-transform` | `font.*` / the theme |
+| `font-weight` | `font.weight.text / title` — weight per typographic role |
+| `text-transform` | `font.transform.text / title` — casing per typographic role |
+| `letter-spacing`, `line-height` | `font.spacing` / the theme |
 | `text-shadow` | `shadows.content` — the content effect: ink/blots, text glow (§5.2) |
 | `text-decoration` | component semantics (a link), not the theme |
 
@@ -433,8 +435,9 @@ them today):
 
 ### 5.2. `shadows` — by zone of application, not by size
 
-`small / medium / large` is a scale without meaning: nobody knows which is
-which. A shadow is named after the zone it applies to:
+The old `small / medium / large` scale is **deleted**: it was a scale without
+meaning — nobody knew which was which. Every reader has been migrated. A shadow
+is now named only after the zone it applies to:
 
 ```ts
 shadows: {
@@ -492,25 +495,26 @@ and go away:
 Rule: an effect enters the contract only if it is a universal browser
 mechanism (texture, state, zone shadow). Invented intensity scales — no.
 
-### 5.4. `geometry` — the entity silhouette, one field `shape`
+### 5.4. `geometry` — the silhouette and the imprint
 
-What it is now: `geometry.radius` duplicates `border.radius`; `ragged` is a
-`clip-path` of a torn edge (viking parchment); `cut` is a `clip-path` with
-cut corners (used by viking modals). `border.cut` (`'10px'`) is the cut size
-the polygon is built from. The whole group is **the silhouette of an entity
+What it was: `geometry.radius` duplicated `border.radius`; `ragged` was a
+`clip-path` of a torn edge (viking parchment); `cut` was a `clip-path` with cut
+corners (used by viking modals). `border.cut` (`'10px'`) was the cut size the
+polygon was built from. The whole group was **the silhouette of an entity
 surface**, smeared over three fields plus a radius duplicate.
 
-The target is one field:
+The target is two fields:
 
 ```ts
-geometry: {
-  shape: string; // 'none' | polygon(...) | path(...) — the silhouette of any entity
+type {
+  shape: string;   // 'none' | polygon(...) | path(...) — the silhouette of any entity
+  imprint: string; // 'none' (empty) | a ready CSS fragment placed into ::before/::after
 }
 ```
 
-The name is `shape`, not `clipPath`: the contract names the meaning (WHAT —
-the surface silhouette), not the CSS mechanism (HOW — `clip-path`). The
-mechanism is a component/theme detail.
+`shape` — the silhouette itself. The name is `shape`, not `clipPath`: the
+contract names the meaning (WHAT — the surface silhouette), not the CSS
+mechanism (HOW — `clip-path`). The mechanism is a component/theme detail.
 
 - `radius` lives only in `border.radius` (the duplicate is removed);
 - `ragged` and `cut` are two special cases of one silhouette; a theme picks
@@ -519,11 +523,27 @@ mechanism is a component/theme detail.
   theme, not a contract field; it belongs next to the silhouette, in the
   theme that builds it.
 
-`border` stays: `radius` + `size` is enough.
+`imprint` — **what the object imprints on its surroundings**: an engraved
+outline, an inner frame, the trace the object leaves on itself. It is one ready
+CSS fragment (declarations only, no selector) that a component places into a
+`::before`/`::after` pseudo-element. `'none'` is the empty string — the
+pseudo-element then carries no declarations. Semantics:
 
-A group with one field is fine: empty "for the future" fields are exactly the
-variable breeding §7 forbids. If themes ever need another geometric
-characteristic, run the same filter as for `effects` first:
+- the fragment is **theme DATA**, computed inside the theme from that theme's
+  own values (`geometry.shape`, `border.size`, `colors.highlighted`,
+  `colors.sectionContent`, `border.radius`). A theme may build it from its own
+  constants; a **component may not** — it only attaches `theme.geometry.imprint`
+  to the pseudo-element (that wiring lands with each component's migration);
+- the fragment carries the geometry of the impression itself
+  (`content`, `position`, `inset`, `pointer-events: none`, `border`,
+  `border-radius`/`clip-path`, `opacity`), so the component stays shape-agnostic;
+- it is decoration of the surface, not a shadow and not a border: those stay in
+  `shadows.*` and `border.*`.
+
+A group with one or two fields is fine: empty "for the future" fields are
+exactly the variable breeding §7 forbids. `border` stays: `radius` + `size` is
+enough. If themes ever need another geometric characteristic, run the same
+filter as for `effects` first:
 
 1. is it a **dimension** of the zone (width/height/aspect-ratio)? → `elements.*`, not geometry;
 2. is it a **border** property (rounding, thickness)? → `border.*`;
@@ -534,7 +554,9 @@ characteristic, run the same filter as for `effects` first:
 ### 5.5. What we do not touch
 
 `zIndex` (named layers), `border.radius/size`, `font` (families by purpose:
-text/title/code + the typographic scale), `offsets` (semantic zones),
+text/title — there is no `code` role, a code surface is a zone theme whose
+`text` role is monospace — plus per-role `weight`/`transform` and the
+typographic scale), `offsets` (semantic zones),
 `variables` (numeric sources for CSS variables), `screens`, `elements` —
 already follow the rules.
 
@@ -571,34 +593,71 @@ linter's, not TypeScript's.
 
 ## 6. How themes are componentised
 
-Component structure (examples: `forms/Button`, `forms/Calendar`):
+A component folder stays flat and design-agnostic:
 
 ```
 Component/
   index.tsx        // logic and markup, knows nothing about the visual
-  styles.ts        // base styles on the theme contract + theme selection
-  themes/
-    viking.ts      // a css fragment adding the theme's specifics
-    liquid-glass.ts
+  styles.ts        // styled-components reading ONLY theme-contract fields
+  index.md         // usage docs
 ```
 
-`styles.ts` holds only what is the same in every theme (layout, attaching
-entities, offsets, states) and attaches the theme fragment:
+`styles.ts` reads **only** the contract fields of §5 — entities
+(`colors.section`/`sectionContent`, `highlighted`/`highlightedContent`),
+`shadows.*`, `border.*`, `geometry.*`, `effects.*`, `font.*`, `offsets.*`,
+`elements.*`, `zIndex.*`. It never branches on `theme.theme` and never contains
+a per-theme fragment: there are **no `themes/` folders inside components** and
+**no theme-name gates** (`theme.theme === 'viking' && …`) any more. That pattern
+was the antipattern this rewrite removes — it turned every component into a
+catalogue of designs and made a new design an edit in every folder.
 
-```ts
-${({ theme }) => theme.theme === 'viking' && vikingTheme}
-${({ theme }) => theme.theme === 'liquid-glass' && liquidGlassTheme}
-```
+Theme-specific decoration comes from **theme data**, not from component code:
 
-A theme fragment may touch only properties from the §4 categories and only
-through the theme contract. If a theme fragment needs a hardcoded colour or
-a magic number, the contract is missing something — that is discussed
-separately, not smuggled into the component.
+- **silhouette and imprint** — `geometry.shape` gives the surface its outline;
+  `geometry.imprint` is a ready `::before`/`::after` fragment the component
+  attaches as-is (an engraved outline, a glass frame). The theme computed it
+  from its own values (§5.4), the component only attaches it.
+- **texture and states** — `effects.texture` is the surface texture (`none`, a
+  `url`, a `blur`); `effects.interaction.hover/active/focus/disabled` are ready
+  state fragments the component attaches to `:hover`/`:active`/`:focus-visible`/
+  `:disabled`. A pressed-in look therefore lives ONLY in
+  `interaction.active`, never in the resting styles.
+- **shadows by zone** — `shadows.section` for a resting surface,
+  `shadows.notification` for anything that floats above the page,
+  `shadows.content` for a text-shadow on `entityContent` (§5.2).
+- **typographic roles** — `font.family/weight/transform.{text,title}` decide the
+  family, weight and casing per role; a component picks the role, not the font.
 
-Tone/weight/size (`$tone`, `$weight`, `$size`) are component semantics. A tone
-maps onto the two contract pairs (`active` → `highlighted`, `passive` →
+Tone/weight/size props (`$tone`, `$weight`, `$size`) are component semantics. A
+tone maps onto the two contract pairs (`active` → `highlighted`, `passive` →
 `section`) or onto a key of the application's open status map (§3.4); weight
 and size map onto offsets. Never onto "colours in general".
+
+### Zone themes: one situation, one nested provider
+
+When a **subtree** is a different design situation, it gets its own **zone
+theme** — a complete `ThemeInterface` based on `baseTheme` — and a nested
+`ThemeProvider` switches the whole subtree onto it (§2). The component stays
+unchanged: it keeps reading `theme.font.family.text`, `theme.colors.section`,
+etc.; only the provider above it changed.
+
+The reference case is `packages/styles/themes/codeEditor.ts`: a code surface is
+its own situation, so both of its font roles resolve to `monospace` (there is no
+`code` family in the contract). `HtmlEditor` nests
+`<ThemeProvider theme={codeEditor}>` around the editor surface only — the Save
+button stays outside, because it is page UI, not part of the code zone:
+
+```tsx
+<ThemeProvider theme={codeEditor}>
+  <CodeEditorContainer>
+    <CodeEditor />
+  </CodeEditorContainer>
+</ThemeProvider>
+<Button text="Save changes" onClick={onSave} />
+```
+
+The component itself is untouched by the switch: `styles.ts` still reads
+`theme.font.family.text`, which now resolves to monospace inside the zone.
 
 ## 7. Checklist: a new variable or a new theme?
 

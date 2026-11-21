@@ -15,7 +15,7 @@ const SuggestionList = styled.ul<{ $suggestionsPosition: TPosition }>`
   z-index: 1000;
   max-height: ${({ theme }) => theme.elements.form.height};
   overflow-y: auto;
-  box-shadow: ${({ theme }) => theme.shadows.small};
+  box-shadow: ${({ theme }) => theme.shadows.notification};
   top: ${({ $suggestionsPosition, theme }) =>
     `calc(${$suggestionsPosition.top} * ${theme.elements.form.height} + ${$suggestionsPosition.top}px)`};
   left: ${({ $suggestionsPosition, theme }) =>

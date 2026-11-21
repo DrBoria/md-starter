@@ -12,7 +12,7 @@ const LabelContainer = styled.div`
   gap: ${({ theme }) => theme.offsets.betweenElements};
   padding: ${({ theme }) => theme.offsets.elementContent};
   border-radius: ${({ theme }) => theme.border.radius}px;
-  box-shadow: ${({ theme }) => theme.shadows.small};
+  box-shadow: ${({ theme }) => theme.shadows.section};
   background-color: ${({ theme }) => theme.colors.highlighted};
   color: ${({ theme }) => theme.colors.highlightedContent};
 `;

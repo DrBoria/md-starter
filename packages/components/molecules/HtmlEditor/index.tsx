@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import dynamic from "next/dynamic";
-import { useTheme } from "styled-components";
+import { ThemeProvider } from "styled-components";
 import { Button } from "@md/components/button";
+import { codeEditor } from "@md/styles";
 import { CodeEditorContainer } from "./styles";
 
 // Dynamic import for CodeEditor to avoid SSR issues
@@ -32,7 +33,6 @@ const HtmlEditor = ({
   value: externalValue,
   setValue: externalSetValue,
 }: THtmlEditorProps) => {
-  const theme = useTheme();
   const [localValue, setLocalValue] = useState(initialValue || "");
   const [isPristine, setIsPristine] = useState(true);
 
@@ -55,20 +55,25 @@ const HtmlEditor = ({
 
   return (
     <>
-      <CodeEditorContainer $fullHeight={fullHeight}>
-        <CodeEditor
-          language="html"
-          value={value}
-          onChange={handleChange}
-          style={{
-            fontSize: theme.font.sizes.small,
-            lineHeight: "1.5",
-            backgroundColor: "transparent",
-            width: "max-content",
-            fontFamily: theme.font.family.code,
-          }}
-        />
-      </CodeEditorContainer>
+      {/* The code surface is its own zone: a nested provider switches the
+          whole subtree onto the codeEditor theme (README §2). The Save button
+          stays outside — it is page UI, not code surface. */}
+      <ThemeProvider theme={codeEditor}>
+        <CodeEditorContainer $fullHeight={fullHeight}>
+          <CodeEditor
+            language="html"
+            value={value}
+            onChange={handleChange}
+            style={{
+              fontSize: codeEditor.font.sizes.small,
+              lineHeight: "1.5",
+              backgroundColor: "transparent",
+              width: "max-content",
+              fontFamily: codeEditor.font.family.text,
+            }}
+          />
+        </CodeEditorContainer>
+      </ThemeProvider>
       {!externalSetValue && (
         <Button
           text="Save changes"

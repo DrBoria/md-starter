@@ -8,7 +8,7 @@ export const liquidGlassTheme = css`
   
   &:hover {
     border-bottom: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.sectionContent};
-    box-shadow: ${({ theme }) => theme.shadows.small};
+    box-shadow: ${({ theme }) => theme.shadows.section};
     background: ${({ theme }) => theme.colors.overlay};
     border-radius: ${({ theme }) => theme.border.radius}px;
     padding: 0 ${({ theme }) => theme.offsets.elementContent};

@@ -16,7 +16,9 @@ export const CodeEditorContainer = styled.div<{ $fullHeight?: boolean }>`
   background-color: ${({ theme }) => theme.colors.section};
   backdrop-filter: ${({ theme }) => theme.effects.texture};
   box-shadow: ${({ theme }) => theme.shadows.section};
-  font-family: ${({ theme }) => theme.font.family.code};
+  /* The editor frame lives inside the code-editor zone theme, whose text
+     role IS monospace (there is no code family, README §5.5). */
+  font-family: ${({ theme }) => theme.font.family.text};
 
   pre {
     background-color: transparent;

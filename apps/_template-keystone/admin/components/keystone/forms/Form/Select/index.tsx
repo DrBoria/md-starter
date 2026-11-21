@@ -44,7 +44,7 @@ const Dropdown = styled.ul`
   margin-top: ${({ theme }) => theme.offsets.elementContent};
   border-radius: ${({ theme }) => theme.border.radius}px;
   z-index: 1;
-  box-shadow: ${({ theme }) => theme.shadows.small};
+  box-shadow: ${({ theme }) => theme.shadows.notification};
 `;
 
 const DropdownItem = styled.li<{ $highlighted: boolean }>`

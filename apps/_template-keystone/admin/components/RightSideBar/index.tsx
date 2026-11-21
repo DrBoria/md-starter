@@ -63,7 +63,7 @@ const RightSideBarContainer = styled.div<{ $isClosing?: boolean }>`
   width: ${({ theme }) => theme.elements.sidebar.width}; /* 740px approx */
   height: 100%;
   overflow-y: auto;
-  box-shadow: ${({ theme }) => theme.shadows.medium};
+  box-shadow: ${({ theme }) => theme.shadows.notification};
   animation: ${({ $isClosing }) => ($isClosing ? slideOutAnimation : slideInAnimation)} 0.2s forwards;
 `;
 

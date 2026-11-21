@@ -6,7 +6,7 @@ export const liquidGlassTheme = css`
     font-weight: 700;
     letter-spacing: ${({ theme }) => theme.font.spacing};
     color: ${({ theme }) => theme.colors.sectionContent};
-    text-shadow: ${({ theme }) => theme.shadows.small};
+    text-shadow: ${({ theme }) => theme.shadows.content};
   }
 
   label {

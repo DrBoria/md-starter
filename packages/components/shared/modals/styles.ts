@@ -69,7 +69,7 @@ export const ModalContainer = styled.div<{ $isClosing: boolean, $fullScreen?: bo
   /* Base styles */
   border-radius: ${({ theme }) => theme.border.radius}px;
   border: none;
-  box-shadow: ${({ theme }) => theme.shadows.large};
+  box-shadow: ${({ theme }) => theme.shadows.notification};
   z-index: 1000;
   
   /* Animations */

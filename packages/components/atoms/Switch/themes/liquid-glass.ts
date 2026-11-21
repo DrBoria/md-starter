@@ -10,7 +10,7 @@ export const liquidGlassTheme = css`
      background-color: transparent;
      
      &::before {
-        box-shadow: ${({ theme }) => theme.shadows.small};
+        box-shadow: ${({ theme }) => theme.shadows.section};
         background: ${({ theme }) => theme.colors.highlighted};
      }
   }

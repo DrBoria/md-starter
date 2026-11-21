@@ -18,7 +18,7 @@ export const ToastItem = styled.div<{ $tone?: 'positive' | 'negative' | 'warning
   padding: ${({ theme }) => theme.offsets.elementContent};
   background: ${({ theme }) => theme.colors.sectionContent};
   border-radius: ${({ theme }) => theme.border.radius}px;
-  box-shadow: ${({ theme }) => theme.shadows.medium};
+  box-shadow: ${({ theme }) => theme.shadows.notification};
   display: flex;
   flex-direction: column;
   gap: ${({ theme }) => theme.offsets.elementContent};

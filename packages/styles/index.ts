@@ -2,7 +2,8 @@ export { default as ThemeProvider } from './ThemeProviderWrapper';
 
 export {
     viking,
-    liquidGlass
+    liquidGlass,
+    codeEditor
 } from './themes'
 
 export {

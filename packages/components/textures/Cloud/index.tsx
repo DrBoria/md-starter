@@ -126,7 +126,7 @@ export const CloudBase = styled.div`
   width: 100%;
   height: 100%;
   filter: url('data:image/svg+xml;utf8,${encodedFilter}#filter-base');
-  box-shadow: ${({ theme }) => theme.shadows.large};
+  box-shadow: ${({ theme }) => theme.shadows.notification};
 `;
 
 export const CloudBack = styled.div`
@@ -135,7 +135,7 @@ export const CloudBack = styled.div`
   height: 50%;
   width: 100%;
   filter: url('data:image/svg+xml;utf8,${encodedFilter}#filter-back');
-  box-shadow: ${({ theme }) => theme.shadows.small};
+  box-shadow: ${({ theme }) => theme.shadows.notification};
 `;
 
 export const CloudMid = styled.div`
@@ -144,7 +144,7 @@ export const CloudMid = styled.div`
   width: 100%;
   height: 50%;
   filter: url('data:image/svg+xml;utf8,${encodedFilter}#filter-mid');
-  box-shadow: ${({ theme }) => theme.shadows.medium};
+  box-shadow: ${({ theme }) => theme.shadows.notification};
 `;
 
 export const CloudFront = styled.div`
@@ -154,7 +154,7 @@ export const CloudFront = styled.div`
   width: 100%;
   height: 50%;
   filter: url('data:image/svg+xml;utf8,${encodedFilter}#filter-front');
-  box-shadow: ${({ theme }) => theme.shadows.large};
+  box-shadow: ${({ theme }) => theme.shadows.notification};
 `;
 
 export type ICloudProps = { $size?: 'small' | 'big' | 'medium', $position?: ('top' | 'left' | 'bottom' | 'right')[], $isinitial?: boolean, $top?: number, $left?: number, $manual?: boolean, $direction?: 'left' | 'right' };

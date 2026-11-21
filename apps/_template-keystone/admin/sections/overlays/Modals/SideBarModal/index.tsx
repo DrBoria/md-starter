@@ -78,7 +78,7 @@ const SideBarModalContainer = styled.div<{ $isClosing?: boolean }>`
   width: ${({ theme }) => theme.elements.modal.width};
   height: 100%;
   overflow-y: auto;
-  box-shadow: ${({ theme }) => theme.shadows.medium};
+  box-shadow: ${({ theme }) => theme.shadows.notification};
   ${(props) =>
     props.$isClosing ? `${slideOutAnimation}` : `${slideInAnimation}`};
 `;

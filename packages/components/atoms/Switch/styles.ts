@@ -27,7 +27,7 @@ export const SwitchInput = styled.input<{ $size?: "small" | "default" }>`
   }
 
   &:focus + .switch-slider {
-    box-shadow: ${({ theme }) => theme.shadows.small};
+    box-shadow: ${({ theme }) => theme.shadows.section};
   }
 
   &:checked + .switch-slider::before {

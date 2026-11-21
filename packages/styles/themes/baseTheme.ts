@@ -35,14 +35,11 @@ const base = {
     size: 'var(--border-size)',
   },
   shadows: {
-    // Zones by semantics (README §5.2); the size scale is legacy kept for
-    // components that still read it.
+    // Shown by zone of application (README §5.2); the `small/medium/large`
+    // scale is gone — a shadow is named after where it is applied.
     section: '0 2px 4px rgba(0,0,0,0.1)',
     notification: '0 8px 16px rgba(0,0,0,0.2)',
     content: '0 1px 2px rgba(0,0,0,0.3)',
-    small: '0 2px 4px rgba(0,0,0,0.1)',
-    medium: '0 4px 8px rgba(0,0,0,0.15)',
-    large: '0 8px 16px rgba(0,0,0,0.2)',
   },
 
   animation: {
@@ -61,9 +58,19 @@ const base = {
     },
   },
   font: {
+    // Roles only (text/title); a code surface is a zone theme whose `text`
+    // role is monospace, so there is no `code` family here (README §5.5).
     family: {
       ...font.family,
-      code: 'monospace',
+    },
+    // Abstract default: plain body weight for text, bold headings, no casing.
+    weight: {
+      text: '400',
+      title: '700',
+    },
+    transform: {
+      text: 'none',
+      title: 'none',
     },
     sizes: {
       small: "0.875rem",
@@ -143,6 +150,9 @@ const base = {
 
   geometry: {
     shape: 'none',
+    // The abstract default leaves no imprint: an empty fragment attaches
+    // nothing to ::before/::after (README §5.4).
+    imprint: '',
   },
 
   variables: {

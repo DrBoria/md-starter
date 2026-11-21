@@ -9,5 +9,5 @@ export const liquidGlassTheme = css`
   backdrop-filter: ${({ theme }) => theme.effects.texture};
   margin-top: ${({ theme }) => theme.offsets.elementContent};
   font-size: ${({ theme }) => theme.font.sizes.small};
-  box-shadow: ${({ theme }) => theme.shadows.small};
+  box-shadow: ${({ theme }) => theme.shadows.section};
 `;

@@ -13,7 +13,7 @@ export const StyledHeader = styled.header<{ $zIndex?: ZIndexName }>`
   display: flex;
   justify-content: center;
   align-items: center;
-  box-shadow: ${({ theme }: { theme: ThemeInterface }) => theme.shadows.medium};
+  box-shadow: ${({ theme }: { theme: ThemeInterface }) => theme.shadows.section};
   z-index: ${({ theme, $zIndex }: { theme: ThemeInterface, $zIndex?: ZIndexName }) => $zIndex ? theme.zIndex[$zIndex] : theme.zIndex.content};
 
   /* Theme Support */

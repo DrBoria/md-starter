@@ -30,7 +30,7 @@ export const liquidGlassTheme = css`
      &[data-state="active"] {
          opacity: 1;
          background: ${({ theme }) => theme.colors.overlayActive};
-         box-shadow: ${({ theme }) => theme.shadows.small};
+         box-shadow: ${({ theme }) => theme.shadows.section};
          
          &[data-orientation="vertical"] {
             border-left: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.sectionContent};
