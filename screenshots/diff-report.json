@@ -1,0 +1,5506 @@
+{
+ "Button_1__liquidGlass": {
+  "count": 61,
+  "total": 62,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassButton TonesAc",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Button TonesActivePassive",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "div",
+    "text": "Button TonesActivePassive",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "h2",
+    "text": "Button Tones",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "div",
+    "text": "ActivePassiveNeutralPosit",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "button",
+    "text": "Active",
+    "d": {
+     "borderRadius": [
+      "0px",
+      "12px"
+     ],
+     "boxShadow": [
+      "none",
+      "rgba(0, 0, 0, 0.1) 0px 2px 4px 0px, color(srgb 0.231373 0.509804 0.964706 / 0.2) 0px 0px 10px 0px"
+     ],
+     "backdropFilter": [
+      "none",
+      "blur(10px)"
+     ],
+     "fontFamily": [
+      "Arial",
+      "Inter, sans-serif"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "span",
+    "text": "Active",
+    "d": {
+     "fontFamily": [
+      "Arial",
+      "Inter, sans-serif"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "button",
+    "text": "Passive",
+    "d": {
+     "borderRadius": [
+      "0px",
+      "12px"
+     ],
+     "boxShadow": [
+      "none",
+      "rgba(0, 0, 0, 0.1) 0px 2px 4px 0px, color(srgb 0.231373 0.509804 0.964706 / 0.2) 0px 0px 10px 0px"
+     ],
+     "backdropFilter": [
+      "none",
+      "blur(10px)"
+     ],
+     "fontFamily": [
+      "Arial",
+      "Inter, sans-serif"
+     ]
+    }
+   }
+  ]
+ },
+ "Button_1__viking": {
+  "count": 61,
+  "total": 62,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingButton TonesActiveP",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Button TonesActivePassive",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "div",
+    "text": "Button TonesActivePassive",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "h2",
+    "text": "Button Tones",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "div",
+    "text": "ActivePassiveNeutralPosit",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "button",
+    "text": "Active",
+    "d": {
+     "boxShadow": [
+      "rgba(0, 0, 0, 0.6) 1px 1px 2px 0px inset, rgba(255, 255, 255, 0.05) -0.5px -0.5px 1px 0px inset, rgba(0, 0, 0, 0.6) 0px 5px 15px 0px, rgba(48, 213, 200, 0.2) 0px 0px 10px 0px",
+      "rgba(0, 0, 0, 0.3) 0px 2px 4px 0px, color(srgb 0.188235 0.835294 0.784314 / 0.2) 0px 0px 10px 0px"
+     ],
+     "backdropFilter": [
+      "none",
+      "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")"
+     ],
+     "fontWeight": [
+      "700",
+      "400"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "span",
+    "text": "Active",
+    "d": {
+     "fontWeight": [
+      "700",
+      "400"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "button",
+    "text": "Passive",
+    "d": {
+     "backgroundColor": [
+      "rgb(44, 62, 80)",
+      "rgb(24, 32, 34)"
+     ],
+     "boxShadow": [
+      "rgba(0, 0, 0, 0.6) 1px 1px 2px 0px inset, rgba(255, 255, 255, 0.05) -0.5px -0.5px 1px 0px inset, rgba(0, 0, 0, 0.6) 0px 5px 15px 0px, rgba(48, 213, 200, 0.2) 0px 0px 10px 0px",
+      "rgba(0, 0, 0, 0.3) 0px 2px 4px 0px, color(srgb 0.188235 0.835294 0.784314 / 0.2) 0px 0px 10px 0px"
+     ],
+     "backdropFilter": [
+      "none",
+      "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")"
+     ],
+     "fontWeight": [
+      "700",
+      "400"
+     ]
+    }
+   }
+  ]
+ },
+ "Calendar__liquidGlass": {
+  "count": 51,
+  "total": 52,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassSunMonTueWedTh",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "SunMonTueWedThuFriSat1234",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "div",
+    "text": "Sun",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "div",
+    "text": "Mon",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "div",
+    "text": "Tue",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "div",
+    "text": "Wed",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "div",
+    "text": "Thu",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "div",
+    "text": "Fri",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Calendar__viking": {
+  "count": 51,
+  "total": 52,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingSunMonTueWedThuFriS",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "SunMonTueWedThuFriSat1234",
+    "d": {
+     "border": [
+      "1px solid rgb(55, 75, 78)",
+      "0px none rgb(0, 0, 0)"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "div",
+    "text": "Sun",
+    "d": {
+     "border": [
+      "",
+      "0px none rgb(48, 213, 200)"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "div",
+    "text": "Mon",
+    "d": {
+     "border": [
+      "",
+      "0px none rgb(48, 213, 200)"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "div",
+    "text": "Tue",
+    "d": {
+     "border": [
+      "",
+      "0px none rgb(48, 213, 200)"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "div",
+    "text": "Wed",
+    "d": {
+     "border": [
+      "",
+      "0px none rgb(48, 213, 200)"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "div",
+    "text": "Thu",
+    "d": {
+     "border": [
+      "",
+      "0px none rgb(48, 213, 200)"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "div",
+    "text": "Fri",
+    "d": {
+     "border": [
+      "",
+      "0px none rgb(48, 213, 200)"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "HtmlEditor__liquidGlass": {
+  "count": 72,
+  "total": 73,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassBasic HTML Edi",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Basic HTML Editor<h1>Hell",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "h2",
+    "text": "Basic HTML Editor",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "div",
+    "text": "<h1>Hello World</h1><p>Th",
+    "d": {
+     "backgroundColor": [
+      "rgba(0, 0, 0, 0)",
+      "rgba(255, 255, 255, 0.2)"
+     ],
+     "border": [
+      "1px solid rgb(156, 163, 175)",
+      "1px solid rgb(31, 41, 55)"
+     ],
+     "boxShadow": [
+      "none",
+      "rgba(0, 0, 0, 0.1) 0px 2px 4px 0px"
+     ],
+     "backdropFilter": [
+      "none",
+      "blur(10px)"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "monospace"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "div",
+    "text": "<h1>Hello World</h1><p>Th",
+    "d": {
+     "fontFamily": [
+      "ui-monospace, SFMono-Regular, \"SF Mono\", Consolas, \"Liberation Mono\", Menlo, monospace",
+      "monospace"
+     ],
+     "fontSize": [
+      "15px",
+      "14px"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "textarea",
+    "text": "<h1>Hello World</h1><p>Th",
+    "d": {
+     "textShadow": [
+      "none",
+      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+     ],
+     "fontFamily": [
+      "ui-monospace, SFMono-Regular, \"SF Mono\", Consolas, \"Liberation Mono\", Menlo, monospace",
+      "monospace"
+     ],
+     "fontSize": [
+      "15px",
+      "14px"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "div",
+    "text": "<h1>Hello World</h1><p>Th",
+    "d": {
+     "fontFamily": [
+      "ui-monospace, SFMono-Regular, \"SF Mono\", Consolas, \"Liberation Mono\", Menlo, monospace",
+      "monospace"
+     ],
+     "fontSize": [
+      "15px",
+      "14px"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "pre",
+    "text": "<h1>Hello World</h1><p>Th",
+    "d": {
+     "color": [
+      "rgb(56, 58, 66)",
+      "rgb(31, 41, 55)"
+     ],
+     "borderRadius": [
+      "4.5px",
+      "4.2px"
+     ],
+     "border": [
+      "0px none rgb(56, 58, 66)",
+      "0px none rgb(31, 41, 55)"
+     ],
+     "textShadow": [
+      "none",
+      "rgba(31, 41, 55, 0.25) 0px 1px 2px"
+     ],
+     "fontFamily": [
+      "ui-monospace, SFMono-Regular, \"SF Mono\", Consolas, \"Liberation Mono\", Menlo, monospace",
+      "monospace"
+     ],
+     "fontSize": [
+      "15px",
+      "14px"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "HtmlEditor__viking": {
+  "count": 72,
+  "total": 73,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingBasic HTML Editor<h",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Basic HTML Editor<h1>Hell",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "h2",
+    "text": "Basic HTML Editor",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "div",
+    "text": "<h1>Hello World</h1><p>Th",
+    "d": {
+     "boxShadow": [
+      "rgba(0, 0, 0, 0.95) 4px 4px 12px 0px inset, rgba(255, 255, 255, 0.05) -1px -1px 2px 0px inset",
+      "rgba(0, 0, 0, 0.3) 0px 2px 4px 0px"
+     ],
+     "backdropFilter": [
+      "none",
+      "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")"
+     ],
+     "fontSize": [
+      "13px",
+      "16px"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "div",
+    "text": "<h1>Hello World</h1><p>Th",
+    "d": {
+     "fontFamily": [
+      "ui-monospace, SFMono-Regular, \"SF Mono\", Consolas, \"Liberation Mono\", Menlo, monospace",
+      "monospace"
+     ],
+     "fontSize": [
+      "15px",
+      "14px"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "textarea",
+    "text": "<h1>Hello World</h1><p>Th",
+    "d": {
+     "textShadow": [
+      "rgba(0, 0, 0, 0.6) 0px 5px 15px",
+      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+     ],
+     "fontFamily": [
+      "ui-monospace, SFMono-Regular, \"SF Mono\", Consolas, \"Liberation Mono\", Menlo, monospace",
+      "monospace"
+     ],
+     "fontSize": [
+      "15px",
+      "14px"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "div",
+    "text": "<h1>Hello World</h1><p>Th",
+    "d": {
+     "fontFamily": [
+      "ui-monospace, SFMono-Regular, \"SF Mono\", Consolas, \"Liberation Mono\", Menlo, monospace",
+      "monospace"
+     ],
+     "fontSize": [
+      "15px",
+      "14px"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "pre",
+    "text": "<h1>Hello World</h1><p>Th",
+    "d": {
+     "borderRadius": [
+      "4.5px",
+      "4.2px"
+     ],
+     "textShadow": [
+      "rgba(0, 0, 0, 0.6) 0px 5px 15px",
+      "rgba(48, 213, 200, 0.45) 0px 0px 8px"
+     ],
+     "fontFamily": [
+      "ui-monospace, SFMono-Regular, \"SF Mono\", Consolas, \"Liberation Mono\", Menlo, monospace",
+      "monospace"
+     ],
+     "fontSize": [
+      "15px",
+      "14px"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Switch__liquidGlass": {
+  "count": 51,
+  "total": 60,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassBasic SwitchSw",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Basic Switch",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "h2",
+    "text": "Basic Switch",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "div",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "label",
+    "text": "",
+    "d": {
+     "borderRadius": [
+      "12px",
+      "0px"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "span",
+    "text": "",
+    "d": {
+     "borderRadius": [
+      "12px",
+      "0px"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "div",
+    "text": "Switch with LabelsOffOn",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 9,
+    "tag": "h2",
+    "text": "Switch with Labels",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Switch__viking": {
+  "count": 51,
+  "total": 60,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingBasic SwitchSwitch ",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Basic Switch",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "h2",
+    "text": "Basic Switch",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "div",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "label",
+    "text": "",
+    "d": {
+     "border": [
+      "1px solid rgb(55, 75, 78)",
+      "0px none rgb(0, 0, 0)"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "span",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "div",
+    "text": "Switch with LabelsOffOn",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 9,
+    "tag": "h2",
+    "text": "Switch with Labels",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "TokenInputField__liquidGlass": {
+  "count": 37,
+  "total": 38,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassBasic Token In",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Basic Token InputAPI Toke",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "h2",
+    "text": "Basic Token Input",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "fieldset",
+    "text": "API TokenEnter your API t",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "label",
+    "text": "API Token",
+    "d": {
+     "color": [
+      "rgb(243, 244, 246)",
+      "rgb(31, 41, 55)"
+     ],
+     "border": [
+      "0px none rgb(243, 244, 246)",
+      "0px none rgb(31, 41, 55)"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "div",
+    "text": "Enter your API token",
+    "d": {
+     "color": [
+      "rgb(55, 65, 81)",
+      "rgb(31, 41, 55)"
+     ],
+     "border": [
+      "0px none rgb(55, 65, 81)",
+      "0px none rgb(31, 41, 55)"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "div",
+    "text": "Show",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "input",
+    "text": "",
+    "d": {
+     "borderRadius": [
+      "12px",
+      "0px"
+     ],
+     "border": [
+      "1px solid rgb(31, 41, 55)",
+      "2px inset rgb(118, 118, 118)"
+     ]
+    }
+   }
+  ]
+ },
+ "TokenInputField__viking": {
+  "count": 37,
+  "total": 38,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingBasic Token InputAP",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Basic Token InputAPI Toke",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "h2",
+    "text": "Basic Token Input",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "fieldset",
+    "text": "API TokenEnter your API t",
+    "d": {
+     "backgroundColor": [
+      "rgb(24, 32, 34)",
+      "rgba(0, 0, 0, 0)"
+     ],
+     "border": [
+      "1px solid rgb(236, 240, 241)",
+      "0px none rgb(0, 0, 0)"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "label",
+    "text": "API Token",
+    "d": {
+     "color": [
+      "rgb(48, 213, 200)",
+      "rgb(236, 240, 241)"
+     ],
+     "border": [
+      "0px none rgb(48, 213, 200)",
+      "0px none rgb(236, 240, 241)"
+     ],
+     "textShadow": [
+      "rgba(0, 0, 0, 0.6) 0px 5px 15px",
+      "none"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "div",
+    "text": "Enter your API token",
+    "d": {
+     "color": [
+      "rgb(189, 195, 199)",
+      "rgb(236, 240, 241)"
+     ],
+     "border": [
+      "0px none rgb(189, 195, 199)",
+      "0px none rgb(236, 240, 241)"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "div",
+    "text": "Show",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "input",
+    "text": "",
+    "d": {
+     "border": [
+      "",
+      "0px none rgb(236, 240, 241)"
+     ]
+    }
+   }
+  ]
+ },
+ "Breadcrumbs__liquidGlass": {
+  "count": 27,
+  "total": 28,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassSingle LevelDa",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Single LevelDashboard",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "h2",
+    "text": "Single Level",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "div",
+    "text": "Dashboard",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "a",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "svg",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "path",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "path",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Breadcrumbs__viking": {
+  "count": 25,
+  "total": 28,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingSingle LevelDashboa",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Single LevelDashboard",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "h2",
+    "text": "Single Level",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "div",
+    "text": "Dashboard",
+    "d": {
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "a",
+    "text": "",
+    "d": {
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "svg",
+    "text": "",
+    "d": {
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "path",
+    "text": "",
+    "d": {
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "path",
+    "text": "",
+    "d": {
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Pagination__liquidGlass": {
+  "count": 43,
+  "total": 48,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassBasic Paginati",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Basic PaginationPrev12345",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "h2",
+    "text": "Basic Pagination",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "div",
+    "text": "Prev12345Next",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "button",
+    "text": "Prev",
+    "d": {
+     "border": [
+      "1px solid rgb(156, 163, 175)",
+      "0px none rgb(156, 163, 175)"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "button",
+    "text": "1",
+    "d": {
+     "borderRadius": [
+      "12px",
+      "0px"
+     ],
+     "border": [
+      "1px solid rgb(156, 163, 175)",
+      "2px outset rgb(0, 0, 0)"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "button",
+    "text": "2",
+    "d": {
+     "borderRadius": [
+      "12px",
+      "0px"
+     ],
+     "border": [
+      "1px solid rgb(156, 163, 175)",
+      "2px outset rgb(0, 0, 0)"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "button",
+    "text": "3",
+    "d": {
+     "borderRadius": [
+      "12px",
+      "0px"
+     ],
+     "border": [
+      "1px solid rgb(156, 163, 175)",
+      "2px outset rgb(0, 0, 0)"
+     ]
+    }
+   }
+  ]
+ },
+ "Pagination__viking": {
+  "count": 17,
+  "total": 48,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingBasic PaginationPre",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Basic PaginationPrev12345",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "h2",
+    "text": "Basic Pagination",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "div",
+    "text": "Prev12345Next",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "button",
+    "text": "Prev",
+    "d": {
+     "border": [
+      "1px solid rgb(55, 75, 78)",
+      "0px none rgb(55, 75, 78)"
+     ]
+    }
+   },
+   {
+    "i": 12,
+    "tag": "div",
+    "text": "Many PagesPrev1...3456789",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 13,
+    "tag": "h2",
+    "text": "Many Pages",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 14,
+    "tag": "div",
+    "text": "Prev1...3456789101112...2",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Tabs__liquidGlass": {
+  "count": 31,
+  "total": 37,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassBasic TabsTab ",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Basic TabsTab 1Tab 2Tab 3",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "h2",
+    "text": "Basic Tabs",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "div",
+    "text": "Tab 1Tab 2Tab 3Content fo",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "div",
+    "text": "Tab 1Tab 2Tab 3",
+    "d": {
+     "border": [
+      "0px none rgb(0, 0, 0)",
+      ""
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "button",
+    "text": "Tab 1",
+    "d": {
+     "border": [
+      "0px none rgb(59, 130, 246)",
+      ""
+     ]
+    }
+   },
+   {
+    "i": 9,
+    "tag": "div",
+    "text": "Content for Tab 1",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 10,
+    "tag": "div",
+    "text": "Content for Tab 1",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Tabs__viking": {
+  "count": 31,
+  "total": 37,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingBasic TabsTab 1Tab ",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Basic TabsTab 1Tab 2Tab 3",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "h2",
+    "text": "Basic Tabs",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "div",
+    "text": "Tab 1Tab 2Tab 3Content fo",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "div",
+    "text": "Tab 1Tab 2Tab 3",
+    "d": {
+     "border": [
+      "0px none rgb(0, 0, 0)",
+      ""
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "button",
+    "text": "Tab 1",
+    "d": {
+     "border": [
+      "",
+      "0px none rgb(48, 213, 200)"
+     ]
+    }
+   },
+   {
+    "i": 9,
+    "tag": "div",
+    "text": "Content for Tab 1",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 10,
+    "tag": "div",
+    "text": "Content for Tab 1",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Avatar__liquidGlass": {
+  "count": 5,
+  "total": 6,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlass",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "img",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "img",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "img",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Avatar__viking": {
+  "count": 5,
+  "total": 6,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "viking",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "img",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "img",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "img",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Badge__liquidGlass": {
+  "count": 6,
+  "total": 11,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassDefault BadgeD",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Default BadgeDefault",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "h2",
+    "text": "Default Badge",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "div",
+    "text": "Status BadgesApprovalSucc",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "h2",
+    "text": "Status Badges",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "div",
+    "text": "ApprovalSuccessFailed",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Badge__viking": {
+  "count": 6,
+  "total": 11,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingDefault BadgeDefaul",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Default BadgeDefault",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "h2",
+    "text": "Default Badge",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "div",
+    "text": "Status BadgesApprovalSucc",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "h2",
+    "text": "Status Badges",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "div",
+    "text": "ApprovalSuccessFailed",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Card_1__liquidGlass": {
+  "count": 8,
+  "total": 10,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassCard Component",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "h2",
+    "text": "Card Component",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "div",
+    "text": "TitleA short description ",
+    "d": {
+     "boxShadow": [
+      "rgba(0, 0, 0, 0.15) 0px 4px 8px 0px",
+      "rgba(0, 0, 0, 0.1) 0px 2px 4px 0px"
+     ],
+     "backdropFilter": [
+      "none",
+      "blur(10px)"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "div",
+    "text": "TitleA short description ",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "h3",
+    "text": "Title",
+    "d": {
+     "color": [
+      "rgb(0, 0, 0)",
+      "rgb(31, 41, 55)"
+     ],
+     "border": [
+      "0px none rgb(0, 0, 0)",
+      "0px none rgb(31, 41, 55)"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "p",
+    "text": "A short description goes ",
+    "d": {
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "div",
+    "text": "Read more →",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 9,
+    "tag": "a",
+    "text": "Read more →",
+    "d": {
+     "color": [
+      "rgb(59, 130, 246)",
+      "rgb(31, 41, 55)"
+     ],
+     "border": [
+      "0px none rgb(59, 130, 246)",
+      "0px none rgb(31, 41, 55)"
+     ]
+    }
+   }
+  ]
+ },
+ "Card_1__viking": {
+  "count": 8,
+  "total": 10,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingCard ComponentTitle",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "h2",
+    "text": "Card Component",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "div",
+    "text": "TitleA short description ",
+    "d": {
+     "boxShadow": [
+      "rgba(0, 0, 0, 0.8) 0px 15px 35px 0px, rgba(48, 213, 200, 0.1) 0px 0px 0px 1px",
+      "rgba(0, 0, 0, 0.3) 0px 2px 4px 0px"
+     ],
+     "backdropFilter": [
+      "none",
+      "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "div",
+    "text": "TitleA short description ",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "h3",
+    "text": "Title",
+    "d": {
+     "color": [
+      "rgb(0, 0, 0)",
+      "rgb(236, 240, 241)"
+     ],
+     "border": [
+      "0px none rgb(0, 0, 0)",
+      "0px none rgb(236, 240, 241)"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "p",
+    "text": "A short description goes ",
+    "d": {
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "div",
+    "text": "Read more →",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 9,
+    "tag": "a",
+    "text": "Read more →",
+    "d": {
+     "color": [
+      "rgb(48, 213, 200)",
+      "rgb(236, 240, 241)"
+     ],
+     "border": [
+      "0px none rgb(48, 213, 200)",
+      "0px none rgb(236, 240, 241)"
+     ]
+    }
+   }
+  ]
+ },
+ "CodePreview__liquidGlass": {
+  "count": 68,
+  "total": 69,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassString Content",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "String Content{\"name\": \"J",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "h2",
+    "text": "String Content",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "pre",
+    "text": "{\"name\": \"John Doe\", \"age",
+    "d": {
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "code",
+    "text": "{\"name\": \"John Doe\", \"age",
+    "d": {
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "span",
+    "text": "{",
+    "d": {
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "span",
+    "text": "\"name\"",
+    "d": {
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "span",
+    "text": ":",
+    "d": {
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "CodePreview__viking": {
+  "count": 68,
+  "total": 69,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingString Content{\"nam",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "String Content{\"name\": \"J",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "h2",
+    "text": "String Content",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "pre",
+    "text": "{\"name\": \"John Doe\", \"age",
+    "d": {
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "code",
+    "text": "{\"name\": \"John Doe\", \"age",
+    "d": {
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "span",
+    "text": "{",
+    "d": {
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "span",
+    "text": "\"name\"",
+    "d": {
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "span",
+    "text": ":",
+    "d": {
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "ProgressBar__full": {
+  "count": 32,
+  "total": 34,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "ProgressBar../../packages",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 1,
+    "tag": "header",
+    "text": "ProgressBar../../packages",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "ProgressBar",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "div",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "div",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "a",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "svg",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 9,
+    "tag": "path",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "TableContainer__liquidGlass": {
+  "count": 107,
+  "total": 165,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassOrder IdClient",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Order IdClient NameServic",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "div",
+    "text": "Order IdClient NameServic",
+    "d": {
+     "backgroundColor": [
+      "rgba(0, 0, 0, 0)",
+      "rgba(255, 255, 255, 0.2)"
+     ],
+     "borderRadius": [
+      "0px",
+      "12px"
+     ],
+     "border": [
+      "0px none rgb(0, 0, 0)",
+      "1px solid rgb(31, 41, 55)"
+     ],
+     "boxShadow": [
+      "none",
+      "rgba(0, 0, 0, 0.1) 0px 2px 4px 0px"
+     ],
+     "backdropFilter": [
+      "none",
+      "blur(10px)"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "th",
+    "text": "Order Id",
+    "d": {
+     "color": [
+      "rgb(55, 65, 81)",
+      "rgb(31, 41, 55)"
+     ],
+     "backgroundColor": [
+      "rgba(0, 0, 0, 0)",
+      "rgba(255, 255, 255, 0.2)"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Inter, sans-serif"
+     ],
+     "fontSize": [
+      "16px",
+      "14px"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "th",
+    "text": "Client Name",
+    "d": {
+     "color": [
+      "rgb(55, 65, 81)",
+      "rgb(31, 41, 55)"
+     ],
+     "backgroundColor": [
+      "rgba(0, 0, 0, 0)",
+      "rgba(255, 255, 255, 0.2)"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Inter, sans-serif"
+     ],
+     "fontSize": [
+      "16px",
+      "14px"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "th",
+    "text": "Service",
+    "d": {
+     "color": [
+      "rgb(55, 65, 81)",
+      "rgb(31, 41, 55)"
+     ],
+     "backgroundColor": [
+      "rgba(0, 0, 0, 0)",
+      "rgba(255, 255, 255, 0.2)"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Inter, sans-serif"
+     ],
+     "fontSize": [
+      "16px",
+      "14px"
+     ]
+    }
+   },
+   {
+    "i": 10,
+    "tag": "th",
+    "text": "Status",
+    "d": {
+     "color": [
+      "rgb(55, 65, 81)",
+      "rgb(31, 41, 55)"
+     ],
+     "backgroundColor": [
+      "rgba(0, 0, 0, 0)",
+      "rgba(255, 255, 255, 0.2)"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Inter, sans-serif"
+     ],
+     "fontSize": [
+      "16px",
+      "14px"
+     ]
+    }
+   },
+   {
+    "i": 12,
+    "tag": "th",
+    "text": "Price",
+    "d": {
+     "color": [
+      "rgb(55, 65, 81)",
+      "rgb(31, 41, 55)"
+     ],
+     "backgroundColor": [
+      "rgba(0, 0, 0, 0)",
+      "rgba(255, 255, 255, 0.2)"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Inter, sans-serif"
+     ],
+     "fontSize": [
+      "16px",
+      "14px"
+     ]
+    }
+   }
+  ]
+ },
+ "TableContainer__viking": {
+  "count": 98,
+  "total": 165,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingOrder IdClient Name",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Order IdClient NameServic",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "div",
+    "text": "Order IdClient NameServic",
+    "d": {
+     "boxShadow": [
+      "rgba(0, 0, 0, 0.95) 4px 4px 12px 0px inset, rgba(255, 255, 255, 0.05) -1px -1px 2px 0px inset",
+      "rgba(0, 0, 0, 0.3) 0px 2px 4px 0px"
+     ],
+     "backdropFilter": [
+      "none",
+      "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "th",
+    "text": "Order Id",
+    "d": {
+     "color": [
+      "rgb(48, 213, 200)",
+      "rgb(236, 240, 241)"
+     ],
+     "fontSize": [
+      "16px",
+      "14px"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "th",
+    "text": "Client Name",
+    "d": {
+     "color": [
+      "rgb(48, 213, 200)",
+      "rgb(236, 240, 241)"
+     ],
+     "fontSize": [
+      "16px",
+      "14px"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "th",
+    "text": "Service",
+    "d": {
+     "color": [
+      "rgb(48, 213, 200)",
+      "rgb(236, 240, 241)"
+     ],
+     "fontSize": [
+      "16px",
+      "14px"
+     ]
+    }
+   },
+   {
+    "i": 10,
+    "tag": "th",
+    "text": "Status",
+    "d": {
+     "color": [
+      "rgb(48, 213, 200)",
+      "rgb(236, 240, 241)"
+     ],
+     "fontSize": [
+      "16px",
+      "14px"
+     ]
+    }
+   },
+   {
+    "i": 12,
+    "tag": "th",
+    "text": "Price",
+    "d": {
+     "color": [
+      "rgb(48, 213, 200)",
+      "rgb(236, 240, 241)"
+     ],
+     "fontSize": [
+      "16px",
+      "14px"
+     ]
+    }
+   }
+  ]
+ },
+ "Tooltip__liquidGlass": {
+  "count": 4,
+  "total": 5,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassTexttooltip va",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Texttooltip value",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "div",
+    "text": "Text",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "span",
+    "text": "tooltip value",
+    "d": {
+     "borderRadius": [
+      "12px",
+      "0px"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Tooltip__viking": {
+  "count": 4,
+  "total": 5,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingTexttooltip value",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Texttooltip value",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "div",
+    "text": "Text",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "span",
+    "text": "tooltip value",
+    "d": {
+     "border": [
+      "1px solid rgb(48, 213, 200)",
+      "0px none rgb(8, 26, 24)"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Typography_1__liquidGlass": {
+  "count": 8,
+  "total": 15,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassPage Title  Pa",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Page Title  Page Title Hi",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "div",
+    "text": "Page Title  Page Title Hi",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "br",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "br",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 11,
+    "tag": "br",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 13,
+    "tag": "br",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 14,
+    "tag": "label",
+    "text": "Label Text",
+    "d": {
+     "borderRadius": [
+      "12px",
+      "0px"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Typography_1__viking": {
+  "count": 8,
+  "total": 15,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingPage Title  Page Ti",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Page Title  Page Title Hi",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "div",
+    "text": "Page Title  Page Title Hi",
+    "d": {
+     "border": [
+      "",
+      "0px none rgb(0, 0, 0)"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "br",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "br",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 11,
+    "tag": "br",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 13,
+    "tag": "br",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 14,
+    "tag": "label",
+    "text": "Label Text",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "ErrorValidationMessage__liquidGlass": {
+  "count": 13,
+  "total": 16,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassError MessageT",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Error MessageThis field i",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "h2",
+    "text": "Error Message",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "div",
+    "text": "This field is required",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "div",
+    "text": "Error ContainerPlease ent",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "h2",
+    "text": "Error Container",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "div",
+    "text": "Please enter a valid valu",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "div",
+    "text": "Please enter a valid valu",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "ErrorValidationMessage__viking": {
+  "count": 13,
+  "total": 16,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingError MessageThis f",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Error MessageThis field i",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "h2",
+    "text": "Error Message",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "div",
+    "text": "This field is required",
+    "d": {
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "div",
+    "text": "Error ContainerPlease ent",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "h2",
+    "text": "Error Container",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "div",
+    "text": "Please enter a valid valu",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "div",
+    "text": "Please enter a valid valu",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "ModalProvider__liquidGlass": {
+  "count": 6,
+  "total": 7,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassOpen Central M",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Open Central ModalOpen Fu",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "button",
+    "text": "Open Central Modal",
+    "d": {
+     "borderRadius": [
+      "0px",
+      "12px"
+     ],
+     "boxShadow": [
+      "none",
+      "rgba(0, 0, 0, 0.1) 0px 2px 4px 0px, color(srgb 0.231373 0.509804 0.964706 / 0.2) 0px 0px 10px 0px"
+     ],
+     "backdropFilter": [
+      "none",
+      "blur(10px)"
+     ],
+     "fontFamily": [
+      "Arial",
+      "Inter, sans-serif"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "span",
+    "text": "Open Central Modal",
+    "d": {
+     "fontFamily": [
+      "Arial",
+      "Inter, sans-serif"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "button",
+    "text": "Open Full Screen Modal",
+    "d": {
+     "borderRadius": [
+      "0px",
+      "12px"
+     ],
+     "boxShadow": [
+      "none",
+      "rgba(0, 0, 0, 0.1) 0px 2px 4px 0px, color(srgb 0.231373 0.509804 0.964706 / 0.2) 0px 0px 10px 0px"
+     ],
+     "backdropFilter": [
+      "none",
+      "blur(10px)"
+     ],
+     "fontFamily": [
+      "Arial",
+      "Inter, sans-serif"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "span",
+    "text": "Open Full Screen Modal",
+    "d": {
+     "fontFamily": [
+      "Arial",
+      "Inter, sans-serif"
+     ]
+    }
+   }
+  ]
+ },
+ "ModalProvider__viking": {
+  "count": 6,
+  "total": 7,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingOpen Central ModalO",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Open Central ModalOpen Fu",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "button",
+    "text": "Open Central Modal",
+    "d": {
+     "boxShadow": [
+      "rgba(0, 0, 0, 0.6) 1px 1px 2px 0px inset, rgba(255, 255, 255, 0.05) -0.5px -0.5px 1px 0px inset, rgba(0, 0, 0, 0.6) 0px 5px 15px 0px, rgba(48, 213, 200, 0.2) 0px 0px 10px 0px",
+      "rgba(0, 0, 0, 0.3) 0px 2px 4px 0px, color(srgb 0.188235 0.835294 0.784314 / 0.2) 0px 0px 10px 0px"
+     ],
+     "backdropFilter": [
+      "none",
+      "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")"
+     ],
+     "fontWeight": [
+      "700",
+      "400"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "span",
+    "text": "Open Central Modal",
+    "d": {
+     "fontWeight": [
+      "700",
+      "400"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "button",
+    "text": "Open Full Screen Modal",
+    "d": {
+     "boxShadow": [
+      "rgba(0, 0, 0, 0.6) 1px 1px 2px 0px inset, rgba(255, 255, 255, 0.05) -0.5px -0.5px 1px 0px inset, rgba(0, 0, 0, 0.6) 0px 5px 15px 0px, rgba(48, 213, 200, 0.2) 0px 0px 10px 0px",
+      "rgba(0, 0, 0, 0.3) 0px 2px 4px 0px, color(srgb 0.188235 0.835294 0.784314 / 0.2) 0px 0px 10px 0px"
+     ],
+     "backdropFilter": [
+      "none",
+      "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")"
+     ],
+     "fontWeight": [
+      "700",
+      "400"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "span",
+    "text": "Open Full Screen Modal",
+    "d": {
+     "fontWeight": [
+      "700",
+      "400"
+     ]
+    }
+   }
+  ]
+ },
+ "Containers__liquidGlass": {
+  "count": 4,
+  "total": 7,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassPage Container",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Page Container (Viking Ba",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "div",
+    "text": "Basic Section (Stone Slab",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "div",
+    "text": "Content inside section",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Containers__viking": {
+  "count": 4,
+  "total": 7,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingPage Container (Vik",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Page Container (Viking Ba",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "div",
+    "text": "Basic Section (Stone Slab",
+    "d": {
+     "border": [
+      "",
+      "0px none rgb(0, 0, 0)"
+     ],
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "div",
+    "text": "Content inside section",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "LucideIcon__liquidGlass": {
+  "count": 192,
+  "total": 193,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassCommon UI Icon",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Common UI IconsNavigation",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "div",
+    "text": "Common UI Icons",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "h2",
+    "text": "Common UI Icons",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "div",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "svg",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "path",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "path",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "LucideIcon__viking": {
+  "count": 192,
+  "total": 193,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingCommon UI IconsNavi",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Common UI IconsNavigation",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "div",
+    "text": "Common UI Icons",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "h2",
+    "text": "Common UI Icons",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "div",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "svg",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "path",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "path",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "NotFoundSection__liquidGlass": {
+  "count": 19,
+  "total": 20,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassBasic Not Foun",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Basic Not FoundNo contact",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "h2",
+    "text": "Basic Not Found",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "div",
+    "text": "No contacts found.",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "b",
+    "text": "No contacts found.",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "div",
+    "text": "With Import ButtonNo cont",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "h2",
+    "text": "With Import Button",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "div",
+    "text": "No contacts found.Import ",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "NotFoundSection__viking": {
+  "count": 19,
+  "total": 20,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingBasic Not FoundNo c",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Basic Not FoundNo contact",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "h2",
+    "text": "Basic Not Found",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "div",
+    "text": "No contacts found.",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "b",
+    "text": "No contacts found.",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "div",
+    "text": "With Import ButtonNo cont",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "h2",
+    "text": "With Import Button",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontSize": [
+      "24px",
+      "16px"
+     ],
+     "fontWeight": [
+      "700",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "div",
+    "text": "No contacts found.Import ",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Button_2__liquidGlass": {
+  "count": 3,
+  "total": 7,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassLight ThemeNav",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "div",
+    "text": "Navigation Button",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "div",
+    "text": "Menu Button",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Button_2__viking": {
+  "count": 3,
+  "total": 7,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingLight ThemeNavigati",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 3,
+    "tag": "div",
+    "text": "Navigation Button",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "div",
+    "text": "Menu Button",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Card_2__liquidGlass": {
+  "count": 3,
+  "total": 7,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "liquidGlassSample CardOct",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Sample CardOctober 25, 20",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "div",
+    "text": "October 25, 2024Read more",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Card_2__viking": {
+  "count": 3,
+  "total": 7,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "vikingSample CardOctober ",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Sample CardOctober 25, 20",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 4,
+    "tag": "div",
+    "text": "October 25, 2024Read more",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "BasicSection__full": {
+  "count": 31,
+  "total": 33,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "BasicSection../../package",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 1,
+    "tag": "header",
+    "text": "BasicSection../../package",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "BasicSection",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "div",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "div",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "a",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "svg",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 9,
+    "tag": "path",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ },
+ "Typography_2__full": {
+  "count": 32,
+  "total": 35,
+  "diffs": [
+   {
+    "i": 0,
+    "tag": "div",
+    "text": "Typography../../packages/",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 1,
+    "tag": "header",
+    "text": "Typography../../packages/",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 2,
+    "tag": "div",
+    "text": "Typography",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 5,
+    "tag": "div",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 6,
+    "tag": "div",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 7,
+    "tag": "a",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 8,
+    "tag": "svg",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   },
+   {
+    "i": 9,
+    "tag": "path",
+    "text": "",
+    "d": {
+     "fontFamily": [
+      "Helvetica",
+      "Cinzel, serif"
+     ],
+     "fontWeight": [
+      "400",
+      "500"
+     ]
+    }
+   }
+  ]
+ }
+}

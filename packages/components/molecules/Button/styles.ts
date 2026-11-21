@@ -140,10 +140,37 @@ export const StyledButton = styled.button<{
        */
       border-radius: ${theme.border.radius};
       clip-path: ${theme.geometry.shape};
+      /*
+       * effects.texture is ONE string per theme (README §4.1, §5.3): a paper/
+       * noise theme supplies a url() that is legal only in background-image;
+       * a glass theme supplies blur() that is legal only in backdrop-filter.
+       * The Button must stay theme-agnostic (no theme-name gates), so the same
+       * value is handed to BOTH properties. Each property independently keeps
+       * the value it understands and ignores the other: blur(10px) in
+       * background-image computes to none, and the noise url() left in
+       * backdrop-filter is visually inert (verified in Chromium: a render is
+       * byte-identical to backdrop-filter none). Every theme therefore
+       * textures the surface through its own property without a name check.
+       */
+      background-image: ${theme.effects.texture};
       backdrop-filter: ${theme.effects.texture};
       box-shadow: ${theme.shadows.section}, 0 0 10px color-mix(in srgb, ${theme.colors.highlighted} 20%, transparent);
       font-family: ${theme.fontFamily};
       letter-spacing: ${theme.font.spacing};
+
+      /*
+       * States belong to the theme (README §4.3): the Button only attaches the
+       * interaction fragments and owns no motion values of its own.
+       */
+      &:hover {
+        ${theme.effects.interaction.hover}
+      }
+      &:active {
+        ${theme.effects.interaction.active}
+      }
+      &:focus-visible {
+        ${theme.effects.interaction.focus}
+      }
     `;
     }}
 `;
