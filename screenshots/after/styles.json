@@ -24325,7 +24325,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 egbiiV",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 hKpWpF",
       "text": "Active",
       "color": "rgb(255, 255, 255)",
       "backgroundColor": "rgb(59, 130, 246)",
@@ -24363,7 +24363,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 dWcSNh",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 jHfSRB",
       "text": "Passive",
       "color": "rgb(31, 41, 55)",
       "backgroundColor": "rgba(255, 255, 255, 0.2)",
@@ -24401,7 +24401,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 eZXwNF",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 chvFMN",
       "text": "Neutral",
       "color": "rgb(31, 41, 55)",
       "backgroundColor": "rgb(243, 244, 246)",
@@ -24439,7 +24439,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 cQTrTq",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 gPWocy",
       "text": "Positive",
       "color": "rgb(6, 95, 70)",
       "backgroundColor": "rgb(236, 253, 245)",
@@ -24477,7 +24477,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 hAEwXP",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 ecWvtT",
       "text": "Warning",
       "color": "rgb(146, 64, 14)",
       "backgroundColor": "rgb(255, 251, 235)",
@@ -24515,7 +24515,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 epATtW",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 ibCXEq",
       "text": "Negative",
       "color": "rgb(185, 28, 28)",
       "backgroundColor": "rgb(254, 242, 242)",
@@ -24553,7 +24553,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 dJGeQZ",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 bXhomp",
       "text": "Help",
       "color": "rgb(31, 41, 55)",
       "backgroundColor": "rgba(0, 0, 0, 0.1)",
@@ -24648,7 +24648,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 frZrAI",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 fueHtY",
       "text": "Small",
       "color": "rgb(255, 255, 255)",
       "backgroundColor": "rgb(59, 130, 246)",
@@ -24686,7 +24686,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 egbiiV",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 hKpWpF",
       "text": "Medium",
       "color": "rgb(255, 255, 255)",
       "backgroundColor": "rgb(59, 130, 246)",
@@ -24724,7 +24724,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 liYmJa",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 bbgvWO",
       "text": "Large",
       "color": "rgb(255, 255, 255)",
       "backgroundColor": "rgb(59, 130, 246)",
@@ -24819,7 +24819,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 egbiiV",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 hKpWpF",
       "text": "Bold",
       "color": "rgb(255, 255, 255)",
       "backgroundColor": "rgb(59, 130, 246)",
@@ -24857,7 +24857,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 gUenMd",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 jxkmlZ",
       "text": "Hollow",
       "color": "rgb(255, 255, 255)",
       "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -24895,7 +24895,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 jLeOKr",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 gOftsT",
       "text": "Light",
       "color": "rgb(255, 255, 255)",
       "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -24933,7 +24933,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 iXPauK",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 begoci",
       "text": "Link",
       "color": "rgb(255, 255, 255)",
       "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -24971,7 +24971,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 gUenMd",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 jxkmlZ",
       "text": "Outline",
       "color": "rgb(255, 255, 255)",
       "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -25066,7 +25066,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 egbiiV",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 hKpWpF",
       "text": "Disabled",
       "color": "rgb(255, 255, 255)",
       "backgroundColor": "rgb(59, 130, 246)",
@@ -25104,7 +25104,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 egbiiV",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 hKpWpF",
       "text": "Loading",
       "color": "rgb(255, 255, 255)",
       "backgroundColor": "rgb(59, 130, 246)",
@@ -25180,7 +25180,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 egbiiV",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 hKpWpF",
       "text": "With Icon",
       "color": "rgb(255, 255, 255)",
       "backgroundColor": "rgb(59, 130, 246)",
@@ -25351,7 +25351,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 egbiiV",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 hKpWpF",
       "text": "Full Width Button",
       "color": "rgb(255, 255, 255)",
       "backgroundColor": "rgb(59, 130, 246)",
@@ -25505,7 +25505,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 bqoMIu",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 hVmHqW",
       "text": "Active",
       "color": "rgb(8, 26, 24)",
       "backgroundColor": "rgb(48, 213, 200)",
@@ -25516,10 +25516,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "58.6562px",
+      "width": "78.2344px",
       "height": "50px"
     },
     {
@@ -25535,15 +25535,15 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "42.6562px",
+      "width": "62.2344px",
       "height": "18px"
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 fniiTK",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 hVMULW",
       "text": "Passive",
       "color": "rgb(236, 240, 241)",
       "backgroundColor": "rgb(24, 32, 34)",
@@ -25554,10 +25554,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "64px",
+      "width": "82.3906px",
       "height": "50px"
     },
     {
@@ -25573,15 +25573,15 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "48px",
+      "width": "66.3906px",
       "height": "18px"
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 dtKItf",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 czTnP",
       "text": "Neutral",
       "color": "rgb(236, 240, 241)",
       "backgroundColor": "rgb(44, 62, 80)",
@@ -25592,10 +25592,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "63.9844px",
+      "width": "94.2344px",
       "height": "50px"
     },
     {
@@ -25611,15 +25611,15 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "47.9844px",
+      "width": "78.2344px",
       "height": "18px"
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 dRgCuj",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 koRzdz",
       "text": "Positive",
       "color": "rgb(163, 228, 179)",
       "backgroundColor": "rgb(10, 46, 24)",
@@ -25630,10 +25630,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "67.5625px",
+      "width": "92.4688px",
       "height": "50px"
     },
     {
@@ -25649,15 +25649,15 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "51.5625px",
+      "width": "76.4688px",
       "height": "18px"
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 bzRIft",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 iZxzvx",
       "text": "Warning",
       "color": "rgb(255, 204, 188)",
       "backgroundColor": "rgb(62, 39, 35)",
@@ -25668,10 +25668,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "70.7031px",
+      "width": "95.125px",
       "height": "50px"
     },
     {
@@ -25687,15 +25687,15 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "54.7031px",
+      "width": "79.125px",
       "height": "18px"
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 hthyYT",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 ecRNfv",
       "text": "Negative",
       "color": "rgb(255, 179, 179)",
       "backgroundColor": "rgb(59, 16, 16)",
@@ -25706,10 +25706,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "73.75px",
+      "width": "100.172px",
       "height": "50px"
     },
     {
@@ -25725,15 +25725,15 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "57.75px",
+      "width": "84.1719px",
       "height": "18px"
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 cyhpzA",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 eKsGDE",
       "text": "Help",
       "color": "rgb(236, 240, 241)",
       "backgroundColor": "rgb(28, 38, 41)",
@@ -25744,10 +25744,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "47.1094px",
+      "width": "59.5625px",
       "height": "50px"
     },
     {
@@ -25763,10 +25763,10 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "31.1094px",
+      "width": "43.5625px",
       "height": "18px"
     },
     {
@@ -25828,7 +25828,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 gtFsSz",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 jCVpNz",
       "text": "Small",
       "color": "rgb(8, 26, 24)",
       "backgroundColor": "rgb(48, 213, 200)",
@@ -25839,10 +25839,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "14px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "48.6719px",
+      "width": "65.7969px",
       "height": "50px"
     },
     {
@@ -25858,15 +25858,15 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "14px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "32.6719px",
+      "width": "49.7969px",
       "height": "16px"
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 bqoMIu",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 hVmHqW",
       "text": "Medium",
       "color": "rgb(8, 26, 24)",
       "backgroundColor": "rgb(48, 213, 200)",
@@ -25877,10 +25877,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "70.2188px",
+      "width": "86.2188px",
       "height": "50px"
     },
     {
@@ -25896,15 +25896,15 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "54.2188px",
+      "width": "70.2188px",
       "height": "18px"
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 dRHIuF",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 ceLjUR",
       "text": "Large",
       "color": "rgb(8, 26, 24)",
       "backgroundColor": "rgb(48, 213, 200)",
@@ -25915,10 +25915,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "16px",
       "margin": "0px",
-      "width": "69.0156px",
+      "width": "88.9062px",
       "height": "50px"
     },
     {
@@ -25934,10 +25934,10 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "37.0156px",
+      "width": "56.9062px",
       "height": "18px"
     },
     {
@@ -25999,7 +25999,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 bqoMIu",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 hVmHqW",
       "text": "Bold",
       "color": "rgb(8, 26, 24)",
       "backgroundColor": "rgb(48, 213, 200)",
@@ -26010,10 +26010,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "47.125px",
+      "width": "61.3438px",
       "height": "50px"
     },
     {
@@ -26029,15 +26029,15 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "31.125px",
+      "width": "45.3438px",
       "height": "18px"
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 fDancZ",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 jkhPUp",
       "text": "Hollow",
       "color": "rgb(8, 26, 24)",
       "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -26048,10 +26048,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "66px",
+      "width": "92.6875px",
       "height": "50px"
     },
     {
@@ -26067,15 +26067,15 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "48px",
+      "width": "74.6875px",
       "height": "18px"
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 hMtyXC",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 hjanEK",
       "text": "Light",
       "color": "rgb(8, 26, 24)",
       "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -26086,10 +26086,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "50.6719px",
+      "width": "68.4688px",
       "height": "50px"
     },
     {
@@ -26105,15 +26105,15 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "34.6719px",
+      "width": "52.4688px",
       "height": "18px"
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 ldLxjb",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 jLdKYX",
       "text": "Link",
       "color": "rgb(8, 26, 24)",
       "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -26124,10 +26124,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "46.2188px",
+      "width": "56.9062px",
       "height": "50px"
     },
     {
@@ -26143,15 +26143,15 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "30.2188px",
+      "width": "40.9062px",
       "height": "18px"
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 fDancZ",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 jkhPUp",
       "text": "Outline",
       "color": "rgb(8, 26, 24)",
       "backgroundColor": "rgba(0, 0, 0, 0)",
@@ -26162,10 +26162,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "66px",
+      "width": "91.7969px",
       "height": "50px"
     },
     {
@@ -26181,10 +26181,10 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "48px",
+      "width": "73.7969px",
       "height": "18px"
     },
     {
@@ -26246,7 +26246,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 bqoMIu",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 hVmHqW",
       "text": "Disabled",
       "color": "rgb(8, 26, 24)",
       "backgroundColor": "rgb(48, 213, 200)",
@@ -26257,10 +26257,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "72.875px",
+      "width": "97.8125px",
       "height": "50px"
     },
     {
@@ -26276,15 +26276,15 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "56.875px",
+      "width": "81.8125px",
       "height": "18px"
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 bqoMIu",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 hVmHqW",
       "text": "Loading",
       "color": "rgb(8, 26, 24)",
       "backgroundColor": "rgb(48, 213, 200)",
@@ -26295,10 +26295,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "107.328px",
+      "width": "130.453px",
       "height": "50px"
     },
     {
@@ -26314,7 +26314,7 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
       "width": "30px",
@@ -26333,7 +26333,7 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
       "width": "30px",
@@ -26352,15 +26352,15 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "53.3281px",
+      "width": "76.4531px",
       "height": "18px"
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 bqoMIu",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 hVmHqW",
       "text": "With Icon",
       "color": "rgb(8, 26, 24)",
       "backgroundColor": "rgb(48, 213, 200)",
@@ -26371,10 +26371,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "111.781px",
+      "width": "139.125px",
       "height": "50px"
     },
     {
@@ -26390,7 +26390,7 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
       "width": "24px",
@@ -26409,7 +26409,7 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
       "width": "auto",
@@ -26428,7 +26428,7 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
       "width": "auto",
@@ -26447,7 +26447,7 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
       "width": "auto",
@@ -26466,10 +26466,10 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "63.7812px",
+      "width": "91.125px",
       "height": "18px"
     },
     {
@@ -26531,7 +26531,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 bqoMIu",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 hVmHqW",
       "text": "Full Width Button",
       "color": "rgb(8, 26, 24)",
       "backgroundColor": "rgb(48, 213, 200)",
@@ -26542,10 +26542,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "132.422px",
+      "width": "189.688px",
       "height": "50px"
     },
     {
@@ -26561,10 +26561,10 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "116.422px",
+      "width": "173.688px",
       "height": "18px"
     }
   ],
@@ -27487,7 +27487,7 @@
     },
     {
       "tag": "button",
-      "class": "button__o-sc-4x6v0z-0 jGdzNI",
+      "class": "button__o-sc-4x6v0z-0 iOOpMY",
       "text": "Save changes",
       "color": "rgb(255, 255, 255)",
       "backgroundColor": "rgb(59, 130, 246)",
@@ -27886,7 +27886,7 @@
     },
     {
       "tag": "button",
-      "class": "button__o-sc-4x6v0z-0 jGdzNI",
+      "class": "button__o-sc-4x6v0z-0 iOOpMY",
       "text": "Save changes",
       "color": "rgb(255, 255, 255)",
       "backgroundColor": "rgb(59, 130, 246)",
@@ -28285,7 +28285,7 @@
     },
     {
       "tag": "button",
-      "class": "button__o-sc-4x6v0z-0 jGdzNI",
+      "class": "button__o-sc-4x6v0z-0 iOOpMY",
       "text": "Save changes",
       "color": "rgb(255, 255, 255)",
       "backgroundColor": "rgb(59, 130, 246)",
@@ -28933,7 +28933,7 @@
     },
     {
       "tag": "button",
-      "class": "button__o-sc-4x6v0z-0 ihOLxr",
+      "class": "button__o-sc-4x6v0z-0 iAfmsj",
       "text": "Save changes",
       "color": "rgb(8, 26, 24)",
       "backgroundColor": "rgb(48, 213, 200)",
@@ -28944,10 +28944,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "102.641px",
+      "width": "139.75px",
       "height": "50px"
     },
     {
@@ -28963,10 +28963,10 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "86.6406px",
+      "width": "123.75px",
       "height": "18px"
     },
     {
@@ -29332,7 +29332,7 @@
     },
     {
       "tag": "button",
-      "class": "button__o-sc-4x6v0z-0 ihOLxr",
+      "class": "button__o-sc-4x6v0z-0 iAfmsj",
       "text": "Save changes",
       "color": "rgb(8, 26, 24)",
       "backgroundColor": "rgb(48, 213, 200)",
@@ -29343,10 +29343,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "102.641px",
+      "width": "139.75px",
       "height": "50px"
     },
     {
@@ -29362,10 +29362,10 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "86.6406px",
+      "width": "123.75px",
       "height": "18px"
     },
     {
@@ -29731,7 +29731,7 @@
     },
     {
       "tag": "button",
-      "class": "button__o-sc-4x6v0z-0 ihOLxr",
+      "class": "button__o-sc-4x6v0z-0 iAfmsj",
       "text": "Save changes",
       "color": "rgb(8, 26, 24)",
       "backgroundColor": "rgb(48, 213, 200)",
@@ -29742,10 +29742,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "102.641px",
+      "width": "139.75px",
       "height": "50px"
     },
     {
@@ -29761,10 +29761,10 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "86.6406px",
+      "width": "123.75px",
       "height": "18px"
     },
     {
@@ -36292,7 +36292,7 @@
     },
     {
       "tag": "button",
-      "class": "button__o-sc-4x6v0z-0 clchZd",
+      "class": "button__o-sc-4x6v0z-0 jyypxV",
       "text": "Show",
       "color": "rgb(31, 41, 55)",
       "backgroundColor": "rgb(243, 244, 246)",
@@ -36463,7 +36463,7 @@
     },
     {
       "tag": "button",
-      "class": "button__o-sc-4x6v0z-0 clchZd",
+      "class": "button__o-sc-4x6v0z-0 jyypxV",
       "text": "Show",
       "color": "rgb(31, 41, 55)",
       "backgroundColor": "rgb(243, 244, 246)",
@@ -36634,7 +36634,7 @@
     },
     {
       "tag": "button",
-      "class": "button__o-sc-4x6v0z-0 clchZd",
+      "class": "button__o-sc-4x6v0z-0 jyypxV",
       "text": "Show",
       "color": "rgb(31, 41, 55)",
       "backgroundColor": "rgb(243, 244, 246)",
@@ -36805,7 +36805,7 @@
     },
     {
       "tag": "button",
-      "class": "button__o-sc-4x6v0z-0 clchZd",
+      "class": "button__o-sc-4x6v0z-0 jyypxV",
       "text": "Show",
       "color": "rgb(31, 41, 55)",
       "backgroundColor": "rgb(243, 244, 246)",
@@ -37011,12 +37011,12 @@
       "fontWeight": "500",
       "padding": "8px",
       "margin": "0px",
-      "width": "847.094px",
+      "width": "835.422px",
       "height": "50px"
     },
     {
       "tag": "button",
-      "class": "button__o-sc-4x6v0z-0 bKwgn",
+      "class": "button__o-sc-4x6v0z-0 jJskQX",
       "text": "Show",
       "color": "rgb(236, 240, 241)",
       "backgroundColor": "rgb(44, 62, 80)",
@@ -37027,10 +37027,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "14px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px 0px 0px 7px",
-      "width": "47.9062px",
+      "width": "59.5781px",
       "height": "50px"
     },
     {
@@ -37046,10 +37046,10 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "14px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "31.9062px",
+      "width": "43.5781px",
       "height": "16px"
     },
     {
@@ -37182,12 +37182,12 @@
       "fontWeight": "500",
       "padding": "8px",
       "margin": "0px",
-      "width": "847.094px",
+      "width": "835.422px",
       "height": "50px"
     },
     {
       "tag": "button",
-      "class": "button__o-sc-4x6v0z-0 bKwgn",
+      "class": "button__o-sc-4x6v0z-0 jJskQX",
       "text": "Show",
       "color": "rgb(236, 240, 241)",
       "backgroundColor": "rgb(44, 62, 80)",
@@ -37198,10 +37198,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "14px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px 0px 0px 7px",
-      "width": "47.9062px",
+      "width": "59.5781px",
       "height": "50px"
     },
     {
@@ -37217,10 +37217,10 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "14px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "31.9062px",
+      "width": "43.5781px",
       "height": "16px"
     },
     {
@@ -37353,12 +37353,12 @@
       "fontWeight": "500",
       "padding": "8px",
       "margin": "0px",
-      "width": "847.094px",
+      "width": "835.422px",
       "height": "50px"
     },
     {
       "tag": "button",
-      "class": "button__o-sc-4x6v0z-0 bKwgn",
+      "class": "button__o-sc-4x6v0z-0 jJskQX",
       "text": "Show",
       "color": "rgb(236, 240, 241)",
       "backgroundColor": "rgb(44, 62, 80)",
@@ -37369,10 +37369,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "14px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px 0px 0px 7px",
-      "width": "47.9062px",
+      "width": "59.5781px",
       "height": "50px"
     },
     {
@@ -37388,10 +37388,10 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "14px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "31.9062px",
+      "width": "43.5781px",
       "height": "16px"
     },
     {
@@ -37524,12 +37524,12 @@
       "fontWeight": "500",
       "padding": "8px",
       "margin": "0px",
-      "width": "847.094px",
+      "width": "835.422px",
       "height": "50px"
     },
     {
       "tag": "button",
-      "class": "button__o-sc-4x6v0z-0 bKwgn",
+      "class": "button__o-sc-4x6v0z-0 jJskQX",
       "text": "Show",
       "color": "rgb(236, 240, 241)",
       "backgroundColor": "rgb(44, 62, 80)",
@@ -37540,10 +37540,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "14px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px 0px 0px 7px",
-      "width": "47.9062px",
+      "width": "59.5781px",
       "height": "50px"
     },
     {
@@ -37559,10 +37559,10 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "14px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "31.9062px",
+      "width": "43.5781px",
       "height": "16px"
     }
   ],
@@ -37626,7 +37626,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 egbiiV",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 hKpWpF",
       "text": "Open Central Modal",
       "color": "rgb(255, 255, 255)",
       "backgroundColor": "rgb(59, 130, 246)",
@@ -37664,7 +37664,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 egbiiV",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 hKpWpF",
       "text": "Open Full Screen Modal",
       "color": "rgb(255, 255, 255)",
       "backgroundColor": "rgb(59, 130, 246)",
@@ -37761,7 +37761,7 @@
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 bqoMIu",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 hVmHqW",
       "text": "Open Central Modal",
       "color": "rgb(8, 26, 24)",
       "backgroundColor": "rgb(48, 213, 200)",
@@ -37772,10 +37772,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "147.531px",
+      "width": "207.125px",
       "height": "50px"
     },
     {
@@ -37791,15 +37791,15 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "131.531px",
+      "width": "191.125px",
       "height": "18px"
     },
     {
       "tag": "button",
-      "class": "styles__StyledButton-sc-1bmwmyr-0 bqoMIu",
+      "class": "styles__StyledButton-sc-1bmwmyr-0 hVmHqW",
       "text": "Open Full Screen Modal",
       "color": "rgb(8, 26, 24)",
       "backgroundColor": "rgb(48, 213, 200)",
@@ -37810,10 +37810,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "173.75px",
+      "width": "240.469px",
       "height": "50px"
     },
     {
@@ -37829,10 +37829,10 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "157.75px",
+      "width": "224.469px",
       "height": "18px"
     }
   ],
@@ -38048,7 +38048,7 @@
     },
     {
       "tag": "button",
-      "class": "button__o-sc-4x6v0z-0 jGdzNI NotFoundSec",
+      "class": "button__o-sc-4x6v0z-0 iOOpMY NotFoundSec",
       "text": "Import Contacts",
       "color": "rgb(255, 255, 255)",
       "backgroundColor": "rgb(59, 130, 246)",
@@ -38181,7 +38181,7 @@
     },
     {
       "tag": "button",
-      "class": "button__o-sc-4x6v0z-0 jGdzNI NotFoundSec",
+      "class": "button__o-sc-4x6v0z-0 iOOpMY NotFoundSec",
       "text": "Create Template",
       "color": "rgb(255, 255, 255)",
       "backgroundColor": "rgb(59, 130, 246)",
@@ -38430,7 +38430,7 @@
     },
     {
       "tag": "button",
-      "class": "button__o-sc-4x6v0z-0 ihOLxr NotFoundSec",
+      "class": "button__o-sc-4x6v0z-0 iAfmsj NotFoundSec",
       "text": "Import Contacts",
       "color": "rgb(8, 26, 24)",
       "backgroundColor": "rgb(48, 213, 200)",
@@ -38441,10 +38441,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "119.547px",
+      "width": "172.641px",
       "height": "50px"
     },
     {
@@ -38460,10 +38460,10 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "103.547px",
+      "width": "156.641px",
       "height": "18px"
     },
     {
@@ -38563,7 +38563,7 @@
     },
     {
       "tag": "button",
-      "class": "button__o-sc-4x6v0z-0 ihOLxr NotFoundSec",
+      "class": "button__o-sc-4x6v0z-0 iAfmsj NotFoundSec",
       "text": "Create Template",
       "color": "rgb(8, 26, 24)",
       "backgroundColor": "rgb(48, 213, 200)",
@@ -38574,10 +38574,10 @@
       "backdropFilter": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E\")",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "8px",
       "margin": "0px",
-      "width": "120.766px",
+      "width": "173.812px",
       "height": "50px"
     },
     {
@@ -38593,10 +38593,10 @@
       "backdropFilter": "none",
       "fontFamily": "Cinzel, serif",
       "fontSize": "16px",
-      "fontWeight": "400",
+      "fontWeight": "700",
       "padding": "0px",
       "margin": "0px",
-      "width": "104.766px",
+      "width": "157.812px",
       "height": "18px"
     }
   ],

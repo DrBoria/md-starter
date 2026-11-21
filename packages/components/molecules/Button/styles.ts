@@ -15,6 +15,8 @@ export const StyledButton = styled.button<{
   display: flex;
   align-items: center;
   justify-content: center;
+  /* Structural anchor for geometry.imprint, which the theme places into ::after. */
+  position: relative;
   border: none;
   cursor: pointer;
   ${({ $fullWidth }) => $fullWidth && css`width: 100%;`}
@@ -156,7 +158,23 @@ export const StyledButton = styled.button<{
       backdrop-filter: ${theme.effects.texture};
       box-shadow: ${theme.shadows.section}, 0 0 10px color-mix(in srgb, ${theme.colors.highlighted} 20%, transparent);
       font-family: ${theme.fontFamily};
+      /* Typographic role comes from the theme (README §4.2, §5.5, §6): viking
+       * paints its text uppercase at 700, liquidGlass sentence-case at 400. */
+      font-weight: ${theme.font.weight.text};
+      text-transform: ${theme.font.transform.text};
       letter-spacing: ${theme.font.spacing};
+
+      /*
+       * geometry.imprint is theme DATA, not component code (README §5.4, §6):
+       * a ready CSS fragment the theme builds from its own silhouette/colour/
+       * border values — viking's engraved accent outline, liquidGlass's glass
+       * frame. The Button only attaches it to ::after; it never constructs it
+       * or branches on a theme name, so any theme gets its own imprint for free.
+       * The position: relative on the base rule anchors this pseudo-element.
+       */
+      &::after {
+        ${theme.geometry.imprint}
+      }
 
       /*
        * States belong to the theme (README §4.3): the Button only attaches the
