@@ -1,5 +1,5 @@
 import type { FormEventHandler } from 'react';
-import styled, { css } from 'styled-components';
+import styled from 'styled-components';
 
 import type { TWithBasicElementOffsets, TFullWidth } from '@md/styles';
 import { withOffsetBottom, withOffsetsRight } from '@md/styles';
@@ -9,8 +9,12 @@ type TFormProps = {
 } & TWithBasicElementOffsets &
   TFullWidth;
 
+/**
+ * The form element owns only layout and offsets; every control inside it
+ * paints itself from the theme contract.
+ */
 const Form = styled.form<TFormProps>`
-  ${({ $fullWidth }) => $fullWidth && css`width: 100%;`}
+  ${({ $fullWidth }) => ($fullWidth ? 'width: 100%;' : '')}
   margin-right: ${withOffsetsRight};
   margin-bottom: ${withOffsetBottom};
 `;

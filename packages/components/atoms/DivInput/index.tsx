@@ -24,26 +24,45 @@ const StyledInputContainer = styled.div<{ $isFocused: boolean }>`
   overflow-x: hidden;
   width: 100%;
   padding: ${({ theme }) => theme.offsets.elementContent};
-  border-radius: ${({ theme }) => theme.border.radius}px;
-  border: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.disabled};
+  border-radius: ${({ theme }) => theme.border.radius};
+
+  /*
+   * The same sunken-field treatment as Input/Textarea: no box border, only an
+   * underline derived from sectionContent (no disabled pair, README §5.1),
+   * the overlay surface and the theme's silhouette/shadow.
+   */
+  border: none;
+  border-bottom: ${({ theme }) => theme.border.size} solid
+    color-mix(in srgb, ${({ theme }) => theme.colors.sectionContent} 25%, transparent);
   font-size: ${({ theme }) => theme.font.sizes.regular};
   font-family: ${({ theme }) => theme.font.family.text};
   box-sizing: border-box;
-  background-color: ${({ theme }) => theme.colors.section};
+  background-color: ${({ theme }) => theme.colors.overlay};
+  backdrop-filter: ${({ theme }) => theme.effects.texture};
+  clip-path: ${({ theme }) => theme.geometry.shape};
+  box-shadow: ${({ theme }) => theme.shadows.section};
   color: ${({ theme }) => theme.colors.sectionContent};
   outline: none;
-  transition: border-color 0.3s ease;
+  transition: border-color ${({ theme }) => theme.animation.speed.normal} ${({ theme }) => theme.animation.easing.standard};
   cursor: text;
   white-space: nowrap;
 
-  /* Стили при фокусе */
-  ${({ $isFocused, theme }) =>
-    $isFocused && `border-color: ${theme.colors.highlighted};`}
+  /*
+   * Focus is a state (README §4.3): the accent may paint text, caret and the
+   * underline. theme.effects.interaction.focus adds the theme's glow.
+   */
+  ${({ $isFocused, theme }) => $isFocused && `
+    ${theme.effects.interaction.focus}
+    color: ${theme.colors.highlighted};
+    caret-color: ${theme.colors.highlighted};
+    border-bottom-color: ${theme.colors.highlighted};
+  `}
 
   /* Стили плейсхолдера */
   &:empty::before {
     content: attr(data-placeholder);
-    color: ${({ theme }) => theme.colors.labelContent};
+    color: ${({ theme }) => theme.colors.sectionContent};
+    opacity: 0.5;
   }
 
   /* Маскировка пароля */

@@ -1,7 +1,7 @@
-import styled, { css } from 'styled-components';
+import styled from 'styled-components';
 
 import type { TWithBasicElementOffsets, TFullWidth } from '@md/styles';
-import { withOffsetBottom, withOffsetsRight, basicFont } from '@md/styles';
+import { withOffsetBottom, withOffsetsRight } from '@md/styles';
 
 type TTextCheckboxProps = {
   name: string;
@@ -11,6 +11,7 @@ type TTextCheckboxProps = {
   TFullWidth &
   React.InputHTMLAttributes<HTMLInputElement>;
 
+/** Box around the native input and its text label; owns only layout. */
 const CheckboxContainer = styled.div<TWithBasicElementOffsets>`
   display: inline-block;
   margin-right: ${withOffsetsRight};
@@ -18,81 +19,51 @@ const CheckboxContainer = styled.div<TWithBasicElementOffsets>`
   cursor: pointer;
 `;
 
+/**
+ * The checkbox row. The native input is hidden; its sibling label is the
+ * surface and reads the overlay pair, the theme silhouette/texture and the
+ * accent pair for the checked state — no theme-name branch anywhere.
+ */
 const CheckboxInput = styled.input<TWithBasicElementOffsets & TFullWidth>`
   display: none;
-  ${({ $fullWidth }) => $fullWidth && css`width: 100%;`}
+  ${({ $fullWidth }) => ($fullWidth ? 'width: 100%;' : '')}
 
   & + label {
     display: flex;
     align-items: center;
     gap: ${({ theme }) => theme.offsets.elementContent};
-    ${({ $fullWidth }) => $fullWidth && css`width: 100%;`}
+    ${({ $fullWidth }) => ($fullWidth ? 'width: 100%;' : '')}
     height: ${({ theme }) => theme.elements.form.height};
     padding: ${({ theme }) => theme.offsets.elementContent};
-    font: ${basicFont};
     box-sizing: border-box;
-    background: ${({ theme }) => theme.colors.overlay};
-    border-radius: ${({ theme }) => theme.border.radius}px;
+    font-family: ${({ theme }) => theme.font.family.text};
+    font-size: ${({ theme }) => theme.font.sizes.regular};
+    font-weight: ${({ theme }) => theme.font.weight.text};
+    color: ${({ theme }) => theme.colors.sectionContent};
+    background-color: ${({ theme }) => theme.colors.overlay};
+
+    /* One texture string for both texture properties (README §4.1, §5.3). */
+    background-image: ${({ theme }) => theme.effects.texture};
+    backdrop-filter: ${({ theme }) => theme.effects.texture};
+    border: ${({ theme }) => theme.border.size} solid
+      color-mix(in srgb, ${({ theme }) => theme.colors.sectionContent} 25%, transparent);
+    border-radius: ${({ theme }) => theme.border.radius};
+    clip-path: ${({ theme }) => theme.geometry.shape};
     cursor: pointer;
+    transition:
+      background-color ${({ theme }) => theme.animation.speed.fast} ${({ theme }) => theme.animation.easing.standard},
+      color ${({ theme }) => theme.animation.speed.fast} ${({ theme }) => theme.animation.easing.standard};
   }
 
-  /* Default Theme Logic */
   &:checked + label {
     color: ${({ theme }) => theme.colors.highlightedContent};
-    background: ${({ theme }) => theme.colors.highlighted};
+    background-color: ${({ theme }) => theme.colors.highlighted};
+    border-color: ${({ theme }) => theme.colors.highlighted};
   }
 
   & + label:hover {
-    background: ${({ theme }) => theme.colors.overlayActive};
+    ${({ theme }) => theme.effects.interaction.hover}
   }
-
-      /* VIKING THEME OVERRIDE (Runes) */
-  ${({ theme }) => theme.theme === 'viking' && css`
-      /* Hide default background change, use rune tick instead */
-      
-      & + label {
-         background-color: transparent;
-         color: ${theme.colors.sectionContent};
-         
-         /* Create pseudo-element for the box */
-         &::before {
-             content: '';
-             display: grid;
-             place-items: center;
-             width: ${({ theme }) => theme.elements.icons.width};
-             height: ${({ theme }) => theme.elements.icons.height};
-             
-             /* Material: Rough Stone */
-             background-color: ${theme.colors.overlay};
-             background-image: ${theme.effects?.texture};
-             box-shadow: ${theme.effects?.depth?.inner?.medium};
-             border: 1px solid ${theme.colors.disabled};
-             clip-path: ${theme.geometry?.shape};
-             transition: all 0.2s ease;
-         }
-      }
-
-      &:checked + label {
-         color: ${theme.colors.highlighted};
-         background: transparent;
-         text-shadow: ${theme.effects?.glow?.soft};
-
-         &::before {
-             /* Active Rune */
-             content: 'ᚷ'; /* Gebo (Gift) */
-             font-size: ${({ theme }) => theme.font.sizes.large};
-             color: ${theme.colors.highlightedContent};
-             background-color: ${theme.colors.highlighted};
-             box-shadow: ${theme.effects?.glow?.medium};
-             border-color: ${theme.colors.highlighted};
-         }
-      }
-
-      & + label:hover {
-        background: transparent;
-        color: ${theme.colors.highlighted};
-      }
-  `}
 `;
 
 const TextCheckbox = ({ name, id, label, $offsetBottom, $offsetRight, $fullWidth, ...props }: TTextCheckboxProps) => (
