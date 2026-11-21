@@ -1,7 +1,7 @@
 import type { ThemeInterface } from './types';
 import baseTheme from './baseTheme';
 
-const viking: ThemeInterface = {
+const viking = {
     theme: 'viking',
 
     fontFamily: '"Cinzel", serif',
@@ -12,14 +12,36 @@ const viking: ThemeInterface = {
         animatedElements: 10,
     },
     border: {
-        radius: 0,
-        size: 1,
-        cut: '10px',
+        radius: '0',
+        size: '1px',
     },
     shadows: {
+        // Zones by semantics (README §5.2); the size scale is legacy kept for
+        // components that still read it.
+        section: '0 2px 4px rgba(0,0,0,0.3)',
+        notification: '0 8px 16px rgba(0,0,0,0.5)',
+        // Text glow derived from `colors.highlighted` (#30d5c8 → rgb(48,213,200)).
+        content: '0 0 8px rgba(48, 213, 200, 0.45)',
         small: '0 2px 4px rgba(0,0,0,0.3)',
         medium: '0 4px 8px rgba(0,0,0,0.4)',
         large: '0 8px 16px rgba(0,0,0,0.5)',
+    },
+
+    animation: {
+        speed: {
+            fast: '0.2s',
+            normal: '0.3s',
+            slow: '0.4s',
+            pulse: '2s',
+        },
+        easing: {
+            // Viking components settle on `ease` for state transitions.
+            standard: 'ease',
+            inOut: 'ease-in-out',
+            out: 'ease-out',
+            linear: 'linear',
+            spring: 'cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+        },
     },
 
     colors: {
@@ -28,19 +50,19 @@ const viking: ThemeInterface = {
         overlay: '#0b0e0f',
         overlayActive: '#1c2629',
         highlighted: '#30d5c8',
-        highlightedText: '#081a18',
+        highlightedContent: '#081a18',
         disabled: '#374b4e',
-        disabledText: '#5a7377',
+        disabledContent: '#5a7377',
 
         warningBackground: '#3e2723',
-        warningText: '#ffccbc',
+        warningContent: '#ffccbc',
         errorBackground: '#3b1010',
-        errorText: '#ffb3b3',
+        errorContent: '#ffb3b3',
         successBackground: '#0a2e18',
-        successText: '#a3e4b3',
+        successContent: '#a3e4b3',
 
         labelBackground: '#2c3e50',
-        labelText: '#bdc3c7',
+        labelContent: '#bdc3c7',
         overlayBackground: 'rgba(0, 0, 0, 0.7)',
     },
 
@@ -75,14 +97,21 @@ const viking: ThemeInterface = {
         transform: translateY(1px);
         filter: brightness(0.9);
         box-shadow: 0 2px 10px -5px rgba(0,0,0,0.6);
-      `
+      `,
+            focus: `
+        outline: 2px solid rgba(48, 213, 200, 0.8);
+        outline-offset: 2px;
+      `,
+            disabled: `
+        opacity: 0.45;
+        filter: grayscale(0.6);
+        cursor: not-allowed;
+      `,
         },
     },
 
     geometry: {
-        radius: '0px',
-        ragged: 'polygon(0% 1.5%, 25% 0%, 55% 2%, 80% 0.5%, 100% 1.5%, 100% 98.5%, 85% 100%, 50% 98%, 20% 100%, 0% 98.5%)',
-        cut: 'polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)',
+        shape: 'polygon(0% 1.5%, 25% 0%, 55% 2%, 80% 0.5%, 100% 1.5%, 100% 98.5%, 85% 100%, 50% 98%, 20% 100%, 0% 98.5%)',
     },
 
     font: {
@@ -99,6 +128,6 @@ const viking: ThemeInterface = {
     screens: baseTheme.screens,
     offsets: baseTheme.offsets,
     elements: baseTheme.elements,
-};
+} satisfies ThemeInterface;
 
 export default viking;

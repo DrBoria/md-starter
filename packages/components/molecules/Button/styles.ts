@@ -1,0 +1,149 @@
+import styled, { css } from "styled-components";
+import type { ButtonSize, ButtonTone, ButtonWeight } from "./index";
+
+/**
+ * The button surface. Weight picks the colour pair (contract tones or a status
+ * key), size picks spacing/typography; the rest is read from the theme
+ * contract only, so the button stays theme-agnostic.
+ */
+export const StyledButton = styled.button<{
+    $tone: ButtonTone;
+    $weight: ButtonWeight;
+    $size: ButtonSize;
+    $fullWidth?: boolean;
+}>`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  cursor: pointer;
+  ${({ $fullWidth }) => $fullWidth && css`width: 100%;`}
+  height: ${({ theme }) => theme.elements.form.height};
+  ${({ $size, theme }) => $size !== "icon" && css`gap: ${theme.offsets.betweenElements};`}
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  ${(props) => {
+        const { theme, $tone: tone, $weight: weight, $size: size } = props;
+
+        // Стили для веса кнопки
+        let weightStyles = css`/* empty */`;
+        // `active`/`passive` are the two contract tones; every other tone is a
+        // key of the application's open status map, falling back to the zone.
+        const tonePair = (() => {
+            if (tone === "active") {
+                return { background: theme.colors.highlighted, content: theme.colors.highlightedContent };
+            }
+            if (tone === "passive") {
+                return { background: theme.colors.section, content: theme.colors.sectionContent };
+            }
+            return theme.colors.status?.[tone] ?? {
+                background: theme.colors.section,
+                content: theme.colors.sectionContent,
+            };
+        })();
+
+        const color = tonePair.background;
+        const colorText = tonePair.content;
+
+        switch (weight) {
+            case "bold":
+                weightStyles = css`
+          background-color: ${color};
+          color: ${colorText};
+        `;
+                break;
+            case "outline":
+            case "hollow":
+                weightStyles = css`
+          border: ${theme.border.size} solid ${colorText};
+          background-color: transparent;
+          color: ${colorText};
+        `;
+                break;
+            case "light":
+                weightStyles = css`
+          background-color: transparent;
+          color: ${colorText};
+        `;
+                break;
+            case "link":
+                weightStyles = css`
+          background-color: transparent;
+          color: ${colorText};
+          text-decoration: underline;
+        `;
+                break;
+            case "none":
+                weightStyles = css`
+          background-color: transparent;
+          color: inherit;
+        `;
+                break;
+            default:
+                weightStyles = css`
+          background-color: ${color};
+          color: ${colorText};
+        `;
+        }
+
+        let sizeStyles = css`/* empty */`;
+
+        switch (size) {
+            case "small":
+                sizeStyles = css`
+          padding: ${theme.offsets.elementContent};
+          font-size: ${theme.font.sizes.small};
+        `;
+                break;
+            case "medium":
+                sizeStyles = css`
+          padding: ${theme.offsets.elementContent};
+          font-size: ${theme.font.sizes.regular};
+        `;
+                break;
+            case "large":
+                sizeStyles = css`
+          padding: ${theme.offsets.section};
+          font-size: ${theme.font.sizes.regular};
+        `;
+                break;
+            case "icon":
+                sizeStyles = css`
+          padding: ${theme.offsets.elementContent};
+          width: ${theme.elements.icons.width};
+          height: ${theme.elements.icons.height};
+        `;
+                break;
+            default:
+                sizeStyles = css`
+          padding: ${theme.offsets.elementContent};
+          font-size: ${theme.font.sizes.regular};
+        `;
+        }
+
+        return css`
+      ${weightStyles}
+      ${sizeStyles}
+
+      /*
+       * Everything below is read from theme-contract fields only. The Button
+       * never inspects the active theme's name, so any theme that supplies
+       * geometry/effects/font values renders correctly — a custom theme gets
+       * these decorations for free. The former depth/glow scales collapse into
+       * the resting section shadow plus one weak accent glow derived from the
+       * highlighted colour (README §5.3): glow is a shadow in the accent colour,
+       * not a stored scale.
+       */
+      border-radius: ${theme.border.radius};
+      clip-path: ${theme.geometry.shape};
+      backdrop-filter: ${theme.effects.texture};
+      box-shadow: ${theme.shadows.section}, 0 0 10px color-mix(in srgb, ${theme.colors.highlighted} 20%, transparent);
+      font-family: ${theme.fontFamily};
+      letter-spacing: ${theme.font.spacing};
+    `;
+    }}
+`;

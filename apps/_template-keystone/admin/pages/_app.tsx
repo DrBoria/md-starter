@@ -1,6 +1,6 @@
 import React from 'react';
 import KeystoneAppModule from '@_app_original';
-import { LoggerProvider, ModalProvider, CentralModal, FullScreenModal } from '@md/components/keystone';
+import { LoggerProvider, ModalProvider, CentralModal, FullScreenModal } from '@/admin/components/keystone';
 // import { App } from "../../.keystone/admin/pages/_app_original";
 import { RightSideBar } from "@/admin/components/RightSideBar";
 import { viking, ThemeProvider, GlobalStyles } from '@md/styles';

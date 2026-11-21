@@ -14,407 +14,403 @@ export interface ComponentDef {
 
 export const GENERATED_COMPONENTS: ComponentDef[] = [
     {
-        "id": "default-common-Icons",
-        "label": "Icons",
-        "files": [
-            "components/default/common/Icons"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "common"
-    },
-    {
-        "id": "default-common-Logo",
-        "label": "Logo",
-        "files": [
-            "components/default/common/Logo"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "common"
-    },
-    {
-        "id": "default-data-display-Avatar",
+        "id": "atoms-Avatar",
         "label": "Avatar",
         "files": [
-            "components/default/data-display/Avatar"
+            "components/atoms/Avatar"
         ],
         "dependencies": [],
-        "group": "default",
-        "category": "data-display"
+        "group": "atoms"
     },
     {
-        "id": "default-data-display-Badge",
-        "label": "Badge",
+        "id": "atoms-Breadcrumbs",
+        "label": "Breadcrumbs",
         "files": [
-            "components/default/data-display/Badge"
+            "components/atoms/Breadcrumbs"
         ],
         "dependencies": [],
-        "group": "default",
-        "category": "data-display"
+        "group": "atoms"
     },
     {
-        "id": "default-data-display-Card",
-        "label": "Card",
-        "files": [
-            "components/default/data-display/Card"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "data-display"
-    },
-    {
-        "id": "default-data-display-Carousel",
-        "label": "Carousel",
-        "files": [
-            "components/default/data-display/Carousel"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "data-display"
-    },
-    {
-        "id": "default-data-display-CodePreview",
-        "label": "CodePreview",
-        "files": [
-            "components/default/data-display/CodePreview"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "data-display"
-    },
-    {
-        "id": "default-data-display-Images",
-        "label": "Images",
-        "files": [
-            "components/default/data-display/Images"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "data-display"
-    },
-    {
-        "id": "default-data-display-ProgressBar",
-        "label": "ProgressBar",
-        "files": [
-            "components/default/data-display/ProgressBar"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "data-display"
-    },
-    {
-        "id": "default-data-display-StatusLabel",
-        "label": "StatusLabel",
-        "files": [
-            "components/default/data-display/StatusLabel"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "data-display"
-    },
-    {
-        "id": "default-data-display-Table",
-        "label": "Table",
-        "files": [
-            "components/default/data-display/Table"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "data-display"
-    },
-    {
-        "id": "default-data-display-Tooltip",
-        "label": "Tooltip",
-        "files": [
-            "components/default/data-display/Tooltip"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "data-display"
-    },
-    {
-        "id": "default-data-display-Typography",
-        "label": "Typography",
-        "files": [
-            "components/default/data-display/Typography"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "data-display"
-    },
-    {
-        "id": "default-feedback-Loading",
-        "label": "Loading Indicators",
-        "files": [
-            "components/default/feedback/Loading"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "feedback"
-    },
-    {
-        "id": "default-feedback-Toasts",
-        "label": "Toasts",
-        "files": [
-            "components/default/feedback/Toasts"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "feedback"
-    },
-    {
-        "id": "default-feedback-Validation",
-        "label": "Validation",
-        "files": [
-            "components/default/feedback/Validation"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "feedback"
-    },
-    {
-        "id": "default-forms-Button",
-        "label": "Button",
-        "files": [
-            "components/default/forms/Button"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "forms"
-    },
-    {
-        "id": "default-forms-Calendar",
+        "id": "atoms-Calendar",
         "label": "Calendar",
         "files": [
-            "components/default/forms/Calendar"
+            "components/atoms/Calendar"
         ],
         "dependencies": [],
-        "group": "default",
-        "category": "forms"
+        "group": "atoms"
     },
     {
-        "id": "default-forms-Form",
+        "id": "atoms-CentralModal",
+        "label": "CentralModal",
+        "files": [
+            "components/atoms/CentralModal"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-CircleImage",
+        "label": "CircleImage",
+        "files": [
+            "components/atoms/CircleImage"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-CodePreview",
+        "label": "CodePreview",
+        "files": [
+            "components/atoms/CodePreview"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-ConditionalWrapper",
+        "label": "ConditionalWrapper",
+        "files": [
+            "components/atoms/ConditionalWrapper"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Containers",
+        "label": "Containers",
+        "files": [
+            "components/atoms/Containers"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-DivInput",
+        "label": "DivInput",
+        "files": [
+            "components/atoms/DivInput"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Form",
         "label": "Form",
         "files": [
-            "components/default/forms/Form"
+            "components/atoms/Form"
         ],
         "dependencies": [],
-        "group": "default",
-        "category": "forms"
+        "group": "atoms"
     },
     {
-        "id": "default-forms-HtmlEditor",
+        "id": "atoms-FormLabel",
+        "label": "FormLabel",
+        "files": [
+            "components/atoms/FormLabel"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-FullScreenModal",
+        "label": "FullScreenModal",
+        "files": [
+            "components/atoms/FullScreenModal"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Header",
+        "label": "Header",
+        "files": [
+            "components/atoms/Header"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Icons",
+        "label": "Icons",
+        "files": [
+            "components/atoms/Icons"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Input",
+        "label": "Input",
+        "files": [
+            "components/atoms/Input"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Link",
+        "label": "Link",
+        "files": [
+            "components/atoms/Link"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Loading",
+        "label": "Loading Indicators",
+        "files": [
+            "components/atoms/Loading"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Logo",
+        "label": "Logo",
+        "files": [
+            "components/atoms/Logo"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Pagination",
+        "label": "Pagination",
+        "files": [
+            "components/atoms/Pagination"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-ProgressBar",
+        "label": "ProgressBar",
+        "files": [
+            "components/atoms/ProgressBar"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Radio",
+        "label": "Radio",
+        "files": [
+            "components/atoms/Radio"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Separator",
+        "label": "Separator",
+        "files": [
+            "components/atoms/Separator"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Submit",
+        "label": "Submit",
+        "files": [
+            "components/atoms/Submit"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Switch",
+        "label": "Switch",
+        "files": [
+            "components/atoms/Switch"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Tabs",
+        "label": "Tabs",
+        "files": [
+            "components/atoms/Tabs"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Textarea",
+        "label": "Textarea",
+        "files": [
+            "components/atoms/Textarea"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-TextCheckbox",
+        "label": "TextCheckbox",
+        "files": [
+            "components/atoms/TextCheckbox"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Toggle",
+        "label": "Toggle",
+        "files": [
+            "components/atoms/Toggle"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Tooltip",
+        "label": "Tooltip",
+        "files": [
+            "components/atoms/Tooltip"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Typography",
+        "label": "Typography",
+        "files": [
+            "components/atoms/Typography"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Validation",
+        "label": "Validation",
+        "files": [
+            "components/atoms/Validation"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-WideImage",
+        "label": "WideImage",
+        "files": [
+            "components/atoms/WideImage"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "molecules-Badge",
+        "label": "Badge",
+        "files": [
+            "components/molecules/Badge"
+        ],
+        "dependencies": [],
+        "group": "molecules"
+    },
+    {
+        "id": "molecules-Button",
+        "label": "Button",
+        "files": [
+            "components/molecules/Button"
+        ],
+        "dependencies": [],
+        "group": "molecules"
+    },
+    {
+        "id": "molecules-Card",
+        "label": "Card",
+        "files": [
+            "components/molecules/Card"
+        ],
+        "dependencies": [],
+        "group": "molecules"
+    },
+    {
+        "id": "molecules-Carousel",
+        "label": "Carousel",
+        "files": [
+            "components/molecules/Carousel"
+        ],
+        "dependencies": [],
+        "group": "molecules"
+    },
+    {
+        "id": "molecules-HtmlEditor",
         "label": "Rich Text Editor",
         "files": [
-            "components/default/forms/HtmlEditor"
+            "components/molecules/HtmlEditor"
         ],
         "dependencies": [
             "@tiptap/react",
             "@tiptap/starter-kit"
         ],
-        "group": "default",
-        "category": "forms"
+        "group": "molecules"
     },
     {
-        "id": "default-forms-Switch",
-        "label": "Switch",
+        "id": "molecules-SearchInput",
+        "label": "SearchInput",
         "files": [
-            "components/default/forms/Switch"
+            "components/molecules/SearchInput"
         ],
         "dependencies": [],
-        "group": "default",
-        "category": "forms"
+        "group": "molecules"
     },
     {
-        "id": "default-forms-Toggle",
-        "label": "Toggle",
+        "id": "molecules-Select",
+        "label": "Select",
         "files": [
-            "components/default/forms/Toggle"
+            "components/molecules/Select"
         ],
         "dependencies": [],
-        "group": "default",
-        "category": "forms"
+        "group": "molecules"
     },
     {
-        "id": "default-forms-TokenInputField",
+        "id": "molecules-StatusLabel",
+        "label": "StatusLabel",
+        "files": [
+            "components/molecules/StatusLabel"
+        ],
+        "dependencies": [],
+        "group": "molecules"
+    },
+    {
+        "id": "molecules-Table",
+        "label": "Table",
+        "files": [
+            "components/molecules/Table"
+        ],
+        "dependencies": [],
+        "group": "molecules"
+    },
+    {
+        "id": "molecules-TokenInputField",
         "label": "TokenInputField",
         "files": [
-            "components/default/forms/TokenInputField"
+            "components/molecules/TokenInputField"
         ],
         "dependencies": [],
-        "group": "default",
-        "category": "forms"
+        "group": "molecules"
     },
     {
-        "id": "default-layout-ConditionalWrapper",
-        "label": "ConditionalWrapper",
+        "id": "shared-modals",
+        "label": "modals",
         "files": [
-            "components/default/layout/ConditionalWrapper"
+            "components/shared/modals"
         ],
         "dependencies": [],
-        "group": "default",
-        "category": "layout"
+        "group": "shared"
     },
     {
-        "id": "default-layout-Containers",
-        "label": "Containers",
+        "id": "shared-toasts",
+        "label": "toasts",
         "files": [
-            "components/default/layout/Containers"
+            "components/shared/toasts"
         ],
         "dependencies": [],
-        "group": "default",
-        "category": "layout"
-    },
-    {
-        "id": "default-layout-Separator",
-        "label": "Separator",
-        "files": [
-            "components/default/layout/Separator"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "layout"
-    },
-    {
-        "id": "default-navigation-Breadcrumbs",
-        "label": "Breadcrumbs",
-        "files": [
-            "components/default/navigation/Breadcrumbs"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "navigation"
-    },
-    {
-        "id": "default-navigation-Header",
-        "label": "Header",
-        "files": [
-            "components/default/navigation/Header"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "navigation"
-    },
-    {
-        "id": "default-navigation-Link",
-        "label": "Link",
-        "files": [
-            "components/default/navigation/Link"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "navigation"
-    },
-    {
-        "id": "default-navigation-Pagination",
-        "label": "Pagination",
-        "files": [
-            "components/default/navigation/Pagination"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "navigation"
-    },
-    {
-        "id": "default-navigation-Tabs",
-        "label": "Tabs",
-        "files": [
-            "components/default/navigation/Tabs"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "navigation"
-    },
-    {
-        "id": "default-overlays-Modals",
-        "label": "Modals",
-        "files": [
-            "components/default/overlays/Modals"
-        ],
-        "dependencies": [],
-        "group": "default",
-        "category": "overlays"
-    },
-    {
-        "id": "keystone-common-Icons",
-        "label": "Icons",
-        "files": [
-            "components/keystone/common/Icons"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "common"
-    },
-    {
-        "id": "keystone-data-display-Label",
-        "label": "Label",
-        "files": [
-            "components/keystone/data-display/Label"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "data-display"
-    },
-    {
-        "id": "keystone-feedback-Logger",
-        "label": "Logger",
-        "files": [
-            "components/keystone/feedback/Logger"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "feedback"
-    },
-    {
-        "id": "keystone-forms-DateTimePicker",
-        "label": "DateTimePicker",
-        "files": [
-            "components/keystone/forms/DateTimePicker"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "forms"
-    },
-    {
-        "id": "keystone-forms-Form",
-        "label": "Form",
-        "files": [
-            "components/keystone/forms/Form"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "forms"
-    },
-    {
-        "id": "keystone-forms-Toggle",
-        "label": "Toggle",
-        "files": [
-            "components/keystone/forms/Toggle"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "forms"
-    },
-    {
-        "id": "keystone-navigation-NavItem",
-        "label": "NavItem",
-        "files": [
-            "components/keystone/navigation/NavItem"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "navigation"
-    },
-    {
-        "id": "keystone-overlays-Modals",
-        "label": "Modals",
-        "files": [
-            "components/keystone/overlays/Modals"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "overlays"
+        "group": "shared"
     },
     {
         "id": "textures-Cloud",
@@ -456,205 +452,5 @@ export const GENERATED_SECTIONS: ComponentDef[] = [
         "dependencies": [],
         "group": "default",
         "category": "navigation"
-    },
-    {
-        "id": "keystone-CustomFields-DynamicStatusLabel",
-        "label": "DynamicStatusLabel",
-        "files": [
-            "sections/keystone/CustomFields/DynamicStatusLabel"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "CustomFields"
-    },
-    {
-        "id": "keystone-CustomFields-EquasionTextArea",
-        "label": "EquasionTextArea",
-        "files": [
-            "sections/keystone/CustomFields/EquasionTextArea"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "CustomFields"
-    },
-    {
-        "id": "keystone-CustomFields-HiddenInput",
-        "label": "HiddenInput",
-        "files": [
-            "sections/keystone/CustomFields/HiddenInput"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "CustomFields"
-    },
-    {
-        "id": "keystone-CustomFields-Integer",
-        "label": "Integer",
-        "files": [
-            "sections/keystone/CustomFields/Integer"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "CustomFields"
-    },
-    {
-        "id": "keystone-CustomFields-LongText",
-        "label": "LongText",
-        "files": [
-            "sections/keystone/CustomFields/LongText"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "CustomFields"
-    },
-    {
-        "id": "keystone-CustomFields-Relationship",
-        "label": "Relationship",
-        "files": [
-            "sections/keystone/CustomFields/Relationship"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "CustomFields"
-    },
-    {
-        "id": "keystone-CustomFields-RelationshipMany",
-        "label": "RelationshipMany",
-        "files": [
-            "sections/keystone/CustomFields/RelationshipMany"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "CustomFields"
-    },
-    {
-        "id": "keystone-CustomFields-Text",
-        "label": "Text",
-        "files": [
-            "sections/keystone/CustomFields/Text"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "CustomFields"
-    },
-    {
-        "id": "keystone-CustomFields-TimeNotUTC",
-        "label": "TimeNotUTC",
-        "files": [
-            "sections/keystone/CustomFields/TimeNotUTC"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "CustomFields"
-    },
-    {
-        "id": "keystone-CustomFields-TimeZone",
-        "label": "TimeZone",
-        "files": [
-            "sections/keystone/CustomFields/TimeZone"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "CustomFields"
-    },
-    {
-        "id": "keystone-CustomFields-Title",
-        "label": "Title",
-        "files": [
-            "sections/keystone/CustomFields/Title"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "CustomFields"
-    },
-    {
-        "id": "keystone-data-display-ItemsList",
-        "label": "ItemsList",
-        "files": [
-            "sections/keystone/data-display/ItemsList"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "data-display"
-    },
-    {
-        "id": "keystone-feedback-NotFoundSection",
-        "label": "NotFoundSection",
-        "files": [
-            "sections/keystone/feedback/NotFoundSection"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "feedback"
-    },
-    {
-        "id": "keystone-forms-ActionButtons",
-        "label": "ActionButtons",
-        "files": [
-            "sections/keystone/forms/ActionButtons"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "forms"
-    },
-    {
-        "id": "keystone-forms-ButtonGroup",
-        "label": "ButtonGroup",
-        "files": [
-            "sections/keystone/forms/ButtonGroup"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "forms"
-    },
-    {
-        "id": "keystone-forms-CreateItemForm",
-        "label": "CreateItemForm",
-        "files": [
-            "sections/keystone/forms/CreateItemForm"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "forms"
-    },
-    {
-        "id": "keystone-forms-DynamicForms",
-        "label": "DynamicForms",
-        "files": [
-            "sections/keystone/forms/DynamicForms"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "forms"
-    },
-    {
-        "id": "keystone-forms-EditItemForm",
-        "label": "EditItemForm",
-        "files": [
-            "sections/keystone/forms/EditItemForm"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "forms"
-    },
-    {
-        "id": "keystone-forms-SignInContainer",
-        "label": "SignInContainer",
-        "files": [
-            "sections/keystone/forms/SignInContainer"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "forms"
-    },
-    {
-        "id": "keystone-layout-PageContainer",
-        "label": "PageContainer",
-        "files": [
-            "sections/keystone/layout/PageContainer"
-        ],
-        "dependencies": [],
-        "group": "keystone",
-        "category": "layout"
     }
 ];

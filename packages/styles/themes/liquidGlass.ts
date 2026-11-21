@@ -2,7 +2,7 @@
 import type { ThemeInterface } from './types';
 import baseTheme from './baseTheme';
 
-const liquidGlass: ThemeInterface = {
+const liquidGlass = {
   theme: 'liquidGlass',
 
   fontFamily: '"Inter", sans-serif',
@@ -13,14 +13,35 @@ const liquidGlass: ThemeInterface = {
     animatedElements: 10,
   },
   border: {
-    radius: 12,
-    size: 1,
-    cut: 'none',
+    radius: '12px',
+    size: '1px',
   },
   shadows: {
+    // Zones by semantics (README §5.2); the size scale is legacy kept for
+    // components that still read it.
+    section: '0 2px 4px rgba(0,0,0,0.1)',
+    notification: '0 8px 16px rgba(0,0,0,0.2)',
+    // Subtle text-shadow derived from `colors.sectionContent` (#1f2937 → rgb(31,41,55)).
+    content: '0 1px 2px rgba(31, 41, 55, 0.25)',
     small: '0 2px 4px rgba(0,0,0,0.1)',
     medium: '0 4px 8px rgba(0,0,0,0.15)',
     large: '0 8px 16px rgba(0,0,0,0.2)',
+  },
+
+  animation: {
+    speed: {
+      fast: '0.2s',
+      normal: '0.3s',
+      slow: '0.4s',
+      pulse: '2s',
+    },
+    easing: {
+      standard: 'cubic-bezier(0.4, 0, 0.2, 1)',
+      inOut: 'ease-in-out',
+      out: 'ease-out',
+      linear: 'linear',
+      spring: 'cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+    },
   },
 
   colors: {
@@ -29,19 +50,19 @@ const liquidGlass: ThemeInterface = {
     overlay: 'rgba(0, 0, 0, 0.05)',
     overlayActive: 'rgba(0, 0, 0, 0.1)',
     highlighted: '#3b82f6',
-    highlightedText: '#ffffff',
+    highlightedContent: '#ffffff',
     disabled: '#9ca3af',
-    disabledText: '#6b7280',
+    disabledContent: '#6b7280',
 
     warningBackground: '#fffbeb',
-    warningText: '#92400e',
+    warningContent: '#92400e',
     errorBackground: '#fef2f2',
-    errorText: '#b91c1c',
+    errorContent: '#b91c1c',
     successBackground: '#ecfdf5',
-    successText: '#065f46',
+    successContent: '#065f46',
 
     labelBackground: '#f3f4f6',
-    labelText: '#374151',
+    labelContent: '#374151',
     overlayBackground: 'rgba(0, 0, 0, 0.5)',
   },
 
@@ -75,14 +96,20 @@ const liquidGlass: ThemeInterface = {
     transform: translateY(1px);
     filter: brightness(0.95);
     box-shadow: 0 2px 10px -5px rgba(0,0,0,0.1);
-  `
+  `,
+      focus: `
+    outline: 2px solid rgba(59, 130, 246, 0.6);
+    outline-offset: 2px;
+  `,
+      disabled: `
+    opacity: 0.5;
+    cursor: not-allowed;
+  `,
     }
   },
 
   geometry: {
-    radius: '12px',
-    ragged: 'none',
-    cut: 'none',
+    shape: 'none',
   },
 
   font: {
@@ -99,7 +126,7 @@ const liquidGlass: ThemeInterface = {
   screens: baseTheme.screens,
   offsets: baseTheme.offsets,
   elements: baseTheme.elements,
-};
+} satisfies ThemeInterface;
 
 
 

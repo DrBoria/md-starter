@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import tinycolor from 'tinycolor2';
-import { Button, Tabs } from '@md/components';
+import { Button } from "@md/components/button";
+import { Tabs } from "@md/components/tabs";
 import { ThemeProvider } from '@md/styles';
 import { ThemeSelector } from './ThemeSelector';
 import { PaletteGenerator } from './PaletteGenerator';
@@ -247,20 +248,20 @@ const generatePalette1 = (color, baseHsl, isDark) => {
 
   // Label as background, using sectionContent per spec (though adjusted for clarity)
   const labelBackground = sectionContent;
-  const labelText = generateTextColor(labelBackground);
+  const labelContent = generateTextColor(labelBackground);
 
   // Highlighted: complementary color for attention
   const highlighted = tinycolor(section).complement().toHexString();
-  const highlightedText = generateTextColor(highlighted);
+  const highlightedContent = generateTextColor(highlighted);
 
   // Warning, Error, Success: 70% mix with target color for vibrancy
   const warningBackground = tinycolor.mix(color, tinycolor('yellow'), 70).toHexString();
   const errorBackground = tinycolor.mix(color, tinycolor('red'), 70).toHexString();
   const successBackground = tinycolor.mix(color, tinycolor('green'), 70).toHexString();
 
-  const warningText = generateTextColor(warningBackground);
-  const errorText = generateTextColor(errorBackground);
-  const successText = generateTextColor(successBackground);
+  const warningContent = generateTextColor(warningBackground);
+  const errorContent = generateTextColor(errorBackground);
+  const successContent = generateTextColor(successBackground);
 
   return {
     section,
@@ -268,15 +269,15 @@ const generatePalette1 = (color, baseHsl, isDark) => {
     overlay,
     overlayActive,
     labelBackground,  // Renamed for clarity
-    labelText,       // Added per spec
+    labelContent,       // Added per spec
     highlighted,
-    highlightedText,
+    highlightedContent,
     warningBackground,
-    warningText,
+    warningContent,
     errorBackground,
-    errorText,
+    errorContent,
     successBackground,
-    successText,
+    successContent,
   };
 };
 
@@ -290,18 +291,18 @@ const generatePalette2 = (color, baseHsl, isDark) => {
   const overlayActive = tinycolor(overlay).darken(5).toHexString();
 
   const labelBackground = sectionContent;
-  const labelText = generateTextColor(labelBackground);
+  const labelContent = generateTextColor(labelBackground);
 
   const highlighted = tinycolor(section).complement().toHexString();
-  const highlightedText = generateTextColor(highlighted);
+  const highlightedContent = generateTextColor(highlighted);
 
   const warningBackground = tinycolor.mix(color, tinycolor('yellow'), 70).toHexString();
   const errorBackground = tinycolor.mix(color, tinycolor('red'), 70).toHexString();
   const successBackground = tinycolor.mix(color, tinycolor('green'), 70).toHexString();
 
-  const warningText = generateTextColor(warningBackground);
-  const errorText = generateTextColor(errorBackground);
-  const successText = generateTextColor(successBackground);
+  const warningContent = generateTextColor(warningBackground);
+  const errorContent = generateTextColor(errorBackground);
+  const successContent = generateTextColor(successBackground);
 
   return {
     section,
@@ -309,15 +310,15 @@ const generatePalette2 = (color, baseHsl, isDark) => {
     overlay,
     overlayActive,
     labelBackground,
-    labelText,
+    labelContent,
     highlighted,
-    highlightedText,
+    highlightedContent,
     warningBackground,
-    warningText,
+    warningContent,
     errorBackground,
-    errorText,
+    errorContent,
     successBackground,
-    successText,
+    successContent,
   };
 };
 
@@ -333,17 +334,17 @@ const generatePalette3 = (color, baseHsl, isDark) => {
   const overlayActive = tinycolor(overlay).darken(5).toHexString();
 
   const labelBackground = sectionContent;
-  const labelText = generateTextColor(labelBackground);
+  const labelContent = generateTextColor(labelBackground);
 
-  const highlightedText = generateTextColor(highlighted);
+  const highlightedContent = generateTextColor(highlighted);
 
   const warningBackground = tinycolor.mix(color, tinycolor('yellow'), 70).toHexString();
   const errorBackground = tinycolor.mix(color, tinycolor('red'), 70).toHexString();
   const successBackground = tinycolor.mix(color, tinycolor('green'), 70).toHexString();
 
-  const warningText = generateTextColor(warningBackground);
-  const errorText = generateTextColor(errorBackground);
-  const successText = generateTextColor(successBackground);
+  const warningContent = generateTextColor(warningBackground);
+  const errorContent = generateTextColor(errorBackground);
+  const successContent = generateTextColor(successBackground);
 
   return {
     section,
@@ -351,15 +352,15 @@ const generatePalette3 = (color, baseHsl, isDark) => {
     overlay,
     overlayActive,
     labelBackground,
-    labelText,
+    labelContent,
     highlighted,
-    highlightedText,
+    highlightedContent,
     warningBackground,
-    warningText,
+    warningContent,
     errorBackground,
-    errorText,
+    errorContent,
     successBackground,
-    successText,
+    successContent,
   };
 };
 

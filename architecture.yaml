@@ -1,0 +1,1183 @@
+# md-starter — same shape as every architecture.yaml: facts come from the engine,
+# policy is written here. Components are described by the framework facet
+# (`framework.*`), styles by the css facet (`css.*`); no rule below knows a
+# framework or a stylesheet language by name.
+
+aliases:
+  "@md/styles": packages/styles/index.ts
+  "@md/components": packages/components/index.ts
+  "@md/sections": packages/sections/index.ts
+  "@md/types": packages/types/index.ts
+  "@md/utils": packages/utils/index.ts
+
+# ── codeRoles ────────────────────────────────────────────────────────────────
+#
+# A role describes a PIECE of code — a function, a binding, a type — because that
+# is what a candidate is. A palette token (`colors.sectionContent`) is a member
+# of an object literal, not a piece, so the colour FAMILIES are not roles: they
+# are facts of the token (`name`, `value`, `css`) and the pairing with the
+# property that reads it is a rule (`proper-naming`).
+
+codeRoles:
+  # ── module boundaries ──────────────────────────────────────────────────────
+  # A BARREL is a file that declares nothing of its own and only re-exports what
+  # other files declare: the module's public surface. It is a PLACE, not a piece
+  # — that is why it is inferred from the FILE's facts, not from a candidate. It
+  # must be named `index` (`barrel-named-index` below enforces the name) and a
+  # folder has at most one, so a second index is not a second surface.
+  - slug: barrel
+    name: barrel
+    infer:
+      # Something leaves the file…
+      - exports: { length: { gt: 0 }, none: { form: { in: [default, equals, commonjs] } } }
+      # …and nothing is DECLARED here: only imports flow out as exports.
+      - kind:
+          descendants:
+            none: { is: { in: [FunctionDeclaration, ArrowFunction, FunctionExpression, ClassDeclaration, VariableDeclaration] } }
+      # A barrel IS an index. A re-export file with any other name is
+      # `barrel-named-index`'s finding, not this role.
+      - location: { fileName: { equals: index } }
+    actions:
+      declare:
+        where: [{ role: barrel }]
+      export:
+        where: [{ role: barrel }]
+      # WHO MAY IMPORT ME: everyone. A barrel is the package's public surface, so
+      # every role reads it, and the index files import one another.
+      import:
+        where:
+          - { role: component }
+          - { role: section }
+          - { role: apiRequest }
+          - { role: pureFunction }
+          - { role: sharedTypes }
+          - { role: handler }
+          - { role: state }
+          - { role: constant }
+          - { role: testCode }
+          - { role: barrel }
+          - "packages/**"
+          - "apps/**"
+    report:
+      description: "A barrel re-exports a module's surface and declares nothing of its own; it is named `index` and a folder has one."
+
+  # ── the UI is two kinds of code ────────────────────────────────────────────
+  # The difference is not size and not folder — it is whether the thing talks to
+  # the data layer:
+  #
+  #   component  presentation: renders markup from what it was HANDED. It does
+  #              not fetch, so it can never be the reason a request happens;
+  #   section    business logic assembled in one place: it composes components
+  #              AND reaches the data layer itself.
+  #
+  # Both render markup, so the framework facet answers "a component" for both. The
+  # line between them is the FACT that a thing calls data access, so no name and no
+  # folder decides it.
+  - slug: component
+    name: presentation component
+    infer:
+      - framework: { component: { equals: true } }
+      # Everything that renders markup and does NOT reach the data layer. A
+      # component that fetches is a section, and it says so by calling one.
+      - calls: { none: { targetRole: { equals: apiRequest } } }
+      # …and not the transport either: a component that calls the client directly
+      # is data access wearing a component's clothes.
+      - calls: { none: { module: { startsWith: &transport "@apollo/client" } } }
+    actions:
+      declare:
+        where: [{ role: component }, { role: section }]
+      export:
+        where: [{ role: component }, { role: section }, { role: barrel }]
+      # WHO MAY USE ME. A component is imported by:
+      #   component   — components are made of components;
+      #   section     — a section composes them;
+      #   testCode.
+      # NOT by `apiRequest`: the data layer never reaches into the UI, and NOT by
+      # anything that does not appear here.
+      import:
+        where: [{ role: component }, { role: section }, { role: testCode }]
+      # Rendering is calling. A component renders components and helpers; a
+      # component NEVER renders a section — that would put business logic inside
+      # something whose whole job is to draw what it was handed.
+      call:
+        where: [{ role: component }, { role: section }, { role: pureFunction }, { role: testCode }]
+      # It is handed what it shows: nothing writes into a component's props.
+      mutate:
+        where: [{ role: component }, { role: section }, { role: testCode }]
+      # A component's OWN props types (`ButtonTone`, `ButtonSize`) are named by
+      # its styles to type the transient props — a type-only dependency, nothing
+      # is bound at runtime. The styles of a component may name its shapes.
+      typeImport:
+        where: [{ role: component }, { role: section }, { role: testCode }]
+    report:
+      description: "A presentation component renders what it was given and nothing else — a request belongs to the section that owns the screen."
+
+  # A SECTION: the place business logic is assembled. Same markup facts as a
+  # component, plus the one that separates them — it calls `apiRequest`.
+  - slug: section
+    name: section
+    infer:
+      - framework: { component: { equals: true } }
+      - calls: { any: { targetRole: { equals: apiRequest } } }
+    actions:
+      declare:
+        where: [{ role: section }]
+      export:
+        where: [{ role: section }, { role: barrel }]
+      # WHO MAY USE ME. A section is imported by another section (a page composing
+      # blocks), by its styles (`styles.ts` next to it), and by a test.
+      #
+      # A presentation COMPONENT must not import a section: that is exactly the
+      # line between the two roles — a component renders what it was handed, and
+      # the moment it pulls a section it is the screen.
+      import:
+        where: [{ role: section }, { role: testCode }]
+      call:
+        where: [{ role: section }, { role: testCode }]
+    report:
+      description: "A section assembles business logic: it composes components and reaches the data layer, and a presentation component must never import it."
+
+  # DATA ACCESS: the code that makes a REQUEST. Recognised by the call it makes —
+  # `calls.module` is the module the callee was imported from, so the fact is "this
+  # piece talks to the transport". No folder takes part: `formatDate()` and
+  # `useQueryList()` are both "a function returning a value", and only the second
+  # one calls the client.
+  #
+  # A role is what a piece IS; the node below is only where it may live, so moving
+  # the data layer to another folder is a one-line change here.
+  - slug: apiRequest
+    name: data access
+    infer:
+      - calls: { any: { module: { startsWith: *transport } } }
+    actions:
+      declare:
+        where: [{ role: apiRequest }]
+      export:
+        where: [{ role: apiRequest }, { role: barrel }]
+      # WHO MAY REACH THE DATA LAYER: a section, another request, a test. This list
+      # IS the difference between the two UI roles — a presentation component is
+      # not on it: the data layer has no look, so UI never imports it.
+      import:
+        where: [{ role: section }, { role: apiRequest }, { role: pureFunction }, { role: testCode }]
+      call:
+        where: [{ role: section }, { role: apiRequest }, { role: pureFunction }, { role: testCode }]
+    report:
+      description: "Reaching the data layer is a section's job — this API may be called from a section, never from a presentation component."
+
+  # ── style roles: what a block PAINTS ───────────────────────────────────────
+  # A style block is one value, so its role says what that value is FOR — and that
+  # is what decides which token family it may read. A surface paints what the
+  # content sits on; content paints the glyphs on a surface. They are interchangeable
+  # only in ONE place: a state that inverts them (`&:hover` swaps the two), which is
+  # why the family rule has a state exception and an inversion rule of its own.
+  #
+  # The property lists are CSS vocabulary, not this app's: `color` paints glyphs
+  # anywhere, `background-color` paints a surface anywhere.
+  - slug: theme
+    name: theme
+    infer:
+      # A full theme is an object literal asserted against the contract:
+      # `satisfies ThemeInterface` (or `ThemeInterface & {…}`). A SLICE of the
+      # contract (`ThemeInterface['elements']`) is a token group, not a theme.
+      - kind:
+          assertion:
+            type: { contains: ThemeInterface, not: { contains: "[" } }
+    actions:
+      declare:
+        where: [{ role: theme }]
+      export:
+        where: [{ role: theme }, { role: component }, { role: section }, { role: barrel }]
+      # A theme is assembled FROM the theme package (base values, its own status
+      # map) and consumed by the provider and by tests — it imports no UI and no
+      # data.
+      import:
+        where: [{ role: theme }, { role: component }, { glob: "packages/styles/**" }, { role: testCode }]
+      # A theme is DATA: reading its groups (`baseTheme.font.sizes`) is how
+      # another theme is assembled and how a style block paints. Writing into
+      # it is nobody's job — a theme is replaced, never patched.
+      read:
+        where: [{ role: theme }, { role: component }, { role: section }, { role: pureFunction }, { role: testCode }]
+      call:
+        where: [{ role: theme }, { role: pureFunction }, { role: testCode }]
+    report:
+      description: "A theme is the design context of a situation (README §2): token groups only, assembled from the shared base — new variants are new themes, not new variables."
+
+  # A HANDLER: the component's internal logic — the function a click or a
+  # keystroke runs. Recognised by FACTS, not by folder: a function-shaped piece
+  # that calls a React hook (any `use*` call — React's own naming convention, not
+  # this project's) OR is named like an event handler (`on…` / `handle…`). A
+  # component is classified FIRST in YAML order, and `framework.component: not
+  # true` states the point explicitly, so a component that itself calls `useState`
+  # stays a component. A handler has no home of its own — it lives beside the
+  # component it belongs to, like a helper.
+  - slug: handler
+    name: handler
+    infer:
+      - kind: { own: { is: { in: [FunctionDeclaration, ArrowFunction, FunctionExpression, MethodDeclaration] } } }
+      - framework: { component: { not: { equals: true } } }
+      - or:
+          # The event the framework wires (`onClick={closeFullScreen}`) is the
+          # fact, whatever the function is called.
+          - framework: { handler: { equals: true } }
+          # A hook call is the component's own state/effect logic.
+          - calls: { any: { action: { startsWith: "use" } } }
+          # The naming conventions are a fallback, not the definition.
+          - name: { or: [{ startsWith: "on" }, { startsWith: "handle" }] }
+    actions:
+      declare:
+        where: [{ role: component }, { role: section }, { role: handler }]
+      export:
+        where: [{ role: handler }, { role: barrel }]
+      # WHO MAY USE ME: the UI that owns the interaction (component, section),
+      # another handler, and a test. NOT the data layer — a request is not an
+      # event.
+      import:
+        where: [{ role: component }, { role: section }, { role: handler }, { role: testCode }]
+      # A handler calls helpers and other handlers; rendering/state hooks are
+      # libraries, judged by `calls.module`, not by this list.
+      call:
+        where: [{ role: component }, { role: section }, { role: handler }, { role: pureFunction }, { role: testCode }]
+      read:
+        where: [{ role: component }, { role: section }, { role: handler }, { role: pureFunction }, { role: testCode }]
+
+  # ── state ──────────────────────────────────────────────────────────────────
+  # A STATE container: the value a state factory returns — React's
+  # `createContext(…)` or a mobx-state-tree model (`t.model` / `t.custom`). It is
+  # a VALUE that code reads and handlers write, not behaviour. The infer names the
+  # FACTORY (generic: any state factory answers the same), never a library import
+  # path, so a second store library needs only its origin added here.
+  - slug: state
+    name: state
+    infer:
+      - kind:
+          own: { is: { equals: VariableDeclaration } }
+          initializer:
+            is: { equals: CallExpression }
+            origin: { in: [createContext, t.model, t.custom] }
+    actions:
+      # A state container is declared wherever the thing it describes lives —
+      # beside its component or in a shared folder — so its home is not policed.
+      declare:
+        where: ["packages/**", "apps/**"]
+      export:
+        where: [{ role: state }, { role: component }, { role: section }, { role: sharedTypes }, { role: barrel }]
+      # WHO MAY READ & CALL IT: the UI that provides/consumes it, a handler that
+      # mutates it, another state composing it, a helper that reads it, a test.
+      import:
+        where: [{ role: component }, { role: section }, { role: handler }, { role: state }, { role: pureFunction }, { role: testCode }]
+      call:
+        where: [{ role: component }, { role: section }, { role: handler }, { role: state }, { role: pureFunction }, { role: testCode }]
+      read:
+        where: [{ role: component }, { role: section }, { role: handler }, { role: state }, { role: pureFunction }, { role: testCode }]
+      # STATE IS WRITTEN BY BEHAVIOUR: a handler or another state, never the view
+      # that merely renders it.
+      mutate:
+        where: [{ role: handler }, { role: state }, { role: testCode }]
+    report:
+      description: "A state container holds the value the UI reads; only handlers and other state write into it."
+
+  # A HELPER. A theme may still be assembled from token GROUPS (the shared
+  # sources, the rhythm origin) — those have no role of their own: they are data
+  # whose VALUES the css-fact invariants judge, not a kind of code to permit.
+  - slug: pureFunction
+    name: helper
+    infer:
+      - kind: { own: { is: { in: [FunctionDeclaration, ArrowFunction, MethodDeclaration] } } }
+      - kind: { parent: { is: { notIn: [PropertyAssignment] } } }
+      - framework: { component: { not: { equals: true } } }
+      - assignments: { none: { relation: { isSet: true } } }
+      - returns: { any: { exprKind: { isSet: true } } }
+    actions:
+      declare:
+        where: [{ role: pureFunction }]
+      export:
+        where: [{ role: pureFunction }, { role: barrel }]
+      # WHO MAY IMPORT ME: everyone who computes with a value — the two UI roles, the
+      # data layer (it formats what it receives), a style block (a helper that turns a
+      # theme value into CSS), another helper, a test. A helper is the one role with no
+      # direction of its own, so nothing is excluded here.
+      import:
+        where: [{ role: component }, { role: section }, { role: apiRequest }, { role: pureFunction }, { role: testCode }]
+      call:
+        where: [{ role: component }, { role: section }, { role: apiRequest }, { role: pureFunction }, { role: testCode }]
+
+  - slug: testCode
+    name: test
+    infer:
+      - location: { path: { matches: "**/*.test.ts*" } }
+    actions:
+      declare:
+        where: [{ role: testCode }]
+      export:
+        where: [{ role: testCode }, { role: barrel }]
+  - slug: sharedTypes
+    name: shared type
+    infer:
+      - kind: { own: { is: { in: [InterfaceDeclaration, TypeAliasDeclaration] } } }
+    actions:
+      declare:
+        where: [{ role: sharedTypes }]
+      export:
+        where: [{ role: sharedTypes }, { role: barrel }]
+      # EVERY role imports types: a type is the shape two pieces agree on, so there
+      # is no pair that may not share one. Written out instead of left unrestricted
+      # so the list is readable next to the other roles' lists — a role added later
+      # has to be added here too, and that is the point.
+      import:
+        where:
+          - { role: component }
+          - { role: section }
+          - { role: apiRequest }
+          - { role: theme }
+          - { role: handler }
+          - { role: pureFunction }
+          - { role: testCode }
+          - { role: sharedTypes }
+      # A type is READ wherever it is used as a shape — annotating a theme, a
+      # style block's props, a helper's parameter. Same openness as import.
+      read:
+        where:
+          - { role: component }
+          - { role: section }
+          - { role: apiRequest }
+          - { role: theme }
+          - { role: handler }
+          # A token group is a piece of the contract and is typed by it
+          # (`border` satisfies `ThemeInterface['variables']['border']`).
+          - { role: pureFunction }
+          - { role: testCode }
+          - { role: sharedTypes }
+      # `import type { ThemeInterface }` — naming the shape binds nothing at
+      # runtime, so the same openness applies to the type-only import.
+      typeImport:
+        where:
+          - { role: component }
+          - { role: section }
+          - { role: apiRequest }
+          - { role: theme }
+          - { role: handler }
+          - { role: pureFunction }
+          - { role: testCode }
+          - { role: sharedTypes }
+
+  # ── constants ──────────────────────────────────────────────────────────────
+  # A CONSTANT: a module-scope binding the language will not let change, holding a
+  # VALUE rather than behaviour. Broader than a bare literal on purpose — a styled
+  # alias (`const X = StyledX`), a numeric factor (`const F = 5`), a computed value
+  # (`const f = encodeURIComponent(…)`) and a `keyframes` tag are all NAMES FOR A
+  # VALUE. A function initializer is NOT a constant: that is component / handler /
+  # pureFunction, and it is matched by those roles first.
+  #
+  # A `styled`/`css` tagged template is deliberately NOT here: it is a style BLOCK,
+  # governed by the css-fact invariants, not a plain value. Only the `keyframes`
+  # tag (an animation VALUE) belongs to this role.
+  - slug: constant
+    name: constant
+    infer:
+      - kind: { own: { is: { equals: VariableDeclaration } } }
+      - location: { piece: { isNull: true } }
+      - mutable: { equals: false }
+      - or:
+          # a literal, a name for another binding, or a computed value
+          - kind:
+              initializer:
+                is: { in: [StringLiteral, NumericLiteral, TrueKeyword, FalseKeyword, NullKeyword, NoSubstitutionTemplateLiteral, Identifier, CallExpression] }
+          # a keyframes tag is an animation value; styled/css tags are style blocks
+          # and are excluded by naming only the `keyframes` origin.
+          - and:
+              - kind: { initializer: { is: { equals: TaggedTemplateExpression } } }
+              - kind: { initializer: { origin: { equals: keyframes } } }
+    actions:
+      # A constant is declared wherever its value belongs; it is not a folder.
+      declare:
+        where: ["packages/**", "apps/**"]
+      export:
+        where: [{ role: constant }, { role: component }, { role: section }, { role: sharedTypes }, { role: barrel }]
+      # CONSTANTS ARE READ BY EVERYONE: they are values, so no pair is excluded.
+      import:
+        where:
+          - { role: component }
+          - { role: section }
+          - { role: apiRequest }
+          - { role: handler }
+          - { role: state }
+          - { role: pureFunction }
+          - { role: sharedTypes }
+          - { role: constant }
+          - { role: testCode }
+      read:
+        where:
+          - { role: component }
+          - { role: section }
+          - { role: apiRequest }
+          - { role: handler }
+          - { role: state }
+          - { role: pureFunction }
+          - { role: sharedTypes }
+          - { role: constant }
+          - { role: testCode }
+    report:
+      description: "A constant is a module-scope value's name — a literal, an alias, a computed value or a keyframes tag — not behaviour."
+
+# ── nodes ────────────────────────────────────────────────────────────────────
+
+nodes:
+  # A node says WHERE code lives, and the `role:` on it says what that place is a
+  # HOME for. The two are separate on purpose: the role is recognised by facts
+  # wherever it sits, and the node is the one place it is expected to sit. A role
+  # with no home is "anywhere allowed" — so a role that is really about a place
+  # carries its home here, and a role that is about a SHAPE (a helper, a type, a
+  # test) is deliberately left unhomed.
+
+  - slug: root
+    name: .
+    children: [apps, packages, package.json, pnpm-workspace.yaml, turbo.json, README.md, architecture.yaml, dockerfile, docker-compose.yml]
+
+  # An app IS the UI it renders: pages, layouts and the blocks they are built from
+  # are components, and the styles they are built from live beside them. What else
+  # an app holds — keystone schemas, cdk stacks, next/postcss configs — is data and
+  # tooling, which no role claims.
+  # `role:` on the node covers the WHOLE app folder (`apps/**`); a `{ name: "*" }`
+  # child only matches ONE segment, so every file two levels down would have no
+  # declared place — which is the "has no role" storm.
+  - slug: apps
+    name: apps
+    parent: root
+    role: [component, section, handler, state, barrel]
+    children: ["*"]
+
+  - slug: packages
+    name: packages
+    parent: root
+    children: [components, sections, styles, types, utils, api, native, eslint, tsconfig, stylelint, cli, infrastructure]
+
+  # ── UI packages ────────────────────────────────────────────────────────────
+  # A package of UI homes BOTH roles, because a component and the style block it is
+  # built from live in the same folder: `Title.tsx` is a component, `styles.ts` next
+  # to it is a style block, and neither belongs anywhere else. A component's OWN
+  # props types (`ButtonProps`, `ButtonTone`) live beside it too — they describe
+  # the component, so the package homes `sharedTypes` as well; the THEME contract
+  # has its own home in `packages/styles`.
+
+  - slug: components
+    name: components
+    parent: packages
+    role: [component, handler, sharedTypes, state, barrel]
+    children: ["*"]
+
+  # A section is not a third kind of code: it renders markup and takes props, which
+  # is what a component is. What makes it a SECTION is that a page composes it, and
+  # that is a usage rule (`place-where-it-called`), not a role — so the package
+  # homes the same two roles and no new vocabulary appears.
+  - slug: sections
+    name: sections
+    parent: packages
+    role: [component, section, handler, sharedTypes, state, barrel]
+    children:
+      - "*"
+      - { name: index.tsx, role: barrel }
+
+  # The native package renders the same kind of thing through a different runtime;
+  # the framework facet decides which component it is looking at, so the role is the
+  # same one and this node is just its second home.
+  - slug: native
+    name: native
+    parent: packages
+    role: [component, handler, sharedTypes, state, barrel]
+    children:
+      - "*"
+      - { name: index.ts, role: barrel }
+
+  # ── styles ─────────────────────────────────────────────────────────────────
+  # The theme package holds the contract, the themes and the helpers that read
+  # them, and each is named here instead of hiding behind a `"*"`:
+  #   • `GlobalStyles.ts` — `createGlobalStyle` is a style block, governed by the
+  #     css-fact invariants (it has no role);
+  #   • `ThemeProviderWrapper.tsx` — a provider renders its children, i.e. a component;
+  #   • `themes/` — the token VALUES: a full theme literal is the `theme` role
+  #     (the provider `proper-values` resolves against); the shared token groups
+  #     and the contract (`types.ts`, README §5.6) are values a shape describes;
+  #   • `helpers/` — the functions (and css fragments) that read the tokens.
+  # What a token may be READ BY is a rule (`proper-naming`); what a declaration
+  # RESOLVES to is `proper-values` — neither needs a folder to say it.
+  - slug: styles
+    name: styles
+    parent: packages
+    children:
+      - { name: GlobalStyles.ts }
+      - { name: ThemeProviderWrapper.tsx, role: component }
+      # The THEME CONTRACT lives here and only here: `ThemeInterface` and the
+      # token shapes. Naming `sharedTypes` on this folder (not on every package)
+      # keeps a component's own props types local — they describe the component,
+      # they are not the theme.
+      - { name: themes, role: [theme, sharedTypes] }
+      - { name: types.ts, role: sharedTypes }
+      - { name: helpers }
+      # hands out, it holds no code of its own. `no-re-exports` exempts it, and
+      # it is a `barrel` — the package's public surface.
+      - { name: index.ts, role: barrel }
+      - "*"
+
+  # ── types ──────────────────────────────────────────────────────────────────
+  # What this package holds: the base tsconfigs every package extends, and the one
+  # entry file that re-exports the shared types (kept next to its build output).
+  #
+  # `sharedTypes` is NOT homed here, and that is the whole point: a type is declared
+  # where the thing it describes lives — the repo declares types in well over a
+  # hundred files — so homing the role would report every local interface as
+  # "belongs in packages/types". What makes a type SHARED is that other packages
+  # import it, which is what the role's `actions` say; it is not a place.
+  - slug: types
+    name: types
+    parent: packages
+    children:
+      - { name: "{kebab-case}.json" }
+      - { name: index.ts, role: barrel }
+      - "*.d.ts"
+      - "*.js"
+      - "*.map"
+      - package.json
+
+  # ── code packages ──────────────────────────────────────────────────────────
+  # A helper, a hook and a query are the same kind of code: a function that computes
+  # a value and writes into nothing. They are NOT homed in `utils`, because a helper
+  # is local until something else calls it — that is `place-where-it-called`, which
+  # moves it here at the second caller. Homing `pureFunction` would instead demand
+  # that every feature-local helper move out on day one, which the rule deliberately
+  # does not ask for.
+  - slug: utils
+    name: utils
+    parent: packages
+    # The package's own entry is a barrel; its helpers stay unhomed on purpose.
+    role: [barrel]
+    children:
+      - "*"
+      - { name: index.ts, role: barrel }
+
+  # The data layer's home: a request is made here and nowhere else, which is what
+  # lets a section compose the UI without knowing how data arrives.
+  - slug: api
+    name: api
+    parent: packages
+    role: apiRequest
+    children: ["*"]
+
+  - slug: cli
+    name: cli
+    parent: packages
+    children: ["*"]
+
+  - slug: infrastructure
+    name: infrastructure
+    parent: packages
+    children: ["*"]
+
+  # Config packages: they publish rule sets and tsconfig bases, so they hold no code
+  # any role describes — the structure is the whole description.
+  - slug: eslint
+    name: eslint
+    parent: packages
+    children: ["*"]
+
+  - slug: tsconfig
+    name: tsconfig
+    parent: packages
+    children: ["*"]
+
+  - slug: stylelint
+    name: stylelint
+    parent: packages
+    children: ["*"]
+
+# ── invariants ───────────────────────────────────────────────────────────────
+
+invariants:
+  # ── BASE, ON COMPONENTS ────────────────────────────────────────────────────
+  # A component's JSDoc is covered by `proper-documentation`; this section holds
+  # the structural rules about how a component is written.
+  # DRILLING IS DEPTH. A value drilled through four or more pieces travels so
+  # far that the place it is finally handled is not visible at the place it
+  # starts. `kind.chain` is the list of links the engine followed — calls AND
+  # rendered components — and nothing is counted here: the rule asks how many
+  # links the chain has.
+  - id: no-props-drilling
+    where: [{ role: component }]
+    infer:
+      - kind:
+          chain: { length: { gt: 3 } }
+        report:
+          code: rewrite
+          description: "`{what}` reaches the work it asks for through more than three links: {chain}. The value travels too deep for a reader to see where it is finally handled."
+          fix:
+            message: "Lift the state or put it in context so the deep child reads it directly; where the value must still travel, pass the object the deep child needs (`item`, `state`) instead of relaying its fields through every level."
+
+  # OVERLOAD is breadth. A component that receives more than three props and
+  # hands them straight to one child is overloaded with props it only relays: it
+  # adds nothing but a second signature. This is breadth, never drilling — one
+  # prop through four levels is the rule above; ten props through one level is
+  # this one.
+  - id: no-props-overload
+    where: [{ role: component }]
+    infer:
+      - framework:
+          forwarded: { length: { gt: 3 } }
+        report:
+          code: rewrite
+          description: "`{what}` is overloaded with props it only relays: `{props}` are handed straight to a child. The signature is a pipe, not a component."
+          fix:
+            message: "Pass the object the child needs (`item`, `state`) instead of its fields, or let the child read what it needs itself — do not forward a whole bag of props through a name that adds nothing."
+
+  # A PUBLIC SURFACE HAS ONE NAME. A file that declares nothing and only
+  # re-exports is a barrel; a barrel is named `index`, and a folder has one. The
+  # two facts being checked (no own code, exports present) are the barrel role's
+  # own — this rule is what makes the NAME true and keeps two surfaces from
+  # growing side by side.
+  - id: barrel-named-index
+    ignore: ["packages/*/index.ts", "packages/*/themes/index.ts", "packages/styles/themes/colors.ts"]
+    infer:
+      # re-exports other modules, declares nothing itself, but is not an index
+      - exports: { length: { gt: 0 }, none: { form: { in: [default, equals, commonjs] } } }
+        kind:
+          descendants:
+            none: { is: { in: [FunctionDeclaration, ArrowFunction, FunctionExpression, ClassDeclaration, VariableDeclaration] } }
+        location: { fileName: { not: { equals: index } } }
+        report:
+          code: rewrite
+          description: "`{basename}` is a barrel — it only re-exports other modules — but it is not named `index`. A public surface has one name."
+          fix:
+            message: "Rename it to `index.ts` (or `index.tsx`): every barrel is an index, so a caller never has to guess the file name."
+      # a folder that grew a SECOND index: two surfaces for one module
+      - exports: { length: { gt: 0 }, none: { form: { in: [default, equals, commonjs] } } }
+        kind:
+          descendants:
+            none: { is: { in: [FunctionDeclaration, ArrowFunction, FunctionExpression, ClassDeclaration, VariableDeclaration] } }
+        location:
+          siblings:
+            any: { fileName: { equals: index } }
+        report:
+          code: merge
+          description: "`{dir}` holds more than one barrel (`index.ts` and `{basename}`) — a folder has one public surface, not two."
+          fix:
+            message: "Keep a single `index.ts` and merge the other re-exports into it; two index files are the same surface spelled twice."
+
+  # AN ALIAS IS A SECOND NAME FOR THE SAME THING. `export const X = Y` binds
+  # nothing new — it only makes a reader open one more file to find out that `X`
+  # IS `Y`. The original is always callable where it is declared.
+  - id: no-aliases
+    infer:
+      - kind:
+          own: { is: { equals: VariableDeclaration } }
+          initializer: { is: { equals: Identifier } }
+        exported: { equals: true }
+        report:
+          code: remove
+          description: "`{what}` is a second name for another binding — an alias adds nothing and makes the real declaration harder to find."
+          fix:
+            message: "Delete `{what}` and use the original binding directly. If callers need a different shape, that shape is what the original must provide — not a second name."
+
+  # A WRAPPER THAT ONLY SPREADS PROPS IS THE CHILD WITH A SECOND NAME. A component
+  # whose whole body hands its entire prop bag to ONE child (`<Styled {...props}/>`)
+  # is a re-export of that child written as markup: it adds no logic, only a
+  # signature, and it hides where the markup really comes from.
+  - id: component-wrapper
+    where: [{ role: component }]
+    infer:
+      - framework:
+          component: { equals: true }
+          # it receives props…
+          props: { length: { gt: 0 } }
+          # …and forwards exactly the same number, all of them
+          forwarded: { length: { equals: "$framework.props.length" } }
+          # …to exactly one child
+          jsx: { length: { equals: 1 } }
+        # and does nothing else: no call, no local computed on the way
+        calls: { length: { equals: 0 } }
+        assignments: { length: { equals: 0 } }
+        report:
+          code: remove
+          description: "`{what}` only spreads its whole prop bag onto one child — it is that child given a second name, not a component."
+          fix:
+            message: "Delete `{what}` and render the child directly where it is used; the child already accepts every prop this wrapper relays."
+
+  # Where code is CALLED decides where it lives: nobody → delete, one place →
+  # that place owns it, two or more → it is shared and belongs in the shared
+  # home. The first two entries are about components, the last two about
+  # helpers; the destination of a move is the TREE's answer, never a path
+  # written here.
+  - id: place-where-it-called
+    infer:
+      - role: { equals: component }
+        references: { usedIn: { length: { equals: 0 } } }
+        report:
+          code: remove
+          description: "`{what}` is a component rendered nowhere — nothing in the repo needs it."
+          fix:
+            message: "Delete it: a component kept 'for later' is code every reader has to rule out."
+      - role: { equals: component }
+        references: { usedIn: { length: { equals: 1 } } }
+        report:
+          code: move
+          description: "`{what}` is rendered from one file only (`{usedIn}`) — it is that screen's own part, not a shared component."
+          fix:
+            message: "Move `{what}` into `{usedIn}` and stop publishing it from `packages/components`: one caller is not sharing."
+      - role: { equals: pureFunction }
+        references: { usedIn: { length: { equals: 0 } } }
+        report:
+          code: remove
+          description: "`{what}` is called from nowhere — nothing in the repo needs it."
+          fix:
+            message: "Delete it: a helper kept 'for later' is code every reader has to rule out."
+      - role: { equals: pureFunction }
+        references: { usedIn: { length: { equals: 1 } } }
+        location: { path: { startsWith: "packages/utils/" } }
+        report:
+          code: rules
+          description: "`{what}` is called from one file only (`{usedIn}`) — shared code starts at two callers, so this is that file's own step."
+          fix:
+            message: "Move `{what}` into `{usedIn}` and stop exporting it through `packages/utils`: one caller is not sharing."
+      - role: { equals: pureFunction }
+        references: { usedIn: { length: { gte: 2 } } }
+        not: { location: { path: { startsWith: "packages/utils/" } } }
+        report:
+          code: move
+          description: "`{what}` is called from more than one place, and it lives inside one feature — shared code in a feature's folder is code only that feature can find."
+          fix:
+            message: "Move `{what}` into `{destination}`: two or more callers make it shared code, and `packages/utils` is where the rest of the repo already looks for it. Leave behind only what one caller needs."
+            location: [{ node: utils }]
+
+  # ONE file, ONE kind of thing: a file that declares BOTH style blocks and
+  # components is two files that have not been split yet — and a function that
+  # builds several pieces of state of its own is several functions.
+  - id: one-responsibility
+    infer:
+      - and:
+          - candidates: { any: { css: { templates: { length: { gt: 0 } } } } }
+          - candidates: { any: { framework: { component: { equals: true } } } }
+        report:
+          code: split
+          description: "This file declares both style blocks and components ({roles}). Styles and markup are two reasons to open a file."
+          fix:
+            message: "Move the style blocks into the component's own `styles.ts` and leave the file with one job."
+      # FUNCTION: the same demand one level down. What makes a local value a
+      # container is the SHAPE of its type (`X<…>` or `X[]`), never a list of
+      # library names — and it has to be CREATED here, not aliased from a
+      # parameter.
+      - declarations:
+          where:
+            filter:
+              type:
+                or:
+                  - { matches: "*<*" }
+                  - { matches: "*[]" }
+              initializer:
+                is: { in: [CallExpression, NewExpression, ArrayLiteralExpression, ObjectLiteralExpression] }
+            by:
+              length: { gt: 1 }
+        report:
+          code: split
+          description: "`{what}` builds several independent local values (limit 1) — it is accumulating several pieces of state, i.e. doing several things at once."
+          fix:
+            message: "Split it: each value belongs to its own function; the original becomes a thin orchestrator that passes state between them."
+
+  # ── STYLES ─────────────────────────────────────────────────────────────────
+  # The contract is `packages/styles/README.md`; these rules are its enforcement.
+  #
+  # STYLE CODE IS NOT A ROLE. A styled block, a theme fragment, a token group and
+  # a helper have no codeRole of their own: they are code whose VALUES are judged
+  # by the css-fact invariants below (what a declaration resolves to, what token a
+  # property reads, whether the block is documented). Roles describe UI and data
+  # code (component, section, apiRequest, theme, pureFunction, testCode,
+  # sharedTypes); what a style block paints is a FACT question, not a permission.
+  #
+  # THE ENTITY CATALOG (README §3.3) — the whole colour contract:
+  #   section      any surface: page, card, form, cell      + sectionContent
+  #   highlighted  the accent surface: selection, primary   + highlightedContent
+  #   overlay      the layer above the page (ONE, not three)+ overlayContent
+  # `disabled` is NOT an entity — it is a state (`effects.interaction.disabled`).
+  # Statuses are KEYS of each theme's own optional, open `colors.status` map
+  # (README §3.4, §5.1) — never palette tokens, never a nested provider per status.
+  #
+  # PROVIDERS. Which literals a declaration's theme paths resolve against is the
+  # role a rule NAMES: `when: { codeRole: { theme: … } }` declares that the
+  # `theme` role's object literals are the providers. Resolution is lazy and per
+  # role — there is no scan of every object literal in the project.
+  #
+  # The rules below are grouped by what they demand:
+  #   proper-documentation   a block says why it exists; a component owes its JSDoc
+  #   proper-naming          glyphs read `…Content`, surfaces never do (README §3.1)
+  #   proper-values          every declaration resolves to valid CSS per provider
+  #                          (README §5.6), or is a theme value rather than a hardcode
+
+  # A style block without a comment is a list of values nobody explained; a
+  # published component without a JSDoc is a signature with no promise.
+  - id: proper-documentation
+    infer:
+      - css:
+          templates:
+            any:
+              comment: { isNull: true }
+        report:
+          code: add
+          description: "`{what}` declares a style block with no comment above it: why these values, and why they are not theme values, is invisible."
+          fix:
+            message: "Write a comment above the block that says what it styles and why the values are what they are."
+      - role: { equals: component }
+        exported: { equals: true }
+        kind:
+          own: { is: { in: [FunctionDeclaration, FunctionExpression, ArrowFunction, VariableDeclaration] } }
+          descendants:
+            none: { is: { equals: JSDoc } }
+        report:
+          code: add
+          description: "`{what}` is a component published by a package and it has no JSDoc block: a caller sees the signature and nothing else."
+          fix:
+            message: "Write a JSDoc above the component that says why it exists and what a caller must pass — not what its body does."
+
+  # A token has a FAMILY, and the property decides which one it may be read by.
+  # `…Content` is the colour of glyphs — text, icons, strokes; every other colour
+  # paints a SURFACE. Reading them the other way round paints light text on light,
+  # which compiles and is invisible. A state may invert the pair (the state belongs
+  # to the theme), which is why the resting rules exclude `*:*`.
+  - id: proper-naming
+    when: { codeRole: { theme: { length: { gt: 0 } } } }
+    infer:
+      - css:
+          templates:
+            any:
+              declarations:
+                any:
+                  prop: { in: [color, fill, stroke] }
+                  rule: { not: { matches: "*:*" } }
+                  reads:
+                    any:
+                      text:
+                        contains: "theme.colors."
+                        not: { endsWith: "Content" }
+        report:
+          code: rewrite
+          description: "`{what}` paints glyphs (`color`, `fill`, `stroke`) with a palette colour that is not a `…Content` token — the surface colour is on the text."
+          fix:
+            message: "Read the `…Content` twin of that token (`theme.colors.<entity>Content`). An entity is a SURFACE plus the CONTENT that sits on it, and `color` means the content (README §3.1)."
+      # A SURFACE must not read the content colour — EXCEPT a border: a border
+      # is the zone's outline, drawn in the zone's CONTENT colour so it is visible
+      # on the surface (user decision: there is no separate "text colour", only
+      # section/content; content in border is legal, README §4.1).
+      - css:
+          templates:
+            any:
+              declarations:
+                any:
+                  prop: { notIn: [color, fill, stroke, border, border-color, border-top, border-bottom, border-left, border-right, border-top-color, border-bottom-color, border-left-color, border-right-color, border-block, border-inline, border-block-color, border-inline-color, outline, outline-color] }
+                  rule: { not: { matches: "*:*" } }
+                  reads:
+                    any:
+                      text:
+                        contains: "theme.colors."
+                        endsWith: "Content"
+        report:
+          code: rewrite
+          description: "`{what}` paints a surface (a background, a shadow) with a `…Content` token — the colour made to be READ is used as the thing to read on."
+          fix:
+            message: "Read the entity's own colour instead (`theme.colors.<entity>`): a surface is what the content sits on, never the content itself (README §3.1). A border/outline is the exception — it is drawn in the content colour."
+
+  # RESOLVED CSS VALUES + RAW LITERALS (README §5.6). `types.ts` checks the
+  # theme's STRUCTURE, not its values. Every declaration carries a `resolution`
+  # fact: the concrete value(s) it reaches (labelled with the provider and media
+  # variant), the CSS grammar's verdict, and anything unresolved. One rule, several
+  # causes, a different sentence for each — no rule per property, no value list:
+  # the providers and the CSS grammar are the source of truth. The gate NAMES the
+  # provider role, so resolution has literals to resolve against.
+  - id: proper-values
+    when: { codeRole: { theme: { length: { gt: 0 } } } }
+    infer:
+      # a) a reading the grammar REJECTS (e.g. `blur(10px)` reaching
+      #    `background-image`): the provider's value is wrong for the property.
+      - css:
+          templates:
+            any:
+              declarations:
+                any:
+                  resolution:
+                    resolvedValues:
+                      any:
+                        valid: { equals: false }
+        report:
+          code: rewrite
+          description: "`{what}` resolves `{prop}` to `{value}` in provider `{provider}`, which the CSS grammar rejects: the theme value or the property is wrong (README §5.6)."
+          fix:
+            message: "Fix the THEME value (a new theme/variable, README §7) or the property the component feeds it to — do not hardcode a value."
+      # b) a FIXED path some provider does not carry: the provider is incomplete,
+      #    not the component. Blame the provider and complete it to the contract.
+      - css:
+          templates:
+            any:
+              declarations:
+                any:
+                  resolution:
+                    unresolved:
+                      any:
+                        kind: { equals: absent }
+        report:
+          code: rewrite
+          description: "`{what}` reads `{prop}` from a path provider `{provider}` does not declare — that theme is incomplete: complete it to the contract (README §5.6)."
+          fix:
+            message: "Declare the missing path in the provider's own literal. A status key belongs in that theme's `colors.status` map (README §3.4) — do not fall back to a palette token."
+      # c) any other part that never reaches a concrete value: an undeclared
+      #    variable, a broken `calc()`, an unreadable expression.
+      - css:
+          templates:
+            any:
+              declarations:
+                any:
+                  resolution:
+                    unresolved:
+                      any:
+                        kind: { not: { equals: absent } }
+        report:
+          code: rewrite
+          description: "`{what}` writes `{prop}` whose value never reaches a concrete reading (`{kind}`) — a part could not be resolved (README §5.6)."
+          fix:
+            message: "Walk the value to the bottom: every `var(--…)` must be declared (ThemeProviderWrapper), every `calc()` well-formed, and every expression statically readable."
+      # d) a RAW typed length or colour (absorbed no-raw-values + motion). The
+      #    UNITLESS ZERO is a number, not a dimension, so it never reaches here;
+      #    the few exceptions below are values that are not a rhythm/gap/colour a
+      #    theme owns (a full box, a viewport unit). FLAG: this is the one place
+      #    the config still names CSS values, because "is this number a theme
+      #    value?" has no grammar-only answer.
+      - css:
+          templates:
+            any:
+              literals:
+                any:
+                  kind: { in: [dimension, hash] }
+                  text: { notIn: ["0", "1px", "100%", "50%", "100vh", "100vw", "1fr", "50vh", "50vw", "0deg", "360deg"] }
+                  prop: { notIn: [transition, transition-duration, transition-delay, transition-timing-function, animation, animation-duration, animation-delay, animation-timing-function, animation-iteration-count] }
+        report:
+          code: rewrite
+          description: "`{what}` types a raw value into its CSS (`{literals}`) — `packages/styles` owns every offset, colour and size."
+          fix:
+            message: "Read the value from the theme (`theme.offsets…`, `theme.colors…`, `theme.border…`). If it is derivable (`calc`, `color-mix`), compute it. If neither — it is probably a new THEME, not a new variable (README §7)."
+
+  # ── BASE, ON FILES ─────────────────────────────────────────────────────────
+  # A CommonJS import anywhere in the file, module scope or inside a piece.
+  - id: no-require
+    infer:
+      - imports:
+          any:
+            form: { equals: require }
+        report:
+          code: rewrite
+          description: "This file takes `{source}` through `require(...)`, so the dependency runs when the line runs, is untyped until guessed, and does not appear in the module's own import block."
+          fix:
+            message: "Replace it with an `import` statement at the top of the file (`import * as fs from 'fs'` for a whole module, `import { x } from 'y'` for a symbol). If the module must stay lazy, that is a reason to say so where the dependency is declared — not a reason to hide it in a function body."
+      # A call to `require` itself: `require.resolve(…)`, `require.cache`, …
+      - calls:
+          any:
+            origin: { equals: require }
+            action: { not: { equals: require } }
+        report:
+          code: rewrite
+          description: "`{what}` calls `require.{action}`, reaching into the CommonJS loader at runtime."
+          fix:
+            message: "Drop the `require` call. A path that has to be RESOLVED is a module specifier: import the module and let the bundler resolve it, or resolve the path from the module's own location (`import.meta.url`) — never through the CommonJS loader."
+
+  # What a file PUBLISHES should come from it: an `export … from` hides where the
+  # symbol really lives, and a function whose whole body is one forwarded call is
+  # exception: publishing the package surface IS its job, and the node tree
+  # names those files — so the exemption is a place, not a file-name guess.
+  - id: no-re-exports
+    # A BARREL is the one place a re-export is allowed: publishing the module's
+    # surface IS its job. Every `index.ts`/`index.tsx` is that barrel; `colors.ts`
+    # is the theme package's data surface. Anywhere else `export … from` hides the
+    # real owner (`barrel-named-index` says where a stray barrel belongs).
+    ignore: ["**/index.ts", "**/index.tsx", "packages/styles/themes/colors.ts"]
+    infer:
+      # Only VALUE re-exports hide an owner: `export type … from` / `export type *
+      # from` erase at compile time and bind nothing at runtime, so a file may
+      # forward type declarations freely (a `types.ts` may re-export types).
+      - exports:
+          any:
+            from: { isSet: true }
+            typeOnly: { not: { equals: true } }
+        report:
+          code: remove
+          description: "This file re-exports symbols from another module (`export … from`), which hides where the symbol really comes from."
+          fix:
+            message: "Delete the `export … from` line and import the symbol from its own module where it is used. (A type-only re-export, `export type … from`, is allowed.)"
+      - kind: { own: { is: { in: [ArrowFunction, FunctionDeclaration, FunctionExpression] } } }
+        name: { isSet: true }
+        calls:
+          length: { equals: 1 }
+          any: { bare: { equals: true } }
+        returns:
+          length: { equals: 1 }
+          any: { exprKind: { equals: CallExpression } }
+        assignments: { length: { equals: 0 } }
+        exported: { equals: true }
+        report:
+          code: remove
+          description: "`{what}` only forwards to another function — a re-export written as a wrapper."
+          fix:
+            message: "Delete `{what}` and call the original function directly."
+
+  - id: no-empty-functions
+    infer:
+      - calls: { length: { equals: 0 } }
+        assignments: { length: { equals: 0 } }
+        returns: { length: { equals: 0 } }
+        kind:
+          own: { is: { in: [FunctionDeclaration, FunctionExpression, ArrowFunction, MethodDeclaration, GetAccessor, SetAccessor] } }
+          descendants: { any: { is: { equals: Block } } }
+        name: { isSet: true }
+        report:
+          code: remove
+          description: "`{what}` has an empty body. It either must do something or not exist."
+          fix:
+            message: "Implement it, or delete it and its call sites."
+
+  - id: no-useless-functions
+    where: [{ role: { not: component } }]
+    infer:
+      # ONE return, no branches, no locals.
+      - kind:
+          own: { is: { in: [FunctionDeclaration, ArrowFunction, FunctionExpression, MethodDeclaration] } }
+          parent: { is: { notIn: [PropertyAssignment] } }
+        name: { isSet: true }
+        assignments: { length: { equals: 0 } }
+        branches: { length: { equals: 0 } }
+        returns:
+          length: { equals: 1 }
+          any:
+            exprKind: { not: { in: [TemplateExpression] } }
+        report:
+          code: remove
+          description: "`{what}` is one expression given a name: its whole body is a single `return`, with no branch, no local and nothing the caller could not read in place."
+          fix:
+            message: "Inline it at the call sites and delete `{what}`. Do not «fix» it by adding a branch, a check or a variable that does nothing — that passes the check and leaves the same nothing behind. If the expression really is a rule the caller must not restate, keep the function and make it carry that rule: a guard with a reason, a branch, a computed value."
+      # THE SAME SHAPE, VOID: one call and nothing else.
+      - kind:
+          own: { is: { in: [FunctionDeclaration, ArrowFunction, FunctionExpression, MethodDeclaration] } }
+          parent: { is: { notIn: [PropertyAssignment] } }
+        name: { isSet: true }
+        assignments: { length: { equals: 0 } }
+        branches: { length: { equals: 0 } }
+        returns: { length: { equals: 0 } }
+        calls: { length: { equals: 1 } }
+        report:
+          code: remove
+          description: "`{what}` is one call given a name: its whole body is that single call, and the caller could make it directly."
+          fix:
+            message: "Inline it at the call sites and delete `{what}`. If the call needs a guard or a prepared argument, that is the function's job — but then it is the guard that has to be visible here, not a second name for the same call."
+
+  - id: import-flow
+    where: [{ node: packages }]
+    # NO EXCEPTION. The arrow is one-way: `package` → `app` is allowed (the app
+    # is the layer above), `app` → `package` is not.
+    infer:
+      - imports:
+          any:
+            resolved: { startsWith: "apps/" }
+        report:
+          code: rewrite
+          description: "This package imports from the application (`{source}`) — a package sits below the app and must not depend on it, not even for a type."
+          fix:
+            message: "Remove this import: the declaration it needs has to live in this package (or in `packages/types`), not in the app that consumes it."
+
+  # A file named after its own folder says WHERE it is instead of WHAT it does,
+  # and a name repeating a neighbour's word is one concern spelled twice.
+  - id: no-name-repeats-its-neighbours
+    where: [{ node: apps }, { node: packages }]
+    infer:
+      - location:
+          segments:
+            at: { index: -2, equals: "$location.fileName" }
+        report:
+          code: rewrite
+          description: "`{basename}` is named after its own folder (`{dir}`) — the name says where it is instead of what it does."
+          fix:
+            message: "Rename it after the one job it does: the folder already says the rest."
+      - location:
+          siblings:
+            any:
+              words:
+                any:
+                  in: "$location.words"
+        report:
+          code: merge
+          description: "`{basename}` repeats a name its neighbour already has — one concern spelled twice in `{dir}`, so a reader has to open both to tell them apart."
+          fix:
+            message: "Merge it with the file it repeats, or rename it after the work it does."
+
+  - id: no-large-folders
+    where: [{ node: apps }, { node: packages }]
+    dedupeBy: [{ node: packages }]
+    infer:
+      # A PACKAGE of helpers is not a folder to split: every file there is code a
+      # feature needed and nothing owned, so subfolders would only hide that.
+      - location:
+          path: { startsWith: "packages/" }
+          files: { length: { gt: 7 } }
+        report:
+          code: rules
+          description: "Folder `{dir}` holds {files} files — the limit is 7. This is not folder sprawl: it is code no feature owns."
+          fix:
+            message: "Do NOT split it into subfolders — a package is not a home. Send each file to its OWNER: the shape to that feature's `type.ts`, the behaviour to its `actions/`, the sequencing to its `controller.ts`, the state to its `store.ts`. What stays here is only what two or more callers share."
+      - location:
+          path: { not: { startsWith: "packages/" } }
+          files: { length: { gt: 7 } }
+        report:
+          code: split
+          description: "Folder `{dir}` holds {files} files — the limit is 7. A folder this large is not scannable."
+          fix:
+            message: "Split it by JOB: a feature is `store.ts` + `actions/` + `controller.ts` + `type.ts` — a folder this size is usually two features sharing one name, so give the second one its own folder."
+
+  - id: no-oversized-files
+    infer:
+      - lines: { length: { gt: 200 } }
+        report:
+          code: split
+          description: "File is {lines} lines (max 200). Split it into smaller, focused modules."
+          fix:
+            message: "Extract cohesive groups of functions/types into separate files following the feature-folder layout."
+
+  # ── TAILWIND CLASSES ARE CSS TOO ───────────────────────────────────────────
+  # A class list (`className="flex p-4"`, or a const string used as one) is a
+  # declaration list written in an attribute. The facet reads every token
+  # through Tailwind itself: `arbitrary` says the value was typed by hand
+  # (`text-[#fff]`, `w-[13px]`), `properties` says what the class SETS. The same
+  # contract applies: no typed values outside the theme, colours from the
+  # entity palette — a utility is not an exemption from the design system.
+  - id: tailwind-no-arbitrary
+    infer:
+      - css:
+          classes:
+            any:
+              arbitrary: { equals: true }
+        report:
+          code: rewrite
+          description: "`{what}` types a value straight into a class (`{classes}`) — an arbitrary value is a hardcoded literal the theme has never heard of."
+          fix:
+            message: "Read the value from the theme: a styled block with `${({ theme }) => theme…}`, or a theme-provided CSS variable the class consumes. If the design needs a new step, add it to the THEME (README §7), not to the class string."
+
+  # A colour utility (`text-…`, `bg-…`, `border-…` that sets a colour) paints
+  # from Tailwind's default palette, not from the entity catalog. The contract
+  # says colours come from `theme.colors.<entity>` — so a class that sets a
+  # colour property is reported unless it consumes a theme variable.
+  - id: tailwind-colours-from-theme
+    infer:
+      - css:
+          classes:
+            any:
+              known: { equals: true }
+              arbitrary: { not: { equals: true } }
+              properties:
+                any: { in: [color, background-color, border-color, fill, stroke] }
+              # A class built on a CSS variable (`bg-[var(--section)]` is
+              # arbitrary and caught above; `bg-(--section)` / a theme utility
+              # consumes the variable) is the theme speaking — not reported.
+              raw: { not: { contains: "--" } }
+        report:
+          code: rewrite
+          description: "`{what}` paints with a palette colour from a utility class (`{classes}`) — colours come from the entity catalog in the theme, not from Tailwind's defaults."
+          fix:
+            message: "Paint from the theme: `theme.colors.section` / `…Content` through a styled block or a theme-provided variable. A utility may consume a variable the theme sets; it may not introduce a colour of its own (README §3, §5.1)."

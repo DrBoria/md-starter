@@ -3,6 +3,7 @@ import border from './border';
 import elements from './elements';
 import font from './font';
 import offsets from './offsets';
+import type { ThemeInterface } from './types';
 import zIndexes from './zIndexes';
 
 const screens = {
@@ -32,9 +33,13 @@ const base = {
   border: {
     radius: 'var(--border-radius)',
     size: 'var(--border-size)',
-    cut: 'none',
   },
   shadows: {
+    // Zones by semantics (README §5.2); the size scale is legacy kept for
+    // components that still read it.
+    section: '0 2px 4px rgba(0,0,0,0.1)',
+    notification: '0 8px 16px rgba(0,0,0,0.2)',
+    content: '0 1px 2px rgba(0,0,0,0.3)',
     small: '0 2px 4px rgba(0,0,0,0.1)',
     medium: '0 4px 8px rgba(0,0,0,0.15)',
     large: '0 8px 16px rgba(0,0,0,0.2)',
@@ -42,11 +47,18 @@ const base = {
 
   animation: {
     speed: {
-      container: 2,
-      content: 1,
-      environment: 1,
-      pageClosing: 1,
-    }
+      fast: '0.2s',
+      normal: '0.3s',
+      slow: '0.4s',
+      pulse: '2s',
+    },
+    easing: {
+      standard: 'cubic-bezier(0.4, 0, 0.2, 1)',
+      inOut: 'ease-in-out',
+      out: 'ease-out',
+      linear: 'linear',
+      spring: 'cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+    },
   },
   font: {
     family: {
@@ -76,19 +88,22 @@ const base = {
     overlay: 'rgba(0,0,0,0.1)',
     overlayActive: 'rgba(0,0,0,0.2)',
     highlighted: '#00f',
-    highlightedText: '#fff',
+    highlightedContent: '#fff',
     disabled: '#ccc',
-    disabledText: '#999',
+    disabledContent: '#999',
+
+    // Abstract default: `styles` owns no status key, the app fills the map.
+    status: {},
 
     warningBackground: '#fff',
-    warningText: '#000',
+    warningContent: '#000',
     errorBackground: '#fff',
-    errorText: '#000',
+    errorContent: '#000',
     successBackground: '#fff',
-    successText: '#000',
+    successContent: '#000',
 
     labelBackground: '#eee',
-    labelText: '#333',
+    labelContent: '#333',
     overlayBackground: 'rgba(0,0,0,0.5)',
   },
 
@@ -118,13 +133,16 @@ const base = {
       inner: { soft: 'none', medium: 'none', strong: 'none' },
       outer: { soft: 'none', medium: 'none', strong: 'none' },
     },
-    interaction: { hover: 'none', active: 'none' },
+    interaction: {
+      hover: '',
+      active: '',
+      focus: '',
+      disabled: 'opacity: 0.5; cursor: not-allowed',
+    },
   },
 
   geometry: {
-    radius: '0px',
-    ragged: 'none',
-    cut: 'none',
+    shape: 'none',
   },
 
   variables: {
@@ -141,6 +159,6 @@ const base = {
       ...offsets,
     },
   },
-};
+} satisfies ThemeInterface;
 
 export default base;

@@ -3,11 +3,10 @@ import React, { useEffect, useState } from "react";
 
 import type { Value } from "@/admin/components/CustomFields/utils/validate";
 import type { controller } from "@/admin/components/CustomFields/utils/viewStarter";
-import { BasicSection, DescriptionText, Input, Label } from "@md/components";
-import {
-  ErrorValidationContainer,
-  ErrorValidationMessage,
-} from "@md/components";
+import { BasicSection } from "@md/components/containers";
+import { DescriptionText, Label } from "@md/components/typography";
+import { Input } from "@md/components/input";
+import { ErrorValidationContainer, ErrorValidationMessage } from "@md/components/validation";
 import { validate } from "@/admin/components/CustomFields/utils/validate";
 
 function Field({

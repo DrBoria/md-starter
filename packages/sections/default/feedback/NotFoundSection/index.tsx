@@ -1,15 +1,15 @@
 import React from "react";
 import styled from "styled-components";
 
-import { Button } from "@md/components";
+import { Button } from "@md/components/button";
 
 const StyledButton = styled(Button)`
   background-color: ${({ theme }) => theme.colors.highlighted};
-  color: ${({ theme }) => theme.colors.highlightedText};
+  color: ${({ theme }) => theme.colors.highlightedContent};
 
   &:hover {
     background-color: ${({ theme }) => theme.colors.highlighted};
-    color: ${({ theme }) => theme.colors.highlightedText};
+    color: ${({ theme }) => theme.colors.highlightedContent};
     text-decoration: underline;
   }
 `;

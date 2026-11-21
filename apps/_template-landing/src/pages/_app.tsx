@@ -5,7 +5,7 @@ import { ApolloProvider } from '@apollo/client';
 import { apolloClient } from '@md/api/graphql'
 import type { AppProps } from 'next/app'
 import { Paper, PaperContainer, PaperTexture } from '@md/components/textures';
-import { HamburgerMenu } from '@md/sections';
+import { HamburgerMenu } from '@md/sections/hamburger-menu';
 
 export default function App({ Component, pageProps }: AppProps) {
   return (

@@ -1,5 +1,10 @@
 import React from 'react';
-import { BasicSection, Button, SectionTitle, SubTitle, Switch, Tabs, TokenInputField } from "@md/components";
+import { BasicSection } from "@md/components/containers";
+import { Button } from "@md/components/button";
+import { SectionTitle, SubTitle } from "@md/components/typography";
+import { Switch } from "@md/components/switch";
+import { Tabs } from "@md/components/tabs";
+import { TokenInputField } from "@md/components/token-input-field";
 
 const PalettePreview = ({ palette: _palette }: { palette: unknown }) => (
     <BasicSection>

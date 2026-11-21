@@ -5,9 +5,51 @@
     "rootDir": ".",
     "baseUrl": ".",
     "paths": {
-      "@md/components/*": [
-        "./*"
-      ],
+      "@md/components/icons": ["./atoms/Icons/index.tsx"],
+      "@md/components/logo": ["./atoms/Logo/index.tsx"],
+      "@md/components/avatar": ["./atoms/Avatar/index.tsx"],
+      "@md/components/code-preview": ["./atoms/CodePreview/index.tsx"],
+      "@md/components/circle-image": ["./atoms/CircleImage/index.tsx"],
+      "@md/components/wide-image": ["./atoms/WideImage/index.tsx"],
+      "@md/components/progress-bar": ["./atoms/ProgressBar/index.tsx"],
+      "@md/components/tooltip": ["./atoms/Tooltip/index.tsx"],
+      "@md/components/typography": ["./atoms/Typography/index.ts"],
+      "@md/components/loading": ["./atoms/Loading/index.tsx"],
+      "@md/components/validation": ["./atoms/Validation/index.tsx"],
+      "@md/components/calendar": ["./atoms/Calendar/index.tsx"],
+      "@md/components/form": ["./atoms/Form/index.ts"],
+      "@md/components/form-label": ["./atoms/FormLabel/index.tsx"],
+      "@md/components/input": ["./atoms/Input/index.tsx"],
+      "@md/components/radio": ["./atoms/Radio/index.tsx"],
+      "@md/components/submit": ["./atoms/Submit/index.tsx"],
+      "@md/components/textarea": ["./atoms/Textarea/index.tsx"],
+      "@md/components/text-checkbox": ["./atoms/TextCheckbox/index.tsx"],
+      "@md/components/div-input": ["./atoms/DivInput/index.tsx"],
+      "@md/components/switch": ["./atoms/Switch/index.tsx"],
+      "@md/components/toggle": ["./atoms/Toggle/index.tsx"],
+      "@md/components/conditional-wrapper": ["./atoms/ConditionalWrapper/index.tsx"],
+      "@md/components/containers": ["./atoms/Containers/index.tsx"],
+      "@md/components/separator": ["./atoms/Separator/index.tsx"],
+      "@md/components/breadcrumbs": ["./atoms/Breadcrumbs/index.tsx"],
+      "@md/components/header": ["./atoms/Header/index.tsx"],
+      "@md/components/link": ["./atoms/Link/index.tsx"],
+      "@md/components/pagination": ["./atoms/Pagination/index.tsx"],
+      "@md/components/tabs": ["./atoms/Tabs/index.tsx"],
+      "@md/components/central-modal": ["./atoms/CentralModal/index.tsx"],
+      "@md/components/full-screen-modal": ["./atoms/FullScreenModal/index.tsx"],
+      "@md/components/button": ["./molecules/Button/index.tsx"],
+      "@md/components/badge": ["./molecules/Badge/index.tsx"],
+      "@md/components/card": ["./molecules/Card/index.tsx"],
+      "@md/components/carousel": ["./molecules/Carousel/index.tsx"],
+      "@md/components/status-label": ["./molecules/StatusLabel/index.tsx"],
+      "@md/components/table": ["./molecules/Table/index.tsx"],
+      "@md/components/search-input": ["./molecules/SearchInput/index.tsx"],
+      "@md/components/select": ["./molecules/Select/index.tsx"],
+      "@md/components/html-editor": ["./molecules/HtmlEditor/index.tsx"],
+      "@md/components/token-input-field": ["./molecules/TokenInputField/index.tsx"],
+      "@md/components/toasts": ["./shared/toasts/index.tsx"],
+      "@md/components/modals": ["./shared/modals/index.tsx"],
+      "@md/components/textures": ["./textures/index.tsx"],
       "@md/styles/*": [
         "../styles/*"
       ]
@@ -21,6 +63,7 @@
   ],
   "exclude": [
     "node_modules",
-    "dist"
+    "dist",
+    "vite.config.ts"
   ]
 }

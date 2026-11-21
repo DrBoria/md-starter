@@ -1,6 +1,6 @@
 import React from "react";
 import styled from "styled-components";
-import { PageContainer } from "@md/sections";
+import { PageContainer } from "@md/components/containers";
 
 const Section = styled.section`
   height: 100vh;

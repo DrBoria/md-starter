@@ -1,42 +1,641 @@
-# Styles
+# Styles — typed styles and themes
 
-> Here lies global definition for styles in application and ThemeProviderWrapper
-> All global/reusable styles should be placed in this folder.
+> The global definition of styles in the application: the theme contract
+> (`types.ts`), the themes (`themes/`), `ThemeProviderWrapper` and the CSS
+> variables behind media queries. All global/reusable styles live here.
 
-# ThemeProviderWrapper
+This document is the contract. The `STYLES` block of the repo-root
+`architecture.yaml` enforces it on every ESLint run: what is written here is
+what the linter demands from `packages/components`, `packages/sections`,
+`apps` and this package itself.
 
-        Inside ThemeProviderWrapper added css-variables for providing more readability in media queries
-        This is easy way to update basic variables like offsets when media queries applied
-        Following this style you do not need to write media query in every component where you use offset. Just list differences between mobile, tablet and desktop offsets in ThemeProviderWrapper and use css-variable in application
+---
 
-```diff
-- Not
+## 1. Philosophy: code stores logic, not values
+
+A developer translates the customer's thoughts into the machine's language.
+Copying numbers and colours out of Figma into variables loses the context the
+designer had when inventing them. A month later nobody remembers why this gap
+is `9px` and not `8px`, or why the shadow is exactly `0 4px 8px`.
+
+Rules:
+
+1. **A variable is a meaning or an equation, not a value.**
+   Not `offset-1 = 8px` but `offsets.betweenElements` — "the gap between
+   elements". Not `9px` but a dependency like `screenWidth - columnWidth * 2`
+   from which 9px falls out by itself. If a value can be derived from others,
+   it is not stored — it is computed.
+2. **Rhythm.** Every offset is a multiple of one number (`basicOffset` in
+   `themes/offsets.ts`). `basicOffset` itself is only the origin point and is
+   never used in components. Components use semantic offsets only: `page`,
+   `section`, `betweenElements`, `elementContent`.
+3. **Media queries live in one place.** `ThemeProviderWrapper` (`MediaProvider`)
+   declares the CSS variables (`--offset-section`, `--height-header`, …) and
+   overrides them per device. A component writes
+   `padding: ${offsets.elementContent}` once — without a single `@media`.
+   Device differences are theme data
+   (`variables.offsets.*.{mobile,tablet,desktop}`), not component code.
+
+   ```diff
+   - Not
+   ```
+
+   ```jsx
+   const Button = styled.button`
+     @media (min-width: ${screens.mobile.width}px) {
+       padding: ${offsets.elementContent.mobile};
+     }
+     @media (min-width: ${screens.tablet.width}px) {
+       padding: ${offsets.elementContent.tablet};
+     }
+     @media (min-width: ${screens.desktop.width}px) {
+       padding: ${offsets.elementContent.desktop};
+     }
+   `;
+   ```
+
+   ```diff
+   + But
+   ```
+
+   ```jsx
+   const Button = styled.button`
+     padding: ${offsets.elementContent};
+   `;
+   ```
+
+4. **No magic numbers.** A number in a component that the theme has never
+   heard of is lost context. Either it is derived by a formula from existing
+   variables, or it is a new meaning that belongs in a theme (see §7 — first
+   check whether it is a theme, not a variable).
+
+## 2. A theme is a logical construct, not "dark/light"
+
+A theme here is **not a user colour preference**. A theme is a complete design
+context for a situation a component finds itself in. Same system, same
+components, but:
+
+- **Patient discharge summary** (`paper`): a paper surface, a handwriting
+  font, ink and blot effects on the text (`sectionContent`), highlighted
+  rows. The same theme is used by the print component — and that is all.
+- **Appointment page** (`minimal`): a flat background, strict lines, a plain
+  readable font, black text, minimal buttons. Nothing extra, so the patient
+  is not overloaded.
+
+A component is configured **once**: it knows only the theme contract
+(entities, offsets, fonts, effects). All the painting — offsets, fonts,
+colours, shadows, silhouettes — comes from the theme. Switching themes
+requires no component edits: a `ThemeProvider` is nested around the zone and
+overrides the theme for the whole subtree.
+
+One case is **not** a theme: a **status** (`failed`, `approval`, …). A status
+is an application-owned meaning, not a design context for a zone. But a theme
+is a complete design context, so statuses are **not** one global palette for
+the whole app either: **each theme carries its own** `colors.status` map
+(§3.4), and a component resolves a status key against the theme of its nearest
+`ThemeProvider`. A status never becomes a nested `ThemeProvider` of its own.
+
+**The main law: as FEW variables as possible, but MORE themes.**
+A new visual variant is a new theme (or a nested `ThemeProvider`), never a new
+variable in the contract. The narrower the contract, the easier components
+are to test (§8).
+
+## 3. Entities: zones of application, not appearance
+
+### 3.1. What an entity is
+
+An entity is a **zone where styles apply**: a surface that has content on it.
+Every entity is a **pair**:
+
+- `entity` — the surface itself (background, shape, shadow, border);
+- `entityContent` — what sits ON it (text, icons).
+
+The pair is inseparable: **everything placed on `X` is painted with
+`XContent`**. Content never picks its own colour and never sets its own
+background. A surface never sets text colour directly — only through its
+pair.
+
+### 3.2. Naming rules
+
+An entity name answers **WHERE it is used**, not WHAT it looks like.
+
+Forbidden:
+
+- `color-red-1`, `color-red-2`, `blue-500` — appearance instead of a zone;
+- `color-brand`, `color-primary`, `color-secondary` — abstractions that do
+  not say where to apply them;
+- `small / medium / large`, `soft / strong` for zones — intensity scales
+  instead of a zone (where is `small` and where is `medium`?);
+- duplicates of one zone under several names (`overlay`, `overlayActive`,
+  `overlayBackground` — one entity smeared over three variables).
+
+A name is allowed only if a real page/component zone exists that cannot be
+expressed by the existing entities or by a theme.
+
+### 3.3. Entity catalog (the target minimum)
+
+| Entity | Surface (`entity`) | Content (`entityContent`) | Zone of application |
+|---|---|---|---|
+| `section` | background of a section/page/card | the main text and icons on it | any section: page, card, form, cell |
+| `highlighted` | the accent surface | content on the accent | selection, active element, primary action, selected row |
+| `overlay` | the layer above the page | content on that layer | dimming/backdrop under a modal or a drawer; **one** entity, not three |
+
+That is the whole colour contract: two working pairs (`section`,
+`highlighted`) and one service zone (`overlay`).
+
+`disabled` is **not an entity** but a state (§4.3): a modifier of any zone,
+described by `effects.interaction.disabled`. There is no
+`disabled/disabledContent` pair in the contract (§5.1).
+
+**Statuses are not entities either.** `error`, `warning`, `success`, `info` and
+any other meaning the product invents are **application vocabulary**, not a
+zone: they are keys of the optional open `colors.status` map each theme fills
+in (§3.4). The catalog never grows a status row.
+
+### 3.4. Where statuses, labels and other "meaning colours" go
+
+`warningBackground / errorBackground / successBackground / labelBackground …`
+in the current themes are legacy hardcode: every new status demanded new
+contract variables and a new `switch` in every component (`Badge`, `Button`).
+They stay only until the mass migration and leave the contract in §5.1.
+
+A status is **not a variable and not an entity**. A status is a **meaning the
+consuming application owns**. The styles package knows **zero status names**:
+no status key called `error`, `warning`, `success` or `info` exists anywhere in
+`packages/styles` — not in the contract, not in a theme, not in code (the
+legacy `errorBackground`-style tokens are the old contract on its way out,
+§5.1; they are not keys of the status map). The vocabulary belongs to the
+application, not to the design system.
+
+The contract gives one **open, optional** map on **every theme**
+(`ThemeInterface<TStatus extends string = string>`, §5.1):
+
+```ts
+colors: {
+  // …
+  status?: Partial<Record<TStatus, { background: string; content: string }>>;
+}
 ```
 
-```jsx
-const Button = styled.button`
-  @media (min-width: ${screens.mobile.width}px) {
-    padding: ${offsets.padding.mobile};
-  }
-  @media (min-width: ${screens.tablet.width}px) {
-    padding: ${offsets.padding.tablet};
-  }
-  @media (min-width: ${screens.desktop.width}px) {
-    padding: ${offsets.padding.desktop};
-  }
-`;
+A theme is a complete design context (§2), so the map is configured **per
+theme, once for that theme** — not once for the whole application. Each theme
+translates its own vocabulary into pairs; two themes of the same app may name
+and paint statuses differently:
+
+```ts
+// viking theme — viking's own keys and palette
+status: {
+  approval: { background: '…', content: '…' },
+  success:  { background: '…', content: '…' },
+  failed:   { background: '…', content: '…' },
+}
+
+// liquidGlass theme — its own vocabulary, its own palette
+status: {
+  ok:      { background: '…', content: '…' },
+  error:   { background: '…', content: '…' },
+  pending: { background: '…', content: '…' },
+}
 ```
 
-```diff
-+ But
+Every zone `ThemeProvider` therefore receives **its own** map: the styleguide
+demo builds one map per theme in
+`components/theme-editor/demoStatusTheme.ts` and never injects one global map
+into all themes.
+
+A component reads that map in **one line** and knows no names:
+
+```tsx
+background: ${({ $status = "", theme }) =>
+  theme.colors.status?.[$status]?.background ?? theme.colors.section};
+color: ${({ $status = "", theme }) =>
+  theme.colors.status?.[$status]?.content ?? theme.colors.sectionContent};
 ```
 
-```jsx
-const Button = styled.button`
-  padding: ${offsets.padding};
-`;
+No `switch`, no `case`, no status type in the component. A new status is a new
+key in that theme's map — **zero component edits** (§7).
+
+#### Typed statuses: per-theme keys, compile-time checks
+
+Open by default, **narrowable** by the consuming application: a status key the
+current theme does not declare is then a TypeScript error instead of a silent
+fallback.
+
+```ts
+// @md/styles — the contract is generic over its status keys
+export interface ThemeInterface<TStatus extends string = string> {
+  colors: { status?: Partial<Record<TStatus, StatusPair>> };
+}
+
+/** Keys a given theme type declares; `string` when un-narrowed. */
+export type StatusKeyOf<TTheme> = TTheme extends {
+  colors: { status?: infer TStatusMap };
+}
+  ? keyof NonNullable<TStatusMap> & string
+  : string;
+
+/** App-wide form: the keys the app declared on `DefaultTheme`. */
+export type ThemeStatusKeys = StatusKeyOf<DefaultTheme>;
 ```
 
-# Color Themes
+The application declares its vocabulary **once** by augmenting
+`styled-components`; components type their props through `StatusKeyOf<TTheme>`
+and therefore accept exactly the app's keys:
 
-        If you need more color themes add it to /styles/themes and provide using ThemeProvider around component where you want to use it.
+```ts
+// application styled.d.ts
+declare module 'styled-components' {
+  export interface DefaultTheme extends ThemeInterface<AppStatus> {}
+}
+```
+
+```ts
+// components — generic over the theme type, open by default
+export type ButtonTone<TTheme extends DefaultTheme = DefaultTheme> =
+  | 'active' | 'passive' | StatusKeyOf<TTheme>;
+export interface BadgeProps<TTheme extends DefaultTheme = DefaultTheme> {
+  $status?: StatusKeyOf<TTheme>;
+}
+```
+
+- **The library stays open.** `TStatus = string`, so `@md/styles` and every
+  app that does not augment `DefaultTheme` compile with any status string —
+  the keystone template keeps compiling untouched.
+- **An augmented app gets its own union.** Unknown keys fail: in the
+  styleguide, `tone="doesNotExist"` / `$status="doesNotExist"` are errors.
+- **Per-zone narrowing.** `DefaultTheme` is app-wide (the union of the app's
+  themes), so a zone binds the components to its own theme type instead:
+  `Badge<TTheme>` inside a generic `Zone<TTheme>` wrapper — a key from another
+  theme is then an error in that zone. Proof, compiled with
+  `@ts-expect-error` so an unused directive fails the build:
+  `apps/_template-styleguide/types/status-typing.test.tsx`.
+
+Rules:
+
+- **The map is open by default.** Any key is legal until the app narrows
+  `DefaultTheme`; a component never declares which keys exist. Props are typed
+  `StatusKeyOf<DefaultTheme>`, which is `string` for an un-augmented app.
+- **The map is optional.** A theme without statuses is a valid theme
+  (`baseTheme` ships `status: {}`); every component then paints the plain zone
+  pair.
+- **Fallback is the zone.** A missing key is not an error at runtime: the
+  element is painted as the zone it stands on (`section` / `sectionContent`).
+- **Zone themes carry their own subset.** A nested theme of a zone (a code
+  block, a patient card, a print surface) declares its own status map with
+  only the keys that zone can show; keys it omits fall back to that zone's own
+  colours. Same components, different status palettes per zone — no new
+  variables, no new components.
+- **One source per theme.** A theme's map is the single place its statuses are
+  defined, so a key looks the same in every zone of that theme by
+  construction: one source, zero copies across components. Another theme of
+  the same app may paint the same key differently (that is the design
+  context); a nested zone theme overrides its own subset only. A status that
+  must look **absolutely identical** everywhere is declared in the theme's map
+  and nested zones do not override it.
+- **Never in `styles`.** This package ships no status key. A status key added
+  here would make the design system the owner of the application's
+  vocabulary — exactly the hardcode this section removes.
+
+`tone` stays as **syntactic sugar** where it already exists (`Button`). A tone
+is either one of the two contract meanings — `active` → the `highlighted`
+pair, `passive` → the `section` pair — or a key looked up in the same map:
+`tone="negative"` reads `colors.status?.negative` of the **nearest theme**. The
+component does **not** define what "negative" means; that theme's map does. An
+absent tone key falls back to the zone pair. `Badge`'s `$status` is the same
+lookup under another prop name.
+
+`label …` and `overlayActive` go the same way: the active state of a backdrop
+is a **state**, described in `effects.interaction` (§4.3), not stored as a
+separate colour; a "label" surface is a zone theme, not a new pair.
+
+## 4. CSS properties split: entity / entityContent / states / layout
+
+Every CSS property belongs to exactly one category. The category decides
+where the value comes from and who may set it. TypeScript checks which FIELDS
+a theme declares; whether the VALUE a field holds is legal CSS is checked by
+the architecture linter's generic resolver, per theme (§5.6).
+
+### 4.1. Entity properties (the surface)
+
+Set on the zone's container. Values come from `colors.<entity>`, `border`,
+`geometry`, `shadows`, `effects.texture` (one string: the theme's surface
+texture), `offsets.elementContent`.
+
+| Property | Value source |
+|---|---|
+| `background-color`, `background` | `colors.<entity>` |
+| `background-image` | `effects.texture` (surface texture: paper, noise) |
+| `border`, `border-width`, `border-color` | `border.size` + a pair colour (`<entityContent>` or `<entity>`) |
+| `border-radius` | `border.radius` |
+| `clip-path` | `geometry.shape` — the entity silhouette (§5.4) |
+| `box-shadow` | `shadows.<zone>` (§5.2) |
+| `padding` | `offsets.elementContent` |
+| `width / height / min-* / max-*` | `elements.*` (through CSS variables) |
+| `backdrop-filter` | `effects.texture`, when the theme is glass |
+
+### 4.2. Content properties (entityContent)
+
+Set on text/icons inside the zone. Values come from `colors.<entity>Content`
+and `font`.
+
+| Property | Value source |
+|---|---|
+| `color` | `colors.<entity>Content` |
+| `fill`, `stroke` (icons) | `colors.<entity>Content` (or `currentColor`) |
+| `font-family` | `font.family.text / title / code` |
+| `font-size` | `font.sizes.*` (the only allowed scale — typographic, it is universal) |
+| `font-weight`, `letter-spacing`, `line-height`, `text-transform` | `font.*` / the theme |
+| `text-shadow` | `shadows.content` — the content effect: ink/blots, text glow (§5.2) |
+| `text-decoration` | component semantics (a link), not the theme |
+
+### 4.3. States (universal for any browser)
+
+`hover`, `active`, `focus`, `disabled` are not entities and not colours. They
+are states of any interactive element, described by the theme as a whole:
+`effects.interaction.<state>` is a ready CSS fragment (transform, filter,
+box-shadow, outline…). The component only attaches it to the selector:
+
+```ts
+&:hover  { ${({ theme }) => theme.effects.interaction.hover} }
+&:active { ${({ theme }) => theme.effects.interaction.active} }
+&:focus-visible { ${({ theme }) => theme.effects.interaction.focus} }
+&:disabled { ${({ theme }) => theme.effects.interaction.disabled} }
+```
+
+Same place: `cursor`, `transition`, `opacity`. A component does not invent
+its own "lift by 2px and brighten" — that is the theme's decision.
+
+**`disabled` is a modifier of any entity, not a separate zone.** A button can
+be disabled on `section`, on `highlighted`, or on a surface the application
+painted with a `colors.status` key (§3.4). A fixed grey
+pair cannot express that: "disabled primary" and "disabled passive" would
+collapse into one grey, losing the meaning of the original zone. So
+`interaction.disabled` is a derivative on top of the current pair (e.g.
+`opacity + grayscale + cursor: not-allowed`), not stored colours (§1: derive,
+don't store). If a theme needs exact solid disabled colours ("faded ink" in
+`paper`), it writes `background-color`/`color` inside its own
+`interaction.disabled` fragment; the contract does not grow.
+
+### 4.4. Layout and environment (not entities)
+
+| Property | Value source |
+|---|---|
+| `margin`, `gap` between sections | `offsets.page / section` |
+| `gap` between elements | `offsets.betweenElements` |
+| header, form, modal, sidebar sizes | `elements.*` |
+| breakpoints | `screens.*` (only in `ThemeProviderWrapper`, never in components) |
+| `z-index` | `zIndex.*` (named layers: content, animatedElements, alert) |
+| `position`, `display`, `grid-template-*`, `flex-*` | component structure — the only thing a component decides itself |
+
+## 5. The target theme contract: what we rewrite
+
+The current `types.ts` / themes contain legacy zones. Below is what stays,
+what goes and what replaces it. These are migration rules; component code
+moves onto them gradually.
+
+### 5.1. `colors` — entity pairs + the open status map
+
+Stays: `section/sectionContent`, `highlighted/highlightedContent`,
+`overlay` (+ `overlayContent` when needed), and the **open, optional** `status`
+map (the only place a status lives, §3.4):
+
+```ts
+colors: {
+  section: string;
+  sectionContent: string;
+  overlay: string;
+  overlayContent?: string;          // content on the overlay layer
+  highlighted: string;
+  highlightedContent: string;
+
+  // Application-owned meanings, PER THEME; `styles` knows no key in it (§3.4).
+  status?: Partial<Record<TStatus, StatusPair>>;
+}
+```
+
+`TStatus` defaults to `string` (the library is open, §3.4); an app narrows it
+through its `DefaultTheme` augmentation, and each theme's map declares its own
+keys. The map is empty in `baseTheme` (`status: {}`) — an abstract default that
+paints nothing and lets every component fall back to its zone pair.
+
+Goes (legacy; removed after the mass migration, other components still read
+them today):
+
+- `warningBackground/Content`, `errorBackground/Content`,
+  `successBackground/Content`, `labelBackground/Content`, `overlayBackground`,
+  `overlayActive` — these were statuses and states stored as contract
+  variables. A status becomes a key of that theme's `status` map (§3.4);
+  `overlayActive` becomes `interaction` (§4.3); `label*` becomes a zone theme;
+- `disabled/disabledContent` — disabled moves entirely into
+  `effects.interaction.disabled` (§4.3): it is a state-modifier of any zone,
+  not a zone of its own. Keeping it both as a colour pair and as an
+  `interaction` state is one concept described twice.
+
+### 5.2. `shadows` — by zone of application, not by size
+
+`small / medium / large` is a scale without meaning: nobody knows which is
+which. A shadow is named after the zone it applies to:
+
+```ts
+shadows: {
+  section: string;      // shadow of a resting surface: card, section, control
+  notification: string; // everything that floats ABOVE the page: modals, toasts, tooltips, dropdowns
+  content: string;      // text-shadow of content: ink/blots (paper), text glow (viking)
+}
+```
+
+`notification` needs no documentation: it floats — take it. `content` is the
+only shadow placed on `entityContent`, not on a surface. If a zone needs a
+different shadow in another design, that is another theme, not a new
+variable.
+
+### 5.3. `effects` — universal browser mechanisms only
+
+`texture` and `interaction` are done right: they are basic things that exist
+in any browser (a surface texture and element states). They stay, and
+`interaction` gains the full set of states.
+
+`texture` is **one CSS value**: the surface texture the theme paints
+(`url(...)`, a gradient, a `blur(...)` for a glass theme) or `'none'` (the CSS
+default). A component attaches it to the property that makes sense for that
+theme — `background-image` for a paper/noise texture, `backdrop-filter` for a
+glass theme (§4.1). Whether the value is legal for the property it reaches is
+not the type's question: the linter's generic resolver checks it per theme
+(§5.6).
+
+```ts
+effects: {
+  texture: string;               // one complete texture value, or 'none'
+  interaction: {
+    hover: string;               // a CSS fragment of the state
+    active: string;
+    focus: string;
+    disabled: string;            // replaces the disabled/disabledContent pair (§5.1)
+  };
+}
+```
+
+`glow` and `depth` with their `soft/medium/strong/small` scales are hardcode
+and go away:
+
+- **glow** is not a separate effect but a shadow/glow **in the accent
+  colour**. The colour is already in the contract: `colors.highlighted`.
+  The glow is derived, not stored: `box-shadow: 0 0 Npx ${theme.colors.highlighted}`
+  (or `color-mix(in srgb, ${theme.colors.highlighted} 40%, transparent)` for
+  transparency). A theme wanting a different glow changes `highlighted` or
+  `interaction`, it does not breed `glow.soft/medium/strong`.
+- **depth.inner** (an inset shadow, "pressed in") is either the
+  `interaction.active` state (a press) or a zone shadow (`shadows.section`
+  for a sunken input in a particular theme). No separate scale is needed.
+- **depth.outer** is `shadows.section` / `shadows.notification` (§5.2).
+
+Rule: an effect enters the contract only if it is a universal browser
+mechanism (texture, state, zone shadow). Invented intensity scales — no.
+
+### 5.4. `geometry` — the entity silhouette, one field `shape`
+
+What it is now: `geometry.radius` duplicates `border.radius`; `ragged` is a
+`clip-path` of a torn edge (viking parchment); `cut` is a `clip-path` with
+cut corners (used by viking modals). `border.cut` (`'10px'`) is the cut size
+the polygon is built from. The whole group is **the silhouette of an entity
+surface**, smeared over three fields plus a radius duplicate.
+
+The target is one field:
+
+```ts
+geometry: {
+  shape: string; // 'none' | polygon(...) | path(...) — the silhouette of any entity
+}
+```
+
+The name is `shape`, not `clipPath`: the contract names the meaning (WHAT —
+the surface silhouette), not the CSS mechanism (HOW — `clip-path`). The
+mechanism is a component/theme detail.
+
+- `radius` lives only in `border.radius` (the duplicate is removed);
+- `ragged` and `cut` are two special cases of one silhouette; a theme picks
+  one `shape` for its surfaces;
+- the cut size (`border.cut`) is a parameter of shape **generation** inside a
+  theme, not a contract field; it belongs next to the silhouette, in the
+  theme that builds it.
+
+`border` stays: `radius` + `size` is enough.
+
+A group with one field is fine: empty "for the future" fields are exactly the
+variable breeding §7 forbids. If themes ever need another geometric
+characteristic, run the same filter as for `effects` first:
+
+1. is it a **dimension** of the zone (width/height/aspect-ratio)? → `elements.*`, not geometry;
+2. is it a **border** property (rounding, thickness)? → `border.*`;
+3. is it **derivable** from what exists (a shape generation parameter, a formula)? → computed inside the theme, not stored;
+4. only an independent silhouette characteristic that really varies between
+   themes earns a new field in `geometry` — plus an update of this README.
+
+### 5.5. What we do not touch
+
+`zIndex` (named layers), `border.radius/size`, `font` (families by purpose:
+text/title/code + the typographic scale), `offsets` (semantic zones),
+`variables` (numeric sources for CSS variables), `screens`, `elements` —
+already follow the rules.
+
+### 5.6. Typed fields, resolved values
+
+The contract has **no CSS-value types and no value lists**. Every CSS-bearing
+field is a plain `string`/`number`; the compiler checks the theme's STRUCTURE
+(which fields exist, which status keys are legal via `TStatus`/`StatusKeyOf`),
+and the linter checks the VALUES.
+
+- **TypeScript checks theme STRUCTURE.** `ThemeInterface` says which fields a
+  theme must declare (entity pairs, `geometry.shape`, `effects.texture`,
+  `effects.interaction.hover/active/focus/disabled`, the status map, …) and
+  which status keys a narrowed `DefaultTheme` allows. A missing field or an
+  unknown status key is a compile error. It deliberately says nothing about
+  the string inside a field.
+- **CSS VALUES are validated by the architecture linter's generic resolver.**
+  Every CSS declaration carries a `resolution` fact: its raw text, every
+  concrete value it reaches after walking `var(--…)`, `calc(…)` and
+  `${theme.…}` expressions down to the bottom, labelled with the theme and
+  media variant each reading belongs to, plus the real CSS grammar's verdict
+  and anything the resolver could not resolve. ONE invariant
+  (`proper-css-values`, `architecture.yaml`) reports any declaration whose
+  resolution contains an invalid reading or an unresolved part. There is no
+  rule per property and no hardcoded value list: the grammar and the themes
+  themselves are the source of truth, per theme.
+
+So a typo is caught where it becomes CSS — after the theme value is
+substituted — and a theme is checked against every property a component feeds
+it to. The negative TYPE proof for the structure lives in
+`TestingErrors/type-safety.test.ts` (with `@ts-expect-error`, so an unused
+directive fails the build); value-level proofs are the resolver's and the
+linter's, not TypeScript's.
+
+## 6. How themes are componentised
+
+Component structure (examples: `forms/Button`, `forms/Calendar`):
+
+```
+Component/
+  index.tsx        // logic and markup, knows nothing about the visual
+  styles.ts        // base styles on the theme contract + theme selection
+  themes/
+    viking.ts      // a css fragment adding the theme's specifics
+    liquid-glass.ts
+```
+
+`styles.ts` holds only what is the same in every theme (layout, attaching
+entities, offsets, states) and attaches the theme fragment:
+
+```ts
+${({ theme }) => theme.theme === 'viking' && vikingTheme}
+${({ theme }) => theme.theme === 'liquid-glass' && liquidGlassTheme}
+```
+
+A theme fragment may touch only properties from the §4 categories and only
+through the theme contract. If a theme fragment needs a hardcoded colour or
+a magic number, the contract is missing something — that is discussed
+separately, not smuggled into the component.
+
+Tone/weight/size (`$tone`, `$weight`, `$size`) are component semantics. A tone
+maps onto the two contract pairs (`active` → `highlighted`, `passive` →
+`section`) or onto a key of the application's open status map (§3.4); weight
+and size map onto offsets. Never onto "colours in general".
+
+## 7. Checklist: a new variable or a new theme?
+
+Before adding anything to `types.ts`:
+
+1. Is it a new **visual variant** of an existing zone? → a **THEME** (a new
+   file in `themes/` or a nested `ThemeProvider`), no new variables. A
+   **status** is neither: it is a key of the application's open `colors.status`
+   map (§3.4) — the design system stores none of it.
+2. Is it a **state** (hover/active/focus/disabled/selected)? →
+   `effects.interaction` or a derivative of an entity pair, not a new colour.
+3. Is it **derivable** from what exists (a formula, `calc`, `color-mix`, a
+   multiple of the rhythm)? → compute it, do not store it.
+4. Is it a genuinely **new zone of application** missing from the §3.3
+   catalog and inexpressible as a theme? → only then a new
+   `entity/entityContent` pair with a zone name. Update the catalog in this
+   README.
+5. Does the name pass the "WHERE, not WHAT" check? No `red`, `primary`,
+   `brand`, `small/medium/large` for zones.
+
+Every extra variable is a new `switch` in every component and a new case in
+every test. Every new theme is zero component edits.
+
+## 8. Why: testing
+
+A component depends on a **fixed narrow contract**, not on a design:
+
+- a component is tested once: layout, semantics, pair attachment
+  (`section → sectionContent`), state attachment. A design change does not
+  break its tests;
+- themes are tested separately and cheaply: a snapshot/visual run of the same
+  component set under every theme (`paper`, `minimal`, `viking`,
+  `liquidGlass`) and under different `colors.status` maps; their values are
+  already validated by the compiler (§5.6), so a visual run never debugs a
+  non-existent CSS value;
+- the hardcode ban in components (§4, §6) guarantees all the painting lives
+  in themes — and is verified there.
+
+If a component cannot be tested without knowing a concrete design, hardcode
+has leaked into the component and must go back into a theme.

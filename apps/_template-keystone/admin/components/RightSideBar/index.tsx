@@ -3,8 +3,8 @@ import ReactDOM from "react-dom";
 import styled, { keyframes } from "styled-components";
 
 
-import { PageTitle, useModal } from "@md/components/keystone";
-import { CreateItemForm, EditItemForm } from "@md/sections";
+import { PageTitle, useModal } from "@/admin/components/keystone";
+import { CreateItemForm, EditItemForm } from "@/admin/sections";
 // import type { TOperation } from "@/types";
 import type { TSideBarModalDataKeystone } from "@/types";
 

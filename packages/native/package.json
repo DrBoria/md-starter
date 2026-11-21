@@ -14,16 +14,21 @@
   "dependencies": {
     "@md/styles": "workspace:*",
     "@md/utils": "workspace:*",
-    "@types/react": "^19.2.4",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
     "react-native": "0.83.1",
-    "react-router-native": "^6.30.0",
-    "styled-components": "^6.3.9"
+    "react-router-native": "^6.30.0"
   },
   "devDependencies": {
     "@md/eslint": "workspace:*",
     "@react-native-community/cli": "^20.1.1",
-    "react-native-svg-transformer": "^1.5.3"
+    "@types/react": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-native-svg-transformer": "^1.5.3",
+    "styled-components": "^6.6.0"
+  },
+  "peerDependencies": {
+    "react": ">=18 <20",
+    "react-dom": ">=18 <20",
+    "styled-components": ">=6 <7"
   }
 }

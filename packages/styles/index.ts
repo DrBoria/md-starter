@@ -25,4 +25,4 @@ export type { TFullWidth, TWithBasicElementOffsets, TWithSpaceBetween } from './
 // GlobalStyles
 export { GlobalStyles } from './GlobalStyles';
 // Types
-export type { ThemeInterface } from './types';
+export type { ThemeInterface, StatusPair, StatusKeyOf, ThemeStatusKeys } from './types';

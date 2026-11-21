@@ -3,9 +3,9 @@ import React from "react";
 import type { controller } from "@/admin/components/CustomFields/utils/viewStarter";
 import { CellContainer, CellLink } from "@keystone-6/core/admin-ui/components";
 
-import { ShortedText } from "@md/components/keystone";
-import { TextArea } from "@md/components/keystone";
-import { BasicSection, DescriptionText, Label } from "@md/components";
+import { ShortedText, TextArea } from "@/admin/components/keystone";
+import { BasicSection } from "@md/components/containers";
+import { DescriptionText, Label } from "@md/components/typography";
 
 function Field({ field, value, onChange }: FieldProps<typeof controller>) {
   return (

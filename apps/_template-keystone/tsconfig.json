@@ -13,9 +13,6 @@
       "@md/sections/*": [
         "../../packages/sections/*"
       ],
-      "@md/components/*": [
-        "../../packages/components/*"
-      ],
       "@md/styles/*": [
         "../../packages/styles/*"
       ],

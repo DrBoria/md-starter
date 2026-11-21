@@ -93,21 +93,11 @@ async function scanDirectory(baseDir, type) {
                 const itemPath = path.join(groupDir, item);
                 if (!(await stat(itemPath)).isDirectory()) continue;
 
-                // Check if 'item' is a Category or a Component
+                // A directory with its own entry point is a Component, even if it
+                // contains nested component folders (e.g. Table/TableCels).
+                // Otherwise treat 'item' as a Category and scan its children.
                 const children = await readdir(itemPath);
-                let isCategory = false;
-                
-                // Heuristic: If it has sub-directories that are components, it's a Category.
-                for (const child of children) {
-                   if (EXCLUDES.includes(child)) continue;
-                   const childPath = path.join(itemPath, child);
-                   try {
-                       if ((await stat(childPath)).isDirectory() && await isComponent(childPath)) {
-                           isCategory = true;
-                           break;
-                       }
-                   } catch {}
-                }
+                const isCategory = !(await isComponent(itemPath));
 
                 if (isCategory) {
                     // Treat 'item' as Category (e.g. forms)

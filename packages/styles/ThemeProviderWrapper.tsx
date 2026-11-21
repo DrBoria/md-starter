@@ -5,45 +5,39 @@ import StyledReset from 'styled-reset';
 import baseTheme from './themes/baseTheme';
 import type { ThemeInterface } from './types';
 
-// Extend ThemeInterface with baseTheme specifics if needed, or just use ThemeInterface
-interface Theme extends ThemeInterface {
-  variables: typeof baseTheme.variables;
-  screens: typeof baseTheme.screens;
-  offsets: typeof baseTheme.offsets;
-}
+type Theme = ThemeInterface;
 
 const MediaProvider = styled.div`
   ${({ theme }: { theme: Theme }) => {
-    const { variables, screens, offsets } = theme;
     return `
-    --border-radius: ${theme.geometry?.radius || `${variables.border.radius}px`};
-    --border-size: ${variables.border.size}px;
-    --glass-effect: ${theme.effects.texture || 'none'};
+    --border-radius: ${theme.variables.border.radius}px;
+    --border-size: ${theme.variables.border.size}px;
+    --glass-effect: ${theme.effects.texture};
 
-    --page-offset: calc((100% - ${screens.desktop.width}px - ${offsets.section}) / 2);
+    --page-offset: calc((100% - ${theme.screens.desktop.width}px - ${theme.offsets.section}) / 2);
 
-    --height-header: ${variables.header.height.mobile}px;
-    --offset-section: ${variables.offsets.section.mobile}px;
-    --offset-between-elements: ${variables.offsets.betweenElements.mobile}px;
-    --offset-element-content: ${variables.offsets.elementContent.mobile}px;
+    --height-header: ${theme.variables.header.height.mobile}px;
+    --offset-section: ${theme.variables.offsets.section.mobile}px;
+    --offset-between-elements: ${theme.variables.offsets.betweenElements.mobile}px;
+    --offset-element-content: ${theme.variables.offsets.elementContent.mobile}px;
     --min-width-form: 100%;
     
     --modal-width: 100%;
-    --modal-height: calc(100vh - ${variables.offsets.section.mobile * 2}px);
+    --modal-height: calc(100vh - ${theme.variables.offsets.section.mobile * 2}px);
 
-    @media (min-width: ${screens.tablet.width}px) {
-      --height-header: ${variables.header.height.tablet}px;
-      --offset-section: ${variables.offsets.section.tablet}px;
-      --offset-between-elements: ${variables.offsets.betweenElements.tablet}px;
-      --offset-element-content: ${variables.offsets.elementContent.tablet}px;
+    @media (min-width: ${theme.screens.tablet.width}px) {
+      --height-header: ${theme.variables.header.height.tablet}px;
+      --offset-section: ${theme.variables.offsets.section.tablet}px;
+      --offset-between-elements: ${theme.variables.offsets.betweenElements.tablet}px;
+      --offset-element-content: ${theme.variables.offsets.elementContent.tablet}px;
       --min-width-form: 120px;
     }
 
-    @media (min-width: ${screens.desktop.width}px) {
-      --height-header: ${variables.header.height.desktop}px;
-      --offset-section: ${variables.offsets.section.desktop}px;
-      --offset-between-elements: ${variables.offsets.betweenElements.desktop}px;
-      --offset-element-content: ${variables.offsets.elementContent.desktop}px;
+    @media (min-width: ${theme.screens.desktop.width}px) {
+      --height-header: ${theme.variables.header.height.desktop}px;
+      --offset-section: ${theme.variables.offsets.section.desktop}px;
+      --offset-between-elements: ${theme.variables.offsets.betweenElements.desktop}px;
+      --offset-element-content: ${theme.variables.offsets.elementContent.desktop}px;
       --min-width-form: 120px;
       
       --modal-width: 90vw;

@@ -2,44 +2,45 @@
   "name": "@md/sections",
   "version": "0.0.0",
   "private": true,
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "exports": {
+    "./not-found-section": {
+      "types": "./dist/types/default/feedback/NotFoundSection/index.d.ts",
+      "import": "./dist/not-found-section.js",
+      "default": "./dist/not-found-section.js"
+    },
+    "./hamburger-menu": {
+      "types": "./dist/types/default/navigation/HamburgerMenu/index.d.ts",
+      "import": "./dist/hamburger-menu.js",
+      "default": "./dist/hamburger-menu.js"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "not-found-section": [
+        "./dist/types/default/feedback/NotFoundSection/index.d.ts"
+      ],
+      "hamburger-menu": [
+        "./dist/types/default/navigation/HamburgerMenu/index.d.ts"
+      ]
+    }
+  },
   "description": "",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "lint": "eslint . && stylelint '**/*.{css,ts,tsx}' && tsc --noEmit",
     "lint:fix": "eslint . --fix && stylelint '**/*.{css,ts,tsx}' --fix",
-    "build": "tsc && copyfiles -u 0 \"**/*.{svg,jpg,jpeg,png,webp,gif,ico,css}\" dist",
-    "copy-assets": "copyfiles -u 0 \"**/*.{svg,jpg,jpeg,png,webp,gif,ico,css}\" dist"
+    "build": "vite build && tsc -p tsconfig.build.json"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@apollo/client": "^3.12.11",
-    "@keystone-6/core": "6.3.0",
-    "@keystone-ui/button": "^7.0.2",
-    "@keystone-ui/core": "^5.0.2",
-    "@keystone-ui/fields": "^7.2.0",
-    "@keystone-ui/icons": "^6.0.2",
-    "@keystone-ui/toast": "^6.0.2",
-    "@md/api": "workspace:*",
     "@md/components": "workspace:*",
-    "@md/styles": "workspace:*",
-    "@md/utils": "workspace:*",
-    "@uiw/react-textarea-code-editor": "^3.1.0",
-    "fast-deep-equal": "^3.1.3",
-    "moment": "^2.30.1",
-    "next": "^14.2.14",
-    "next-image-export-optimizer": "^1.12.2",
-    "react": "^18.3.1",
-    "react-color": "^2.19.3",
-    "react-dom": "^18.3.1",
-    "react-dropzone": "^14.2.3",
-    "react-icons": "^5.3.0",
-    "react-timezone-select": "^3.2.8",
-    "recharts": "^2.13.0",
-    "styled-components": "^6.3.9"
+    "@md/styles": "workspace:*"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.0",
@@ -49,21 +50,25 @@
     "@md/tsconfig": "workspace:*",
     "@md/types": "workspace:*",
     "@types/node": "22.13.10",
-    "@types/react": "^18.3.11",
-    "@types/react-dom": "^18.3.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
     "@typescript-eslint/eslint-plugin": "^7.18.0",
     "@typescript-eslint/parser": "^7.18.0",
-    "copyfiles": "^2.4.1",
     "eslint": "^9.9.1",
     "eslint-plugin-import": "^2.30.0",
     "eslint-plugin-jsx-a11y": "^6.0.0",
     "eslint-plugin-react": "^7.0.0",
     "eslint-plugin-react-hooks": "^4.0.0",
     "prettier": "^3.3.3",
-    "typescript": "^5.5.4"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "styled-components": "^6.6.0",
+    "typescript": "^5.5.4",
+    "vite": "^8.3.8"
   },
   "peerDependencies": {
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react": ">=18 <20",
+    "react-dom": ">=18 <20",
+    "styled-components": ">=6 <7"
   }
 }

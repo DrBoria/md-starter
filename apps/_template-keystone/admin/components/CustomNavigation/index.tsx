@@ -7,11 +7,11 @@ import {
 } from "@keystone-6/core/admin-ui/components";
 
 import { transformPathToReadableFormat } from "@md/utils";
-import { Button, Toggle } from "@md/components";
-import { Icons } from "@md/components/keystone";
+import { Button } from "@md/components/button";
+import { Toggle } from "@md/components/toggle";
+import { Icons, NavItem } from "@/admin/components/keystone";
 import { NavigationContainerStyled } from "./styles";
-import { NavItem } from "@md/components/keystone";
-import { useSignOut, useGetSessionData } from "@md/sections/keystone";
+import { useSignOut, useGetSessionData } from "@/admin/sections";
 
 const USERS_LIST_KEY = "Users";
 

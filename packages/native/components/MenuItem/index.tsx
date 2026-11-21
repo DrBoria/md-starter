@@ -30,7 +30,7 @@ const StyledText = styled(PlainText) <{ $isSelected: boolean }>`
   ${({ $isSelected }) =>
     $isSelected ? css`
     background: ${({ theme }) => theme.colors.highlighted};
-    color: ${({ theme }) => theme.colors.highlightedText};
+    color: ${({ theme }) => theme.colors.highlightedContent};
     ` : css`
     color: ${({ theme }) => theme.colors.sectionContent};
     background: transparent;

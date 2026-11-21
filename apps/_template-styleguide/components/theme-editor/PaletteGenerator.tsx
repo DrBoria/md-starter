@@ -1,5 +1,6 @@
 import React from 'react';
-import { Button, SectionTitle } from "@md/components";
+import { Button } from "@md/components/button";
+import { SectionTitle } from "@md/components/typography";
 
 const PaletteGenerator = ({ baseColor, onBaseColorChange, onGenerate }) => (
   <div>

@@ -1,7 +1,9 @@
 import { basicOffset } from "./offsets";
+import type { ThemeInterface } from "./types";
 
-export default {
+const border: ThemeInterface['variables']['border'] = {
     size: 1,
     radius: basicOffset / 2,
-    cut: 'none',
-}
+};
+
+export default border;

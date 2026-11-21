@@ -1,8 +1,9 @@
 import React from "react";
 import { useRouter } from "next/router";
 import { useKeystone } from "@keystone-6/core/admin-ui/context";
-import { Button, ColumnsContainer } from "@md/components";
-import { ItemsList, PageContainer } from "@md/sections/keystone";
+import { Button } from "@md/components/button";
+import { ColumnsContainer } from "@md/components/containers";
+import { ItemsList, PageContainer } from "@/admin/sections";
 
 const GenericListPage = () => {
     const router = useRouter();

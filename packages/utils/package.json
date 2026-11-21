@@ -3,23 +3,96 @@
   "version": "1.0.0",
   "description": "",
   "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "types": "./dist/types/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./date": {
+      "types": "./dist/types/date/index.d.ts",
+      "import": "./dist/date.js",
+      "default": "./dist/date.js"
+    },
+    "./mapping": {
+      "types": "./dist/types/mapping/index.d.ts",
+      "import": "./dist/mapping.js",
+      "default": "./dist/mapping.js"
+    },
+    "./mapping/mergeDeep": {
+      "types": "./dist/types/mapping/mergeDeep.d.ts",
+      "import": "./dist/mapping/mergeDeep.js",
+      "default": "./dist/mapping/mergeDeep.js"
+    },
+    "./text": {
+      "types": "./dist/types/text/index.d.ts",
+      "import": "./dist/text.js",
+      "default": "./dist/text.js"
+    },
+    "./hooks": {
+      "types": "./dist/types/hooks/index.d.ts",
+      "import": "./dist/hooks.js",
+      "default": "./dist/hooks.js"
+    },
+    "./debounce": {
+      "types": "./dist/types/debounce.d.ts",
+      "import": "./dist/debounce.js",
+      "default": "./dist/debounce.js"
+    },
+    "./withPagination": {
+      "types": "./dist/types/withPagination.d.ts",
+      "import": "./dist/withPagination.js",
+      "default": "./dist/withPagination.js"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "date": [
+        "./dist/types/date/index.d.ts"
+      ],
+      "mapping": [
+        "./dist/types/mapping/index.d.ts"
+      ],
+      "mapping/mergeDeep": [
+        "./dist/types/mapping/mergeDeep.d.ts"
+      ],
+      "text": [
+        "./dist/types/text/index.d.ts"
+      ],
+      "hooks": [
+        "./dist/types/hooks/index.d.ts"
+      ],
+      "debounce": [
+        "./dist/types/debounce.d.ts"
+      ],
+      "withPagination": [
+        "./dist/types/withPagination.d.ts"
+      ]
+    }
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "tsc"
+    "build": "vite build && tsc -p tsconfig.build.json"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "dependencies": {
-    "moment": "^2.30.1",
-    "react": "^18.3.1",
-    "styled-components": "6.3.9"
-  },
   "devDependencies": {
     "@md/types": "workspace:*",
     "@types/node": "^22.13.10",
-    "@types/react": "^18.3.11",
-    "typescript": "^5.5.4"
+    "@types/react": "^19.3.0",
+    "react": "^19.3.1",
+    "styled-components": "^6.6.0",
+    "typescript": "^5.5.4",
+    "vite": "^8.3.8"
+  },
+  "peerDependencies": {
+    "react": ">=18 <20",
+    "styled-components": ">=6 <7"
   }
 }

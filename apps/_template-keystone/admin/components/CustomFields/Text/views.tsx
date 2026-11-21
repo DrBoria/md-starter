@@ -4,16 +4,11 @@ import { CellContainer, CellLink } from "@keystone-6/core/admin-ui/components";
 
 
 import type { controller } from "@/admin/components/CustomFields/utils/viewStarter";
-import { ShortedText } from "@md/components/keystone";
-import { TextArea } from "@md/components/keystone";
-import {
-  BasicSection,
-  DescriptionText,
-  ErrorValidationContainer,
-  ErrorValidationMessage,
-  Input,
-  Label,
-} from "@md/components";
+import { ShortedText, TextArea } from "@/admin/components/keystone";
+import { BasicSection } from "@md/components/containers";
+import { DescriptionText, Label } from "@md/components/typography";
+import { ErrorValidationContainer, ErrorValidationMessage } from "@md/components/validation";
+import { Input } from "@md/components/input";
 import { validate } from "@/admin/components/CustomFields/utils/validate";
 
 function Field({

@@ -1,4 +1,6 @@
-export default {
+import type { ThemeInterface } from './types';
+
+const elements = {
     header: {
         height: 'var(--height-header)',
     },
@@ -19,4 +21,8 @@ export default {
         width: 'var(--sidebar-width)',
         collapsedWidth: '64px',
     },
-}
+} satisfies ThemeInterface['elements'] & {
+    sidebar: { width: string; collapsedWidth: string };
+};
+
+export default elements;

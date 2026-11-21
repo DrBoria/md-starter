@@ -1,5 +1,6 @@
 import React from 'react';
-import { SectionTitle, Select } from "@md/components";
+import { SectionTitle } from "@md/components/typography";
+import { Select } from "@md/components/select";
 
 const ThemeSelector = ({ themes, selectedTheme, onSelect }) => {
   const options = themes.map((theme) => ({

@@ -10,7 +10,7 @@ module.exports = {
             patterns: [
               {
                 group: ["@md/components/*/*/*"],
-                message: "Deep imports are not allowed. Please import from the second level directory (e.g. @md/components/default/overlays).",
+                message: "Deep imports are not allowed. Please import from a flat component subpath (e.g. @md/components/button) or the package root.",
               },
             ],
           },
