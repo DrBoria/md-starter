@@ -27,8 +27,6 @@
 		"self-catalog.ts",
 		"main.ts",
 		"index.ts",
-		"plugin.ts",
-		"report.ts",
 		"bin/**/*.ts",
 		"matcher/**/*.ts",
 		"normalize/**/*.ts",

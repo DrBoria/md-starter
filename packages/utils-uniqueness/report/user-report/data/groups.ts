@@ -79,12 +79,16 @@ const buildGroups = (findings) => {
 
 	const list = [...groups.values()].map((group) => {
 		const confidences = group.members.map((m) => m.confidence).filter((c) => Number.isFinite(c));
-		group.count = group.members.length;
-		group.maxConfidence = confidences.length ? Math.max(...confidences) : null;
-		group.minConfidence = confidences.length ? Math.min(...confidences) : null;
-		group.duplicates = group.members.filter((m) => m.tier === TIER.Duplicate).length;
 
-		return group;
+		// Derived numbers are part of the row, computed once here rather than
+		// written back onto the accumulator: a pure function returns its value.
+		return {
+			...group,
+			count: group.members.length,
+			maxConfidence: confidences.length ? Math.max(...confidences) : null,
+			minConfidence: confidences.length ? Math.min(...confidences) : null,
+			duplicates: group.members.filter((m) => m.tier === TIER.Duplicate).length,
+		};
 	});
 
 	return list.sort((a, b) => (b.maxConfidence ?? 0) - (a.maxConfidence ?? 0) || b.count - a.count || a.name.localeCompare(b.name));

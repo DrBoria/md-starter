@@ -188,7 +188,6 @@ const loadModule = (file) => {
 	const src = fs.readFileSync(file, "utf8");
 	if (file.endsWith(".json")) return Promise.resolve(JSON.parse(src));
 	if (/^\s*(exports?\s+(default|const|let|var)|import\s)/m.test(src)) {
-		const { pathToFileURL } = require("node:url");
 		return import(pathToFileURL(file).href).catch((esmErr) => {
 			try {
 				return require(file);

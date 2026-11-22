@@ -661,12 +661,6 @@ nodes:
     role: [sharedTypes, barrel, handler, state]
     children:
       - { name: report, role: [component, section] }
-      # The published subpath surfaces: `./report` and `./plugin` in
-      # package.json. They re-export on purpose — publishing IS their job — so
-      # the tree NAMES them as barrels instead of guessing from the file name.
-      - { name: report.ts, role: barrel }
-      - { name: plugin.ts, role: barrel }
-      - { name: logger.ts, role: barrel }
       - "*"
       - "*.ts"
 
@@ -677,11 +671,6 @@ nodes:
     role: [sharedTypes, barrel, handler, state]
     children:
       - { name: report, role: [component, section] }
-      # The published subpath surfaces (`./report`, `./plugin`) and the internal
-      # logger back-compat barrel: the tree NAMES them as barrels.
-      - { name: report.ts, role: barrel }
-      - { name: plugin.ts, role: barrel }
-      - { name: logger.ts, role: barrel }
       - "*"
       - "*.ts"
 
@@ -692,11 +681,6 @@ nodes:
     role: [sharedTypes, barrel, handler, state]
     children:
       - { name: report, role: [component, section] }
-      # The published subpath surfaces (`./report`, `./plugin`) and the internal
-      # logger back-compat barrel: the tree NAMES them as barrels.
-      - { name: report.ts, role: barrel }
-      - { name: plugin.ts, role: barrel }
-      - { name: logger.ts, role: barrel }
       - "*"
       - "*.ts"
 
