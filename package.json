@@ -11,7 +11,7 @@
     "format": "prettier --write \"**/*.{ts,tsx,md}\""
   },
   "devDependencies": {
-    "@md-code/follow-architecture": "file:../follow-architecture",
+    "@md-code/follow-architecture": "workspace:*",
     "@md/stylelint-config": "workspace:*",
     "@md/tsconfig": "workspace:*",
     "postcss-styled-syntax": "^0.7.1",

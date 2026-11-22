@@ -19,7 +19,7 @@
     "./architecture": "./architecture.js"
   },
   "dependencies": {
-    "@md-code/follow-architecture": "file:../../../follow-architecture"
+    "@md-code/follow-architecture": "workspace:*"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.1.0",
