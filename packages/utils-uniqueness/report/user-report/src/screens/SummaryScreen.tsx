@@ -1,6 +1,7 @@
 import React from "react";
-import styled from "styled-components";
-import { Badge, Panel, PanelHead, Stats, Stat, Subtle, Title, Empty } from "../components/ui";
+import { Badge, Stats, Stat, Empty } from "../components/ui";
+import { Panel, PanelHead, Subtle, Title } from "../components/ui.styles";
+import { Grid, Line, Grow } from "./SummaryScreen.styles";
 import { buildHref } from "../utils/router";
 import { KIND } from "../../../../constants";
 import { kindOf, KIND_TILES } from "../../../errorTypes/vocabulary/labels";
@@ -10,30 +11,6 @@ import { conf, shortPath } from "../utils/format";
 // What the run found, in one screen: the counts, the shape of the problem (which
 // kinds of finding dominate) and the biggest similarity groups. A reader who
 // opens only this screen should already know whether to keep reading.
-
-const Grid = styled.div`
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-	gap: ${(p) => p.theme.space(3)};
-	margin-top: ${(p) => p.theme.space(3)};
-`;
-
-const Line = styled.div`
-	display: flex;
-	align-items: baseline;
-	gap: ${(p) => p.theme.space(2)};
-	padding: 4px 0;
-	border-bottom: 1px dashed ${(p) => p.theme.color.border};
-	font-size: 13px;
-	min-width: 0;
-	&:last-child { border-bottom: none; }
-`;
-
-const Grow = styled.span`
-	flex: 1 1 auto;
-	min-width: 0;
-	overflow-wrap: anywhere;
-`;
 
 // The tiles are the finding kinds, in the order the report reads them. The
 // LABEL is plural here (a tile counts several findings) but the COLOUR is the

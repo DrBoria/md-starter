@@ -1,12 +1,12 @@
 "use strict";
 
 import React, { useState } from "react";
-import styled from "styled-components";
 import { SIGNALS, signalOf } from "../../../../errorTypes/vocabulary/labels";
 import { percentOf } from "../../../../../evidence";
 import { PairDiff } from "./PairDiff";
 import { Detail } from "./Detail";
 import { pairTheme } from "./theme";
+import { Frame, Bar, Tab, Dot, Chip, Legend, Head } from "./PairView.styles";
 
 // ── THE PAIR VIEW ─────────────────────────────────────────────────────────
 //
@@ -29,80 +29,7 @@ const GUTTERS = { 3: 220, 4: 300, 5: 380 };
 // because every ribbon that leaves a tree has to be seen on its own.
 const AST = { tree: 240, gutter: 340 };
 
-const Frame = styled.div`
-	border: 1px solid ${pairTheme.chrome.border};
-	border-radius: ${pairTheme.radius.md};
-	overflow: hidden;
-	background: ${pairTheme.chrome.panelAlt};
-`;
-
-const Bar = styled.div`
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 6px;
-	padding: 6px 10px;
-	border-bottom: 1px solid ${pairTheme.chrome.border};
-	background: ${pairTheme.chrome.panel};
-	font-family: ${pairTheme.font.sans};
-	font-size: 11.5px;
-`;
-
-const Tab = styled.button`
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	padding: 3px 9px;
-	border-radius: 999px;
-	border: 1px solid ${(p) => (p.$on ? p.$c : pairTheme.chrome.border)};
-	background: ${(p) => (p.$on ? `${p.$c}22` : "transparent")};
-	color: ${(p) => (p.$on ? pairTheme.chrome.text : pairTheme.chrome.dim)};
-	font: inherit;
-	cursor: pointer;
-`;
-
-const Dot = styled.span`
-	width: 8px;
-	height: 8px;
-	border-radius: 50%;
-	background: ${(p) => p.$c};
-`;
-
-const Chip = styled.button`
-	padding: 0 7px;
-	border-radius: 999px;
-	border: 1px solid ${(p) => (p.$on ? pairTheme.chrome.borderStrong : pairTheme.chrome.border)};
-	background: ${(p) => (p.$on ? pairTheme.chrome.panelAlt : "transparent")};
-	color: ${(p) => (p.$on ? pairTheme.chrome.text : pairTheme.chrome.faint)};
-	font: inherit;
-	font-size: 10.5px;
-	cursor: pointer;
-`;
-
-const Legend = styled.div`
-	display: flex;
-	flex-wrap: wrap;
-	gap: 16px;
-	align-items: center;
-	padding: 5px 10px;
-	border-bottom: 1px solid ${pairTheme.chrome.border};
-	background: ${pairTheme.chrome.panel};
-	font-family: ${pairTheme.font.sans};
-	font-size: 11.5px;
-	color: ${pairTheme.chrome.dim};
-`;
-
-const Head = styled.div`
-	display: grid;
-	grid-template-columns: ${(p) => p.$template};
-	background: ${pairTheme.chrome.panelAlt};
-	border-bottom: 1px solid ${pairTheme.chrome.border};
-	font-family: ${pairTheme.font.sans};
-	font-size: 11px;
-	color: ${pairTheme.chrome.dim};
-	& > div { padding: 4px 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-`;
-
+/** The pair view: a signal tab bar, the diff board, and the open detail block. */
 export const PairView = ({ pair, decision }) => {
 	const [mode, setMode] = useState(SIGNALS[0].key);
 	const [set, setSet] = useState(5);

@@ -1,7 +1,6 @@
 "use strict";
 
 import React, { useState } from "react";
-import styled from "styled-components";
 import { SIGNALS } from "../../../../vocabulary/labels";
 import { usePairBoard } from "../../hooks/usePairBoard";
 import { buildSnapshotBoard } from "../../domain/snapshot-board";
@@ -10,6 +9,7 @@ import { PairLegend } from "./PairLegend";
 import { PairBoard } from "./PairBoard";
 import { Detail } from "./Detail";
 import { pairTheme } from "./theme";
+import { Frame, Head } from "./PairView.styles";
 
 // ── THE PAIR VIEW ─────────────────────────────────────────────────────────
 //
@@ -20,24 +20,7 @@ import { pairTheme } from "./theme";
 
 const GUTTERS = { 3: 220, 4: 300, 5: 380 };
 
-const Frame = styled.div`
-	border: 1px solid ${pairTheme.chrome.border};
-	border-radius: ${pairTheme.radius.md};
-	overflow: hidden;
-	background: ${pairTheme.chrome.panelAlt};
-`;
-
-const Head = styled.div`
-	display: grid;
-	grid-template-columns: ${(p) => p.$template};
-	background: ${pairTheme.chrome.panelAlt};
-	border-bottom: 1px solid ${pairTheme.chrome.border};
-	font-family: ${pairTheme.font.sans};
-	font-size: 11px;
-	color: ${pairTheme.chrome.dim};
-	& > div { padding: 4px 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-`;
-
+/** The pair view: signal tabs, legend, column headers and the diff board. */
 export const PairView = ({ pair, decision }) => {
 	const [mode, setMode] = useState(SIGNALS[0].key);
 	const [set, setSet] = useState(5);

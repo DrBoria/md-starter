@@ -1,56 +1,14 @@
 "use strict";
 
 import React from "react";
-import styled from "styled-components";
 import { SIGNALS } from "../../../../vocabulary/labels";
 import { pairTheme } from "./theme";
+import { Bar, Tab, Dot, Chip } from "./PairTabs.styles";
 
 // The signal tabs (one per comparison group), the show-all toggle and the gutter
 // width chips. Pure controls: they set state the view owns, draw no code.
 
-const Bar = styled.div`
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 6px;
-	padding: 6px 10px;
-	border-bottom: 1px solid ${pairTheme.chrome.border};
-	background: ${pairTheme.chrome.panel};
-	font-family: ${pairTheme.font.sans};
-	font-size: 11.5px;
-`;
-
-const Tab = styled.button`
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	padding: 3px 9px;
-	border-radius: 999px;
-	border: 1px solid ${(p) => (p.$on ? p.$c : pairTheme.chrome.border)};
-	background: ${(p) => (p.$on ? `${p.$c}22` : "transparent")};
-	color: ${(p) => (p.$on ? pairTheme.chrome.text : pairTheme.chrome.dim)};
-	font: inherit;
-	cursor: pointer;
-`;
-
-const Dot = styled.span`
-	width: 8px;
-	height: 8px;
-	border-radius: 50%;
-	background: ${(p) => p.$c};
-`;
-
-const Chip = styled.button`
-	padding: 0 7px;
-	border-radius: 999px;
-	border: 1px solid ${(p) => (p.$on ? pairTheme.chrome.borderStrong : pairTheme.chrome.border)};
-	background: ${(p) => (p.$on ? pairTheme.chrome.panelAlt : "transparent")};
-	color: ${(p) => (p.$on ? pairTheme.chrome.text : pairTheme.chrome.faint)};
-	font: inherit;
-	font-size: 10.5px;
-	cursor: pointer;
-`;
-
+/** The signal tabs, the show-all toggle and the gutter-width chips. */
 export const PairTabs = ({ mode, onMode, expanded, onExpanded, gutters, set, onSet }) => (
 	<Bar>
 		{SIGNALS.map((item) => (

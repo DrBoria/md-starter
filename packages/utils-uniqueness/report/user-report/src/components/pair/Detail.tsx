@@ -1,54 +1,15 @@
 "use strict";
 
 import React from "react";
-import styled from "styled-components";
 import { textOf } from "./model";
 import { pairTheme } from "./theme";
+import { Panel, Head, Line, Pre } from "./Detail.styles";
 
 // ── DETAIL ────────────────────────────────────────────────────────────────
 //
 // Two things the reader can open: a run (what exactly is on both sides of it)
 // and the console block for the whole pair — every matcher together, whatever
 // tab is open. Both come from data; nothing is recomputed in the browser.
-
-const Panel = styled.div`
-	border-top: 1px solid ${pairTheme.chrome.border};
-	background: ${pairTheme.chrome.panelAlt};
-	font-family: ${pairTheme.font.mono};
-	font-size: 11.5px;
-	max-height: 30vh;
-	overflow: auto;
-`;
-
-const Head = styled.div`
-	display: flex;
-	gap: 10px;
-	align-items: baseline;
-	padding: 5px 10px;
-	border-bottom: 1px solid ${pairTheme.chrome.border};
-	background: ${pairTheme.chrome.panel};
-	font-family: ${pairTheme.font.sans};
-	font-size: 11.5px;
-	color: ${pairTheme.chrome.dim};
-`;
-
-const Line = styled.div`
-	padding: 0 10px;
-	white-space: pre-wrap;
-	line-height: 1.5;
-	color: ${(p) => (p.$dim ? pairTheme.chrome.faint : pairTheme.chrome.text)};
-`;
-
-// The terminal text, verbatim: same characters, same indentation.
-const Pre = styled.pre`
-	margin: 0;
-	padding: 6px 10px;
-	font-family: ${pairTheme.font.mono};
-	font-size: 11.5px;
-	line-height: 1.5;
-	white-space: pre-wrap;
-	color: ${pairTheme.chrome.text};
-`;
 
 // ── THE CONSOLE BLOCK ─────────────────────────────────────────────────────
 //
@@ -68,6 +29,7 @@ const runRows = (rows, run) =>
 		);
 	});
 
+/** The open block's rows, or the whole pair's CLI text, rendered verbatim. */
 export const Detail = ({ run, rows, pair }) => {
 	if (run) {
 		const first = rows[run.from];

@@ -1,7 +1,8 @@
 import { theme } from "../theme";
 import React, { useState } from "react";
-import styled from "styled-components";
-import { Badge, Panel, PanelHead, Subtle, Title, SearchBox, Empty, Stack } from "../components/ui";
+import { Badge, SearchBox, Empty } from "../components/ui";
+import { Panel, PanelHead, Subtle, Title, Stack } from "../components/ui.styles";
+import { Layout, Node, NodeHead, Name, Counts, FindingLink } from "./FoldersScreen.styles";
 import { DecisionPanel } from "../components/DecisionPanel";
 import { Diff } from "../components/pair";
 import { buildHref } from "../utils/router";
@@ -14,53 +15,6 @@ import { conf, loc } from "../utils/format";
 // every kind of finding BELOW each folder, so a collapsed row already says how
 // much work is inside; opening a folder lists its findings, each with the diff
 // and the decision strip inside it.
-
-const Layout = styled.div`
-	display: grid;
-	grid-template-columns: minmax(260px, 380px) minmax(0, 1fr);
-	gap: ${(p) => p.theme.space(3)};
-	align-items: start;
-	@media (max-width: 1000px) { grid-template-columns: minmax(0, 1fr); }
-`;
-
-const Node = styled.a`
-	display: block;
-	padding: 3px 6px 3px ${(p) => `${8 + p.$depth * 14}px`};
-	border-radius: ${(p) => p.theme.radius.sm};
-	font-size: 13px;
-	background: ${(p) => (p.$active ? p.theme.color.panelAlt : "transparent")};
-	border: 1px solid ${(p) => (p.$active ? p.theme.color.borderStrong : "transparent")};
-	&:hover { background: ${(p) => p.theme.color.panelAlt}; text-decoration: none; }
-`;
-
-const NodeHead = styled.div`
-	display: flex;
-	align-items: baseline;
-	gap: 6px;
-	min-width: 0;
-`;
-
-const Name = styled.span`
-	font-family: ${(p) => p.theme.font.mono};
-	font-size: 12px;
-	overflow-wrap: anywhere;
-`;
-
-const Counts = styled.span`
-	display: flex;
-	gap: 4px;
-	flex-wrap: wrap;
-`;
-
-const FindingLink = styled.a`
-	display: block;
-	padding: 4px 6px;
-	font-size: 12.5px;
-	color: ${(p) => (p.$active ? p.theme.color.text : p.theme.color.textDim)};
-	background: ${(p) => (p.$active ? p.theme.color.panelAlt : "transparent")};
-	border-left: 2px solid ${(p) => (p.$active ? p.$color : "transparent")};
-	&:hover { background: ${(p) => p.theme.color.panelAlt}; text-decoration: none; }
-`;
 
 const flatten = (node, out = []) => {
 	out.push(node);
@@ -79,6 +33,7 @@ const subtreeFindings = (node) => {
 	return out;
 };
 
+/** The report organised by folder, with a collapsible tree and the findings of each. */
 export const FoldersScreen = ({ data, params }) => {
 	const [filter, setFilter] = useState("");
 	const nodes = flatten(data.folders).filter((node) => node.counts.total > 0);

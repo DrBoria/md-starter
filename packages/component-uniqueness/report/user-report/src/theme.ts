@@ -86,6 +86,9 @@ export const UNIQUE = MARK_COLOR.diff;
 export const GUTTER = "52px";
 export const OVERLAY_MIN = "190px";
 
+// The page-wide reset and base typography: body colour and font come from the
+// local theme above, the rest is structure the browser needs (box-sizing, height
+// chain, selection and scrollbar colours) and is not a rhythm the theme owns.
 export const GlobalStyle = createGlobalStyle`
 	*, *::before, *::after { box-sizing: border-box; }
 	html, body, #root { height: 100%; }

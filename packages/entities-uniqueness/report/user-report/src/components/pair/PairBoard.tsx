@@ -12,6 +12,7 @@ import { tokenizerFor } from "../../domain/syntax";
 // legacy adapter turns them into rows + ribbons, and the board draws them. Reveal
 // is controlled through the events map, so the owner's chip and the board agree.
 
+/** The diff board adapter: legacy rows + ribbons fed to code-diff, reveal controlled. */
 export const PairBoard = ({ board, corridor, reveal, onReveal }) => {
 	if (!board) return null;
 	const { columns, ribbons } = adaptLegacyBoard(board);

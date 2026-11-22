@@ -1,7 +1,8 @@
 import { theme } from "../theme";
 import React, { useMemo, useState } from "react";
-import styled from "styled-components";
-import { Badge, Panel, PanelHead, Subtle, Title, Empty, Stack, SearchBox } from "../components/ui";
+import { Badge, Empty, SearchBox } from "../components/ui";
+import { Panel, PanelHead, Subtle, Title, Stack } from "../components/ui.styles";
+import { Layout, List, Item, ItemName, Ellipsis, Nav } from "./PairScreen.styles";
 import { Diff } from "../components/pair";
 import { buildHref } from "../utils/router";
 import { conf, loc, shortPath } from "../utils/format";
@@ -14,53 +15,7 @@ import { conf, loc, shortPath } from "../utils/format";
 // one is marked, and prev/next are keyboard-ish links at the top. The address
 // still carries the id (`#/pair?id=…`), so a finding can be sent to a colleague.
 
-const Layout = styled.div`
-	display: grid;
-	grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
-	gap: ${(p) => p.theme.space(3)};
-	align-items: start;
-	@media (max-width: 1000px) { grid-template-columns: minmax(0, 1fr); }
-`;
-
-const List = styled.div`
-	max-height: 70vh;
-	overflow: auto;
-	margin-top: 8px;
-	border-top: 1px solid ${(p) => p.theme.color.border};
-`;
-
-const Item = styled.a`
-	display: block;
-	padding: 5px 8px;
-	border-radius: ${(p) => p.theme.radius.sm};
-	border-left: 3px solid ${(p) => (p.$active ? p.$color : "transparent")};
-	background: ${(p) => (p.$active ? p.theme.color.panelAlt : "transparent")};
-	font-size: 12.5px;
-	color: ${(p) => (p.$active ? p.theme.color.text : p.theme.color.textDim)};
-	&:hover { background: ${(p) => p.theme.color.panelAlt}; text-decoration: none; }
-`;
-
-const ItemName = styled.div`
-	display: flex;
-	align-items: baseline;
-	gap: 6px;
-	min-width: 0;
-`;
-
-const Ellipsis = styled.span`
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	min-width: 0;
-`;
-
-const Nav = styled.div`
-	display: flex;
-	gap: 10px;
-	align-items: baseline;
-	font-size: 12.5px;
-`;
-
+/** One pair at full size: a filterable list of findings beside the current diff. */
 export const PairScreen = ({ data, params }) => {
 	const [filter, setFilter] = useState("");
 	const findings = data.findings;

@@ -1,7 +1,8 @@
 import { theme } from "../theme";
 import React from "react";
-import styled from "styled-components";
-import { Badge, Panel, PanelHead, Subtle, Title } from "./ui";
+import { Badge } from "./ui";
+import { Panel, PanelHead, Subtle, Title } from "./ui.styles";
+import { Bar, Track, Fill, ChipRow, Chip, Why, WhyLine } from "./DecisionPanel.styles";
 import { conf, pct } from "../utils/format";
 
 // The decision-maker's answer, drawn.
@@ -16,60 +17,7 @@ import { conf, pct } from "../utils/format";
 // Everything here comes from `explain()` on the Node side: the page renders the
 // numbers, it never recomputes them.
 
-const Bar = styled.div`
-	display: grid;
-	grid-template-columns: 96px minmax(0, 1fr) 120px;
-	align-items: center;
-	gap: ${(p) => p.theme.space(2)};
-	margin-bottom: 6px;
-`;
-
-const Track = styled.div`
-	position: relative;
-	height: 10px;
-	border-radius: 999px;
-	background: ${(p) => p.theme.color.panelAlt};
-	border: 1px solid ${(p) => p.theme.color.border};
-	overflow: hidden;
-`;
-
-const Fill = styled.div`
-	position: absolute;
-	inset: 0 auto 0 0;
-	width: ${(p) => `${Math.round(p.$score * 100)}%`};
-	background: ${(p) => p.$color};
-	opacity: ${(p) => (p.$applied ? 1 : 0.25)};
-`;
-
-const ChipRow = styled.div`
-	display: flex;
-	flex-wrap: wrap;
-	gap: 4px;
-	margin: 0 0 10px 0;
-`;
-
-const Chip = styled.span`
-	font-family: ${(p) => p.theme.font.mono};
-	font-size: 11px;
-	padding: 1px 6px;
-	border-radius: 4px;
-	color: ${(p) => p.theme.color.textDim};
-	background: ${(p) => p.theme.color.panelAlt};
-	border: 1px solid ${(p) => p.theme.color.border};
-`;
-
-const Why = styled.ul`
-	margin: 0;
-	padding-left: 18px;
-	font-size: 12.5px;
-	color: ${(p) => p.theme.color.textDim};
-`;
-
-const WhyLine = styled.li`
-	margin-bottom: 3px;
-	color: ${(p) => (p.$tone === "veto" ? p.theme.color.warn : p.$tone === "disagree" ? p.theme.color.textDim : p.theme.color.textDim)};
-`;
-
+/** The compact list of signal pills used where a full panel is too tall. */
 export const SignalPills = ({ decision }) => (
 	<>
 		{(decision?.signals ?? []).map((signal) => (
@@ -80,6 +28,7 @@ export const SignalPills = ({ decision }) => (
 	</>
 );
 
+/** The verdict panel: every signal's score/weight/share, its evidence and why. */
 export const DecisionPanel = ({ decision, fix, title = "Why this verdict", accent }) => {
 	if (!decision) return null;
 

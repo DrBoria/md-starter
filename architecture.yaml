@@ -378,10 +378,14 @@ codeRoles:
       - location: { piece: { isNull: true } }
       - mutable: { equals: false }
       - or:
-          # a literal, a name for another binding, or a computed value
+          # a literal, a name for another binding, or a computed value.
+          # A regex literal is an immutable value too: `const R = /^is/` is the
+          # same kind of name as `const N = 5`, so RegularExpressionLiteral
+          # belongs in this list (the engine already knows the kind — see
+          # `entities/ast/calls.ts`).
           - kind:
               initializer:
-                is: { in: [StringLiteral, NumericLiteral, TrueKeyword, FalseKeyword, NullKeyword, NoSubstitutionTemplateLiteral, Identifier, CallExpression] }
+                is: { in: [StringLiteral, NumericLiteral, TrueKeyword, FalseKeyword, NullKeyword, NoSubstitutionTemplateLiteral, RegularExpressionLiteral, Identifier, CallExpression] }
           # a keyframes tag is an animation value; styled/css tags are style blocks
           # and are excluded by naming only the `keyframes` origin.
           - and:

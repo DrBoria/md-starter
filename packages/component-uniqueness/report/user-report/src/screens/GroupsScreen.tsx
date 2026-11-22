@@ -1,7 +1,8 @@
 import { theme } from "../theme";
 import React, { useState } from "react";
-import styled from "styled-components";
-import { Badge, Panel, PanelHead, Subtle, Title, SearchBox, Empty, Stack } from "../components/ui";
+import { Badge, SearchBox, Empty } from "../components/ui";
+import { Panel, PanelHead, Subtle, Title, Stack } from "../components/ui.styles";
+import { Layout, GroupRow, GroupTitle, MemberRow, Ellipsis } from "./GroupsScreen.styles";
 import { Diff } from "../components/pair";
 import { buildHref } from "../utils/router";
 import { conf, loc } from "../utils/format";
@@ -15,55 +16,7 @@ import { conf, loc } from "../utils/format";
 // in a panel below it. Each pair also links to its own page and the next/prev
 // pair is one click away in the list at the top of the group.
 
-const Layout = styled.div`
-	display: grid;
-	grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
-	gap: ${(p) => p.theme.space(3)};
-	align-items: start;
-	@media (max-width: 1000px) { grid-template-columns: minmax(0, 1fr); }
-`;
-
-const GroupRow = styled.a`
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-	padding: 7px 10px;
-	border-radius: ${(p) => p.theme.radius.sm};
-	border: 1px solid ${(p) => (p.$active ? p.theme.color.borderStrong : "transparent")};
-	background: ${(p) => (p.$active ? p.theme.color.panelAlt : "transparent")};
-	&:hover { background: ${(p) => p.theme.color.panelAlt}; text-decoration: none; }
-`;
-
-const GroupTitle = styled.div`
-	display: flex;
-	align-items: baseline;
-	gap: 6px;
-	font-size: 13px;
-	color: ${(p) => p.theme.color.text};
-	min-width: 0;
-`;
-
-const MemberRow = styled.a`
-	display: flex;
-	gap: 8px;
-	align-items: baseline;
-	padding: 3px 6px;
-	font-size: 12.5px;
-	color: ${(p) => (p.$active ? p.theme.color.text : p.theme.color.textDim)};
-	background: ${(p) => (p.$active ? p.theme.color.panelAlt : "transparent")};
-	border-radius: ${(p) => p.theme.radius.sm};
-	border-left: 2px solid ${(p) => (p.$active ? p.theme.color.accent : "transparent")};
-	&:hover { background: ${(p) => p.theme.color.panelAlt}; text-decoration: none; }
-`;
-
-const Ellipsis = styled.span`
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-	min-width: 0;
-	flex: 1 1 auto;
-`;
-
+/** Utilities grouped by similarity: one group per reinvented util, openable to its pairs. */
 export const GroupsScreen = ({ data, params }) => {
 	const [filter, setFilter] = useState("");
 	const groups = data.groups.filter((g) => !filter || g.name.toLowerCase().includes(filter.toLowerCase()) || (g.canonical?.path ?? "").includes(filter));

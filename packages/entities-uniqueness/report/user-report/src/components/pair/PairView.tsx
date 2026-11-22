@@ -1,7 +1,6 @@
 "use strict";
 
 import React, { useEffect, useState } from "react";
-import styled from "styled-components";
 import { SIGNALS } from "../../../../errorTypes/vocabulary/labels";
 import { usePairBoard } from "../../hooks/usePairBoard";
 import { PairTabs } from "./PairTabs";
@@ -9,6 +8,7 @@ import { PairLegend } from "./PairLegend";
 import { PairBoard } from "./PairBoard";
 import { Detail } from "./Detail";
 import { pairTheme } from "./theme";
+import { Frame, Head } from "./PairView.styles";
 
 // ── THE PAIR VIEW ─────────────────────────────────────────────────────────
 //
@@ -43,24 +43,7 @@ const defaultSignal = (pair, decision) => {
 	return best;
 };
 
-const Frame = styled.div`
-	border: 1px solid ${pairTheme.chrome.border};
-	border-radius: ${pairTheme.radius.md};
-	overflow: hidden;
-	background: ${pairTheme.chrome.panelAlt};
-`;
-
-const Head = styled.div`
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) ${(p) => p.$gutter}px minmax(0, 1fr);
-	background: ${pairTheme.chrome.panelAlt};
-	border-bottom: 1px solid ${pairTheme.chrome.border};
-	font-family: ${pairTheme.font.sans};
-	font-size: 11px;
-	color: ${pairTheme.chrome.dim};
-	& > div { padding: 4px 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-`;
-
+/** The pair view: signal tabs, legend, column headers and the diff board. */
 export const PairView = ({ pair, decision }) => {
 	const [mode, setMode] = useState(() => defaultSignal(pair, decision));
 	const [set, setSet] = useState(5);
@@ -72,7 +55,8 @@ export const PairView = ({ pair, decision }) => {
 	const findingId = pair?.findingId;
 	useEffect(() => {
 		setMode(defaultSignal(pair, decision));
-		// eslint-disable-next-line react-hooks/exhaustive-deps
+		// Reset the tab only when the PAIR changes, not on every decision object's
+		// identity — deliberate, so a re-render does not steal the reader's tab.
 	}, [findingId]);
 
 	if (!pair) return null;

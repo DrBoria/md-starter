@@ -1,7 +1,8 @@
 import { theme } from "../theme";
 import React, { useMemo, useState } from "react";
-import styled from "styled-components";
-import { Badge, Panel, PanelHead, Subtle, Title, SearchBox, Empty } from "../components/ui";
+import { Badge, SearchBox, Empty } from "../components/ui";
+import { Panel, PanelHead, Subtle, Title } from "../components/ui.styles";
+import { Table, Grid, Head, Cell, Toolbar, Row, Chip, Label, Slider, Value, Select, Reset } from "./FindingsScreen.styles";
 import { SignalPills } from "../components/DecisionPanel";
 import { buildHref } from "../utils/router";
 import { KIND_LIST } from "../../../../constants";
@@ -22,100 +23,6 @@ import { conf, loc } from "../utils/format";
 //
 // Plus an order, so the best evidence is the first thing on screen.
 
-const Table = styled.div`
-	overflow-x: auto;
-`;
-
-const Grid = styled.div`
-	display: grid;
-	grid-template-columns: 132px minmax(140px, 1fr) minmax(0, 1.3fr) 84px minmax(150px, 0.9fr) 92px;
-	gap: 8px;
-	align-items: baseline;
-	padding: 7px 4px;
-	border-bottom: 1px dashed ${(p) => p.theme.color.border};
-	font-size: 12.5px;
-	min-width: 920px;
-`;
-
-const Head = styled(Grid)`
-	font-size: 11px;
-	text-transform: uppercase;
-	letter-spacing: 0.6px;
-	color: ${(p) => p.theme.color.textFaint};
-	border-bottom: 1px solid ${(p) => p.theme.color.border};
-	position: sticky;
-	top: 0;
-	background: ${(p) => p.theme.color.panel};
-	z-index: 1;
-`;
-
-const Cell = styled.div`
-	min-width: 0;
-	overflow-wrap: anywhere;
-`;
-
-const Toolbar = styled.div`
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
-	margin: 10px 0 4px;
-`;
-
-const Row = styled.div`
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 8px;
-`;
-
-const Chip = styled.button`
-	font-size: 12px;
-	padding: 3px 9px;
-	border-radius: 999px;
-	cursor: pointer;
-	color: ${(p) => (p.$active ? p.theme.color.text : p.theme.color.textDim)};
-	background: ${(p) => (p.$active ? `${p.$color ?? p.theme.color.accent}33` : "transparent")};
-	border: 1px solid ${(p) => (p.$active ? p.$color ?? p.theme.color.accent : p.theme.color.border)};
-	&:hover { color: ${(p) => p.theme.color.text}; }
-`;
-
-const Label = styled.span`
-	font-size: 11.5px;
-	color: ${(p) => p.theme.color.textDim};
-	min-width: 74px;
-`;
-
-const Slider = styled.input`
-	width: 104px;
-	accent-color: ${(p) => p.$color};
-`;
-
-const Value = styled.span`
-	font-family: ${(p) => p.theme.font.mono};
-	font-size: 11.5px;
-	color: ${(p) => (p.$on ? p.$color : p.theme.color.textFaint)};
-	min-width: 30px;
-`;
-
-const Select = styled.select`
-	background: ${(p) => p.theme.color.panelAlt};
-	color: ${(p) => p.theme.color.text};
-	border: 1px solid ${(p) => p.theme.color.border};
-	border-radius: ${(p) => p.theme.radius.sm};
-	font-size: 12px;
-	padding: 3px 6px;
-`;
-
-const Reset = styled.button`
-	font-size: 12px;
-	padding: 3px 10px;
-	border-radius: 999px;
-	cursor: pointer;
-	color: ${(p) => p.theme.color.textDim};
-	background: transparent;
-	border: 1px dashed ${(p) => p.theme.color.border};
-`;
-
 const SORTS = [
 	["confidence-desc", "confidence ↓"],
 	["confidence-asc", "confidence ↑"],
@@ -126,6 +33,7 @@ const SORTS = [
 
 const scoreOf = (finding, key) => finding.decision?.signals?.[key]?.score ?? 0;
 
+/** Every finding in one filterable, sortable table — kind, names, signals, diff link. */
 export const FindingsScreen = ({ data }) => {
 	const [kind, setKind] = useState("all");
 	const [query, setQuery] = useState("");

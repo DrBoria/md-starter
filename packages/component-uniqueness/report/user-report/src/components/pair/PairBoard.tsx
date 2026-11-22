@@ -15,6 +15,7 @@ import { tokenizerFor } from "../../domain/syntax";
 
 const plainTokenizer = (text) => [{ text }];
 
+/** The diff board adapter: legacy rows + ribbons fed to code-diff, reveal controlled. */
 export const PairBoard = ({ board, corridor, reveal, onReveal, snapshot = false }) => {
 	if (!board) return null;
 	const { columns, ribbons } = adaptLegacyBoard(board);

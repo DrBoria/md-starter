@@ -1,37 +1,15 @@
 "use strict";
 
 import React from "react";
-import styled from "styled-components";
 import { signalOf } from "../../../../errorTypes/vocabulary/labels";
 import { percentOf } from "../../../../../evidence";
 import { pairTheme } from "./theme";
+import { Legend, Dot } from "./PairLegend.styles";
 
 // The legend under the tabs: what the colours mean, and the selected signal's
 // score × weight. The signature tab also shows the shared entity-name tokens (a
 // name is part of a signature). Reads only the decision and the analysis scores —
 // no ranges, no rows.
-
-const Legend = styled.div`
-	display: flex;
-	flex-wrap: wrap;
-	gap: 16px;
-	align-items: center;
-	padding: 5px 10px;
-	border-bottom: 1px solid ${pairTheme.chrome.border};
-	background: ${pairTheme.chrome.panel};
-	font-family: ${pairTheme.font.sans};
-	font-size: 11.5px;
-	color: ${pairTheme.chrome.dim};
-`;
-
-const Dot = styled.span`
-	display: inline-block;
-	width: 8px;
-	height: 8px;
-	border-radius: 50%;
-	background: ${(p) => p.$c};
-	margin-right: 5px;
-`;
 
 const percent = (value) => `${Math.round((value ?? 0) * 100)}%`;
 

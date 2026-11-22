@@ -1,37 +1,16 @@
 "use strict";
 
 import React from "react";
-import styled from "styled-components";
 import { signalOf } from "../../../../vocabulary/labels";
 import { percentOf } from "../../../../evidence";
 import { pairTheme } from "./theme";
+import { Legend, Dot } from "./PairLegend.styles";
 
 // The legend under the tabs: what the colours mean, and the selected signal's
 // score × weight. Reads only the decision and the analysis scores — no ranges,
 // no rows.
 
-const Legend = styled.div`
-	display: flex;
-	flex-wrap: wrap;
-	gap: 16px;
-	align-items: center;
-	padding: 5px 10px;
-	border-bottom: 1px solid ${pairTheme.chrome.border};
-	background: ${pairTheme.chrome.panel};
-	font-family: ${pairTheme.font.sans};
-	font-size: 11.5px;
-	color: ${pairTheme.chrome.dim};
-`;
-
-const Dot = styled.span`
-	display: inline-block;
-	width: 8px;
-	height: 8px;
-	border-radius: 50%;
-	background: ${(p) => p.$c};
-	margin-right: 5px;
-`;
-
+/** The colour legend, the selected signal's score × weight, and signature names. */
 export const PairLegend = ({ mode, pair, decision }) => {
 	const group = signalOf(mode);
 	const signal = (decision?.signals ?? []).find((item) => item.key === mode) ?? null;
