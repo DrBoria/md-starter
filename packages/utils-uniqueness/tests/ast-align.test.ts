@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { alignWeighed, alignForms } = require("../dist/matcher/ast-align.js");
-const { matchBlocks } = require("../dist/matcher/ast-blocks.js");
+const { alignWeighed, alignForms } = require("../dist/matcher/align.js");
+const { matchBlocks } = require("../dist/matcher/blocks.js");
 
 // CONTENT BEFORE ORDER: a reordered body must pair each piece with its real
 // duplicate, not the first same-form candidate in order. The u16 case:

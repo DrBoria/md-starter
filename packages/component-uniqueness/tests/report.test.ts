@@ -5,7 +5,7 @@ import path from "node:path";
 const require = createRequire(import.meta.url);
 const main = require("../dist/main.js");
 const { normalizeOptions, isIgnored } = require("../dist/config.js");
-const whenReady = require("../dist/playgrounds/style-entrypoint.js").whenReady;
+const whenReady = require("../dist/playgrounds/style.js").whenReady;
 const { SIGNAL, KIND } = require("../dist/constants.js");
 const { SIGNALS, signalOf, kindOf } = require("../dist/report/vocabulary/labels.js");
 const { explain } = require("../dist/report/explain.js");

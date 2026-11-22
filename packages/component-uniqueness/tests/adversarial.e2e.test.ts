@@ -5,7 +5,7 @@ import path from "node:path";
 const require = createRequire(import.meta.url);
 const main = require("../dist/main.js");
 const { normalizeOptions, isIgnored } = require("../dist/config.js");
-const whenReady = require("../dist/playgrounds/style-entrypoint.js").whenReady;
+const whenReady = require("../dist/playgrounds/style.js").whenReady;
 
 // ── ADVERSARIAL E2E ─────────────────────────────────────────────────────────
 // Runs the real pipeline against the in-repo fixture (18 hard traps: a11y

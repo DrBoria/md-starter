@@ -7,7 +7,7 @@ const main = require("../dist/main.js");
 const { findCandidates } = require("../dist/matcher/candidates.js");
 const { decideFacts } = require("../dist/decision-maker.js");
 const { buildTrees } = require("../dist/tree-builder.js");
-const { renderEntityReport } = require("../dist/report.js");
+const { renderEntityReport } = require("../dist/report/index.js");
 
 const pluginDir = path.resolve(__dirname, "..");
 const TREES_ROOT = "tests/duplicates/trees";
