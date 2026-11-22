@@ -1,0 +1,386 @@
+{
+  "generatedAt": "2026-11-22T15:29:41.275Z",
+  "viewport": {
+    "width": 1600,
+    "height": 1000
+  },
+  "deviceScaleFactor": 1,
+  "sources": [
+    {
+      "name": "fa-arch",
+      "kind": "fa-arch",
+      "file": "/home/legion/Documents/fun/md-starter/reports/architecture-overview-ts.html",
+      "usedFile": "/home/legion/Documents/fun/md-starter/reports/architecture-overview-ts.html",
+      "nav": [
+        "Overview",
+        "Nodes15",
+        "Code Roles15",
+        "Invariants28",
+        "Findings1744"
+      ],
+      "screens": [
+        {
+          "screen": "summary",
+          "file": "fa-arch__summary.png",
+          "route": "#/summary",
+          "navLabel": "Overview",
+          "bytes": 229892
+        },
+        {
+          "screen": "tree",
+          "file": "fa-arch__tree.png",
+          "route": "#/tree",
+          "navLabel": "Nodes15",
+          "bytes": 123838
+        },
+        {
+          "screen": "graph",
+          "file": "fa-arch__graph.png",
+          "route": "#/graph",
+          "navLabel": "Code Roles15",
+          "bytes": 300680
+        },
+        {
+          "screen": "invariants",
+          "file": "fa-arch__invariants.png",
+          "route": "#/invariants",
+          "navLabel": "Invariants28",
+          "note": "screen rendered (near-)empty content",
+          "bytes": 29487
+        },
+        {
+          "screen": "findings",
+          "file": "fa-arch__findings.png",
+          "route": "#/findings",
+          "navLabel": "Findings1744",
+          "bytes": 297181
+        },
+        {
+          "screen": "finding-detail-1",
+          "file": "fa-arch__finding-detail-1.png",
+          "route": "#/findings?file=apps%2F_template-keystone%2Fadmin%2Fcomponents%2FCards%2FDashboardCard%2Findex.tsx&line=1&n=0",
+          "navLabel": "findings[0]",
+          "bytes": 297181
+        },
+        {
+          "screen": "finding-detail-2",
+          "file": "fa-arch__finding-detail-2.png",
+          "route": "#/findings?file=apps%2F_template-keystone%2Fadmin%2Fcomponents%2FCards%2FDashboardCard%2Findex.tsx&line=6&n=0",
+          "navLabel": "findings[1]",
+          "bytes": 288474
+        }
+      ],
+      "failures": [],
+      "pageErrors": []
+    },
+    {
+      "name": "fa-entities",
+      "kind": "uniq",
+      "file": "/home/legion/Documents/fun/md-starter/packages/follow-architecture/reports/entities-overview-after.html",
+      "usedFile": "/home/legion/Documents/fun/md-starter/packages/follow-architecture/reports/entities-overview-after.html",
+      "nav": [
+        "#/summary",
+        "#/groups",
+        "#/folders",
+        "#/findings"
+      ],
+      "screens": [
+        {
+          "screen": "summary",
+          "file": "fa-entities__summary.png",
+          "route": "#/summary",
+          "bytes": 165583
+        },
+        {
+          "screen": "groups",
+          "file": "fa-entities__groups.png",
+          "route": "#/groups",
+          "bytes": 282656
+        },
+        {
+          "screen": "folders",
+          "file": "fa-entities__folders.png",
+          "route": "#/folders",
+          "bytes": 272679
+        },
+        {
+          "screen": "findings",
+          "file": "fa-entities__findings.png",
+          "route": "#/findings",
+          "bytes": 1199595
+        },
+        {
+          "screen": "pair-1",
+          "file": "fa-entities__pair-1.png",
+          "route": "#/pair?id=alias%3Aentities%2Farchitecture.ts%23QueryFilter%3D%3Eutils%2Ffield.ts%23FieldValue",
+          "bytes": 199409
+        },
+        {
+          "screen": "pair-2",
+          "file": "fa-entities__pair-2.png",
+          "route": "#/pair?id=alias%3Aentities%2Ffacts.ts%23Place%3D%3Eentities%2Foverview%2Ffinding.ts%23PlanPlace",
+          "bytes": 196250
+        }
+      ],
+      "failures": [],
+      "pageErrors": []
+    },
+    {
+      "name": "fa-utils",
+      "kind": "uniq",
+      "file": "/home/legion/Documents/fun/md-starter/packages/follow-architecture/reports/utils-overview-after.html",
+      "usedFile": "/home/legion/Documents/fun/md-starter/packages/follow-architecture/reports/utils-overview-after.html",
+      "nav": [
+        "#/summary",
+        "#/groups",
+        "#/folders",
+        "#/findings"
+      ],
+      "screens": [
+        {
+          "screen": "summary",
+          "file": "fa-utils__summary.png",
+          "route": "#/summary",
+          "bytes": 167564
+        },
+        {
+          "screen": "groups",
+          "file": "fa-utils__groups.png",
+          "route": "#/groups",
+          "bytes": 2062950
+        },
+        {
+          "screen": "folders",
+          "file": "fa-utils__folders.png",
+          "route": "#/folders",
+          "bytes": 418904
+        },
+        {
+          "screen": "findings",
+          "file": "fa-utils__findings.png",
+          "route": "#/findings",
+          "bytes": 11181363
+        },
+        {
+          "screen": "pair-1",
+          "file": "fa-utils__pair-1.png",
+          "route": "#/pair?id=duplicate%3Acss%2Fvalue%2Fexpression%2Fmap.ts%23mapValues%3D%3Eentities%2Fast%2Fassignments-raw.ts%23freezeWrite",
+          "bytes": 330806
+        },
+        {
+          "screen": "pair-2",
+          "file": "fa-utils__pair-2.png",
+          "route": "#/pair?id=duplicate%3Acss%2Fvalue%2Fobject%2Findex.ts%23computedLocal%3D%3Eentities%2Fast%2Ftree.ts%23isMutable",
+          "bytes": 275422
+        }
+      ],
+      "failures": [],
+      "pageErrors": []
+    },
+    {
+      "name": "utils-uniq",
+      "kind": "uniq",
+      "file": "/home/legion/Documents/fun/utils-uniqueness/reports/overview.html",
+      "usedFile": "/home/legion/Documents/fun/utils-uniqueness/reports/overview.html",
+      "nav": [
+        "#/summary",
+        "#/groups",
+        "#/folders",
+        "#/findings"
+      ],
+      "screens": [
+        {
+          "screen": "summary",
+          "file": "utils-uniq__summary.png",
+          "route": "#/summary",
+          "bytes": 165333
+        },
+        {
+          "screen": "groups",
+          "file": "utils-uniq__groups.png",
+          "route": "#/groups",
+          "bytes": 506282
+        },
+        {
+          "screen": "folders",
+          "file": "utils-uniq__folders.png",
+          "route": "#/folders",
+          "bytes": 101322
+        },
+        {
+          "screen": "findings",
+          "file": "utils-uniq__findings.png",
+          "route": "#/findings",
+          "bytes": 1113604
+        },
+        {
+          "screen": "pair-1",
+          "file": "utils-uniq__pair-1.png",
+          "route": "#/pair?id=duplicate%3Atests%2Fduplicates%2FnonExportedDups.ts%23hiddenMoney%3D%3Etests%2FNOT_duplicates%2Fnumbers.ts%23formatMoney",
+          "bytes": 292375
+        },
+        {
+          "screen": "pair-2",
+          "file": "utils-uniq__pair-2.png",
+          "route": "#/pair?id=duplicate%3Atests%2Fduplicates%2FnumberDups.ts%23money%3D%3Etests%2FNOT_duplicates%2Fnumbers.ts%23formatMoney",
+          "bytes": 289228
+        }
+      ],
+      "failures": [],
+      "pageErrors": []
+    },
+    {
+      "name": "entities-uniq",
+      "kind": "uniq",
+      "file": "/home/legion/Documents/fun/entities-uniqueness/reports/overview.html",
+      "usedFile": "/home/legion/Documents/fun/entities-uniqueness/reports/overview.html",
+      "nav": [
+        "#/summary",
+        "#/groups",
+        "#/folders",
+        "#/findings"
+      ],
+      "screens": [
+        {
+          "screen": "summary",
+          "file": "entities-uniq__summary.png",
+          "route": "#/summary",
+          "bytes": 167743
+        },
+        {
+          "screen": "groups",
+          "file": "entities-uniq__groups.png",
+          "route": "#/groups",
+          "bytes": 427799
+        },
+        {
+          "screen": "folders",
+          "file": "entities-uniq__folders.png",
+          "route": "#/folders",
+          "bytes": 325644
+        },
+        {
+          "screen": "findings",
+          "file": "entities-uniq__findings.png",
+          "route": "#/findings",
+          "bytes": 2534404
+        },
+        {
+          "screen": "pair-1",
+          "file": "entities-uniq__pair-1.png",
+          "route": "#/pair?id=extract%3Atests%2FNOT_duplicates%2Fgeneric%2Fpage-a.tsx%23metadata%3D%3Etests%2FNOT_duplicates%2Fgeneric%2Fpage-b.tsx%23metadata",
+          "bytes": 299850
+        },
+        {
+          "screen": "pair-2",
+          "file": "entities-uniq__pair-2.png",
+          "route": "#/pair?id=duplicate%3Atests%2Fduplicates%2Fe11%2Fstate-union.ts%23ShipmentState%3D%3Etests%2Fduplicates%2Fe11%2Fstatus-enum.ts%23ShipmentStatus",
+          "bytes": 296560
+        }
+      ],
+      "failures": [],
+      "pageErrors": []
+    },
+    {
+      "name": "component-uniq",
+      "kind": "uniq",
+      "file": "/home/legion/Documents/fun/component-uniqueness/reports/overview.html",
+      "usedFile": "/home/legion/Documents/fun/component-uniqueness/reports/overview.html",
+      "nav": [
+        "#/summary",
+        "#/groups",
+        "#/folders",
+        "#/findings"
+      ],
+      "screens": [
+        {
+          "screen": "summary",
+          "file": "component-uniq__summary.png",
+          "route": "#/summary",
+          "bytes": 184052
+        },
+        {
+          "screen": "groups",
+          "file": "component-uniq__groups.png",
+          "route": "#/groups",
+          "bytes": 350614
+        },
+        {
+          "screen": "folders",
+          "file": "component-uniq__folders.png",
+          "route": "#/folders",
+          "bytes": 143580
+        },
+        {
+          "screen": "findings",
+          "file": "component-uniq__findings.png",
+          "route": "#/findings",
+          "bytes": 3540424
+        },
+        {
+          "screen": "pair-1",
+          "file": "component-uniq__pair-1.png",
+          "route": "#/pair?id=part%3Atests%2Fduplicates%2Fflagship%2FDashboardMasthead.tsx%3A55%3ASearchForm",
+          "bytes": 366556
+        },
+        {
+          "screen": "pair-2",
+          "file": "component-uniq__pair-2.png",
+          "route": "#/pair?id=part%3Atests%2Fduplicates%2FLabResultCard.tsx%3A6%3Adiv",
+          "bytes": 304510
+        }
+      ],
+      "failures": [],
+      "pageErrors": []
+    },
+    {
+      "name": "code-diff-demo",
+      "kind": "demo",
+      "file": "/home/legion/Documents/fun/code-diff/demo/index.html",
+      "usedFile": "/home/legion/Documents/fun/code-diff/demo/index.html",
+      "nav": [
+        "merge",
+        "git",
+        "rename",
+        "many"
+      ],
+      "screens": [
+        {
+          "screen": "merge",
+          "file": "code-diff-demo__merge.png",
+          "fixture": "merge",
+          "note": "default preset",
+          "bytes": 72564
+        },
+        {
+          "screen": "git",
+          "file": "code-diff-demo__git.png",
+          "fixture": "git",
+          "bytes": 279117
+        },
+        {
+          "screen": "rename",
+          "file": "code-diff-demo__rename.png",
+          "fixture": "rename",
+          "bytes": 58483
+        },
+        {
+          "screen": "many",
+          "file": "code-diff-demo__many.png",
+          "fixture": "many",
+          "bytes": 60992
+        }
+      ],
+      "failures": [],
+      "pageErrors": []
+    }
+  ],
+  "totals": {
+    "sources": 7,
+    "screens": 41,
+    "pngs": 41,
+    "smallUnder5KB": [],
+    "failures": 0,
+    "pageErrors": 0
+  }
+}
