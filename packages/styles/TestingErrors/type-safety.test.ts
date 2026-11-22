@@ -12,8 +12,8 @@
  * folder is the ONLY place where `@ts-expect-error` is allowed (ESLint exempts
  * that folder); everywhere else it stays a lint error.
  */
-import baseTheme from '../themes/baseTheme';
-import type { ThemeInterface } from '../themes/types';
+import baseTheme from '../themes/baseTheme.js';
+import type { ThemeInterface } from '../themes/types.js';
 
 /** A theme narrowed to its own status vocabulary. */
 type NarrowTheme = ThemeInterface<'ok' | 'pending'>;

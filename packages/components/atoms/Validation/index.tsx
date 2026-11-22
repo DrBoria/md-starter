@@ -1,5 +1,5 @@
 import React from "react";
-import { StyledErrorValidationMessage, StyledErrorValidationContainer } from "./styles";
+import { StyledErrorValidationMessage, StyledErrorValidationContainer } from "./styles.js";
 
 /** @component */
 const ErrorValidationMessage: React.FC<React.HTMLAttributes<HTMLDivElement>> = (props) => (

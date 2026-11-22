@@ -5,7 +5,7 @@ import { Input } from '@md/components/input';
 
 import type { TWithBasicElementOffsets, TFullWidth } from '@md/styles';
 
-import { Container, SearchIcon, CrossIcon, ButtonWrapper } from './styles';
+import { Container, SearchIcon, CrossIcon, ButtonWrapper } from './styles.js';
 
 export type TSearchInputProps = React.InputHTMLAttributes<HTMLInputElement> & {
   name: string;

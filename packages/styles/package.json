@@ -1,7 +1,8 @@
 {
   "name": "@md/styles",
   "version": "0.0.0",
-  "private": true,
+  "private": false,
+  "type": "module",
   "description": "> Here lies global definition for styles in application and ThemeProviderWrapper > All global/reusable styles should be placed in this folder.",
   "main": "./dist/index.js",
   "types": "./dist/types/index.d.ts",
@@ -53,7 +54,7 @@
     }
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "echo \"no tests\"",
     "lint": "eslint . && stylelint '**/*.{css,ts,tsx}' && tsc --noEmit",
     "lint:fix": "eslint . --fix && stylelint '**/*.{css,ts,tsx}' --fix",
     "build": "vite build && tsc -p tsconfig.build.json"

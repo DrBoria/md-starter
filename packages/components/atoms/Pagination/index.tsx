@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { PaginationContainer, PageNumber, ArrowButton, Dots } from "./styles";
+import { PaginationContainer, PageNumber, ArrowButton, Dots } from "./styles.js";
 
 interface PaginationProps {
   totalPages: number;

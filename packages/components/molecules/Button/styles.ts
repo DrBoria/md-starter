@@ -1,5 +1,5 @@
 import styled, { css } from "styled-components";
-import type { ButtonSize, ButtonTone, ButtonWeight } from "./index";
+import type { ButtonSize, ButtonTone, ButtonWeight } from "./index.js";
 
 /**
  * The button surface. Weight picks the colour pair (contract tones or a status

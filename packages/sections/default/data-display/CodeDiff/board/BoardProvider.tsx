@@ -1,6 +1,5 @@
 import { createContext, useContext, useMemo, type ReactElement, type ReactNode } from "react";
-import { ThemeProvider } from "styled-components";
-import type { ThemeInterface } from "@md/styles/types";
+import { ThemeProvider, type DefaultTheme } from "styled-components";
 import type { BoardProps, ResolvedConfig } from "./board-types.js";
 import type { Theme } from "../styles/theme-types.js";
 import { resolveTheme } from "../styles/default-theme.js";
@@ -40,7 +39,7 @@ export const BoardProvider = ({ props, children }: { props: BoardProps; children
 			{/* The board's own FEATURE theme (paper/panel/mono/…), not the @md
 			    contract. The section boundary derives it from the contract in
 			    styles/from-contract.ts. */}
-			<ThemeProvider theme={theme as Theme & ThemeInterface}>{children}</ThemeProvider>
+			<ThemeProvider theme={theme as unknown as DefaultTheme}>{children}</ThemeProvider>
 		</BoardContext.Provider>
 	);
 };

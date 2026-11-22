@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { ModalContextType } from ".";
+import type { ModalContextType } from "./index.js";
 
 export const ModalContext = createContext<ModalContextType | undefined>(undefined);
 

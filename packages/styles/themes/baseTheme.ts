@@ -1,10 +1,10 @@
 
-import border from './border';
-import elements from './elements';
-import font from './font';
-import offsets from './offsets';
-import type { ThemeInterface } from './types';
-import zIndexes from './zIndexes';
+import border from './border.js';
+import elements from './elements.js';
+import font from './font.js';
+import offsets from './offsets.js';
+import type { ThemeInterface } from './types.js';
+import zIndexes from './zIndexes.js';
 
 const screens = {
   mobileWidth: 320,

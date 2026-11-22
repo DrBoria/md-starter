@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import ReactDOM from "react-dom";
-import { useModal, ModalContainer, Overlay, StyledModal, ModalContentContainer } from "../../shared/modals";
+import { useModal, ModalContainer, Overlay, StyledModal, ModalContentContainer } from "../../shared/modals/index.js";
 
 export const CentralModal = () => {
   const { modalData, setModalData } = useModal();

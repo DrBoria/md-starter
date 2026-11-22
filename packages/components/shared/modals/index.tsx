@@ -1,6 +1,6 @@
 
 import React, { useState } from "react";
-import { ModalContext } from "./useModal";
+import { ModalContext } from "./useModal.js";
 
 export interface IModalButton {
   name: string;
@@ -55,7 +55,7 @@ export const ModalProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 };
 
 export { ModalContext };
-export { CentralModal } from '../../atoms/CentralModal';
-export { FullScreenModal } from '../../atoms/FullScreenModal';
-export { useModal } from './useModal'
-export * from './styles';
+export { CentralModal } from '../../atoms/CentralModal/index.js';
+export { FullScreenModal } from '../../atoms/FullScreenModal/index.js';
+export { useModal } from './useModal.js'
+export * from './styles.js';

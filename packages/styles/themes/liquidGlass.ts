@@ -1,6 +1,6 @@
 
-import type { ThemeInterface } from './types';
-import baseTheme from './baseTheme';
+import type { ThemeInterface } from './types.js';
+import baseTheme from './baseTheme.js';
 
 // Border thickness shared by every glass surface and the imprint frame.
 const liquidGlassBorderSize = '1px';

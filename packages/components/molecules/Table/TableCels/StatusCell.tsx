@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyledTextCell } from './styles';
+import { StyledTextCell } from './styles.js';
 import type { StatusLabelProps } from '@md/components/status-label';
 import { StatusLabel } from '@md/components/status-label';
 

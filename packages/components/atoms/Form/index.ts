@@ -1,4 +1,4 @@
-import Form from './Form';
+import Form from './Form.js';
 
 import { FormLabel } from '@md/components/form-label';
 import { Input } from '@md/components/input';

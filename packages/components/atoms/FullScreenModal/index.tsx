@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import ReactDOM from "react-dom";
 import { LucideIcon } from "@md/components/icons";
-import { useModal, ModalContainer, Overlay, CloseButton, StyledModal, ModalContentContainer } from "../../shared/modals";
+import { useModal, ModalContainer, Overlay, CloseButton, StyledModal, ModalContentContainer } from "../../shared/modals/index.js";
 
 export const FullScreenModal: React.FC = () => {
   const { fullScreenData, setFullScreenData } = useModal();

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
-import { ToastContainer, ToastItem } from './styles';
+import { ToastContainer, ToastItem } from './styles.js';
 
 export type TToastData = {
     id: string;

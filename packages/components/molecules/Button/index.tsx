@@ -4,7 +4,7 @@ import { LucideIcon } from "@md/components/icons";
 import { Loader } from "@md/components/loading";
 import type { StatusKeyOf } from "@md/styles";
 import type { DefaultTheme } from "styled-components";
-import { StyledButton } from "./styles";
+import { StyledButton } from "./styles.js";
 
 export type ButtonSize = "small" | "medium" | "large" | "icon";
 export type ButtonWeight =

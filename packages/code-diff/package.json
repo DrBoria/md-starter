@@ -22,7 +22,6 @@
   },
   "files": [
     "dist",
-    "interface",
     "README.md",
     "LICENSE"
   ],

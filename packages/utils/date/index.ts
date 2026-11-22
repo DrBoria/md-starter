@@ -1,1 +1,1 @@
-export {getDateFromNow} from './date';
+export {getDateFromNow} from './date.js';

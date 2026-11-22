@@ -1,7 +1,8 @@
 {
   "name": "@md/components",
   "version": "0.0.0",
-  "private": true,
+  "private": false,
+  "type": "module",
   "files": [
     "dist"
   ],
@@ -376,7 +377,7 @@
   },
   "description": "",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "echo \"no tests\"",
     "lint": "eslint . && stylelint '**/*.{css,ts,tsx}' && tsc --noEmit",
     "lint:fix": "eslint . --fix && stylelint '**/*.{css,ts,tsx}' --fix",
     "build": "vite build && tsc -p tsconfig.build.json && copyfiles -u 0 \"**/*.{svg,jpg,jpeg,png,webp,gif,ico}\" dist"

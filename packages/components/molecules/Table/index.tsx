@@ -6,8 +6,8 @@ import { Select } from '@md/components/select';
 import { Pagination } from '@md/components/pagination';
 import { SubTitle } from '@md/components/typography';
 
-import { StyledHeaderCell } from './TableCels/styles';
-import { Grid, PaginationContainer } from './styles';
+import { StyledHeaderCell } from './TableCels/styles.js';
+import { Grid, PaginationContainer } from './styles.js';
 
 interface HeaderColumn {
   text: string;

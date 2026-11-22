@@ -1,7 +1,7 @@
-import Avatar from '../../../atoms/Avatar';
-import { PlainText } from '../../../atoms/Typography';
+import Avatar from '../../../atoms/Avatar/index.js';
+import { PlainText } from '../../../atoms/Typography/index.js';
 
-import { OneLineCell } from './styles';
+import { OneLineCell } from './styles.js';
 
 type TBrandCellProps = {
   text: string;

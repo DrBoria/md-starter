@@ -10,7 +10,7 @@ import {
   Image,
   ReadMore,
   Title,
-} from './styles';
+} from './styles.js';
 
 interface ICard extends TWithBasicElementOffsets {
   image?: string,

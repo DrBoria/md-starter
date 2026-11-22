@@ -1,5 +1,5 @@
 import React from "react";
-import { SwitchContainer, SwitchLabel, SwitchInput, Slider, Label } from "./styles";
+import { SwitchContainer, SwitchLabel, SwitchInput, Slider, Label } from "./styles.js";
 
 interface SwitchProps {
   checked: boolean;

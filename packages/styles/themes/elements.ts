@@ -1,4 +1,4 @@
-import type { ThemeInterface } from './types';
+import type { ThemeInterface } from './types.js';
 
 const elements = {
     header: {

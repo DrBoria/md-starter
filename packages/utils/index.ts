@@ -1,8 +1,8 @@
-export { getDateFromNow } from './date';
-export { debounce } from './debounce';
-export { withPagination } from './withPagination';
-export { mergeDeep, isObject } from './mapping';
-export { useIsMobile } from './hooks';
+export { getDateFromNow } from './date/index.js';
+export { debounce } from './debounce.js';
+export { withPagination } from './withPagination.js';
+export { mergeDeep, isObject } from './mapping/index.js';
+export { useIsMobile } from './hooks/index.js';
 export {
     lowerCaseFirstLetter,
     toKebabCase,
@@ -11,4 +11,4 @@ export {
     transformPathToReadableFormat,
     transformToReadableFormat,
     upperCaseFirstLetter,
-} from './text';
+} from './text/index.js';

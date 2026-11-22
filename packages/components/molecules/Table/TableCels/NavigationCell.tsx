@@ -1,6 +1,6 @@
-import { PlainText } from '../../../atoms/Typography';
+import { PlainText } from '../../../atoms/Typography/index.js';
 
-import { StyledTextCell } from './styles';
+import { StyledTextCell } from './styles.js';
 
 type TNavigationCellProps = {
   text: string;

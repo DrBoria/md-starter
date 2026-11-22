@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import styled, { createGlobalStyle, ThemeProvider } from 'styled-components';
 import StyledReset from 'styled-reset';
 
-import baseTheme from './themes/baseTheme';
-import type { ThemeInterface } from './types';
+import baseTheme from './themes/baseTheme.js';
+import type { ThemeInterface } from './types.js';
 
 type Theme = ThemeInterface;
 

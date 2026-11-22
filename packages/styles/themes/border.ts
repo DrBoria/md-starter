@@ -1,5 +1,5 @@
-import { basicOffset } from "./offsets";
-import type { ThemeInterface } from "./types";
+import { basicOffset } from "./offsets.js";
+import type { ThemeInterface } from "./types.js";
 
 const border: ThemeInterface['variables']['border'] = {
     size: 1,

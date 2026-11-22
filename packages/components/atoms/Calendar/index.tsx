@@ -1,5 +1,5 @@
 import React from 'react';
-import { CalendarGrid } from './styles';
+import { CalendarGrid } from './styles.js';
 
 interface CalendarCell {
   key: string;

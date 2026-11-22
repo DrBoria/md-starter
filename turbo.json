@@ -33,6 +33,14 @@
         "^lint"
       ]
     },
+    "test": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "coverage/**"
+      ]
+    },
     "lint:fix": {
       "dependsOn": [
         "^lint:fix"

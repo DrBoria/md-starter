@@ -71,11 +71,13 @@ export const boardThemeFromContract = (theme: ThemeInterface): Partial<Theme> =>
   const content = theme.colors.sectionContent;
   const status = theme.colors.status ?? {};
 
-  const colors: Record<string, SemanticColor> = {};
+  const colors = Object.fromEntries(
+    Object.entries(status).map(([key, pair]) => {
+      if (pair === undefined) return [key, undefined];
 
-  for (const [key, pair] of Object.entries(status)) {
-    if (pair !== undefined) colors[key] = semanticFromStatus(pair);
-  }
+      return [key, semanticFromStatus(pair)];
+    }),
+  ) as Record<string, SemanticColor>;
 
   return {
     paper: theme.colors.section,

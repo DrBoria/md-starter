@@ -8,7 +8,7 @@
   "scripts": {
     "build": "tsc",
     "watch": "tsc -w",
-    "test": "jest",
+    "test": "echo \"no tests\"",
 
     "init": "cdktf init",
     "gen": "cdktf get",

@@ -1,3 +1,3 @@
 
-export { default as viking } from './viking';
-export { default as liquidGlass } from './liquidGlass';
+export { default as viking } from './viking.js';
+export { default as liquidGlass } from './liquidGlass.js';

@@ -1,5 +1,5 @@
-import type { ThemeInterface } from './types';
-import baseTheme from './baseTheme';
+import type { ThemeInterface } from './types.js';
+import baseTheme from './baseTheme.js';
 
 // The viking silhouette, shared by the entity shape and the imprint fragment
 // (the imprint is computed from the theme's own values, README §5.4).

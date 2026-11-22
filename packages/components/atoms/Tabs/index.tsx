@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { TabsContainer, TabList, TabButton, TabPanel } from "./styles";
+import { TabsContainer, TabList, TabButton, TabPanel } from "./styles.js";
 
 export interface TabItem {
   label: string | React.ReactNode;

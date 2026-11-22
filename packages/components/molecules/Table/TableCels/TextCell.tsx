@@ -1,6 +1,6 @@
 import React from 'react';
-import { PlainText } from '../../../atoms/Typography';
-import { StyledTextCell } from './styles';
+import { PlainText } from '../../../atoms/Typography/index.js';
+import { StyledTextCell } from './styles.js';
 
 interface TextCellProps {
   text: string | number | React.ReactNode;

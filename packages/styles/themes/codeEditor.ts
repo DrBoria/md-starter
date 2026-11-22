@@ -1,5 +1,5 @@
-import type { ThemeInterface } from './types';
-import baseTheme from './baseTheme';
+import type { ThemeInterface } from './types.js';
+import baseTheme from './baseTheme.js';
 
 /**
  * A ZONE theme for the code-editing situation (README §2): a complete design

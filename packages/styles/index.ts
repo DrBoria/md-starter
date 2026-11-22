@@ -1,18 +1,18 @@
-export { default as ThemeProvider } from './ThemeProviderWrapper';
+export { default as ThemeProvider } from './ThemeProviderWrapper.js';
 
 export {
     viking,
     liquidGlass,
     codeEditor
-} from './themes'
+} from './themes/index.js'
 
 export {
     baseTheme,
     devices,
     getZIndex,
     zIndexes,
-} from './themes';
-export type { ZIndexName } from './themes';
+} from './themes/index.js';
+export type { ZIndexName } from './themes/index.js';
 // Helpers
 export {
     withFullWidth,
@@ -20,10 +20,10 @@ export {
     withOffsetsRight,
     withSpaceBetween,
     basicFont,
-} from './helpers';
-export type { TFullWidth, TWithBasicElementOffsets, TWithSpaceBetween } from './helpers';
+} from './helpers/index.js';
+export type { TFullWidth, TWithBasicElementOffsets, TWithSpaceBetween } from './helpers/index.js';
 
 // GlobalStyles
-export { GlobalStyles } from './GlobalStyles';
+export { GlobalStyles } from './GlobalStyles.js';
 // Types
-export type { ThemeInterface, StatusPair, StatusKeyOf, ThemeStatusKeys } from './types';
+export type { ThemeInterface, StatusPair, StatusKeyOf, ThemeStatusKeys } from './types.js';

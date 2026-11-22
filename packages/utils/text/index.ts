@@ -1,7 +1,7 @@
-export { lowerCaseFirstLetter } from './lowerCaseFirstLetter';
-export { toKebabCase } from './toKebabCase';
-export { toPlural } from './toPlural';
-export { toReadablePascalCase } from './toReadablePascalCase';
-export { transformPathToReadableFormat } from './transformPathToReadableFormat';
-export { upperCaseFirstLetter } from './upperCaseFirstLetter';
-export { transformToReadableFormat } from './transformToReadableFormat';
+export { lowerCaseFirstLetter } from './lowerCaseFirstLetter.js';
+export { toKebabCase } from './toKebabCase.js';
+export { toPlural } from './toPlural.js';
+export { toReadablePascalCase } from './toReadablePascalCase.js';
+export { transformPathToReadableFormat } from './transformPathToReadableFormat.js';
+export { upperCaseFirstLetter } from './upperCaseFirstLetter.js';
+export { transformToReadableFormat } from './transformToReadableFormat.js';

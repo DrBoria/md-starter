@@ -1,0 +1,19 @@
+{
+  "name": "md-treeshake-test-app",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "External consumer fixture for the design-system tree-shaking test. Not part of the pnpm workspace — installed and built in isolation by scripts/treeshake-test/run.mjs.",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "styled-components": "6.6.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.1",
+    "vite": "8.3.8"
+  }
+}
