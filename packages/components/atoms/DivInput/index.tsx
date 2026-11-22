@@ -38,6 +38,16 @@ const StyledInputContainer = styled.div<{ $isFocused: boolean }>`
   font-family: ${({ theme }) => theme.font.family.text};
   box-sizing: border-box;
   background-color: ${({ theme }) => theme.colors.overlay};
+  /*
+   * effects.texture is one string per theme (README §4.1, §5.3): noise themes
+   * supply a url() for background-image, glass themes supply blur() for
+   * backdrop-filter. The field cannot know which theme is active, so it hands
+   * the value to BOTH properties; each property keeps only the value it
+   * understands and ignores the other (blur() in background-image computes to
+   * none, and url() left in backdrop-filter is visually inert — verified in
+   * Chromium). Both themes therefore texture the field without a name check.
+   */
+  background-image: ${({ theme }) => theme.effects.texture};
   backdrop-filter: ${({ theme }) => theme.effects.texture};
   clip-path: ${({ theme }) => theme.geometry.shape};
   box-shadow: ${({ theme }) => theme.shadows.section};

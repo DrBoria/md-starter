@@ -10,9 +10,9 @@ const expandedShell = css`
 /**
  * The vertical shell: a grid with the list column sized from the form height,
  * the section surface, an explicit outline (so no native outset leaks) and the
- * theme's radius. The texture reaches only `backdrop-filter`: the viking noise
- * url is inert there while the glass blur renders (README §4.1) — the baseline
- * viking shell painted no texture, so `background-image` stays untouched.
+ * theme's radius. The texture is dual-attached to `background-image` and
+ * `backdrop-filter` (README §4.1, §5.3) so noise themes paint their url() and
+ * glass themes their blur() without a name check.
  */
 const verticalShell = css<{ $expanded?: boolean }>`
   display: grid;
@@ -22,6 +22,16 @@ const verticalShell = css<{ $expanded?: boolean }>`
   border: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.sectionContent};
   border-radius: ${({ theme }) => theme.border.radius};
   background: ${({ theme }) => theme.colors.section};
+  /*
+   * effects.texture is one string per theme (README §4.1, §5.3): noise themes
+   * supply a url() for background-image, glass themes supply blur() for
+   * backdrop-filter. The shell cannot know which theme is active, so it hands
+   * the value to BOTH properties; each property keeps only the value it
+   * understands and ignores the other (blur() in background-image computes to
+   * none, and url() left in backdrop-filter is visually inert — verified in
+   * Chromium). Both themes therefore texture the shell without a name check.
+   */
+  background-image: ${({ theme }) => theme.effects.texture};
   backdrop-filter: ${({ theme }) => theme.effects.texture};
   overflow: hidden;
 `;

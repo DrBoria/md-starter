@@ -10,6 +10,16 @@ export const Grid = styled.div<{ $colsTemplate: string }>`
   grid-template-columns: ${({ $colsTemplate }) => $colsTemplate};
   width: 100%;
   background-color: ${({ theme }) => theme.colors.section};
+  /*
+   * effects.texture is one string per theme (README §4.1, §5.3): noise themes
+   * supply a url() for background-image, glass themes supply blur() for
+   * backdrop-filter. The grid cannot know which theme is active, so it hands
+   * the value to BOTH properties; each property keeps only the value it
+   * understands and ignores the other (blur() in background-image computes to
+   * none, and url() left in backdrop-filter is visually inert — verified in
+   * Chromium). Both themes therefore texture the grid without a name check.
+   */
+  background-image: ${({ theme }) => theme.effects.texture};
   backdrop-filter: ${({ theme }) => theme.effects.texture};
   border: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.sectionContent};
   border-radius: ${({ theme }) => theme.border.radius};

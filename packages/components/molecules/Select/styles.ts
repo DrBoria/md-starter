@@ -21,6 +21,16 @@ export const SelectedValueWrapper = styled.div<{ $readOnly: boolean }>`
   border-color: ${({ theme }) => theme.colors.sectionContent};
   color: ${({ theme }) => theme.colors.sectionContent};
   background-color: ${({ theme }) => theme.colors.section};
+  /*
+   * effects.texture is one string per theme (README §4.1, §5.3): noise themes
+   * supply a url() for background-image, glass themes supply blur() for
+   * backdrop-filter. The control cannot know which theme is active, so it
+   * hands the value to BOTH properties; each property keeps only the value it
+   * understands and ignores the other (blur() in background-image computes to
+   * none, and url() left in backdrop-filter is visually inert — verified in
+   * Chromium). Both themes therefore texture the control without a name check.
+   */
+  background-image: ${({ theme }) => theme.effects.texture};
   backdrop-filter: ${({ theme }) => theme.effects.texture};
   clip-path: ${({ theme }) => theme.geometry.shape};
   box-shadow: ${({ theme }) => theme.shadows.section};
@@ -50,6 +60,16 @@ export const Dropdown = styled.ul`
   max-height: calc(${({ theme }) => theme.elements.form.height} * 6);
   overflow-y: auto;
   background-color: ${({ theme }) => theme.colors.section};
+  /*
+   * effects.texture is one string per theme (README §4.1, §5.3): noise themes
+   * supply a url() for background-image, glass themes supply blur() for
+   * backdrop-filter. The list cannot know which theme is active, so it hands
+   * the value to BOTH properties; each property keeps only the value it
+   * understands and ignores the other (blur() in background-image computes to
+   * none, and url() left in backdrop-filter is visually inert — verified in
+   * Chromium). Both themes therefore texture the list without a name check.
+   */
+  background-image: ${({ theme }) => theme.effects.texture};
   backdrop-filter: ${({ theme }) => theme.effects.texture};
   list-style-type: none;
   padding: 0;

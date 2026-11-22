@@ -9,7 +9,11 @@ interface TooltipProps {
   $fullWidth?: boolean;
 }
 
-// Tooltip functional component
+/**
+ * A hover tooltip: wraps an anchor and shows a floating bubble with `text`
+ * above or below it depending on the available viewport space. Pass
+ * `$fullWidth` to stretch the anchor, `className` to style the wrapper.
+ */
 const Tooltip: React.FC<TooltipProps> = ({
   children,
   text,
