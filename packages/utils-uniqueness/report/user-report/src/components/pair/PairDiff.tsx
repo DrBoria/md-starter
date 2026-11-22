@@ -1,15 +1,15 @@
 "use strict";
 
 import React, { useState } from "react";
-import { CodeDiff } from "@md-code/code-diff/view";
-import { adaptLegacyBoard, adaptLegacyTheme } from "@md-code/code-diff";
+import { Board as CodeDiff } from "@md/sections/code-diff/board";
+import { adaptLegacyBoard, adaptLegacyTheme } from "@md/sections/code-diff/model";
 import { nameEvidence } from "./lenses";
 import { textOf } from "./model";
 import { langOf, tokensOf } from "./code/syntax";
 import { GROUP_WEIGHT, saturate, percentOf } from "../../../../../evidence";
 import { pairTheme } from "./theme";
 
-// ── THE PAIR, DRAWN BY @md-code/code-diff ─────────────────────────────────
+// ── THE PAIR, DRAWN BY @md/sections code-diff ────────────────────────────
 //
 // The adapter. It only states FACTS and nothing about drawing:
 //   • per row: the line `text`, the character `marks` that carry a shared name,

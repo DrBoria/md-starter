@@ -120,7 +120,6 @@ const ESM_ONLY = new Set([
   "@md/components",
   "@md/sections",
   "@md/utils",
-  "@md-code/code-diff",
 ]);
 const CJS_TOOLS = new Set([
   "@md-code/follow-architecture",

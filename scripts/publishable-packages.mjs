@@ -30,7 +30,6 @@ export const publishablePackages = [
   "packages/sections", // @md/sections
   "packages/utils", // @md/utils
   // Tooling
-  "packages/code-diff", // @md-code/code-diff
   "packages/follow-architecture", // @md-code/follow-architecture
   "packages/utils-uniqueness", // @md-code/utils-uniqueness
   "packages/entities-uniqueness", // @md-code/entities-uniqueness

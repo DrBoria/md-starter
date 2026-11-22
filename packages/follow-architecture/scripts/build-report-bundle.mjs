@@ -8,8 +8,9 @@
 //
 // The runtime (`report/user-report/build/bundle.ts`) reads the asset first and
 // only falls back to an on-the-fly compile in a dev workspace. Keep this config
-// in sync with that fallback. This package pulls no `@md-code/code-diff` view,
-// so it needs no React alias map: React resolves from its own `node_modules`.
+// in sync with that fallback. This package pulls no `@md/sections/code-diff`
+// board, so it needs no React alias map: React resolves from its own
+// `node_modules`.
 
 import * as fs from "node:fs";
 import * as path from "node:path";

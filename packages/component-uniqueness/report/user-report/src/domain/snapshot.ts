@@ -17,7 +17,7 @@
 // produced it); this module arranges them into columns and multi-end connections.
 // code-diff draws every ribbon, band and mark — no geometry is computed here.
 
-import { diffLines, resolveLanes, locate, rangeOf } from "@md-code/code-diff";
+import { diffLines, resolveLanes, locate, rangeOf } from "@md/sections/code-diff/model";
 import { compareCss } from "../../../../matcher/css-matching";
 import { pairTheme } from "../components/pair/theme";
 

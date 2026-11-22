@@ -131,7 +131,7 @@ const compile = () => {
 // change under `src`. The package is RESOLVED, not assumed (pnpm hoists it).
 const vendorDist = () => {
 	try {
-		return path.dirname(nodeRequire.resolve("@md-code/code-diff/view", { paths: [__dirname] }));
+		return path.dirname(nodeRequire.resolve("@md/sections/code-diff/board", { paths: [__dirname] }));
 	} catch {
 		return null;
 	}

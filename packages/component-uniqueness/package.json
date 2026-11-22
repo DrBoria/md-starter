@@ -65,7 +65,7 @@
   "devDependencies": {
     "@emotion/react": "^11.0.0",
     "@emotion/styled": "^11.0.0",
-    "@md-code/code-diff": "workspace:*",
+    "@md/sections": "workspace:*",
     "@mui/icons-material": "^7.0.0",
     "@mui/material": "^7.0.0",
     "@types/node": "^26.6.6",

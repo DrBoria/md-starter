@@ -3,7 +3,6 @@
 "@md/components": minor
 "@md/sections": minor
 "@md/utils": minor
-"@md-code/code-diff": patch
 "@md-code/follow-architecture": patch
 "@md-code/utils-uniqueness": patch
 "@md-code/entities-uniqueness": patch

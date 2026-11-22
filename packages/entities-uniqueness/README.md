@@ -182,12 +182,12 @@ The `--overview` page inlines a React app. It is compiled at **package build
 time**: `scripts/build-report-bundle.mjs` runs the same esbuild config and writes
 `dist/report/user-report/build/bundle.prebuilt.js`, shipped inside `dist/`. The
 published CLI therefore never needs `esbuild`, React, `styled-components` or
-`@md-code/code-diff` at runtime — they are `devDependencies`.
+`@md/sections` at runtime — they are `devDependencies`.
 
 Running from source without a build still works: when the asset is missing,
 `getBundle` compiles `src/` on the fly and caches it in `os.tmpdir()` (dev
 fallback). `pnpm build` = `tsc` followed by `prebuild:report`. Build the workspace
-with `turbo build` / `pnpm -r run build` so `@md-code/code-diff` is compiled
+with `turbo build` / `pnpm -r run build` so `@md/sections` is compiled
 before this package bundles its view.
 
 ## License

@@ -1,8 +1,8 @@
 "use strict";
 
 import React from "react";
-import { CodeDiff } from "@md-code/code-diff/view";
-import { adaptLegacyBoard, adaptLegacyTheme } from "@md-code/code-diff";
+import { Board as CodeDiff } from "@md/sections/code-diff/board";
+import { adaptLegacyBoard, adaptLegacyTheme } from "@md/sections/code-diff/model";
 import { tones, boardTheme } from "../../domain/tones";
 import { tokenizerFor } from "../../domain/syntax";
 

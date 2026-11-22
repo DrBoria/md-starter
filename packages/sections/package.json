@@ -22,6 +22,11 @@
       "import": "./dist/code-diff.js",
       "default": "./dist/code-diff.js"
     },
+    "./code-diff/board": {
+      "types": "./dist/types/default/data-display/CodeDiff/board/index.d.ts",
+      "import": "./dist/code-diff-board.js",
+      "default": "./dist/code-diff-board.js"
+    },
     "./code-diff/model": {
       "types": "./dist/types/default/data-display/CodeDiff/model/index.d.ts",
       "import": "./dist/code-diff-model.js",
@@ -43,6 +48,9 @@
       ],
       "code-diff": [
         "./dist/types/default/data-display/CodeDiff/index.d.ts"
+      ],
+      "code-diff/board": [
+        "./dist/types/default/data-display/CodeDiff/board/index.d.ts"
       ],
       "code-diff/model": [
         "./dist/types/default/data-display/CodeDiff/model/index.d.ts"
