@@ -1,6 +1,7 @@
 import type { Ribbon, MeasuredRibbon } from "./ribbon-types.js";
 import { measureRibbon } from "./ribbon-measure.js";
-import { positionRibbons, type Positioned } from "./hooks/use-ribbon-position.js";
+import { positionRibbons } from "./hooks/use-ribbon-position.js";
+import type { Positioned } from "./hooks/use-ribbon-position.js";
 import { groupHintPath } from "./ribbon-svg.js";
 import type { RibbonContext } from "./ribbon-context.js";
 

@@ -1,7 +1,8 @@
 import { useMemo } from "react";
-import type { Column } from "../../columns/column-types.js";
-import type { Ribbon } from "../ribbon-types.js";
-import { colorOf, type Theme, type SemanticColor } from "../../styles/theme-types.js";
+import type { Column } from "@md/sections/default/data-display/CodeDiff/columns/column-types.js";
+import type { Ribbon } from "@md/sections/default/data-display/CodeDiff/ribbon/ribbon-types.js";
+import { colorOf } from "@md/sections/default/data-display/CodeDiff/styles/theme-types.js";
+import type { Theme, SemanticColor } from "@md/sections/default/data-display/CodeDiff/styles/theme-types.js";
 
 /**
  * ── THE ONE SOURCE OF TONE ─────────────────────────────────────────────────

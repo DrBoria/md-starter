@@ -1,8 +1,9 @@
 import type { Column } from "./column-types.js";
-import type { Row, RowTextSpan, TextRangeHighlight, Token } from "../rows/row-types.js";
-import type { BoardProps } from "../board/board-types.js";
-import { buildSpans } from "../rows/row-text.js";
-import { colorOf, type Theme } from "../styles/theme-types.js";
+import type { Row, RowTextSpan, TextRangeHighlight, Token } from "@md/sections/default/data-display/CodeDiff/rows/row-types.js";
+import type { BoardProps } from "@md/sections/default/data-display/CodeDiff/board/board-types.js";
+import { buildSpans } from "@md/sections/default/data-display/CodeDiff/rows/row-text.js";
+import { colorOf } from "@md/sections/default/data-display/CodeDiff/styles/theme-types.js";
+import type { Theme } from "@md/sections/default/data-display/CodeDiff/styles/theme-types.js";
 
 /**
  * The pure view-model of one row: which spans to draw, which paint its marks

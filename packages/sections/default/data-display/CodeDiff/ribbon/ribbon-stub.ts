@@ -1,6 +1,6 @@
-import type { Box } from "../rows/row-types.js";
+import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/row-types.js";
 import type { Ribbon, RibbonConnector, MeasuredRibbon } from "./ribbon-types.js";
-import type { AnchorLookup } from "../surface/surface-types.js";
+import type { AnchorLookup } from "@md/sections/default/data-display/CodeDiff/surface/surface-types.js";
 import type { RibbonColumnBox } from "./ribbon-measure.js";
 
 /**

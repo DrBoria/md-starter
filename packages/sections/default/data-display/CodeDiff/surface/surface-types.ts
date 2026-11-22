@@ -1,4 +1,4 @@
-import type { Box } from "../rows/row-types.js";
+import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/row-types.js";
 
 /**
  * ── SURFACE ────────────────────────────────────────────────────────────────

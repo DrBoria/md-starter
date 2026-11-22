@@ -41,6 +41,6 @@ const offsetInRow = (row: HTMLElement, node: Node, offset: number): number | und
 export const charAt = (row: HTMLElement | null, x: number, y: number): number | undefined => {
 	if (row === null) return undefined;
 	const caret = caretAt(document, x, y);
-	if (caret === null || caret.offsetNode === null || !row.contains(caret.offsetNode)) return undefined;
+	if (caret?.offsetNode == null || !row.contains(caret.offsetNode)) return undefined;
 	return offsetInRow(row, caret.offsetNode, caret.offset);
 };

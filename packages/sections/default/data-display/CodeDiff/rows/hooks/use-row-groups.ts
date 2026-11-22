@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { Column } from "../../columns/column-types.js";
+import type { Column } from "@md/sections/default/data-display/CodeDiff/columns/column-types.js";
 
 /**
  * Group highlighting is a COLUMN + ROW behaviour: a row carries a `group` key,

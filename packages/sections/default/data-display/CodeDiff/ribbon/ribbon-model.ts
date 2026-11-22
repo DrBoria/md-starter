@@ -7,7 +7,7 @@
  */
 import type { Ribbon, RibbonEnd, RibbonTextAnchor } from "./ribbon-types.js";
 import { oneSidedGap, placedIn } from "./ribbon-gap.js";
-import type { LineCell, LineRow } from "../rows/diff.js";
+import type { LineCell, LineRow } from "@md/sections/default/data-display/CodeDiff/rows/diff.js";
 
 /** One row/cell as mark resolution needs it: the comparison's own row shape,
  *  widened only where a fold may nest rows. */

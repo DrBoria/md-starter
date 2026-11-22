@@ -1,6 +1,6 @@
-import type { Column } from "../columns/column-types.js";
+import type { Column } from "@md/sections/default/data-display/CodeDiff/columns/column-types.js";
 import type { Ribbon } from "./ribbon-types.js";
-import type { AnchorLookup } from "../surface/surface-types.js";
+import type { AnchorLookup } from "@md/sections/default/data-display/CodeDiff/surface/surface-types.js";
 import type { RibbonColumnBox } from "./ribbon-measure.js";
 import type { ToneApi } from "./hooks/use-ribbon-tone.js";
 

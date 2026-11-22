@@ -1,7 +1,9 @@
-import { useCallback, type ReactElement, type ReactNode } from "react";
+import { useCallback } from "react";
+import type { ReactElement, ReactNode } from "react";
 import styled from "styled-components";
-import { useVirtualList, type VirtualArgs } from "./hooks/use-virtual-list.js";
-import { useDomObserver } from "../surface/hooks/use-dom-observer.js";
+import { useVirtualList } from "./hooks/use-virtual-list.js";
+import type { VirtualArgs } from "./hooks/use-virtual-list.js";
+import { useDomObserver } from "@md/sections/default/data-display/CodeDiff/surface/hooks/use-dom-observer.js";
 import { readSlotHeights } from "./slot-heights.js";
 
 /**

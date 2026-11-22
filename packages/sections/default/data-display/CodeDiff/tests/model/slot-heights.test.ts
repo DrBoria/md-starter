@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { prefixSums, windowOf } from "../../columns/virtual-window.js";
+import { prefixSums, windowOf } from "@md/sections/default/data-display/CodeDiff/columns/virtual-window.js";
 
 // A row with an explanation under its code line is TALLER than rowHeight. The
 // virtual list must use the MEASURED height in its prefix sums, so spacers and

@@ -1,6 +1,7 @@
-import { useLayoutEffect, type RefObject } from "react";
-import type { SyncGroup } from "../../columns/column-types.js";
-import { wireSync } from "../sync-scroll.js";
+import { useLayoutEffect } from "react";
+import type { RefObject } from "react";
+import type { SyncGroup } from "@md/sections/default/data-display/CodeDiff/columns/column-types.js";
+import { wireSync } from "@md/sections/default/data-display/CodeDiff/surface/sync-scroll.js";
 
 /**
  * Scroll behaviour of the backdrop: repaint on scroll (no re-measure), and tie

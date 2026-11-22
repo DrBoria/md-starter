@@ -1,4 +1,4 @@
-import { type ReactElement, type ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import styled from "styled-components";
 import type { RibbonConnector as Connector } from "./ribbon-types.js";
 

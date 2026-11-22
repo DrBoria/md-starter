@@ -5,7 +5,8 @@
  * over tokens so only the differing identifier is marked. A row holds one cell
  * per column — never left/right. Long equal runs are folded with context kept.
  */
-import { lcsOps, type Op } from "./diff-lcs.js";
+import { lcsOps } from "./diff-lcs.js";
+import type { Op } from "./diff-lcs.js";
 
 export const ROW = { Equal: "equal", Change: "change", Add: "add", Remove: "remove", Fold: "fold" } as const;
 export type RowType = (typeof ROW)[keyof typeof ROW];

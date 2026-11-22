@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { measureRibbon, type RibbonColumnBox } from "../../ribbon/ribbon-measure.js";
-import { sceneOf } from "../../ribbon/ribbon-scene.js";
-import type { RibbonContext } from "../../ribbon/ribbon-context.js";
-import type { ToneApi } from "../../ribbon/hooks/use-ribbon-tone.js";
-import type { Column } from "../../columns/column-types.js";
-import type { Ribbon } from "../../ribbon/ribbon-types.js";
-import type { Box } from "../../rows/row-types.js";
-import type { AnchorLookup } from "../../surface/surface-types.js";
+import { measureRibbon } from "@md/sections/default/data-display/CodeDiff/ribbon/ribbon-measure.js";
+import type { RibbonColumnBox } from "@md/sections/default/data-display/CodeDiff/ribbon/ribbon-measure.js";
+import { sceneOf } from "@md/sections/default/data-display/CodeDiff/ribbon/ribbon-scene.js";
+import type { RibbonContext } from "@md/sections/default/data-display/CodeDiff/ribbon/ribbon-context.js";
+import type { ToneApi } from "@md/sections/default/data-display/CodeDiff/ribbon/hooks/use-ribbon-tone.js";
+import type { Column } from "@md/sections/default/data-display/CodeDiff/columns/column-types.js";
+import type { Ribbon } from "@md/sections/default/data-display/CodeDiff/ribbon/ribbon-types.js";
+import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/row-types.js";
+import type { AnchorLookup } from "@md/sections/default/data-display/CodeDiff/surface/surface-types.js";
 
 // THE RIBBON IS ONE ENTITY (user's rule): a single unbroken path that covers
 // its rows AND the corridor between them. There are no separate "bands", no

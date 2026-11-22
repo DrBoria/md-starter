@@ -1,4 +1,5 @@
-import { windowOf, type VirtualRange } from "./virtual-window.js";
+import { windowOf } from "./virtual-window.js";
+import type { VirtualRange } from "./virtual-window.js";
 
 /**
  * The pure window decision of the virtual list: given the scroller's real

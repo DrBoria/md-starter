@@ -1,9 +1,10 @@
-import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
-import { measureLayout, layoutLookup, readScrollTops, layoutColumn } from "../../surface/hooks/use-surface-measure.js";
-import { sceneOf } from "../ribbon-scene.js";
-import { commitScene } from "../ribbon-svg.js";
-import type { RibbonContext } from "../ribbon-context.js";
-import type { Theme } from "../../styles/theme-types.js";
+import { useCallback, useLayoutEffect, useRef } from "react";
+import type { RefObject } from "react";
+import { measureLayout, layoutLookup, readScrollTops, layoutColumn } from "@md/sections/default/data-display/CodeDiff/surface/hooks/use-surface-measure.js";
+import { sceneOf } from "@md/sections/default/data-display/CodeDiff/ribbon/ribbon-scene.js";
+import { commitScene } from "@md/sections/default/data-display/CodeDiff/ribbon/ribbon-svg.js";
+import type { RibbonContext } from "@md/sections/default/data-display/CodeDiff/ribbon/ribbon-context.js";
+import type { Theme } from "@md/sections/default/data-display/CodeDiff/styles/theme-types.js";
 
 /**
  * Imperative paint of the backdrop: the scene (ribbon-scene) decides the washes

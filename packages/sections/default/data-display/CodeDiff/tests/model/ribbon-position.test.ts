@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { measureRibbon, type RibbonColumnBox } from "../../ribbon/ribbon-measure.js";
-import { positionRibbons } from "../../ribbon/hooks/use-ribbon-position.js";
-import type { Ribbon } from "../../ribbon/ribbon-types.js";
-import type { Box } from "../../rows/row-types.js";
-import type { AnchorLookup } from "../../surface/surface-types.js";
+import { measureRibbon } from "@md/sections/default/data-display/CodeDiff/ribbon/ribbon-measure.js";
+import type { RibbonColumnBox } from "@md/sections/default/data-display/CodeDiff/ribbon/ribbon-measure.js";
+import { positionRibbons } from "@md/sections/default/data-display/CodeDiff/ribbon/hooks/use-ribbon-position.js";
+import type { Ribbon } from "@md/sections/default/data-display/CodeDiff/ribbon/ribbon-types.js";
+import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/row-types.js";
+import type { AnchorLookup } from "@md/sections/default/data-display/CodeDiff/surface/surface-types.js";
 
 // ONE LANE, ONE SLOT: lanes whose rows coincide must not print their plateaus
 // (and captions) on the same line. The position hook shifts the waist down

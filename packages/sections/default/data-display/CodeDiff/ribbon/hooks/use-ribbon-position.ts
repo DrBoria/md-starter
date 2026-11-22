@@ -1,6 +1,6 @@
-import type { Ribbon, MeasuredRibbon } from "../ribbon-types.js";
-import type { RibbonColumnBox } from "../ribbon-measure.js";
-import type { Box } from "../../rows/row-types.js";
+import type { Ribbon, MeasuredRibbon } from "@md/sections/default/data-display/CodeDiff/ribbon/ribbon-types.js";
+import type { RibbonColumnBox } from "@md/sections/default/data-display/CodeDiff/ribbon/ribbon-measure.js";
+import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/row-types.js";
 
 /**
  * ── ONE LANE, ONE SLOT ─────────────────────────────────────────────────────
@@ -71,7 +71,7 @@ export const positionRibbons = (
 
 	for (const { at } of order) {
 		const entry = out[at];
-		if (entry === undefined || entry.shape.box === null) continue;
+		if (entry?.shape.box == null) continue;
 		const corridor = `${Math.round(entry.shape.box.left)}:${Math.round(entry.shape.box.right)}`;
 		const slots = taken.get(corridor) ?? [];
 		const natural: Slot = { top: entry.shape.box.top, bottom: entry.shape.box.bottom };

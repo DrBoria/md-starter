@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { resolveActions, type ActionsArgs, type ActionsApi } from "../actions-resolve.js";
+import { resolveActions } from "@md/sections/default/data-display/CodeDiff/components/actions-resolve.js";
+import type { ActionsArgs, ActionsApi } from "@md/sections/default/data-display/CodeDiff/components/actions-resolve.js";
 
 /**
  * Resolves the owner's single actions array for one entity + placement. The

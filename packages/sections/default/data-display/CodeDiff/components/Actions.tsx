@@ -1,6 +1,7 @@
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import styled from "styled-components";
-import { useActions, type ActionsArgs } from "./hooks/use-actions.js";
+import { useActions } from "./hooks/use-actions.js";
+import type { ActionsArgs } from "./hooks/use-actions.js";
 
 /**
  * ONE action renderer for every entity. Two variants:

@@ -1,11 +1,15 @@
-import { createContext, useContext, useMemo, type ReactElement, type ReactNode } from "react";
-import { ThemeProvider, type DefaultTheme } from "styled-components";
+import { createContext, useContext, useMemo } from "react";
+import type { ReactElement, ReactNode } from "react";
+import { ThemeProvider } from "styled-components";
+import type { DefaultTheme } from "styled-components";
 import type { BoardProps, ResolvedConfig } from "./board-types.js";
-import type { Theme } from "../styles/theme-types.js";
-import { resolveTheme } from "../styles/default-theme.js";
-import { resolveConfig } from "../config.js";
-import { makeEmitter, type Emitter } from "./events.js";
-import { useBoardState, type BoardStateApi } from "./hooks/use-board-state.js";
+import type { SurfaceTheme, Theme } from "@md/sections/default/data-display/CodeDiff/styles/theme-types.js";
+import { resolveTheme } from "@md/sections/default/data-display/CodeDiff/styles/default-theme.js";
+import { resolveConfig } from "@md/sections/default/data-display/CodeDiff/config.js";
+import { makeEmitter } from "./events.js";
+import type { Emitter } from "./events.js";
+import { useBoardState } from "./hooks/use-board-state.js";
+import type { BoardStateApi } from "./hooks/use-board-state.js";
 
 /**
  * The composition context: resolved config + theme + state + emitter. Every
@@ -38,8 +42,11 @@ export const BoardProvider = ({ props, children }: { props: BoardProps; children
 		<BoardContext.Provider value={value}>
 			{/* The board's own FEATURE theme (paper/panel/mono/…), not the @md
 			    contract. The section boundary derives it from the contract in
-			    styles/from-contract.ts. */}
-			<ThemeProvider theme={theme as unknown as DefaultTheme}>{children}</ThemeProvider>
+			    styles/from-contract.ts. styled-components types the provider as the
+			    augmented `DefaultTheme` (the full @md contract + the optional surface
+			    shell — see styled.d.ts); the board supplies only the surface shell, so
+			    we step through that declared shell rather than narrowing the contract. */}
+			<ThemeProvider theme={theme as Partial<SurfaceTheme> as DefaultTheme}>{children}</ThemeProvider>
 		</BoardContext.Provider>
 	);
 };

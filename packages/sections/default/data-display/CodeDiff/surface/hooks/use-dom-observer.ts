@@ -1,4 +1,5 @@
-import { useLayoutEffect, type RefObject } from "react";
+import { useLayoutEffect } from "react";
+import type { RefObject } from "react";
 
 /**
  * The ONE wiring of "an element changed": its size (ResizeObserver, optionally

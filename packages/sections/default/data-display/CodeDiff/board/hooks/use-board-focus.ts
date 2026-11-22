@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
-import type { Column, ConnectedMap } from "../../columns/column-types.js";
-import type { Ribbon } from "../../ribbon/ribbon-types.js";
-import type { Chain, ChainApi } from "../../ribbon/hooks/use-ribbon-chain.js";
-import type { RowRef, TextRangeHighlight } from "../../rows/row-types.js";
-import type { RowGroups } from "../../rows/hooks/use-row-groups.js";
-import { connectedMapOf } from "../../rows/hooks/use-row-fold.js";
+import type { Column, ConnectedMap } from "@md/sections/default/data-display/CodeDiff/columns/column-types.js";
+import type { Ribbon } from "@md/sections/default/data-display/CodeDiff/ribbon/ribbon-types.js";
+import type { Chain, ChainApi } from "@md/sections/default/data-display/CodeDiff/ribbon/hooks/use-ribbon-chain.js";
+import type { RowRef, TextRangeHighlight } from "@md/sections/default/data-display/CodeDiff/rows/row-types.js";
+import type { RowGroups } from "@md/sections/default/data-display/CodeDiff/rows/hooks/use-row-groups.js";
+import { connectedMapOf } from "@md/sections/default/data-display/CodeDiff/rows/hooks/use-row-fold.js";
 
 /**
  * The board's focus state: which chain is hot under the pointer, which chain a

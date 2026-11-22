@@ -1,7 +1,7 @@
 import React from "react";
-import { CodeDiff } from "../../view.js";
-import type { BoardProps, Column, Ribbon } from "../../index.js";
-import { defaultTheme } from "../../styles/default-theme.js";
+import { CodeDiff } from "@md/sections/default/data-display/CodeDiff/view.js";
+import type { BoardProps, Column, Ribbon } from "@md/sections/default/data-display/CodeDiff/index.js";
+import { defaultTheme } from "@md/sections/default/data-display/CodeDiff/styles/default-theme.js";
 
 // A minimal theme so the board renders in jsdom without a real palette. The
 // semantic keys (duplicate/unique/…) carry the colours the board paints with.

@@ -1,7 +1,7 @@
 import type { Ribbon, MeasuredRibbon } from "./ribbon-types.js";
-import type { Box } from "../rows/row-types.js";
+import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/row-types.js";
 import type { ToneApi } from "./hooks/use-ribbon-tone.js";
-import type { Theme } from "../styles/theme-types.js";
+import type { Theme } from "@md/sections/default/data-display/CodeDiff/styles/theme-types.js";
 import type { RibbonContext } from "./ribbon-context.js";
 import type { Scene } from "./ribbon-scene.js";
 

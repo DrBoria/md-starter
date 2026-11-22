@@ -1,4 +1,4 @@
-import { type ReactElement, type ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import styled from "styled-components";
 import type { Row as RowModel, Counter, RowTextSpan } from "./row-types.js";
 import { RowText } from "./RowText.js";

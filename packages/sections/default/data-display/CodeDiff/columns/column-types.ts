@@ -1,4 +1,4 @@
-import type { Box, Row, RowId } from "../rows/row-types.js";
+import type { Box, Row, RowId } from "@md/sections/default/data-display/CodeDiff/rows/row-types.js";
 
 /**
  * ── COLUMN ─────────────────────────────────────────────────────────────────

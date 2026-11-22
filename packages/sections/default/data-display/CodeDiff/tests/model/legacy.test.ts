@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adaptLegacyBoard, adaptLegacyTones, adaptLegacyTheme } from "../../board/legacy.js";
+import { adaptLegacyBoard, adaptLegacyTones, adaptLegacyTheme } from "@md/sections/default/data-display/CodeDiff/board/legacy.js";
 
 // The legacy adapter bridges the historical domain shape (items / connections /
 // blocks / tones) into the current contract (rows / ribbons / theme.colors). It

@@ -1,8 +1,8 @@
 import type { ReactElement } from "react";
 import styled from "styled-components";
-import type { RowId } from "../rows/row-types.js";
-import type { RowSlot } from "../rows/hooks/use-row-fold.js";
-import { useBoard } from "../board/BoardProvider.js";
+import type { RowId } from "@md/sections/default/data-display/CodeDiff/rows/row-types.js";
+import type { RowSlot } from "@md/sections/default/data-display/CodeDiff/rows/hooks/use-row-fold.js";
+import { useBoard } from "@md/sections/default/data-display/CodeDiff/board/BoardProvider.js";
 
 type FoldSlot = Extract<RowSlot, { kind: "fold" }>;
 

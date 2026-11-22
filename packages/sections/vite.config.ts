@@ -24,6 +24,15 @@ const entry = Object.fromEntries(
 );
 
 export default defineConfig({
+  // The package's own tsconfig declares `@md/sections/* -> ./*`, so internal
+  // cross-folder imports (a section is one feature with subfolders) can use the
+  // package subpath instead of `../` (banned by `no-restricted-imports`). The
+  // alias keeps those imports OUT of the published bundle: `@md/sections/...`
+  // resolves to this package's source and is bundled, while every OTHER `@md/*`
+  // import stays external (see `external` below).
+  resolve: {
+    alias: { '@md/sections': rootDir },
+  },
   build: {
     outDir: 'dist',
     emptyOutDir: true,
@@ -39,7 +48,9 @@ export default defineConfig({
         /^react($|\/)/,
         /^react-dom($|\/)/,
         /^styled-components($|\/)/,
-        /^@md\//,
+        // Every `@md/*` package stays external EXCEPT this package's own
+        // `@md/sections/...` subpaths, which the alias above resolves locally.
+        /^@md\/(?!sections($|\/))/,
       ],
       treeshake: true,
     },

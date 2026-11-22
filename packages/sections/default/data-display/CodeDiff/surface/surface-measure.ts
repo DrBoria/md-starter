@@ -1,5 +1,6 @@
-import type { Box } from "../rows/row-types.js";
-import { anchorKey, type AnchorLookup, type SurfaceLayout } from "./surface-types.js";
+import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/row-types.js";
+import { anchorKey } from "./surface-types.js";
+import type { AnchorLookup, SurfaceLayout } from "./surface-types.js";
 
 /**
  * The pure measurement of the backdrop: every `[data-anchor]` inside every

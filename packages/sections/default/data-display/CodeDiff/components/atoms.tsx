@@ -1,4 +1,4 @@
-import { type ReactElement, type ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import styled from "styled-components";
 
 /** Small reusable atoms: typography, chip, toolbar, legend. No feature logic. */

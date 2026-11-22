@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
-import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { renderBoard, codeColumn } from "./helpers.js";
-import type { Ribbon } from "../../index.js";
+import type { Ribbon } from "@md/sections/default/data-display/CodeDiff/index.js";
 
 // The board is a generic N-column view driven by ONE events map and ONE actions
 // array. These verify rendering, the event catalog, and the uniform ribbon chain.

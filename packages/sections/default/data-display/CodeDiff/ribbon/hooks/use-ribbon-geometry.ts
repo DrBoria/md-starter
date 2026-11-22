@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { geometryOf, type GeometryArgs, type RibbonGeometry } from "../ribbon-geometry.js";
+import { geometryOf } from "@md/sections/default/data-display/CodeDiff/ribbon/ribbon-geometry.js";
+import type { GeometryArgs, RibbonGeometry } from "@md/sections/default/data-display/CodeDiff/ribbon/ribbon-geometry.js";
 
 /**
  * Measures every ribbon against the current layout + scroll. The geometry is

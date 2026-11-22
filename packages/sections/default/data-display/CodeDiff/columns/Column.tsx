@@ -1,11 +1,12 @@
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import type { Column as ColumnModel } from "./column-types.js";
-import type { RowId, TextRangeHighlight } from "../rows/row-types.js";
-import { useRowFold, type RowSlot } from "../rows/hooks/use-row-fold.js";
+import type { RowId, TextRangeHighlight } from "@md/sections/default/data-display/CodeDiff/rows/row-types.js";
+import { useRowFold } from "@md/sections/default/data-display/CodeDiff/rows/hooks/use-row-fold.js";
+import type { RowSlot } from "@md/sections/default/data-display/CodeDiff/rows/hooks/use-row-fold.js";
 import { VirtualList } from "./VirtualList.js";
 import { ColumnRow } from "./ColumnRow.js";
 import { ColumnFold } from "./ColumnFold.js";
-import { useBoard } from "../board/BoardProvider.js";
+import { useBoard } from "@md/sections/default/data-display/CodeDiff/board/BoardProvider.js";
 
 /**
  * The column pane: a virtual list of rows + folded runs. Each row is rendered

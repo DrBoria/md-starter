@@ -3,7 +3,7 @@
  * ribbon, its ends collapse the cells of every column. No column is special.
  */
 import type { Ribbon, RibbonEnd } from "./ribbon-types.js";
-import type { RowId } from "../rows/row-types.js";
+import type { RowId } from "@md/sections/default/data-display/CodeDiff/rows/row-types.js";
 
 export interface RowLink {
 	readonly group: string | null;
