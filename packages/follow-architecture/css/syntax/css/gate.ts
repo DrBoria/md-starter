@@ -1,18 +1,18 @@
 "use strict";
 
 // The CONTENT GATE: is a substituted template's text CSS at all? The question
-// belongs to the syntax that reads CSS — the grammar's own property dictionary
+// belongs to the language that reads CSS — the grammar's own property dictionary
 // is the vocabulary, not a list of tag names — so it lives with the `css`
-// provider. A template whose text is SQL, GraphQL, JSON or prose is rejected by
+// language. A template whose text is SQL, GraphQL, JSON or prose is rejected by
 // this reading, whatever its tag is called; a `$var` is another syntax's
 // declaration, not a CSS property.
 
 import type { Root } from "postcss";
-import { cssTree } from "../core/css-tree";
-import { admitsWhenNoneReject } from "../../utils/gate";
-import { readOrFallback } from "../../utils/try-read";
-import { readWhen } from "../../utils/read-when";
-import { byId } from "./index";
+import { cssTree } from "../../value/check";
+import { admitsWhenNoneReject } from "../../../utils/gate";
+import { readOrFallback } from "../../../utils/try-read";
+import { readWhen } from "../../../utils/read-when";
+import { byId } from "../language";
 
 // A property is CSS when the grammar knows it: a custom property (`--x`), or a
 // name (vendor prefix and hack stripped by the parser) in css-tree's dictionary.
@@ -53,31 +53,31 @@ type DocumentShape = ReturnType<typeof shapeOf>;
 
 // The verdicts over the counted shape: nothing structured is not a stylesheet
 // (an empty template, a comment); a data-format selector is another language;
-// declarations the grammar does not know at all (YAML, a variable-only SCSS
-// fragment) are a different syntax's business, not this facet's. The decision
-// ("admit when none rejects") is the shared gate; the verdicts are CSS's own.
+// declarations the grammar does not know at all (YAML, a variable-only fragment)
+// are a different syntax's business, not this facet's. The decision ("admit when
+// none rejects") is the shared gate; the verdicts are CSS's own.
 const noStructure = ({ declarations, rules }: DocumentShape): boolean => !declarations && !rules;
 const hasBadSelector = ({ badSelector }: DocumentShape): boolean => badSelector > 0;
 const noKnownProperty = ({ declarations, known }: DocumentShape): boolean => declarations > 0 && known === 0;
 
-const isCssShape = (shape: DocumentShape): boolean => admitsWhenNoneReject(shape, [noStructure, hasBadSelector, noKnownProperty]);
+const isStylesheetShape = (shape: DocumentShape): boolean => admitsWhenNoneReject(shape, [noStructure, hasBadSelector, noKnownProperty]);
 
 // One document's parse: the shared guarded read (a text the parser rejects is
 // simply not CSS — silence, because a SQL template reaching here is normal).
 const parseOrNull = (text: string): Root | null => {
-	const provider = byId("css");
-	if (!provider) return null;
+	const language = byId("css");
+	if (!language) return null;
 
-	return readOrFallback(text, provider.parse, null);
+	return readOrFallback(text, language.parse, null);
 };
 
-// A document is read only when it parsed — the shared qualified read; the
-// shape verdicts are CSS's own. The registered `css` provider does the parsing,
-// so a consumer that replaces the provider replaces the gate's reading too.
-const isCssDocument = (text: string): boolean => {
+// A document is read only when it parsed — the shared qualified read; the shape
+// verdicts are CSS's own. The registered `css` language does the parsing, so a
+// consumer that replaces the language replaces the gate's reading too.
+const isStylesheet = (text: string): boolean => {
 	const root = parseOrNull(text);
 
-	return readWhen(root, (parsed) => parsed !== null, (parsed) => isCssShape(shapeOf(parsed)), false);
+	return readWhen(root, (parsed) => parsed !== null, (parsed) => isStylesheetShape(shapeOf(parsed)), false);
 };
 
-export { isCssDocument };
+export { isStylesheet };

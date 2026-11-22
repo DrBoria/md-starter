@@ -3,7 +3,7 @@
 // SCSS: the same document, read with a parser that understands `$vars`, nesting
 // and `//` comments — PLUS the facts only this syntax has.
 //
-// This provider is the proof that the facet is extensible: it adds two things
+// This language is the proof that the facet is extensible: it adds two things
 // (`variables`, `mixins`) and inherits every rule written against
 // `css.declarations`, `css.rules`, `css.literals`. Nothing in the engine knows
 // SCSS exists; a rule that asks about `$gap` asks because THIS file says the
@@ -12,15 +12,15 @@
 import * as postcssScss from "postcss-scss";
 import type { Root, Declaration, AtRule } from "postcss";
 import { documentFacts, type DocumentFacts, type DocumentOptions } from "../styled/document";
-import type { Located } from "../../entities/facts";
+import type { Located } from "../../../entities/facts";
 
 const id = "scss";
 const exts = [".scss", ".sass"];
 const parse = (text: string): Root => postcssScss.parse(text, { from: undefined });
 
-// `$gap: 4px;` is a declaration whose prop is a variable. Both readings below are
-// what a "theme lives in variables" rule needs. A named, located thing — the
-// canonical `Located` shape, plus the value a variable holds.
+// `$gap: 4px;` is a declaration whose prop is a variable. Both readings below
+// are what a "values live in variables" rule needs. A named, located thing —
+// the canonical `Located` shape, plus the value a variable holds.
 const variablesOf = (root: Root): (Located & { name: string; line: number | null; value: string })[] => {
 	const variables: ScssVariable[] = [];
 	root.walkDecls((decl: Declaration) => {
@@ -73,7 +73,7 @@ const facts = (text: string, options: DocumentOptions = {}): DocumentFacts & { v
 	};
 };
 
-// The provider's whole answer — derived from its ONE producer.
+// The language's whole answer — derived from its ONE producer.
 type ScssFacts = ReturnType<typeof facts>;
 
 export { id, exts, parse, facts };

@@ -104,7 +104,7 @@ const typeText = (node: Node): string | null => {
 // records DATA, not verdicts — "does this literal have methods?" is a query
 // (`members: { some: { is: { equals: "MethodDeclaration" } } }`).
 // A property whose initializer is a LITERAL also carries the VALUE it was written
-// with (`'#182022'`, `12`, `0`). That is what makes a theme's `colors: { section:
+// with (`'#182022'`, `12`, `0`). That is what makes an object's `colors: { section:
 // '#182022' }` readable as a COLOUR — a property of the thing itself, not of the
 // folder it sits in.
 const literalValueOf = (property: LooseNode): string | number | null => {
@@ -117,7 +117,7 @@ const literalValueOf = (property: LooseNode): string | number | null => {
 };
 
 // A member whose initializer is ANOTHER object literal carries its own members —
-// that is what makes `theme.colors.section` reachable as a fact. The walk stops at
+// that is what makes `spec.colors.section` reachable as a fact. The walk stops at
 // MAX_MEMBER_DEPTH so a pathological literal cannot turn a report into a full tree
 // walk; what is NOT an object literal (`new Map(…)`, a call, a method shorthand)
 // simply has no `members`, instead of an empty list that would read like "none".

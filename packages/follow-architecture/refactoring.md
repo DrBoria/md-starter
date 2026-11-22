@@ -332,6 +332,71 @@ StyleLanguage; зачистить комментарии от theme/provider/scs
 Приёмка: `grep -rni "theme\|provider" css/ entities/ code-roles/ frameworks/ invariants/
 pipeline*.ts` → 0 в исходниках (кроме тестовых фикстур-данных); scss — только syntax/scss.
 
+**DONE 2026-11-22.** Дерево перестроено: `css/syntax/{language.ts, css/{index,gate,reference}.ts,
+scss/{index,reference}.ts, styled/{document,template,markup}.ts, tailwind/{tailwind,tailwind-engine}.ts}`;
+`css/value/{pieces,check,values,scope,substitute,resolve}.ts` + `expression/{index,block,conditional,
+arithmetic,map}.ts` + `object/{index,node,path,members}.ts`; `core/` и `resolve/` растворены.
+Итог: vitest 510/510 (53 файла), tsc 0, build 0, engine eslint 12→9 (ушли max-lines/max-depth/complexity
+theme-value, добавлено одно обоснованное uniqueness-подавление `objectLiteralAt`↔`returnTypeOf` —
+разные операции, см. ниже). Скан md-starter идентичен: styles 15, Button 4.
+Приёмка grep: `grep -rni "theme\|provider" …` → **0**. scss вне syntax/scss/ → только две строки
+регистрации в `syntax/language.ts` (`import … "./scss"`), см. «Отклонения».
+
+Карта переименований (old → new):
+- `css/core/pieces.ts` → `css/value/pieces.ts` (+ `ObjectReading`/`ObjectRead`/`ValueResult`/конструкторы:
+  формы вычисления по §4)
+- `css/core/scope.ts` + `css/core/scope-types.ts` → `css/value/scope.ts` (ОДИН модуль, типы рядом с builder)
+- `css/core/css-tree.ts` → влит в `css/value/check.ts` (по §4: check = syntax-check + css-tree)
+- `css/core/values.ts` → `css/value/values.ts` (классификация одного значения; общий для всех языков через
+  `syntax/styled/document`)
+- `css/core/syntax-check.ts` → `css/value/check.ts`
+- `css/resolve/resolve.ts` → `css/value/resolve.ts` (orchestrator)
+- `css/resolve/expression.ts` + `directive.ts` + `answers.ts` → `css/value/expression/{index,block,conditional,
+  arithmetic,map}.ts` (fold + вложенный блок + тернарник/логика + арифметика + map/join; конструкторы — в
+  `pieces.ts` как «формы вычисления», чтобы убить цикл kind↔dispatch)
+- `css/resolve/theme-value.ts` → `css/value/object/{node,path,members}.ts` (node→текст/путь, обход объектного
+  литерала, динамический индекс по членам — деление по ВИДАМ обхода, не по «куску №3»)
+- `css/resolve/path-answer.ts` → `css/value/object/index.ts` (dispatch: имя/индекс/локальное/динамическое)
+- `css/resolve/substitute.ts` → `css/value/substitute.ts` (токенайзеры ссылок вынесены в языки)
+- `css/syntax/index.ts` + `css/syntax/provider.ts` → `css/syntax/language.ts` (`StyleLanguage` + register/registry
+  + `referenceTokenizers()`)
+- `css/syntax/css.ts` → `css/syntax/css/index.ts`; `css/syntax/gate.ts` → `css/syntax/css/gate.ts`
+- `css/syntax/scss.ts` → `css/syntax/scss/index.ts`
+- `css/styled/{document,template,markup}.ts` → `css/syntax/styled/{document,template,markup}.ts`
+- `css/tailwind/{tailwind,tailwind-engine}.ts` → `css/syntax/tailwind/{…}.ts`
+- NEW `css/syntax/css/reference.ts`, `css/syntax/scss/reference.ts` — нотация ссылок языка (`var()` / `$x`,
+  `#{$x}`) по контракту `StyleLanguage.referenceTokens` (§1.3: ядро не знает нотаций).
+- Слова: `ProviderReading→ObjectReading`, `ProviderAnswer→ObjectRead`, `providersFor→objectsFor`,
+  `providersBySlug→objectsBySlug`, `addProvider→addObject`, `collectProviders→collectObjects`,
+  `SyntaxProvider→StyleLanguage`, `syntaxProviderIncomplete→styleLanguageIncomplete`, факт-поле
+  `provider→object`, вид `no-provider-role→no-object-role`, `ValueAnswer→ValueResult`; функции `*Answer`
+  переименованы в `*Value`/`*Read(s)` (имени «answer» не осталось). Тесты: обновлены импорты путей и
+  ассерты факт-поля `provider→object`; фикстуры-данные не тронуты.
+
+Отклонения/обоснования:
+- **`css/syntax/language.ts` содержит пути `./scss` и `./scss/reference`** — единственные вхождения «scss»
+  вне `syntax/scss/`. Реестр обязан импортировать модули, которые регистрирует; знание нотации/парсера
+  целиком лежит в `syntax/scss/`. Динамическое авто-обнаружение каталогов отвергнуто (ломает ESM/vitest и
+  бандл отчёта). Это шов регистрации, а не знание языка.
+- **`gate.ts` — это не syntax-dispatch gate**, а контент-гейт CSS («текст вообще CSS?»), он читает
+  грамматику css-tree и `css`-язык; по §4 живёт с `css`-языком → `syntax/css/gate.ts`.
+- **`css-tree.ts` слит в `check.ts`**, а не оставлен рядом: по §4 «check.ts = syntax-check + css-tree»;
+  слияние уложилось в 200 строк (137 code-lines), `cssTree` ре-экспортируется для `values.ts` и `gate.ts`.
+- **`values.ts` оставлен в `value/`**: классификация одного значения — css-tree-домен; её использует общий
+  document-ридер всех языков (не один `syntax/css`).
+- **`object/` разделён на `node`/`path`/`members`** и **`expression/` на `index`/`block`/`conditional`/
+  `arithmetic`/`map`** — по видам обхода/видам выражений (§1.5), а не ради лимита: `theme-value.ts` был
+  228 code-lines (max-lines) + complexity 16 + depth 4; теперь в `value/` ни одного lint-нарушения.
+  `value/` = 6 файлов в корне (≤7) + 2 подпапки; подпапки 5 и 4 файла.
+- **Одно uniqueness-подавление** в `object/members.ts#objectLiteralAt` (`↔ returnTypeOf`, 0.77):
+  обход объектного литерала по пути против разрешения объявленного типа вызова через checker — разные
+  операции; оставлено с письменным обоснованием в коде (it's the same style the repo already uses).
+- **`{provider}` в `architecture.yaml`** (шаблоны `proper-values`) остаётся неразрешённым плейсхолдером —
+  ТАК И БЫЛО до фазы: поля резолва лежат глубже, чем `collectScalars` (depth ≤3) спускается, поэтому
+  `{provider}` не подставлялся и раньше. Переименование факт-поля ничего видимо не меняет; yaml по
+  запрету §8 не трогали.
+
+
 **Фаза 4 — entities/overview/.** Семь файлов → папка; импорты обновить; DERIVED-типы
 сохранить; payload-контракт браузера не меняется (проверить открытием overview).
 

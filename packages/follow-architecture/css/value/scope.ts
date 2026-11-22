@@ -1,34 +1,81 @@
 "use strict";
 
-// THE SCOPE BUILDER: what a declaration may read, collected generically.
+// THE SCOPE a declaration may read: its shape and its builder, one module.
 //
-// A value resolver can only walk down to text if it knows where the names come
-// from. This module collects them without knowing a framework:
+// The resolver can only walk a value down to text if it knows where the names
+// come from and which object literals a path may reach. Both live here:
 //
-//   • Variable declarations (`--x: …` in a template) — from any template
-//     literal in the file (not only a gated styled template: a wrapper declares
-//     its variables inside an interpolation's nested template), each with the
-//     `@media` block it sits in, so media variants stay distinct.
-//   • Variable declarations in a plain stylesheet — from the document facts. The
-//     SYNTAX PROVIDER already marked which declarations are variables and under
-//     what name (`--x`, `$x`, …); this module never inspects the spelling.
+//   • Variables — a name is just a NAME. Which syntax declares it (`--gap`,
+//     `$gap`, `@gap` for a language added later) is the LANGUAGE's decision when
+//     it produces facts; `scopeFromFacts` reads the `variableName` that language
+//     marked and never inspects the spelling. ONE map, no per-syntax field.
+//   • Objects — the object literals a path read may reach. NOT scanned here:
+//     which literals a read uses is a ROLE question, answered by the caller
+//     (`code-roles/project`) and handed in with the resolve context.
 //
-// Object literals (the shapes a path read reaches) are NOT scanned here: which
-// literals a read uses is a ROLE question, answered by the caller
-// (`code-roles/project`) and handed in with the resolve context. This module
-// collects only the variables a value may quote.
-//
-// A scope is plain data (`resolve.ts` owns the shape), so a caller can merge a
-// shared stylesheet's scope into a component's. What is missing here is
-// reported by the resolver as an undeclared variable — never skipped.
+// A scope is plain data, so a caller can merge a shared stylesheet's scope into a
+// component's. What is missing is reported by the resolver as an undeclared
+// variable — never skipped.
 
-import type { Project, SourceFile } from "ts-morph";
+import type { Expression, ObjectLiteralExpression, Project, SourceFile } from "ts-morph";
+import { uniqueBy } from "remeda";
 import { SK } from "../../entities/ast/tree";
 import { pushGroup } from "../../utils/group";
-import { expressionNodesOf, templateLiteralSource, type TemplateLiteralNode } from "../styled/template";
-import { emptyScope, mergeScopes, normalizeScope, type Scope, type ScopeEntry } from "./scope-types";
-import { piecesOfRange } from "./pieces";
-import type { DocumentFacts } from "../styled/document";
+import { expressionNodesOf, templateLiteralSource, type TemplateLiteralNode } from "../syntax/styled/template";
+import { piecesOfRange, type Piece } from "./pieces";
+import type { DocumentFacts } from "../syntax/styled/document";
+
+// One object literal the project declares and the name it was declared under.
+// Its members may be the value a path read reaches. The resolver does not know
+// which file declares it — a caller hands it the literals a role declared.
+type ObjectLiteral = { name: string; node: ObjectLiteralExpression };
+
+// One declaration of a variable in scope. Its value is PIECES, because a
+// variable may itself quote an expression (`--x: ${object.x}px`); `media` keeps
+// the media query it was declared under, and `expression` is how its pieces get
+// back to TypeScript.
+type ScopeEntry = { name: string; pieces: Piece[]; media: string | null; declaredLine: number | null; expression: (index: number) => Expression | null };
+
+// Every variable a declaration may read, by NAME, and the object literals a read
+// may reach. Empty objects when the caller names no object role — never filled
+// from a project-wide literals scan.
+type Scope = {
+	variables: Map<string, ScopeEntry[]>;
+	objects: ObjectLiteral[];
+};
+
+const emptyScope = (): Scope => ({ variables: new Map(), objects: [] });
+
+// Two entries are the same only when name, media query AND value agree; two
+// object literals only when the same literal was collected twice.
+const entryKey = (entry: ScopeEntry): string => `${entry.name}|${entry.media ?? ""}|${entry.pieces.map((piece) => (piece.kind === "text" ? piece.text : `\u0000${piece.text}`)).join("")}`;
+
+const objectKey = (object: ObjectLiteral): string => `${object.name}|${object.node.getSourceFile().getFilePath()}|${object.node.getStart()}`;
+
+// Drop the duplicates a scope may have collected twice (the same template read
+// by two walks, the same document merged twice).
+const normalizeScope = (scope: Scope): Scope => {
+	for (const [name, entries] of scope.variables) scope.variables.set(name, uniqueBy(entries, entryKey));
+	scope.objects = uniqueBy(scope.objects, objectKey);
+
+	return scope;
+};
+
+// One scope out of several: a component's own templates plus a shared
+// stylesheet a caller merges in. Duplicates collapse, the rest unions.
+const mergeScopes = (...scopes: Scope[]): Scope => {
+	const merged = emptyScope();
+	for (const scope of scopes) {
+		for (const [name, entries] of scope.variables) merged.variables.set(name, [...(merged.variables.get(name) ?? []), ...entries]);
+		merged.objects.push(...scope.objects);
+	}
+
+	return normalizeScope(merged);
+};
+
+// The same scope with a different object set: resolution is asked of the object
+// literals ONE invariant named, not of any project-wide list.
+const withObjects = (scope: Scope, objects: readonly ObjectLiteral[]): Scope => ({ ...scope, objects: [...objects] });
 
 // A custom property declaration as written inside template text. The name is
 // CSS's own (`--x`), so no selector or property list is involved.
@@ -130,7 +177,8 @@ const collectFromLiteral = (template: TemplateLiteralNode, add: (entry: ScopeEnt
 
 // The scope a whole source file offers: its templates' custom properties.
 // Cached on the file — a component's styled blocks all read the same names.
-// Nothing project-wide is scanned: providers are the caller's, not this file's.
+// Nothing project-wide is scanned: the object literals are the caller's, not
+// this file's.
 const SOURCE_SCOPE = new WeakMap<SourceFile, Scope>();
 
 const buildSourceScope = (sourceFile: SourceFile): Scope => {
@@ -156,11 +204,11 @@ const remember = <Key extends object, Value>(cache: WeakMap<Key, Value>, key: Ke
 const scopeFromSourceFile = (sourceFile: SourceFile): Scope => SOURCE_SCOPE.get(sourceFile) ?? remember(SOURCE_SCOPE, sourceFile, () => buildSourceScope(sourceFile));
 
 // THE REPO-WIDE SCOPE: every source file's custom properties merged into one.
-// A component's styles do not declare the variables they read — a provider
-// (ThemeProviderWrapper, a global style) does, in another file — so a value
-// can only be walked to the bottom when the whole project is in scope. The
-// merge is the shared `mergeScopes`; cached per project and rebuilt when the
-// project grows (the same policy the project scope cache uses).
+// A component's styles do not declare the variables they read — a shared global
+// style does, in another file — so a value can only be walked to the bottom when
+// the whole project is in scope. The merge is the shared `mergeScopes`; cached
+// per project and rebuilt when the project grows (the same policy the project
+// scope cache uses).
 const PROJECT_SCOPE = new WeakMap<Project, { count: number; scope: Scope }>();
 
 const scopeFromProject = (sourceFile: SourceFile): Scope => {
@@ -175,10 +223,10 @@ const scopeFromProject = (sourceFile: SourceFile): Scope => {
 	return scope;
 };
 
-// The scope one parsed document offers. The syntax provider has already marked
-// which declarations are variables and under what name (`variableName`); the
-// same walk covers every syntax because the knowledge of "what a variable looks
-// like here" lives with the language, not here.
+// The scope one parsed document offers. The LANGUAGE has already marked which
+// declarations are variables and under what name (`variableName`); the same walk
+// covers every syntax because the knowledge of "what a variable looks like here"
+// lives with the language, not here.
 const scopeFromFacts = (facts: DocumentFacts): Scope => {
 	const scope = emptyScope();
 	for (const declaration of facts.declarations) {
@@ -190,4 +238,5 @@ const scopeFromFacts = (facts: DocumentFacts): Scope => {
 	return normalizeScope(scope);
 };
 
-export { scopeFromSourceFile, scopeFromProject, scopeFromFacts };
+export { emptyScope, mergeScopes, normalizeScope, withObjects, scopeFromSourceFile, scopeFromProject, scopeFromFacts };
+export type { Scope, ScopeEntry, ObjectLiteral };

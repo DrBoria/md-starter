@@ -1,8 +1,9 @@
 "use strict";
 
 // The DOCUMENT reader: one postcss walk shared by every syntax. It is a FUNCTION
-// of a `parse`, not a class — `.css`, `.scss`, a styled-components template after
-// substitution, and anything added later differ only in the parser handed in.
+// of a `parse`, not a class — `.css`, another stylesheet syntax, a
+// styled-components template after substitution, and anything added later differ
+// only in the parser handed in.
 //
 // What it produces is the fact set a rule queries:
 //   rules        selector (text + parsed AST), line, parent at-rule, the comment
@@ -14,20 +15,20 @@
 //   leading      the comment block immediately above the first node — the `@file`
 //                style doc a stylesheet is expected to carry
 //
-// Nothing here knows about Tailwind, themes, or the architecture.
+// Nothing here knows about Tailwind or the architecture.
 
 import * as postcss from "postcss";
 import type { Root, Rule, Declaration, Comment, Node } from "postcss";
 import selectorParser from "postcss-selector-parser";
-import { classifyValue, type ValueParts } from "../core/values";
-import { piecesOfRange, type Piece } from "../core/pieces";
-import type { ValueResolution } from "../resolve/resolve";
-import { notice } from "../../report/notices";
-import { reasonOf } from "../../utils/reason";
-import { readOrFallback } from "../../utils/try-read";
+import { classifyValue, type ValueParts } from "../../value/values";
+import { piecesOfRange, type Piece } from "../../value/pieces";
+import type { ValueResolution } from "../../value/resolve";
+import { notice } from "../../../report/notices";
+import { reasonOf } from "../../../utils/reason";
+import { readOrFallback } from "../../../utils/try-read";
 import type { TemplateExpr, CommentFact } from "./template";
 
-// A parser handed in by a syntax provider; the default reads plain CSS.
+// A parser handed in by a language; the default reads plain CSS.
 type ParseFn = (text: string) => Root;
 const defaultParse: ParseFn = (text) => postcss.parse(text, { from: undefined });
 
@@ -89,7 +90,7 @@ const selectorFacts = (selector: string): SelectorFact[] => {
 	return parsed;
 };
 
-// A declaration value can quote TypeScript: `${({ theme }) => theme.colors.section}`.
+// A declaration value can quote TypeScript: `${({ spec }) => spec.colors.section}`.
 // It is not part of the CSS text, so the link is made by POSITION: the
 // substitution leaves the SAME NUMBER OF CHARACTERS where the expression was
 // (blanks), so a declaration's own source offsets still point at the place the
@@ -145,10 +146,10 @@ type DeclarationFact = Ordered &
 		valueTo: number;
 		media: string | null;
 		pieces: Piece[];
-		// The NAME this declaration declares a variable under, when the SYNTAX
-		// decides it is a variable declaration (`--x` for css, `$x` for scss, …).
-		// Null when it declares no variable. The spelling is the syntax's; the
-		// scope builder only sees a name.
+		// The NAME this declaration declares a variable under, when the LANGUAGE
+		// decides it is a variable declaration (`--x` for one syntax, `$x` for
+		// another, …). Null when it declares no variable. The spelling is the
+		// language's; the scope builder only sees a name.
 		variableName: string | null;
 		resolution?: ValueResolution;
 	};
@@ -242,15 +243,15 @@ const declarationFact = (decl: Declaration, exprs: readonly TemplateExpr[], text
 	};
 };
 
-// The options a syntax provider hands the document reader. `variableNameOf` is
-// the syntax's own rule for "is this declaration a variable, and under what
-// name" — the reader never inspects the spelling itself, so a new syntax adds a
-// rule, not a branch.
+// The options a language hands the document reader. `variableNameOf` is the
+// language's own rule for "is this declaration a variable, and under what name"
+// — the reader never inspects the spelling itself, so a new syntax adds a rule,
+// not a branch.
 type DocumentOptions = { exprs?: TemplateExpr[]; parse?: ParseFn; syntax?: string; variableNameOf?: (prop: string) => string | null };
 
-// THE document fact set — the base shape every syntax provider produces. A
-// multi-producer contract, so it stays explicit; a provider that enriches it
-// (SCSS's variables/mixins) returns a wider type.
+// THE document fact set — the base shape every language produces. A
+// multi-producer contract, so it stays explicit; a language that enriches it
+// (a language's variables/mixins) returns a wider type.
 type DocumentFacts = {
 	syntax: string;
 	parsed: boolean;

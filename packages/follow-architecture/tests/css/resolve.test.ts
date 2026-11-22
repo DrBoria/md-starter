@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { Node, SyntaxKind, type SourceFile } from "ts-morph";
 import { createTsProject, loadSourceFile } from "../../entities/ast";
 import * as css from "../../css";
-import { expressionNodesOf } from "../../css/styled/template";
-import { scopeFromFacts, scopeFromSourceFile } from "../../css/core/scope";
-import { mergeScopes, resolveDeclaration, withObjects } from "../../css/resolve/resolve";
-import type { ObjectLiteral } from "../../css/core/scope-types";
+import { expressionNodesOf } from "../../css/syntax/styled/template";
+import { scopeFromFacts, scopeFromSourceFile } from "../../css/value/scope";
+import { mergeScopes, resolveDeclaration, withObjects } from "../../css/value/resolve";
+import type { ObjectLiteral } from "../../css/value/scope";
 
 // The value resolver is a FACT producer: it walks a declaration value to the
 // concrete text(s) it reaches — through `${…}`, `var()`, `$var` and `calc()` —
@@ -45,7 +45,7 @@ const templateOf = (code: string) => {
 	const sf = loadSourceFile(createTsProject(), "a/box.tsx", code);
 	const [node] = sf.getDescendantsOfKind(SyntaxKind.TaggedTemplateExpression);
 
-	return { sf, node, facts: css.templateFacts(node, { providers: providersOf(sf) }) };
+		return { sf, node, facts: css.templateFacts(node, { objects: providersOf(sf) }) };
 };
 
 const declaration = (facts: ReturnType<typeof css.templateFacts>, prop: string) => {
@@ -68,7 +68,7 @@ const Box = styled.div\`
 		const resolution = declaration(facts, "box-shadow");
 		expect(resolution.rawValue).toContain("theme.shadows.card");
 		expect(resolution.resolvedValues).toEqual([
-			{ value: "0 2px 4px rgba(0, 0, 0, 0.3)", provider: null, mediaVariant: null, valid: true, problems: [] },
+			{ value: "0 2px 4px rgba(0, 0, 0, 0.3)", object: null, mediaVariant: null, valid: true, problems: [] },
 		]);
 		expect(resolution.unresolved).toEqual([]);
 	});
@@ -91,7 +91,7 @@ const Box = styled.div\`
 		expect(width).toBeDefined();
 
 		const resolution = resolveDeclaration(width!, { scope, expression: (index) => nodes[index] ?? null });
-		expect(resolution.resolvedValues).toEqual([{ value: "calc(8px + 8px + 4px)", provider: null, mediaVariant: null, valid: true, problems: [] }]);
+			expect(resolution.resolvedValues).toEqual([{ value: "calc(8px + 8px + 4px)", object: null, mediaVariant: null, valid: true, problems: [] }]);
 		expect(resolution.unresolved).toEqual([]);
 	});
 
@@ -131,7 +131,7 @@ const Box = styled.div\`
 `);
 
 		const resolution = declaration(facts, "padding");
-		expect(resolution.resolvedValues).toEqual([{ value: "8px", provider: null, mediaVariant: null, valid: true, problems: [] }]);
+			expect(resolution.resolvedValues).toEqual([{ value: "8px", object: null, mediaVariant: null, valid: true, problems: [] }]);
 		expect(resolution.unresolved).toEqual([]);
 	});
 
@@ -175,7 +175,7 @@ const Box = styled.div\`
 `);
 
 		const resolution = declaration(facts, "background-image");
-		const readings = resolution.resolvedValues.map((item) => [item.provider, item.value, item.valid]).sort();
+			const readings = resolution.resolvedValues.map((item) => [item.object, item.value, item.valid]).sort();
 		expect(readings).toEqual([
 			["liquidGlass", "blur(10px)", false],
 			["viking", "url(noise.png)", true],
@@ -200,7 +200,7 @@ const Box = styled.div\`
 		const facts = css.stylesheetFacts("a/theme.scss", "$gap: 4px;\n.a { --x: $gap; padding: var(--x); }");
 		expect(facts).not.toBeNull();
 		const padding = facts!.declarations.find((decl) => decl.prop === "padding");
-		expect(padding?.resolution?.resolvedValues).toEqual([{ value: "4px", provider: null, mediaVariant: null, valid: true, problems: [] }]);
+			expect(padding?.resolution?.resolvedValues).toEqual([{ value: "4px", object: null, mediaVariant: null, valid: true, problems: [] }]);
 	});
 
 	it("a plain CSS document validates a typed value generically", () => {
@@ -223,7 +223,7 @@ const Box = styled.div\`
 \`;`,
 		);
 		const templates = sf.getDescendantsOfKind(SyntaxKind.TaggedTemplateExpression);
-		const facts = css.templateFacts(templates[templates.length - 1], { providers: providersOf(sf) });
+const facts = css.templateFacts(templates[templates.length - 1], { objects: providersOf(sf) });
 
 		const resolution = declaration(facts, "margin-right");
 		// The block contributes no TEXT to the value: what remains ("0") is the
@@ -282,7 +282,7 @@ export default base;`,
 			.flatMap(providersOf)
 			.filter((provider) => provider.name === "base");
 
-		return css.templateFacts(node, { providers });
+			return css.templateFacts(node, { objects: providers });
 	};
 
 	it("a theme composed of imported parts: default export, spread and a computed rhythm", () => {
@@ -392,7 +392,7 @@ const Title = styled.h2\`
 
 		const resolution = declaration(facts, "color");
 		expect(resolution.resolvedValues.map((item) => item.value)).toEqual(["#222"]);
-		expect(resolution.unresolved).toEqual([{ kind: "absent", text: expect.stringContaining("theme.colors.highlighted"), provider: "partial" }]);
+			expect(resolution.unresolved).toEqual([{ kind: "absent", text: expect.stringContaining("theme.colors.highlighted"), object: "partial" }]);
 	});
 });
 

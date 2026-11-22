@@ -11,7 +11,7 @@
 import type { Project } from "ts-morph";
 import { createTsProject } from "./entities/ast";
 import { classifyRoles } from "./code-roles/classify";
-import { projectRoleIndex, codeRoleScope, providersFor } from "./code-roles/project";
+import { projectRoleIndex, codeRoleScope, objectsFor } from "./code-roles/project";
 import { checkTree } from "./entities/tree";
 import { checkFinally } from "./nodes/finally";
 import { checkInvariants } from "./invariants";
@@ -71,10 +71,9 @@ const checkFile = (...args: [abs: string, arch: Arch, project: Project, repoFile
 	// library SPECIFIER, and the file list is the one place that tells them apart.
 	ctx.facts = { ...fileFacts, candidates: withRoles, roles: [...new Set(present)], repoFiles };
 	// The project-wide role index serves two things, both lazy: the `codeRole`
-	// scope a filter can navigate, and the providers resolution resolves against.
-	if (namesCodeRole(arch.invariants)) defineCodeRole(ctx.facts, () => codeRoleScope(projectRoleIndex(project, arch, repoFiles)));
-	ctx.objectsFor = (slugs) => providersFor(projectRoleIndex(project, arch, repoFiles), slugs);
-
+		// scope a filter can navigate, and the objects resolution resolves against.
+		if (namesCodeRole(arch.invariants)) defineCodeRole(ctx.facts, () => codeRoleScope(projectRoleIndex(project, arch, repoFiles)));
+		ctx.objectsFor = (slugs) => objectsFor(projectRoleIndex(project, arch, repoFiles), slugs);
 	const out: Finding[] = [];
 	// 3. ROLE HOMES: every candidate must fit its role's declared home.
 	checkRoleHomes(withRoles, ctx, arch, out);

@@ -229,9 +229,9 @@ const namesResolution = (filter: QueryFilter): boolean => {
 	return Object.keys(filter).some((key) => key === "resolution" || namesResolution(fieldOf(filter, key)));
 };
 
-// The code-role slugs a filter names — `{ codeRole: { theme: … } }` (the keys of
-// the `codeRole` object are slugs) or a `$codeRole.<slug>` reference. These are
-// the roles whose provider literals resolution resolves against.
+// The code-role slugs a filter names — `{ codeRole: { <slug>: … } }` (the keys
+// of the `codeRole` object are slugs) or a `$codeRole.<slug>` reference. These
+// are the roles whose object literals resolution resolves against.
 // eslint-disable-next-line md-code-utils/utils-uniqueness -- collects slugs, does not parse a where entry
 const codeRoleSlugs = (filter: QueryFilter, out: Set<string>): void => {
 	if (typeof filter === "string") {
@@ -251,8 +251,8 @@ const codeRoleSlugs = (filter: QueryFilter, out: Set<string>): void => {
 	}
 };
 
-// The provider role slugs an invariant names (in `when` or any `infer` entry).
-const invariantProviderSlugs = (inv: Invariant): string[] => {
+// The object-role slugs an invariant names (in `when` or any `infer` entry).
+const invariantObjectSlugs = (inv: Invariant): string[] => {
 	const slugs = new Set<string>();
 	if (inv.when != null) codeRoleSlugs(inv.when, slugs);
 	for (const entry of inv.infer) codeRoleSlugs(entry, slugs);
@@ -264,13 +264,13 @@ const invariantProviderSlugs = (inv: Invariant): string[] => {
 const templatesOf = (ctx: FileContext): { declarations?: FieldValue }[] => (ctx.facts?.candidates ?? []).flatMap((candidate) => candidate.css?.templates ?? []);
 
 // Materialise `resolution` on the file's css templates for an invariant that
-// reads it. The providers are the literals of the roles the invariant NAMES — a
-// filter that references no role gets no providers (reported as such, never
+// reads it. The objects are the literals of the roles the invariant NAMES — a
+// filter that references no role gets no objects (reported as such, never
 // silently resolved against a project-wide scan).
 const materialiseInvariantResolution = (inv: Invariant, ctx: FileContext): void => {
 	if (!(namesResolution(inv.when ?? null) || inv.infer.some(namesResolution))) return;
-	const providers = ctx.objectsFor ? ctx.objectsFor(invariantProviderSlugs(inv)) : [];
-	for (const template of templatesOf(ctx)) materialiseResolution(template, providers);
+	const objects = ctx.objectsFor ? ctx.objectsFor(invariantObjectSlugs(inv)) : [];
+	for (const template of templatesOf(ctx)) materialiseResolution(template, objects);
 };
 
 // The top-level `report` is the message template for the checks' findings —
@@ -286,7 +286,7 @@ const checkInvariant = (inv: Invariant, ctx: FileContext, sink: Sink): void => {
 	if (inv.where.length && checkWhere(inv.where, ctx.rel, ctx.arch, ctx.facts)) return;
 	if (inv.when != null && !matches(ctx.facts ?? {}, inv.when)) return;
 	// Resolution is LAZY: computed only for an invariant that asks about it, and
-	// only against the provider roles that invariant names.
+	// only against the object roles that invariant names.
 	materialiseInvariantResolution(inv, ctx);
 	if (!inv.infer.length && inv.report) {
 		sink.out.push(sink.findingFrom({ key: null, report: inv.report }, "invariant", ctx.rel, `root:${inv.id}`, enrichedVars(ctx)));

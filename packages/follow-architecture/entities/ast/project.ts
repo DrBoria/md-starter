@@ -80,7 +80,7 @@ const sourceTextFor = (abs: string, text: string): string => (SFC_RE.test(abs) ?
 
 // A file already loaded with the SAME text is reused: the pipeline re-reads the
 // linted file on every check, and replacing the source would forget every node
-// other facts (a scope's theme literals) still hold — a value resolver walking
+// other facts (a scope's object literals) still hold — a value resolver walking
 // a cached literal of that very file would then crash on a removed node.
 const loadSourceFile = (project: Project, abs: string, text: string): SourceFile => {
 	const source = sourceTextFor(abs, text);

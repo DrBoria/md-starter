@@ -268,7 +268,7 @@ describe("invariants — resolution facts feed the highlight", () => {
 								prop: "width",
 								resolution: {
 									resolvedValues: [
-										{ value: "calc(2+)", provider: null, mediaVariant: null, valid: false, problems: [{ kind: "math", span: { start: 0, end: 8 }, detail: null }] },
+										{ value: "calc(2+)", object: null, mediaVariant: null, valid: false, problems: [{ kind: "math", span: { start: 0, end: 8 }, detail: null }] },
 									],
 									unresolved: [],
 								},

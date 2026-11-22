@@ -7,10 +7,11 @@
 // NAME is reported as written (`rgb`, `clamp`, `color-mix`, `light-dark`, a
 // project's own `hex(…)`). This file has no list of colour or math functions to
 // fall behind: whether a call paints a colour, does arithmetic or is somebody's
-// SCSS helper is a question for the architecture config, which filters by `name`.
+// own helper is a question for the architecture config, which filters by `name`.
 //
-// SCSS is NOT CSS: `$gap`, `#{$gap}`, `math.div($a, 2)`, `map-get($m, k)` do not
-// parse as a CSS value at all. Returning nothing for them would say "this value
+// A value the CSS grammar does not know (`$gap`, `#{$gap}`, `math.div($a, 2)`,
+// `map-get($m, k)`) does not parse as a CSS value at all. Returning nothing for it
+// would say "this value
 // has no literals", which is a LIE — so a value the grammar rejects is scanned as
 // TOKENS instead, and `parsed: false` records which reading produced the facts.
 //
@@ -18,7 +19,7 @@
 // value (`0.875rem`, `--tw-space-y-reverse`), and Tailwind's own generator is what
 // produced it (see `tailwind.ts`).
 
-import { cssTree, type CssNode } from "./css-tree";
+import { cssTree, type CssNode } from "./check";
 
 // The parts ONE value reading collects. Both readings (the grammar's and the
 // token fallback) produce this same shape, so a consumer never asks which reading
@@ -132,11 +133,11 @@ const classifyValue = (value: string, line: number | null): ValueParts & { parse
 	try {
 		return { parsed: true, ...parsedFacts(cssTree.parse(text, { context: "value", positions: true }), line) };
 	} catch {
-		// Not CSS: SCSS, or a value in a syntax we have no grammar for. `parsed:
-		// false` is the answer — the tokens below are what the reader could still
-		// find, and the flag says which reading produced them. (This is called for
-		// every string a theme holds, so `"x.ts"` reaching it is normal, not an
-		// error to report.)
+		// Not CSS: a value in a syntax we have no grammar for. `parsed: false` is
+		// the result — the tokens below are what the reader could still find, and
+		// the flag says which reading produced them. (This is called for every
+		// string an object holds, so `"x.ts"` reaching it is normal, not an error
+		// to report.)
 		return { parsed: false, ...tokenFacts(text, line) };
 	}
 };

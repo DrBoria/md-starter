@@ -1,6 +1,6 @@
 "use strict";
 
-// Plain CSS. The reference provider: it is only a parser plus the shared
+// Plain CSS. The reference language: it is only a parser plus the shared
 // document reading, so everything it reports is available to every other syntax.
 
 import * as postcss from "postcss";

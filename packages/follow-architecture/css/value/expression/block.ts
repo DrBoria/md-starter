@@ -1,16 +1,50 @@
 "use strict";
 
-// An expression whose meaning is a nested STYLE BLOCK rather than a value. The
-// check follows the SAME names the value resolver follows: a tagged template is
-// a block; a name is whatever its initializer is; a short-circuit/conditional
-// whose arm is a block is a block. A plain template literal is a VALUE (a media
-// query, a concatenation), never a directive.
-//
-// Split out of `expression.ts` so the value fold stays under the file-length
-// budget; it depends only on the theme-path readers, never on the fold itself.
+// An expression whose meaning is a nested STYLE BLOCK rather than a value, and
+// the folding of a function-valued expression to its return value. The check
+// follows the SAME names the value resolver follows: a tagged template is a
+// block; a name is whatever its initializer is; a short-circuit/conditional whose
+// arm is a block is a block. A plain template literal is a VALUE (a media query,
+// a concatenation), never a block.
 
-import { Node } from "ts-morph";
-import { chainPath, initializerOf, rootIdentifierOf, unwrap } from "./theme-value";
+import { Node, type Block } from "ts-morph";
+import { chainPath, initializerOf, rootIdentifierOf, unwrap } from "../object/node";
+import { noValue, type Bindings, type ValueResult } from "../pieces";
+import type { Scope } from "../scope";
+import { expressionValue } from "./index";
+
+const firstReturnExpression = (body: Block): Node | undefined => {
+	const statement = body.getStatements().find((candidate) => Node.isReturnStatement(candidate));
+	if (!statement || !Node.isReturnStatement(statement)) return undefined;
+
+	return statement.getExpression() ?? undefined;
+};
+
+// A function body that returns a template BLOCK is not a value — its
+// declarations are read as a template of their own, not guessed.
+const blockValue = (body: Block, scope: Scope, bindings: Bindings): ValueResult => {
+	const expression = firstReturnExpression(body);
+	if (!expression) return noValue({ kind: "no-return" });
+	if (Node.isTemplateExpression(expression) || Node.isNoSubstitutionTemplateLiteral(expression)) return noValue({ kind: "template-block" });
+
+	return expressionValue(expression, scope, bindings);
+};
+
+// The body of a function-like expression, if it has one.
+const bodyOf = (node: Node): Node | null => {
+	if (Node.isArrowFunction(node) || Node.isFunctionExpression(node)) return node.getBody();
+
+	return null;
+};
+
+// A function expression used in value position: its return value is the value.
+const functionValue = (node: Node, scope: Scope, bindings: Bindings): ValueResult => {
+	const body = bodyOf(node);
+	if (!body) return noValue({ kind: "not-a-value" });
+	if (Node.isBlock(body)) return blockValue(body, scope, bindings);
+
+	return expressionValue(body, scope, bindings);
+};
 
 const DIRECTIVE_OPERATORS = new Set(["&&", "||", "??"]);
 
@@ -66,4 +100,4 @@ const isDirective = (node: Node, seen: Set<Node> = new Set()): boolean => {
 	return reader ? reader(current, new Set([...seen, current])) : false;
 };
 
-export { isDirective, nameRootOf };
+export { isDirective, nameRootOf, functionValue, blockValue, firstReturnExpression };

@@ -69,10 +69,10 @@ const dedupeByNotAPlace = ({ value }: { value: string }): ConfigError => fail(`i
 // ── the engine's own tables (a broken build, not a user mistake) ───────────
 const relationWithoutProducer = ({ relation }: { relation: string }): ConfigError => fail(`kinds: relation \`${relation}\` is declared but has no producer`);
 const undeclaredRelation = ({ relation }: { relation: string }): ConfigError => fail(`kinds: \`${relation}\` has a producer but is not declared`);
-const syntaxProviderIncomplete = (): ConfigError => fail("css/syntax: a provider needs an `id` and `facts(text)`");
+const styleLanguageIncomplete = (): ConfigError => fail("css/syntax: a style language needs an `id` and `facts(text)`");
 const unknownOperator = ({ op }: { op: string }): ConfigError => fail(`queries: unknown operator \`${op}\``);
 const unknownListOperator = ({ op }: { op: string }): ConfigError => fail(`queries: unknown list operator \`${op}\``);
 const atWithoutIndex = (): ConfigError => fail("queries: `at` needs a numeric `index`");
 const invalidPattern = ({ where, pattern, reason }: { where: string; pattern: string; reason: string }): ConfigError => fail(`${where}: invalid pattern \`${pattern}\` — ${reason}`);
 
-export { unreadable, unparseable, notAnObject, withoutNodes, duplicateInvariantIds, nodeRoleUnknown, roleNotAnObject, roleWithoutSlug, roleInfersUnknown, roleInfersItself, unknownRoleKey, roleWhereNotAllowed, actionNotAnObject, actionWithoutWhere, unknownActionKey, unknownActionFact, scopeNotOneOf, emptyAccessorSegments, unknownNodeKey, unknownNodeParent, unknownNodeChild, invariantNotAnObject, invariantWithoutId, unknownInvariantKey, dedupeByNotAPlace, relationWithoutProducer, undeclaredRelation, syntaxProviderIncomplete, unknownOperator, unknownListOperator, atWithoutIndex, invalidPattern };
+export { unreadable, unparseable, notAnObject, withoutNodes, duplicateInvariantIds, nodeRoleUnknown, roleNotAnObject, roleWithoutSlug, roleInfersUnknown, roleInfersItself, unknownRoleKey, roleWhereNotAllowed, actionNotAnObject, actionWithoutWhere, unknownActionKey, unknownActionFact, scopeNotOneOf, emptyAccessorSegments, unknownNodeKey, unknownNodeParent, unknownNodeChild, invariantNotAnObject, invariantWithoutId, unknownInvariantKey, dedupeByNotAPlace, relationWithoutProducer, undeclaredRelation, styleLanguageIncomplete, unknownOperator, unknownListOperator, atWithoutIndex, invalidPattern };

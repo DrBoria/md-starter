@@ -10,7 +10,7 @@
 // and an absent one the same way, so the shapes stay data-first.
 
 import type { FieldValue } from "../utils/field";
-import type { ClassFact } from "../css/tailwind/tailwind";
+import type { ClassFact } from "../css/syntax/tailwind/tailwind";
 
 // What every facet of "what is this node" answers: `{ is, name, line }`.
 // The `name`/`line` pair is shared by every located facet.
@@ -143,7 +143,8 @@ type ConstructorParam = { name: string; type: string | null; decorators: Decorat
 // stays framework- and syntax-free. These are the STRUCTURAL shapes of those
 // namespaces — plain data, so a candidate stays assignable to the `FieldValue`
 // model the filter engine walks. The rich fact shapes live with their producers
-// (`css/document`, `css/tailwind`, `frameworks/*`); a namespace carries them as
+// (`css/syntax/styled/document`, `css/syntax/tailwind`, `frameworks/*`); a
+// namespace carries them as
 // lists of records, and a rule reads the fields it names.
 
 // One CSS template's facts, as the candidate carries them: the document fact set
@@ -162,8 +163,8 @@ type CssTemplateFact = {
 };
 
 // One class token's facts, as the candidate carries them: the class-syntax
-// provider's OWN reading (whatever it answers — a Tailwind utility today, any
-// registered provider tomorrow) plus the attribute line it was written on.
+// reader's OWN reading (whatever it reports — a Tailwind utility today, any
+// registered syntax tomorrow) plus the attribute line it was written on.
 // DERIVED from the one producer, so the fact shape can never drift from what
 // the facet actually attaches. The open record keeps it plain data for the
 // filter engine.

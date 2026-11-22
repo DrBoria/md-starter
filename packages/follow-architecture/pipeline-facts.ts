@@ -11,7 +11,7 @@ import type { Project, SourceFile } from "ts-morph";
 import { toRel } from "./utils/imports";
 import { loadSourceFile, collectCandidates, collectFileFacts, importNameModules } from "./entities/ast";
 import { attachToCandidates as attachCssFacts } from "./css";
-import { classifyValue } from "./css/core/values";
+import { classifyValue } from "./css/value/values";
 import { enrich as attachFrameworkFacts } from "./frameworks";
 import { attachCallDepth } from "./entities/ast/depth";
 import type { Arch } from "./entities/architecture";
@@ -45,12 +45,12 @@ const buildFileContext = (abs: string, arch: Arch, load: { sf: SourceFile; repoF
 	};
 };
 
-// A member written as a STRING is a CSS value when the grammar says so: a
-// theme's `section: '#182022'` is a `Hash`, `overlayBackground: 'rgba(0,0,0,.7)'`
+// A member written as a STRING is a CSS value when the grammar says so: an
+// object's `section: '#182022'` is a `Hash`, `overlayBackground: 'rgba(0,0,0,.7)'`
 // is a `Function`, `borderRadius: 'var(--radius)'` is a read. The classification
 // is css-tree's, so a colour written any of those ways is the same kind of fact
 // — and nothing here decides which of them a rule accepts. Members nest
-// (`theme.colors.section`), so the walk does too: every string member at ANY
+// (`spec.colors.section`), so the walk does too: every string member at ANY
 // depth gets the same grammar reading.
 type CssMember = (MemberFact | AnyMember) & { line?: number; css?: ReturnType<typeof classifyValue> };
 const classifyMembers = (members: readonly CssMember[] | undefined): void => {

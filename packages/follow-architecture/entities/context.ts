@@ -11,7 +11,7 @@ import type { Arch } from "./architecture";
 import type { FileFacts } from "./facts";
 import type { Facts } from "./kinds";
 import type { ResolveContext } from "../utils/imports";
-import type { ObjectLiteral } from "../css/core/scope-types";
+import type { ObjectLiteral } from "../css/value/scope";
 
 // The file's facts plus the repo file list — the invariants' filter target.
 type RunFacts = Facts;

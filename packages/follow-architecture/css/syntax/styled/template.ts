@@ -3,12 +3,12 @@
 // The TEMPLATE reader: a tagged template's CSS text, plus the map back to the
 // TypeScript expressions it quotes. This is syntax-agnostic — it reads the
 // template's literal parts and spans, whatever the tag is called. The CONTENT
-// gate (is this CSS at all?) lives with the `css` syntax provider
-// (`syntax/gate`); this only reads what is there.
+// gate (is this CSS at all?) lives with the `css` language (`syntax/css/gate`);
+// this only reads what is there.
 
 import { Node, type Expression, type TaggedTemplateExpression } from "ts-morph";
-import { SK } from "../../entities/ast/tree";
-import { climbFrom } from "../../entities/ast/climb";
+import { SK } from "../../../entities/ast/tree";
+import { climbFrom } from "../../../entities/ast/climb";
 
 // One expression a template quotes, with the position its blanks occupy in the
 // substituted text. The link back to TypeScript is a POSITION, not a marker.

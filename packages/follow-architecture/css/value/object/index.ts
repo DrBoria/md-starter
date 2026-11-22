@@ -1,42 +1,53 @@
 "use strict";
 
-// THE PATH answers: what a NAME or a member chain folds to — a map's own bound
-// variable, a theme path (the providers), a local value, an indexed theme object,
-// or a runtime-dynamic value. Split out of `expression.ts` (which keeps the
-// branch/collection dispatch) because this block depends on no folding logic.
+// WHAT A NAME OR A MEMBER CHAIN READS: a map's own bound variable, a path into
+// an object literal, a local value, a dynamic index over an object, or a value
+// only the runtime knows. The path walk itself lives in `./path` and the dynamic
+// index in `./members`; this module is the dispatch that chooses between them.
 //
-// A provider path is handled BEFORE the dynamic test, so `theme.colors.typo` is a
-// reported problem, not a silently dynamic value.
+// A path is handled BEFORE the dynamic test, so a path that simply does not
+// exist (`spec.colors.typo`) is a reported problem, not a silently dynamic value.
 
 import { Node } from "ts-morph";
-import { chainPath, initializerOf, providerAnswer, providerMemberValues, providerValueOf, rootIdentifierOf, unwrap } from "./theme-value";
-import { nameRootOf } from "./directive";
-import { firstLine, oneValue, noValue, dynamicValue, absentValue, type Bindings, type ValueAnswer } from "./answers";
-import type { Scope } from "../core/scope-types";
+import { chainPath, initializerOf, rootIdentifierOf, unwrap } from "./node";
+import { pathReadings, pathValueOf } from "./path";
+import { objectMemberValues } from "./members";
+import { oneValue, noValue, dynamicValue, absentResult, type Bindings, type ValueResult } from "../pieces";
+import type { Scope } from "../scope";
+import { firstLine } from "../../../utils/text";
+
+// The identifier a member chain starts from, when the whole chain is a static
+// path (`sizes.desktop.width` → `sizes`); otherwise there is no name to follow.
+const nameRootOf = (node: Node): Node | null => {
+	const path = chainPath(node);
+	const root = rootIdentifierOf(node);
+
+	return path && Node.isIdentifier(root) ? root : null;
+};
 
 // A local value: a `const`'s literal initializer, or a path through a local
 // object literal (`const sizes = {...}; sizes.desktop.width`). Only statically
 // readable shapes qualify; anything else is answered with `null`.
-const ownValueAnswer = (node: Node): ValueAnswer | null => {
+const localPathRead = (node: Node): ValueResult | null => {
 	const path = chainPath(node);
 	const root = nameRootOf(node);
 	if (!path || !root) return null;
-	const value = providerValueOf(initializerOf(root), path.slice(1), new Set());
+	const value = pathValueOf(initializerOf(root), path.slice(1), new Set());
 
 	return value === null ? null : oneValue(value);
 };
 
-// Dynamic indexing: `theme.zIndex[$zIndex]` has no static key, so EVERY member of
-// the indexed theme object is a possible reading. Enumerating them is the answer;
-// a static-string key is a plain path and is handled by `chainPath`.
+// Dynamic indexing: `spec.zIndex[$zIndex]` has no static key, so EVERY member of
+// the indexed object is a possible reading. Enumerating them is the reading; a
+// static-string key is a plain path and is handled by `chainPath`.
 // eslint-disable-next-line md-code-utils/utils-uniqueness -- reads a member index, not a write
-const indexedAnswer = (node: Node, scope: Scope): ValueAnswer | null => {
+const indexedPathRead = (node: Node, scope: Scope): ValueResult | null => {
 	if (!Node.isElementAccessExpression(node)) return null;
 	const argument = node.getArgumentExpression();
 	if (!argument || Node.isStringLiteral(argument) || Node.isNumericLiteral(argument)) return null;
 	const path = chainPath(unwrap(node.getExpression()));
 	if (!path) return null;
-	const readings = providerMemberValues(path, scope);
+	const readings = objectMemberValues(path, scope);
 	if (!readings.length) return noValue({ kind: "index-unreadable", text: firstLine(node.getText()) });
 
 	return { values: readings, problems: [] };
@@ -71,22 +82,22 @@ const isDynamicNode = (node: Node): boolean => {
 };
 
 // The named readings in priority order: a map's own variable
-// (`.map((col) => \`${col}\`)`), a theme path, then a local value. Null when the
-// node names none of them.
-const namedAnswer = (node: Node, scope: Scope, bindings: Bindings): ValueAnswer | null => {
+// (`.map((col) => `${col}`)`), a path into an object, then a local value. Null
+// when the node names none of them.
+const namedPathRead = (node: Node, scope: Scope, bindings: Bindings): ValueResult | null => {
 	const path = chainPath(node);
 	if (!path) return null;
 	if (path.length === 1 && bindings.has(path[0])) return oneValue(bindings.get(path[0]) ?? "");
-	const themed = providerAnswer(path, scope);
-	if (themed) return absentValue(themed);
+	const read = pathReadings(path, scope);
+	if (read) return absentResult(read);
 
-	return ownValueAnswer(node);
+	return localPathRead(node);
 };
 
-const pathAnswer = (node: Node, scope: Scope, bindings: Bindings): ValueAnswer => {
-	const named = namedAnswer(node, scope, bindings);
+const pathValue = (node: Node, scope: Scope, bindings: Bindings): ValueResult => {
+	const named = namedPathRead(node, scope, bindings);
 	if (named) return named;
-	const indexed = indexedAnswer(node, scope);
+	const indexed = indexedPathRead(node, scope);
 	if (indexed) return indexed;
 	if (isDynamicNode(node)) return dynamicValue();
 	if (Node.isCallExpression(node) || Node.isNewExpression(node)) return noValue({ kind: "call", text: firstLine(node.getText()) });
@@ -94,4 +105,4 @@ const pathAnswer = (node: Node, scope: Scope, bindings: Bindings): ValueAnswer =
 	return noValue({ kind: "unresolved-expr", text: firstLine(node.getText()) });
 };
 
-export { pathAnswer };
+export { pathValue };
