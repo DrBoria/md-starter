@@ -78,6 +78,10 @@ const sections = [
         name: "Navigation",
         components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/sections/default/navigation")),
       },
+      {
+        name: "Data Display",
+        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/sections/default/data-display")),
+      },
     ],
   },
   {
@@ -148,6 +152,15 @@ module.exports = {
       },
     },
     resolve: {
+      /*
+       * The copied code-diff modules use ESM-style `.js` specifiers that point
+       * at `.ts`/`.tsx` sources (the original package's convention). Map them
+       * for webpack exactly like TypeScript/Vite already do.
+       */
+      extensionAlias: {
+        ".js": [".ts", ".tsx", ".js"],
+        ".mjs": [".mts", ".mjs"],
+      },
       alias: {
         "react-native$": "react-native-web",
         components: path.resolve(__dirname, "../../packages/components"),

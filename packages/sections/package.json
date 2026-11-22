@@ -16,6 +16,21 @@
       "types": "./dist/types/default/navigation/HamburgerMenu/index.d.ts",
       "import": "./dist/hamburger-menu.js",
       "default": "./dist/hamburger-menu.js"
+    },
+    "./code-diff": {
+      "types": "./dist/types/default/data-display/CodeDiff/CodeDiff.d.ts",
+      "import": "./dist/code-diff.js",
+      "default": "./dist/code-diff.js"
+    },
+    "./code-diff/model": {
+      "types": "./dist/types/default/data-display/CodeDiff/index.d.ts",
+      "import": "./dist/code-diff-model.js",
+      "default": "./dist/code-diff-model.js"
+    },
+    "./code-diff/interface": {
+      "types": "./dist/types/default/data-display/CodeDiff/interface-types.d.ts",
+      "import": "./dist/code-diff-interface.js",
+      "default": "./dist/code-diff-interface.js"
     }
   },
   "typesVersions": {
@@ -25,12 +40,22 @@
       ],
       "hamburger-menu": [
         "./dist/types/default/navigation/HamburgerMenu/index.d.ts"
+      ],
+      "code-diff": [
+        "./dist/types/default/data-display/CodeDiff/CodeDiff.d.ts"
+      ],
+      "code-diff/model": [
+        "./dist/types/default/data-display/CodeDiff/index.d.ts"
+      ],
+      "code-diff/interface": [
+        "./dist/types/default/data-display/CodeDiff/interface-types.d.ts"
       ]
     }
   },
   "description": "",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "lint": "eslint . && stylelint '**/*.{css,ts,tsx}' && tsc --noEmit",
     "lint:fix": "eslint . --fix && stylelint '**/*.{css,ts,tsx}' --fix",
     "build": "vite build && tsc -p tsconfig.build.json"
@@ -59,12 +84,15 @@
     "eslint-plugin-jsx-a11y": "^6.0.0",
     "eslint-plugin-react": "^7.0.0",
     "eslint-plugin-react-hooks": "^4.0.0",
+    "jsdom": "^31.0.1",
     "prettier": "^3.3.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "styled-components": "^6.6.0",
     "typescript": "^5.5.4",
-    "vite": "^8.3.8"
+    "vite": "^8.3.8",
+    "vitest": "^4",
+    "@testing-library/react": "^16.3.3"
   },
   "peerDependencies": {
     "react": ">=18 <20",
