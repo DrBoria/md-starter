@@ -103,7 +103,6 @@ const lineOf = (node, sourceFile, atEnd = false) => {
 const isClassLikeNode = (node) => {
 	const k = nodeKind(node);
 	if (k === undefined) return false;
-	const { SyntaxKind } = require("ts-morph");
 	return k === SyntaxKind.ClassDeclaration || k === SyntaxKind.ClassExpression;
 };
 
@@ -119,7 +118,6 @@ const resolveType = (node) => {
 const inferType = (node) => {
 	try {
 		const k = nodeKind(node);
-		const { SyntaxKind } = require("ts-morph");
 
 		// `expr as T` — the assertion carries the intended type.
 		if (k === SyntaxKind.AsExpression || k === SyntaxKind.TypeAssertionExpression) {
@@ -212,7 +210,6 @@ const objectLiteralMembers = (objectLiteralNode, sourceFile?) => {
 		}
 
 		const k = nodeKind(initializer);
-		const { SyntaxKind } = require("ts-morph");
 		if (k === SyntaxKind.ArrowFunction || k === SyntaxKind.FunctionExpression) {
 			let body = call(initializer, "getBody");
 			// `() => ({ ... })` — the object literal is wrapped in parens.
@@ -244,7 +241,6 @@ const objectLiteralMembers = (objectLiteralNode, sourceFile?) => {
 const extractClassLike = (node, { name, exported, sourceFile, isInterface }) => {
 	const properties = [];
 	const methods = [];
-	const { SyntaxKind } = require("ts-morph");
 
 	// `interface Box<T> { value: T }` and `interface Box<U> { value: U }` are the
 	// same shape. A declared type parameter is a HOLE, not a name, so every type
@@ -395,7 +391,6 @@ const extractClassLike = (node, { name, exported, sourceFile, isInterface }) => 
 // instance types (e.g. `Instance<typeof Model>`) — the generated type of a
 // store, not a hand-written shape — so they are not extracted.
 const extractTypeAlias = (node, { name, exported, sourceFile }) => {
-	const { SyntaxKind } = require("ts-morph");
 	const typeNode = call(node, "getTypeNode");
 	if (!typeNode) return null;
 
@@ -547,7 +542,6 @@ const parseAndExtract = (file, options: any = {}) => {
 		return mods.some((m) => String(call(m, "getText")).split(/\s+/).includes("export"));
 	};
 
-	const { SyntaxKind } = require("ts-morph");
 	const seen = new Set();
 	const push = (entity) => {
 		if (seen.has(entity.id)) return;

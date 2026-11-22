@@ -19,6 +19,12 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import { createRequire } from "node:module";
+
+// The lazy CommonJS loader the dev fallback needs. `createRequire` keeps the
+// resolution inside this module without hiding a bare `require` call (the same
+// shape follow-architecture's bundle uses).
+const nodeRequire = createRequire(__filename);
 
 // The React source lives at report/user-report/src. When this module runs from
 // the compiled dist/ tree, __dirname is dist/report/user-report/build (four
@@ -96,10 +102,10 @@ const readPrebuiltBundle = () => {
 };
 
 // A package DIRECTORY, so that `react/jsx-runtime` still resolves inside it.
-const ROOT = (name) => path.dirname(require.resolve(`${name}/package.json`));
+const ROOT = (name) => path.dirname(nodeRequire.resolve(`${name}/package.json`));
 
 const compile = () => {
-	const esbuild = require("esbuild");
+	const esbuild = nodeRequire("esbuild");
 	const result = esbuild.buildSync({
 		entryPoints: [ENTRY],
 		bundle: true,
@@ -136,7 +142,7 @@ const compile = () => {
 // directory is derived from it rather than read out of `package.json`.
 const vendorDist = () => {
 	try {
-		return path.dirname(require.resolve("@md-code/code-diff/view", { paths: [__dirname] }));
+		return path.dirname(nodeRequire.resolve("@md-code/code-diff/view", { paths: [__dirname] }));
 	} catch {
 		return null;
 	}

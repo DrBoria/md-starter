@@ -1,4 +1,6 @@
 #!/usr/bin/env node
 "use strict";
 
-require("../main.js").run();
+import { run } from "../main.js";
+
+run();

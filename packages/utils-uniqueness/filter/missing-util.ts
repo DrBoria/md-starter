@@ -4,7 +4,7 @@ import { TIER, DEFAULT_MIN_CLUSTER, MIN_PAIR_FLOOR, CANON_CONF_FLOOR } from "../
 
 import { pascalWords } from "../normalize/words.js";
 import { matchStructure } from "../matcher/structure.js";
-import { matchAst } from "../matcher/ast.js";
+import { matchAst } from "../matcher/tree.js";
 import { matchControlFlow } from "../matcher/control-flow.js";
 import { signatureOf } from "../normalize/subtree.js";
 

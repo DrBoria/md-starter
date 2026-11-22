@@ -21,12 +21,22 @@
 // the engine's matchers do.
 
 import { SIGNAL, SIGNAL_ORDER } from "../../constants";
+import * as propertiesModel from "./properties/model";
+import * as propertiesText from "./properties/text";
+import * as methodsModel from "./methods/model";
+import * as methodsText from "./methods/text";
+import * as signatureModel from "./signature/model";
+import * as signatureText from "./signature/text";
+import * as valuesModel from "./values/model";
+import * as valuesText from "./values/text";
+import * as inheritanceModel from "./inheritance/model";
+import * as inheritanceText from "./inheritance/text";
 
-const properties = { key: SIGNAL.Properties, model: require("./properties/model"), text: require("./properties/text") };
-const methods = { key: SIGNAL.Methods, model: require("./methods/model"), text: require("./methods/text") };
-const signature = { key: SIGNAL.Signature, model: require("./signature/model"), text: require("./signature/text") };
-const values = { key: SIGNAL.Values, model: require("./values/model"), text: require("./values/text") };
-const inheritance = { key: SIGNAL.Inheritance, model: require("./inheritance/model"), text: require("./inheritance/text") };
+const properties = { key: SIGNAL.Properties, model: propertiesModel, text: propertiesText };
+const methods = { key: SIGNAL.Methods, model: methodsModel, text: methodsText };
+const signature = { key: SIGNAL.Signature, model: signatureModel, text: signatureText };
+const values = { key: SIGNAL.Values, model: valuesModel, text: valuesText };
+const inheritance = { key: SIGNAL.Inheritance, model: inheritanceModel, text: inheritanceText };
 
 const BY_KEY = new Map<string, any>([
 	[properties.key, properties],

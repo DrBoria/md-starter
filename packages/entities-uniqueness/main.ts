@@ -3,6 +3,11 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { createRequire } from "node:module";
+
+// The overview bundle is loaded lazily so the ESLint rule never touches esbuild;
+// `createRequire` keeps it out of the module's import graph.
+const lazyRequire = createRequire(__filename);
 
 import { findRepoRoot, isIgnored, DEFAULT_EXTS, DEFAULT_IGNORE_DIRS, loadRuleOptions, loadCatalog } from "./config";
 import { walk, relPosix, writeJson } from "./utils";
@@ -333,7 +338,7 @@ const main = async (argv) => {
 	}
 
 	if (args.overview) {
-		const { collectOverviewData, writeOverview } = require("./report/user-report");
+		const { collectOverviewData, writeOverview } = lazyRequire("./report/user-report");
 		const comp = { ...result, ignoredMembers: config.ignoredMembers, tuning: config.tuning };
 		const data = collectOverviewData({ comp, repoRoot: config.root, config, catalogPath: exportPath });
 		const written = writeOverview(data, resolveAgainst(args.overview, config.root));

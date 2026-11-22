@@ -1,13 +1,17 @@
 "use strict";
 
+import { createRequire } from "node:module";
 import { normalizeOptions } from "../config.js";
 import { cssTextToStyles, styleObjectToText, mergeProfiles } from "../normalize/style.js";
 
+// Style playgrounds pull in tailwind/scss compilers: load on demand.
+const lazyRequire = createRequire(__filename);
+
 const PLAYGROUNDS = {
-	tailwind: () => require("./tailwind.js"),
-	scss: () => require("./scss.js"),
-	"styled-components": () => require("./styled-components.js"),
-	styled: () => require("./styled-components.js"),
+	tailwind: () => lazyRequire("./tailwind.js"),
+	scss: () => lazyRequire("./scss.js"),
+	"styled-components": () => lazyRequire("./styled-components.js"),
+	styled: () => lazyRequire("./styled-components.js"),
 };
 
 const cache = new Map();

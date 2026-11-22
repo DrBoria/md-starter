@@ -1,8 +1,9 @@
 "use strict";
 
+import { createRequire } from "node:module";
 import { normalizeOptions } from "../config.js";
-import { buildStylesheet } from "./style-entrypoint.js";
-import { buildStyledResolver } from "../normalize/style-resolver.js";
+import { buildStylesheet } from "./style.js";
+import { buildStyledResolver } from "../normalize/resolver.js";
 
 let styledResolver = null;
 const withStyledResolver = (opts) => {
@@ -10,10 +11,14 @@ const withStyledResolver = (opts) => {
 	return styledResolver ? { ...opts, styledResolver } : opts;
 };
 
+// Playgrounds are heavy (jsdom, TypeScript AST): load one only when its
+// framework is actually seen, so the ESLint rule stays cheap.
+const lazyRequire = createRequire(__filename);
+
 const PLAYGROUNDS = {
-	react: () => require("./react.js"),
-	angular: () => require("./angular.js"),
-	vue: () => require("./vue.js"),
+	react: () => lazyRequire("./react.js"),
+	angular: () => lazyRequire("./angular.js"),
+	vue: () => lazyRequire("./vue.js"),
 };
 
 const cache = new Map();

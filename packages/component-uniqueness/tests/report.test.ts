@@ -149,7 +149,7 @@ describe("collectOverviewData", () => {
 	});
 
 	it("the structure board pairs interactive elements the way the engine does", async () => {
-		const { rowSim } = await import("../report/user-report/src/domain/snapshot-board");
+		const { rowSim } = await import("../report/user-report/src/domain/snapshot");
 		// input ↔ button: two controls are the SAME kind of thing (the engine's
 		// interactive rule). Without it a real duplicate showed an empty board.
 		expect(rowSim({ tag: "input" }, { tag: "button" })).toBe(1);
@@ -162,7 +162,7 @@ describe("collectOverviewData", () => {
 		const comp = await buildComp();
 		const config = buildConfig();
 		const data = collectOverviewData({ comp, repoRoot: pluginDir, config, candidates: comp.candidates });
-		const { buildSnapshotBoard } = await import("../report/user-report/src/domain/snapshot-board");
+		const { buildSnapshotBoard } = await import("../report/user-report/src/domain/snapshot");
 
 		let checked = 0;
 		for (const pair of data.pairs) {

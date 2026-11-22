@@ -7,9 +7,9 @@
 // `{ name, makeTest(tuning) }` that produces such a test from the tuning.
 // A match survives only if no filter rejects it.
 
-import * as dropInheritance from "./drop-inheritance.js";
-import * as dropUsages from "./drop-usages.js";
-import * as dropStoreLinked from "./drop-store-linked.js";
+import * as dropInheritance from "./inheritance.js";
+import * as dropUsages from "./usages.js";
+import * as dropStoreLinked from "./store-linked.js";
 import * as frameworkResidual from "./framework-residual.js";
 
 const REGISTRY: any[] = [dropInheritance, dropUsages, dropStoreLinked, frameworkResidual];

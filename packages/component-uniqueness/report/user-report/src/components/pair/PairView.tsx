@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { SIGNALS } from "../../../../vocabulary/labels";
 import { usePairBoard } from "../../hooks/usePairBoard";
-import { buildSnapshotBoard } from "../../domain/snapshot-board";
+import { buildSnapshotBoard } from "../../domain/snapshot";
 import { PairTabs } from "./PairTabs";
 import { PairLegend } from "./PairLegend";
 import { PairBoard } from "./PairBoard";

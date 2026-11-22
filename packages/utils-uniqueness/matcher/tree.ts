@@ -1,6 +1,6 @@
 "use strict";
 
-import { matchBlocks, massOf } from "./ast-blocks.js";
+import { matchBlocks, massOf } from "./blocks.js";
 import { signatureOf } from "../normalize/subtree.js";
 import { GROUP_WEIGHT, RELIABILITY, saturate, combine, pieceEvidence } from "../evidence.js";
 

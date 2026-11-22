@@ -17,7 +17,7 @@
 // worth more (`FLOW_RARITY`), so two `try` blocks outrank five `call`s.
 
 import { signatureOf } from "../normalize/subtree";
-import { alignForms, alignWeighed, formOf, weightOf } from "./ast-align";
+import { alignForms, alignWeighed, formOf, weightOf } from "./align";
 
 const walk = (node, at) => {
 	if (!node) return;
@@ -190,4 +190,4 @@ const matchBlocks = (leftTree, rightTree) => {
 };
 
 export { matchBlocks, massOf };
-export { alignForms, alignWeighed, formOf, weightOf } from "./ast-align";
+export { alignForms, alignWeighed, formOf, weightOf } from "./align";

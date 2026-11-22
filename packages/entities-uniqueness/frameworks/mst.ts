@@ -17,8 +17,8 @@
 // of business names.
 
 import { SyntaxKind } from "ts-morph";
-import { canonicalMemberType } from "./mst-types";
-import { boundName, chainTop, chainSegments, propsOf, returnedObject, viewsOf, actionsOf } from "./mst-chain";
+import { canonicalMemberType } from "./types";
+import { boundName, chainTop, chainSegments, propsOf, returnedObject, viewsOf, actionsOf } from "./chain";
 
 // `t` is the conventional import alias, but any alias works — detect the real
 // one from the import declaration.
@@ -57,7 +57,7 @@ const lineOf = (node, sourceFile, atEnd = false) => {
 	return line;
 };
 
-// Canonical member types live in mst-types.ts (shared with the chain extractor).
+// Canonical member types live in types.ts (shared with the chain extractor).
 
 // Find every `t.model("Name", { ... })` call bound to a variable.
 const findModels = (sourceFile) => {

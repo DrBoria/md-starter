@@ -18,11 +18,19 @@
 // bundled for the browser through `src/components/matchers/index.js`.
 
 import { SIGNAL, SIGNAL_ORDER } from "../../constants";
+import * as signatureModel from "./signature/model";
+import * as signatureText from "./signature/text";
+import * as structureModel from "./structure/model";
+import * as structureText from "./structure/text";
+import * as controlFlowModel from "./control-flow/model";
+import * as controlFlowText from "./control-flow/text";
+import * as astModel from "./ast/model";
+import * as astText from "./ast/text";
 
-const signature = { key: SIGNAL.Signature, model: require("./signature/model"), text: require("./signature/text") };
-const structure = { key: SIGNAL.Structure, model: require("./structure/model"), text: require("./structure/text") };
-const controlFlow = { key: SIGNAL.ControlFlow, model: require("./control-flow/model"), text: require("./control-flow/text") };
-const ast = { key: SIGNAL.Ast, model: require("./ast/model"), text: require("./ast/text") };
+const signature = { key: SIGNAL.Signature, model: signatureModel, text: signatureText };
+const structure = { key: SIGNAL.Structure, model: structureModel, text: structureText };
+const controlFlow = { key: SIGNAL.ControlFlow, model: controlFlowModel, text: controlFlowText };
+const ast = { key: SIGNAL.Ast, model: astModel, text: astText };
 
 const BY_KEY = new Map<string, any>([
 	[signature.key, signature],

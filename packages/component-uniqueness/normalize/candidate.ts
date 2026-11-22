@@ -2,7 +2,7 @@
 
 import { normalizeDom } from "./dom.js";
 import { normalizeFramework } from "./framework.js";
-import { rawClassTokens } from "../playgrounds/framework-entrypoint.js";
+import { rawClassTokens } from "../playgrounds/framework.js";
 
 const buildCandidate = (comp, config) => ({
 	...comp,

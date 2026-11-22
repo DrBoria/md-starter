@@ -1,5 +1,11 @@
 "use strict";
 
+import { createRequire } from "node:module";
+
+// Each framework normalizer is loaded on demand, so a file that uses no
+// framework never pays for its normalizer; `createRequire` keeps the load lazy.
+const nodeRequire = createRequire(__filename);
+
 // Framework registry + dispatch.
 //
 // Each framework normalizer is a separate file exporting:
@@ -13,14 +19,14 @@
 // To add a framework: drop a file in this directory and add it to REGISTRY.
 
 const REGISTRY = {
-	zod: () => require("./zod"),
-	mobx: () => require("./mobx"),
-	mst: () => require("./mst"),
-	redux: () => require("./redux"),
-	zustand: () => require("./zustand"),
-	keystone: () => require("./keystone"),
-	apollo: () => require("./apollo"),
-	"class-validator": () => require("./class-validator"),
+	zod: () => nodeRequire("./zod"),
+	mobx: () => nodeRequire("./mobx"),
+	mst: () => nodeRequire("./mst"),
+	redux: () => nodeRequire("./redux"),
+	zustand: () => nodeRequire("./zustand"),
+	keystone: () => nodeRequire("./keystone"),
+	apollo: () => nodeRequire("./apollo"),
+	"class-validator": () => nodeRequire("./class-validator"),
 };
 
 const cache = new Map();

@@ -1,7 +1,7 @@
 "use strict";
 
 // The catalog's entity record, serialized once. Both the CLI catalog (main.ts
-// writeCatalog) and the self-maintained catalog (self-catalog.ts) persist the
+// writeCatalog) and the self-maintained catalog (self-registry.ts) persist the
 // SAME fields, so the shape is defined here once — a field added to the catalog
 // is added in one place, and the two writers can never drift apart.
 const serializeEntity = (e) => ({
@@ -29,7 +29,7 @@ const serializeEntity = (e) => ({
 
 // The catalog envelope shared by both writers: the run metadata plus the
 // serialized entities. The CLI catalog (main.ts) extends it with matches,
-// clusters, suggestions, …; the self-maintained catalog (self-catalog.ts) uses
+// clusters, suggestions, …; the self-maintained catalog (self-registry.ts) uses
 // it as-is. The common shape lives here so the two can never drift apart.
 const buildCatalogEnvelope = ({ root, weights, thresholds, files, entities }) => ({
 	generatedAt: new Date().toISOString(),

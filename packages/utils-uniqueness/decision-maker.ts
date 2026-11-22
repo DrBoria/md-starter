@@ -6,7 +6,7 @@
 // Everything this file compares a number against comes from ./constants — the
 // engine owns the ARITHMETIC, never the limits.
 
-const {
+import {
 	SIGNAL,
 	SIGNAL_ORDER,
 	TIER,
@@ -29,7 +29,7 @@ const {
 	COMPARISON_OPS,
 	LOGICAL_OPS,
 	TRASH_OPS,
-} = require("./constants");
+} from "./constants";
 import { combine, weighed } from "./evidence";
 
 // The comparison groups, in the order the report reads them. Never a bare
@@ -314,7 +314,7 @@ const walkTrash = (node, acc) => {
 };
 
 const isPurePredicateTree = (tree) => {
-	const acc = { kinds: new Set(), literals: [] };
+	const acc = { kinds: new Set<string>(), literals: [] };
 	walkTrash(tree, acc);
 	for (const k of acc.kinds) {
 		if (!PREDICATE_KINDS.has(k)) return { pure: false, acc };
@@ -386,7 +386,7 @@ const trashScore = (candidate) => {
 
 	// Predicate name + status-like field is a bonus, not a gate.
 	const name = String((candidate && candidate.name) || "");
-	if (field && PREDICATE_NAME_RE.test(name) && STATUS_FIELDS.has(field)) score += 10;
+	if (field && PREDICATE_NAME_RE.test(name) && STATUS_FIELDS.has(String(field))) score += 10;
 
 	return score;
 };

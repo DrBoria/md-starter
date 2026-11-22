@@ -2,7 +2,7 @@
 
 import { matchSignature } from "./signature";
 import { matchStructure } from "./structure";
-import { matchAst } from "./ast";
+import { matchAst } from "./tree";
 import { matchControlFlow } from "./control-flow";
 
 // For a partial candidate (a block inside a function body), restrict the

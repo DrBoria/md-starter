@@ -7,7 +7,7 @@
 // `var:const`) — and inside a block the children are aligned in order. A body of 40
 // statements where 12 are the same 12 statements has twelve shared pieces, not zero.
 //
-// One implementation feeds both the score and the page (`matcher/ast-blocks.js`), so
+// One implementation feeds both the score and the page (`matcher/blocks.js`), so
 // a block the board draws a lane for is a block the score counted.
 //
 // The model ships each tree as nested arrays
@@ -16,8 +16,8 @@
 // is the whole picture: rows, lanes and ranges are all derived from it — never from
 // comparing rows or from an exact-subtree hash.
 
-import { matchBlocks, formOf, massOf } from "../../../matcher/ast-blocks.js";
-import { matchAst } from "../../../matcher/ast.js";
+import { matchBlocks, formOf, massOf } from "../../../matcher/blocks.js";
+import { matchAst } from "../../../matcher/tree.js";
 import { correspondence, GROUP_WEIGHT, saturate, percentOf } from "../../../evidence.js";
 
 const countNodes = (node) => {

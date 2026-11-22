@@ -19,13 +19,25 @@
 // one model per signal; `describe` produces the CLI lines. No re-deciding here.
 
 import { SIGNAL, SIGNAL_ORDER } from "../../constants";
+import * as structureModel from "./structure/model";
+import * as structureText from "./structure/text";
+import * as stylesModel from "./styles/model";
+import * as stylesText from "./styles/text";
+import * as behaviorModel from "./behavior/model";
+import * as behaviorText from "./behavior/text";
+import * as a11yModel from "./a11y/model";
+import * as a11yText from "./a11y/text";
+import * as frameworkModel from "./framework/model";
+import * as frameworkText from "./framework/text";
+import * as nameModel from "./name/model";
+import * as nameText from "./name/text";
 
-const structure = { key: SIGNAL.Structure, model: require("./structure/model"), text: require("./structure/text") };
-const styles = { key: SIGNAL.Styles, model: require("./styles/model"), text: require("./styles/text") };
-const behavior = { key: SIGNAL.Behavior, model: require("./behavior/model"), text: require("./behavior/text") };
-const a11y = { key: SIGNAL.A11y, model: require("./a11y/model"), text: require("./a11y/text") };
-const framework = { key: SIGNAL.Framework, model: require("./framework/model"), text: require("./framework/text") };
-const name = { key: SIGNAL.Name, model: require("./name/model"), text: require("./name/text") };
+const structure = { key: SIGNAL.Structure, model: structureModel, text: structureText };
+const styles = { key: SIGNAL.Styles, model: stylesModel, text: stylesText };
+const behavior = { key: SIGNAL.Behavior, model: behaviorModel, text: behaviorText };
+const a11y = { key: SIGNAL.A11y, model: a11yModel, text: a11yText };
+const framework = { key: SIGNAL.Framework, model: frameworkModel, text: frameworkText };
+const name = { key: SIGNAL.Name, model: nameModel, text: nameText };
 
 const BY_KEY = new Map<string, any>([
 	[structure.key, structure],

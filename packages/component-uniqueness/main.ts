@@ -3,8 +3,13 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { createRequire } from "node:module";
 
-const {
+// The overview bundle is loaded lazily so the ESLint rule never touches esbuild;
+// `createRequire` keeps it out of the module's import graph.
+const lazyRequire = createRequire(__filename);
+
+import {
 	findRepoRoot,
 	isIgnored,
 	inComponentsFolder,
@@ -15,17 +20,17 @@ const {
 	normalizeOptions,
 	loadRegistry,
 	loadCatalog,
-} = require("./config");
+} from "./config";
 import { walk, writeCatalog } from "./utils";
-import { parseComponents as parseComponentsViaEntrypoint, parseElements as parseElementsViaEntrypoint, parseParts as parsePartsViaEntrypoint } from "./playgrounds/framework-entrypoint.js";
+import { parseComponents as parseComponentsViaEntrypoint, parseElements as parseElementsViaEntrypoint, parseParts as parsePartsViaEntrypoint } from "./playgrounds/framework.js";
 import { buildCandidate, buildElementCandidate } from "./normalize/candidate.js";
 import { tagAffinity } from "./normalize/dom.js";
 import { matchSignals } from "./matcher";
 import { getFrameworkMatcher } from "./matcher/framework";
 import { decide, bestOf } from "./decision-maker";
-import * as dropUsages from "./filter/drop-usages";
-import * as dropChildElement from "./filter/drop-child-element";
-import * as dropNoStructure from "./filter/drop-no-structure";
+import * as dropUsages from "./filter/usages";
+import * as dropChildElement from "./filter/child-element";
+import * as dropNoStructure from "./filter/no-structure";
 import { findMissingComponents } from "./filter/missing-component";
 import { renderComponentReport } from "./report";
 import * as log from "./logger";
@@ -438,7 +443,7 @@ const stageLog = (enabled) => {
 // prints, drawn side-by-side on code-diff. Required lazily so the ESLint rule
 // never pulls in esbuild / React.
 const writeOverviewFor = (comp, outFlag, repoRoot, config) => {
-	const { collectOverviewData, writeOverview } = require("./report/user-report");
+	const { collectOverviewData, writeOverview } = lazyRequire("./report/user-report");
 	const data = collectOverviewData({ comp, repoRoot, config, candidates: comp.candidates ?? [] });
 	const outPath = path.isAbsolute(outFlag) ? outFlag : path.resolve(repoRoot, outFlag);
 	const written = writeOverview(data, outPath);
@@ -541,7 +546,7 @@ const main = async () => {
 	if (args.rawHtml) config.rawHtml = true;
 	if (args.parts) config.parts = true;
 	if (args.log) log.enable(args.log);
-	await require("./playgrounds/style-entrypoint.js").whenReady(config);
+	await lazyRequire("./playgrounds/style.js").whenReady(config);
 	const rootMarkers = config.rootMarkers;
 	const repoRoot = args.repoRoot ? path.resolve(cwd, args.repoRoot) : findRepoRoot(cwd, rootMarkers) || cwd;
 

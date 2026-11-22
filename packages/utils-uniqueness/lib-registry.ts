@@ -1,5 +1,12 @@
 "use strict";
 
+import { createRequire } from "node:module";
+
+// Optional resolution (ts-morph/typescript, dependency package.json) is done
+// lazily and gracefully; `createRequire` keeps those probes out of the import
+// graph without hiding a bare `require` call.
+const nodeRequire = createRequire(__filename);
+
 // Lib registry for `proposeFromLib`: an inventory of named exports of the
 // project's installed dependencies, so a duplicate report can suggest
 // "consider `sortBy` from `lodash`" instead of (or on top of) the local
@@ -75,7 +82,7 @@ const resolveTypesEntry = (pkgDir, pkg, name, root) => {
 	// @types/<name> companion (lodash, express, …): the types live in a
 	// separate package, so the entry is @types/<name>/index.d.ts.
 	try {
-		const typesPkg = require.resolve(`@types/${name}/package.json`, { paths: [root] });
+		const typesPkg = nodeRequire.resolve(`@types/${name}/package.json`, { paths: [root] });
 		const typesDir = path.dirname(typesPkg);
 		const t = JSON.parse(fs.readFileSync(typesPkg, "utf8"));
 		for (const f of [t.types, t.typings, "index.d.ts"]) {
@@ -236,8 +243,8 @@ const buildLibRegistry = (root) => {
 	let budgetHit = false;
 	let { Project, ts }: any = {};
 	try {
-		({ Project } = require("ts-morph"));
-		ts = require("typescript");
+		({ Project } = nodeRequire("ts-morph"));
+		ts = nodeRequire("typescript");
 	} catch (err) {
 		warn(render(CODE.LibRegistryUnavailable, { reason: err && err.message ? err.message : err }));
 
@@ -252,7 +259,7 @@ const buildLibRegistry = (root) => {
 			break;
 		}
 		try {
-			const pkgJsonPath = require.resolve(`${name}/package.json`, { paths: [fromDir, root] });
+			const pkgJsonPath = nodeRequire.resolve(`${name}/package.json`, { paths: [fromDir, root] });
 			const depPkg = JSON.parse(fs.readFileSync(pkgJsonPath, "utf8"));
 			const dtsPath = resolveTypesEntry(path.dirname(pkgJsonPath), depPkg, name, root);
 			if (!dtsPath) {

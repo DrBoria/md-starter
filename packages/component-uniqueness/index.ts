@@ -2,7 +2,7 @@
 
 import * as path from "node:path";
 
-const {
+import {
 	normalizeOptions,
 	inComponentsFolder,
 	canSeeCanon,
@@ -11,9 +11,9 @@ const {
 	loadCatalog,
 	RULE_NAME,
 	RULE_SHORT,
-} = require("./config");
+} from "./config";
 import { refreshCatalog } from "./self-catalog";
-import { parseComponents, parseElements, setLiveSource } from "./playgrounds/framework-entrypoint.js";
+import { parseComponents, parseElements, setLiveSource } from "./playgrounds/framework.js";
 import { buildCandidate, buildElementCandidate } from "./normalize/candidate.js";
 import { matchSignals } from "./matcher";
 import { getFrameworkMatcher } from "./matcher/framework";

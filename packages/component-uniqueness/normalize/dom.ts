@@ -1,6 +1,6 @@
 "use strict";
 
-import { render } from "../playgrounds/framework-entrypoint.js";
+import { render } from "../playgrounds/framework.js";
 import { isLayoutProp } from "./style.js";
 
 const HTML_TAGS = new Set([

@@ -5,7 +5,7 @@ import * as path from "node:path";
 
 import { loadCatalog, isIgnored, RULE_NAME, RULE_SHORT } from "./config";
 import { extractEntities, matchEntityAgainst, applyFilters, dedupPairs } from "./main";
-import { refreshCatalog } from "./self-catalog";
+import { refreshCatalog } from "./self-registry";
 import { resolveTuning } from "./tuning";
 
 const DEFAULT_EXPORT = "reports/entities-catalog.json";

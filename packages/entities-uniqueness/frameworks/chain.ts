@@ -11,7 +11,7 @@
 // identifiers resolved against the file's own models first.
 
 import { SyntaxKind } from "ts-morph";
-import { canonicalMemberType } from "./mst-types";
+import { canonicalMemberType } from "./types";
 
 const call = (node, method, ...args) => (node && typeof node[method] === "function" ? node[method](...args) : undefined);
 

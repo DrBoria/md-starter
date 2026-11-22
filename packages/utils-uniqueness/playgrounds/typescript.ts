@@ -859,5 +859,7 @@ const toPlainTree = (node) => {
 };
 
 const available = () => true;
-const whenReady = async (_config?) => {};
+// Nothing to warm up for the TypeScript playground; kept as an async no-op so
+// the shared entrypoint can `await whenReady()` uniformly.
+const whenReady = async (_config?) => undefined;
 export { available, whenReady, parseFunctions, parseParts, setLiveSource, setTsConfig, functionName, toPlainTree };

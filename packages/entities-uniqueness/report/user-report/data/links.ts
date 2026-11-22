@@ -20,7 +20,7 @@
 //   inheritance  the extends / implements bases, and the alias target
 
 import { wordOf } from "./word";
-import { valuesLinks } from "./values-links";
+import { valuesLinks } from "./values";
 import { typesAgree } from "../../../matcher/type-key";
 
 // THE COLOR MODEL: a correspondence is a DUPLICATE — red, with the percent it

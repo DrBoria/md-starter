@@ -86,7 +86,6 @@ const FIELD_TYPE = {
 // The builder callee of a field initializer (`text({ ... })` → "text").
 const fieldBuilderOf = (initializer) => {
 	if (!initializer) return null;
-	const { SyntaxKind } = require("ts-morph");
 	if (initializer.getKind() !== SyntaxKind.CallExpression) return null;
 	const expr = initializer.getExpression();
 	if (!expr || expr.getKind() !== SyntaxKind.Identifier) return null;
@@ -94,7 +93,6 @@ const fieldBuilderOf = (initializer) => {
 };
 
 const flattenMembers = (objectLiteralNode) => {
-	const { SyntaxKind } = require("ts-morph");
 	const members = [];
 	for (const member of objectLiteralNode.getProperties()) {
 		const name = member.getName();

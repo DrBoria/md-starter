@@ -1,7 +1,7 @@
 "use strict";
 
 // Canonical MST member types — shared by the model extractor (mst.ts) and the
-// composition-chain extractor (mst-chain.ts). `t.boolean` → "boolean",
+// composition-chain extractor (chain.ts). `t.boolean` → "boolean",
 // `t.maybeNull(X)` → "X?", `t.array(X)` → "X[]", `t.late(() => X)` → "X",
 // `t.frozen<T>()` / `passthrough<T>()` → "T".
 

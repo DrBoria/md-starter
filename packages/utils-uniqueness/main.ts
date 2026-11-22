@@ -4,7 +4,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-const {
+import {
 	pickRepoRoot,
 	isIgnored,
 	inUtilsFolder,
@@ -14,14 +14,14 @@ const {
 	normalizeOptions,
 	loadRegistry,
 	loadCatalog,
-} = require("./config");
+} from "./config";
 import { walk, writeCatalog, slimRecord, dedupeAndSort } from "./utils";
 import { parseFunctions, parseParts, setTsConfig, whenReady } from "./playgrounds/typescript.js";
 import { buildCandidate, buildPartCandidate } from "./normalize/candidate.js";
 import { matchSignals } from "./matcher";
 import { decide, isTrash, trashScore } from "./decision-maker";
-import * as dropUsages from "./filter/drop-usages";
-import * as dropNoStructure from "./filter/drop-no-structure";
+import * as dropUsages from "./filter/usages";
+import * as dropNoStructure from "./filter/no-structure";
 import { findMissingUtils } from "./filter/missing-util";
 import { clusterAppPairs } from "./filter/app-pairs";
 import { splitTrashClusters, collectTrashClusters, trashClusterName } from "./filter/trash";
@@ -31,7 +31,7 @@ import { describeComp } from "./report/errorTypes";
 import { render } from "./report/errorTypes/codes";
 import { OUTCOME, TIER, SIMILAR_FANOUT_CAP, SIZE_RATIO, MIN_PART_CANON_NODES, CODE } from "./constants";
 import { collectOverviewData, writeOverview } from "./report/user-report";
-import * as log from "./report/logger";
+import * as log from "./logger";
 import { say, warn, fail, crash, writeText, setQuiet, kb } from "./report/output";
 import { takeNotices, peekNotices } from "./report/notices";
 

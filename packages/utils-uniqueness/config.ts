@@ -2,23 +2,22 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { pathToFileURL } from "node:url";
 import { minimatch } from "minimatch";
 
 import { notice } from "./report/notices";
 import { render } from "./report/errorTypes/codes";
-const {
-	DEFAULT_EXTS,
-	DEFAULT_IGNORE_DIRS,
-	DEFAULT_ROOT_MARKERS,
-	DEFAULT_TEST_EXCLUDES,
-	RULE_NAME,
-	RULE_SHORT,
-	FLAT_CANDIDATES,
-	LEGACY_CANDIDATES,
-	CODE,
-} = require("./constants");
-
-
+import {
+        DEFAULT_EXTS,
+        DEFAULT_IGNORE_DIRS,
+        DEFAULT_ROOT_MARKERS,
+        DEFAULT_TEST_EXCLUDES,
+        RULE_NAME,
+        RULE_SHORT,
+        FLAT_CANDIDATES,
+        LEGACY_CANDIDATES,
+        CODE,
+} from "./constants";
 // "out" is the default VS Code extension build dir (vsce pack / F5); "coverage"
 // is the standard test-output dir. The walker does not read .gitignore, so
 // common build-artifact names must be listed here explicitly.

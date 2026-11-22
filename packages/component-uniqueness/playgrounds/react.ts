@@ -2,6 +2,7 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { createRequire } from "node:module";
 import * as ts from "typescript";
 import { entries } from "remeda";
 import * as style from "../normalize/style.js";
@@ -271,7 +272,7 @@ const readCompilerOptions = (configPath) => {
 	if (optionsCache.has(configPath)) return optionsCache.get(configPath);
 	let options = { allowJs: true };
 	try {
-		const parsed = ts.getParsedCommandLineOfConfigFile(configPath, {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} });
+		const parsed = ts.getParsedCommandLineOfConfigFile(configPath, {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => undefined });
 		if (parsed) options = { ...parsed.options, allowJs: true };
 	} catch {
 		options = { allowJs: true };
@@ -1031,12 +1032,15 @@ const parseComponents = (fileAbs, canonicalNames, opts) => {
 	return out;
 };
 
+// jsdom is optional: a missing install degrades to HTML-string parsing.
+const lazyRequire = createRequire(__filename);
+
 let JSDOM = null;
 
 const loadJSDOM = () => {
 	if (JSDOM) return JSDOM;
 	try {
-		JSDOM = require("jsdom").JSDOM;
+		JSDOM = lazyRequire("jsdom").JSDOM;
 	} catch {
 		JSDOM = null;
 	}
