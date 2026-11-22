@@ -938,20 +938,26 @@ invariants:
           description: "`{what}` writes `{prop}` whose value never reaches a concrete reading (`{kind}`) — a part could not be resolved (README §5.6)."
           fix:
             message: "Walk the value to the bottom: every `var(--…)` must be declared (ThemeProviderWrapper), every `calc()` well-formed, and every expression statically readable."
-      # d) a RAW typed length or colour (absorbed no-raw-values + motion). The
-      #    UNITLESS ZERO is a number, not a dimension, so it never reaches here;
-      #    the few exceptions below are values that are not a rhythm/gap/colour a
-      #    theme owns (a full box, a viewport unit). FLAG: this is the one place
-      #    the config still names CSS values, because "is this number a theme
-      #    value?" has no grammar-only answer.
+      # d) a RAW typed value (absorbed no-raw-values + motion). This covers a
+      #    length (`16px`), a colour (`#fff`), a bare NUMBER (`z-index: 1`,
+      #    `opacity: .5`) and a PERCENTAGE (`width: 33%`): the parser's `kind`
+      #    is the fact, so a unitless number cannot slip past a `dimension`-only
+      #    filter. The few exceptions below are values that are not a
+      #    rhythm/gap/colour a theme owns (a full box, a viewport unit, a full
+      #    turn). FLAG: this is the one place the config still names CSS values,
+      #    because "is this number a theme value?" has no grammar-only answer.
       - css:
           templates:
             any:
               literals:
                 any:
-                  kind: { in: [dimension, hash] }
+                  kind: { in: [dimension, hash, number, percentage] }
                   text: { notIn: ["0", "1px", "100%", "50%", "100vh", "100vw", "1fr", "50vh", "50vw", "0deg", "360deg"] }
-                  prop: { notIn: [transition, transition-duration, transition-delay, transition-timing-function, animation, animation-duration, animation-delay, animation-timing-function, animation-iteration-count] }
+                  # Motion values are theme-owned FRAGMENTS (README §4.3), not
+                  # typed singles. `flex-*`, `order` and grid placement are the
+                  # component's own STRUCTURE the README lets it decide (§4.4);
+                  # `z-index` is NOT here — a layer is `zIndex.*`, so it fires.
+                  prop: { notIn: [transition, transition-duration, transition-delay, transition-timing-function, animation, animation-duration, animation-delay, animation-timing-function, animation-iteration-count, flex, flex-grow, flex-shrink, flex-basis, order, grid-row, grid-row-start, grid-row-end, grid-column, grid-column-start, grid-column-end, grid-area, grid-template-columns, grid-template-rows] }
         report:
           code: rewrite
           description: "`{what}` types a raw value into its CSS (`{literals}`) — `packages/styles` owns every offset, colour and size."
