@@ -67,11 +67,10 @@
     "prepublishOnly": "pnpm build && pnpm test",
     "lint": "eslint ."
   },
-  "//devDependencies": "TODO(D3): convert the three file:../../../<name>-uniqueness links to workspace:* once those packages are copied into md-starter. They currently point at the original repos outside md-starter (three levels up = /Documents/fun) so tests/eslint work immediately.",
   "devDependencies": {
-    "@md-code/component-uniqueness": "file:../../../component-uniqueness",
-    "@md-code/entities-uniqueness": "file:../../../entities-uniqueness",
-    "@md-code/utils-uniqueness": "file:../../../utils-uniqueness",
+    "@md-code/component-uniqueness": "workspace:*",
+    "@md-code/entities-uniqueness": "workspace:*",
+    "@md-code/utils-uniqueness": "workspace:*",
     "@types/node": "^26.6.6",
     "@types/react": "^18",
     "@types/react-dom": "^18",
