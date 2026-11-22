@@ -11,22 +11,16 @@ const architectureConfig = require("../eslint/architecture.js");
 // syntax needs one before the architecture rule can run on it.
 const tsParser = require("@typescript-eslint/parser");
 
-// The `tests/duplicates/` and `tests/NOT_duplicates/` folders are FIXTURES: they
-// are the deliberately messy / deliberately-identical sample code the scanners
-// READ as input (`tests/cli.test.ts` passes them as `--roots` / `--app-roots`).
-// The two `tests/eslint.config*.js` files are fixture configs the tool reads the
-// same way. None of it is code this package runs, so none is linted as source.
-// Every `*.test.ts` stays linted.
+// `tests/**` is ignored ENTIRELY, matching the follow-architecture engine's own
+// `eslint.config.mjs` (FA precedent). The `tests/duplicates/` and
+// `tests/NOT_duplicates/` folders are FIXTURES — deliberately messy /
+// deliberately-identical sample code the scanners READ as input — the two
+// `tests/eslint.config*.js` files are fixture configs read the same way, and the
+// `*.test.ts` files load the CJS `dist/` through `createRequire`, like FA's. The
+// tests RUN via vitest; they are not package source, so they are not linted.
 module.exports = [
   {
-    ignores: [
-      "dist/**",
-      "node_modules/**",
-      "reports/**",
-      "tests/duplicates/**",
-      "tests/NOT_duplicates/**",
-      "tests/eslint.config*.js",
-    ],
+    ignores: ["dist/**", "node_modules/**", "reports/**", "tests/**"],
   },
   { files: ["**/*.ts", "**/*.tsx"], languageOptions: { parser: tsParser } },
   ...architectureConfig,
