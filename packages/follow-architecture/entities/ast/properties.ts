@@ -23,6 +23,28 @@ const isPurePropertyPath = (node: Node): boolean => {
 	return false;
 };
 
+// The origin a TERMINAL expression names on its own: a construction (`new F`),
+// an element access (`arr[0]`), or a bare identifier (`state`). Null when the
+// expression is not a terminal — it still has an inner expression to step into.
+const terminalOrigin = (e: Node): string | null => {
+	if (Node.isNewExpression(e)) return `new ${nodeText(e.getExpression())}`;
+	if (Node.isElementAccessExpression(e)) return nodeText(e);
+	if (Node.isIdentifier(e)) return nodeText(e);
+
+	return null;
+};
+
+// The one step INWARD an enclosing expression takes while walking to its root:
+// a tagged template steps to its tag (`keyframes\`…\`` → `keyframes`), a call to
+// its callee, a property access to its base. Null when there is no inner step.
+const inwardStep = (e: Node): Node | null => {
+	if (Node.isTaggedTemplateExpression(e)) return e.getTag();
+	if (Node.isCallExpression(e)) return e.getExpression();
+	if (Node.isPropertyAccessExpression(e)) return e.getExpression();
+
+	return null;
+};
+
 // The origin of any expression chain — what the expression acts on / is rooted at:
 //   `t.model("X", {...})` → `t.model`        (pure property path = the function)
 //   `a.b.c()` → `a.b.c`                      (pure property path = the function)
@@ -34,35 +56,19 @@ const isPurePropertyPath = (node: Node): boolean => {
 // The YAML can match any pattern: `origin: { equals: "t.model" }`,
 // `origin: { startsWith: "new " }`, `origin: { endsWith: ".run" }`.
 const leftmostOrigin = (expr: Node | null): string | null => {
-	if (!expr) return null;
 	let e: Node | null = expr;
 	while (e) {
-		// A tagged template's VALUE is decided by its tag: `keyframes\`…\`` is an
-		// animation, `styled.div\`…\`` a style block, `css\`…\`` a fragment. The tag
-		// is read through the same walk, so `styled(Image)\`…\`` answers `styled`.
-		if (Node.isTaggedTemplateExpression(e)) {
-			e = e.getTag();
-			continue;
-		}
-		if (Node.isCallExpression(e)) {
-			const callee = e.getExpression();
-			// Pure property path (a.b.c) → the full chain IS the function name.
-			if (isPurePropertyPath(callee)) return nodeText(callee);
-			// Otherwise (arr[0].run, new F().m, f().x) → recurse into the callee
-			// to find the base object.
-			e = callee;
-			continue;
-		}
-		if (Node.isNewExpression(e)) return `new ${nodeText(e.getExpression())}`;
-		if (Node.isPropertyAccessExpression(e)) {
-			const base = e.getExpression();
-			if (base.getKind() === SK.Identifier) return nodeText(e);
-			e = base;
-			continue;
-		}
-		if (Node.isElementAccessExpression(e)) return nodeText(e);
-		if (Node.isIdentifier(e)) return nodeText(e);
-		break;
+		const terminal = terminalOrigin(e);
+		if (terminal !== null) return terminal;
+		const step = inwardStep(e);
+		if (!step) break;
+		// A call on a pure property path: the full chain IS the function name —
+		// `a.b.c()` is rooted at `a.b.c`, not at `a`.
+		if (Node.isCallExpression(e) && isPurePropertyPath(step)) return nodeText(step);
+		// A property access whose base is a bare identifier answers the ACCESS
+		// (`a.b` → `a.b`), not the identifier alone.
+		if (Node.isPropertyAccessExpression(e) && step.getKind() === SK.Identifier) return nodeText(e);
+		e = step;
 	}
 
 	return null;

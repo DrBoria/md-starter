@@ -36,6 +36,7 @@ const homesOutside = (ctx: FileContext, arch: Arch, folder: string): Map<string,
 
 // A folder none of the node's declared children are in: not a folder this
 // architecture describes. Said once per folder.
+// eslint-disable-next-line md-code-utils/utils-uniqueness -- refactoring.md §6: dedupes a folder finding and pushes it vs writes resolved declarations in place — different domains
 const foreignFolder = (...args: [ctx: FileContext, owner: ArchNode, folder: string, declared: ArchChild[], out: Finding[], findingFrom: FindingFrom]): void => {
 	const [ctx, owner, folder, declared, out, findingFrom] = args;
 	const arch = ctx.arch;
@@ -94,6 +95,7 @@ const missingChild = (...args: [ctx: FileContext, owner: ArchNode, folder: strin
 const missingOf = (required: ArchChild[], present: ReadonlySet<string>): ArchChild[] => required.filter((child) => ![...present].some((name) => child.re.test(name)));
 
 // One owner's required children, checked against what the folder holds.
+// eslint-disable-next-line md-code-utils/utils-uniqueness -- refactoring.md §6: checks required children vs records one css reading — different domains
 const checkOwner = (ctx: FileContext, owner: ArchNode, out: Finding[], findingFrom: FindingFrom): void => {
 	const required = (owner.children ?? []).filter((c) => c.required);
 	const folder = required.length ? fillTemplate(owner.path, ctx.rel) : null;

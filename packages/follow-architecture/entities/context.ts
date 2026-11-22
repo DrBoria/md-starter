@@ -13,9 +13,6 @@ import type { Facts } from "./kinds";
 import type { ResolveContext } from "../utils/imports";
 import type { ObjectLiteral } from "../css/value/scope";
 
-// The file's facts plus the repo file list — the invariants' filter target.
-type RunFacts = Facts;
-
 type FileContext = {
 	abs?: string;
 	rel: string;
@@ -29,7 +26,7 @@ type FileContext = {
 	arch?: Arch;
 	roles?: string[];
 	roleCtx?: { present: string[]; candidates: FileFacts["candidates"] } | null;
-	facts?: RunFacts | null;
+	facts?: Facts | null;
 	repoFiles?: string[];
 	// Shared across the run: lets node-level checks report once per folder
 	// instead of once per file inside it.
@@ -44,4 +41,4 @@ type FileContext = {
 // project. Depth and similarity walks take this view.
 type ScanContext = ResolveContext & { project: Project };
 
-export type { FileContext, RunFacts, ScanContext };
+export type { FileContext, ScanContext };

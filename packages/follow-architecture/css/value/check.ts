@@ -60,7 +60,6 @@ interface MatchError {
 // One node of a grammar SYNTAX tree (what a type name expands to). Only the
 // shape the math-function detector walks is modelled: a type reference (its
 // `name`), a list of `terms`, and single `term`/`syntax` children.
-// eslint-disable-next-line md-code-entities/entities-uniqueness -- a grammar node, not the wrapper that holds it
 interface TypeSyntaxNode {
 	type?: string;
 	name?: string;
@@ -69,13 +68,10 @@ interface TypeSyntaxNode {
 	syntax?: TypeSyntaxNode;
 }
 
-// One entry of the grammar's type dictionary: its name and the syntax tree its
-// name expands to (walked to recognise a MATH function without a list).
-// eslint-disable-next-line md-code-entities/entities-uniqueness -- a named wrapper, not the same entity as the node
-interface TypeDefinition {
-	name: string;
-	syntax: TypeSyntaxNode;
-}
+// One entry of the grammar's type dictionary: a `TypeSyntaxNode` whose `name`
+// and `syntax` are REQUIRED. COMPOSED from the node (§6 extract-3), never a
+// second spelling of the same fields.
+type TypeDefinition = TypeSyntaxNode & { name: string; syntax: TypeSyntaxNode };
 
 // The result of `property(raw)`: a custom property, or a named one.
 interface PropertyResult {

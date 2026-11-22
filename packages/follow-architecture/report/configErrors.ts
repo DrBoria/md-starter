@@ -10,10 +10,6 @@
 
 import type { FieldValue } from "../utils/field";
 
-// A config value as the reader may state it: a scalar, or a bag/list the
-// normalizer rejected. The builders name it in the sentence via String/JSON.
-type ConfigValue = FieldValue;
-
 // A config failure is a sentence for the reader, not a crash. `main` prints it
 // and stops; anything else that throws is a bug in the engine and keeps its stack.
 type ConfigError = Error & { isConfigError: boolean };
@@ -34,20 +30,20 @@ const nodeRoleUnknown = (role: string): ConfigError => fail(`nodes: \`role: ${ro
 // ── codeRoles ─────────────────────────────────────────────────────────────
 const roleNotAnObject = (): ConfigError => fail("codeRoles: each entry must be an object with a `slug`");
 const roleWithoutSlug = (): ConfigError => fail("codeRoles: each entry needs a `slug`");
-const roleInfersUnknown = ({ role, entry }: { role: ConfigValue; entry: string }): ConfigError => fail(`codeRoles: \`${role}\` infers by unknown role \`${entry}\``);
-const roleInfersItself = ({ role }: { role: ConfigValue }): ConfigError => fail(`codeRoles: \`${role}\` infers by itself`);
-const unknownRoleKey = ({ role, key, allowed }: { role: ConfigValue; key: string; allowed: readonly string[] }): ConfigError =>
+const roleInfersUnknown = ({ role, entry }: { role: FieldValue; entry: string }): ConfigError => fail(`codeRoles: \`${role}\` infers by unknown role \`${entry}\``);
+const roleInfersItself = ({ role }: { role: FieldValue }): ConfigError => fail(`codeRoles: \`${role}\` infers by itself`);
+const unknownRoleKey = ({ role, key, allowed }: { role: FieldValue; key: string; allowed: readonly string[] }): ConfigError =>
 	fail(`codeRoles: \`${role}.${key}\` is not a role key — a role is ${list(allowed)}; actions belong under \`actions\``);
-const roleWhereNotAllowed = ({ role }: { role: ConfigValue }): ConfigError =>
+const roleWhereNotAllowed = ({ role }: { role: FieldValue }): ConfigError =>
 	fail(
 		`codeRoles: \`${role}.where\` — a role says WHAT code is, a node says WHERE it lives: move it to a child of the node that holds it — \`- { name: <file>, role: ${role} }\` for one file, \`- { name: <folder>, role: ${role} }\` for a whole folder`,
 	);
 
-const actionNotAnObject = ({ role, action }: { role: ConfigValue; action: string }): ConfigError => fail(`codeRoles: \`${role}.actions.${action}\` must be an object with \`where\``);
-const actionWithoutWhere = ({ role, action }: { role: ConfigValue; action: string }): ConfigError => fail(`codeRoles: \`${role}.actions.${action}\` has no \`where\` — a permission that names nobody allows nobody`);
+const actionNotAnObject = ({ role, action }: { role: FieldValue; action: string }): ConfigError => fail(`codeRoles: \`${role}.actions.${action}\` must be an object with \`where\``);
+const actionWithoutWhere = ({ role, action }: { role: FieldValue; action: string }): ConfigError => fail(`codeRoles: \`${role}.actions.${action}\` has no \`where\` — a permission that names nobody allows nobody`);
 const unknownActionKey = ({ name, key, allowed }: { name: string; key: string; allowed: readonly string[] }): ConfigError =>
 	fail(`codeRoles: \`${name}.${key}\` is not an action key — use ${list(allowed)}`);
-const unknownActionFact = ({ value, known }: { value: ConfigValue; known: readonly string[] }): ConfigError =>
+const unknownActionFact = ({ value, known }: { value: FieldValue; known: readonly string[] }): ConfigError =>
 	fail(`codeRoles: action says \`of: ${value}\` — the fact layer produces ${fenced(known)}`);
 const scopeNotOneOf = ({ got, allowed }: { got: FieldValue; allowed: readonly string[] }): ConfigError =>
 	fail(`codeRoles: scopeAccess \`scope\` must be one of ${fenced(allowed)}, got ${JSON.stringify(got)}`);
@@ -62,7 +58,7 @@ const unknownNodeChild = ({ node, child }: { node: string; child: string }): Con
 // ── invariants ────────────────────────────────────────────────────────────
 const invariantNotAnObject = (): ConfigError => fail("invariants: each entry must be an object with an `id`");
 const invariantWithoutId = (): ConfigError => fail("invariants: each entry needs an `id`");
-const unknownInvariantKey = ({ id, key, allowed }: { id: ConfigValue; key: string; allowed: readonly string[] }): ConfigError =>
+const unknownInvariantKey = ({ id, key, allowed }: { id: FieldValue; key: string; allowed: readonly string[] }): ConfigError =>
 	fail(`invariants: \`${id}.${key}\` is not a key — an invariant is ${list(allowed)}`);
 const dedupeByNotAPlace = ({ value }: { value: string }): ConfigError => fail(`invariants: \`dedupeBy: ${value}\` is not a place — use a \`where\` entry (\`{ node: <slug> }\`, a glob, or a filter)`);
 

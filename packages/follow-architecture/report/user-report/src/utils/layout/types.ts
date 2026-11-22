@@ -27,7 +27,4 @@ type Point = [number, number];
 // label's centre-x and baseline-y.
 type Link = { edge: LayoutEdge; kind: string; points: Point[]; path: string; lx?: number; ly?: number };
 
-// A rectangle the occupancy grid tracks: the same shape as a placed box.
-type Rect = Box;
-
-export type { LayoutNode, LayoutEdge, Box, Point, Link, Rect };
+export type { LayoutNode, LayoutEdge, Box, Point, Link };

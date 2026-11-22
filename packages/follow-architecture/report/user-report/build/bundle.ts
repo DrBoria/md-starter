@@ -107,6 +107,7 @@ const bundleFor = (stamp: readonly string[]): string => {
 	return bundle;
 };
 
+// eslint-disable-next-line md-code-utils/utils-uniqueness -- refactoring.md §6: memoised bundle getter vs memoised grammar-name set — same memo shape, different domains
 const getBundle = (): string => {
 	if (memoryCache) return memoryCache;
 	const stamp = stampOf([...listSources(SRC_DIR), ...SHARED_SOURCES]);

@@ -14,6 +14,8 @@ import type { Violation } from "../../nodes/finally/violation";
 
 // The before/after plan: where the code is, where it belongs, and the relation
 // it crossed (if any). `relation` is present only for a refused relation.
+// `PlanPlace` is a conscious semantic alias over the shared `Place` (the plan
+// vocabulary names ITS place), not a second shape — refactoring.md §6 aliases.
 type PlanPlace = Place;
 type PlanRelation = Place & { kind: string; line: number | null };
 type Plan = {

@@ -47,6 +47,7 @@ const walkAt = (child: FieldValue, trail: string[], state: Walk): void => {
 // The scalar operator a key names, if it is one (the table is the engine's own).
 const scalarOpOf = (key: string): string | undefined => Object.entries(SCALAR_OPS).find(([k]) => k === key)?.[1];
 
+// eslint-disable-next-line md-code-utils/utils-uniqueness -- refactoring.md §6: describes one filter entry as condition lines vs records one css reading — different domains
 const walkEntry = (key: string, child: FieldValue, state: Walk): void => {
 	if (state.ignore.has(key)) return;
 	if (key === "at") {

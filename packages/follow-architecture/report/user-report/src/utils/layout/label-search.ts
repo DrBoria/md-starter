@@ -4,10 +4,10 @@
 
 import { pillSize } from "./edge-lines";
 import { spotFree, runsOf, segmentsOf, type Occupancy, type SpotAsk } from "./occupancy";
-import type { Link, Rect } from "./types";
+import type { Link, Box } from "./types";
 
 // The first legal spot at (cx, top), or null.
-type Found = { cx: number; rect: Rect } | null;
+type Found = { cx: number; rect: Box } | null;
 
 // What one link's search reads: the spot context minus the candidate position
 // (the search supplies that per attempt), with the link instead of its segments.

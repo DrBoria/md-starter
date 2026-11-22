@@ -187,6 +187,7 @@ const candidateFinding = (c: Candidate, entry: QueryFilter, ask: EntryAsk & { sp
 // that answers for the file is a finding about the file; one that only answers
 // for a declaration is a finding about that declaration. No list of "which
 // facts exist where" is needed — the facts answer for themselves.
+// eslint-disable-next-line md-code-utils/utils-uniqueness -- refactoring.md §6: invariant infer-entry checking (matches + findings) vs css branch problem collection — different domains
 const checkEntry = (entry: QueryFilter, inv: Invariant, ctx: FileContext, run: { spoken: Set<string>; sink: Sink }): void => {
 	const facts = ctx.facts;
 	if (!facts) return;

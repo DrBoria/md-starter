@@ -188,10 +188,6 @@ type JsxElementFact = {
 // walk follows either — so the type lives here once and `ast/depth` reuses it.
 type Link = { name: string; module: string | null };
 
-// The render-link alias kept for readers of the framework facts: the depth
-// walk's link, supplied by the facet that knows the framework.
-type RenderLink = Link;
-
 // The `framework` namespace: what a component renders and hands down. Every
 // framework attaches the same base; a framework that reads markup adds `jsx`
 // and the `links` the depth walk follows.
@@ -201,7 +197,7 @@ type FrameworkFacts = {
 	props: string[];
 	forwarded: string[];
 	jsx?: JsxElementFact[];
-	links?: RenderLink[];
+	links?: Link[];
 	// This piece is referenced by an event attribute (`onClick={close}`) — the
 	// framework's convention, not a name list. A role infers from it like any fact.
 	handler?: boolean;
@@ -302,7 +298,6 @@ export type {
 	CssFacts,
 	JsxElementFact,
 	Link,
-	RenderLink,
 	FrameworkFacts,
 	Candidate,
 	Leaf,

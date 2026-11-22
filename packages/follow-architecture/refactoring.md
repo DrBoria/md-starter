@@ -293,6 +293,181 @@ syntax/ — языки, value/ — вычисление), а не плоским
    Ложные (одинаковая форма цикла в разных доменах) — обосновать письменно.
 4. После — перегенерировать utils-overview.html, числа до/после.
 
+### 6.1. Итог Фазы 5 — entities (before → after)
+
+Скан движка (`entities-uniqueness/dist/main.js` против `css:entities:code-roles:
+frameworks:invariants:nodes:utils:report`, `--repo-root .`, `tests/` вне корней):
+
+| Метрика | До рефактора | После (Фаза 5) |
+| --- | --- | --- |
+| Файлов / сущностей | 256 / 391 | 259 / 387 |
+| Duplicate | 0 | **0** |
+| Extraction | **3** | **0** |
+| Similar | 65 | 61 |
+
+**3 extraction-кандидата закрыты композицией (тип = пересечение с общим `Span`):**
+1. `Span ↔ FindingHighlight` → `FindingHighlight = Span & { text; kind }`
+   (`entities/findings.ts:37`).
+2. `Span ↔ VariableToken` → `VariableToken = Span & { name; fallback; broken }`
+   (`css/syntax/language.ts:34`).
+3. `TypeSyntaxNode ↔ TypeDefinition` → `TypeDefinition = TypeSyntaxNode &
+   { name; syntax: TypeSyntaxNode }` (`css/value/check.ts:74`). Общая часть —
+   геометрия грамматического узла; обёртка добавляет имя типа и его синтаксис.
+
+**65 → 61 similar:** перестройка Фаз 1–4 (перенос css/core→css/value, css/syntax,
+entities/overview, растворение микрофайлов; переименования `Answer→Value`,
+`provider→object`) растворила прежние группы пар; перегенерированный скан
+показывает 61 оставшуюся пару. Все 61 — ниже порога duplicate (0 найдено) и
+не входят в гейт линта: правило `md-code-entities/entities-uniqueness` имеет
+severity `similar: off`, `extract: warn`, `duplicate: error` (см.
+`entities-uniqueness/index.ts#TIER_SEVERITY`), поэтому lint движка даёт 0
+errors и 0 suppressions на этом скане. Пары similar — информационные (одна форма
+обхода/полей в разных доменах), их список — в `reports/entities-duplicates-after.md`.
+
+### 6.2. Итог Фазы 5 — utils (before → after)
+
+Скан (`utils-uniqueness/dist/main.js` против тех же корней,
+`--ignore-dirs node_modules:dist:tests:reports`):
+
+| Метрика | До рефактора | После (Фаза 5) |
+| --- | --- | --- |
+| Файлов / app-utils | 274 / 2367 | 277 / 2382 |
+| Duplicate | **2** | **2** |
+| Similar | 63 | 63 |
+
+Оба duplicate сохранены осознанно и обоснованы ниже (§6.utils.1, §6.utils.2);
+цель «duplicate ≤ 2, оба обоснованы» достигнута. 63 similar — ниже порога
+правила для выдачи ошибки на этих строках; гейт линта движка помечает только
+19 функций, и КАЖДАЯ подавлена комментарием с письменным обоснованием (8 — этой
+фазы, 11 — предыдущих). Все 19 разобраны ниже.
+
+### 6.3. §6.utils.1 — `withFacets ↔ entities/ast/depth.ts#read` (0.79, НЕ сливать)
+
+`withFacets` (`pipeline-facts.ts:69`) — пакетное прикрепление фасетов к
+кандидатам ОДНОГО файла в памяти конвейера: глубина вызовов (факт, с общим
+`arch.depthCache`), фреймворк-фасеты и CSS-разбор членов, всё до классификации.
+`read` (`entities/ast/depth.ts:110`) — чтение кандидатов ОДНОГО файла с диска по
+пути импорта, со своим per-run кэшем `files` и собственной веткой
+fallback/notice («цепочку импортов не удалось прочитать»). Общий кусок
+(`attachFrameworkFacts`) уже вынесен и переиспользуется обеими. Слияние создаст
+ложную связанность двух разных путей ошибок/уведомлений (память конвейера vs
+диск с fallback) — поэтому НЕ сливаем. (Комментарий в коде ссылается на этот
+пункт.)
+
+### 6.4. §6.utils.2 — `filterNamesCodeRole ↔ entities/queries.ts#contains` (0.76, НЕ сливать)
+
+Статус: пара **по-прежнему помечается** как duplicate (0.76) в
+перегенерированном скане; подавлена комментарием на `pipeline.ts:30`.
+`filterNamesCodeRole` — рекурсивный обход дерева фильтров в поиске ключа
+`codeRole` (или ссылки `$codeRole.…`), чтобы решить, нужен ли проектный
+classify-проход; это структурный предикат над произвольной формой фильтра.
+`contains` — скалярный оператор членства: «значение `v` содержит ожидаемое
+`x`» (строка или список), вызываемый движком запросов для ОДНОГО поля. Обе
+возвращают `boolean` и обе рекурсивны/читают значения, но над разными формами и
+ради разного ответа; общий базис был бы пустой абстракцией — НЕ сливаем.
+
+### 6.5. §6.utils.pairs — 8 подавленных пар Фазы 5 (разные домены, НЕ сливать)
+
+Каждое подавление — `eslint-disable-next-line md-code-utils/utils-uniqueness` с
+отсылкой к §6; ниже развёрнутое обоснование (best-match из
+`reports/utils-duplicates-after.md`).
+
+1. **`checkEntry` (`invariants/index.ts:191`) ↔ `collectProblems`
+   (`css/value/resolve.ts:57`), 0.80.** `checkEntry` отвечает на ОДНУ запись
+   `infer` инварианта: сравнивает фильтр с фактами файла и кандидатов и
+   порождает находки (file/candidate). `collectProblems` обходит ОДНУ ветку
+   разобранного CSS-значения и складывает неразрешённые проблемы в
+   дедуплицирующий sink. Совпадает форма цикла/охраны, но данные (query-фильтры
+   vs CSS-ветки) и приёмники (находки vs value-проблемы) разные; слияние связало
+   бы движок инвариантов с CSS-резолвером.
+2. **`checkRoleAccess` (`nodes/finally/relations-access.ts:31`) ↔
+   `collectProblems` (0.77).** `checkRoleAccess` читает импорты файла и пишет
+   нарушения доступа к роли (с текстом фикса «импортируй аксессор»).
+   `collectProblems` собирает неразрешённые CSS-значения. Один домен — граф
+   импортов, другой — CSS-грамматика; общего поведения, кроме обхода, нет.
+3. **`foreignFolder` (`nodes/finally/required.ts:40`) ↔
+   `materialiseResolution` (`css/index.ts:76`), 0.76.** `foreignFolder`
+   дедуплицирует и пушит находку «папка не описана архитектурой» с offer-путями.
+   `materialiseResolution` идемпотентно дописывает resolved-чтения в факт
+   (`declarations`). Один порождает находку, другой мутирует факт — разные
+   операции.
+4. **`checkOwner` (`nodes/finally/required.ts:99`) ↔ `collectReading`
+   (`css/value/resolve.ts:73`), 0.79.** `checkOwner` сверяет обязательных детей
+   узла с содержимым папки и диспетчеризует в производители находок.
+   `collectReading` записывает ОДНО чтение CSS-ветки с вердиктом грамматики.
+   Разные домены (архитектурные проверки папок vs CSS-резолв значения).
+5. **`keyFilters` (`report/user-report/data/role-filters.ts:44`) ↔
+   `collectReading` (0.82).** `keyFilters` разбирает ОДИН ключ фильтра в
+   «требования к списку» (квантификаторы, `length`-листья, вложенные записи) для
+   описания фильтра в отчёте. `collectReading` записывает CSS-чтение. Разные
+   грамматики (фильтр vs CSS-значение) и разные выходы (список требований vs
+   resolved-значение).
+6. **`walkEntry` (`report/user-report/shared/describe.ts:51`) ↔
+   `collectReading` (0.82).** `walkEntry` превращает ОДНУ запись фильтра в
+   человекочитаемые строки условий (`path/op/value`). `collectReading`
+   записывает CSS-чтение с вердиктом. Разные выходы (проза/описание фильтра vs
+   факты значения).
+7. **`getBundle` (`report/user-report/build/bundle.ts:110`) ↔
+   `mathFunctionNames` (`css/value/check.ts:147`).** Обе — «прочитать один раз в
+   модульный кэш» (одинаковая форма `let cache = null` + getter). `getBundle`
+   мемоизирует скомпилированный bundle-строкой с дисковым кэшем и штампом
+   исходников; `mathFunctionNames` строит `Set` имён math-функций из словаря
+   грамматики CSS. Ресурс, инвалидация и смысл кэша разные; общая memo-обёртка
+   была бы бесполезной абстракцией. В перегенерированном скане эта пара больше
+   не проходит порог отчёта (строки `getBundle` нет), подавление оставлено как
+   охрана.
+8. **`withFacets` (`pipeline-facts.ts:69`) ↔ `read` (`entities/ast/depth.ts:110`),
+   0.79.** Подробно — §6.utils.1 выше.
+
+### 6.6. §6.aliases — алиасы entities (12 исходных → статус)
+
+Исходные 12 alias-находок (`entities-duplicates-fa.md`), текущий статус:
+- `RenderLink = Link` (`entities/facts.ts`) — **УДАЛЁН**; `Link` используется
+  напрямую (`type Link = { name; module }`, `facts.ts:189`). См. цель §6.
+- `RunFacts = Facts` (`entities/context.ts`) — **исчез** (контекст больше не
+  вводит это имя; `Facts` — один тип).
+- `ConfigValue = FieldValue` (`report/configErrors.ts`, `utils/configs.ts`, две
+  копии) — **исчез** (обе копии удалены; используется `FieldValue`).
+- `Box = Rect` (`layout/types.ts`) — **растворён**: `Box` теперь самостоятельный
+  объектный литерал `{ x; y; w; h }`, а не алиас `Rect`.
+- `StoryBase ↔ UnknownRoleStory/FileContentsStory` — **осознанно оставлены**:
+  это ИМЕНА ИСХОДОВ истории (`type`-дискриминант в значении), лексикон
+  `report/errorTypes/types/*` и `report/user-report/src/graph/...`. Сейчас их
+  форма равна `StoryBase`, но переименование в `StoryBase` в местах
+  классификации стёрло бы имя исхода (обоснование — здесь).
+- `QueryFilter = FieldValue` (`entities/architecture.ts:21`) — **осознанно
+  оставлен**: доменное имя контракта фильтра (используется в `Invariant.infer`,
+  `when`, `where`, `queries.ts`), одно место, чтобы сузить тип позже.
+- `PlanPlace = Place` (`entities/overview/finding.ts:19`) — **осознанно
+  оставлен** (комментарий в коде): план именует «своё» место поверх общего
+  `Place`; это словарь представления, а не второй тип.
+
+Проверено grep: иных «простых» `type X = Y` алиасов без обоснования в
+`entities/` не осталось.
+
+### 6.7. §6.pre-existing — 11 подавлений предыдущих фаз (письменная фиксация)
+
+§8 требует обоснования на КАЖДОЕ «оставил как есть». Ниже — 11 более ранних
+подавлений (однострочные комментарии в коде расшифрованы здесь):
+
+| # | Функция (файл) | Best-match пара | Обоснование |
+| --- | --- | --- | --- |
+| 1 | `addObject` (`code-roles/project.ts:61`) | `checkFinally` (0.76) | кладёт объект в bucket роли vs проверка finally-узла |
+| 2 | `mapValues` (`css/value/expression/map.ts:79`) | `freezeWrite` (0.88) | читает вызов `.map(...)` vs фиксирует write-факт |
+| 3 | `indexedPathRead` (`css/value/object/index.ts:44`) | `freezeWrite` (0.87) | читает индекс члена vs записывает write |
+| 4 | `computedLocal` (`css/value/object/index.ts:65`) | `isLocalTarget` (0.84) | проба «initializer — runtime-данные» vs выбор цели присваивания |
+| 5 | `materialiseResolution` (`css/index.ts:76`) | `reportUndeclared` (0.81) | пишет resolved-чтения в факт vs пушит находку undeclared |
+| 6 | `aliasTargetOf` (`frameworks/react/index.ts:157`) | `methodNameOf` (0.80) | одношаговая проба алиаса тега vs чтение имени метода |
+| 7 | `namesResolution` (`invariants/index.ts:226`) | `matchFilter` (0.76) | обход ключей ОДНОГО фильтра vs матчер значений |
+| 8 | `codeRoleSlugs` (`invariants/index.ts:237`) | `parseWhereEntry` (0.77) | собирает слаги ролей vs парсит where-запись |
+| 9 | `highlightOf` (`report/user-report/data/findings.ts:175`) | `assertionOf` (0.84) | читает highlight-сумку находки vs читает TS type-assertion |
+| 10 | `filterNamesCodeRole` (`pipeline.ts:31`) | `contains` (0.76) | §6.utils.2 выше — обход дерева фильтров vs скалярное членство |
+| 11 | `objectLiteralAt` (`css/value/object/members.ts:57`) | `returnTypeOf` (0.77) | обход объектного литерала по пути vs резолв объявленного типа вызова (уже описано в Фазе 3) |
+
+Все 11 — «одинаковая форма обхода/охраны над разными доменами»; слияние дало бы
+ложную связанность. Список сверен с `grep -rn "eslint-disable-next-line"` по
+исходникам движка (19 подавлений: 8 §6-пары + 11 здесь).
+
 ## 7. Порядок работ (фазы, каждая проверяема)
 
 **Фаза 0 — baseline.** Зафиксировать: tests 510/510, tsc 0, eslint md-starter
@@ -447,6 +622,27 @@ violation `../../nodes/finally/violation`). Старых имён (`overview-dat
 
 **Фаза 5 — закрытие similar.** Пройти все пары сканеров (§6), объединить/обосновать.
 Перегенерировать оба overview, числа до/после в этот файл.
+**DONE 2026-11-22.** Сканеры перегенерированы против движка (корни
+`css:entities:code-roles:frameworks:invariants:nodes:utils:report`, `tests/` вне
+корней; отчёты `reports/{entities,utils}-*-after.*`).
+- **entities:** 256/391, 0 dup / 3 extract / 65 similar → **259/387, 0 dup / 0
+  extract / 61 similar.** 3 extraction закрыты композицией (`Span`-пересечение):
+  `FindingHighlight`, `VariableToken`, `TypeDefinition`. См. §6.1.
+- **utils:** 274/2367, 2 dup / 63 similar → **277/2382, 2 dup / 63 similar.**
+  Оба duplicate (`withFacets↔read`, `filterNamesCodeRole↔contains`) сохранены с
+  обоснованием (§6.utils.1/§6.utils.2) — цель «≤2, оба обоснованы» достигнута.
+- **Подавления:** 19 (8 пар этой фазы §6.5 + 11 предыдущих §6.7), каждое с
+  письменным обоснованием; 63+61 similar — ниже порога ошибки, информационные.
+- **Алиасы:** `RenderLink`, `RunFacts`, `ConfigValue`(`×2`), `Box=Rect` — удалены/
+  растворены; `QueryFilter`, `PlanPlace`, `UnknownRoleStory`/`FileContentsStory`
+  оставлены как доменные имена с обоснованием (§6.6).
+- **Что объединено vs обосновано:** объединено — 3 extraction (композиция);
+  всё остальное обосновано как разные домены. Ни одного нового подавления без
+  обоснования.
+- Проверка: build → vitest **510/510**, `tsc --noEmit` **0**, eslint движка **0
+  errors** (9→0 с учётом подавлений), `npx pnpm@10.18.3 install` → eslint
+  `packages/styles` **15**, `packages/components/molecules/Button` **4**;
+  `grep -rni "theme\|provider"` по исходникам §3 → **0**.
 
 **Фаза 6 — приёмка целиком.**
 - tsc 0; vitest все passing (510+; тесты обновлять под новые имена/формы, покрытие не удалять);

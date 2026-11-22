@@ -18,9 +18,8 @@ import { createRequire } from "node:module";
 import { isRecordValue, type FieldValue } from "./field";
 
 // A loaded config is arbitrary data: JSON, or whatever a JS module exports. It is
-// plain data like every fact, so it is the ONE value model (`FieldValue`) — not a
-// second recursive union that could drift from it.
-type ConfigValue = FieldValue;
+// plain data like every fact, so it is read through the ONE value model
+// (`FieldValue`) — not a second recursive union that could drift from it.
 
 interface LoadConfigsOptions {
 	repoRoot?: string;
@@ -30,7 +29,7 @@ interface LoadConfigsOptions {
 interface ConfigEntry {
 	path: string;
 	abs: string;
-	data: ConfigValue;
+	data: FieldValue;
 }
 
 // One problem with a declared config: the KEY it was declared under and the
@@ -53,15 +52,15 @@ const requireModule = createRequire(__filename);
 
 // A JSON file is data; a JS module is data too — loaded by the runtime, not
 // re-implemented here.
-const readOf = (abs: string): ConfigValue => {
+const readOf = (abs: string): FieldValue => {
 	if (/\.json$/i.test(abs)) {
-		const parsed: ConfigValue = JSON.parse(fs.readFileSync(abs, "utf8"));
+		const parsed: FieldValue = JSON.parse(fs.readFileSync(abs, "utf8"));
 
 		return parsed;
 	}
 
 	// The module cache is fine for a config: it is read once per run.
-	const loaded: ConfigValue = requireModule(abs);
+	const loaded: FieldValue = requireModule(abs);
 
 	return isRecordValue(loaded) && loaded.default !== undefined ? loaded.default : loaded;
 };
@@ -94,8 +93,8 @@ const loadConfigs = ({ repoRoot, configs }: LoadConfigsOptions): LoadConfigsResu
 
 // What a rule sees: `configs.tailwind` is the data, `null` when a declared key
 // could not be read, and the whole object absent when nothing was declared.
-const configFacts = ({ values }: { values: Record<string, ConfigEntry | null> }): Record<string, ConfigValue> => {
-	const facts: Record<string, ConfigValue> = {};
+const configFacts = ({ values }: { values: Record<string, ConfigEntry | null> }): Record<string, FieldValue> => {
+	const facts: Record<string, FieldValue> = {};
 	for (const [key, value] of Object.entries(values)) facts[key] = value ? value.data : null;
 
 	return facts;

@@ -13,14 +13,14 @@
 // on a big graph).
 
 import { admitsWhenNoneReject } from "../../../../../utils/gate";
-import type { Link, Rect, Point } from "./types";
+import type { Link, Box, Point } from "./types";
 
 const CELL = 48;
 
 // The occupancy grid: boxes and placed labels, indexed by the cells they cover.
-type Occupancy = { occupy: (r: Rect) => void; freeRect: (r: Rect) => boolean };
+type Occupancy = { occupy: (r: Box) => void; freeRect: (r: Box) => boolean };
 
-const cellsOf = (r: Rect): string[] => {
+const cellsOf = (r: Box): string[] => {
 	const out: string[] = [];
 	const x0 = Math.floor(r.x / CELL);
 	const x1 = Math.floor((r.x + r.w) / CELL);
@@ -30,18 +30,18 @@ const cellsOf = (r: Rect): string[] => {
 	return out;
 };
 
-const overlaps = (a: Rect, b: Rect): boolean => a.x + a.w > b.x && a.x < b.x + b.w && a.y + a.h > b.y && a.y < b.y + b.h;
+const overlaps = (a: Box, b: Box): boolean => a.x + a.w > b.x && a.x < b.x + b.w && a.y + a.h > b.y && a.y < b.y + b.h;
 
-const occupancyOf = (boxes: readonly Rect[]): Occupancy => {
-	const occupied = new Map<string, Rect[]>();
-	const occupy = (r: Rect): void => {
+const occupancyOf = (boxes: readonly Box[]): Occupancy => {
+	const occupied = new Map<string, Box[]>();
+	const occupy = (r: Box): void => {
 		for (const key of cellsOf(r)) {
 			const list = occupied.get(key);
 			if (list) list.push(r);
 			else occupied.set(key, [r]);
 		}
 	};
-	const freeRect = (r: Rect): boolean => {
+	const freeRect = (r: Box): boolean => {
 		for (const key of cellsOf(r)) {
 			for (const o of occupied.get(key) ?? []) if (overlaps(r, o)) return false;
 		}
@@ -52,7 +52,7 @@ const occupancyOf = (boxes: readonly Rect[]): Occupancy => {
 };
 
 // Does a segment (with a 1.5px grace) touch a rectangle?
-const hitsRect = (seg: [Point, Point], r: Rect): boolean => {
+const hitsRect = (seg: [Point, Point], r: Box): boolean => {
 	const xm = Math.min(seg[0][0], seg[1][0]) - 1.5;
 	const xM = Math.max(seg[0][0], seg[1][0]) + 1.5;
 	const ym = Math.min(seg[0][1], seg[1][1]) - 1.5;
@@ -69,7 +69,7 @@ const segmentsOf = (l: Link): [Point, Point][] => l.points.slice(0, -1).map((pt,
 type SpotAsk = { cx: number; top: number; pill: number; tall: number; width: number; height: number; others: [Point, Point][]; self: [Point, Point][]; grid: Occupancy };
 const spotFree = (ask: SpotAsk): boolean => {
 	const { cx, top, pill, tall, width, height, others, self, grid } = ask;
-	const rect: Rect = { x: cx - pill / 2, y: top, w: pill, h: tall };
+	const rect: Box = { x: cx - pill / 2, y: top, w: pill, h: tall };
 	const refusals = [
 		() => cx < pill / 2 + 2 || cx > width - pill / 2 - 2,
 		() => rect.y < 3 || rect.y + rect.h > height - 2,
