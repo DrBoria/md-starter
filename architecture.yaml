@@ -449,7 +449,7 @@ nodes:
   - slug: packages
     name: packages
     parent: root
-    children: [components, sections, styles, types, utils, api, native, eslint, tsconfig, stylelint, cli, infrastructure]
+    children: [components, sections, styles, types, utils, api, native, eslint, tsconfig, stylelint, cli, infrastructure, follow-architecture, utils-uniqueness, entities-uniqueness, component-uniqueness]
 
   # ── UI packages ────────────────────────────────────────────────────────────
   # A package of UI homes BOTH roles, because a component and the style block it is
@@ -476,6 +476,12 @@ nodes:
     children:
       - "*"
       - { name: index.tsx, role: barrel }
+      # A `"*"` child matches FOLDERS only, so the package's own root files
+      # (`styled.d.ts`, `vite.config.ts`, any co-located module) need the file
+      # patterns named explicitly or each is an undeclared entry. The `index.tsx`
+      # child above stays first so its `barrel` role still wins over `*.tsx`.
+      - "*.ts"
+      - "*.tsx"
 
   # The native package renders the same kind of thing through a different runtime;
   # the framework facet decides which component it is looking at, so the role is the
@@ -588,6 +594,73 @@ nodes:
     name: stylelint
     parent: packages
     children: ["*"]
+
+  # ── architecture tool packages ─────────────────────────────────────────────
+  # `follow-architecture` is the linter itself; the three `*-uniqueness` packages
+  # are the duplicate-code tools it ships beside. Each is a NODE-ONLY tool: a
+  # fact engine that reads code and reports findings, plus the React report UI it
+  # publishes (`report/user-report/src`).
+  #
+  # The engine is made of `pureFunction` pieces and the tests are `testCode`, and
+  # BOTH roles are deliberately left UNHOMED on purpose (a role about a SHAPE, not
+  # a place — same reasoning as `utils` above). Declaring either here would make
+  # every helper and every test in the repo a misfit told to move into this
+  # package, so neither is declared.
+  #
+  # What IS declared is every role these packages hold that ALREADY has a home
+  # elsewhere — leaving it out would send that code across the repo instead:
+  #   • `sharedTypes` — the engine's contracts (`Arch`, `Facts`, `Finding`, the
+  #     fact/type vocabulary) describe THIS package, so they get their home beside
+  #     the code that uses them, not in `packages/types`;
+  #   • `barrel` — the package entry (`index.ts`) and the report's
+  #     `user-report/index.ts` are the published surfaces;
+  #   • `handler` / `state` — the report UI's hooks and event handlers (the role is
+  #     a FACT, so an engine function named like one is covered too).
+  # The `report` subtree is the UI those tools ship, so it adds the two UI roles on
+  # a CHILD: `component` (Shell, screens, FindingCard…) and `section` (a screen).
+  # They are named on the child, not on the node, so the ENGINE folders are never
+  # described as UI places.
+  - slug: follow-architecture
+    name: follow-architecture
+    parent: packages
+    role: [sharedTypes, barrel, handler, state]
+    children:
+      - { name: report, role: [component, section] }
+      # A `"*"` child matches FOLDERS only, so the engine's own root modules
+      # (`aliases.ts`, `main.ts`, `pipeline*.ts`, `vitest.config.ts`…) need the
+      # file pattern named explicitly or every one of them is an undeclared entry.
+      - "*"
+      - "*.ts"
+
+  # Same shape as `follow-architecture`: an engine plus its report UI.
+  - slug: utils-uniqueness
+    name: utils-uniqueness
+    parent: packages
+    role: [sharedTypes, barrel, handler, state]
+    children:
+      - { name: report, role: [component, section] }
+      - "*"
+      - "*.ts"
+
+  # Same shape as `follow-architecture`: an engine plus its report UI.
+  - slug: entities-uniqueness
+    name: entities-uniqueness
+    parent: packages
+    role: [sharedTypes, barrel, handler, state]
+    children:
+      - { name: report, role: [component, section] }
+      - "*"
+      - "*.ts"
+
+  # Same shape as `follow-architecture`: an engine plus its report UI.
+  - slug: component-uniqueness
+    name: component-uniqueness
+    parent: packages
+    role: [sharedTypes, barrel, handler, state]
+    children:
+      - { name: report, role: [component, section] }
+      - "*"
+      - "*.ts"
 
 # ── invariants ───────────────────────────────────────────────────────────────
 

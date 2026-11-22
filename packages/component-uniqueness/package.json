@@ -56,6 +56,7 @@
     "gen:catalog": "node dist/main.js",
     "overview": "node dist/main.js --overview",
     "test": "vitest run",
+    "lint": "eslint .",
     "prepublishOnly": "pnpm build && pnpm test"
   },
   "peerDependencies": {

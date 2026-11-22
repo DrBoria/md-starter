@@ -17,6 +17,14 @@ const utilsUniqueness = require("@md-code/utils-uniqueness");
 const entitiesUniqueness = require("@md-code/entities-uniqueness");
 const componentUniqueness = require("@md-code/component-uniqueness");
 
+// The architecture rule this package IS: lint the engine against the repo-root
+// `architecture.yaml` as well. The path is the workspace's shared eslint config
+// (not the `@md/eslint` package name) so resolution never depends on how pnpm
+// hoists workspace links. The rule walks up from each linted file to find the
+// root yaml — this package has no `architecture.yaml` of its own, so nothing
+// shadows it.
+const architectureConfig = require("../eslint/architecture.js");
+
 // One scan root for every feature: the plugins compare the whole package.
 const scan = { root: here, tsconfig: "tsconfig.json" };
 
@@ -115,4 +123,7 @@ export default [
 		files: ["bin/**/*.ts", "main.ts", "report/notices.ts", "report/cli-report.ts"],
 		rules: { "no-console": "off" },
 	},
+        // The tool checks itself against the ROOT architecture.yaml — the same
+        // nodes/roles the rest of the monorepo is linted with.
+        ...architectureConfig,
 ];
