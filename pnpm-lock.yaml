@@ -844,6 +844,9 @@ importers:
       '@md/sections':
         specifier: workspace:*
         version: link:../sections
+      '@md/styles':
+        specifier: workspace:*
+        version: link:../styles
       '@mui/icons-material':
         specifier: ^7.0.0
         version: 7.3.11(@mui/material@7.3.11(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(react@19.3.1)
@@ -1017,6 +1020,9 @@ importers:
       '@md/sections':
         specifier: workspace:*
         version: link:../sections
+      '@md/styles':
+        specifier: workspace:*
+        version: link:../styles
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.6
@@ -1467,6 +1473,9 @@ importers:
       '@md/sections':
         specifier: workspace:*
         version: link:../sections
+      '@md/styles':
+        specifier: workspace:*
+        version: link:../styles
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.6

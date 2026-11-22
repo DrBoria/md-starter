@@ -1,6 +1,7 @@
 "use strict";
 
 import React, { useState } from "react";
+import { ThemeProvider } from "styled-components";
 import { Board as CodeDiff } from "@md/sections/code-diff/board";
 import { adaptLegacyBoard, adaptLegacyTheme } from "@md/sections/code-diff/model";
 import { nameEvidence } from "./lenses";
@@ -8,6 +9,7 @@ import { textOf } from "./model";
 import { langOf, tokensOf } from "./code/syntax";
 import { GROUP_WEIGHT, saturate, percentOf } from "../../../../../evidence";
 import { pairTheme } from "./theme";
+import { buildContractTheme, tones } from "./contract-theme";
 
 // ── THE PAIR, DRAWN BY @md/sections code-diff ────────────────────────────
 //
@@ -36,16 +38,8 @@ const theme = {
 	mono: pairTheme.font.mono,
 };
 
-// One LIGHT colour per tone: the wash behind a row and the ribbon through the
-// corridor are the SAME pale fill, so a lane is one continuous, non-shouting
-// shape and never changes colour in the middle.
-const tones = {
-	same: { fill: pairTheme.wash.same, line: pairTheme.ribbon.same, lineHot: pairTheme.ribbon.hot, hot: pairTheme.wash.hot },
-	differs: { fill: pairTheme.wash.diff, line: pairTheme.ribbon.diff, lineHot: pairTheme.ribbon.hotDiff, hot: pairTheme.wash.hotDiff },
-	// A one-sided member is its OWN lane (stub ribbon + word mark), never a row wash.
-	added: { fill: pairTheme.wash.diff, line: pairTheme.ribbon.diff, hot: pairTheme.wash.hotDiff },
-	removed: { fill: pairTheme.wash.same, line: pairTheme.ribbon.same, hot: pairTheme.wash.hot },
-};
+// The tone record now lives in ./contract-theme (it is the single source for
+// both the internal `tones` prop and the contract status map).
 
 // ONE source of truth for the signature tab: the CORRESPONDENCES of shared names.
 // The same picks drive BOTH the ribbons (connections) and the painted marks, so a
@@ -666,24 +660,27 @@ export const PairDiff = ({ rows, pair, reveal = false, onReveal, corridor = 220,
 	// The legacy adapter turns the domain's columns/connections/blocks into the
 	// board's rows/ribbons; the theme carries the semantic colours.
 	const adapted = adaptLegacyBoard({ columns, connections: astLinks ?? (mode === "controlFlow" ? flowConnections : connections), blocks: [] });
+	const contractTheme = buildContractTheme();
 
 	return (
-		<CodeDiff
-			theme={adaptLegacyTheme(theme, tones)}
-			columns={adapted.columns}
-			ribbons={adapted.ribbons}
-			corridors={corridors}
-			// The two trees scroll together on BOTH axes; each code column scrolls with
-			// its own side; a tree never drags code sideways.
-			sync={ast ? [{ columns: ["1", "3"], axis: "xy" }, { columns: ["0", "4"], axis: "xy" }, { columns: ["0", "2", "4"], axis: "y" }] : [{ columns: columns.map((_, index) => String(index)), axis: "xy" }]}
-			fit={fit}
-			tokenize={tokenize}
-			// The owner's chip OWNS reveal: the board shows exactly this state and reports
-			// fold-button toggles back through the events map.
-			state={{ revealed: reveal }}
-			events={onReveal === undefined ? undefined : { "board:revealChange": (p) => onReveal(p.revealed) }}
-			config={{ boardHeight: "68vh", fullMount: 120 }}
-		/>
+		<ThemeProvider theme={contractTheme}>
+			<CodeDiff
+				theme={adaptLegacyTheme(theme, tones)}
+				columns={adapted.columns}
+				ribbons={adapted.ribbons}
+				corridors={corridors}
+				// The two trees scroll together on BOTH axes; each code column scrolls with
+				// its own side; a tree never drags code sideways.
+				sync={ast ? [{ columns: ["1", "3"], axis: "xy" }, { columns: ["0", "4"], axis: "xy" }, { columns: ["0", "2", "4"], axis: "y" }] : [{ columns: columns.map((_, index) => String(index)), axis: "xy" }]}
+				fit={fit}
+				tokenize={tokenize}
+				// The owner's chip OWNS reveal: the board shows exactly this state and reports
+				// fold-button toggles back through the events map.
+				state={{ revealed: reveal }}
+				events={onReveal === undefined ? undefined : { "board:revealChange": (p) => onReveal(p.revealed) }}
+				config={{ boardHeight: "68vh", fullMount: 120 }}
+			/>
+		</ThemeProvider>
 	);
 };
 

@@ -1,9 +1,11 @@
 "use strict";
 
 import React from "react";
+import { ThemeProvider } from "styled-components";
 import { Board as CodeDiff } from "@md/sections/code-diff/board";
 import { adaptLegacyBoard, adaptLegacyTheme } from "@md/sections/code-diff/model";
 import { tones, boardTheme } from "../../domain/tones";
+import { buildContractTheme } from "../../domain/contract-theme";
 import { tokenizerFor } from "../../domain/syntax";
 
 // ── THE BOARD ──────────────────────────────────────────────────────────────
@@ -20,6 +22,7 @@ export const PairBoard = ({ board, corridor, reveal, onReveal, snapshot = false 
 	if (!board) return null;
 	const { columns, ribbons } = adaptLegacyBoard(board);
 	const theme = adaptLegacyTheme(boardTheme, tones);
+	const contractTheme = buildContractTheme();
 	const tokenize = (text, column) => {
 		const col = board.columns[Number(column)];
 		if (snapshot && col && col.id !== "0" && col.id !== "4") return plainTokenizer(text);
@@ -35,18 +38,20 @@ export const PairBoard = ({ board, corridor, reveal, onReveal, snapshot = false 
 		: [{ columns: columns.map((c) => c.id), axis: "xy" }];
 
 	return (
-		<CodeDiff
-			theme={theme}
-			columns={columns}
-			ribbons={ribbons}
-			corridors={corridors}
-			sync={sync}
-			fit="scroll"
-			tokenize={tokenize}
-			state={{ revealed: reveal }}
-			events={onReveal === undefined ? undefined : { "board:revealChange": (p) => onReveal(p.revealed) }}
-			config={{ boardHeight: "68vh", fullMount: 120 }}
-		/>
+		<ThemeProvider theme={contractTheme}>
+			<CodeDiff
+				theme={theme}
+				columns={columns}
+				ribbons={ribbons}
+				corridors={corridors}
+				sync={sync}
+				fit="scroll"
+				tokenize={tokenize}
+				state={{ revealed: reveal }}
+				events={onReveal === undefined ? undefined : { "board:revealChange": (p) => onReveal(p.revealed) }}
+				config={{ boardHeight: "68vh", fullMount: 120 }}
+			/>
+		</ThemeProvider>
 	);
 };
 

@@ -66,6 +66,7 @@
     "@emotion/react": "^11.0.0",
     "@emotion/styled": "^11.0.0",
     "@md/sections": "workspace:*",
+    "@md/styles": "workspace:*",
     "@mui/icons-material": "^7.0.0",
     "@mui/material": "^7.0.0",
     "@types/node": "^26.6.6",
