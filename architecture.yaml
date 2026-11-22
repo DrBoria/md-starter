@@ -194,9 +194,11 @@ codeRoles:
         where: [{ role: theme }, { role: component }, { glob: "packages/styles/**" }, { role: testCode }]
       # A theme is DATA: reading its groups (`baseTheme.font.sizes`) is how
       # another theme is assembled and how a style block paints. Writing into
-      # it is nobody's job — a theme is replaced, never patched.
+      # it is nobody's job — a theme is replaced, never patched. A constant
+      # reads it the same way: a value assembled from theme values is still a
+      # value (symmetric with constant's own open lists).
       read:
-        where: [{ role: theme }, { role: component }, { role: section }, { role: pureFunction }, { role: testCode }]
+        where: [{ role: theme }, { role: component }, { role: section }, { role: pureFunction }, { role: testCode }, { role: constant }]
       call:
         where: [{ role: theme }, { role: pureFunction }, { role: testCode }]
     report:
@@ -237,8 +239,11 @@ codeRoles:
       # libraries, judged by `calls.module`, not by this list.
       call:
         where: [{ role: component }, { role: section }, { role: handler }, { role: pureFunction }, { role: testCode }]
+      # A constant reads the values a handler-homed module exports the same way
+      # any other role does: it assembles its own value from them. This is the
+      # symmetry of constant's own open read list.
       read:
-        where: [{ role: component }, { role: section }, { role: handler }, { role: pureFunction }, { role: testCode }]
+        where: [{ role: component }, { role: section }, { role: handler }, { role: pureFunction }, { role: testCode }, { role: constant }]
 
   # ── state ──────────────────────────────────────────────────────────────────
   # A STATE container: the value a state factory returns — React's
@@ -267,8 +272,10 @@ codeRoles:
         where: [{ role: component }, { role: section }, { role: handler }, { role: state }, { role: pureFunction }, { role: testCode }]
       call:
         where: [{ role: component }, { role: section }, { role: handler }, { role: state }, { role: pureFunction }, { role: testCode }]
+      # A constant reads a state container's value to build its own value — the
+      # symmetry of constant's own open read list.
       read:
-        where: [{ role: component }, { role: section }, { role: handler }, { role: state }, { role: pureFunction }, { role: testCode }]
+        where: [{ role: component }, { role: section }, { role: handler }, { role: state }, { role: pureFunction }, { role: testCode }, { role: constant }]
       # STATE IS WRITTEN BY BEHAVIOUR: a handler or another state, never the view
       # that merely renders it.
       mutate:
@@ -334,7 +341,8 @@ codeRoles:
           - { role: testCode }
           - { role: sharedTypes }
       # A type is READ wherever it is used as a shape — annotating a theme, a
-      # style block's props, a helper's parameter. Same openness as import.
+      # style block's props, a helper's parameter. Same openness as import —
+      # a constant may name a type to type the value it assembles.
       read:
         where:
           - { role: component }
@@ -347,6 +355,7 @@ codeRoles:
           - { role: pureFunction }
           - { role: testCode }
           - { role: sharedTypes }
+          - { role: constant }
       # `import type { ThemeInterface }` — naming the shape binds nothing at
       # runtime, so the same openness applies to the type-only import.
       typeImport:
