@@ -14,7 +14,7 @@ import { keyedDefs } from "../../../utils/keyed";
 import { isObj, toList } from "../../../utils/field";
 import { stringField } from "../../../utils/read-field";
 import type { Arch, ArchNode, RawChild, RawNode } from "../../../entities/architecture";
-import type { NodeSummary } from "../../../entities/overview-summaries";
+import type { NodeSummary } from "../../../entities/overview/summaries";
 
 // The nodes section as a list — the shared list-or-map walk, the same one the
 // tree builder reads. A map value that is not a record is dropped (null).

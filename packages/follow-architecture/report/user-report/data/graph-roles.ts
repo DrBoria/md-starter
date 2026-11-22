@@ -7,7 +7,7 @@
 import { speakOnce } from "../../../utils/speak";
 import { scopeOf } from "./graph-edges";
 import type { Arch, CodeRoles, WhereEntry } from "../../../entities/architecture";
-import type { AccessEdge, RoleNode, GraphViolation } from "../../../entities/access-graph";
+import type { AccessEdge, RoleNode, GraphViolation } from "../../../entities/overview/graph";
 
 // One role box: titled by the role's NAME always; the places are listed inside
 // when the tree names them, else a note says so on its own line.

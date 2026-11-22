@@ -1,7 +1,7 @@
 import React, { useMemo, type ReactNode } from "react";
 import styled from "styled-components";
 import { highlight } from "./highlight";
-import type { MatchedRange } from "../../../../../entities/overview-summaries";
+import type { MatchedRange } from "../../../../../entities/overview/summaries";
 
 // The ✓ / ✗ framing colours, one table: a tone names its border, head
 // background, head text and mark colour. An unnamed tone reads as neutral.

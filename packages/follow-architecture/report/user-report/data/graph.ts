@@ -13,9 +13,9 @@ import { actionKinds, homesOf, rolesAtNode } from "./graph-helpers";
 import { actionEdges, withoutMirrored } from "./graph-edges";
 import { roleNodes, roleEdges } from "./graph-roles";
 import type { Arch } from "../../../entities/architecture";
-import type { NodeSummary } from "../../../entities/overview-summaries";
-import type { EnrichedFinding } from "../../../entities/enriched-finding";
-import type { AccessGraph, AccessEdge, Unplaceable, Mention, GraphViolation, Adjacency } from "../../../entities/access-graph";
+import type { NodeSummary } from "../../../entities/overview/summaries";
+import type { EnrichedFinding } from "../../../entities/overview/finding";
+import type { AccessGraph, AccessEdge, Unplaceable, Mention, GraphViolation, Adjacency } from "../../../entities/overview/graph";
 
 // What is actually broken: a finding that names both the folder the file sits
 // in and the folder it reached. A refused relation's target is a ROLE, resolved

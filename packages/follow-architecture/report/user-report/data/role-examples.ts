@@ -16,7 +16,7 @@ import { snippet, readText } from "./scan";
 import { matchedRanges } from "./role-marks";
 import type { Arch } from "../../../entities/architecture";
 import type { Candidate } from "../../../entities/facts";
-import type { RoleExample } from "../../../entities/overview-summaries";
+import type { RoleExample } from "../../../entities/overview/summaries";
 
 const MAX_EXAMPLES_PER_ROLE = 8;
 

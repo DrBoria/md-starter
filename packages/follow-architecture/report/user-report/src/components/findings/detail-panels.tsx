@@ -12,8 +12,8 @@ import { Badge, Panel, PanelHead, Subtle, Title } from "../ui";
 import { categoryColor } from "../../theme";
 import { nodeLabel } from "../../utils/format";
 import type { ProblemView } from "../../graph/decision";
-import type { EnrichedFinding, FindingHighlight } from "../../../../../entities/enriched-finding";
-import type { InvariantSummary } from "../../../../../entities/overview-summaries";
+import type { EnrichedFinding, FindingHighlight } from "../../../../../entities/overview/finding";
+import type { InvariantSummary } from "../../../../../entities/overview/summaries";
 
 const Block = styled.div<{ $bg?: string }>`
 	margin-top: 10px;

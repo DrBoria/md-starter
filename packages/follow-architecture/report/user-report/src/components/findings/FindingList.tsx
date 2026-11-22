@@ -2,8 +2,8 @@ import React from "react";
 import styled from "styled-components";
 import { Badge, Panel, PanelHead, SearchBox, Subtle, Title } from "../ui";
 import { categoryColor } from "../../theme";
-import type { OverviewData } from "../../../../../entities/overview-data";
-import type { EnrichedFinding } from "../../../../../entities/enriched-finding";
+import type { OverviewData } from "../../../../../entities/overview/data";
+import type { EnrichedFinding } from "../../../../../entities/overview/finding";
 import type { Row } from "../../screens/findings-reads";
 
 const Log = styled.div`

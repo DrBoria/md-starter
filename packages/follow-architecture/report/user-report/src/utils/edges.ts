@@ -1,6 +1,6 @@
 import { distinctFlat } from "../../../../utils/distinct";
 import { countBy } from "../../../../utils/count";
-import type { AccessEdge } from "../../../../entities/access-graph";
+import type { AccessEdge } from "../../../../entities/overview/graph";
 
 // Kind helpers shared by the screens. An edge carries its action kinds as
 // `kinds` (with a single legacy `kind` fallback); both the Code Roles screen and

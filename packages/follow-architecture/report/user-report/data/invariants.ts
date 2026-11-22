@@ -8,7 +8,7 @@ import { isObj, fieldOf, type FieldValue } from "../../../utils/field";
 import { stringField } from "../../../utils/read-field";
 import type { Arch, Invariant, ReportValue, WhereEntry } from "../../../entities/architecture";
 import type { Finding } from "../../../entities/findings";
-import type { InvariantSummary, InvariantRule } from "../../../entities/overview-summaries";
+import type { InvariantSummary, InvariantRule } from "../../../entities/overview/summaries";
 
 // Invariant summaries: the YAML `infer` block is a nested query object.
 // The overview turns each one into a short, readable condition so a reader can

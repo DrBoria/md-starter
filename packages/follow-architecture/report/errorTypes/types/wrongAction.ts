@@ -15,7 +15,7 @@ import { stringField, stringListField, booleanField, numberField } from "../../.
 import { answerWhenAllPass } from "../../../utils/qualified";
 import type { WrongActionStory, StoryTarget } from "../../../entities/story";
 import type { RelationToken } from "../../../entities/token";
-import type { DecisionCtx, Places } from "../../../entities/decision-ctx";
+import type { DecisionCtx, Places } from "../../../entities/overview/decision";
 import type { StatedRepair } from "../../../entities/repair";
 
 // The target a refused relation names: the exact path when the engine saw one,

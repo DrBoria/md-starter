@@ -12,7 +12,7 @@ import { navigate } from "../utils/router";
 import { kindFlagsOf, childrenOf, findingCountsOf, matchesOf, chainOf, localGraphOf } from "./tree-screen/reads";
 import { Layout, TreeBox, PathLine, RolesSection, LocalGraphSection, FindingsSection, SampleSection } from "./tree-screen/parts";
 import type { ScreenProps } from "./contract";
-import type { NodeSummary } from "../../../../entities/overview-summaries";
+import type { NodeSummary } from "../../../../entities/overview/summaries";
 
 // The kind legend: one coloured dot per action the config declares.
 const KindLegend = ({ kinds, colors }: { kinds: readonly string[]; colors: Record<string, string> }): React.JSX.Element => (

@@ -7,7 +7,7 @@
 
 import * as fs from "node:fs";
 import { readOrFallback } from "../../../utils/try-read";
-import type { Snippet } from "../../../entities/overview-summaries";
+import type { Snippet } from "../../../entities/overview/summaries";
 
 const textCache = new Map<string, string>();
 

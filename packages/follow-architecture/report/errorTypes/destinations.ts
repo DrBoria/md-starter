@@ -19,7 +19,7 @@ import { leafOf, type Resolved } from "../../entities/location";
 import { rankedOffers } from "../../utils/rank";
 import { stringListField } from "../../utils/read-field";
 import { fieldOf } from "../../utils/field";
-import type { DecisionCtx, Places } from "../../entities/decision-ctx";
+import type { DecisionCtx, Places } from "../../entities/overview/decision";
 import type { Story, Destination } from "../../entities/story";
 
 // Priority order; the weights sum to 1, so confidence is a 0..1 number.

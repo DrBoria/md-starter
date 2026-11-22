@@ -9,11 +9,11 @@
 // finding / violation / plan are the engine's own bags, read through the shared
 // field readers. The context is plain data plus the places closures.
 
-import type { FieldValue } from "../utils/field";
-import type { Arch } from "./architecture";
-import type { Finding } from "./findings";
-import type { NodeSummary } from "./overview-summaries";
-import type { RelationToken } from "./token";
+import type { FieldValue } from "../../utils/field";
+import type { Arch } from "../architecture";
+import type { Finding } from "../findings";
+import type { NodeSummary } from "./summaries";
+import type { RelationToken } from "../token";
 
 // The place vocabulary: every "where" question, answered once.
 type Places = {

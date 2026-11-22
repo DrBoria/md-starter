@@ -13,8 +13,8 @@ import { buildPlan } from "./finding-plan";
 import { boundaryDetail } from "./finding-boundary";
 import type { Arch, ArchNode } from "../../../entities/architecture";
 import type { Finding } from "../../../entities/findings";
-import type { NodeSummary } from "../../../entities/overview-summaries";
-import type { EnrichedFinding, Plan, FindingViolation, FindingHighlight } from "../../../entities/enriched-finding";
+import type { NodeSummary } from "../../../entities/overview/summaries";
+import type { EnrichedFinding, Plan, FindingViolation, FindingHighlight } from "../../../entities/overview/finding";
 import type { Story } from "../../../entities/story";
 import type { Repair } from "../../../entities/repair";
 

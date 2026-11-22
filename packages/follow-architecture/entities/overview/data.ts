@@ -9,10 +9,10 @@
 // The section shapes live in their own modules (named beside their producers'
 // contracts); this module assembles them into the whole payload.
 
-import type { AccessGraph } from "./access-graph";
-import type { EnrichedFinding } from "./enriched-finding";
+import type { AccessGraph } from "./graph";
+import type { EnrichedFinding } from "./finding";
 import type { FileTreeEntry } from "./file-tree";
-import type { InvariantSummary, NodeSummary, RoleSummary } from "./overview-summaries";
+import type { InvariantSummary, NodeSummary, RoleSummary } from "./summaries";
 
 // One counted group: a key and how many findings carry it.
 type CountGroup = { key: string; count: number };

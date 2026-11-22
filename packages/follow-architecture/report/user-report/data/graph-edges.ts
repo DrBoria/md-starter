@@ -8,8 +8,8 @@ import { accessorLabel, labelOf } from "../../../entities/location";
 import { speakOnce } from "../../../utils/speak";
 import { sameInstance, homesOf } from "./graph-helpers";
 import type { Arch, ActionDef, WhereEntry } from "../../../entities/architecture";
-import type { NodeSummary } from "../../../entities/overview-summaries";
-import type { AccessEdge, Unplaceable, Mention } from "../../../entities/access-graph";
+import type { NodeSummary } from "../../../entities/overview/summaries";
+import type { AccessEdge, Unplaceable, Mention } from "../../../entities/overview/graph";
 
 // The scope chains carried on an edge: how the code is reached WITHOUT an
 // import. An import edge carries none (the import IS the way in).

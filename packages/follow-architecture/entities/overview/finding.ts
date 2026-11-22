@@ -5,12 +5,12 @@
 // browser screens read the same shape. It is plain JSON: the story, the plan,
 // the boundary and the repairs all travel through the payload unchanged.
 
-import type { RelationToken } from "./token";
-import type { Repair } from "./repair";
-import type { Story } from "./story";
-import type { Place } from "./place";
-import type { FindingHighlight } from "./findings";
-import type { Violation } from "../nodes/finally/violation";
+import type { RelationToken } from "../token";
+import type { Repair } from "../repair";
+import type { Story } from "../story";
+import type { Place } from "../place";
+import type { FindingHighlight } from "../findings";
+import type { Violation } from "../../nodes/finally/violation";
 
 // The before/after plan: where the code is, where it belongs, and the relation
 // it crossed (if any). `relation` is present only for a refused relation.

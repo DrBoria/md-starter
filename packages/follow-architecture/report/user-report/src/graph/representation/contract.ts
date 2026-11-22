@@ -9,10 +9,10 @@
 // what a drawing needs (from, to, the word on the line, broken/option flags).
 
 import type { Story } from "../../../../../entities/story";
-import type { AccessEdge } from "../../../../../entities/access-graph";
+import type { AccessEdge } from "../../../../../entities/overview/graph";
 import type { Repair } from "../../../../../entities/repair";
-import type { EnrichedFinding } from "../../../../../entities/enriched-finding";
-import type { NodeSummary } from "../../../../../entities/overview-summaries";
+import type { EnrichedFinding } from "../../../../../entities/overview/finding";
+import type { NodeSummary } from "../../../../../entities/overview/summaries";
 
 // One arrow of the problem picture: the access-graph edge narrowed to what a
 // drawing states (the pair, the word on the line, the verdict flags).

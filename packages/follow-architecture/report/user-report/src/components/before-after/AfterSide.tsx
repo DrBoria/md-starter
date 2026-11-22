@@ -7,7 +7,7 @@
 import React from "react";
 import { nodeLabel } from "../../utils/format";
 import { Card, CardTitle, Node, Path } from "./styles";
-import type { Plan } from "../../../../../entities/enriched-finding";
+import type { Plan } from "../../../../../entities/overview/finding";
 
 // The code belongs here: the destination's label and its first path.
 const AfterCard = ({ after }: { after: NonNullable<Plan["after"]> }): React.JSX.Element => (

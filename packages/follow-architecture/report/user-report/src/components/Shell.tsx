@@ -2,7 +2,7 @@ import React, { type ReactNode } from "react";
 import styled from "styled-components";
 import { Badge } from "./ui";
 import { navigate } from "../utils/router";
-import type { OverviewData } from "../../../../entities/overview-data";
+import type { OverviewData } from "../../../../entities/overview/data";
 
 const Header = styled.header`
 	border-bottom: 1px solid ${(p) => p.theme.color.border};

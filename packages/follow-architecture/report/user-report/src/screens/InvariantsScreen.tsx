@@ -7,7 +7,7 @@ import { isObj, type FieldValue } from "../../../../utils/field";
 import { stringField } from "../../../../utils/read-field";
 import { readWhen } from "../../../../utils/read-when";
 import type { ScreenProps } from "./contract";
-import type { InvariantSummary } from "../../../../entities/overview-summaries";
+import type { InvariantSummary } from "../../../../entities/overview/summaries";
 
 // `fix` and `message` come from the config as either a string or `{ message }`.
 // Rendering the object itself is what made this screen blank (React #31), so both

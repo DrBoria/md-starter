@@ -14,8 +14,8 @@ import { navigate } from "../utils/router";
 import { Layout, Cell, Dash, DashHead } from "./graph-screen/styles";
 import { RoleListPane, HomesPane, GraphPane } from "./graph-screen/panes";
 import type { ScreenProps } from "./contract";
-import type { RoleSummary } from "../../../../entities/overview-summaries";
-import type { AccessEdge } from "../../../../entities/access-graph";
+import type { RoleSummary } from "../../../../entities/overview/summaries";
+import type { AccessEdge } from "../../../../entities/overview/graph";
 
 // The selection the URL names: the role (or the first), the kind filter, the focus.
 const selectionOf = (params: ScreenProps["params"], roles: readonly RoleSummary[]): { roleSlug: string | null; role: RoleSummary | null; kind: string; focus: string | null } => {

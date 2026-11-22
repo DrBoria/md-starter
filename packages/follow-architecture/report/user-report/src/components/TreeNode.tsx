@@ -5,7 +5,7 @@
 import React from "react";
 import { Row, Chevron, Name } from "./tree-row/styles";
 import { ActionDots, RoleBadge, RowCounts } from "./tree-row/RowParts";
-import type { NodeSummary } from "../../../../entities/overview-summaries";
+import type { NodeSummary } from "../../../../entities/overview/summaries";
 
 // What every row reads: the children index, the open set, the selection, the
 // finding counts, and the action colours. One bag, passed down unchanged.

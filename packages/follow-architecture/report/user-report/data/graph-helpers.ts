@@ -8,7 +8,7 @@ import { segmentsOf } from "../../../entities/location";
 import { admitsWhenNoneReject } from "../../../utils/gate";
 import { FACT_KINDS } from "../../../entities/kinds";
 import type { Arch, CodeRoles } from "../../../entities/architecture";
-import type { NodeSummary } from "../../../entities/overview-summaries";
+import type { NodeSummary } from "../../../entities/overview/summaries";
 
 // Two node templates address the same instance when their DIRECTORY segments
 // agree position by position: literals must be equal, a placeholder on both

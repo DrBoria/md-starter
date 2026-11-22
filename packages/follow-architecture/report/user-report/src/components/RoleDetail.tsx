@@ -6,8 +6,8 @@
 import React from "react";
 import { Dashboard } from "./role-detail/styles";
 import { outgoingOf, fillOf, InferCard, ExampleCard, OutgoingCard, ActionsCard, ReportCard } from "./role-detail/cards";
-import type { RoleSummary, NodeSummary } from "../../../../entities/overview-summaries";
-import type { AccessGraph } from "../../../../entities/access-graph";
+import type { RoleSummary, NodeSummary } from "../../../../entities/overview/summaries";
+import type { AccessGraph } from "../../../../entities/overview/graph";
 
 type RoleDetailProps = { role: RoleSummary; nodes?: NodeSummary[]; graph?: AccessGraph | null; showInfer?: boolean };
 

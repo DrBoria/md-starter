@@ -5,7 +5,7 @@
 
 import { WRONG_PLACEMENT } from "../vocabulary/ids";
 import type { WrongPlacementStory } from "../../../entities/story";
-import type { DecisionCtx } from "../../../entities/decision-ctx";
+import type { DecisionCtx } from "../../../entities/overview/decision";
 import type { StatedRepair } from "../../../entities/repair";
 
 // The destination is the STRUCTURED one the producer stated (`fix.location` →

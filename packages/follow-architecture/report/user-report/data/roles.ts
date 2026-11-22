@@ -11,8 +11,8 @@ import { stringField } from "../../../utils/read-field";
 import { readWhen } from "../../../utils/read-when";
 import { collectExamples } from "./role-examples";
 import type { Arch, RawRole, RoleDef } from "../../../entities/architecture";
-import type { NodeSummary, RoleSummary, RoleHome, RoleAction } from "../../../entities/overview-summaries";
-import type { OverviewInput } from "../../../entities/overview";
+import type { NodeSummary, RoleSummary, RoleHome, RoleAction } from "../../../entities/overview/summaries";
+import type { OverviewInput } from "../../../entities/overview/input";
 
 // The codeRoles section as written: a list of `{ slug, … }` or a map keyed by
 // slug — the ONE keyed-section reader answers both.

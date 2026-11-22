@@ -1,7 +1,7 @@
 // Slug → the path a reader recognises. The node list is the overview's own
 // summaries (folder boxes or role boxes — both carry slug/name/paths).
-import type { NodeSummary } from "../../../../entities/overview-summaries";
-import type { RoleNode } from "../../../../entities/access-graph";
+import type { NodeSummary } from "../../../../entities/overview/summaries";
+import type { RoleNode } from "../../../../entities/overview/graph";
 
 type Named = Pick<NodeSummary, "slug" | "name" | "paths"> | RoleNode;
 

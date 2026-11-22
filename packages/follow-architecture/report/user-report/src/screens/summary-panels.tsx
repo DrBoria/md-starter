@@ -10,8 +10,8 @@ import { Badge, Panel, PanelHead, Stat, Stats, Subtle, Title } from "../componen
 import { FindingCard } from "../components/FindingCard";
 import { categoryColor } from "../theme";
 import { navigate } from "../utils/router";
-import type { OverviewData } from "../../../../entities/overview-data";
-import type { EnrichedFinding } from "../../../../entities/enriched-finding";
+import type { OverviewData } from "../../../../entities/overview/data";
+import type { EnrichedFinding } from "../../../../entities/overview/finding";
 
 const Row = styled.div`
 	display: flex;

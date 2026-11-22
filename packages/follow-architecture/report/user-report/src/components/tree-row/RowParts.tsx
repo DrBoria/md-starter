@@ -7,7 +7,7 @@
 import React from "react";
 import { Badge } from "../ui";
 import { Dot, Count } from "./styles";
-import type { NodeSummary } from "../../../../../entities/overview-summaries";
+import type { NodeSummary } from "../../../../../entities/overview/summaries";
 
 // At most five dots: seven actions turned the row into a colour strip and left
 // no room for the role name.

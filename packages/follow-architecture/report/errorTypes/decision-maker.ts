@@ -19,7 +19,7 @@ import { make } from "./vocabulary/places";
 import * as ids from "./vocabulary/ids";
 import { decide, resolveWeights, resolveThresholds, DEFAULT_WEIGHTS, DEFAULT_THRESHOLDS } from "./destinations";
 import { normalizeRepairs, type StatedRepair } from "../../entities/repair";
-import type { DecisionCtx } from "../../entities/decision-ctx";
+import type { DecisionCtx } from "../../entities/overview/decision";
 import type { Arch } from "../../entities/architecture";
 import type { Story, Described } from "../../entities/story";
 import type { FindingType } from "./finding-type";

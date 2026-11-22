@@ -12,8 +12,8 @@
 //     (`import type`), which esbuild erases — no Node code enters the bundle.
 
 import type { Project } from "ts-morph";
-import type { Arch } from "./architecture";
-import type { Finding } from "./findings";
+import type { Arch } from "../architecture";
+import type { Finding } from "../findings";
 
 // Everything the overview is built from. `architecturePath` may be absent (the
 // config that was loaded is then its own label).

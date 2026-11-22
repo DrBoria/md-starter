@@ -12,7 +12,7 @@ import { FindingList } from "../components/findings/FindingList";
 import { navigate } from "../utils/router";
 import { haystacksOf, filteredOf, rowsOf } from "./findings-reads";
 import type { ScreenProps } from "./contract";
-import type { EnrichedFinding } from "../../../../entities/enriched-finding";
+import type { EnrichedFinding } from "../../../../entities/overview/finding";
 
 // Two columns: the list and the selected finding. One column on a narrow screen.
 const Layout = styled.div`

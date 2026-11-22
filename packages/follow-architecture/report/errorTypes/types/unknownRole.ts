@@ -6,7 +6,7 @@
 import { UNKNOWN_ROLE } from "../vocabulary/ids";
 import { answerWhenAllPass } from "../../../utils/qualified";
 import type { UnknownRoleStory } from "../../../entities/story";
-import type { DecisionCtx, Places } from "../../../entities/decision-ctx";
+import type { DecisionCtx, Places } from "../../../entities/overview/decision";
 import type { StatedRepair } from "../../../entities/repair";
 
 // The finding is an unroled piece AND its box can be drawn: both guards must

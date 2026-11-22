@@ -8,7 +8,7 @@ import { deepestMatch } from "../../../entities/tree";
 import { parentOf, segmentsOf } from "../../../entities/location";
 import type { Arch } from "../../../entities/architecture";
 import type { Finding } from "../../../entities/findings";
-import type { FileTreeEntry } from "../../../entities/file-tree";
+import type { FileTreeEntry } from "../../../entities/overview/file-tree";
 import { stringField } from "../../../utils/read-field";
 
 const emptyDir = (name: string, path: string): FileTreeEntry => ({ name, path, type: "dir", nodeSlug: null, children: [], files: 0, findings: 0 });

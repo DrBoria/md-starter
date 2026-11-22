@@ -8,8 +8,8 @@
 // about where a role lives. This file only NAMES things now.
 import { homesOf, rolesAtPath as rolesDeclaredAt, homeForRole, boxOfPlace } from "../../../entities/location";
 import type { Arch } from "../../../entities/architecture";
-import type { NodeSummary } from "../../../entities/overview-summaries";
-import type { Places } from "../../../entities/decision-ctx";
+import type { NodeSummary } from "../../../entities/overview/summaries";
+import type { Places } from "../../../entities/overview/decision";
 
 const make = ({ nodes, arch }: { nodes: NodeSummary[]; arch: Arch }): Places => {
 	const folderOf = (slug: string | null | undefined): string | null => {

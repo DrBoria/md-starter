@@ -10,7 +10,7 @@ import { speakOnce } from "../../../utils/speak";
 import { hitOf } from "../../../entities/queries";
 import { listFiltersOf, deepestFilters, valueAt, type CssHit } from "./role-filters";
 import type { Candidate } from "../../../entities/facts";
-import type { MatchedRange } from "../../../entities/overview-summaries";
+import type { MatchedRange } from "../../../entities/overview/summaries";
 
 // A range pusher that speaks each (from, to, why) once.
 type Push = (from: number, to: number, why: string) => void;

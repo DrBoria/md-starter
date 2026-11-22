@@ -8,7 +8,7 @@ import { FILE_CONTENTS } from "../vocabulary/ids";
 import { fieldOf, type FieldValue } from "../../../utils/field";
 import { recordField, stringField, stringListField } from "../../../utils/read-field";
 import type { FileContentsStory } from "../../../entities/story";
-import type { DecisionCtx, Places } from "../../../entities/decision-ctx";
+import type { DecisionCtx, Places } from "../../../entities/overview/decision";
 import type { StatedRepair } from "../../../entities/repair";
 
 const classify = (ctx: DecisionCtx, places: Places): FileContentsStory => ({ type: FILE_CONTENTS, from: places.folderOf(ctx.ownerNode?.slug), to: [] });

@@ -11,9 +11,9 @@ import { CodePanel } from "../../components/code-preview/CodePanel";
 import { AccessGraph } from "../../components/AccessGraph";
 import { categoryColor } from "../../theme";
 import { navigate } from "../../utils/router";
-import type { NodeSummary, RoleSummary } from "../../../../../entities/overview-summaries";
-import type { EnrichedFinding } from "../../../../../entities/enriched-finding";
-import type { AccessEdge } from "../../../../../entities/access-graph";
+import type { NodeSummary, RoleSummary } from "../../../../../entities/overview/summaries";
+import type { EnrichedFinding } from "../../../../../entities/overview/finding";
+import type { AccessEdge } from "../../../../../entities/overview/graph";
 
 const Layout = styled.div`
 	display: grid;

@@ -4,7 +4,7 @@
 // about a finding), the category/invariant filter, and the URL selection with
 // the per-place `n` index. Split from the screen so each is a named decision.
 
-import type { EnrichedFinding } from "../../../../entities/enriched-finding";
+import type { EnrichedFinding } from "../../../../entities/overview/finding";
 import type { ScreenParams } from "./contract";
 
 // The search reads EVERYTHING the report knows about a finding — message, fix,

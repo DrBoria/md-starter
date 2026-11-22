@@ -7,9 +7,9 @@
 import { groupBy } from "../../../../../utils/group";
 import { countBy } from "../../../../../utils/count";
 import { matchesText } from "../../utils/format";
-import type { NodeSummary } from "../../../../../entities/overview-summaries";
-import type { EnrichedFinding } from "../../../../../entities/enriched-finding";
-import type { AccessEdge } from "../../../../../entities/access-graph";
+import type { NodeSummary } from "../../../../../entities/overview/summaries";
+import type { EnrichedFinding } from "../../../../../entities/overview/finding";
+import type { AccessEdge } from "../../../../../entities/overview/graph";
 
 // Which kinds each folder takes part in — the same colours the arrows use.
 const kindFlagsOf = (edges: readonly AccessEdge[]): Record<string, string[]> => {

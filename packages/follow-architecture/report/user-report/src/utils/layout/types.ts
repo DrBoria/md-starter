@@ -5,7 +5,7 @@
 // or a problem-picture place box all carry the same core fields); the layout
 // reads only what it places, never what a box MEANS.
 
-import type { AccessEdge, RoleNode } from "../../../../../entities/access-graph";
+import type { AccessEdge, RoleNode } from "../../../../../entities/overview/graph";
 
 // A box the layout places: the role-box core (slug/name/paths/places/note/
 // fileCount) plus the optional lines a folder or problem box carries. DERIVED

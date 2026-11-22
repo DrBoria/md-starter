@@ -5,7 +5,7 @@
 // from disk (no server, no network, no sidecar files).
 
 import { getBundle } from "../build/bundle";
-import type { OverviewData } from "../../../entities/overview-data";
+import type { OverviewData } from "../../../entities/overview/data";
 
 const escapeForScript = (text: string): string => String(text).replace(/<\/script/gi, "<\\/script");
 

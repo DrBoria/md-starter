@@ -11,8 +11,8 @@ import { inferToYaml } from "../../generate/infer";
 import { describeQuery } from "../../utils/describe";
 import { groupBy } from "../../../../../utils/group";
 import { Section, Label, Arrow, Link, ArrowGlyph, Targets, Chip, Quote, Fix } from "./styles";
-import type { RoleSummary, RoleExample, RoleAction } from "../../../../../entities/overview-summaries";
-import type { AccessGraph } from "../../../../../entities/access-graph";
+import type { RoleSummary, RoleExample, RoleAction } from "../../../../../entities/overview/summaries";
+import type { AccessGraph } from "../../../../../entities/overview/graph";
 
 const codeOf = (example: RoleExample | null): string | null => (example?.code ? example.code.lines.join("\n") : null);
 

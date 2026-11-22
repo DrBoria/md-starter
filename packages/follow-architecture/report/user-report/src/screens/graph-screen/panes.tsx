@@ -9,8 +9,8 @@ import { Badge, Panel, PanelHead, SearchBox, Subtle, Title } from "../../compone
 import { AccessGraph } from "../../components/AccessGraph";
 import { nodeLabel, plural, matchesText } from "../../utils/format";
 import { RoleRow, Scroll, Bar, KindButton } from "./styles";
-import type { RoleSummary } from "../../../../../entities/overview-summaries";
-import type { RoleNode, Mention, AccessEdge } from "../../../../../entities/access-graph";
+import type { RoleSummary } from "../../../../../entities/overview/summaries";
+import type { RoleNode, Mention, AccessEdge } from "../../../../../entities/overview/graph";
 
 // The role list: search, and one row per role with its example count.
 const RoleListPane = ({ roles, role, query, onQuery, onRole }: { roles: readonly RoleSummary[]; role: RoleSummary | null; query: string; onQuery: (q: string) => void; onRole: (slug: string) => void }): React.JSX.Element => {

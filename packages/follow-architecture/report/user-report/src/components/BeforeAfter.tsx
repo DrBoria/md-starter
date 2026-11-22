@@ -10,7 +10,7 @@ import { Badge } from "./ui";
 import { nodeLabel } from "../utils/format";
 import { Row, Card, CardTitle, Node, Path, Arrow } from "./before-after/styles";
 import { AfterSide } from "./before-after/AfterSide";
-import type { Plan, PlanPlace, PlanRelation } from "../../../../entities/enriched-finding";
+import type { Plan, PlanPlace, PlanRelation } from "../../../../entities/overview/finding";
 
 // The "now" card: where the code sits. A plan may name a node without the paths
 // it covers — the label falls back to the node, then to "unassigned".

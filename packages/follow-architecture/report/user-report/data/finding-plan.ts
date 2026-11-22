@@ -6,8 +6,8 @@
 
 import { declaredActions } from "../../../entities/kinds";
 import type { Arch, ArchNode, WhereEntry } from "../../../entities/architecture";
-import type { NodeSummary } from "../../../entities/overview-summaries";
-import type { Plan, PlanPlace } from "../../../entities/enriched-finding";
+import type { NodeSummary } from "../../../entities/overview/summaries";
+import type { Plan, PlanPlace } from "../../../entities/overview/finding";
 
 // An action's `from` list, as the boxes the UI can show. A role names no box; a
 // node or glob names one.

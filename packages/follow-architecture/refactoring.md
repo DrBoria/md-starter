@@ -399,6 +399,51 @@ theme-value, добавлено одно обоснованное uniqueness-п�
 
 **Фаза 4 — entities/overview/.** Семь файлов → папка; импорты обновить; DERIVED-типы
 сохранить; payload-контракт браузера не меняется (проверить открытием overview).
+**DONE 2026-11-22.** Отчётная подсистема вынесена в `entities/overview/` (7 файлов ≤7):
+- `overview.ts` → `overview/input.ts` (`OverviewInput`)
+- `overview-data.ts` → `overview/data.ts` (`OverviewData/Meta/Stats/CountGroup`)
+- `overview-summaries.ts` → `overview/summaries.ts` (`Node/Role/Invariant` summaries)
+- `access-graph.ts` → `overview/graph.ts` (`AccessGraph/Edge/RoleNode/…`)
+- `enriched-finding.ts` → `overview/finding.ts` (`EnrichedFinding/Plan/Boundary/…`)
+- `decision-ctx.ts` → `overview/decision.ts` (`DecisionCtx/Places/…`)
+- `file-tree.ts` → `overview/file-tree.ts` (`FileTreeEntry`)
+
+Все DERIVED-типы сохранены как есть (`ReturnType<typeof builder>` не появилось новых
+ручных форм); правились только пути импорта. Обновлено **54 файла / 79 ссылок** вне
+папки (`report/errorTypes`, `report/user-report` (data + src + html), `report/asks`,
+`report/render-report`, `config-report.ts`) + внутренние импорты 7 перемещённых
+модулей (соседи `./graph`/`./finding`/`./summaries`, ядро `../facts`/`../architecture`/
+`../findings`/`../token`/`../repair`/`../story`/`../place`, утилиты `../../utils/field`,
+violation `../../nodes/finally/violation`). Старых имён (`overview-data`,
+`overview-summaries`, `access-graph`, `enriched-finding`, `decision-ctx`,
+`overview`/`file-tree` в корне) в исходниках → **0**. Тесты импортируют модули через
+движок, прямых ссылок на эти пути не имели, поэтому их правка не потребовалась.
+
+**Правило размещения (§5) — решения:**
+- `entities/story.ts`, `entities/repair.ts` — **оставлены в корне как ядро домена
+  НАХОДКИ**, не отчёт-подсистемы. Обоснование: это контракты СОДЕРЖИМОГО находки
+  («о чём находка» и «какой ремонт она предлагает»), которые определяются один раз
+  рядом с `findings.ts` и читаются и слоем решения (`report/errorTypes`), и двумя
+  представлениями (`report/user-report`: предложение + картинка), и `overview/finding`.
+  В `overview/` они не входят (иначе 9 файлов > индикатора ≤7 §3.9 и ложная
+  зависимость payload-папки от слоя решения). В pipeline/invariants напрямую не
+  используются — это доменные формы находки, а не report-only хелперы.
+- `entities/place.ts` (9 строк), `schema.ts` (24), `structure-facts.ts` (19) — **НЕ
+  растворены**: у каждого свой отдельный концепт (единая форма «места»; единственная
+  схема ключей yaml; единая форма структ-фактов, общая producer+renderer). Микрофайл
+  без концепта — не про них.
+- `file-tree.ts` (17 строк) переехал как есть: самостоятельный концепт `FileTreeEntry`
+  (контракт одного producer), задан в §5 целью.
+- `utils/group.ts#pushGroup` — глобальная утилита подтверждена: потребители
+  `code-roles/project.ts` и `css/value/scope.ts` импортируют её из `utils/group`.
+
+Проверка: build (`tsc -p tsconfig.json`) 0, vitest **510/510** (53 файла), `tsc --noEmit`
+0, eslint движка **9 → 9** (не вырос). Скан md-starter после `npx pnpm@10.18.3 install`:
+`packages/styles` eslint **15**, `packages/components/molecules/Button` eslint **4** —
+идентично. Браузер: `--overview` против `packages/styles`
+(`Architecture overview — styles`, 26 файлов, 58 находок): страница рендерится,
+экраны/список находок на месте, `<mark data-fa-highlight>` для span-находки
+рендерится (`calc(2+)`, kind `math`) — §3.10 не нарушен.
 
 **Фаза 5 — закрытие similar.** Пройти все пары сканеров (§6), объединить/обосновать.
 Перегенерировать оба overview, числа до/после в этот файл.

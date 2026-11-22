@@ -5,8 +5,8 @@
 // same array the sentence and the repairs print. One evaluation, three readers.
 
 import type { ArchNode } from "../../../entities/architecture";
-import type { NodeSummary } from "../../../entities/overview-summaries";
-import type { Boundary } from "../../../entities/enriched-finding";
+import type { NodeSummary } from "../../../entities/overview/summaries";
+import type { Boundary } from "../../../entities/overview/finding";
 
 const boundaryDetail = (args: { ownerNode: ArchNode | null; targetNode: NodeSummary | null; roles: readonly string[] }): Boundary | null => {
 	const { ownerNode, targetNode, roles } = args;

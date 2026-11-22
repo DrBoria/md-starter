@@ -5,9 +5,9 @@
 // (`buildNodes`, `buildRoles`, `buildInvariants`), so the Node builders and the
 // browser screens read the same shapes. Plain JSON throughout.
 
-import type { FieldValue } from "../utils/field";
-import type { Located } from "./facts";
-import type { RoleDef, ReportObject } from "./architecture";
+import type { FieldValue } from "../../utils/field";
+import type { Located } from "../facts";
+import type { RoleDef, ReportObject } from "../architecture";
 
 // A code window: the lines around a declaration, with its first line and
 // whether the window was cut short.

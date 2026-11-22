@@ -7,8 +7,8 @@ import { wrongAction } from "./representation/wrongAction";
 import { wrongPlacement } from "./representation/wrongPlacement";
 import type { Representation, Scene, Built, ProblemEdge, Mark, PlaceBox } from "./representation/contract";
 import type { Story } from "../../../../entities/story";
-import type { EnrichedFinding } from "../../../../entities/enriched-finding";
-import type { NodeSummary } from "../../../../entities/overview-summaries";
+import type { EnrichedFinding } from "../../../../entities/overview/finding";
+import type { NodeSummary } from "../../../../entities/overview/summaries";
 
 const REPRESENTATIONS: Representation[] = [wrongAction, wrongPlacement, unknownRole, fileContents];
 
