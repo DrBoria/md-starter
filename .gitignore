@@ -123,3 +123,7 @@ packages/code-diff/reports/
 packages/utils-uniqueness/reports/
 packages/entities-uniqueness/reports/
 packages/component-uniqueness/reports/
+
+# Report build SOURCES are tracked (the generic build/ ignore above is for Android/gradle outputs)
+!packages/*/report/user-report/build/
+!packages/*/report/user-report/build/**

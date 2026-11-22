@@ -2,19 +2,26 @@
 
 // The React overview bundle.
 //
-// `src/` is plain TSX with no build step committed to the repository: this
-// module compiles it with esbuild on first use and keeps the result. The
-// compiled text is cached in `os.tmpdir()`, keyed by the mtime+size of every
-// source file, so a repeated `--overview` in the same machine pays the build
-// once, and a changed source rebuilds.
+// PRIMARY PATH (published): `scripts/build-report-bundle.mjs` compiles `src/`
+// with the SAME esbuild config at PACKAGE BUILD time and writes the minified
+// IIFE to `dist/report/user-report/build/bundle.prebuilt.js`. This module reads
+// that asset, so a published package needs neither esbuild nor React installed
+// at runtime.
 //
-// It is required lazily from `./html/shell.ts`: loading the plugin (as an
-// ESLint rule) must not pull in esbuild or React.
+// DEV FALLBACK: when the asset is missing (a contributor running from source)
+// and esbuild is resolvable, the source is compiled on the fly and cached in
+// `os.tmpdir()`, keyed by the mtime+size of every source file. Only this path
+// pulls in esbuild or React — the import is dynamic so loading the plugin (as
+// an ESLint rule) never touches esbuild.
 
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { buildSync } from "esbuild";
+import { createRequire } from "node:module";
+import type * as esbuildModule from "esbuild";
+
+// Only the dev fallback calls this; the published path never resolves esbuild.
+const nodeRequire = createRequire(__filename);
 
 // The React source lives at report/user-report/src. When this module runs from
 // the compiled dist/ tree, __dirname is dist/report/user-report/build (four
@@ -27,6 +34,15 @@ const ENTRY = path.join(SRC_DIR, "main.tsx");
 const CACHE_DIR = path.join(os.tmpdir(), "follow-architecture-overview");
 const CACHE_FILE = path.join(CACHE_DIR, "bundle.js");
 const STAMP_FILE = path.join(CACHE_DIR, "stamp.json");
+
+// The prebuilt asset. From the compiled dist/ tree __dirname is
+// dist/report/user-report/build and the asset sits right here; from source (a
+// test run or a dev workspace) it lives under the package's dist/ if a build
+// has run. Either way a published install has it.
+const PREBUILT_CANDIDATES = [
+	path.join(__dirname, "bundle.prebuilt.js"),
+	path.join(PKG_ROOT, "dist", "report", "user-report", "build", "bundle.prebuilt.js"),
+];
 
 // Every source file that ends up in the bundle, with the stat that tells
 // whether it changed. Sorted, so the stamp is stable across runs.
@@ -79,7 +95,8 @@ const writeCached = (bundle: string, stamp: readonly string[]): void => {
 };
 
 const compile = (): string => {
-	const result = buildSync({
+	const esbuild: typeof esbuildModule = nodeRequire("esbuild");
+	const result = esbuild.buildSync({
 		entryPoints: [ENTRY],
 		bundle: true,
 		write: false,
@@ -93,6 +110,19 @@ const compile = (): string => {
 		logLevel: "silent",
 	});
 	return result.outputFiles[0].text;
+};
+
+// The published bundle: a string read from disk. No esbuild, no React, no
+// source tree — this is the whole runtime path of a published package.
+const readPrebuiltBundle = (): string | null => {
+	for (const file of PREBUILT_CANDIDATES) {
+		try {
+			return fs.readFileSync(file, "utf8");
+		} catch {
+			// Try the next layout.
+		}
+	}
+	return null;
 };
 
 let memoryCache: string | null = null;
@@ -110,9 +140,15 @@ const bundleFor = (stamp: readonly string[]): string => {
 // eslint-disable-next-line md-code-utils/utils-uniqueness -- refactoring.md §6: memoised bundle getter vs memoised grammar-name set — same memo shape, different domains
 const getBundle = (): string => {
 	if (memoryCache) return memoryCache;
+	const prebuilt = readPrebuiltBundle();
+	if (prebuilt !== null) {
+		memoryCache = prebuilt;
+		return memoryCache;
+	}
+	// Dev fallback: no build has run. Compile from source and memoise on disk.
 	const stamp = stampOf([...listSources(SRC_DIR), ...SHARED_SOURCES]);
 	memoryCache = bundleFor(stamp);
 	return memoryCache;
 };
 
-export { getBundle };
+export { getBundle, readPrebuiltBundle };

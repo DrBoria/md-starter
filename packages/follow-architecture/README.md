@@ -604,7 +604,7 @@ The UI lives in `report/user-report/`:
 - `src/components/` — folder-access graph (SVG), tree, before/after cards, role detail
 - `src/components/code-preview/` — highlighted code panels (highlight.js)
 - `src/generate/` — **derives** the docs from the config: `inferToYaml`, allowed/forbidden import lines
-- `build/bundle.js` — compiles `src/` with esbuild on first use and caches it in `os.tmpdir()`
+- `build/bundle.js` — reads the build-time bundle from `dist/` (see below); falls back to compiling `src/` with esbuild in a dev workspace
 
 Nothing in the report is hardcoded per project — there is no vocabulary about
 specific roles, invariants or folders anywhere in the code. Titles come from the
@@ -613,7 +613,20 @@ good/bad examples from the roles' `actions.*.where` plus real paths. Findings ca
 the engine's own structured `data.violations` (kind + target node), so the UI
 never parses message text. The same build documents any repository.
 
-`react`, `react-dom`, `styled-components` and `esbuild` are regular dependencies, so there is no prebuilt artifact in the repository and nothing to rebuild by hand.
+### Prebuilt overview bundle
+
+The `--overview` page inlines a React app. It is compiled at **package build
+time**, not on first use: `scripts/build-report-bundle.mjs` runs the same esbuild
+config and writes `dist/report/user-report/build/bundle.prebuilt.js`, which is
+shipped inside `dist/`. The published CLI therefore never needs `esbuild`, React
+or `styled-components` at runtime — they are `devDependencies`.
+
+Contributors running from source without a build still get overviews: when the
+asset is missing, `getBundle` compiles `src/` on the fly and caches it in
+`os.tmpdir()`. Only that dev fallback resolves esbuild. `pnpm build` = `tsc`
+followed by `prebuild:report`; run the workspace build (`turbo build` / `pnpm -r
+run build`) so `@md-code/code-diff` is compiled before packages that bundle its
+view.
 
 ## Tests
 

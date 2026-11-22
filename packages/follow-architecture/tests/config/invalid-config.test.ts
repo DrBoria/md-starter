@@ -412,6 +412,9 @@ describe("config — the schema and the sentences cannot drift", () => {
 		};
 		walk(ROOT);
 		const offenders = files
+			// The prebuilt browser bundle carries React's own `throw new Error`; it is
+			// a build artifact, not engine prose.
+			.filter((f) => !f.endsWith(path.join("report", "user-report", "build", "bundle.prebuilt.js")))
 			.filter((f) => !f.startsWith(path.join(ROOT, "report")))
 			.filter((f) => /throw new Error\(/.test(fs.readFileSync(f, "utf8")))
 			.map((f) => path.relative(ROOT, f));

@@ -124,6 +124,20 @@ report.js                   Markdown report
 - **`decision-maker.js`** — `decide` combines the scores into a confidence and a tier; `bestOf` picks the strongest canonical match.
 - **`filter/`** — drops composition (a function that calls the canonical util) and structure-less candidates, then clusters repeated app-side matches into "missing util" suggestions.
 
+### Prebuilt overview bundle
+
+The `--overview` page inlines a React app. It is compiled at **package build
+time**: `scripts/build-report-bundle.mjs` runs the same esbuild config and writes
+`dist/report/user-report/build/bundle.prebuilt.js`, shipped inside `dist/`. The
+published CLI therefore never needs `esbuild`, React, `styled-components` or
+`@md-code/code-diff` at runtime — they are `devDependencies`.
+
+Running from source without a build still works: when the asset is missing,
+`getBundle` compiles `src/` on the fly and caches it in `os.tmpdir()` (dev
+fallback). `pnpm build` = `tsc` followed by `prebuild:report`. Build the workspace
+with `turbo build` / `pnpm -r run build` so `@md-code/code-diff` is compiled
+before this package bundles its view.
+
 ## License
 
 [Apache License 2.0](./LICENSE)
