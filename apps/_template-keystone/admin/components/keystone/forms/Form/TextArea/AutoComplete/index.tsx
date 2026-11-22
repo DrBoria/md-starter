@@ -8,7 +8,8 @@ interface TPosition {
 }
 
 const SuggestionList = styled.ul<{ $suggestionsPosition: TPosition }>`
-  border: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.disabled};
+  border: ${({ theme }) =>
+    `${theme.border.size} solid color-mix(in srgb, ${theme.colors.sectionContent} 25%, transparent)`};
   border-radius: ${({ theme }) => theme.border.radius}px;
   background-color: ${({ theme }) => theme.colors.section};
   position: absolute;

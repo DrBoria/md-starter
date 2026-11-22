@@ -57,8 +57,6 @@ export interface ThemeInterface<TStatus extends string = string> {
     /** The theme's identity (`'base'`, `'viking'`), not a CSS value. */
     theme: string;
 
-    fontFamily: string;
-    borderRadius: number | string;
     zIndex: Record<string, number>;
     border: {
         /** A COMPLETE CSS length (`'4px'`, `'0'`, `var(--border-radius)`), never a bare number (README §5.4). */
@@ -109,11 +107,8 @@ export interface ThemeInterface<TStatus extends string = string> {
         sectionContent: string;
         overlay: string;
         overlayContent?: string;
-        overlayActive: string;
         highlighted: string;
         highlightedContent: string;
-        disabled: string;
-        disabledContent: string;
 
         /**
          * Application-owned statuses: an OPEN, OPTIONAL map from the consuming
@@ -126,17 +121,6 @@ export interface ThemeInterface<TStatus extends string = string> {
          * context, README §2); `TStatus` narrows the legal keys per theme.
          */
         status?: Partial<Record<TStatus, StatusPair>>;
-
-        warningBackground: string;
-        warningContent: string;
-        errorBackground: string;
-        errorContent: string;
-        successBackground: string;
-        successContent: string;
-
-        labelBackground: string;
-        labelContent: string;
-        overlayBackground: string;
     };
 
     effects: {
@@ -148,24 +132,6 @@ export interface ThemeInterface<TStatus extends string = string> {
          * (README §5.6), not the type's.
          */
         texture: string;
-        glow: {
-            soft: string;
-            medium: string;
-            strong: string;
-            small: string;
-        };
-        depth: {
-            inner: {
-                soft: string;
-                medium: string;
-                strong: string;
-            };
-            outer: {
-                soft: string;
-                medium: string;
-                strong: string;
-            };
-        };
         interaction: {
             hover: string;
             active: string;

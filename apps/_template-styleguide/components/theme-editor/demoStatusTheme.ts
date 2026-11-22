@@ -6,9 +6,9 @@ import type { StatusPair, ThemeInterface } from '@md/styles/types';
  *
  * Statuses are application-owned data (README §2, §3.4): `@md/styles` ships no
  * status name at all. A theme is a complete design context, so each demo theme
- * carries ITS OWN map, built from that theme's own legacy palette values in
- * `packages/styles/themes/{viking,liquidGlass}.ts` — never one global map
- * injected into every theme.
+ * carries ITS OWN map. The colour literals below are the values of the retired
+ * `viking` / `liquidGlass` legacy palette fields, inlined here (those contract
+ * fields are gone) — never one global map injected into every theme.
  *
  * The two sets are deliberately different (liquidGlass adds `ok`/`error`/
  * `pending`), so a key that is legal in one theme is a TypeScript error in the
@@ -44,43 +44,43 @@ export type LiquidGlassStatus =
 export type StyleguideStatus = VikingStatus | LiquidGlassStatus;
 
 /**
- * Viking status map — every pair is a reference to the viking legacy palette,
+ * Viking status map — every pair is the value the viking legacy palette used,
  * so the demo still renders exactly as the pre-pilot implementation did.
  */
 export const vikingStatusColors: Partial<Record<VikingStatus, StatusPair>> = {
   // Badge vocabulary
-  approval: { background: viking.colors.warningBackground, content: viking.colors.warningContent },
-  success: { background: viking.colors.successBackground, content: viking.colors.successContent },
-  failed: { background: viking.colors.errorBackground, content: viking.colors.errorContent },
+  approval: { background: '#3e2723', content: '#ffccbc' },
+  success: { background: '#0a2e18', content: '#a3e4b3' },
+  failed: { background: '#3b1010', content: '#ffb3b3' },
 
   // Button tone vocabulary
-  negative: { background: viking.colors.errorBackground, content: viking.colors.errorContent },
-  neutral: { background: viking.colors.labelBackground, content: viking.colors.sectionContent },
-  positive: { background: viking.colors.successBackground, content: viking.colors.successContent },
-  warning: { background: viking.colors.warningBackground, content: viking.colors.warningContent },
-  help: { background: viking.colors.overlayActive, content: viking.colors.sectionContent },
+  negative: { background: '#3b1010', content: '#ffb3b3' },
+  neutral: { background: '#2c3e50', content: '#ecf0f1' },
+  positive: { background: '#0a2e18', content: '#a3e4b3' },
+  warning: { background: '#3e2723', content: '#ffccbc' },
+  help: { background: '#1c2629', content: '#ecf0f1' },
 };
 
 /**
- * LiquidGlass status map — same idea, the liquidGlass legacy palette.
+ * LiquidGlass status map — same idea, the liquidGlass legacy palette values.
  * `ok`/`error`/`pending` are its own vocabulary; `approval`/`success`/`failed`
  * stay so the shared styleguide Badge examples keep their status rendering.
  */
 export const liquidGlassStatusColors: Partial<Record<LiquidGlassStatus, StatusPair>> = {
   // LiquidGlass-only vocabulary
-  ok: { background: liquidGlass.colors.successBackground, content: liquidGlass.colors.successContent },
-  error: { background: liquidGlass.colors.errorBackground, content: liquidGlass.colors.errorContent },
-  pending: { background: liquidGlass.colors.warningBackground, content: liquidGlass.colors.warningContent },
+  ok: { background: '#ecfdf5', content: '#065f46' },
+  error: { background: '#fef2f2', content: '#b91c1c' },
+  pending: { background: '#fffbeb', content: '#92400e' },
 
   // Shared vocabulary, painted with this theme's palette
-  approval: { background: liquidGlass.colors.warningBackground, content: liquidGlass.colors.warningContent },
-  success: { background: liquidGlass.colors.successBackground, content: liquidGlass.colors.successContent },
-  failed: { background: liquidGlass.colors.errorBackground, content: liquidGlass.colors.errorContent },
-  negative: { background: liquidGlass.colors.errorBackground, content: liquidGlass.colors.errorContent },
-  neutral: { background: liquidGlass.colors.labelBackground, content: liquidGlass.colors.sectionContent },
-  positive: { background: liquidGlass.colors.successBackground, content: liquidGlass.colors.successContent },
-  warning: { background: liquidGlass.colors.warningBackground, content: liquidGlass.colors.warningContent },
-  help: { background: liquidGlass.colors.overlayActive, content: liquidGlass.colors.sectionContent },
+  approval: { background: '#fffbeb', content: '#92400e' },
+  success: { background: '#ecfdf5', content: '#065f46' },
+  failed: { background: '#fef2f2', content: '#b91c1c' },
+  negative: { background: '#fef2f2', content: '#b91c1c' },
+  neutral: { background: '#f3f4f6', content: '#1f2937' },
+  positive: { background: '#ecfdf5', content: '#065f46' },
+  warning: { background: '#fffbeb', content: '#92400e' },
+  help: { background: 'rgba(0, 0, 0, 0.1)', content: '#1f2937' },
 };
 
 /**

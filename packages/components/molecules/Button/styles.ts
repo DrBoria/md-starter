@@ -157,7 +157,7 @@ export const StyledButton = styled.button<{
       background-image: ${theme.effects.texture};
       backdrop-filter: ${theme.effects.texture};
       box-shadow: ${theme.shadows.section}, 0 0 10px color-mix(in srgb, ${theme.colors.highlighted} 20%, transparent);
-      font-family: ${theme.fontFamily};
+      font-family: ${theme.font.family.text};
       /* Typographic role comes from the theme (README §4.2, §5.5, §6): viking
        * paints its text uppercase at 700, liquidGlass sentence-case at 400. */
       font-weight: ${theme.font.weight.text};

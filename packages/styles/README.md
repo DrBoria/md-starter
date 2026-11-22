@@ -132,7 +132,7 @@ Forbidden:
 A name is allowed only if a real page/component zone exists that cannot be
 expressed by the existing entities or by a theme.
 
-### 3.3. Entity catalog (the target minimum)
+### 3.3. Entity catalog (the minimum)
 
 | Entity | Surface (`entity`) | Content (`entityContent`) | Zone of application |
 |---|---|---|---|
@@ -154,18 +154,19 @@ in (§3.4). The catalog never grows a status row.
 
 ### 3.4. Where statuses, labels and other "meaning colours" go
 
-`warningBackground / errorBackground / successBackground / labelBackground …`
-in the current themes are legacy hardcode: every new status demanded new
-contract variables and a new `switch` in every component (`Badge`, `Button`).
-They stay only until the mass migration and leave the contract in §5.1.
+The old `warningBackground / errorBackground / successBackground /
+labelBackground …` tokens are **deleted**: they were a legacy hardcode where
+every new status demanded new contract variables and a new `switch` in every
+component (`Badge`, `Button`). Statuses now live **only** in each theme's open
+`colors.status` map (§5.1), and `styles` ships **zero** status names.
 
 A status is **not a variable and not an entity**. A status is a **meaning the
 consuming application owns**. The styles package knows **zero status names**:
 no status key called `error`, `warning`, `success` or `info` exists anywhere in
-`packages/styles` — not in the contract, not in a theme, not in code (the
-legacy `errorBackground`-style tokens are the old contract on its way out,
-§5.1; they are not keys of the status map). The vocabulary belongs to the
-application, not to the design system.
+`packages/styles` — not in the contract, not in a theme, not in code (the old
+`errorBackground`-style tokens are deleted, §5.1; they were never keys of the
+status map). The vocabulary belongs to the application, not to the design
+system.
 
 The contract gives one **open, optional** map on **every theme**
 (`ThemeInterface<TStatus extends string = string>`, §5.1):
@@ -389,11 +390,11 @@ don't store). If a theme needs exact solid disabled colours ("faded ink" in
 | `z-index` | `zIndex.*` (named layers: content, animatedElements, alert) |
 | `position`, `display`, `grid-template-*`, `flex-*` | component structure — the only thing a component decides itself |
 
-## 5. The target theme contract: what we rewrite
+## 5. The theme contract
 
-The current `types.ts` / themes contain legacy zones. Below is what stays,
-what goes and what replaces it. These are migration rules; component code
-moves onto them gradually.
+This is the **current** contract, not a migration in progress: the rewrite is
+complete and component code reads only these fields. Below is what stays and
+what replaced the deleted legacy zones.
 
 ### 5.1. `colors` — entity pairs + the open status map
 
@@ -420,18 +421,18 @@ through its `DefaultTheme` augmentation, and each theme's map declares its own
 keys. The map is empty in `baseTheme` (`status: {}`) — an abstract default that
 paints nothing and lets every component fall back to its zone pair.
 
-Goes (legacy; removed after the mass migration, other components still read
-them today):
+Deleted (the migration is complete; no component reads these):
 
 - `warningBackground/Content`, `errorBackground/Content`,
   `successBackground/Content`, `labelBackground/Content`, `overlayBackground`,
   `overlayActive` — these were statuses and states stored as contract
-  variables. A status becomes a key of that theme's `status` map (§3.4);
-  `overlayActive` becomes `interaction` (§4.3); `label*` becomes a zone theme;
-- `disabled/disabledContent` — disabled moves entirely into
+  variables. Their concepts moved: every status became a key of that theme's
+  `status` map (§3.4); `overlayActive` became `interaction` (§4.3); `label*`
+  became a zone theme;
+- `disabled/disabledContent` — disabled lives entirely in
   `effects.interaction.disabled` (§4.3): it is a state-modifier of any zone,
   not a zone of its own. Keeping it both as a colour pair and as an
-  `interaction` state is one concept described twice.
+  `interaction` state would describe one concept twice.
 
 ### 5.2. `shadows` — by zone of application, not by size
 
@@ -503,7 +504,7 @@ corners (used by viking modals). `border.cut` (`'10px'`) was the cut size the
 polygon was built from. The whole group was **the silhouette of an entity
 surface**, smeared over three fields plus a radius duplicate.
 
-The target is two fields:
+The contract is two fields:
 
 ```ts
 type {
@@ -533,7 +534,7 @@ pseudo-element then carries no declarations. Semantics:
   own values (`geometry.shape`, `border.size`, `colors.highlighted`,
   `colors.sectionContent`, `border.radius`). A theme may build it from its own
   constants; a **component may not** — it only attaches `theme.geometry.imprint`
-  to the pseudo-element (that wiring lands with each component's migration);
+  to the pseudo-element, nothing more;
 - the fragment carries the geometry of the impression itself
   (`content`, `position`, `inset`, `pointer-events: none`, `border`,
   `border-radius`/`clip-path`, `opacity`), so the component stays shape-agnostic;

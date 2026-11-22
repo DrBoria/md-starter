@@ -19,7 +19,8 @@ const TimePicker = styled.input`
   width: ${({ theme }) => theme.elements.form.minWidth};
   padding: ${({ theme }) => theme.offsets.elementContent};
   font-size: ${({ theme }) => theme.font.sizes.regular};
-  border: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.disabled};
+  border: ${({ theme }) =>
+    `${theme.border.size} solid color-mix(in srgb, ${theme.colors.sectionContent} 25%, transparent)`};
   background-color: ${({ theme }) => theme.colors.section};
   border-radius: ${({ theme }) => theme.border.radius}px;
   text-align: center;

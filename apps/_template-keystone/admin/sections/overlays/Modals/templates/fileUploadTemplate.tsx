@@ -9,7 +9,8 @@ import { TextArea } from "@/admin/components/keystone";
 import { HeaderText, PlainText } from "@md/components/typography";
 
 const Dropzone = styled.div<{ $isDragActive: boolean }>`
-  border: ${({ theme }) => `calc(${theme.variables.border.size}px * 2)`} dashed ${({ theme }) => theme.colors.disabled};
+  border: ${({ theme }) => `calc(${theme.border.size} * 2)`} dashed ${({ theme }) =>
+    `color-mix(in srgb, ${theme.colors.sectionContent} 25%, transparent)`};
   background: ${({ theme }) => theme.colors.section};
   padding: ${({ theme }) => `calc(${theme.offsets.elementContent} * 2)`};
   text-align: center;
@@ -27,7 +28,10 @@ const Dropzone = styled.div<{ $isDragActive: boolean }>`
 `;
 
 const Message = styled.p<{ $error: boolean }>`
-  color: ${(props) => (props.$error ? props.theme.colors.errorContent : props.theme.colors.successContent)};
+  color: ${(props) =>
+    props.$error
+      ? props.theme.colors.status?.failed?.content ?? props.theme.colors.sectionContent
+      : props.theme.colors.status?.success?.content ?? props.theme.colors.sectionContent};
   font-size: ${({ theme }) => theme.font.sizes.small};
   margin-top: ${({ theme }) => theme.offsets.betweenElements};
 `;

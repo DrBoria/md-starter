@@ -41,6 +41,22 @@ acceptsTheme({
 // @ts-expect-error - geometry.cut is not part of the contract
 export const legacyCut = baseTheme.geometry.cut;
 
+/** (c2) The legacy colour/font/effect fields are gone (README §5.1, §5.3, §5.4). */
+// @ts-expect-error - colors.disabled moved into effects.interaction.disabled
+export const legacyDisabled = baseTheme.colors.disabled;
+// @ts-expect-error - statuses live in the per-theme colors.status map (README §3.4)
+export const legacyErrorBackground = baseTheme.colors.errorBackground;
+// @ts-expect-error - the overlay is ONE entity, not overlayBackground (README §3.3)
+export const legacyOverlayBackground = baseTheme.colors.overlayBackground;
+// @ts-expect-error - fontFamily is replaced by font.family.text/title
+export const legacyFontFamily = baseTheme.fontFamily;
+// @ts-expect-error - borderRadius duplicates border.radius (README §5.4)
+export const legacyBorderRadius = baseTheme.borderRadius;
+// @ts-expect-error - glow is a shadow in the accent colour, not a stored scale
+export const legacyGlow = baseTheme.effects.glow;
+// @ts-expect-error - depth is shadows.section/notification or interaction.active
+export const legacyDepth = baseTheme.effects.depth;
+
 /** (d) Texture is ONE string value, not two application slots. */
 acceptsTheme({
     ...baseTheme,

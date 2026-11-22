@@ -34,7 +34,8 @@ const Dropdown = styled.ul`
   top: 100%;
   left: 0;
   width: 100%;
-  border: ${({ theme }) => theme.border.size}px solid ${({ theme }) => theme.colors.disabled};
+  border: ${({ theme }) =>
+    `${theme.border.size} solid color-mix(in srgb, ${theme.colors.sectionContent} 25%, transparent)`};
   max-height: ${({ theme }) => theme.elements.form.height};
   overflow-y: auto;
   background-color: ${({ theme }) => theme.colors.section};
@@ -61,7 +62,7 @@ const DropdownItem = styled.li<{ $highlighted: boolean }>`
 `;
 
 const IconsContainer = styled.div`
-  color: ${({ theme }) => theme.colors.disabled};
+  color: color-mix(in srgb, ${({ theme }) => theme.colors.sectionContent} 25%, transparent);
   display: flex;
   gap: ${({ theme }) => theme.offsets.elementContent};
   padding-left: ${({ theme }) => theme.offsets.elementContent};
@@ -69,7 +70,7 @@ const IconsContainer = styled.div`
 
 const NoOptions = styled.li`
   padding: ${({ theme }) => theme.offsets.elementContent};
-  color: ${({ theme }) => theme.colors.disabled};
+  color: color-mix(in srgb, ${({ theme }) => theme.colors.sectionContent} 25%, transparent);
 `;
 
 const ClearButton = styled.button`
@@ -82,14 +83,14 @@ const ClearButton = styled.button`
 
 const Separator = styled.div`
   width: ${({ theme }) => theme.border.size}px;
-  background-color: ${({ theme }) => theme.colors.disabled};
+  background-color: color-mix(in srgb, ${({ theme }) => theme.colors.sectionContent} 25%, transparent);
   margin-bottom: ${({ theme }) => theme.offsets.elementContent};
   margin-top: ${({ theme }) => theme.offsets.elementContent};
   box-sizing: border-box;
 `;
 
 const Placeholder = styled.span`
-  color: ${({ theme }) => theme.colors.disabled};
+  color: color-mix(in srgb, ${({ theme }) => theme.colors.sectionContent} 25%, transparent);
 `;
 const Select: React.FC<SelectProps> = ({
   options,

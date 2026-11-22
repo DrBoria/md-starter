@@ -27,8 +27,6 @@ export const getZIndex = (name: keyof typeof zIndexes) => zIndexes[name];
 const base = {
   theme: 'base',
 
-  fontFamily: 'sans-serif',
-  borderRadius: 0,
   zIndex: zIndexes,
   border: {
     radius: 'var(--border-radius)',
@@ -93,25 +91,11 @@ const base = {
     section: '#fff',
     sectionContent: '#000',
     overlay: 'rgba(0,0,0,0.1)',
-    overlayActive: 'rgba(0,0,0,0.2)',
     highlighted: '#00f',
     highlightedContent: '#fff',
-    disabled: '#ccc',
-    disabledContent: '#999',
 
     // Abstract default: `styles` owns no status key, the app fills the map.
     status: {},
-
-    warningBackground: '#fff',
-    warningContent: '#000',
-    errorBackground: '#fff',
-    errorContent: '#000',
-    successBackground: '#fff',
-    successContent: '#000',
-
-    labelBackground: '#eee',
-    labelContent: '#333',
-    overlayBackground: 'rgba(0,0,0,0.5)',
   },
 
   screens: {
@@ -135,11 +119,6 @@ const base = {
   effects: {
     texture: 'none',
 
-    glow: { soft: 'none', medium: 'none', strong: 'none', small: 'none' },
-    depth: {
-      inner: { soft: 'none', medium: 'none', strong: 'none' },
-      outer: { soft: 'none', medium: 'none', strong: 'none' },
-    },
     interaction: {
       hover: '',
       active: '',

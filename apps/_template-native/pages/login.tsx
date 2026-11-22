@@ -16,7 +16,7 @@ const ContentContainer = styled(ScrollView)`
 `;
 
 const ErrorText = styled(SubTitle)`
-  color: ${({ theme }) => theme.colors.errorContent};
+  color: ${({ theme }) => theme.colors.status?.failed?.content ?? theme.colors.sectionContent};
   margin-bottom: ${({ theme }) => theme.font.sizes.large};
   text-align: center;
 `;

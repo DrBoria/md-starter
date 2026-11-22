@@ -11,8 +11,8 @@ import type { StatusPair, ThemeInterface } from '@md/styles/types';
  * toast tones (`positive`, `negative`) and any future status key render their
  * real colours.
  *
- * The values mirror the viking legacy palette exactly (the same mapping the
- * styleguide demo uses in
+ * The values are the retired viking legacy palette literals, inlined below (the
+ * same mapping the styleguide demo uses in
  * `apps/_template-styleguide/components/theme-editor/demoStatusTheme.ts`), so
  * nothing changes visually except that statuses are now actually painted.
  * The map lives in the APP, never in `@md/styles` (§3.4).
@@ -29,19 +29,24 @@ export type KeystoneStatus =
   | 'warning'
   | 'help';
 
-/** Viking palette, keystone vocabulary. */
+/**
+ * Viking palette, keystone vocabulary. The literals are the values from the
+ * retired viking palette (`warning/error/success`, `label`, `overlayActive`)
+ * inlined here: the legacy contract fields are gone, so the map owns them —
+ * exactly the application-owned vocabulary README §3.4 describes.
+ */
 export const keystoneStatusColors: Partial<Record<KeystoneStatus, StatusPair>> = {
   // Badge vocabulary
-  approval: { background: viking.colors.warningBackground, content: viking.colors.warningContent },
-  success: { background: viking.colors.successBackground, content: viking.colors.successContent },
-  failed: { background: viking.colors.errorBackground, content: viking.colors.errorContent },
+  approval: { background: '#3e2723', content: '#ffccbc' },
+  success: { background: '#0a2e18', content: '#a3e4b3' },
+  failed: { background: '#3b1010', content: '#ffb3b3' },
 
   // Button tone vocabulary
-  negative: { background: viking.colors.errorBackground, content: viking.colors.errorContent },
-  neutral: { background: viking.colors.labelBackground, content: viking.colors.sectionContent },
-  positive: { background: viking.colors.successBackground, content: viking.colors.successContent },
-  warning: { background: viking.colors.warningBackground, content: viking.colors.warningContent },
-  help: { background: viking.colors.overlayActive, content: viking.colors.sectionContent },
+  negative: { background: '#3b1010', content: '#ffb3b3' },
+  neutral: { background: '#2c3e50', content: '#ecf0f1' },
+  positive: { background: '#0a2e18', content: '#a3e4b3' },
+  warning: { background: '#3e2723', content: '#ffccbc' },
+  help: { background: '#1c2629', content: '#ecf0f1' },
 };
 
 /**

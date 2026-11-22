@@ -93,7 +93,7 @@ const Overlay = styled.div<{ $isClosing?: boolean }>`
 
 const StyledSideBarModal = styled.div`
   background: ${({ theme }) => theme.colors.section};
-  border-radius: ${({ theme }) => theme.borderRadius || `${theme.variables.border.radius}px`};
+  border-radius: ${({ theme }) => theme.border.radius};
   width: 100%;
   min-height: 100%;
   backdrop-filter: var(--glass-effect);

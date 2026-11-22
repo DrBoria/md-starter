@@ -70,7 +70,7 @@ const RightSideBarContainer = styled.div<{ $isClosing?: boolean }>`
 const Overlay = styled.div<{ $isClosing?: boolean }>`
   position: fixed;
   inset: 0;
-  background-color: ${({ theme }) => theme.colors.overlayBackground};
+  background-color: ${({ theme }) => theme.colors.overlay};
   cursor: pointer;
   animation: ${({ $isClosing }) => ($isClosing ? fadeOut : fadeIn)} 0.2s forwards;
 `;
