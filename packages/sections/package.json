@@ -18,17 +18,17 @@
       "default": "./dist/hamburger-menu.js"
     },
     "./code-diff": {
-      "types": "./dist/types/default/data-display/CodeDiff/CodeDiff.d.ts",
+      "types": "./dist/types/default/data-display/CodeDiff/index.d.ts",
       "import": "./dist/code-diff.js",
       "default": "./dist/code-diff.js"
     },
     "./code-diff/model": {
-      "types": "./dist/types/default/data-display/CodeDiff/index.d.ts",
+      "types": "./dist/types/default/data-display/CodeDiff/model/index.d.ts",
       "import": "./dist/code-diff-model.js",
       "default": "./dist/code-diff-model.js"
     },
     "./code-diff/interface": {
-      "types": "./dist/types/default/data-display/CodeDiff/interface-types.d.ts",
+      "types": "./dist/types/default/data-display/CodeDiff/interface/index.d.ts",
       "import": "./dist/code-diff-interface.js",
       "default": "./dist/code-diff-interface.js"
     }
@@ -42,13 +42,13 @@
         "./dist/types/default/navigation/HamburgerMenu/index.d.ts"
       ],
       "code-diff": [
-        "./dist/types/default/data-display/CodeDiff/CodeDiff.d.ts"
-      ],
-      "code-diff/model": [
         "./dist/types/default/data-display/CodeDiff/index.d.ts"
       ],
+      "code-diff/model": [
+        "./dist/types/default/data-display/CodeDiff/model/index.d.ts"
+      ],
       "code-diff/interface": [
-        "./dist/types/default/data-display/CodeDiff/interface-types.d.ts"
+        "./dist/types/default/data-display/CodeDiff/interface/index.d.ts"
       ]
     }
   },

@@ -1,5 +1,5 @@
 ```jsx
-import { CodeDiff } from "./CodeDiff";
+import { CodeDiff } from "./index";
 import { gitBoard } from "./demo/git-board";
 import { itemsBefore, itemsAfter } from "./demo/fixtures/git-items";
 
@@ -24,7 +24,7 @@ const board = gitBoard(itemsBefore, itemsAfter);
 The same board with its own data and word-level anchors:
 
 ```jsx
-import { CodeDiff } from "./CodeDiff";
+import { CodeDiff } from "./index";
 
 const columns = [
   {
@@ -89,7 +89,7 @@ const ribbons = [
 Standalone (the board's own preset), exactly like the original package:
 
 ```jsx
-import { Board, defaultTheme } from "./CodeDiff";
+import { Board, defaultTheme } from "./index";
 import { gitBoard } from "./demo/git-board";
 import { itemsBefore, itemsAfter } from "./demo/fixtures/git-items";
 

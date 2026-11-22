@@ -1,6 +1,6 @@
 import 'styled-components';
 import type { ThemeInterface } from '@md/styles';
-import type { SurfaceTheme } from './default/data-display/CodeDiff/styles/theme-types';
+import type { SurfaceTheme } from './default/data-display/CodeDiff/styles/types';
 
 /*
  * DefaultTheme is the @md contract, plus the OPTIONAL surface shell of the

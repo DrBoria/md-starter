@@ -1,28 +1,11 @@
 import React from "react";
-import styled from "styled-components";
 
-import { Button } from "@md/components/button";
+import { Container, StyledButton } from "./styles.js";
 
-const StyledButton = styled(Button)`
-  background-color: ${({ theme }) => theme.colors.highlighted};
-  color: ${({ theme }) => theme.colors.highlightedContent};
-
-  &:hover {
-    background-color: ${({ theme }) => theme.colors.highlighted};
-    color: ${({ theme }) => theme.colors.highlightedContent};
-    text-decoration: underline;
-  }
-`;
-
-const Container = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: ${({ theme }) => theme.offsets.betweenElements};
-  min-height: 50vh;
-  justify-content: center;
-`;
-
+/**
+ * The empty-state section for a missing entity list: it names what is missing
+ * and, when an import handler is supplied, offers the CTA that starts it.
+ */
 const NotFoundSection: React.FC<{
   name: string;
   buttonText?: string;

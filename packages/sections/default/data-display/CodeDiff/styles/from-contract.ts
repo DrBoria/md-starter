@@ -1,7 +1,7 @@
 import { codeEditor } from '@md/styles';
 import type { ThemeInterface } from '@md/styles/types';
 
-import type { SemanticColor, Theme } from './theme-types.js';
+import type { SemanticColor, Theme } from './types.js';
 
 /**
  * THEME BRIDGE — contract theme → board feature theme.

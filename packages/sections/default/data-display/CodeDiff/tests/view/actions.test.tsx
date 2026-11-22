@@ -3,7 +3,7 @@ import React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
 import { renderBoard, codeColumn } from "./helpers.js";
-import type { BoardAction } from "@md/sections/default/data-display/CodeDiff/index.js";
+import type { BoardAction } from "@md/sections/default/data-display/CodeDiff/model/index.js";
 
 // Actions are ONE array (MUI/AG Grid/Syncfusion style). The shared Actions
 // component renders them for row / column / ribbon, and the board emits

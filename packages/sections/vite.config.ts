@@ -14,9 +14,9 @@ const libEntries: Record<string, string> = {
   'hamburger-menu': 'default/navigation/HamburgerMenu/index.tsx',
   // code-diff: the contract-aware SECTION, the pure model helpers, and the
   // types-only interface entry (mirrors the original package's three subpaths).
-  'code-diff': 'default/data-display/CodeDiff/CodeDiff.tsx',
-  'code-diff-model': 'default/data-display/CodeDiff/index.ts',
-  'code-diff-interface': 'default/data-display/CodeDiff/interface-types.ts',
+  'code-diff': 'default/data-display/CodeDiff/index.tsx',
+  'code-diff-model': 'default/data-display/CodeDiff/model/index.ts',
+  'code-diff-interface': 'default/data-display/CodeDiff/interface/index.ts',
 };
 
 const entry = Object.fromEntries(

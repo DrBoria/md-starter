@@ -5,9 +5,16 @@ import { vi, afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
 
 class ResizeObserverStub {
-	observe(): void {}
-	unobserve(): void {}
-	disconnect(): void {}
+	private readonly targets = new Set<Element>();
+	observe(target: Element): void {
+		this.targets.add(target);
+	}
+	unobserve(target: Element): void {
+		this.targets.delete(target);
+	}
+	disconnect(): void {
+		this.targets.clear();
+	}
 }
 (globalThis as Record<string, unknown>).ResizeObserver = ResizeObserverStub;
 
