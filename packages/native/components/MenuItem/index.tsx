@@ -7,12 +7,12 @@ import { withOffsetBottom, withOffsetsRight } from '@md/native/components/helper
 
 const StyledTouchable = styled(TouchableOpacity)`
   background-color: transparent;
-  padding: ${({ theme }) => theme.offsets.elementContent}px;
+  padding: ${({ theme }) => theme.offsets.elementContent};
   justify-content: center;
   align-items: center;
   
-  margin-right: ${withOffsetsRight}px;
-  margin-bottom: ${withOffsetBottom}px;
+  margin-right: ${withOffsetsRight};
+  margin-bottom: ${withOffsetBottom};
   width: 100%;
 `;
 
@@ -20,11 +20,11 @@ const StyledText = styled(PlainText) <{ $isSelected: boolean }>`
   width: 100%;
   display: flex;
   align-items: center;
-  gap: ${({ theme }) => theme.offsets.betweenElements}px;
+  gap: ${({ theme }) => theme.offsets.betweenElements};
   position: relative;
   text-decoration: none;
-  padding: ${({ theme }) => theme.offsets.elementContent}px;
-  border-bottom-width: ${({ theme }) => theme.border.size}px;
+  padding: ${({ theme }) => theme.offsets.elementContent};
+  border-bottom-width: ${({ theme }) => theme.border.size};
   border-bottom-color: ${({ theme }) => theme.colors.sectionContent};
   
   ${({ $isSelected }) =>

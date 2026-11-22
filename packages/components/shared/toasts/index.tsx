@@ -5,7 +5,8 @@ export type TToastData = {
     id: string;
     title: string;
     description?: string;
-    tone?: 'positive' | 'negative' | 'warning';
+    /** A key of the nearest theme's `colors.status` map (README §3.4). */
+    tone?: string;
     duration?: number;
 };
 

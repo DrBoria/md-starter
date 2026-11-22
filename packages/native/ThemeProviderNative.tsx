@@ -12,19 +12,22 @@ const { width: screenWidth } = Dimensions.get('window');
 const nativeBaseTheme = {
   elements: {
     header: {
-      height: `${baseTheme.variables.header.height.mobile}`,
+      height: `${baseTheme.variables.header.height.mobile}px`,
     },
   },
+  // The contract declares these fields as COMPLETE CSS lengths (README §5.4),
+  // so the native adapter adds the unit once, here — components then read the
+  // value verbatim and never append `px` themselves.
   border: {
-    radius: `${baseTheme.variables.border.radius}`,
-    size: `${baseTheme.variables.border.size}`,
+    radius: `${baseTheme.variables.border.radius}px`,
+    size: `${baseTheme.variables.border.size}px`,
   },
   offsets: {
     // Calculate page offset based on screen width and theme values
-    page: `${(screenWidth - baseTheme.screens.desktop.width - baseTheme.variables.offsets.section.mobile) / 2}`,
-    section: `${baseTheme.variables.offsets.section.mobile}`,
-    betweenElements: `${baseTheme.variables.offsets.betweenElements.mobile}`,
-    elementContent: `${baseTheme.variables.offsets.elementContent.mobile}`,
+    page: `${(screenWidth - baseTheme.screens.desktop.width - baseTheme.variables.offsets.section.mobile) / 2}px`,
+    section: `${baseTheme.variables.offsets.section.mobile}px`,
+    betweenElements: `${baseTheme.variables.offsets.betweenElements.mobile}px`,
+    elementContent: `${baseTheme.variables.offsets.elementContent.mobile}px`,
   },
 };
 

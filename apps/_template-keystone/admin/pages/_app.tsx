@@ -3,7 +3,8 @@ import KeystoneAppModule from '@_app_original';
 import { LoggerProvider, ModalProvider, CentralModal, FullScreenModal } from '@/admin/components/keystone';
 // import { App } from "../../.keystone/admin/pages/_app_original";
 import { RightSideBar } from "@/admin/components/RightSideBar";
-import { viking, ThemeProvider, GlobalStyles } from '@md/styles';
+import { vikingStatusTheme } from "@/admin/theme/statusTheme";
+import { ThemeProvider, GlobalStyles } from '@md/styles';
 import type { ApolloClient } from '@apollo/client';
 import { ApolloProvider } from '@apollo/client';
 import { apolloClient } from '@md/api/graphql';
@@ -14,7 +15,7 @@ const KeystoneApp = (KeystoneAppModule as { default?: React.ElementType }).defau
 function WrappedApp({ Component, pageProps, ...otherProps }: AppProps) {
     const Wrapped = (props: AppProps) => (
         <ApolloProvider client={apolloClient as ApolloClient<object>}>
-            <ThemeProvider theme={viking}>
+            <ThemeProvider theme={vikingStatusTheme}>
                 <GlobalStyles />
                 <LoggerProvider>
                     <ModalProvider>

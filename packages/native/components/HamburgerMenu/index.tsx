@@ -20,8 +20,8 @@ const SidebarContainer = styled(Animated.View)`
 
 const HamburgerButton = styled(TouchableOpacity)`
   position: absolute;
-  top: ${({ theme }) => theme.offsets.section}px;
-  right: ${({ theme }) => theme.offsets.section}px;
+  top: ${({ theme }) => theme.offsets.section};
+  right: ${({ theme }) => theme.offsets.section};
   z-index: ${({ theme }) => theme.zIndex.navigationElement};
 `;
 

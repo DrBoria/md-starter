@@ -12,15 +12,15 @@ type TInputProps = {
 const Input = styled(TextInput) <TInputProps>`
   font-family: ${({ theme }) => theme.font.family.text};
   width: ${({ fullWidth }) => (fullWidth ? '100%' : 'auto')};
-  height: ${({ theme }) => theme.elements.form?.height}px;
-  margin-right: ${withOffsetsRight}px;
-  margin-bottom: ${withOffsetBottom}px;
-  padding: ${({ theme }) => theme.offsets.elementContent}px;
+  height: ${({ theme }) => theme.elements.form?.height};
+  margin-right: ${withOffsetsRight};
+  margin-bottom: ${withOffsetBottom};
+  padding: ${({ theme }) => theme.offsets.elementContent};
 
   color: ${({ theme }) => theme.colors.sectionContent};
 
   background-color: ${({ theme }) => theme.colors.overlay};
-  border-radius: ${({ theme }) => theme.border.radius}px;
+  border-radius: ${({ theme }) => theme.border.radius};
 `;
 
 export { Input };

@@ -20,7 +20,7 @@ const WithoutHeightLimit = ($noHeightLimit: boolean | undefined) =>
 
 /** @component */
 export const BasicSection = styled(View) <{ $noHeightLimit?: boolean }>`
-  padding: ${({ theme: { offsets } }) => offsets.section}px;
+  padding: ${({ theme: { offsets } }) => offsets.section};
   width: 100%;
   min-height: ${({ theme }) => {
     const screenH = theme.screens.mobile?.height || screenHeight;
@@ -35,8 +35,8 @@ export const BasicSection = styled(View) <{ $noHeightLimit?: boolean }>`
 
 export const PageContainer = styled(View)`
   min-height: ${screenHeight}px;
-  padding: ${({ theme }) => theme.offsets.section}px;
-  padding-top: ${({ theme }) => theme.elements.header?.height}px;
+  padding: ${({ theme }) => theme.offsets.section};
+  padding-top: ${({ theme }) => theme.elements.header?.height};
   background-color: ${({ theme }) => theme.colors.section};
 `;
 
@@ -95,8 +95,8 @@ const Section = styled(View) <{ $direction?: 'horizontal' | 'horizontal-reversed
   position: relative;
   width: 100%;
   overflow: hidden;
-  margin-right: ${withOffsetsRight}px;
-  margin-bottom: ${withOffsetBottom}px;
+  margin-right: ${withOffsetsRight};
+  margin-bottom: ${withOffsetBottom};
 
   ${({ $direction }) => {
     switch ($direction) {

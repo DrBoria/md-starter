@@ -15,7 +15,7 @@ const ButtonTypes = (type: 'menu' | 'navigation' | undefined) => {
     case 'navigation':
     default:
       return css`
-        border: ${({ theme }) => `${theme.border.size}px solid ${theme.colors.sectionContent}`};
+        border: ${({ theme }) => `${theme.border.size} solid ${theme.colors.sectionContent}`};
       `;
   }
 };
@@ -33,10 +33,10 @@ const StyledButton = styled(TouchableOpacity) <{ fullWidth?: boolean; type?: 'me
   margin-bottom: ${withOffsetBottom};
   padding: ${({ theme }) => {
     return theme.offsets.elementContent;
-  }}px;
+  }};
 
   background-color: transparent;
-  border-radius: ${({ theme }) => theme.border.radius}px;
+  border-radius: ${({ theme }) => theme.border.radius};
 
   ${({ type }) => ButtonTypes(type)}
 `;

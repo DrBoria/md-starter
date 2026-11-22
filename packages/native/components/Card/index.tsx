@@ -16,7 +16,7 @@ const CardContainer = styled(TouchableOpacity)`
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: ${({ theme }) => theme.offsets.elementContent}px;
+  padding: ${({ theme }) => theme.offsets.elementContent};
 `;
 
 const Title = styled(PlainText)`
@@ -32,7 +32,7 @@ const Footer = styled(View)`
 
 const ReadMore = styled(PlainText)`
   font-family: ${({ theme }) => theme.font.family.title};
-  color: ${({ theme }) => theme.colors.highlighted || 'red'};
+  color: ${({ theme }) => theme.colors.highlighted};
   font-weight: 600;
 `;
 
