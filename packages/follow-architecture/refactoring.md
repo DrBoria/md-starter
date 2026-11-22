@@ -654,6 +654,15 @@ violation `../../nodes/finally/violation`). Старых имён (`overview-dat
 - сканеры: entities extraction 0, utils duplicate 2 (обоснованы здесь), similar — только
   обоснованные;
 - grep-инварианты §3/§4 выполнены.
+**DONE 2026-11-22.** tsc 0; vitest 510/510 (53 файла); eslint движка 0; md-starter
+eslint: styles 15, components 146 (css-value 0, absent 0 — pxpx-шторм устранён
+миграцией компонентов в фазах 1–6 дизайн-системы, а не движком; status-fallback
+молчит; drilling/wrapper/overload/aliases находятся: Calendar depth>3, Calendar
+wrapper, ImageWrapper overload и т.д. — правила работают). Браузер: overview
+packages/styles (58 находок) открыт headless-chromium, 0 page errors; span-фикстура
+`<mark data-fa-highlight="math">calc(2+)</mark>` на экране Findings (Фаза 4).
+Сканеры: entities extract 0, utils dup 2 (обоснованы §6.3/§6.4). grep theme|provider
+в css/entities/code-roles/frameworks/invariants/pipeline*.ts = 0.
 
 ## 8. Запреты для исполнителя (агента)
 
