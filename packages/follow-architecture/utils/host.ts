@@ -10,9 +10,11 @@
 // initialised in. No list of kinds: the order is the fact.
 //
 // This question is syntax- and framework-agnostic: a template, a class
-// attribute, anything located by a line asks it the same way.
+// attribute, anything located by a line asks it the same way. It is a GLOBAL
+// utility (css facet, class attributes, depth walks — any facet with lines),
+// not a css detail.
 
-import type { Candidate } from "../../entities/facts";
+import type { Candidate } from "../entities/facts";
 
 const spansLine = (candidate: Candidate, line: number): boolean =>
 	Array.isArray(candidate.lines) && candidate.lines.length > 0 && candidate.lines[0] <= line && line <= candidate.lines[candidate.lines.length - 1];

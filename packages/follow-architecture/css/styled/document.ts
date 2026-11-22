@@ -25,7 +25,7 @@ import type { ValueResolution } from "../resolve/resolve";
 import { notice } from "../../report/notices";
 import { reasonOf } from "../../utils/reason";
 import { readOrFallback } from "../../utils/try-read";
-import type { TemplateExpr, CommentFact } from "./facts";
+import type { TemplateExpr, CommentFact } from "./template";
 
 // A parser handed in by a syntax provider; the default reads plain CSS.
 type ParseFn = (text: string) => Root;
@@ -145,6 +145,11 @@ type DeclarationFact = Ordered &
 		valueTo: number;
 		media: string | null;
 		pieces: Piece[];
+		// The NAME this declaration declares a variable under, when the SYNTAX
+		// decides it is a variable declaration (`--x` for css, `$x` for scss, …).
+		// Null when it declares no variable. The spelling is the syntax's; the
+		// scope builder only sees a name.
+		variableName: string | null;
 		resolution?: ValueResolution;
 	};
 
@@ -209,7 +214,7 @@ const mediaOf = (decl: Declaration): string | null => {
 	return null;
 };
 
-const declarationFact = (decl: Declaration, exprs: readonly TemplateExpr[], text: string): DeclarationFact => {
+const declarationFact = (decl: Declaration, exprs: readonly TemplateExpr[], text: string, variableNameOf: (prop: string) => string | null): DeclarationFact => {
 	const value = String(decl.value);
 	const classification = classifyValue(value, decl.source?.start?.line ?? null);
 	const { from, to } = spanOf(decl);
@@ -233,11 +238,15 @@ const declarationFact = (decl: Declaration, exprs: readonly TemplateExpr[], text
 		// `decl.value`, which postcss trims: a value that is only an expression
 		// (`box-shadow: ${x};`) would arrive empty and lose its question.
 		pieces: piecesOfRange(text, exprs, { from: valueFrom, to: valueTo, base: 0 }),
+		variableName: variableNameOf(decl.prop),
 	};
 };
 
-// The options a syntax provider hands the document reader.
-type DocumentOptions = { exprs?: TemplateExpr[]; parse?: ParseFn; syntax?: string };
+// The options a syntax provider hands the document reader. `variableNameOf` is
+// the syntax's own rule for "is this declaration a variable, and under what
+// name" — the reader never inspects the spelling itself, so a new syntax adds a
+// rule, not a branch.
+type DocumentOptions = { exprs?: TemplateExpr[]; parse?: ParseFn; syntax?: string; variableNameOf?: (prop: string) => string | null };
 
 // THE document fact set — the base shape every syntax provider produces. A
 // multi-producer contract, so it stays explicit; a provider that enriches it
@@ -254,7 +263,7 @@ type DocumentFacts = {
 	exprs: TemplateExpr[];
 };
 
-const documentFacts = (text: string, { exprs = [], parse, syntax = "css" }: DocumentOptions = {}): DocumentFacts => {
+const documentFacts = (text: string, { exprs = [], parse, syntax = "css", variableNameOf = () => null }: DocumentOptions = {}): DocumentFacts => {
 	const root = parseOf(text, parse);
 	const quoted = exprs ?? [];
 
@@ -278,7 +287,7 @@ const documentFacts = (text: string, { exprs = [], parse, syntax = "css" }: Docu
 	const literals: (ValueParts["literals"][number] & { prop: string })[] = [];
 	const vars: string[] = [];
 	root.walkDecls((decl) => {
-		const fact = declarationFact(decl, quoted, text);
+		const fact = declarationFact(decl, quoted, text, variableNameOf);
 		declarations.push(fact);
 		literals.push(...fact.literals.map((literal) => ({ ...literal, prop: decl.prop })));
 		vars.push(...fact.vars);

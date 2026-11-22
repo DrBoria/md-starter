@@ -71,5 +71,11 @@ const leadingCommentOf = (node: TaggedTemplateExpression): { text: string; line:
 	return { text: last.getText().replace(/^\/\*\*?|\*\/$/g, "").trim(), line };
 };
 
+// The comment a declaration is documented by — derived from its ONE producer,
+// never a hand-written copy that could drift.
+type LeadingComment = ReturnType<typeof leadingCommentOf>;
+// The non-null comment shape, shared by every "comment above a node" reader.
+type CommentFact = NonNullable<LeadingComment>;
+
 export { templateSource, templateLiteralSource, expressionNodesOf, leadingCommentOf };
-export type { TemplateExpr, TemplateSource, TemplateLiteralNode };
+export type { TemplateExpr, TemplateSource, TemplateLiteralNode, LeadingComment, CommentFact };

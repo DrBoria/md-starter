@@ -269,7 +269,7 @@ const templatesOf = (ctx: FileContext): { declarations?: FieldValue }[] => (ctx.
 // silently resolved against a project-wide scan).
 const materialiseInvariantResolution = (inv: Invariant, ctx: FileContext): void => {
 	if (!(namesResolution(inv.when ?? null) || inv.infer.some(namesResolution))) return;
-	const providers = ctx.providersFor ? ctx.providersFor(invariantProviderSlugs(inv)) : [];
+	const providers = ctx.objectsFor ? ctx.objectsFor(invariantProviderSlugs(inv)) : [];
 	for (const template of templatesOf(ctx)) materialiseResolution(template, providers);
 };
 

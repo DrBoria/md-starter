@@ -10,6 +10,9 @@ import { documentFacts, type DocumentFacts, type DocumentOptions } from "../styl
 const id = "css";
 const exts = [".css"];
 const parse = (text: string): Root => postcss.parse(text, { from: undefined });
-const facts = (text: string, options: DocumentOptions = {}): DocumentFacts => documentFacts(text, { ...options, parse, syntax: id });
+// A CSS custom property (`--x`) is this syntax's variable declaration; a plain
+// `color` is not. The name kept is exactly what a `var(--x)` reference names.
+const variableName = (prop: string): string | null => (prop.startsWith("--") ? prop : null);
+const facts = (text: string, options: DocumentOptions = {}): DocumentFacts => documentFacts(text, { ...options, parse, syntax: id, variableNameOf: variableName });
 
 export { id, exts, parse, facts };

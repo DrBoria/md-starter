@@ -18,7 +18,7 @@ import { pushGroup } from "../utils/group";
 import { collectCandidates, collectFileFacts, importNameModules } from "../entities/ast";
 import { enrich as attachFrameworkFacts } from "../frameworks";
 import { attachToCandidates } from "../css";
-import type { ProviderLiteral } from "../css/core/scope-types";
+import type { ObjectLiteral } from "../css/core/scope-types";
 import { classifyRoles } from "./classify";
 import type { Arch } from "../entities/architecture";
 import type { Candidate } from "../entities/facts";
@@ -28,7 +28,7 @@ import type { Candidate } from "../entities/facts";
 // one of those literals; a role may have none (a component role, a helper role).
 type ProjectRoleIndex = {
 	bySlug: Map<string, Candidate[]>;
-	providersBySlug: Map<string, ProviderLiteral[]>;
+	providersBySlug: Map<string, ObjectLiteral[]>;
 };
 
 const emptyIndex = (): ProjectRoleIndex => ({ bySlug: new Map(), providersBySlug: new Map() });
@@ -57,14 +57,14 @@ const candidateAt = (classified: readonly Candidate[], name: string, line: numbe
 // one. Exported default (`export default {…}`) is a declaration with the name
 // `default`, so both spellings read the same way.
 // eslint-disable-next-line md-code-utils/utils-uniqueness -- pushes a provider into its role bucket, not a finally check
-const addProvider = (provider: { providersBySlug: Map<string, ProviderLiteral[]>; classified: readonly Candidate[]; name: string; line: number; node: ObjectLiteralExpression }): void => {
+const addProvider = (provider: { providersBySlug: Map<string, ObjectLiteral[]>; classified: readonly Candidate[]; name: string; line: number; node: ObjectLiteralExpression }): void => {
 	const role = candidateAt(provider.classified, provider.name, provider.line)?.role;
 	if (!role) return;
 	pushGroup(provider.providersBySlug, role, { name: provider.name, node: provider.node });
 };
 
 // The object-literal initializers of one file's classified candidates.
-const collectProviders = (sf: SourceFile, classified: readonly Candidate[], providersBySlug: Map<string, ProviderLiteral[]>): void => {
+const collectProviders = (sf: SourceFile, classified: readonly Candidate[], providersBySlug: Map<string, ObjectLiteral[]>): void => {
 	for (const declaration of sf.getVariableDeclarations()) {
 		const initializer = declaration.getInitializer();
 		const nameNode = declaration.getNameNode();
@@ -126,9 +126,9 @@ const projectRoleIndex = (project: Project, arch: Arch, repoFiles: string[]): Pr
 const codeRoleScope = (index: ProjectRoleIndex): Record<string, Candidate[]> => Object.fromEntries(index.bySlug);
 
 // The provider literals a set of role slugs offers, de-duplicated by literal.
-const providersFor = (index: ProjectRoleIndex, slugs: readonly string[]): ProviderLiteral[] => {
-	const seen = new Set<ProviderLiteral>();
-	const out: ProviderLiteral[] = [];
+const providersFor = (index: ProjectRoleIndex, slugs: readonly string[]): ObjectLiteral[] => {
+	const seen = new Set<ObjectLiteral>();
+	const out: ObjectLiteral[] = [];
 	for (const slug of slugs) {
 		for (const provider of index.providersBySlug.get(slug) ?? []) {
 			if (seen.has(provider)) continue;

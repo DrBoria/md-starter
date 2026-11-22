@@ -17,7 +17,7 @@
 // Updating Tailwind is `pnpm update`: new classes appear here by themselves,
 // because nothing in this file enumerates them.
 
-import { classList } from "../styled/class-list";
+import { tokenize } from "../../utils/tokenize";
 import { notice } from "../../report/notices";
 import { reasonOf } from "../../utils/reason";
 import { partsOf } from "../../utils/split";
@@ -128,7 +128,7 @@ const utilityFacts = (raw: string): ClassStructure & { known: boolean | null; pr
 // The fact shape, derived from its ONE producer.
 type ClassFact = ReturnType<typeof utilityFacts>;
 
-const classFacts = (text: string | null | undefined): ClassFact[] => classList(text).map(utilityFacts);
+const classFacts = (text: string | null | undefined): ClassFact[] => tokenize(text).map(utilityFacts);
 
 const resetEngine = (): void => {
 	loaded = null;

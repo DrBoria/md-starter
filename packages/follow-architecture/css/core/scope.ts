@@ -5,19 +5,18 @@
 // A value resolver can only walk down to text if it knows where the names come
 // from. This module collects them without knowing a framework:
 //
-//   • CSS custom properties (`--x: …`) — from any template literal in the file
-//     (not only a gated styled template: a `MediaProvider` declares its
-//     variables inside an interpolation's nested template), each with the
+//   • Variable declarations (`--x: …` in a template) — from any template
+//     literal in the file (not only a gated styled template: a wrapper declares
+//     its variables inside an interpolation's nested template), each with the
 //     `@media` block it sits in, so media variants stay distinct.
-//   • CSS custom properties declared in a plain stylesheet — from the document
-//     facts, the same shapes the readers already produce.
-//   • SCSS variables (`$gap: …`) — also from the document facts; the SCSS
-//     provider parses them, so no `$` grammar lives here.
+//   • Variable declarations in a plain stylesheet — from the document facts. The
+//     SYNTAX PROVIDER already marked which declarations are variables and under
+//     what name (`--x`, `$x`, …); this module never inspects the spelling.
 //
-// Providers (the object literals a `provider path` read reaches) are NOT
-// scanned here: which literals are providers is a ROLE question, answered by
-// the caller (`code-roles/project`) and handed in with the resolve context.
-// This module collects only the variables a value may quote.
+// Object literals (the shapes a path read reaches) are NOT scanned here: which
+// literals a read uses is a ROLE question, answered by the caller
+// (`code-roles/project`) and handed in with the resolve context. This module
+// collects only the variables a value may quote.
 //
 // A scope is plain data (`resolve.ts` owns the shape), so a caller can merge a
 // shared stylesheet's scope into a component's. What is missing here is
@@ -137,7 +136,7 @@ const SOURCE_SCOPE = new WeakMap<SourceFile, Scope>();
 const buildSourceScope = (sourceFile: SourceFile): Scope => {
 	const scope = emptyScope();
 	const add = (entry: ScopeEntry): void => {
-		pushGroup(entry.name.startsWith("$") ? scope.scssVariables : scope.customProperties, entry.name, entry);
+		pushGroup(scope.variables, entry.name, entry);
 	};
 	for (const node of sourceFile.getDescendantsOfKind(SK.TemplateExpression)) collectFromLiteral(node, add);
 	for (const node of sourceFile.getDescendantsOfKind(SK.NoSubstitutionTemplateLiteral)) collectFromLiteral(node, add);
@@ -176,17 +175,16 @@ const scopeFromProject = (sourceFile: SourceFile): Scope => {
 	return scope;
 };
 
-// The scope one parsed document offers. Plain CSS and SCSS are read here — their
-// declarations already carry `valueFrom`/`media`, so the same walk covers both;
-// an SCSS `$var` is just a declaration whose property is a variable.
+// The scope one parsed document offers. The syntax provider has already marked
+// which declarations are variables and under what name (`variableName`); the
+// same walk covers every syntax because the knowledge of "what a variable looks
+// like here" lives with the language, not here.
 const scopeFromFacts = (facts: DocumentFacts): Scope => {
 	const scope = emptyScope();
 	for (const declaration of facts.declarations) {
-		const isCustom = declaration.prop.startsWith("--");
-		const isScss = declaration.prop.startsWith("$");
-		if (!isCustom && !isScss) continue;
-		const entry: ScopeEntry = { name: declaration.prop, pieces: declaration.pieces, media: declaration.media, declaredLine: declaration.line, expression: () => null };
-		pushGroup(isScss ? scope.scssVariables : scope.customProperties, entry.name, entry);
+		if (!declaration.variableName) continue;
+		const entry: ScopeEntry = { name: declaration.variableName, pieces: declaration.pieces, media: declaration.media, declaredLine: declaration.line, expression: () => null };
+		pushGroup(scope.variables, entry.name, entry);
 	}
 
 	return normalizeScope(scope);

@@ -301,10 +301,30 @@ styles 15 / components ~442 (pxpx 56, absent 0), оба overview-отчёта с
 **Фаза 1 — глобальные утилиты и Span.** utils/host, utils/tokenize, единый Span;
 FindingHighlight/VariableToken через композицию; firstLine/closingParen дедуп.
 Тесты не падают. (Закрывает extract-кандидаты 1–2 и часть similar.)
+**DONE 2026-11-22.** hostOf → `utils/host.ts`, classList → `utils/tokenize.ts`
+(функция `tokenize`), firstLine/closingParen/topLevelComma → `utils/text.ts`;
+`css/styled/host.ts`, `css/styled/class-list.ts`, `css/core/text-scan.ts` удалены.
+Span живёт в `utils/span.ts` (одно определение; используется и css-фактами, и
+контрактом находки → глобальная утилита; pieces.ts ре-экспортирует). `FindingHighlight
+= Span & {text,kind}`, `VariableToken = Span & {name,fallback,broken}` (start/end из
+Span, не копия). `css/styled/facts.ts` растворён в `template.ts`. vitest 510/510,
+tsc 0, build 0, engine eslint 12 (не вырос). Extract-кандидаты 1–2 закрыты.
 
 **Фаза 2 — scope generic.** Scope.variables одна карта; языки кладут свои имена;
 убрать isScss-ветвление из ядра; objects вместо providers. Тесты: scss-переменные
 резолвятся как раньше (поведение не меняется, меняется размещение знания).
+**DONE 2026-11-22.** `Scope = { variables: Map<string, ScopeEntry[]>, objects:
+ObjectLiteral[] }`; `customProperties`+`scssVariables` слиты в `variables`,
+`providers`→`objects`, `ProviderLiteral`→`ObjectLiteral`, `withProviders`→
+`withObjects`, `ctx.providersFor`→`ctx.objectsFor`. `isScss`-ветвление удалено из
+`core/scope.ts`: языковой провайдер помечает декларацию `variableName` (`syntax/css`
+→ `--x`, `syntax/scss` → `$x`/`--x`) через `DocumentOptions.variableNameOf`;
+`scopeFromFacts` читает `declaration.variableName` и кладёт в ОДНУ карту.
+`substitute.ts#entriesOf` ищет по имени в одной карте (не по `token.kind`); остаётся
+только tokenizer нотации (var()/#{$x}) — его перенос в syntax — Фаза 3 (§4).
+Поведение не изменилось: scss-переменные резолвятся как раньше (тест «calc mixing
+styled expr + css var + scss var» зелёный). vitest 510/510, tsc 0, build 0,
+engine eslint 12 (не вырос), md-starter styles 15 / Button 4 (идентично).
 
 **Фаза 3 — дерево css/.** syntax/{css,scss,styled,tailwind}, value/ по §4; растворить
 микрофайлы; переименовать theme-value→object-path, provider→object, SyntaxProvider→

@@ -7,6 +7,7 @@
 // names its shape, never its wording.
 
 import type { FieldValue } from "../utils/field";
+import type { Span } from "../utils/span";
 import type { ReportObject } from "./architecture";
 
 // A finding is an opaque bag the report reads — a checker only builds it.
@@ -31,8 +32,8 @@ type FindingItem = {
 type FindingFrom = (...args: [item: FindingItem, rule: string, node: string, key: string, vars: Record<string, FieldValue>]) => Finding;
 
 // The span a finding names inside a value — the exact text the browser
-// highlights (a malformed math call, an offending token). `kind` says why.
-// eslint-disable-next-line md-code-entities/entities-uniqueness -- adds text+kind to a bare range; not the same entity
-type FindingHighlight = { text: string; start: number; end: number; kind: string };
+// highlights (a malformed math call, an offending token). It is the ONE range
+// shape plus what the browser draws: the text it marks and `kind`, why.
+type FindingHighlight = Span & { text: string; kind: string };
 
 export type { Finding, FindingItem, FindingFrom, FindingHighlight };

@@ -6,15 +6,12 @@
 // points at the place it occupies, and a resolver can walk back to the
 // TypeScript node it came from.
 
-import type { TemplateExpr } from "../styled/facts";
+import type { TemplateExpr } from "../styled/template";
+import type { Span } from "../../utils/span";
 
 // A declaration value, split at the expressions it quoted. An expression is a
 // QUESTION for TypeScript, kept as an index into the template's expression list.
 type Piece = { kind: "text"; text: string } | { kind: "expr"; index: number; text: string };
-
-// A range inside a value's text — a problem's SPAN, what the report highlights.
-// eslint-disable-next-line md-code-entities/entities-uniqueness -- a bare range; the report's highlight adds its text and kind
-type Span = { start: number; end: number };
 
 // A problem the resolver hit on ONE branch: a KIND (a stable identifier the
 // report layer matches on) plus the data the kind carries (a variable name, the

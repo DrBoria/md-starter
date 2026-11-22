@@ -16,7 +16,7 @@ import type { Candidate } from "../../entities/facts";
 import { classAttributes } from "../../frameworks";
 import { resolveReference } from "../../utils/resolve";
 import { dispatchOn } from "../../utils/dispatch";
-import { hostOf } from "./host";
+import { hostOf } from "../../utils/host";
 import { classFacts } from "../tailwind/tailwind";
 
 // A class list may be WRITTEN ONCE and named: `const cls = "flex p-4"` then

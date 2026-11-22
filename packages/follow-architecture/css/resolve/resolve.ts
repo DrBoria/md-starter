@@ -92,7 +92,7 @@ const resolveDeclaration = (declaration: { prop: string; pieces: Piece[] }, cont
 	const seenReadings = new Set<string>();
 	const seenProblems = new Set<string>();
 	const problemSink: ProblemSink = { unresolved, seen: seenProblems };
-	const raw = { rawValue, noProviderRole: context.scope.providers.length === 0 };
+	const raw = { rawValue, noProviderRole: context.scope.objects.length === 0 };
 	for (const branch of resolvePieces(declaration.pieces, context)) {
 		collectProblems(branch, raw, problemSink);
 		if (!branch.problems.length) collectReading(branch, declaration.prop, resolvedValues, seenReadings);
@@ -103,11 +103,11 @@ const resolveDeclaration = (declaration: { prop: string; pieces: Piece[] }, cont
 
 export { resolveDeclaration };
 export { resolvePieces } from "./substitute";
-export { emptyScope, mergeScopes, normalizeScope, withProviders } from "../core/scope-types";
+export { emptyScope, mergeScopes, normalizeScope, withObjects } from "../core/scope-types";
 export { piecesOfRange } from "../core/pieces";
 export { checkValue } from "../core/syntax-check";
 export type { Piece, Span } from "../core/pieces";
-export type { Scope, ScopeEntry, ProviderLiteral } from "../core/scope-types";
+export type { Scope, ScopeEntry, ObjectLiteral } from "../core/scope-types";
 export type { ResolveContext } from "./substitute";
 export type { ValueProblem, ProblemKind } from "../core/syntax-check";
 export type { ResolvedValue, UnresolvedValue, ValueResolution };

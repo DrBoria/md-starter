@@ -14,11 +14,13 @@ import type { Expression } from "ts-morph";
 import { expressionAnswer, firstLine } from "./expression";
 import type { Scope, ScopeEntry } from "../core/scope-types";
 import type { Branch, BranchProblem, Piece } from "../core/pieces";
-import { closingParen, topLevelComma } from "../core/text-scan";
+import type { Span } from "../../utils/span";
+import { closingParen, topLevelComma } from "../../utils/text";
 
-// The variable a text refers to next, whichever syntax names it.
-// eslint-disable-next-line md-code-entities/entities-uniqueness -- a token with offsets+name+fallback; not a bare range
-type VariableToken = { kind: "css" | "scss"; name: string; start: number; end: number; fallback: string | null; broken: BranchProblem | null };
+// The variable a text refers to next: the ONE range shape plus the name it
+// names, the fallback it offers and the diagnostic the tokenizer found. Its
+// `kind` is not stored — the tokenizer that built it already knows the notation.
+type VariableToken = Span & { name: string; fallback: string | null; broken: BranchProblem | null };
 
 // Where a value is resolved: the scope and the way back to TypeScript.
 type ResolveContext = { scope: Scope; expression: (index: number) => Expression | null };
@@ -35,14 +37,14 @@ const SCSS_VARIABLE_RE = /#\{\s*\$([\w-]+)\s*\}|\$([\w-]+)/;
 const cssToken = (text: string, match: RegExpExecArray): VariableToken => {
 	const open = text.indexOf("(", match.index);
 	const close = closingParen(text, open);
-	if (close < 0) return { kind: "css", name: match[1], start: match.index, end: text.length, fallback: null, broken: { kind: "unterminated-var" } };
+	if (close < 0) return { name: match[1], start: match.index, end: text.length, fallback: null, broken: { kind: "unterminated-var" } };
 	const inner = text.slice(open + 1, close);
 	const comma = topLevelComma(inner);
 
-	return { kind: "css", name: match[1], start: match.index, end: close + 1, fallback: comma < 0 ? null : inner.slice(comma + 1).trim(), broken: null };
+	return { name: match[1], start: match.index, end: close + 1, fallback: comma < 0 ? null : inner.slice(comma + 1).trim(), broken: null };
 };
 
-const scssToken = (match: RegExpExecArray): VariableToken => ({ kind: "scss", name: `$${match[1] ?? match[2]}`, start: match.index, end: match.index + match[0].length, fallback: null, broken: null });
+const scssToken = (match: RegExpExecArray): VariableToken => ({ name: `$${match[1] ?? match[2]}`, start: match.index, end: match.index + match[0].length, fallback: null, broken: null });
 
 // The variable a text refers to next, whichever syntax names it: the two
 // spellings are matched, and the EARLIEST one is the next to substitute.
@@ -55,7 +57,9 @@ const nextVariable = (text: string): VariableToken | null => {
 	return css.index <= scss.index ? cssToken(text, css) : scssToken(scss);
 };
 
-const entriesOf = (token: VariableToken, scope: Scope): ScopeEntry[] | undefined => (token.kind === "css" ? scope.customProperties.get(token.name) : scope.scssVariables.get(token.name));
+// A variable is looked up by NAME in ONE map: the syntax that declared it chose
+// the spelling (`--gap`, `$gap`), and the resolver never asks which syntax.
+const entriesOf = (token: VariableToken, scope: Scope): ScopeEntry[] | undefined => scope.variables.get(token.name);
 
 const failed = (branch: Branch, problems: BranchProblem[]): Branch[] => [{ ...branch, problems: uniqueProblems([...branch.problems, ...problems]) }];
 

@@ -8,7 +8,7 @@
 
 import { Node, type ObjectLiteralExpression, type Symbol as MorphSymbol } from "ts-morph";
 import { SK } from "../../entities/ast/tree";
-import type { Scope, ProviderLiteral } from "../core/scope-types";
+import type { Scope, ObjectLiteral } from "../core/scope-types";
 
 // One concrete reading of a path, and the literal it came from. `dynamic` marks a
 // PLACEHOLDER reading (a runtime prop): its text is a shape, not a value.
@@ -262,7 +262,7 @@ type ProviderAnswer = { readings: ProviderReading[]; absent: string[] };
 const providerAnswer = (path: readonly string[], scope: Scope): ProviderAnswer | null => {
 	for (let start = 0; start < path.length; start += 1) {
 		const suffix = path.slice(start);
-		const hits = scope.providers.map((provider: ProviderLiteral) => ({ name: provider.name, value: providerValueOf(provider.node, suffix, new Set()) }));
+		const hits = scope.objects.map((object: ObjectLiteral) => ({ name: object.name, value: providerValueOf(object.node, suffix, new Set()) }));
 		const present = hits.filter((hit): hit is { name: string; value: string } => hit.value !== null);
 		if (!present.length) continue;
 		const absent = hits.filter((hit) => hit.value === null).map((hit) => hit.name);
@@ -339,10 +339,10 @@ const memberLeavesOf = (literal: ObjectLiteralExpression, seen: Set<Node>): stri
 const providerMemberValues = (path: readonly string[], scope: Scope): ProviderReading[] => {
 	for (let start = 0; start < path.length; start += 1) {
 		const suffix = path.slice(start);
-		const hits = scope.providers.map((provider: ProviderLiteral) => {
-			const literal = objectLiteralAt(provider.node, suffix, new Set());
+		const hits = scope.objects.map((object: ObjectLiteral) => {
+			const literal = objectLiteralAt(object.node, suffix, new Set());
 
-			return { name: provider.name, values: literal ? memberLeavesOf(literal, new Set()) : [] };
+			return { name: object.name, values: literal ? memberLeavesOf(literal, new Set()) : [] };
 		});
 		const present = hits.filter((hit) => hit.values.length);
 		if (!present.length) continue;

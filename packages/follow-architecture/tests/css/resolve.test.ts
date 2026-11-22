@@ -4,8 +4,8 @@ import { createTsProject, loadSourceFile } from "../../entities/ast";
 import * as css from "../../css";
 import { expressionNodesOf } from "../../css/styled/template";
 import { scopeFromFacts, scopeFromSourceFile } from "../../css/core/scope";
-import { mergeScopes, resolveDeclaration, withProviders } from "../../css/resolve/resolve";
-import type { ProviderLiteral } from "../../css/core/scope-types";
+import { mergeScopes, resolveDeclaration, withObjects } from "../../css/resolve/resolve";
+import type { ObjectLiteral } from "../../css/core/scope-types";
 
 // The value resolver is a FACT producer: it walks a declaration value to the
 // concrete text(s) it reaches — through `${…}`, `var()`, `$var` and `calc()` —
@@ -29,8 +29,8 @@ const unwrapLiteral = (node: Node): Node => {
 	}
 };
 
-const providersOf = (sf: SourceFile): ProviderLiteral[] => {
-	const out: ProviderLiteral[] = [];
+const providersOf = (sf: SourceFile): ObjectLiteral[] => {
+	const out: ObjectLiteral[] = [];
 	for (const declaration of sf.getVariableDeclarations()) {
 		const initializer = declaration.getInitializer();
 		if (!initializer) continue;
@@ -85,7 +85,7 @@ const Box = styled.div\`
 		const { sf, node, facts } = templateOf(CODE);
 		const scssFacts = css.stylesheetFacts("a/tokens.scss", SCSS);
 		expect(scssFacts).not.toBeNull();
-		const scope = withProviders(mergeScopes(scopeFromSourceFile(sf), scopeFromFacts(scssFacts!)), providersOf(sf));
+		const scope = withObjects(mergeScopes(scopeFromSourceFile(sf), scopeFromFacts(scssFacts!)), providersOf(sf));
 		const nodes = expressionNodesOf(node.getTemplate());
 		const width = facts.declarations.find((decl) => decl.prop === "width");
 		expect(width).toBeDefined();

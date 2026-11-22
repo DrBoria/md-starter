@@ -73,7 +73,7 @@ const checkFile = (...args: [abs: string, arch: Arch, project: Project, repoFile
 	// The project-wide role index serves two things, both lazy: the `codeRole`
 	// scope a filter can navigate, and the providers resolution resolves against.
 	if (namesCodeRole(arch.invariants)) defineCodeRole(ctx.facts, () => codeRoleScope(projectRoleIndex(project, arch, repoFiles)));
-	ctx.providersFor = (slugs) => providersFor(projectRoleIndex(project, arch, repoFiles), slugs);
+	ctx.objectsFor = (slugs) => providersFor(projectRoleIndex(project, arch, repoFiles), slugs);
 
 	const out: Finding[] = [];
 	// 3. ROLE HOMES: every candidate must fit its role's declared home.

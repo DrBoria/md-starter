@@ -15,6 +15,7 @@
 // different from "wrong".
 
 import { cssTree, type CssNode, type MatchError, type TypeSyntaxNode } from "./css-tree";
+import { firstLine } from "../../utils/text";
 import type { Span } from "./pieces";
 
 // What kind of grammar problem was found. `math` is a malformed math function
@@ -28,10 +29,6 @@ type ValueProblem = { kind: ProblemKind; span: Span; detail: string | null };
 
 // A verdict: valid / invalid / not-checkable, and the problems behind a `false`.
 type Verdict = { valid: boolean | null; problems: ValueProblem[] };
-
-// The first line of the grammar's multi-line message — the line naming the
-// syntax, not the caret drawing.
-const firstLine = (text: string): string => text.split("\n")[0].trim();
 
 const wholeValue = (value: string): Span => ({ start: 0, end: value.length });
 

@@ -29,14 +29,13 @@ import { SK } from "../entities/ast/tree";
 import type { Candidate } from "../entities/facts";
 import * as configError from "../report/configErrors";
 import { attachClasses } from "./styled/markup";
-import { classList } from "./styled/class-list";
-import { hostOf } from "./styled/host";
-import { templateSource, expressionNodesOf, leadingCommentOf } from "./styled/template";
-import type { LeadingComment } from "./styled/facts";
+import { tokenize } from "../utils/tokenize";
+import { hostOf } from "../utils/host";
+import { templateSource, expressionNodesOf, leadingCommentOf, type LeadingComment } from "./styled/template";
 import type { DocumentFacts } from "./styled/document";
 import { resolveDeclaration, type ResolveContext } from "./resolve/resolve";
 import { scopeFromFacts, scopeFromProject } from "./core/scope";
-import { withProviders, type ProviderLiteral } from "./core/scope-types";
+import { withObjects, type ObjectLiteral } from "./core/scope-types";
 import { isList, isObj, type FieldValue } from "../utils/field";
 import { isCssDocument } from "./syntax/gate";
 import * as syntax from "./syntax";
@@ -64,16 +63,16 @@ const withResolutions = (facts: DocumentFacts, context: ResolveContext): Documen
 // `resolution` and names the provider role to resolve against. The recompute
 // capability and its per-provider cache live off the plain-data fact (a
 // WeakMap), so the fact stays plain data and nothing resolves until asked.
-type ResolutionEntry = { resolve: (providers: readonly ProviderLiteral[]) => DocumentFacts; cache: Map<string, DocumentFacts> };
+type ResolutionEntry = { resolve: (objects: readonly ObjectLiteral[]) => DocumentFacts; cache: Map<string, DocumentFacts> };
 const RESOLUTIONS = new WeakMap<object, ResolutionEntry>();
 
-const providerSignature = (providers: readonly ProviderLiteral[]): string => providers.map((provider) => `${provider.name}|${provider.node.getSourceFile().getFilePath()}|${provider.node.getStart()}`).join(",");
+const providerSignature = (providers: readonly ObjectLiteral[]): string => providers.map((provider) => `${provider.name}|${provider.node.getSourceFile().getFilePath()}|${provider.node.getStart()}`).join(",");
 
 // Resolve one template fact against an explicit provider set (cached by that set)
 // and write the readings onto the fact's declarations — the fact an invariant's
 // filter reads. Idempotent: asking twice reuses the cached readings.
 // eslint-disable-next-line md-code-utils/utils-uniqueness -- writes resolution in place, not a report
-const materialiseResolution = (template: { declarations?: FieldValue }, providers: readonly ProviderLiteral[]): void => {
+const materialiseResolution = (template: { declarations?: FieldValue }, providers: readonly ObjectLiteral[]): void => {
 	const entry = RESOLUTIONS.get(template);
 	if (!entry) return;
 	const key = providerSignature(providers);
@@ -97,7 +96,7 @@ const materialiseResolution = (template: { declarations?: FieldValue }, provider
 // it, so it is attached only when an invariant asks (`materialiseResolution`). A
 // caller that already knows its providers (a unit test) may pass them to resolve
 // eagerly.
-const templateFacts = (node: TaggedTemplateExpression, options?: { providers?: readonly ProviderLiteral[] }): DocumentFacts & { tag: string; line: number | null; startLine: number | null; comment: LeadingComment } => {
+const templateFacts = (node: TaggedTemplateExpression, options?: { providers?: readonly ObjectLiteral[] }): DocumentFacts & { tag: string; line: number | null; startLine: number | null; comment: LeadingComment } => {
 	const { text, exprs } = templateSource(node);
 	const facts = cssProvider().facts(text, { exprs });
 	// The expressions the template quoted, by index — the way a blank in the
@@ -110,8 +109,8 @@ const templateFacts = (node: TaggedTemplateExpression, options?: { providers?: r
 	// on the file's line grid: startLine + decl.line - 1.
 	const startLine = node.getStartLineNumber();
 	const fact = { tag: node.getTag().getText(), line: startLine, startLine, comment: leadingCommentOf(node), ...facts };
-	const resolve = (providers: readonly ProviderLiteral[]): DocumentFacts =>
-		withResolutions(facts, { scope: withProviders(scopeFromProject(sourceFile), providers), expression: (index) => expressions[index] ?? null });
+	const resolve = (providers: readonly ObjectLiteral[]): DocumentFacts =>
+		withResolutions(facts, { scope: withObjects(scopeFromProject(sourceFile), providers), expression: (index) => expressions[index] ?? null });
 	RESOLUTIONS.set(fact, { resolve, cache: new Map() });
 	if (options?.providers) materialiseResolution(fact, options.providers);
 
@@ -159,5 +158,5 @@ const attachToCandidates = (candidates: Candidate[], { sf }: { sf: SourceFile })
 // modules (`document`, `values`, `syntax/*`, `tailwind`, `markup`, `template`,
 // `host`); a consumer that needs one imports its module directly, so there is no
 // second "public" API to keep in step with the first.
-export { attachToCandidates, stylesheetFacts, templateFacts, materialiseResolution, hostOf, classList, syntax };
+export { attachToCandidates, stylesheetFacts, templateFacts, materialiseResolution, hostOf, tokenize, syntax };
 export type { TemplateFact };

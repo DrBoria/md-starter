@@ -6,6 +6,7 @@
 
 import type { ProviderReading, ProviderAnswer } from "./theme-value";
 import type { BranchProblem } from "../core/pieces";
+import { firstLine } from "../../utils/text";
 
 // A loop/map variable bound to one concrete element while an expression is
 // folded — the `col` in `.map((col) => `${col}`)`.
@@ -23,9 +24,6 @@ type ValueAnswer = { values: ProviderReading[]; problems: BranchProblem[]; direc
 // The placeholder a dynamic value contributes while a template is folded: `1`
 // completes `1fr`, `1%`, `url(1)` — the SHAPE around it is what gets checked.
 const DYNAMIC_PLACEHOLDER = "1";
-
-// The first line of an expression/problem text — what a report quotes.
-const firstLine = (text: string): string => text.split("\n")[0].trim();
 
 const oneValue = (value: string): ValueAnswer => ({ values: [{ text: value, origin: null }], problems: [] });
 const noValue = (problem: BranchProblem): ValueAnswer => ({ values: [], problems: [problem] });

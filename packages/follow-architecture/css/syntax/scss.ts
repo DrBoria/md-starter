@@ -46,6 +46,11 @@ const mixinsOf = (root: Root): (Located & { name: string; line: number | null; k
 	return mixins;
 };
 
+// An SCSS `$var` (or a CSS custom property, which SCSS also allows) is this
+// syntax's variable declaration. The name kept is exactly what the `$gap` /
+// `var(--x)` reference names, so the resolver looks it up in one map by name.
+const variableName = (prop: string): string | null => (prop.startsWith("$") || prop.startsWith("--") ? prop : null);
+
 // `$gap` is a variable reference in a value, not a `var()` call — the reading
 // says so, the rule decides whether that is allowed.
 const SCSS_VAR_RE = /\$([\w-]+)/g;
@@ -57,7 +62,7 @@ type ScssMixin = ReturnType<typeof mixinsOf>[number];
 
 // The SCSS fact set: the shared document facts plus what only this syntax has.
 const facts = (text: string, options: DocumentOptions = {}): DocumentFacts & { variables: ScssVariable[]; mixins: ScssMixin[] } => {
-	const base = documentFacts(text, { ...options, parse, syntax: id });
+	const base = documentFacts(text, { ...options, parse, syntax: id, variableNameOf: variableName });
 	const root = parse(text);
 
 	return {
