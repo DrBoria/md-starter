@@ -36,6 +36,16 @@
       "types": "./dist/types/default/data-display/CodeDiff/interface/index.d.ts",
       "import": "./dist/code-diff-interface.js",
       "default": "./dist/code-diff-interface.js"
+    },
+    "./connections-graph": {
+      "types": "./dist/types/default/data-display/ConnectionsGraph/index.d.ts",
+      "import": "./dist/connections-graph.js",
+      "default": "./dist/connections-graph.js"
+    },
+    "./connections-graph/model": {
+      "types": "./dist/types/default/data-display/ConnectionsGraph/model/index.d.ts",
+      "import": "./dist/connections-graph-model.js",
+      "default": "./dist/connections-graph-model.js"
     }
   },
   "typesVersions": {
@@ -57,6 +67,12 @@
       ],
       "code-diff/interface": [
         "./dist/types/default/data-display/CodeDiff/interface/index.d.ts"
+      ],
+      "connections-graph": [
+        "./dist/types/default/data-display/ConnectionsGraph/index.d.ts"
+      ],
+      "connections-graph/model": [
+        "./dist/types/default/data-display/ConnectionsGraph/model/index.d.ts"
       ]
     }
   },

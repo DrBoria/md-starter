@@ -20,6 +20,10 @@ const libEntries: Record<string, string> = {
   'code-diff-board': 'default/data-display/CodeDiff/board/index.tsx',
   'code-diff-model': 'default/data-display/CodeDiff/model/index.ts',
   'code-diff-interface': 'default/data-display/CodeDiff/interface/index.ts',
+  // connections-graph: the generic contract-themed SECTION and its pure model
+  // (the layout algorithm + types, no React / styled / @md/styles runtime).
+  'connections-graph': 'default/data-display/ConnectionsGraph/index.tsx',
+  'connections-graph-model': 'default/data-display/ConnectionsGraph/model/index.ts',
 };
 
 const entry = Object.fromEntries(
