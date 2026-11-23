@@ -64,7 +64,18 @@ const expandEntries = (input: { branch: Branch; token: VariableToken; entries: S
 				continue;
 			}
 			const text = before + inner.text + after;
-			out.push(...substituteText({ text, object: branch.object ?? inner.object, media: branch.media ?? entry.media ?? inner.media, problems: branch.problems }, context, stack));
+			// The substituted branch is dynamic (or a directive) if EITHER side was: a
+			// runtime placeholder survives the substitution, so its shape is still only
+			// a SHAPE and must never be grammar-blamed as a concrete value.
+			const dynamic = branch.dynamic || inner.dynamic ? true : undefined;
+			const directive = branch.directive || inner.directive;
+			out.push(
+				...substituteText(
+					{ text, object: branch.object ?? inner.object, media: branch.media ?? entry.media ?? inner.media, problems: branch.problems, dynamic, directive },
+					context,
+					stack,
+				),
+			);
 		}
 	}
 

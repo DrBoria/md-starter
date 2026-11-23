@@ -25,7 +25,7 @@ export interface BoardColumnsProps {
 }
 
 export const BoardColumns = ({ props, connected, highlights, hotRibbon, geometry, layout, onLayout }: BoardColumnsProps): ReactElement => {
-	const { config, state, emit } = useBoard();
+	const { config, state, emit, chrome } = useBoard();
 	const actions = props.actions ?? [];
 	const connectorActions = actions.filter((a) => a.entity === "ribbon" && a.placement === "connector");
 	const corridorIndexOf = (from: string): number => props.columns.findIndex((c) => c.id === from);
@@ -37,7 +37,7 @@ export const BoardColumns = ({ props, connected, highlights, hotRibbon, geometry
 				const corridor = props.corridors?.[index];
 				return (
 					<div key={column.id} style={{ display: "contents" }}>
-						<Cell data-column={column.id} $cap={column.cap === true} $bounded={config.boardHeight !== undefined}>
+						<Cell data-column={column.id} $cap={column.cap === true} $bounded={config.boardHeight !== undefined} $zPlate={chrome.zPlate}>
 							{Render !== undefined ? <Render column={column} /> : <Column column={column} connected={connected.get(column.id)} highlights={highlights.get(column.id)} hotRibbon={hotRibbon} onLayout={onLayout} />}
 						</Cell>
 						{corridor === undefined ? null : (

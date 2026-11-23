@@ -1,5 +1,6 @@
 import { forwardRef } from "react";
 import type { ReactElement, ReactNode, Ref } from "react";
+import { useBoard } from "@md/sections/default/data-display/CodeDiff/board/provider.js";
 import { Layer } from "./styles.js";
 
 /** The backdrop layer's props: pointer handlers plus optional children (the ribbons). */
@@ -11,11 +12,14 @@ interface SurfaceProps {
 }
 
 /** The render body of the backdrop; it only forwards the layer and its handlers. */
-const SurfaceView = ({ children, ...handlers }: SurfaceProps, ref: Ref<SVGSVGElement>): ReactElement => (
-	<Layer ref={ref} {...handlers}>
-		{children}
-	</Layer>
-);
+const SurfaceView = ({ children, ...handlers }: SurfaceProps, ref: Ref<SVGSVGElement>): ReactElement => {
+	const { chrome } = useBoard();
+	return (
+		<Layer ref={ref} $zSurface={chrome.zSurface} {...handlers}>
+			{children}
+		</Layer>
+	);
+};
 
 /**
  * The backdrop layer: an absolutely-positioned SVG under the columns. Ribbons

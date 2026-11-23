@@ -68,6 +68,21 @@ import baseTheme from './baseTheme.js';
  * `zIndex`: the board's four raw layers (`surface` Layer 1, `Plate` 2,
  * `CounterBadge`/`SelectBox`/`InsideEnd` 3, `Above` 4) become named keys on
  * top of the base set (zIndex is an OPEN `Record<string, number>`).
+ *
+ * ## Disabled interaction — the board's own fragment (README §4.3)
+ *
+ * `effects.interaction.disabled` is a ready CSS fragment the component only
+ * attaches (`&:disabled { ... }`), never invents (README §4.3). Base ships
+ * `opacity: 0.5; cursor: not-allowed`; the board's captured controls fade to
+ * a `0.4` opacity and keep the default cursor, so this zone OVERRIDES only the
+ * `disabled` fragment and inherits `hover`/`active`/`focus` unchanged.
+ *
+ * The board's disabled state is thus UNIFIED to this one fragment. The captured
+ * `IconButton` toolbar (stage/undo, all four fixtures) is exactly opacity 0.4
+ * cursor default, so parity is exact. `TextButton`'s former local `0.3`
+ * disabled opacity is never captured at rest (the above-placement stage row is
+ * reveal-hidden, not disabled), so it now reads the same 0.4 fragment with no
+ * parity effect — one disabled look for the whole board, decided by the theme.
  */
 const codeBoard = {
   ...baseTheme,
@@ -159,6 +174,15 @@ const codeBoard = {
     // Board `shadow` — the text-shadow underlay so glyphs read on a wash
     // (README §5.2: `content` is the only shadow placed on entityContent).
     content: '0 1px 2px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,0.85)',
+  },
+  effects: {
+    ...baseTheme.effects,
+    // The board's captured disabled state (JSDoc above); hover/active/focus
+    // stay inherited from the base theme (README §4.3).
+    interaction: {
+      ...baseTheme.effects.interaction,
+      disabled: 'opacity: 0.4; cursor: default',
+    },
   },
   font: {
     ...baseTheme.font,

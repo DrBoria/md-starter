@@ -542,6 +542,22 @@ const Box = styled.div\`
 		expect(resolution.unresolved).toEqual([]);
 	});
 
+	it("a dynamic prop beside a var-resolved theme value keeps its dynamic shape (no false grammar blame)", () => {
+		const { facts } = templateOf(`
+const base = { border: { size: 'var(--border-size)' } };
+const Box = styled.div<{ $edge: string }>\`
+  --border-size: 1px;
+  border: \${({ theme }) => theme.border.size} solid \${({ $edge }) => $edge};
+\`;
+`);
+
+		const resolution = declaration(facts, "border");
+		// The dynamic $edge contributes the placeholder "1"; the shape "1px solid 1" is
+		// NOT a valid color, but the branch is DYNAMIC → dropped, never blamed.
+		expect(resolution.resolvedValues).toEqual([]);
+		expect(resolution.unresolved).toEqual([]);
+	});
+
 	it("map over a dynamic collection folds its template shape", () => {
 		const { facts } = templateOf(`
 const Box = styled.div\`

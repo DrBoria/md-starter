@@ -8,6 +8,8 @@ import { makeEmitter } from "./events.js";
 import type { Emitter } from "./events.js";
 import { useBoardState } from "./hooks/state.js";
 import type { BoardStateApi } from "./hooks/state.js";
+import { chromeOf } from "./chrome.js";
+import type { BoardChrome } from "./chrome.js";
 
 /** A shared empty tone map, so an omitted `tones` prop never re-creates one. */
 const EMPTY_TONES: Readonly<Record<string, ThemeStatusKeys>> = {};
@@ -23,6 +25,8 @@ export interface BoardContextValue {
 	readonly theme: ThemeInterface;
 	/** Data tone key → theme `colors.status` key (identity when omitted). */
 	readonly tones: Readonly<Record<string, ThemeStatusKeys>>;
+	/** The board chrome resolved from `theme` (status inks + layer stops). */
+	readonly chrome: BoardChrome;
 	readonly state: BoardStateApi;
 	readonly emit: Emitter["emit"];
 	readonly props: BoardProps;
@@ -44,9 +48,10 @@ export const BoardProvider = ({ props, children }: { props: BoardProps; children
 	const config = useMemo(() => resolveConfig(props.config), [props.config]);
 	const theme = useTheme();
 	const tones = props.tones ?? EMPTY_TONES;
+	const chrome = useMemo(() => chromeOf(theme), [theme]);
 	const emitter = useMemo(() => makeEmitter(props.events), [props.events]);
 	const state = useBoardState(props.state, props.reveal ?? false, emitter.emit);
-	const value = useMemo<BoardContextValue>(() => ({ config, theme, tones, state, emit: emitter.emit, props }), [config, theme, tones, state, emitter, props]);
+	const value = useMemo<BoardContextValue>(() => ({ config, theme, tones, chrome, state, emit: emitter.emit, props }), [config, theme, tones, chrome, state, emitter, props]);
 
 	return <BoardContext.Provider value={value}>{children}</BoardContext.Provider>;
 };

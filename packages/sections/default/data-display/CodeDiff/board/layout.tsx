@@ -10,25 +10,25 @@ import type { BoardProps } from "./types.js";
 export const Frame = styled.div<{ $template: string; $height?: string | undefined }>`
 	position: relative;
 	display: grid;
-	grid-template-columns: ${(p) => p.$template};
-	grid-template-rows: ${(p) => (p.$height === undefined ? "auto" : "minmax(0, 1fr)")};
-	align-items: ${(p) => (p.$height === undefined ? "start" : "stretch")};
+	grid-template-columns: ${({ $template }) => $template};
+	grid-template-rows: ${({ $height }) => ($height === undefined ? "auto" : "minmax(0, 1fr)")};
+	align-items: ${({ $height }) => ($height === undefined ? "start" : "stretch")};
 	width: 100%;
 	min-width: 0;
-	${(p) => (p.$height === undefined ? "" : `height: ${p.$height};`)}
+	${({ $height }) => ($height === undefined ? "" : `height: ${$height};`)}
 	overflow: hidden;
-	font-family: ${(p) => p.theme.font.family.text};
-	font-size: ${(p) => p.theme.font.sizes.regular};
-	background: ${(p) => p.theme.colors.section};
+	font-family: ${({ theme }) => theme.font.family.text};
+	font-size: ${({ theme }) => theme.font.sizes.regular};
+	background: ${({ theme }) => theme.colors.section};
 `;
 
 /** A column cell: the measured box the pane renders into. */
-export const Cell = styled.div<{ $cap: boolean; $bounded: boolean }>`
+export const Cell = styled.div<{ $cap: boolean; $bounded: boolean; $zPlate: number }>`
 	position: relative;
-	z-index: ${(p) => p.theme.zIndex.boardPlate};
+	z-index: ${({ $zPlate }) => $zPlate};
 	min-width: 0;
-	${(p) => (p.$bounded ? "height: 100%; min-height: 0; overflow: hidden;" : "")}
-	${(p) => (p.$cap && !p.$bounded ? "height: 0; min-height: 100%;" : "")}
+	${({ $bounded }) => ($bounded ? "height: 100%; min-height: 0; overflow: hidden;" : "")}
+	${({ $cap, $bounded }) => ($cap && !$bounded ? "height: 0; min-height: 100%;" : "")}
 `;
 
 /** The corridor between columns: hosts connector actions, and stays

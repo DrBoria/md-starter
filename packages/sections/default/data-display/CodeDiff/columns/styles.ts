@@ -7,21 +7,21 @@ import styled from "styled-components";
 // semantic theme home, fed as transient props from `virtual-list.tsx`.
 
 /** A folded run: a dashed "… N lines" button spanning the column. */
-export const Fold = styled.button<{ $rowHeight: number }>`
+export const Fold = styled.button<{ $rowHeight: number; $edge: string; $faint: string }>`
 	position: relative;
 	width: 100%;
-	height: ${(p) => p.$rowHeight}px;
-	line-height: ${(p) => p.$rowHeight}px;
+	height: ${({ $rowHeight }) => $rowHeight}px;
+	line-height: ${({ $rowHeight }) => $rowHeight}px;
 	padding: 0;
 	text-align: left;
 	border: 0;
-	border-top: ${(p) => p.theme.border.size} dashed ${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.section};
-	border-bottom: ${(p) => p.theme.border.size} dashed ${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.section};
-	background: ${(p) => p.theme.colors.section};
-	color: ${(p) => p.theme.colors.status?.faint?.content ?? p.theme.colors.sectionContent};
+	border-top: ${({ theme }) => theme.border.size} dashed ${({ $edge }) => $edge};
+	border-bottom: ${({ theme }) => theme.border.size} dashed ${({ $edge }) => $edge};
+	background: ${({ theme }) => theme.colors.section};
+	color: ${({ $faint }) => $faint};
 	font-style: italic;
-	font-size: ${(p) => p.theme.font.sizes.small};
-	font-family: ${(p) => p.theme.font.family.text};
+	font-size: ${({ theme }) => theme.font.sizes.small};
+	font-family: ${({ theme }) => theme.font.family.text};
 	white-space: nowrap;
 	cursor: pointer;
 `;
@@ -31,27 +31,27 @@ export const FoldText = styled.span`
 	position: sticky;
 	left: 0;
 	display: inline-block;
-	padding: 0 ${(p) => p.theme.offsets.elementContent};
+	padding: 0 ${({ theme }) => theme.offsets.elementContent};
 `;
 
 /** The scrolling viewport: horizontal pan plus a themed thin scrollbar. */
-export const Scroller = styled.div<{ $rubber: boolean; $cap: boolean; $maxHeight: string; $bounded: boolean; $scroll: number; $thumbRadius: number; $thumbBorder: number }>`
-	overflow-x: ${(p) => (p.$rubber ? "hidden" : "auto")};
+export const Scroller = styled.div<{ $rubber: boolean; $cap: boolean; $maxHeight: string; $bounded: boolean; $scroll: number; $thumbRadius: number; $thumbBorder: number; $edge: string; $faint: string }>`
+	overflow-x: ${({ $rubber }) => ($rubber ? "hidden" : "auto")};
 	overflow-y: auto;
-	height: ${(p) => (p.$bounded ? "100%" : "auto")};
-	max-height: ${(p) => (p.$cap || p.$bounded ? "100%" : p.$maxHeight)};
+	height: ${({ $bounded }) => ($bounded ? "100%" : "auto")};
+	max-height: ${({ $cap, $bounded, $maxHeight }) => ($cap || $bounded ? "100%" : $maxHeight)};
 	scrollbar-width: thin;
-	scrollbar-color: ${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.section} transparent;
-	&::-webkit-scrollbar { width: ${(p) => p.$scroll}px; height: ${(p) => p.$scroll}px; }
+	scrollbar-color: ${({ $edge }) => $edge} transparent;
+	&::-webkit-scrollbar { width: ${({ $scroll }) => $scroll}px; height: ${({ $scroll }) => $scroll}px; }
 	&::-webkit-scrollbar-track { background: transparent; }
-	&::-webkit-scrollbar-thumb { background: ${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.section}; border-radius: ${(p) => p.$thumbRadius}px; border: ${(p) => p.$thumbBorder}px solid ${(p) => p.theme.colors.section}; }
-	&::-webkit-scrollbar-thumb:hover { background: ${(p) => p.theme.colors.status?.faint?.content ?? p.theme.colors.sectionContent}; }
+	&::-webkit-scrollbar-thumb { background: ${({ $edge }) => $edge}; border-radius: ${({ $thumbRadius }) => $thumbRadius}px; border: ${({ $thumbBorder }) => $thumbBorder}px solid ${({ theme }) => theme.colors.section}; }
+	&::-webkit-scrollbar-thumb:hover { background: ${({ $faint }) => $faint}; }
 	&::-webkit-scrollbar-corner { background: transparent; }
 `;
 
 /** The scrolled content rail: full width when rubber, else its rows' max width. */
 export const Content = styled.div<{ $rubber: boolean }>`
-	width: ${(p) => (p.$rubber ? "100%" : "max-content")};
+	width: ${({ $rubber }) => ($rubber ? "100%" : "max-content")};
 	min-width: 100%;
 `;
 
