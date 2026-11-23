@@ -43,10 +43,10 @@ const rubberTitle = (rubber: boolean, plain: string): string | undefined => (rub
 
 /** Renders one column row: the view-model's spans/inks, its actions and events. */
 export const ColumnRow = ({ column, row, index, rubber, focus, hotRibbon, selected }: ColumnRowProps): ReactElement => {
-	const { config, theme, state, emit, props } = useBoard();
+	const { config, theme, tones, state, emit, props } = useBoard();
 	const ref: RowRef = { column: column.id, row: row.id };
 	const lit = focus.length > 0 ? focus : hotFocus(props.ribbons ?? [], hotRibbon, column.id, String(row.id));
-	const view = rowViewOf({ row, column, focus: lit, theme, tokenize: props.tokenize });
+	const view = rowViewOf({ row, column, focus: lit, theme, tones, tokenize: props.tokenize });
 	const params = { row: ref, selected: state.state.selected };
 	const custom = props.renderRow?.({ row, column, index, mirrored: column.mirrored === true });
 	// The merge "stage" cue: only a selectable board hands the row its toggle.

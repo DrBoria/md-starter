@@ -1,16 +1,15 @@
 import 'styled-components';
 import type { ThemeInterface } from '@md/styles';
-import type { SurfaceTheme } from './default/data-display/CodeDiff/styles/types';
 
 /*
- * DefaultTheme is the @md contract, plus the OPTIONAL surface shell of the
- * code-diff feature theme. `SurfaceTheme` is optional because it is not a
- * contract vocabulary: the code-diff board's internal styled components read
- * `p.theme.mono` etc. from the feature theme that the section derives and
- * installs with its own nested ThemeProvider. See CodeDiff/README.md.
+ * DefaultTheme IS the @md contract. The code-diff board no longer carries a
+ * feature theme of its own: its styled components read the same contract fields
+ * as every other section (`theme.colors…`, `theme.font…`, `theme.zIndex…`), so
+ * `useTheme()` inside the board resolves to the nearest zone theme (a consumer's
+ * pair theme or the section's `codeBoard`).
  */
 declare module 'styled-components' {
-    export interface DefaultTheme extends ThemeInterface, Partial<SurfaceTheme> {
+    export interface DefaultTheme extends ThemeInterface {
         _brand?: 'sections';
     }
 }

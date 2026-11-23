@@ -1,11 +1,12 @@
 import type { ReactElement } from "react";
+import { ThemeProvider } from "styled-components";
+import { codeBoard } from "@md/styles/themes";
 import { Board } from "@md/sections/default/data-display/CodeDiff/board/index.js";
 import type { BoardProps, Column, Ribbon } from "@md/sections/default/data-display/CodeDiff/model/index.js";
-import { defaultTheme } from "@md/sections/default/data-display/CodeDiff/styles/default.js";
 
-// A minimal theme so the board renders in jsdom without a real palette. The
-// semantic keys (duplicate/unique/…) carry the colours the board paints with.
-export { defaultTheme as theme };
+// The board reads the nearest `@md` contract theme; the tests install the
+// committed `codeBoard` zone theme around it, exactly like the section does.
+export { codeBoard as theme };
 
 export const codeColumn = (id: string, lines: string[], extra: Partial<Column> = {}): Column => ({
 	id,
@@ -14,13 +15,15 @@ export const codeColumn = (id: string, lines: string[], extra: Partial<Column> =
 });
 
 /**
- * Renders the raw board for a view test: it supplies the default theme and lets
- * each test override any board prop. Kept as a plain helper so tests share one
- * palette without repeating it.
+ * Renders the raw board for a view test: it wraps it in the `codeBoard`
+ * `ThemeProvider` (the palette the board reads) and lets each test override any
+ * board prop.
  */
-export const renderBoard = (props: Partial<BoardProps> & { columns: Column[] }): ReactElement => {
-	const theme = Object.assign({}, defaultTheme, props.theme);
-	return <Board theme={theme} {...props} />;
-};
+export const renderBoard = (props: Partial<BoardProps> & { columns: Column[] }): ReactElement => (
+	<ThemeProvider theme={codeBoard}>
+		<Board {...props} />
+	</ThemeProvider>
+);
 
 export type { Ribbon };
+

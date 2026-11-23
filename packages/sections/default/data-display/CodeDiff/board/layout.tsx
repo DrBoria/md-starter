@@ -17,15 +17,15 @@ export const Frame = styled.div<{ $template: string; $height?: string | undefine
 	min-width: 0;
 	${(p) => (p.$height === undefined ? "" : `height: ${p.$height};`)}
 	overflow: hidden;
-	font-family: ${(p) => p.theme.mono};
-	font-size: 12px;
-	background: ${(p) => p.theme.paper};
+	font-family: ${(p) => p.theme.font.family.text};
+	font-size: ${(p) => p.theme.font.sizes.regular};
+	background: ${(p) => p.theme.colors.section};
 `;
 
 /** A column cell: the measured box the pane renders into. */
 export const Cell = styled.div<{ $cap: boolean; $bounded: boolean }>`
 	position: relative;
-	z-index: 2;
+	z-index: ${(p) => p.theme.zIndex.boardPlate};
 	min-width: 0;
 	${(p) => (p.$bounded ? "height: 100%; min-height: 0; overflow: hidden;" : "")}
 	${(p) => (p.$cap && !p.$bounded ? "height: 0; min-height: 100%;" : "")}

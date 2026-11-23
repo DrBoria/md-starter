@@ -24,7 +24,7 @@ import { Toolbar } from "@md/sections/default/data-display/CodeDiff/components/a
  * column or ribbon logic of its own.
  */
 const BoardInner = (): ReactElement => {
-	const { config, theme, state, emit, props } = useBoard();
+	const { config, theme, tones, state, emit, props } = useBoard();
 	const root = useRef<HTMLDivElement | null>(null);
 	const layer = useRef<SVGSVGElement | null>(null);
 	const columns = props.columns;
@@ -32,7 +32,7 @@ const BoardInner = (): ReactElement => {
 
 	const settleKey = `${columns.map((c) => c.id).join(",")}|${state.state.revealed}|${state.state.focusedRibbon}`;
 	const { layout, measure, revision } = useSurfaceMeasure(root, config.bandGap, settleKey);
-	const tone = useRibbonTone(ribbons, columns, theme);
+	const tone = useRibbonTone(ribbons, columns, theme, tones);
 	const chain = useRibbonChain(ribbons);
 	const groups = useRowGroups(columns);
 	const focus = useBoardFocus({ ribbons, columns, chain, groups, pickedRibbon: state.state.focusedRibbon });

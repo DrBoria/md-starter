@@ -1,8 +1,10 @@
 import styled from "styled-components";
 
 // The column pane's paint: the folded-run button and the virtual scroller's
-// chrome. Every block reads the board's feature theme; the heights/widths come
-// from props so the pane stays measurable exactly as the layout expects.
+// chrome. Every block reads the nearest `@md` contract theme; the heights/widths
+// come from props so the pane stays measurable exactly as the layout expects.
+// The scrollbar's pixel geometry (track/thumb sizes) is a board knob with no
+// semantic theme home, fed as transient props from `virtual-list.tsx`.
 
 /** A folded run: a dashed "… N lines" button spanning the column. */
 export const Fold = styled.button<{ $rowHeight: number }>`
@@ -13,11 +15,13 @@ export const Fold = styled.button<{ $rowHeight: number }>`
 	padding: 0;
 	text-align: left;
 	border: 0;
-	border-top: 1px dashed ${(p) => p.theme.edge};
-	border-bottom: 1px dashed ${(p) => p.theme.edge};
-	background: ${(p) => p.theme.paper};
-	color: ${(p) => p.theme.faint};
-	font: italic 10.5px/${(p) => p.$rowHeight}px ${(p) => p.theme.mono};
+	border-top: ${(p) => p.theme.border.size} dashed ${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.section};
+	border-bottom: ${(p) => p.theme.border.size} dashed ${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.section};
+	background: ${(p) => p.theme.colors.section};
+	color: ${(p) => p.theme.colors.status?.faint?.content ?? p.theme.colors.sectionContent};
+	font-style: italic;
+	font-size: ${(p) => p.theme.font.sizes.small};
+	font-family: ${(p) => p.theme.font.family.text};
 	white-space: nowrap;
 	cursor: pointer;
 `;
@@ -27,21 +31,21 @@ export const FoldText = styled.span`
 	position: sticky;
 	left: 0;
 	display: inline-block;
-	padding: 0 8px;
+	padding: 0 ${(p) => p.theme.offsets.elementContent};
 `;
 
 /** The scrolling viewport: horizontal pan plus a themed thin scrollbar. */
-export const Scroller = styled.div<{ $rubber: boolean; $cap: boolean; $maxHeight: string; $bounded: boolean }>`
+export const Scroller = styled.div<{ $rubber: boolean; $cap: boolean; $maxHeight: string; $bounded: boolean; $scroll: number; $thumbRadius: number; $thumbBorder: number }>`
 	overflow-x: ${(p) => (p.$rubber ? "hidden" : "auto")};
 	overflow-y: auto;
 	height: ${(p) => (p.$bounded ? "100%" : "auto")};
 	max-height: ${(p) => (p.$cap || p.$bounded ? "100%" : p.$maxHeight)};
 	scrollbar-width: thin;
-	scrollbar-color: ${(p) => p.theme.edge} transparent;
-	&::-webkit-scrollbar { width: 10px; height: 10px; }
+	scrollbar-color: ${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.section} transparent;
+	&::-webkit-scrollbar { width: ${(p) => p.$scroll}px; height: ${(p) => p.$scroll}px; }
 	&::-webkit-scrollbar-track { background: transparent; }
-	&::-webkit-scrollbar-thumb { background: ${(p) => p.theme.edge}; border-radius: 6px; border: 2px solid ${(p) => p.theme.paper}; }
-	&::-webkit-scrollbar-thumb:hover { background: ${(p) => p.theme.faint}; }
+	&::-webkit-scrollbar-thumb { background: ${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.section}; border-radius: ${(p) => p.$thumbRadius}px; border: ${(p) => p.$thumbBorder}px solid ${(p) => p.theme.colors.section}; }
+	&::-webkit-scrollbar-thumb:hover { background: ${(p) => p.theme.colors.status?.faint?.content ?? p.theme.colors.sectionContent}; }
 	&::-webkit-scrollbar-corner { background: transparent; }
 `;
 

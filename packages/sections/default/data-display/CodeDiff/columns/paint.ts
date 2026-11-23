@@ -2,13 +2,15 @@ import type { Column } from "./types.js";
 import type { Row, RowTextSpan, TextRangeHighlight, Token } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
 import type { BoardProps } from "@md/sections/default/data-display/CodeDiff/board/types.js";
 import { buildSpans } from "@md/sections/default/data-display/CodeDiff/rows/paint.js";
-import { colorOf } from "@md/sections/default/data-display/CodeDiff/styles/types.js";
-import type { Theme } from "@md/sections/default/data-display/CodeDiff/styles/types.js";
+import type { ThemeInterface, ThemeStatusKeys } from "@md/styles/types";
 
 /**
  * The pure view-model of one row: which spans to draw, which paint its marks
  * use, which ink its explanation uses. No React, no events — ColumnRow
- * renders exactly what this decides.
+ * renders exactly what this decides. Every colour is read from the nearest
+ * `@md` contract theme's `colors.status` map (README §3.4): a row's `paint` is
+ * its status `paint` (else the zone's `highlighted`), and an explanation's ink
+ * is its status `content` (absent → the styled `dim` chrome fallback).
  */
 export interface RowView {
 	readonly spans: readonly RowTextSpan[];
@@ -20,7 +22,9 @@ export interface RowViewArgs {
 	readonly row: Row;
 	readonly column: Column;
 	readonly focus: readonly TextRangeHighlight[];
-	readonly theme: Theme;
+	readonly theme: ThemeInterface;
+	/** Data tone key → theme `colors.status` key (identity when omitted). */
+	readonly tones: Readonly<Record<string, ThemeStatusKeys>>;
 	readonly tokenize: BoardProps["tokenize"];
 }
 
@@ -33,12 +37,12 @@ const spansOf = (row: Row, column: Column, focus: readonly TextRangeHighlight[],
 	return buildSpans(row.text, tokens, marks);
 };
 
-export const rowViewOf = ({ row, column, focus, theme, tokenize }: RowViewArgs): RowView => {
-	const rowColor = row.tone === undefined ? undefined : colorOf(theme, row.tone);
+export const rowViewOf = ({ row, column, focus, theme, tones, tokenize }: RowViewArgs): RowView => {
+	const statusOf = (key: string): { readonly content: string; readonly paint?: string } | undefined => theme.colors.status?.[tones[key] ?? key];
 	const explanationTone = row.explanation?.tone ?? row.tone;
 	return {
 		spans: spansOf(row, column, focus, tokenize),
-		paint: rowColor?.paint,
-		explanationInk: explanationTone === undefined ? undefined : colorOf(theme, explanationTone).text,
+		paint: row.tone === undefined ? undefined : (statusOf(row.tone)?.paint ?? theme.colors.highlighted),
+		explanationInk: explanationTone === undefined ? undefined : statusOf(explanationTone)?.content,
 	};
 };

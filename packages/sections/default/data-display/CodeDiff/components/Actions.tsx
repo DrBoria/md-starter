@@ -10,6 +10,15 @@ import { IconButton, TextButton } from "./styles.js";
  * Applied identically to Row, Column and RibbonConnector.
  */
 
+/** Control geometry knobs with no semantic theme home, fed as transient props
+ *  (the `$rowHeight`/`$indent` pattern, README §4.4). */
+const ICON_MIN_WIDTH = 18;
+const CONTROL_HEIGHT = 16;
+const ICON_PAD_X = 3;
+const CONTROL_FONT_SIZE = 10;
+const CONTROL_LINE_HEIGHT = 1;
+const TEXT_SIZE = 16;
+
 /** The renderer takes exactly the hook's contract — no second shape. */
 export type ActionsProps = ActionsArgs;
 
@@ -24,14 +33,14 @@ export const Actions = ({ actions, entity, placement, params, emit }: ActionsPro
 				const hover = action.hover ?? action.placement === "above";
 				if ((action.variant ?? (action.placement === "above" ? "text" : "icon")) === "text") {
 					return (
-						<TextButton key={action.id} type="button" $hover={hover} data-action={action.id} title={action.label} disabled={disabled} onClick={(e) => { e.stopPropagation(); run(action); }}>
+						<TextButton key={action.id} type="button" $hover={hover} $size={TEXT_SIZE} $fontSize={CONTROL_FONT_SIZE} $lineHeight={CONTROL_LINE_HEIGHT} data-action={action.id} title={action.label} disabled={disabled} onClick={(e) => { e.stopPropagation(); run(action); }}>
 							{action.icon ?? action.label.slice(0, 1)}
 							<span>{action.label}</span>
 						</TextButton>
 					);
 				}
 				return (
-					<IconButton key={action.id} type="button" data-action={action.id} title={action.label} disabled={disabled} onClick={(e) => { e.stopPropagation(); run(action); }}>
+					<IconButton key={action.id} type="button" $minWidth={ICON_MIN_WIDTH} $height={CONTROL_HEIGHT} $padX={ICON_PAD_X} $fontSize={CONTROL_FONT_SIZE} $lineHeight={CONTROL_LINE_HEIGHT} data-action={action.id} title={action.label} disabled={disabled} onClick={(e) => { e.stopPropagation(); run(action); }}>
 						{action.icon ?? action.label.slice(0, 1)}
 					</IconButton>
 				);

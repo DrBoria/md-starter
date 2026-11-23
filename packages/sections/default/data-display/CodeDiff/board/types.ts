@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import type { Column, Fit, SyncGroup } from "@md/sections/default/data-display/CodeDiff/columns/types.js";
 import type { Row, RowRef, Token } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
 import type { Ribbon } from "@md/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { Theme } from "@md/sections/default/data-display/CodeDiff/styles/types.js";
 import type { BoardAction } from "@md/sections/default/data-display/CodeDiff/components/types.js";
 import type { Events } from "./events.js";
 
@@ -10,7 +9,9 @@ import type { Events } from "./events.js";
  * ── BOARD ──────────────────────────────────────────────────────────────────
  *
  * The composition root's contract. Props stay thin: data (columns / ribbons),
- * one actions array, one events map, one controlled state, one theme, one config.
+ * one actions array, one events map, one controlled state, one tone map, one
+ * config. The palette is NOT a prop: it is the nearest `@md` styled-components
+ * `ThemeProvider` (the board reads it through `useTheme()`).
  */
 
 /** The board's interaction state, controlled or internal. */
@@ -59,7 +60,12 @@ export interface BoardProps {
 	readonly corridors?: readonly (number | undefined)[];
 	readonly sync?: readonly SyncGroup[];
 	readonly fit?: Fit;
-	readonly theme?: Partial<Theme>;
+	/**
+	 * Maps the DATA's semantic tone keys to the THEME's `colors.status` keys.
+	 * Identity when omitted: a data tone `same` reads `status.same`. Pass it when
+	 * the data vocabulary differs from the theme's (e.g. `same → duplicate`).
+	 */
+	readonly tones?: Readonly<Record<string, string>>;
 	readonly config?: BoardConfig;
 	readonly actions?: readonly BoardAction[];
 	readonly events?: Events;

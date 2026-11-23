@@ -1,23 +1,28 @@
 import { createContext, useContext, useMemo } from "react";
 import type { ReactElement, ReactNode } from "react";
-import { ThemeProvider } from "styled-components";
-import type { DefaultTheme } from "styled-components";
+import { useTheme } from "styled-components";
+import type { ThemeInterface, ThemeStatusKeys } from "@md/styles/types";
 import type { BoardProps, ResolvedConfig } from "./types.js";
-import type { SurfaceTheme, Theme } from "@md/sections/default/data-display/CodeDiff/styles/types.js";
-import { resolveTheme } from "@md/sections/default/data-display/CodeDiff/styles/default.js";
 import { resolveConfig } from "@md/sections/default/data-display/CodeDiff/config.js";
 import { makeEmitter } from "./events.js";
 import type { Emitter } from "./events.js";
 import { useBoardState } from "./hooks/state.js";
 import type { BoardStateApi } from "./hooks/state.js";
 
+/** A shared empty tone map, so an omitted `tones` prop never re-creates one. */
+const EMPTY_TONES: Readonly<Record<string, ThemeStatusKeys>> = {};
+
 /**
- * The composition context: resolved config + theme + state + emitter. Every
- * feature reads what it needs from here; nothing reaches into a sibling's state.
+ * The composition context: resolved config + theme + tone map + state + emitter.
+ * Every feature reads what it needs from here; nothing reaches into a sibling's
+ * state.
  */
 export interface BoardContextValue {
 	readonly config: ResolvedConfig;
-	readonly theme: Theme;
+	/** The nearest `@md` contract theme (README §5) — the board installs none. */
+	readonly theme: ThemeInterface;
+	/** Data tone key → theme `colors.status` key (identity when omitted). */
+	readonly tones: Readonly<Record<string, ThemeStatusKeys>>;
 	readonly state: BoardStateApi;
 	readonly emit: Emitter["emit"];
 	readonly props: BoardProps;
@@ -31,24 +36,17 @@ export const useBoard = (): BoardContextValue => {
 	return value;
 };
 
-/** Installs the board's derived feature theme and exposes config/state/emit
- *  through context to every feature. */
+/** Exposes the nearest contract theme, resolved config, tone map and the
+ *  controlled state/emitter through context to every feature. The board does
+ *  NOT install a `ThemeProvider` of its own: the palette is the nearest one
+ *  (a consumer wraps the board; the section nests `codeBoard`). */
 export const BoardProvider = ({ props, children }: { props: BoardProps; children: ReactNode }): ReactElement => {
 	const config = useMemo(() => resolveConfig(props.config), [props.config]);
-	const theme = useMemo(() => resolveTheme(props.theme), [props.theme]);
+	const theme = useTheme();
+	const tones = props.tones ?? EMPTY_TONES;
 	const emitter = useMemo(() => makeEmitter(props.events), [props.events]);
 	const state = useBoardState(props.state, props.reveal ?? false, emitter.emit);
-	const value = useMemo<BoardContextValue>(() => ({ config, theme, state, emit: emitter.emit, props }), [config, theme, state, emitter, props]);
+	const value = useMemo<BoardContextValue>(() => ({ config, theme, tones, state, emit: emitter.emit, props }), [config, theme, tones, state, emitter, props]);
 
-	return (
-		<BoardContext.Provider value={value}>
-			{/* The board's own FEATURE theme (paper/panel/mono/…), not the @md
-			    contract. The section boundary derives it from the contract in
-			    styles/from-contract.ts. styled-components types the provider as the
-			    augmented `DefaultTheme` (the full @md contract + the optional surface
-			    shell — see styled.d.ts); the board supplies only the surface shell, so
-			    we step through that declared shell rather than narrowing the contract. */}
-			<ThemeProvider theme={theme as Partial<SurfaceTheme> as DefaultTheme}>{children}</ThemeProvider>
-		</BoardContext.Provider>
-	);
+	return <BoardContext.Provider value={value}>{children}</BoardContext.Provider>;
 };

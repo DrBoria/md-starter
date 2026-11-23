@@ -1,7 +1,7 @@
 import type { Ribbon, MeasuredRibbon } from "./types.js";
 import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
 import type { ToneApi } from "./hooks/tone.js";
-import type { Theme } from "@md/sections/default/data-display/CodeDiff/styles/types.js";
+import type { ThemeInterface } from "@md/styles/types";
 import type { RibbonContext } from "./context.js";
 import type { Scene } from "./scene.js";
 
@@ -9,7 +9,8 @@ import type { Scene } from "./scene.js";
  * The SVG writers of the backdrop: one group per ribbon (its ONE unbroken
  * path + caption) and corridor-only group hints. Pure DOM writes. A focused
  * chain is painted in ONE uniform hot shade. There are no separate row fills:
- * the ribbon itself covers its rows.
+ * the ribbon itself covers its rows. Every colour and the caption font come
+ * from the nearest `@md` contract theme.
  */
 
 const NS = "http://www.w3.org/2000/svg";
@@ -63,7 +64,7 @@ export interface RibbonGroupArgs {
 	readonly ribbon: Ribbon;
 	readonly shape: MeasuredRibbon;
 	readonly tone: ToneApi;
-	readonly theme: Theme;
+	readonly theme: ThemeInterface;
 	readonly hot: boolean;
 }
 
@@ -80,8 +81,8 @@ export const ribbonGroup = ({ ribbon, shape, tone, theme, hot }: RibbonGroupArgs
 		text.setAttribute("y", String(shape.caption.y));
 		text.setAttribute("text-anchor", "middle");
 		text.setAttribute("font-size", "10");
-		text.setAttribute("font-family", theme.mono);
-		text.setAttribute("fill", hot ? theme.text : theme.dim);
+		text.setAttribute("font-family", theme.font.family.text);
+		text.setAttribute("fill", hot ? theme.colors.sectionContent : (theme.colors.status?.dim?.content ?? theme.colors.sectionContent));
 		text.setAttribute("data-caption", shape.id);
 		text.textContent = shape.label;
 		group.append(text);
@@ -102,7 +103,7 @@ export interface CommitArgs {
 	readonly layers: { hints: SVGGElement | null; ribbons: SVGGElement | null };
 	readonly scene: Scene;
 	readonly ctx: RibbonContext;
-	readonly theme: Theme;
+	readonly theme: ThemeInterface;
 }
 
 /** Commit a whole scene to the SVG: corridor hints, then the ribbons. */

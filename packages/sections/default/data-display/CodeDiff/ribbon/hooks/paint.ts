@@ -4,7 +4,7 @@ import { measureLayout, layoutLookup, readScrollTops, layoutColumn } from "@md/s
 import { sceneOf } from "@md/sections/default/data-display/CodeDiff/ribbon/scene.js";
 import { commitScene } from "@md/sections/default/data-display/CodeDiff/ribbon/svg.js";
 import type { RibbonContext } from "@md/sections/default/data-display/CodeDiff/ribbon/context.js";
-import type { Theme } from "@md/sections/default/data-display/CodeDiff/styles/types.js";
+import type { ThemeInterface } from "@md/styles/types";
 
 /**
  * Imperative paint of the backdrop: the scene (ribbon-scene) decides the washes
@@ -16,7 +16,7 @@ import type { Theme } from "@md/sections/default/data-display/CodeDiff/styles/ty
 export interface RibbonPaintArgs extends Omit<RibbonContext, "columnBoxes" | "lookup"> {
 	readonly root: RefObject<HTMLDivElement | null>;
 	readonly layer: RefObject<SVGSVGElement | null>;
-	readonly theme: Theme;
+	readonly theme: ThemeInterface;
 	readonly bandGap: number;
 	/** Bumped whenever the content/size changes, so paint re-runs after a reveal. */
 	readonly revision: number;

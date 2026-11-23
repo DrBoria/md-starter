@@ -1,8 +1,11 @@
 import styled from "styled-components";
 
 // The row's paint: the plate, the code line, counters, explanation, the merge
-// select box and the action slots, plus the painted word range. Every value
-// reads the board's feature theme; the row owns no colour of its own.
+// select box and the action slots, plus the painted word range. Every colour and
+// every size reads the nearest `@md` contract theme (README §5); the only numbers
+// here come from data/config props ($rowHeight, $indent) or from the handful of
+// geometry knobs fed from JS constants in `rows/index.tsx` ($plate, $size, …),
+// because a board has control dimensions the contract has no semantic home for.
 
 /** The row container: no background wash, only a selection bar on the plate. */
 export const Entry = styled.div<{ $selected?: boolean }>`
@@ -10,7 +13,7 @@ export const Entry = styled.div<{ $selected?: boolean }>`
 	position: relative;
 	/* Rows carry NO background wash: the comparison is shown by ribbons and
 	   word marks only. A tinted rectangle behind half the code is noise. */
-	${(p) => (p.$selected === true ? `box-shadow: inset 3px 0 0 ${p.theme.text};` : "")}
+	${(p) => (p.$selected === true ? `box-shadow: inset 3px 0 0 ${p.theme.colors.sectionContent};` : "")}
 `;
 
 /** The code line: mono text sized by the board's row height. */
@@ -21,26 +24,26 @@ export const Line = styled.div<{ $rubber: boolean; $rowHeight: number; $mirrored
 	overflow: ${(p) => (p.$rubber ? "hidden" : "visible")};
 	white-space: pre;
 	tab-size: 2;
-	font-family: ${(p) => p.theme.mono};
-	font-size: 12px;
+	font-family: ${(p) => p.theme.font.family.text};
+	font-size: ${(p) => p.theme.font.sizes.regular};
 	line-height: ${(p) => p.$rowHeight}px;
 	padding-left: ${(p) => p.$indent * 16}px;
 `;
 
 /** The number gutter: sticky so it stays visible on horizontal scroll. */
-export const Plate = styled.span<{ $mirrored: boolean }>`
+export const Plate = styled.span<{ $mirrored: boolean; $plate: number }>`
 	position: sticky;
 	left: ${(p) => (p.$mirrored ? "auto" : 0)};
 	right: ${(p) => (p.$mirrored ? 0 : "auto")};
-	flex: 0 0 44px;
-	padding: 0 8px;
+	flex: 0 0 ${(p) => p.$plate}px;
+	padding: 0 ${(p) => p.theme.offsets.elementContent};
 	text-align: right;
 	order: ${(p) => (p.$mirrored ? 2 : 0)};
-	background: ${(p) => p.theme.panel};
-	color: ${(p) => p.theme.faint};
-	z-index: 2;
-	border-right: ${(p) => (p.$mirrored ? "0" : `1px solid ${p.theme.edge}`)};
-	border-left: ${(p) => (p.$mirrored ? `1px solid ${p.theme.edge}` : "0")};
+	background: ${(p) => p.theme.colors.overlay};
+	color: ${(p) => p.theme.colors.status?.faint?.content ?? p.theme.colors.sectionContent};
+	z-index: ${(p) => p.theme.zIndex.boardPlate};
+	border-right: ${(p) => (p.$mirrored ? "0" : `${p.theme.border.size} solid ${p.theme.colors.status?.edge?.background ?? p.theme.colors.section}`)};
+	border-left: ${(p) => (p.$mirrored ? `${p.theme.border.size} solid ${p.theme.colors.status?.edge?.background ?? p.theme.colors.section}` : "0")};
 `;
 
 /** The code text: the flexible middle of a line, heavier for group headers. */
@@ -49,9 +52,9 @@ export const Text = styled.span<{ $rubber: boolean; $header?: boolean }>`
 	position: relative;
 	flex: 1 1 auto;
 	min-width: 0;
-	padding: 0 8px;
-	font-weight: ${(p) => (p.$header === true ? 600 : 400)};
-	text-shadow: ${(p) => p.theme.shadow ?? "0 1px 2px rgba(0,0,0,0.9)"};
+	padding: 0 ${(p) => p.theme.offsets.elementContent};
+	font-weight: ${(p) => (p.$header === true ? p.theme.font.weight.title : p.theme.font.weight.text)};
+	text-shadow: ${(p) => p.theme.shadows.content};
 	${(p) => (p.$rubber ? "overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" : "")}
 `;
 
@@ -64,26 +67,32 @@ export const CounterAnchor = styled.span`
 `;
 
 /** The counter badge: a small pill floating over the code at its anchor. */
-export const CounterBadge = styled.span`
+export const CounterBadge = styled.span<{ $pad: number }>`
 	position: absolute;
 	left: 0;
 	top: 0;
 	transform: translate(-50%, -50%);
-	z-index: 3;
-	padding: 0 3px;
-	border: 1px solid ${(p) => p.theme.edge};
-	border-radius: 3px;
-	background: ${(p) => p.theme.panel};
-	color: ${(p) => p.theme.text};
-	font: 600 9.5px/11px ${(p) => p.theme.mono};
+	z-index: ${(p) => p.theme.zIndex.boardBadge};
+	padding: 0 ${(p) => p.$pad}px;
+	border: ${(p) => p.theme.border.size} solid ${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.section};
+	border-radius: ${(p) => p.theme.border.radius};
+	background: ${(p) => p.theme.colors.overlay};
+	color: ${(p) => p.theme.colors.sectionContent};
+	font-weight: ${(p) => p.theme.font.weight.title};
+	font-size: calc(${(p) => p.theme.font.sizes.small} - 1px);
+	line-height: ${(p) => p.theme.font.sizes.large};
+	font-family: ${(p) => p.theme.font.family.text};
 	white-space: nowrap;
 `;
 
 /** The explanation note under a row, indented to clear the number gutter. */
-export const Explanation = styled.div<{ $ink?: string }>`
-	padding: 0 8px 2px 52px;
-	font: italic 10.5px/14px ${(p) => p.theme.mono};
-	color: ${(p) => p.$ink ?? p.theme.dim};
+export const Explanation = styled.div<{ $ink?: string; $lineHeight: number; $plate: number }>`
+	padding: 0 ${(p) => p.theme.offsets.elementContent} ${(p) => p.theme.offsets.betweenElements} calc(${(p) => p.$plate}px + ${(p) => p.theme.offsets.elementContent});
+	font-style: italic;
+	font-size: ${(p) => p.theme.font.sizes.small};
+	line-height: ${(p) => p.$lineHeight}px;
+	font-family: ${(p) => p.theme.font.family.text};
+	color: ${(p) => p.$ink ?? (p.theme.colors.status?.dim?.content ?? p.theme.colors.sectionContent)};
 	white-space: pre-wrap;
 	word-break: break-word;
 `;
@@ -91,20 +100,22 @@ export const Explanation = styled.div<{ $ink?: string }>`
 /* The selection checkbox: a small square on the left of the plate (the merge
    "stage" cue). Clicking it toggles the row in the controller's selection; it
    carries data-action so the board never also reads it as a row click. */
-export const SelectBox = styled.button<{ $on?: boolean }>`
+export const SelectBox = styled.button<{ $on?: boolean; $size: number; $fontSize: number; $lineHeight: number }>`
 	position: absolute;
-	top: 2px;
-	left: 2px;
-	width: 13px;
-	height: 13px;
+	top: ${(p) => p.theme.offsets.betweenElements};
+	left: ${(p) => p.theme.offsets.betweenElements};
+	width: ${(p) => p.$size}px;
+	height: ${(p) => p.$size}px;
 	padding: 0;
-	border: 1px solid ${(p) => (p.$on === true ? p.theme.text : p.theme.edge)};
-	border-radius: 3px;
-	background: ${(p) => (p.$on === true ? p.theme.text : "transparent")};
-	color: ${(p) => p.theme.paper};
-	font: 9px/1 ${(p) => p.theme.mono};
+	border: ${(p) => p.theme.border.size} solid ${(p) => (p.$on === true ? p.theme.colors.sectionContent : (p.theme.colors.status?.edge?.background ?? p.theme.colors.section))};
+	border-radius: ${(p) => p.theme.border.radius};
+	background: ${(p) => (p.$on === true ? p.theme.colors.sectionContent : "transparent")};
+	color: ${(p) => p.theme.colors.section};
+	font-size: ${(p) => p.$fontSize}px;
+	line-height: ${(p) => p.$lineHeight};
+	font-family: ${(p) => p.theme.font.family.text};
 	cursor: pointer;
-	z-index: 3;
+	z-index: ${(p) => p.theme.zIndex.boardBadge};
 `;
 
 /** The action slot above the plate: lives in the gutter so it never covers code. */
@@ -113,11 +124,11 @@ export const Above = styled.div<{ $mirrored: boolean }>`
 	top: 0;
 	/* The action lives in the NUMBER GUTTER of its own row — it never covers
 	   code, neither its own line nor the neighbour's. */
-	left: ${(p) => (p.$mirrored ? "auto" : "2px")};
-	right: ${(p) => (p.$mirrored ? "2px" : "auto")};
-	z-index: 4;
+	left: ${(p) => (p.$mirrored ? "auto" : p.theme.offsets.betweenElements)};
+	right: ${(p) => (p.$mirrored ? p.theme.offsets.betweenElements : "auto")};
+	z-index: ${(p) => p.theme.zIndex.boardAbove};
 	display: inline-flex;
-	gap: 2px;
+	gap: ${(p) => p.theme.offsets.betweenElements};
 `;
 
 /** The action slot inside the line: pinned to the right edge, vertically centred. */
@@ -127,18 +138,19 @@ export const InsideEnd = styled.span`
 	right: 0;
 	display: inline-flex;
 	align-items: center;
-	gap: 2px;
+	gap: ${(p) => p.theme.offsets.betweenElements};
 	height: 100%;
-	padding: 0 2px;
-	z-index: 3;
+	padding: 0 ${(p) => p.theme.offsets.betweenElements};
+	z-index: ${(p) => p.theme.zIndex.boardBadge};
 `;
 
 /** A painted word range: a highlighted span, underlined and optionally outlined. */
 export const Paint = styled.span<{ $strong?: boolean; $paint?: string }>`
-	background: ${(p) => p.$paint ?? p.theme.paint ?? "transparent"};
-	border-radius: 2px;
+	background: ${(p) => p.$paint ?? p.theme.colors.highlighted};
+	border-radius: calc(${(p) => p.theme.border.radius} - 1px);
 	text-decoration: underline;
 	box-decoration-break: clone;
-	text-shadow: ${(p) => p.theme.shadow ?? "0 1px 2px rgba(0,0,0,0.9)"};
+	text-shadow: ${(p) => p.theme.shadows.content};
 	${(p) => (p.$strong === true ? "outline: 1px solid currentColor;" : "")}
 `;
+

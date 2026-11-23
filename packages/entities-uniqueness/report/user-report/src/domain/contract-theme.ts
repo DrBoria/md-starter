@@ -9,7 +9,7 @@ import { boardTheme, tones } from "./tones";
 // The code-diff board is migrating from its INTERNAL feature theme
 // (`paper/panel/edge/text/dim/faint/mono/paint/ribbon/shadow` + `colors`) to the
 // `@md` contract (`ThemeInterface`). Until that lands the board still reads its
-// internal theme — `PairBoard` keeps passing `adaptLegacyTheme(boardTheme, tones)`
+// internal theme — `PairBoard` kept passing an internal `theme={…}` prop
 // UNCHANGED — and installs that internal theme through its own nested
 // `ThemeProvider` (code-diff `board/provider.tsx`). The contract theme built
 // here is installed by an OUTER `ThemeProvider`; that provider is inert TODAY
@@ -47,7 +47,7 @@ import { boardTheme, tones } from "./tones";
 // ## The tone record
 //
 // `StatusPair` now has FOUR channels (README §3.4): two required — `background`
-// ← `fill`, `content` ← `line` (the caption ink; `adaptLegacyTones` maps `line`
+// ← `fill`, `content` ← `line` (the caption ink; the legacy tone adapter maps `line`
 // → `text`) — plus optional `hot`/`paint`. Here hot == content (`pairTheme.wash`
 // hot == the ribbon line), so `hot` is CARRIED explicitly (= `tone.hot`, which
 // equals `line`); there is no `paint` channel (falls back to `highlighted` =
@@ -58,7 +58,7 @@ import { boardTheme, tones } from "./tones";
 //   added:   { fill: rgba(120,200,170,0.12), line: rgba(120,200,170,0.24), hot: rgba(120,200,170,0.24) }
 //   removed: { fill: rgba(255,107,107,0.16), line: rgba(255,107,107,0.30), hot: rgba(255,107,107,0.30) }
 
-/** The board preset shadow — what `resolveTheme` fills in because `boardTheme`
+/** The board preset shadow — what the preset merge fills in because `boardTheme`
  *  omits `shadow`. */
 const BOARD_SHADOW = "0 1px 2px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,0.85)";
 

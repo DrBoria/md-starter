@@ -3,8 +3,7 @@
 import React from "react";
 import { ThemeProvider } from "styled-components";
 import { Board as CodeDiff } from "@md/sections/code-diff/board";
-import { adaptLegacyBoard, adaptLegacyTheme } from "@md/sections/code-diff/model";
-import { tones, boardTheme } from "../../domain/tones";
+import { adaptLegacyBoard } from "@md/sections/code-diff/model";
 import { buildContractTheme } from "../../domain/contract-theme";
 import { tokenizerFor } from "../../domain/syntax";
 
@@ -13,7 +12,9 @@ import { tokenizerFor } from "../../domain/syntax";
 // A thin adapter. The domain (board.js / snapshot-board.js) states the facts;
 // code-diff's legacy adapter turns them into rows + ribbons. Two-column boards
 // keep one corridor; five-column snapshot boards put a narrow corridor after
-// every column but the last and scroll each snapshot beside its own code.
+// every column but the last and scroll each snapshot beside its own code. The
+// board reads its palette from the contract theme installed around it; the data
+// tone keys ARE that theme's status keys, so no tone remap is needed.
 
 const plainTokenizer = (text) => [{ text }];
 
@@ -21,7 +22,6 @@ const plainTokenizer = (text) => [{ text }];
 export const PairBoard = ({ board, corridor, reveal, onReveal, snapshot = false }) => {
 	if (!board) return null;
 	const { columns, ribbons } = adaptLegacyBoard(board);
-	const theme = adaptLegacyTheme(boardTheme, tones);
 	const contractTheme = buildContractTheme();
 	const tokenize = (text, column) => {
 		const col = board.columns[Number(column)];
@@ -40,7 +40,6 @@ export const PairBoard = ({ board, corridor, reveal, onReveal, snapshot = false 
 	return (
 		<ThemeProvider theme={contractTheme}>
 			<CodeDiff
-				theme={theme}
 				columns={columns}
 				ribbons={ribbons}
 				corridors={corridors}

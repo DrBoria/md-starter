@@ -3,13 +3,13 @@
 import React, { useState } from "react";
 import { ThemeProvider } from "styled-components";
 import { Board as CodeDiff } from "@md/sections/code-diff/board";
-import { adaptLegacyBoard, adaptLegacyTheme } from "@md/sections/code-diff/model";
+import { adaptLegacyBoard } from "@md/sections/code-diff/model";
 import { nameEvidence } from "./lenses";
 import { textOf } from "./model";
 import { langOf, tokensOf } from "./code/syntax";
 import { GROUP_WEIGHT, saturate, percentOf } from "../../../../../evidence";
 import { pairTheme } from "./theme";
-import { buildContractTheme, tones } from "./contract-theme";
+import { buildContractTheme } from "./contract-theme";
 
 // ── THE PAIR, DRAWN BY @md/sections code-diff ────────────────────────────
 //
@@ -20,26 +20,11 @@ import { buildContractTheme, tones } from "./contract-theme";
 // The PACKAGE does the rest: `buildConnections` groups consecutive equal-group
 // rows into connections, `buildSegments` cuts the text into painted pieces, and
 // the board draws columns, corridors, bands, joins and the number plate.
-
-const theme = {
-	paper: pairTheme.chrome.panelAlt,
-	// A marked range is a HIGHLIGHTER: the wash of a matched row, not the solid
-	// band — a solid fill over every shared name turned the signature page into
-	// red soup.
-	paint: pairTheme.mark.same,
-	// The connection between the columns is a thin WHITE line, not a filled slab:
-	// the colour of a ribbon comes from the theme, so the package stays colour-free.
-	ribbon: pairTheme.chrome.text,
-	panel: pairTheme.chrome.panel,
-	edge: pairTheme.chrome.border,
-	text: pairTheme.chrome.text,
-	dim: pairTheme.chrome.dim,
-	faint: pairTheme.chrome.faint,
-	mono: pairTheme.font.mono,
-};
-
-// The tone record now lives in ./contract-theme (it is the single source for
-// both the internal `tones` prop and the contract status map).
+//
+// The board reads its palette from the nearest `@md` `ThemeProvider`; the
+// contract theme built in ./contract-theme is installed around it below. The
+// data tone keys (same/differs/added/removed) ARE that theme's status keys, so
+// no tone remap (identity) is needed.
 
 // ONE source of truth for the signature tab: the CORRESPONDENCES of shared names.
 // The same picks drive BOTH the ribbons (connections) and the painted marks, so a
@@ -665,7 +650,6 @@ export const PairDiff = ({ rows, pair, reveal = false, onReveal, corridor = 220,
 	return (
 		<ThemeProvider theme={contractTheme}>
 			<CodeDiff
-				theme={adaptLegacyTheme(theme, tones)}
 				columns={adapted.columns}
 				ribbons={adapted.ribbons}
 				corridors={corridors}

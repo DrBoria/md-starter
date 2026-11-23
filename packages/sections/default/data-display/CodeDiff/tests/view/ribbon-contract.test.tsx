@@ -15,7 +15,7 @@ const ribbons: Ribbon[] = [
 ];
 
 const board = () => render(renderBoard({ columns: [codeColumn("0", ["a", "b", "c"]), codeColumn("1", ["a", "b", "c"])], ribbons, config: { foldUnconnected: false } }));
-const dup = theme.colors?.duplicate;
+const dup = theme.colors.status?.duplicate;
 
 describe("one-entity ribbon DOM", () => {
 	it("each ribbon is exactly ONE path; no data-band elements exist", () => {
@@ -39,7 +39,7 @@ describe("one-entity ribbon DOM", () => {
 		board();
 		fireEvent.pointerOver(document.querySelector('[data-ribbon="m2"]') as Element);
 		expect(document.querySelector('[data-ribbon="m2"] path')?.getAttribute("fill")).toBe(dup?.hot);
-		expect(document.querySelector('[data-ribbon="m1"] path')?.getAttribute("fill")).toBe(dup?.fill);
+		expect(document.querySelector('[data-ribbon="m1"] path')?.getAttribute("fill")).toBe(dup?.background);
 		expect(document.querySelectorAll("[data-band]").length).toBe(0);
 	});
 

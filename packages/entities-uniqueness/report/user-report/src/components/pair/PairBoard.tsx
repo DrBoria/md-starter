@@ -3,8 +3,7 @@
 import React from "react";
 import { ThemeProvider } from "styled-components";
 import { Board as CodeDiff } from "@md/sections/code-diff/board";
-import { adaptLegacyBoard, adaptLegacyTheme } from "@md/sections/code-diff/model";
-import { tones, boardTheme } from "../../domain/tones";
+import { adaptLegacyBoard } from "@md/sections/code-diff/model";
 import { buildContractTheme } from "../../domain/contract-theme";
 import { tokenizerFor } from "../../domain/syntax";
 
@@ -13,19 +12,20 @@ import { tokenizerFor } from "../../domain/syntax";
 // A thin adapter. The domain (domain/board.js) states the facts; code-diff's
 // legacy adapter turns them into rows + ribbons, and the board draws them. Reveal
 // is controlled through the events map, so the owner's chip and the board agree.
+// The board reads its palette from the contract theme installed around it; the
+// data tone keys (same/differs/added/removed) ARE that theme's status keys, so
+// no tone remap is needed.
 
 /** The diff board adapter: legacy rows + ribbons fed to code-diff, reveal controlled. */
 export const PairBoard = ({ board, corridor, reveal, onReveal }) => {
 	if (!board) return null;
 	const { columns, ribbons } = adaptLegacyBoard(board);
-	const theme = adaptLegacyTheme(boardTheme, tones);
 	const contractTheme = buildContractTheme();
 	const tokenize = (text, column) => tokenizerFor(board.columns[Number(column)]?.path)(text);
 
 	return (
 		<ThemeProvider theme={contractTheme}>
 			<CodeDiff
-				theme={theme}
 				columns={columns}
 				ribbons={ribbons}
 				corridors={[corridor, undefined]}

@@ -11,7 +11,6 @@
 import type { Column } from "@md/sections/default/data-display/CodeDiff/columns/types.js";
 import type { Row, RowId } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
 import type { Ribbon, RibbonEnd, RibbonTextAnchor } from "@md/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { Theme, SemanticColor } from "@md/sections/default/data-display/CodeDiff/styles/types.js";
 
 export interface LegacyItem {
 	readonly id: RowId;
@@ -47,10 +46,6 @@ export interface LegacyBlock {
 	readonly tone?: string;
 	readonly parent: readonly { column: string; items: readonly RowId[] }[];
 	readonly members?: readonly { column: string; items: readonly RowId[] }[];
-}
-/** A legacy tone is a SemanticColor whose text ink was called `line`. */
-export interface LegacyTone extends Omit<SemanticColor, "text"> {
-	readonly line?: string;
 }
 
 export interface LegacyBoard {
@@ -114,15 +109,3 @@ export const adaptLegacyBoard = (board: LegacyBoard): AdaptedBoard => {
 
 	return { columns, ribbons };
 };
-
-/** Translate a legacy tones map into the theme's semantic colours. */
-export const adaptLegacyTones = (tones: Readonly<Record<string, LegacyTone>>): Record<string, SemanticColor> => {
-	const colors: Record<string, SemanticColor> = {};
-	for (const [key, tone] of Object.entries(tones)) {
-		colors[key] = { fill: tone.fill, ...(tone.hot === undefined ? {} : { hot: tone.hot }), ...(tone.line === undefined ? {} : { text: tone.line }), ...(tone.paint === undefined ? {} : { paint: tone.paint }) };
-	}
-	return colors;
-};
-
-/** Build a theme from a legacy surface theme + tones map. */
-export const adaptLegacyTheme = (theme: Omit<Theme, "colors">, tones: Readonly<Record<string, LegacyTone>>): Theme => ({ ...theme, colors: adaptLegacyTones(tones) });

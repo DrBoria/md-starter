@@ -7,6 +7,15 @@ import { readSlotHeights } from "./slot-heights.js";
 import { Content, Scroller, Slot } from "./styles.js";
 
 /**
+ * The scroller's scrollbar geometry — a board knob with no semantic theme home,
+ * fed as transient props (the `$rowHeight` pattern) so no raw pixel reaches the
+ * styled template text (README §4.4).
+ */
+const SCROLLBAR_SIZE = 10;
+const THUMB_RADIUS = 6;
+const THUMB_BORDER = 2;
+
+/**
  * The dumb windowed scroller. It owns the scroll element (the board reads a
  * pane's scrollTop to place ribbons), renders only the window's rows, and spaces
  * the rest with exact-height spacers. Row heights are observed for real.
@@ -44,7 +53,7 @@ export const VirtualList = ({ count, rowHeight, overscan, fullMount, maxHeight, 
 	const bottomSpace = Math.max(0, (offsets[count] ?? 0) - (offsets[range.end] ?? 0));
 
 	return (
-		<Scroller ref={scroller} $rubber={rubber} $cap={cap} $maxHeight={maxHeight} $bounded={bounded}>
+		<Scroller ref={scroller} $rubber={rubber} $cap={cap} $maxHeight={maxHeight} $bounded={bounded} $scroll={SCROLLBAR_SIZE} $thumbRadius={THUMB_RADIUS} $thumbBorder={THUMB_BORDER}>
 			<Content ref={content} $rubber={rubber}>
 				<div style={{ height: topSpace }} />
 				{rows}
