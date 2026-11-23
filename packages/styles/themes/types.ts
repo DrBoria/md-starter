@@ -13,13 +13,27 @@ import type { DefaultTheme } from 'styled-components';
  */
 
 /**
- * One entry of the application-owned status map: the surface colour and the
- * content colour ON that surface (README §3.4). Both are plain strings — the
- * linter resolves what they actually paint.
+ * One entry of the application-owned status map (README §3.4). It carries
+ * FOUR channels:
+ *
+ * - `background` (required) — the surface of the status: the standing wash;
+ * - `content` (required) — the ink ON that surface (the caption/explanation);
+ * - `hot` (optional) — the focused wash of a status: the ONE chain under the
+ *   pointer, painted uniformly. A theme that omits it either derives it from
+ *   the pair (the board's idiom) or falls back to `content`;
+ * - `paint` (optional) — the wash behind a standing text mark of this status.
+ *   A theme that omits it falls back to the zone's `highlighted` accent.
+ *
+ * `hot` and `paint` are optional ZONE-specific extensions: a hand-tuned,
+ * per-palette channel a plain zone theme omits entirely. Because they are
+ * optional, every existing theme compiles unchanged. All four are plain
+ * strings — the linter resolves what they actually paint (README §5.6).
  */
 export interface StatusPair {
     background: string;
     content: string;
+    hot?: string;
+    paint?: string;
 }
 
 /**

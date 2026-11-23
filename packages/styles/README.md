@@ -216,6 +216,25 @@ color: ${({ $status = "", theme }) =>
 No `switch`, no `case`, no status type in the component. A new status is a new
 key in that theme's map — **zero component edits** (§7).
 
+#### The `StatusPair` channels, and zone chrome
+
+A `StatusPair` carries **two required** channels — `background` (the surface of
+the status) and `content` (the ink ON it) — plus **two optional zone channels**:
+`hot` (the focused wash of the ONE chain under the pointer, painted uniformly)
+and `paint` (the wash behind a standing text mark of this status). A theme that
+omits them lets the component derive or fall back: `hot` → `content`, `paint` →
+the zone's `highlighted` accent. They are optional so **every existing theme
+compiles unchanged**; they are the per-palette, hand-tuned channels a plain zone
+does not need.
+
+A **zone theme** may also declare **chrome keys** in its own status map — e.g. a
+code board's `edge` / `dim` / `faint` / `ribbon` muted greys. These are the
+zone's **own vocabulary** ("zone themes carry their own subset", above), not
+application meanings: the component reads them as fixed keys with a fallback to
+the zone pair. This keeps hand-tuned chrome pixel-exact without inventing a
+contract field — §7.3's derive-don't-store applies only when a value IS
+derivable, and hand-tuned per-palette greys are not.
+
 #### Typed statuses: per-theme keys, compile-time checks
 
 Open by default, **narrowable** by the consuming application: a status key the

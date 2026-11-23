@@ -1,7 +1,7 @@
 "use strict";
 
 import { codeBoard } from "@md/styles/themes";
-import type { ThemeInterface } from "@md/styles/themes/types";
+import type { StatusPair, ThemeInterface } from "@md/styles/themes/types";
 import { boardTheme, tones } from "./tones";
 
 // ── THE CONTRACT THEME the board will read (phase B3a) ─────────────────────
@@ -32,8 +32,11 @@ import { boardTheme, tones } from "./tones";
 // | `shadows.content`           | board preset (omitted)| `0 1px 2px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,0.85)` |
 // | `font.family.{text,title}`  | `mono`                | `'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace` |
 //
-// ## Internals with NO contract field (B3b derives them; values recorded so the
-// derivation can be verified per consumer — spec in codeBoard.ts JSDoc)
+// ## Chrome keys — now CARRIED (B3b-1), no longer derived
+//
+// The board's four chrome greys are declared in this zone's `colors.status` map
+// as chrome keys (background === content, chrome is one ink). B3b READS them
+// directly instead of deriving them:
 //
 //   edge   = `#243044`
 //   dim    = `#a9b5c5`
@@ -41,13 +44,14 @@ import { boardTheme, tones } from "./tones";
 //   ribbon = `#e2e8f2` (the internal `ribbon` is the chrome `text`, a white
 //            line through the corridor, NOT a `highlighted` mix)
 //
-// ## The tone record (still passed through the internal path TODAY)
+// ## The tone record
 //
-// `StatusPair` has TWO channels; the legacy tone has up to FOUR. The pair takes
-// the two PRIMARY channels verbatim — `background` ← `fill`, `content` ←
-// `line` (the caption ink; `adaptLegacyTones` maps `line` → `text`). The `hot`
-// / `lineHot` channels have no contract field; B3b derives `hot` from the pair.
-// The EXACT original record, so hot parity can be reproduced:
+// `StatusPair` now has FOUR channels (README §3.4): two required — `background`
+// ← `fill`, `content` ← `line` (the caption ink; `adaptLegacyTones` maps `line`
+// → `text`) — plus optional `hot`/`paint`. Here hot == content (`pairTheme.wash`
+// hot == the ribbon line), so `hot` is CARRIED explicitly (= `tone.hot`, which
+// equals `line`); there is no `paint` channel (falls back to `highlighted` =
+// `pairTheme.mark.same`, which equals this board's `paint`). The EXACT record:
 //
 //   same:    { fill: rgba(255,107,107,0.16), line: rgba(255,107,107,0.30), lineHot: rgba(255,107,107,0.44), hot: rgba(255,107,107,0.30) }
 //   differs: { fill: rgba(120,200,170,0.12), line: rgba(120,200,170,0.24), lineHot: rgba(120,200,170,0.36), hot: rgba(120,200,170,0.24) }
@@ -61,10 +65,13 @@ const BOARD_SHADOW = "0 1px 2px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,0.85)";
 type PairTone = (typeof tones)[keyof typeof tones];
 
 /** One legacy tone → one contract status pair: surface verbatim, caption ink
- *  from the `line` channel (falling back to the surface when absent). */
-const statusPairOf = (tone: PairTone): { background: string; content: string } => ({
+ *  from the `line` channel (falling back to the surface when absent), and the
+ *  focused wash CARRIED from `hot` (== `line`). No `paint`: falls back to
+ *  `highlighted` (= `mark.same`), which equals this board's paint. */
+const statusPairOf = (tone: PairTone): StatusPair => ({
 	background: tone.fill,
 	content: tone.line ?? tone.fill,
+	hot: tone.hot,
 });
 
 /** Build the COMPLETE contract theme this report installs around its board. */
@@ -83,12 +90,17 @@ export const buildContractTheme = (): ThemeInterface => ({
 		highlighted: boardTheme.paint,
 		// light ink stays readable on the dark saturated wash
 		highlightedContent: boardTheme.text,
-		// this zone's own status vocabulary (README §3.4)
+		// this zone's own status vocabulary (README §3.4): tones + chrome keys
 		status: {
 			same: statusPairOf(tones.same),
 			differs: statusPairOf(tones.differs),
 			added: statusPairOf(tones.added),
 			removed: statusPairOf(tones.removed),
+			// chrome keys — the zone's own greys (background === content)
+			edge: { background: "#243044", content: "#243044" },
+			dim: { background: "#a9b5c5", content: "#a9b5c5" },
+			faint: { background: "#7c8899", content: "#7c8899" },
+			ribbon: { background: "#e2e8f2", content: "#e2e8f2" },
 		},
 	},
 	shadows: {
