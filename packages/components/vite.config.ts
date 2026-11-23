@@ -47,6 +47,7 @@ const libEntries: Record<string, string> = {
   // molecules
   button: 'molecules/Button/index.tsx',
   badge: 'molecules/Badge/index.tsx',
+  'code-view': 'molecules/CodeView/index.tsx',
   card: 'molecules/Card/index.tsx',
   carousel: 'molecules/Carousel/index.tsx',
   'status-label': 'molecules/StatusLabel/index.tsx',

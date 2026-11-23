@@ -180,6 +180,11 @@
       "import": "./dist/badge.js",
       "default": "./dist/badge.js"
     },
+    "./code-view": {
+      "types": "./dist/types/molecules/CodeView/index.d.ts",
+      "import": "./dist/code-view.js",
+      "default": "./dist/code-view.js"
+    },
     "./card": {
       "types": "./dist/types/molecules/Card/index.d.ts",
       "import": "./dist/card.js",
