@@ -59,7 +59,7 @@ const resolveClusterMembers = (group) => {
 	const strong = group.filter((m) => m.decision.confidence >= CANON_CONF_FLOOR);
 	const apps = [...new Map(strong.map((m) => [m.app.name, m.app])).values()];
 	if (apps.length >= 2 && pairwiseAllAbove(apps, MIN_PAIR_FLOOR)) return strong;
-	const dups = strong.filter((m) => m.decision.tier === "duplicate");
+	const dups = strong.filter((m) => m.decision.tier === "error");
 	const dupApps = [...new Map(dups.map((m) => [m.app.name, m.app])).values()];
 
 	return dups.length >= 2 && pairwiseAllAbove(dupApps, MIN_PAIR_FLOOR) ? dups : null;

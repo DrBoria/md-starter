@@ -26,14 +26,14 @@ const cand = (p: string, n: string, line = 1) => ({ path: p, name: n, line });
 const pair = (a: any, b: any, confidence: number) => ({
 	app: a,
 	peer: b,
-	decision: { confidence, tier: confidence >= 0.7 ? "duplicate" : "similar" },
+	decision: { confidence, tier: confidence >= 0.7 ? "error" : "warn" },
 });
 
 const buildConfig = (proposeUtils: boolean) =>
 	normalizeOptions({
 		root: pluginDir,
 		utilsFolder: CANON_ROOTS,
-		thresholds: { duplicate: 0.7, similar: 0.5 },
+		thresholds: { error: 0.7, warn: 0.5 },
 		proposeUtils,
 	});
 
@@ -119,7 +119,7 @@ describe("clusterAppPairs — pure clustering of mutual copies", () => {
 		const big = { ...cand("app/big.ts", "big"), nodes: 100 };
 		const small = { ...cand("app/small.ts", "small"), nodes: 2 };
 		const clusters = clusterAppPairs([
-			{ app: small, peer: big, decision: { confidence: 0.98, tier: "duplicate" } },
+			{ app: small, peer: big, decision: { confidence: 0.98, tier: "error" } },
 		]);
 
 		// clusterAppPairs itself clusters by the given confidence; the size gate

@@ -114,6 +114,49 @@ const resolveType = (node) => {
 	}
 };
 
+// ── Declaration identity ─────────────────────────────────────────────────────
+//
+// Two entities that resolve to the SAME declaration are two references to one
+// type — usage, not duplication. Text never sees this: `type A = Shared`,
+// `type B = Shared as Renamed`, `type C = import("./shared").Shared` all name the
+// same symbol. The symbol walk below follows import aliases and re-exports
+// (getSymbol -> getAliasedSymbol) down to the FIRST declaration, and keeps its
+// file + start offset — stable under any local name.
+const aliasedSymbol = (symbol: any) => {
+	if (!symbol) return null;
+	try {
+		return typeof symbol.isAlias === "function" && symbol.isAlias() ? symbol.getAliasedSymbol() : symbol;
+	} catch {
+		return null;
+	}
+};
+
+const declarationIdentity = (symbol: any) => {
+	const target = aliasedSymbol(symbol);
+	if (!target || typeof target.getDeclarations !== "function") return null;
+	const declarations = target.getDeclarations();
+	const decl = declarations && declarations[0];
+	if (!decl || typeof decl.getStart !== "function" || typeof decl.getSourceFile !== "function") return null;
+	try {
+		return { file: decl.getSourceFile().getFilePath(), pos: decl.getStart() };
+	} catch {
+		return null;
+	}
+};
+
+// The declaration a type node points at (`Shared`, `Shared<T>`, `ns.Shared`).
+const identityOfTypeNode = (typeNode: any) => {
+	if (!typeNode) return null;
+	try {
+		const type = typeof typeNode.getType === "function" ? typeNode.getType() : null;
+		const fromType = type && typeof type.getSymbol === "function" ? type.getSymbol() : null;
+		const direct = fromType || (typeof typeNode.getSymbol === "function" ? typeNode.getSymbol() : null);
+		return declarationIdentity(direct);
+	} catch {
+		return null;
+	}
+};
+
 // Canonical type string for the value a node expression holds.
 const inferType = (node) => {
 	try {
@@ -338,14 +381,17 @@ const extractClassLike = (node, { name, exported, sourceFile, isInterface }) => 
 	const heritage = call(node, "getHeritageClauses") || [];
 	const extendsList = [];
 	const implementsList = [];
+	let heritageIdentity = null;
 	for (const clause of heritage) {
 		const token = call(clause, "getToken");
 		const isExtends = token === SyntaxKind.ExtendsKeyword;
 		// ts-morph 28 heritage clauses expose getTypeNodes(), not getExpressions().
 		for (const expr of call(clause, "getTypeNodes") || []) {
 			const t = canonicalType(expr) || call(expr, "getText") || "";
-			if (isExtends) extendsList.push(t);
-			else implementsList.push(t);
+			if (isExtends) {
+				extendsList.push(t);
+				if (!heritageIdentity) heritageIdentity = identityOfTypeNode(expr);
+			} else implementsList.push(t);
 		}
 	}
 
@@ -380,6 +426,10 @@ const extractClassLike = (node, { name, exported, sourceFile, isInterface }) => 
 		imports: [],
 		framework: null,
 		complexity: properties.length + methods.length,
+		// A class/interface with NO members of its own is its single base type: it
+		// adds nothing, so two such declarations of the same base are two usages of
+		// that base. One with own members is a shape of its own and gets no identity.
+		resolvedDeclaration: properties.length === 0 && methods.length === 0 && extendsList.length === 1 ? heritageIdentity : null,
 	};
 };
 
@@ -464,6 +514,12 @@ const extractTypeAlias = (node, { name, exported, sourceFile }) => {
 		complexity: properties.length + methods.length,
 		aliasOf,
 		typeText,
+		// `type X = Y` is Y itself under another name. Its IDENTITY is Y's
+		// declaration, resolved through aliases and re-exports — text equality on
+		// `aliasOf` misses `import { Y as Z }; type X = Z` and
+		// `type X = import("./y").Y`. Only a bare reference is a pure alias: a
+		// generic instantiation (`Y<T>`) is a shape of its own (typeText).
+		resolvedDeclaration: aliasOf ? identityOfTypeNode(typeNode) : null,
 		// `type X = "a" | "b"` is a closed set of values — the same set an enum of
 		// those values stands for.
 		values: unionValues(typeNode),

@@ -10,18 +10,22 @@
 import { score, sigKey, shapesAgree } from "../../../matcher/signature";
 import { correspondMethods } from "../../../matcher/method-pairs";
 import { score as nameScore, tokenize } from "../../../matcher/name";
+import { ignoredOf } from "../effective";
 
-const byName = (methods) => {
+const byName = (methods, ignored: Set<string>) => {
 	const map = new Map();
-	for (const m of methods ?? []) if (m && m.name) map.set(m.name, m);
+	for (const m of methods ?? []) if (m && m.name && !ignored.has(m.name)) map.set(m.name, m);
 
 	return map;
 };
 
 const build = (left, right, opts = {}) => {
 	if (!left || !right) return null;
-	const A = byName(left.methods);
-	const B = byName(right.methods);
+	// Only the effective methods are compared: an ignored member never gets a
+	// signature row (and so never a ribbon / red mark).
+	const ignored = ignoredOf(opts);
+	const A = byName(left.methods, ignored);
+	const B = byName(right.methods, ignored);
 	const { pairs } = correspondMethods(new Set(A.keys()), new Set(B.keys()));
 	const rows = pairs.map((p) => {
 		const a = A.get(p.left);

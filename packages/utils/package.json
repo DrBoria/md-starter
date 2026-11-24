@@ -1,6 +1,6 @@
 {
   "name": "@md-code/utils",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": false,
   "type": "module",
   "description": "",
@@ -52,6 +52,11 @@
       "types": "./dist/types/withPagination.d.ts",
       "import": "./dist/withPagination.js",
       "default": "./dist/withPagination.js"
+    },
+    "./evidence": {
+      "types": "./dist/types/evidence/index.d.ts",
+      "import": "./dist/evidence.js",
+      "default": "./dist/evidence.js"
     }
   },
   "typesVersions": {
@@ -76,11 +81,14 @@
       ],
       "withPagination": [
         "./dist/types/withPagination.d.ts"
+      ],
+      "evidence": [
+        "./dist/types/evidence/index.d.ts"
       ]
     }
   },
   "scripts": {
-    "test": "echo \"no tests\"",
+    "test": "vitest run",
     "build": "vite build && tsc -p tsconfig.build.json"
   },
   "keywords": [],
@@ -93,7 +101,8 @@
     "react": "^19.3.1",
     "styled-components": "^6.6.0",
     "typescript": "^5.5.4",
-    "vite": "^8.3.8"
+    "vite": "^8.3.8",
+    "vitest": "^4.1.0"
   },
   "peerDependencies": {
     "react": ">=18 <20"

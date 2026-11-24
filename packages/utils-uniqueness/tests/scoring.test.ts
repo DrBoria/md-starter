@@ -104,8 +104,8 @@ describe("trivial functions are not flagged as duplicates", () => {
 
 	it("a low-complexity candidate is demoted out of the duplicate tier", () => {
 		const { app, canon, signals } = trivialPair();
-		const decision = decide(app, canon, { signals, weights: { signature: 0.3, structure: 0.3, ast: 0.2, controlFlow: 0.2 }, thresholds: { duplicate: 0.7, similar: 0.5 } });
-		expect(decision.tier).not.toBe("duplicate");
+		const decision = decide(app, canon, { signals, weights: { signature: 0.3, structure: 0.3, ast: 0.2, controlFlow: 0.2 }, thresholds: { error: 0.7, warn: 0.5 } });
+		expect(decision.tier).not.toBe("error");
 	});
 });
 
@@ -116,7 +116,7 @@ describe("AST veto — a real body that does not look alike is not a duplicate",
 	// cf 0.78 -> 0.76). The bodies are genuinely different, so the low AST
 	// score must veto the duplicate tier even when the coarse signals inflate
 	// the weighted sum past the threshold.
-	const ctx = { weights: { signature: 0.3, structure: 0.3, ast: 0.2, controlFlow: 0.2 }, thresholds: { duplicate: 0.7, similar: 0.5 } };
+	const ctx = { weights: { signature: 0.3, structure: 0.3, ast: 0.2, controlFlow: 0.2 }, thresholds: { error: 0.7, warn: 0.5 } };
 
 	it("a substantive candidate with a low AST score is not a duplicate", () => {
 		const app = mk({ nodes: 40, tree: { kind: "block", children: [] } });
@@ -132,7 +132,7 @@ describe("AST veto — a real body that does not look alike is not a duplicate",
 		// the AST score (0.34) is far below the veto line, so it must not be a
 		// duplicate.
 		expect(decision.confidence).toBeGreaterThan(0.7);
-		expect(decision.tier).not.toBe("duplicate");
+			expect(decision.tier).not.toBe("error");
 	});
 
 	it("a substantive candidate with a high AST score stays a duplicate", () => {
@@ -145,7 +145,7 @@ describe("AST veto — a real body that does not look alike is not a duplicate",
 			controlFlow: { score: 1.0, evidence: {} },
 		};
 		const decision = decide(app, canon, { signals, ...ctx });
-		expect(decision.tier).toBe("duplicate");
+		expect(decision.tier).toBe("error");
 	});
 });
 
@@ -173,14 +173,14 @@ describe("similar-tier floor — the weak tail is not reported", () => {
 	it("defaults the similar floor to 0.65", () => {
 		const { app, canon, signals } = weakPair();
 		const decision = decide(app, canon, { signals });
-		expect(decision.thresholds.similar).toBe(0.65);
+		expect(decision.thresholds.warn).toBe(0.65);
 	});
 
 	it("does not report a 0.50-confidence pair as similar under the default floor", () => {
 		const { app, canon, signals } = weakPair();
 		const decision = decide(app, canon, { signals });
 		expect(decision.confidence).toBeCloseTo(0.5, 5);
-		expect(decision.tier).not.toBe("similar");
+			expect(decision.tier).not.toBe("warn");
 	});
 
 	it("still reports a 0.66-confidence pair as similar under the default floor", () => {
@@ -196,7 +196,7 @@ describe("similar-tier floor — the weak tail is not reported", () => {
 		};
 		const decision = decide(app, canon, { signals });
 		expect(decision.confidence).toBeCloseTo(0.6636, 4);
-		expect(decision.tier).toBe("similar");
+			expect(decision.tier).toBe("warn");
 	});
 });
 
@@ -224,7 +224,7 @@ describe("partial (part) candidates — signature weight must not be zeroed", ()
 		};
 		const decision = decide(app, canon, { signals });
 		expect(decision.confidence).toBeLessThan(0.6);
-		expect(decision.tier).not.toBe("similar");
+			expect(decision.tier).not.toBe("warn");
 	});
 
 	it("a byte-for-byte body copy (high ast) still reaches the similar tier", () => {

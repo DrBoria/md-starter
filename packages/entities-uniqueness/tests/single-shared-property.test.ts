@@ -20,7 +20,7 @@ describe("single shared property is weak evidence", () => {
 
 		expect(d.confidence).toBeLessThan(DEFAULT_THRESHOLDS.extract);
 		expect(d.tier).not.toBe("extract");
-		expect(d.tier).not.toBe("duplicate");
+		expect(d.tier).not.toBe("error");
 	});
 
 	it("keeps the properties signal weak when only one name is shared", () => {
@@ -65,7 +65,7 @@ describe("two-field reference shapes are weak evidence (no ignoredMembers)", () 
 
 		expect(d.confidence).toBeLessThan(DEFAULT_THRESHOLDS.extract);
 		expect(d.tier).not.toBe("extract");
-		expect(d.tier).not.toBe("duplicate");
+		expect(d.tier).not.toBe("error");
 	});
 
 	it("keeps a genuine three-field shape at full strength even with nothing ignored", () => {

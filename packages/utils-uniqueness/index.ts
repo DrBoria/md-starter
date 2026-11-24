@@ -44,15 +44,17 @@ const normalizeCanon = (canon, config) => {
 	return normalizedCanons.get(canon);
 };
 
-const createRule = () => {
+const createRule = (tier) => {
+	const isErrorTier = tier === TIER.Error;
 	return {
 		meta: {
 			type: "problem",
 			docs: {
-				description: "Flag utility functions that duplicate a canonical util, and partial blocks that should reuse the canonical util.",
+				description: "Flag utility functions that duplicate a canonical util (error tier) or resemble one (warn tier), and partial blocks that should reuse the canonical util.",
 			},
 			messages: {
 				duplicateUtil: "Util \"{{name}}\" duplicates the canonical \"{{canonName}}\" ({{reason}}).{{libHint}}",
+				similarUtil: "Util \"{{name}}\" resembles the canonical \"{{canonName}}\" ({{reason}}).{{libHint}}",
 				partOfUtil: "This block in {{owner}} duplicates `{{util}}` from {{path}} ({{reason}}).{{libHint}}",
 			},
 			schema: [
@@ -184,15 +186,14 @@ const createRule = () => {
 					// not one per canon. Pairs are sorted by confidence, so the
 					// first duplicate is the canonical one to point at.
 					for (const p of reportable) {
-						if (!p.decision.isDuplicate) continue;
+						if (p.decision.tier !== tier) continue;
 						const { kept } = applyFilters([{ app: candidate, canon: p.canon, decision: p.decision, tier: p.decision.tier, reason: p.decision.reason }]);
 						if (kept.length === 0) continue;
 						const line = d.line || 1;
-						const duplicate = p.decision.isDuplicate || p.decision.tier === TIER.Duplicate;
 						context.report({
 							loc: { start: { line, column: 0 }, end: { line, column: 0 } },
 							message:
-								render(duplicate ? CODE.Duplicate : CODE.Similar, {
+								render(isErrorTier ? CODE.Duplicate : CODE.Similar, {
 									left: `\`${candidate.name}\``,
 									right: `\`${p.canon.name}\``,
 									confidence: `${p.decision.confidence.toFixed(2)} (${Math.round(p.decision.confidence * 100)}%)`,
@@ -201,10 +202,11 @@ const createRule = () => {
 						break;
 					}
 				}
-				if (config.parts) {
+				if (config.parts && isErrorTier) {
 					const canons = catalogUtils.map((canon) => normalizeCanon(canon, config));
 					for (const { part, best } of findParts(filename, relPath, canons, config)) {
 						if (isKnownDuplicate(relPath, best.canon.path, options.knownDuplicates)) continue;
+						if (best.decision.tier !== TIER.Error) continue;
 						context.report({
 							loc: { start: { line: part.line, column: part.column }, end: { line: part.endLine, column: 0 } },
 							message:
@@ -225,15 +227,20 @@ const createRule = () => {
 	};
 };
 
-const rule = createRule();
+const rule = createRule(TIER.Error);
+const warnRule = createRule(TIER.Warn);
 import * as pkg from "./package.json";
 
 export const meta = {
 	name: pkg.name,
 	version: pkg.version,
 };
+// Two rules, because ESLint fixes severity PER RULE, not per message. Enable
+// `utils-uniqueness` at "error" for the error tier (severity 2) and
+// `utils-uniqueness-warn` at "warn" for the warn tier (severity 1).
 export const rules = {
 	"utils-uniqueness": rule,
+	"utils-uniqueness-warn": warnRule,
 };
 export { RULE_NAME };
 export { RULE_SHORT };

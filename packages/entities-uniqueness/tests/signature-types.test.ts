@@ -68,7 +68,7 @@ describe("signature follows the methods pairing — a rename is still compared",
 		expect(s.signature.evidence.matching).toBe(8);
 		expect(s.signature.score).toBe(1);
 		const d = decide(a, b, { signals: s });
-		expect(d.tier).toBe("duplicate");
+		expect(d.tier).toBe("error");
 	});
 
 	it("a renamed method whose TYPES differ is shared but not matching", () => {
@@ -95,8 +95,8 @@ describe("e14: same property names, every type different — properties grades i
 	it("sensorId/temperature are shared NAMES with differing types — a partial correspondence, not a duplicate", () => {
 		const s = matchSignals(a, b, { entities: all });
 		const d = decide(a, b, { signals: s });
-		expect(d.tier).toBe("similar");
-		expect(d.isDuplicate).toBe(false);
+		expect(d.tier).toBe("warn");
+		expect(d.isError).toBe(false);
 	});
 
 	it("no methods → signature carries no evidence (it cannot call these duplicates)", () => {

@@ -31,11 +31,12 @@ import { decide, bestOf } from "./decision-maker";
 import * as dropUsages from "./filter/usages";
 import * as dropChildElement from "./filter/child-element";
 import * as dropNoStructure from "./filter/no-structure";
+import * as dropSameImport from "./filter/same-import";
 import { findMissingComponents } from "./filter/missing-component";
 import { renderComponentReport } from "./report";
 import * as log from "./logger";
 
-const FILTERS = [dropUsages, dropChildElement, dropNoStructure];
+const FILTERS = [dropUsages, dropChildElement, dropNoStructure, dropSameImport];
 const frameworkMatcher = getFrameworkMatcher("react");
 
 const treeSummary = (tree) => {
@@ -113,10 +114,10 @@ const parseArgs = (argv) => {
 			if (!argv[i + 1]) fail("--log requires a value (path to the stage log file)");
 			cfg.log = argv[++i];
 		} else if (a === "--thresholds") {
-			if (!argv[i + 1]) fail("--thresholds requires a value (duplicate:similar, e.g. 0.5:0.2)");
-			const [dup, sim] = argv[++i].split(":").map((s) => Number.parseFloat(s));
-			if (!Number.isFinite(dup) || !Number.isFinite(sim)) fail("--thresholds must be two numbers separated by a colon (duplicate:similar)");
-			cfg.thresholds = { duplicate: dup, similar: sim };
+			if (!argv[i + 1]) fail("--thresholds requires a value (error:warn, e.g. 0.5:0.2)");
+			const [err, warnT] = argv[++i].split(":").map((s) => Number.parseFloat(s));
+			if (!Number.isFinite(err) || !Number.isFinite(warnT)) fail("--thresholds must be two numbers separated by a colon (error:warn)");
+			cfg.thresholds = { error: err, warn: warnT };
 		} else if (a === "--min-cluster") {
 			if (!argv[i + 1]) fail("--min-cluster requires a value (min app components matching one canonical to flag it as a missing component)");
 			const n = Number.parseInt(argv[i + 1], 10);
@@ -127,7 +128,7 @@ const parseArgs = (argv) => {
 			if (!argv[i + 1]) fail("--config requires a value (path to an eslint.config.js or a standalone options file)");
 			cfg.configFile = argv[++i];
 		} else if (a === "--help" || a === "-h") {
-			console.log("Usage: component-uniqueness [--roots a:b] [--out file] [--registry file] [--repo-root dir] [--check] [--report [file.md]] [--app-roots a:b] [--files a.tsx:b.tsx] [--ignore-dirs a:b] [--include a.tsx:b.tsx] [--thresholds dup:sim] [--raw-html] [--parts] [--config file] [--log file] [--min-cluster N] [--verbose]");
+				console.log("Usage: component-uniqueness [--roots a:b] [--out file] [--registry file] [--repo-root dir] [--check] [--report [file.md]] [--app-roots a:b] [--files a.tsx:b.tsx] [--ignore-dirs a:b] [--include a.tsx:b.tsx] [--thresholds error:warn] [--raw-html] [--parts] [--config file] [--log file] [--min-cluster N] [--verbose]");
 			console.log("Rule options (weights, thresholds, rawHtml, parts, include, ignoreDirs) are read from the consumer's eslint.config.js (rule md-code/component-uniqueness) or md-code-component-uniqueness.config.js; --config points to a specific file. CLI flags override the config.");
 			process.exit(0);
 		} else {
@@ -208,7 +209,7 @@ const matchPairs = (appComponents, canonComponents, config) => {
 			}
 			const decision = decide(app, canon, { signals, weights: config.weights, thresholds: config.thresholds });
 			if (log.enabled()) {
-				log.stage("decision:after", { app: { name: app.name, path: app.path }, canon: { name: canon.name, path: canon.path }, confidence: decision.confidence, tier: decision.tier, isDuplicate: decision.isDuplicate, weights: decision.weights, signals: Object.fromEntries(Object.entries(decision.signals).map(([k, s]: [string, any]) => [k, s.score])) });
+				log.stage("decision:after", { app: { name: app.name, path: app.path }, canon: { name: canon.name, path: canon.path }, confidence: decision.confidence, tier: decision.tier, isError: decision.isError, weights: decision.weights, signals: Object.fromEntries(Object.entries(decision.signals).map(([k, s]: [string, any]) => [k, s.score])) });
 			}
 			if (!decision.tier) continue;
 			matches.push({ app, canon, decision, tier: decision.tier, reason: decision.reason });
@@ -260,11 +261,11 @@ const SIMILAR_FANOUT_CAP = 2;
 const capSimilarFanout = (matches) => {
 	const byApp = new Map();
 	for (const m of matches) {
-		if (m.decision.tier !== "similar") continue;
+		if (m.decision.tier !== "warn") continue;
 		if (!byApp.has(m.app.name)) byApp.set(m.app.name, []);
 		byApp.get(m.app.name).push(m);
 	}
-	const keep = new Set(matches.filter((m) => m.decision.tier !== "similar"));
+	const keep = new Set(matches.filter((m) => m.decision.tier !== "warn"));
 	for (const group of byApp.values()) {
 		group.sort((a, b) => b.decision.confidence - a.decision.confidence || a.canon.name.localeCompare(b.canon.name));
 		for (const m of group.slice(0, SIMILAR_FANOUT_CAP)) keep.add(m);

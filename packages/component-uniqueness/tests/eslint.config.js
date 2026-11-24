@@ -21,7 +21,7 @@ module.exports = [
 					componentsFolder: ["tests/NOT_duplicates", "tests/NOT_duplicates/styled", "tests/NOT_duplicates/mui"],
 					rawHtml: true,
 					parts: true,
-					thresholds: { duplicate: 0.55, similar: 0.2 },
+					thresholds: { error: 0.55, warn: 0.2 },
 				},
 			],
 		},

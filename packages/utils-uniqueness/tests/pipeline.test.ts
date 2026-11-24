@@ -20,7 +20,7 @@ const buildConfig = () =>
 		root: pluginDir,
 		utilsFolder: CANON_ROOTS,
 		parts: true,
-		thresholds: { duplicate: 0.6, similar: 0.3 },
+		thresholds: { error: 0.6, warn: 0.3 },
 	});
 
 describe("normalizeOptions", () => {
@@ -58,7 +58,7 @@ describe("buildUtilsReport", () => {
 		expect(comp.canonCount).toBeGreaterThanOrEqual(2);
 		expect(comp.appCount).toBeGreaterThanOrEqual(3);
 
-		const dupMatches = comp.matches.filter((m: any) => m.decision.tier === "duplicate");
+		const dupMatches = comp.matches.filter((m: any) => m.decision.tier === "error");
 		const totalMatch = dupMatches.find((m: any) => m.app.name === "formatTotal");
 		expect(totalMatch).toBeTruthy();
 		expect(totalMatch.canon.name).toBe("formatPrice");
@@ -149,7 +149,7 @@ describe("bodyless signatures (overloads / ambient) — null bodyTree", () => {
 
 		// No crash is the primary assertion. Additionally, bodyless
 		// signatures must never surface as a duplicate.
-		const dupAppNames = new Set(comp.matches.filter((m: any) => m.decision.tier === "duplicate").map((m: any) => m.app.name));
+		const dupAppNames = new Set(comp.matches.filter((m: any) => m.decision.tier === "error").map((m: any) => m.app.name));
 		expect(dupAppNames.has("graphql")).toBe(false);
 		expect(dupAppNames.has("useFragment")).toBe(false);
 	});

@@ -110,7 +110,7 @@ const resolveClusterMembers = (group) => {
 	if (apps.length >= 2 && pairwiseAllAbove(apps, MIN_PAIR_FLOOR) && canonResemblesMembers(strong[0].canon, apps, MIN_PAIR_FLOOR)) {
 		return strong;
 	}
-	const dups = strong.filter((m) => m.decision.tier === TIER.Duplicate);
+	const dups = strong.filter((m) => m.decision.tier === TIER.Error);
 	const dupApps = [...new Map(dups.map((m) => [m.app.name, m.app])).values()];
 	if (dups.length >= 2 && pairwiseAllAbove(dupApps, MIN_PAIR_FLOOR) && canonResemblesMembers(dups[0].canon, dupApps, MIN_PAIR_FLOOR)) {
 		return dups;
@@ -126,7 +126,7 @@ const findMissingUtils = (matches, { minCluster = DEFAULT_MIN_CLUSTER } = {}) =>
 	// util is not missing, and consuming that match into a cluster would make
 	// the genuine duplicate vanish from the report. Cluster only similar-tier
 	// matches; duplicates stay in `remaining`.
-	const clusterable = matches.filter((m) => m.decision.tier !== TIER.Duplicate);
+	const clusterable = matches.filter((m) => m.decision.tier !== TIER.Error);
 	const byCanon = new Map();
 	for (const match of clusterable) {
 		const key = match.canon.name;

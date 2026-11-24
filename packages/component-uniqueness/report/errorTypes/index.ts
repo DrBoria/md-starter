@@ -61,7 +61,7 @@ const finding = ({ id, code, params, left, right = null, fix, decision = null, e
 
 const pairFinding = (match) => {
 	const decision = explain(match.decision);
-	const code = match.decision.tier === "duplicate" ? CODE.Duplicate : CODE.Similar;
+	const code = match.decision.tier === "error" ? CODE.Duplicate : CODE.Similar;
 	const left = place(match.app);
 	const right = place(match.canon);
 	const fix = code === CODE.Duplicate ? asks.useCanonical(left, right) : asks.none();

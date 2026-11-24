@@ -22,7 +22,7 @@ const buildConfig = () =>
 		componentsFolder: CANON_ROOTS,
 		rawHtml: true,
 		parts: true,
-		thresholds: { duplicate: 0.4, similar: 0.2 },
+		thresholds: { error: 0.4, warn: 0.2 },
 	});
 
 // A normalized DOM node, in the exact shape `matchStructure` consumes

@@ -20,6 +20,11 @@ export interface MemberLinkEnd {
 	readonly name: string;
 	readonly key?: string;
 	readonly line?: number;
+	/** Exact character span of the value inside the line's text, when the caller
+	 *  already knows it (e.g. a value anchor after the key's colon). Honoured
+	 *  as-is instead of re-searching the first `\bname\b` occurrence. */
+	readonly from?: number;
+	readonly to?: number;
 }
 export interface MemberLink {
 	readonly connectionId: string;
@@ -174,17 +179,41 @@ export interface LocateArgs {
 	readonly name: string;
 	readonly predicate?: (text: string) => boolean;
 	readonly line?: number;
+	/** Exact span on `line`, when the caller already resolved it upstream. Both
+	 *  must be present for the span to be honoured; an invalid span falls back
+	 *  to the name search. */
+	readonly from?: number;
+	readonly to?: number;
 }
 
-/** The range a name occupies in ONE row's cell, if the row admits it. */
+/** The caller's explicit span, validated against the cell's text. A span is
+ *  usable when `0 <= from < to <= text.length`; anything else is no span. */
+const explicitSpan = (args: LocateArgs, text: string, line: string): Located | null => {
+	const { from, to } = args;
+	if (from === undefined || to === undefined) return null;
+	if (!Number.isInteger(from) || !Number.isInteger(to)) return null;
+	if (from < 0 || from >= to || to > text.length) return null;
+	return { line, from, to };
+};
+
+/** The range a name occupies in ONE row's cell, if the row admits it. An
+ *  explicit caller span WINS (the caller already knows where the value sits);
+ *  only when it is absent (or invalid) do we search the name in the text. */
 const locatedIn = (row: MarkRow, args: LocateArgs): Located | null => {
 	const cell = row.cells[args.column];
 	if (!cell || cell.no == null) return null;
 	const text = cellText(cell);
 	if (args.predicate && !args.predicate(text)) return null;
+	const line = String(cell.no);
+	if (args.from !== undefined && args.to !== undefined) {
+		// A span belongs to the line it was resolved on; other rows cannot use it.
+		if (args.line != null && line !== String(args.line)) return null;
+		const span = explicitSpan(args, text, line);
+		if (span !== null) return span;
+	}
 	const range = rangeOf(text, args.name);
 	if (!range) return null;
-	return { line: String(cell.no), from: range.from, to: range.to };
+	return { line, from: range.from, to: range.to };
 };
 
 /** The range a name occupies in one column's rows; the asked line wins. */
@@ -264,8 +293,18 @@ const columnIndex = (columns: readonly string[], id: string): number => {
  *  exists on ONE side only still gets a lane (one end, one mark): an added or
  *  removed member is part of the comparison, not invisible. */
 const laneMarks = (rows: readonly MarkRow[], columns: readonly string[], link: MemberLink): { left: Located | null; right: Located | null; marks: KeyedMark[] } | null => {
-	const left = link.left === null ? null : locate({ rows, column: columnIndex(columns, link.leftColumn), name: link.left.name, line: link.left.line });
-	const right = link.right === null ? null : locate({ rows, column: columnIndex(columns, link.rightColumn), name: link.right.name, line: link.right.line });
+	// An end that already carries its exact value span hands it straight to
+	// `locate` — the row search then honours it instead of painting the key.
+	const endArgs = (end: MemberLinkEnd, column: string): LocateArgs => ({
+		rows,
+		column: columnIndex(columns, column),
+		name: end.name,
+		...(end.line === undefined ? {} : { line: end.line }),
+		...(end.from === undefined ? {} : { from: end.from }),
+		...(end.to === undefined ? {} : { to: end.to }),
+	});
+	const left = link.left === null ? null : locate(endArgs(link.left, link.leftColumn));
+	const right = link.right === null ? null : locate(endArgs(link.right, link.rightColumn));
 	if (!left && !right) return null;
 	const mark = (column: string, end: MemberLinkEnd, at: Located): KeyedMark => ({ column, line: at.line, from: at.from, to: at.to, name: end.name, ...(end.key === undefined ? {} : { key: end.key }) });
 	const marks: KeyedMark[] = [];

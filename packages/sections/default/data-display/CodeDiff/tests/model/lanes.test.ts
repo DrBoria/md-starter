@@ -59,6 +59,65 @@ describe("resolveLanes", () => {
 	});
 });
 
+// HONOR EXPLICIT ANCHOR SPANS: when a caller already resolved WHERE a value sits
+// on a line (a value anchor after the key's colon), `locate` must use that span
+// instead of re-searching the FIRST `\bname\b` occurrence — `"7": 7,` must paint
+// the VALUE, not the key. Without a span the old search stays byte-identical.
+const VALUE_LINE = '"7": 7,'; // index 1 = key "7", index 5 = value 7
+
+describe("locate honors an explicit from/to span on the asked line", () => {
+	it("returns the caller's value span instead of the first key occurrence", () => {
+		const rows = rowsOf([VALUE_LINE], [VALUE_LINE]);
+		expect(locate({ rows, column: 0, name: "7", line: 1, from: 5, to: 6 })).toEqual({ line: "1", from: 5, to: 6 });
+	});
+
+	it("without from/to the old first-occurrence search is unchanged", () => {
+		const rows = rowsOf([VALUE_LINE], [VALUE_LINE]);
+		expect(locate({ rows, column: 0, name: "7", line: 1 })).toEqual({ line: "1", from: 1, to: 2 });
+	});
+
+	it("an out-of-bounds span falls back to the name search", () => {
+		const rows = rowsOf([VALUE_LINE], [VALUE_LINE]);
+		expect(locate({ rows, column: 0, name: "7", line: 1, from: 5, to: 99 })).toEqual({ line: "1", from: 1, to: 2 });
+		expect(locate({ rows, column: 0, name: "7", line: 1, from: 5, to: 5 })).toEqual({ line: "1", from: 1, to: 2 });
+	});
+
+	it("only the asked line may use the span", () => {
+		const rows = rowsOf([VALUE_LINE, VALUE_LINE], [VALUE_LINE, VALUE_LINE]);
+		expect(locate({ rows, column: 0, name: "7", line: 2, from: 5, to: 6 })).toEqual({ line: "2", from: 5, to: 6 });
+	});
+});
+
+describe("resolveLanes carries a link end's from/to into the ribbon anchors", () => {
+	const spanned = (line: number): MemberLink => ({
+		connectionId: "same:value:7",
+		leftColumn: "0",
+		rightColumn: "1",
+		left: { name: "7", line, from: 5, to: 6 },
+		right: { name: "7", line, from: 5, to: 6 },
+	});
+
+	it("paints the value span on both sides, not the key", () => {
+		const rows = rowsOf([VALUE_LINE], [VALUE_LINE]);
+		const ribbons = resolveLanes(rows, ["0", "1"], [spanned(1)]);
+		expect(ribbons.length).toBe(1);
+		expect((ribbons[0]?.anchors ?? []).map((a) => [a.line, a.from, a.to])).toEqual([
+			["1", 5, 6],
+			["1", 5, 6],
+		]);
+	});
+
+	it("a link end without a span keeps the old name search", () => {
+		const rows = rowsOf([VALUE_LINE], [VALUE_LINE]);
+		const noSpan: MemberLink = { connectionId: "same:value:7", leftColumn: "0", rightColumn: "1", left: { name: "7", line: 1 }, right: { name: "7", line: 1 } };
+		const ribbons = resolveLanes(rows, ["0", "1"], [noSpan]);
+		expect((ribbons[0]?.anchors ?? []).map((a) => [a.from, a.to])).toEqual([
+			[1, 2],
+			[1, 2],
+		]);
+	});
+});
+
 describe("pairTwins", () => {
 	it("pairs the k-th occurrence on each side by key", () => {
 		const marks: KeyedMark[] = [

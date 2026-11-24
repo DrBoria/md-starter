@@ -82,7 +82,7 @@ const findingsFor = (
 				compareAll: true,
 				cache: false,
 				parts: false,
-				thresholds: { duplicate: 0.7, similar: 0.6 },
+				thresholds: { error: 0.7, warn: 0.6 },
 				...extra,
 			},
 		],

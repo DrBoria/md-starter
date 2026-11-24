@@ -66,7 +66,7 @@ describe("cross-entity: an enum and a literal union are one shape", () => {
 		const state = byName("PaymentState");
 		const verdict = decide(payment, state, { signals: matchSignals(payment, state) });
 
-		expect(verdict.isDuplicate).toBe(true);
+		expect(verdict.isError).toBe(true);
 		expect(verdict.reason).toMatch(/same value set/);
 	});
 

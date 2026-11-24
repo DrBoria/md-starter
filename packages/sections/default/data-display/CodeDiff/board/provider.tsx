@@ -10,6 +10,7 @@ import { useBoardState } from "./hooks/state.js";
 import type { BoardStateApi } from "./hooks/state.js";
 import { chromeOf } from "./chrome.js";
 import type { BoardChrome } from "./chrome.js";
+import { mergeBoard } from "@md-code/sections/default/data-display/CodeDiff/columns/merge.js";
 
 /** A shared empty tone map, so an omitted `tones` prop never re-creates one. */
 const EMPTY_TONES: Readonly<Record<string, ThemeStatusKeys>> = {};
@@ -51,7 +52,12 @@ export const BoardProvider = ({ props, children }: { props: BoardProps; children
 	const chrome = useMemo(() => chromeOf(theme), [theme]);
 	const emitter = useMemo(() => makeEmitter(props.events), [props.events]);
 	const state = useBoardState(props.state, props.reveal ?? false, emitter.emit);
-	const value = useMemo<BoardContextValue>(() => ({ config, theme, tones, chrome, state, emit: emitter.emit, props }), [config, theme, tones, chrome, state, emitter, props]);
+	// THE MERGE LAW is applied once at the composition boundary: every feature
+	// below sees the SAME merged columns and the SAME ribbons remapped onto them.
+	// The pure law lives in `columns/merge.ts`; nothing here reimplements it.
+	const display = useMemo(() => mergeBoard(props.columns, props.ribbons ?? []), [props.columns, props.ribbons]);
+	const displayProps = useMemo<BoardProps>(() => ({ ...props, columns: display.columns, ribbons: display.ribbons }), [props, display]);
+	const value = useMemo<BoardContextValue>(() => ({ config, theme, tones, chrome, state, emit: emitter.emit, props: displayProps }), [config, theme, tones, chrome, state, emitter, displayProps]);
 
 	return <BoardContext.Provider value={value}>{children}</BoardContext.Provider>;
 };

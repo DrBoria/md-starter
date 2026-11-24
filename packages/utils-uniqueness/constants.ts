@@ -40,10 +40,23 @@ const SIGNAL = Object.freeze({
 
 const SIGNAL_ORDER = Object.freeze(Object.values(SIGNAL));
 
-// ═══ 2. Verdict tiers ═══════════════════════════════════════════════════════
+// ═══ 2. Severity tiers ══════════════════════════════════════════════════════
+// The TIER IS the ESLint severity word. The config thresholds are
+// `thresholds.error` / `thresholds.warn`; the ESLint rule reports an error-tier
+// finding at severity 2 and a warn-tier one at severity 1; the report badges say
+// Error (red) / Warning (yellow). There is no "duplicate"/"similar" tier — those
+// words are the KINDS of finding (what it is), not the severity (how loud it is).
 const TIER = Object.freeze({
-	Duplicate: "duplicate",
-	Similar: "similar",
+	Error: "error",
+	Warn: "warn",
+});
+
+// The config dictionary: what each `thresholds` key means. Unknown or old keys
+// are rejected against THIS table, so a typo gets the full list of what is
+// accepted instead of a guess.
+const THRESHOLD_KEY_MEANINGS = Object.freeze({
+	[TIER.Error]: "minimum confidence for an ERROR finding — a copy that must be fixed (severity 2)",
+	[TIER.Warn]: "minimum confidence for a WARN finding — a similarity worth reviewing (severity 1)",
 });
 
 // ═══ 3. Gates that stop a duplicate ═════════════════════════════════════════
@@ -56,13 +69,17 @@ const VETO = Object.freeze({
 	ShortBody: "shortBody",
 	NoInterface: "noInterface",
 	PartAstFloor: "partAstFloor",
+	// The pair matched, but with too FEW pieces to call it a verdict: one or two
+	// repeating matched elements can never make a duplicate (or even a similar
+	// finding) — evidence needs MASS, not share.
+	ThinEvidence: "thinEvidence",
 });
 
-// The gates that apply to the DUPLICATE tier only; the last two apply to the
+// The gates that apply to the DUPLICATE tier only; the last three apply to the
 // similar tier and are listed separately so the decision reads as two rules
 // instead of one list with a comment.
-const DUPLICATE_GATES = Object.freeze([VETO.Small, VETO.Ast, VETO.FindLookup, VETO.Template, VETO.ReturnRole, VETO.ShortBody]);
-const SIMILAR_GATES = Object.freeze([VETO.NoInterface, VETO.PartAstFloor]);
+const DUPLICATE_GATES = Object.freeze([VETO.Small, VETO.Ast, VETO.FindLookup, VETO.Template, VETO.ReturnRole, VETO.ShortBody, VETO.ThinEvidence]);
+const SIMILAR_GATES = Object.freeze([VETO.NoInterface, VETO.PartAstFloor, VETO.ThinEvidence]);
 
 // ═══ 4. Weights, thresholds, gate limits ════════════════════════════════════
 // The four groups are weighted and averaged; the result is tiered against the
@@ -81,9 +98,9 @@ const DEFAULT_THRESHOLDS = Object.freeze({
 	// 0.75 cuts the band where four weak groups merely average out, and keeps every
 	// pair on which several groups AGREE. Set `thresholds` in the ESLint config to
 	// override it.
-	[TIER.Duplicate]: 0.75,
+	[TIER.Error]: 0.75,
 	// 0.65: the useful floor. Below it the groups disagree more than they agree.
-	[TIER.Similar]: 0.65,
+	[TIER.Warn]: 0.65,
 });
 
 const GATE_LIMITS = Object.freeze({
@@ -109,6 +126,11 @@ const GATE_LIMITS = Object.freeze({
 	// Interfaces that share nothing, on a small body, are a shape coincidence.
 	NO_INTERFACE_SIGNATURE: 0.3,
 	NO_INTERFACE_MAX_NODES: 12,
+	// Evidence MASS a pair must accumulate before any verdict at all. Three
+	// independent matched pieces is the floor: one or two repeating matched
+	// elements (a one-bin one-liner, a single call skeleton) never make a finding,
+	// however perfectly they correspond.
+	MIN_EVIDENCE_PIECES: 3,
 });
 
 // ═══ 4b. Evidence arithmetic limits ══════════════════════════════════════════
@@ -407,6 +429,25 @@ const KIND = Object.freeze({
 // The kinds in reading order — a report that lists them never invents an order.
 const KIND_LIST = Object.freeze(Object.values(KIND));
 
+// ═══ 9a2. Severity of each finding KIND ═════════════════════════════════════
+// A KIND says WHAT the finding is (a copy, a missing util, a trash one-liner);
+// its SEVERITY says HOW LOUD it is. The owner's map:
+//   part   → error (a block that IS a copy),
+//   missing → warn  (a recommendation to extract a shared util, not a copy),
+//   trash  → warn  (a recommendation to inline a valueless one-liner, not a copy).
+const KIND_SEVERITY = Object.freeze({
+	[KIND.Duplicate]: TIER.Error,
+	[KIND.Similar]: TIER.Warn,
+	[KIND.Part]: TIER.Error,
+	[KIND.Missing]: TIER.Warn,
+	[KIND.Cluster]: TIER.Error,
+	[KIND.Trash]: TIER.Warn,
+	[KIND.Dropped]: "off",
+});
+
+/** The ESLint severity ("error" / "warn" / "off") of a finding kind. */
+const severityOf = (kind) => KIND_SEVERITY[kind] ?? TIER.Warn;
+
 // ═══ 9b. Findings: codes (every sentence has one) ════════════════════════════
 const CODE = Object.freeze({
 	Duplicate: "duplicate",
@@ -551,6 +592,7 @@ export {
 	SIGNAL,
 	SIGNAL_ORDER,
 	TIER,
+	THRESHOLD_KEY_MEANINGS,
 	VETO,
 	DUPLICATE_GATES,
 	SIMILAR_GATES,
@@ -615,6 +657,8 @@ export {
 	// 9-13: findings, sides, diff, run
 	KIND,
 	KIND_LIST,
+	KIND_SEVERITY,
+	severityOf,
 	CODE,
 	WARN_PREFIX,
 	SIDE,

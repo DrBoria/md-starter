@@ -52,7 +52,7 @@ describe("entities pipeline", () => {
 
 		const dup = result.matches.find((m) => pairNames(m) === "UserAccountService|UserService");
 		expect(dup).toBeTruthy();
-		expect(dup.tier).toBe("duplicate");
+		expect(dup.tier).toBe("error");
 		expect(dup.decision.confidence).toBeGreaterThanOrEqual(0.85);
 		// reason must expose every signal
 		expect(dup.decision.reason).toMatch(/properties/);
@@ -68,7 +68,7 @@ describe("entities pipeline", () => {
 
 		const dup = result.matches.find((m) => pairNames(m) === "accountSchema|userSchema");
 		expect(dup).toBeTruthy();
-		expect(dup.tier).toBe("duplicate");
+		expect(dup.tier).toBe("error");
 	});
 
 	it("clusters similar entities and suggests the extraction they need", () => {
@@ -102,7 +102,7 @@ describe("entities pipeline", () => {
 		// joins the A–B cluster even though A–C was never compared directly.
 		const { clusterMatches } = require("../dist/matcher/cluster.js");
 		const ent = (name) => ({ id: `x:${name}`, name });
-		const link = (a, b, confidence) => ({ a: ent(a), b: ent(b), tier: "duplicate", decision: { confidence } });
+		const link = (a, b, confidence) => ({ a: ent(a), b: ent(b), tier: "error", decision: { confidence } });
 		const clusters = clusterMatches([link("A", "B", 0.9), link("B", "C", 0.88)]);
 
 		expect(clusters).toHaveLength(1);
@@ -199,7 +199,7 @@ describe("entities pipeline", () => {
 
 		const pair = result.matches.find((m) => pairNames(m) === "CATEGORIES|FLOW");
 		// Either not reported at all, or at most weakly similar.
-		if (pair) expect(pair.tier).toBe("similar");
+		if (pair) expect(pair.tier).toBe("warn");
 	});
 
 	it("discounts the properties signal when shared keys have different value types", () => {
@@ -256,7 +256,7 @@ describe("entities pipeline", () => {
 		const pair = result.matches.find((m) => pairNames(m) === "CHEN|REYES");
 		expect(pair).toBeTruthy();
 		expect(pair.decision.signals.properties.score).toBeLessThan(1);
-		expect(pair.tier).not.toBe("duplicate");
+		expect(pair.tier).not.toBe("error");
 	});
 
 	it("drops inheritance and usage pairs via filters", () => {
@@ -277,7 +277,7 @@ describe("entities pipeline", () => {
 	});
 
 	it("honors thresholds override (very high threshold removes duplicates)", () => {
-		const config = buildConfig({ thresholds: { duplicate: 0.99, extract: 0.98, similar: 0.97 } });
+		const config = buildConfig({ thresholds: { error: 0.99, extract: 0.98, warn: 0.97 } });
 		const result = main.run(config);
 
 		// Only the forced (fast-path) duplicates survive a 0.99 bar: store-model-copy
@@ -286,7 +286,7 @@ describe("entities pipeline", () => {
 		// The consolidated fixture root also carries the adversarial traps (e07,
 		// e11), the enum shapes, identical-objects, values and trees-orient — all
 		// of which contribute their own forced duplicates (15 pairs total).
-		const dups = result.matches.filter((m) => m.tier === "duplicate");
+		const dups = result.matches.filter((m) => m.tier === "error");
 		expect(dups.map(pairNames).sort()).toEqual([
 			"DAY_PALETTE|THEME_LIGHT",
 			"DocumentData|DocumentStoreModel",

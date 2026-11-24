@@ -1,6 +1,6 @@
 import { theme } from "@md-code/report-shared/theme";
-import React, { useMemo, useState } from "react";
-import { Badge, Empty, Panel, PanelHead, SearchBox, Stack, Subtle, Title } from "@md-code/components/report-ui";
+import React, { useEffect, useMemo, useState } from "react";
+import { Badge, Empty, Pagination, Panel, PanelHead, SearchBox, Stack, Subtle, Title } from "@md-code/components/report-ui";
 import { Layout, List, Item, ItemName, Ellipsis, Nav } from "./PairScreen.styles";
 import { Diff } from "../components/pair";
 import { buildHref } from "../utils/router";
@@ -14,9 +14,13 @@ import { conf, loc, shortPath } from "../utils/format";
 // one is marked, and prev/next are keyboard-ish links at the top. The address
 // still carries the id (`#/pair?id=…`), so a finding can be sent to a colleague.
 
+// One page of the list at a time; the pager walks the rest (no hard cap).
+const PAGE_SIZE = 100;
+
 /** One pair at full size: a filterable list of findings beside the current diff. */
 export const PairScreen = ({ data, params }) => {
 	const [filter, setFilter] = useState("");
+	const [page, setPage] = useState(0);
 	const findings = data.findings;
 	const pairsByFinding = useMemo(() => new Map(data.pairs.map((p) => [p.findingId, p])), [data.pairs]);
 	const groupsById = useMemo(() => {
@@ -33,6 +37,22 @@ export const PairScreen = ({ data, params }) => {
 	const prev = index > 0 ? visible[index - 1] : null;
 	const next = index >= 0 && index < visible.length - 1 ? visible[index + 1] : null;
 
+	const pageCount = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+	// A new filter starts the reader at the top of the new list.
+	useEffect(() => {
+		setPage(0);
+	}, [filter]);
+	// The current finding is always on screen: opening a deep link (or prev/next
+	// across a page boundary) jumps the list to the page that holds it.
+	useEffect(() => {
+		if (index >= 0) setPage(Math.floor(index / PAGE_SIZE));
+	}, [index]);
+	// A narrower filter can strand the reader past the last page: step back in.
+	useEffect(() => {
+		if (page > pageCount - 1) setPage(pageCount - 1);
+	}, [page, pageCount]);
+	const pageRows = visible.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+
 	return (
 		<Layout>
 			<Panel>
@@ -44,7 +64,7 @@ export const PairScreen = ({ data, params }) => {
 					{visible.length === 0 ? (
 						<Empty>Nothing matches.</Empty>
 					) : (
-						visible.slice(0, 400).map((finding) => (
+						pageRows.map((finding) => (
 							<Item key={finding.id} href={buildHref("pair", { id: finding.id })} $active={current && current.id === finding.id} $color={finding.color}>
 								<ItemName>
 									<Badge color={finding.color} nowrap>
@@ -60,7 +80,7 @@ export const PairScreen = ({ data, params }) => {
 						))
 					)}
 				</List>
-				{visible.length > 400 ? <Subtle>first 400 of {visible.length} — use the filter</Subtle> : null}
+				{visible.length > PAGE_SIZE ? <Pagination page={page} pageCount={pageCount} onChange={setPage} /> : null}
 			</Panel>
 			<Stack>
 				{current ? (

@@ -45,26 +45,29 @@ const signalOf = (key) => SIGNALS.find((s) => s.key === key) ?? SIGNALS[0];
 
 const signalColor = (key) => signalOf(key).color;
 
-// What each KIND of finding is, what colour it has, and what the reader is
-// asked to do about it. `action` is the verb of the repair, not the sentence.
+// What each KIND of finding IS, and the ESLint SEVERITY badge it wears. The
+// label is the severity word (Error red / Warning yellow) on every screen; the
+// KIND stays the internal grouping identity. The colour comes from the shared
+// report theme tokens: danger = red (#ff6b6b), warn = yellow (#fbbf24).
 const KINDS = {
-	[KIND.Duplicate]: { label: "Duplicate", color: "#ff6b6b", action: "use the canonical" },
-	[KIND.Similar]: { label: "Similar", color: "#fbbf24", action: "consider the canonical" },
-	[KIND.Part]: { label: "Partial duplicate", color: "#f78c6c", action: "reuse the canonical" },
-	[KIND.Missing]: { label: "Missing util", color: "#7fdbca", action: "extract one shared util" },
-	[KIND.Cluster]: { label: "Cross-file copy", color: "#ffd166", action: "extract to utils" },
-	[KIND.Trash]: { label: "Trash", color: "#95a1b3", action: "inline at the call site" },
+	[KIND.Duplicate]: { label: "Error", color: "#ff6b6b", action: "use the canonical" },
+	[KIND.Similar]: { label: "Warning", color: "#fbbf24", action: "consider the canonical" },
+	[KIND.Part]: { label: "Error", color: "#ff6b6b", action: "reuse the canonical" },
+	[KIND.Missing]: { label: "Warning", color: "#fbbf24", action: "extract one shared util" },
+	[KIND.Cluster]: { label: "Error", color: "#ff6b6b", action: "extract to utils" },
+	[KIND.Trash]: { label: "Warning", color: "#fbbf24", action: "inline at the call site" },
 	[KIND.Dropped]: { label: "Filtered out", color: "#6b7788", action: "none — a filter explained it away" },
 	unreadable: { label: "Not read", color: "#6b7788", action: "nothing — the file was skipped" },
 };
 
 const kindOf = (key) => KINDS[key] ?? KINDS[KIND.Similar];
 
-// The same kinds as a COUNTABLE list (a tile says "Duplicates: 130"). Plural on
-// purpose; the colour still comes from KINDS above.
+// The same kinds as a COUNTABLE list (a tile says "Errors: 130"). The two
+// severity-bearing tiles lead with the severity word; the rest stay descriptive
+// so the reader still knows WHY a warning fired.
 const KIND_TILES = Object.freeze([
-	{ key: KIND.Duplicate, label: "Duplicates" },
-	{ key: KIND.Similar, label: "Similar" },
+	{ key: KIND.Duplicate, label: "Errors" },
+	{ key: KIND.Similar, label: "Warnings" },
 	{ key: KIND.Part, label: "Partial duplicates" },
 	{ key: KIND.Missing, label: "Missing utils" },
 	{ key: KIND.Cluster, label: "Cross-file copies" },
@@ -73,8 +76,8 @@ const KIND_TILES = Object.freeze([
 ]);
 
 const TIER_LABEL = {
-	[TIER.Duplicate]: "Duplicate (confidence ≥ threshold)",
-	[TIER.Similar]: "Similar (below duplicate threshold)",
+	[TIER.Error]: "Error (confidence ≥ error threshold)",
+	[TIER.Warn]: "Warning (below error threshold)",
 	none: "Below every threshold",
 };
 

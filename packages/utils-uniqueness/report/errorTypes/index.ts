@@ -67,7 +67,7 @@ const pairFinding = (match, { inLayer }) => {
 	const decision = explain(match.decision, { nodes: match.app.nodes });
 	// The tier IS the verdict: `decide()` sets both, and a caller that only kept
 	// the tier (a test fixture, a replayed log) must not be re-read as "similar".
-	const duplicate = match.decision.isDuplicate || match.decision.tier === TIER.Duplicate;
+	const duplicate = match.decision.isError || match.decision.tier === TIER.Error;
 	const code = duplicate ? CODE.Duplicate : CODE.Similar;
 
 	return finding({

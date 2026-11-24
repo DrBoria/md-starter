@@ -21,7 +21,7 @@ const buildConfig = () =>
 	normalizeOptions({
 		root: pluginDir,
 		utilsFolder: CANON_ROOTS,
-		thresholds: { duplicate: 0.7, similar: 0.5 },
+		thresholds: { error: 0.7, warn: 0.5 },
 	});
 
 describe("boundary — duplicates vs NOT_duplicates", () => {
@@ -38,7 +38,7 @@ describe("boundary — duplicates vs NOT_duplicates", () => {
 			[],
 		);
 
-		const dupMatches = comp.matches.filter((m: any) => m.decision.tier === "duplicate");
+		const dupMatches = comp.matches.filter((m: any) => m.decision.tier === "error");
 		const byName = new Map(dupMatches.map((m: any) => [m.app.name, m]));
 
 		// Every renamed copy is a duplicate of the correct canonical.
@@ -50,7 +50,7 @@ describe("boundary — duplicates vs NOT_duplicates", () => {
 		// adjustVolume); the byName Map keeps only the LAST duplicate match, so
 		// assert the clamp pair SPECIFICALLY instead of whichever twin won.
 		const boundVsClamp = dupMatches.find((m: any) => m.app.name === "bound" && m.canon.name === "clamp");
-		expect(boundVsClamp?.decision.tier).toBe("duplicate");
+		expect(boundVsClamp?.decision.tier).toBe("error");
 		expect(byName.get("money")?.canon.name).toBe("formatMoney");
 		expect(byName.get("totalUp")?.canon.name).toBe("safeSum");
 		expect(byName.get("keyMap")?.canon.name).toBe("indexBy");
@@ -74,7 +74,7 @@ describe("boundary — duplicates vs NOT_duplicates", () => {
 			[],
 		);
 
-		const dupMatches = comp.matches.filter((m: any) => m.decision.tier === "duplicate");
+		const dupMatches = comp.matches.filter((m: any) => m.decision.tier === "error");
 		const byName = new Map(dupMatches.map((m: any) => [m.app.name, m]));
 
 		// `cash` is a byte-for-byte twin of `moneyOrNone` (all four signals
@@ -96,7 +96,7 @@ describe("boundary — duplicates vs NOT_duplicates", () => {
 			[],
 		);
 
-		const dupNames = new Set(comp.matches.filter((m: any) => m.decision.tier === "duplicate").map((m: any) => m.app.name));
+		const dupNames = new Set(comp.matches.filter((m: any) => m.decision.tier === "error").map((m: any) => m.app.name));
 
 		// None of the NOT_duplicates may be in the duplicate tier.
 		//
@@ -131,7 +131,7 @@ describe("boundary — duplicates vs NOT_duplicates", () => {
 			[],
 		);
 
-		const dupMatches = comp.matches.filter((m: any) => m.decision.tier === "duplicate");
+		const dupMatches = comp.matches.filter((m: any) => m.decision.tier === "error");
 		const byName = new Map(dupMatches.map((m: any) => [m.app.name, m]));
 
 		// `formatAtTimeCopy` is a renamed copy of `formatAtTime` — both are

@@ -23,6 +23,8 @@ const GATE_PHRASES = Object.freeze({
 	[VETO.ShortBody]: (d) => fill(PHRASES.vetoSmall, { nodes: d.nodes ?? GATE_LIMITS.SHORT_BODY_NODES }),
 	[VETO.NoInterface]: (d) => fill(PHRASES.vetoInterface, { score: num(d.signature) }),
 	[VETO.PartAstFloor]: (d) => fill(PHRASES.vetoAst, { score: num(d.ast), floor: floor(GATE_LIMITS.PART_AST_FLOOR) }),
+	// The law, in words: agreement on one or two elements is not a verdict.
+	[VETO.ThinEvidence]: () => `Too little evidence: the pair matched with fewer than ${GATE_LIMITS.MIN_EVIDENCE_PIECES} independent pieces, and one or two repeating matched elements can never make a duplicate.`,
 });
 
 const gatePhrase = (veto, context) => {

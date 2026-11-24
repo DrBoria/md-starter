@@ -33,6 +33,13 @@ module.exports = [
         rawHtml: true,
         parts: true,
       }],
+      // warn tier → severity 1 (yellow). ESLint fixes severity per RULE.
+      "md-code/duplicate-component-warn": ["warn", {
+        componentsFolder: ["src/ui/atoms", "src/ui/formation", "src/ui/partials"],
+        tsconfig: "src/ui/tsconfig.json",
+        rawHtml: true,
+        parts: true,
+      }],
     },
   },
 ];
@@ -50,11 +57,13 @@ bunx component-uniqueness
 
 ## What it reports
 
-| messageId | Fires when |
-| --- | --- |
-| `duplicateComponent` | A component duplicates a canonical one |
-| `rawHtml` | A raw element (`button`, `input`, `a`, …) should be a canonical component. Needs `rawHtml: true`. Not applied inside `componentsFolder` |
-| `partOfComponent` | A block inside a component duplicates a canonical one. Needs `parts: true` |
+| messageId | Fires when | Severity |
+| --- | --- | --- |
+| `duplicateComponent` | A component copies a canonical one | error (2) |
+| `rawHtml` | A raw element (`button`, `input`, `a`, …) should be a canonical component. Needs `rawHtml: true`. Not applied inside `componentsFolder` | warn (1) |
+| `partOfComponent` | A block inside a component copies a canonical one. Needs `parts: true` | error (2) |
+
+The report badges speak the same vocabulary: a copied component is **Error (red)**, a recommendation (similar / missing / raw HTML) is a **Warning (yellow)**.
 
 A component that already renders the canonical one is a usage, not a duplicate, and is skipped.
 
@@ -72,7 +81,7 @@ A component that already renders the canonical one is a usage, not a duplicate, 
 | `ignoreDirs` | `node_modules`, `dist`, `build` | Added to the defaults |
 | `exts` | `.tsx` `.ts` `.jsx` `.js` | File extensions |
 | `weights` | name 0.10, structure 0.4, styles 0.15, behavior 0.15, a11y 0.1, framework 0.1 | Signal weights |
-| `thresholds` | duplicate 0.4, similar 0.2 | Confidence cut-offs |
+| `thresholds` | `{ error: 0.4, warn: 0.2 }` | Confidence cut-offs. Only `error` and `warn` exist; when they are equal every finding that passes is an `error`. An unknown/old key is a hard error listing the accepted keys and what each means. |
 
 ## CLI
 
@@ -92,7 +101,7 @@ Options are read from the rule in `eslint.config.js`.
 | `--out <file>` | Catalog path |
 | `--include a.tsx:b.tsx` | Only scan matching app files |
 | `--ignore-dirs a:b` | Extra directories to skip |
-| `--thresholds dup:sim` | Confidence cut-offs, e.g. `0.4:0.2` |
+| `--thresholds error:warn` | Confidence cut-offs, e.g. `0.4:0.2` |
 | `--raw-html` | Also report raw HTML that should be a canonical component |
 | `--parts` | Also report blocks inside components that duplicate a canonical |
 | `--config file` | Read rule options from a specific `eslint.config.js` or options file |

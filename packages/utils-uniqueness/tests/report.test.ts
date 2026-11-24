@@ -22,9 +22,9 @@ const buildComp = () => ({
 	canonCount: 5,
 	// 1 app duplicate + 1 app similar + 1 LAYER duplicate (inside utilsFolder).
 	matches: [
-		match("app/x.ts", "utils/u.ts", "duplicate"),
-		match("app/y.ts", "utils/u.ts", "similar"),
-		match("utils/a.ts", "utils/b.ts", "duplicate"),
+		match("app/x.ts", "utils/u.ts", "error"),
+		match("app/y.ts", "utils/u.ts", "warn"),
+		match("utils/a.ts", "utils/b.ts", "error"),
 	],
 	dropped: [],
 	missingClusters: [],
@@ -46,9 +46,9 @@ describe("renderUtilsReport — header must agree with the sections", () => {
 		const header = md.split("\n").find((l) => l.startsWith("Found "));
 		expect(header).toBeDefined();
 		// The Duplicate section shows exactly 1 app duplicate.
-		expect(md).toContain("## Duplicate (confidence ≥ threshold) (1)");
-		// The header must therefore also say 1 duplicate, not 2.
-		expect(header).toContain("Found 1 duplicate util(s)");
+		expect(md).toContain("## Error (confidence ≥ error threshold) (1)");
+		// The header must therefore also say 1 error, not 2.
+		expect(header).toContain("Found 1 error util(s)");
 	});
 
 	it("counts trash members consistently with the trash section", () => {

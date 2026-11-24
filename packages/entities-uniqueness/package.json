@@ -42,6 +42,7 @@
     "prepublishOnly": "npm run build && vitest run --no-file-parallelism"
   },
   "dependencies": {
+    "@md-code/utils": "^0.0.2",
     "@reduxjs/toolkit": "^2.13.0",
     "class-validator": "^0.15.1",
     "minimatch": "^9.0.4",

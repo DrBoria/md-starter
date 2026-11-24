@@ -10,6 +10,7 @@
 
 import { score } from "../../../matcher/values";
 import { leavesOf, sourceText } from "./leaf-paths";
+import { ignoredOf } from "../effective";
 
 // One row per value of the union of two closed sets. `left`/`right` carry the
 // value TEXT so the view can locate and paint the exact word.
@@ -27,25 +28,71 @@ const setRows = (setA, setB) => {
 
 // Pair two objects' entries: shared keys by name; when (almost) no key is
 // shared and the arity agrees, positionally — the matcher's renamed-copy rule.
-const entryPairs = (a, b) => {
+// Position is a correspondence only when BOTH objects carry at least one REAL
+// value leaf (see matcher/values.ts): a pair of ref-only trees must not be
+// zipped positionally.
+const hasRealValueLeaf = (node) => {
+	if (node == null || typeof node !== "object") return false;
+	if (node.kind === "primitive" || node.kind === "opaque") return true;
+	if (node.kind === "array") return (node.items || []).some(hasRealValueLeaf);
+	if (node.kind === "object") return Object.values(node.entries || {}).some(hasRealValueLeaf);
+
+	return false;
+};
+
+const entryPairs = (a, b, ignored: Set<string>) => {
 	const A = a.entries || {};
 	const B = b.entries || {};
-	const keysA = Object.keys(A);
-	const keysB = Object.keys(B);
+	// Ignored member names are not compared, so they are removed from BOTH sides
+	// before pairing — they never become a row, shared or positional.
+	const keysA = Object.keys(A).filter((k) => !ignored.has(k));
+	const keysB = Object.keys(B).filter((k) => !ignored.has(k));
 	const shared = keysA.filter((k) => Object.prototype.hasOwnProperty.call(B, k));
-	if (keysA.length === keysB.length && keysA.length > 0 && shared.length * 2 < keysA.length) return keysA.map((k, i) => [k, keysB[i], A[k], B[keysB[i]]]);
+	if (keysA.length === keysB.length && keysA.length > 0 && shared.length * 2 < keysA.length && hasRealValueLeaf(a) && hasRealValueLeaf(b)) return keysA.map((k, i) => [k, keysB[i], A[k], B[keysB[i]]]);
 	const keys = [...new Set([...keysA, ...keysB])];
 
 	return keys.map((k) => [k, k, A[k] ?? null, B[k] ?? null]);
+};
+
+// The first object KEY of a leaf path ('a.b[0]' → 'a') — the member name the
+// value belongs to, which is what the ignore list names.
+const firstKeyOf = (path: string): string => String(path).split(/[.[]/)[0] ?? "";
+
+// A leaf whose counterpart is an unresolved reference is UNIQUE (green stub):
+// it has no value twin, so it is never drawn as a red value pair.
+const pushSideLeaves = (side, node, prefix, out, ignored: Set<string>) => {
+	const textOf = (leaf) => (leaf.kind === "primitive" ? String(leaf.value) : leaf.kind === "function" ? "ƒ" : String(leaf.text));
+	const push = (path, text) => {
+		if (!text || text === "ƒ") return;
+		out.push({ name: path, leftPath: side === "left" ? path : "", rightPath: side === "right" ? path : "", left: side === "left" ? { text } : null, right: side === "right" ? { text } : null, shared: false, same: false });
+	};
+	if (node != null && typeof node === "object" && ["primitive", "opaque", "function"].includes(node.kind)) {
+		push(prefix, textOf(node));
+
+		return;
+	}
+	for (const leaf of leavesOf(node)) {
+		if (ignored.has(firstKeyOf(leaf.path))) continue;
+		push(prefix ? `${prefix}.${leaf.path}` : leaf.path, leaf.text);
+	}
 };
 
 // Walk two trees together, emitting one row per leaf pair under the LEFT path
 // (the display address). Each side keeps its OWN leaf path (`leftPath` /
 // `rightPath`) so a renamed copy's links can anchor on the right side's own
 // declaration line, not on the left side's key.
-const pairLeaves = (a, b, prefix, rightPrefix, out) => {
+const pairLeaves = (a, b, prefix, rightPrefix, out, ignored: Set<string>) => {
 	const leaf = (node) => node != null && typeof node === "object" && ["primitive", "opaque", "function"].includes(node.kind);
 	const textOf = (node) => (node == null ? null : node.kind === "primitive" ? String(node.value) : node.kind === "function" ? "ƒ" : String(node.text));
+	// An unresolved reference holds no value: it never pairs. Both sides
+	// unresolved → nothing to show; one side unresolved → the real side is a
+	// unique row (green stub), never a red value correspondence.
+	if (a?.kind === "unresolved" || b?.kind === "unresolved") {
+		if (a?.kind !== "unresolved" && a != null) pushSideLeaves("left", a, prefix, out, ignored);
+		if (b?.kind !== "unresolved" && b != null) pushSideLeaves("right", b, rightPrefix, out, ignored);
+
+		return out;
+	}
 	if (leaf(a) || leaf(b) || a == null || b == null) {
 		const left = textOf(a);
 		const right = textOf(b);
@@ -55,20 +102,26 @@ const pairLeaves = (a, b, prefix, rightPrefix, out) => {
 	}
 	if (a.kind === "array" && b.kind === "array") {
 		const len = Math.max((a.items || []).length, (b.items || []).length);
-		for (let i = 0; i < len; i += 1) pairLeaves((a.items || [])[i] ?? null, (b.items || [])[i] ?? null, `${prefix}[${i}]`, `${rightPrefix}[${i}]`, out);
+		for (let i = 0; i < len; i += 1) pairLeaves((a.items || [])[i] ?? null, (b.items || [])[i] ?? null, `${prefix}[${i}]`, `${rightPrefix}[${i}]`, out, ignored);
 
 		return out;
 	}
 	if (a.kind === "object" && b.kind === "object") {
-		for (const [ka, kb, va, vb] of entryPairs(a, b)) {
-			pairLeaves(va, vb, prefix ? `${prefix}.${ka}` : ka, kb == null ? "" : rightPrefix ? `${rightPrefix}.${kb}` : kb, out);
+		for (const [ka, kb, va, vb] of entryPairs(a, b, ignored)) {
+			pairLeaves(va, vb, prefix ? `${prefix}.${ka}` : ka, kb == null ? "" : rightPrefix ? `${rightPrefix}.${kb}` : kb, out, ignored);
 		}
 
 		return out;
 	}
 	// Different container kinds: each side's leaves stand alone.
-	for (const l of leavesOf(a)) out.push({ name: prefix ? `${prefix}.${l.path}` : l.path, leftPath: prefix ? `${prefix}.${l.path}` : l.path, rightPath: "", left: { text: l.text }, right: null, shared: false, same: false });
-	for (const l of leavesOf(b)) out.push({ name: rightPrefix ? `${rightPrefix}.${l.path}` : l.path, leftPath: "", rightPath: rightPrefix ? `${rightPrefix}.${l.path}` : l.path, left: null, right: { text: l.text }, shared: false, same: false });
+	for (const l of leavesOf(a)) {
+		if (ignored.has(firstKeyOf(l.path))) continue;
+		out.push({ name: prefix ? `${prefix}.${l.path}` : l.path, leftPath: prefix ? `${prefix}.${l.path}` : l.path, rightPath: "", left: { text: l.text }, right: null, shared: false, same: false });
+	}
+	for (const l of leavesOf(b)) {
+		if (ignored.has(firstKeyOf(l.path))) continue;
+		out.push({ name: rightPrefix ? `${rightPrefix}.${l.path}` : l.path, leftPath: "", rightPath: rightPrefix ? `${rightPrefix}.${l.path}` : l.path, left: null, right: { text: l.text }, shared: false, same: false });
+	}
 
 	return out;
 };
@@ -86,7 +139,8 @@ const build = (left, right, opts = {}) => {
 	const ta = left.valueTree ?? null;
 	const tb = right.valueTree ?? null;
 	if (ta == null || tb == null) return { form: null, rows: [], sharedCount: 0, score: signal.score, hasEvidence: signal.hasEvidence, evidence: signal.evidence };
-	const rows = pairLeaves(ta, tb, "", "", []).map((row) => ({
+	const ignored = ignoredOf(opts);
+	const rows = pairLeaves(ta, tb, "", "", [], ignored).map((row) => ({
 		...row,
 		left: row.left == null ? null : { text: sourceText(row.left.text) },
 		right: row.right == null ? null : { text: sourceText(row.right.text) },

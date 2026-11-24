@@ -57,9 +57,9 @@ const resolveThresholds = (override) => {
 	const o = override || {};
 
 	return {
-		duplicate: o.duplicate ?? DEFAULT_THRESHOLDS.duplicate,
+		error: o.error ?? DEFAULT_THRESHOLDS.error,
 		extract: o.extract ?? DEFAULT_THRESHOLDS.extract,
-		similar: o.similar ?? DEFAULT_THRESHOLDS.similar,
+		warn: o.warn ?? DEFAULT_THRESHOLDS.warn,
 	};
 };
 
@@ -122,8 +122,8 @@ const isIdenticalShape = (a, b, signals) => {
 	if (typeof nameScore !== "number" || nameScore < 0.6) return null;
 
 	return {
-		isDuplicate: true,
-		tier: "duplicate",
+		isError: true,
+		tier: "error",
 		confidence: 0.92,
 		reason: `identical shape: ${a.name} and ${b.name} have the same properties and types`,
 	};
@@ -143,8 +143,8 @@ const sameValueSet = (a, b) => {
 	if (!A.every((v) => setB.has(v))) return null;
 
 	return {
-		isDuplicate: true,
-		tier: "duplicate",
+		isError: true,
+		tier: "error",
 		confidence: 0.95,
 		reason: `same value set: ${a.name} and ${b.name} stand for the same ${A.length} value(s)`,
 	};
@@ -161,7 +161,7 @@ const decide = (a, b, { signals, weights: rawWeights, thresholds: rawThresholds 
 	const alias = aliasPair(a, b);
 	if (alias) {
 		return {
-			isDuplicate: false,
+			isError: false,
 			confidence: 0.9,
 			tier: "alias",
 			reason: `alias: ${alias.alias.name} is an alias of ${alias.target.name} — inheritance, not duplication`,
@@ -186,9 +186,9 @@ const decide = (a, b, { signals, weights: rawWeights, thresholds: rawThresholds 
 		const store = a.storeModel ? a : b;
 		const conf = Math.min(0.95, round(0.5 * storeCopy.evidence.overlap + 0.5 * storeCopy.evidence.typeAgreement + 0.45));
 		return {
-			isDuplicate: true,
+			isError: true,
 			confidence: conf,
-			tier: "duplicate",
+			tier: "error",
 			reason: `store-model copy: ${type.name} duplicates the shape of store model ${store.name} (overlap ${storeCopy.evidence.overlap.toFixed(2)}, typeAgreement ${storeCopy.evidence.typeAgreement.toFixed(2)})`,
 			signals: sig,
 			contributions: { ...zero, properties: storeCopy.score },
@@ -204,9 +204,9 @@ const decide = (a, b, { signals, weights: rawWeights, thresholds: rawThresholds 
 	const valuesIdentical = valuesEvidence && valuesEvidence.identical;
 	if (valuesIdentical) {
 		return {
-			isDuplicate: true,
+			isError: true,
 			confidence: 0.93,
-			tier: "duplicate",
+			tier: "error",
 			reason: `renamed copy: ${a.name} and ${b.name} hold identical values under different names`,
 			signals: sig,
 			contributions: { ...zero, values: 1 },
@@ -234,12 +234,12 @@ const decide = (a, b, { signals, weights: rawWeights, thresholds: rawThresholds 
 	if (valuesEvidence && !structuralEvidence) {
 		const vScore = sig.values.score ?? 0;
 		let vTier = null;
-		if (vScore >= thresholds.duplicate) vTier = "duplicate";
+		if (vScore >= thresholds.error) vTier = "error";
 		else if (vScore >= thresholds.extract) vTier = "extract";
-		else if (vScore >= thresholds.similar) vTier = "similar";
+		else if (vScore >= thresholds.warn) vTier = "warn";
 		if (vTier) {
 			return {
-				isDuplicate: vTier === "duplicate",
+				isError: vTier === "error",
 				confidence: round(vScore),
 				tier: vTier,
 				reason: `values-only pair: ${a.name} and ${b.name} share ${vScore.toFixed(2)} of their values (no structural identity)`,
@@ -255,7 +255,7 @@ const decide = (a, b, { signals, weights: rawWeights, thresholds: rawThresholds 
 	const identical = valuesDiffer ? null : isIdenticalShape(a, b, sig);
 	if (identical) {
 		return {
-			isDuplicate: true,
+			isError: true,
 			confidence: identical.confidence,
 			tier: identical.tier,
 			reason: identical.reason,
@@ -290,14 +290,14 @@ const decide = (a, b, { signals, weights: rawWeights, thresholds: rawThresholds 
 	const confidence = round(Object.values(contributions).reduce((sum: number, v: any) => sum + v, 0));
 
 	let tier = null;
-	if (confidence >= thresholds.duplicate) tier = "duplicate";
+	if (confidence >= thresholds.error) tier = "error";
 	else if (confidence >= thresholds.extract) tier = "extract";
-	else if (confidence >= thresholds.similar) tier = "similar";
+	else if (confidence >= thresholds.warn) tier = "warn";
 
 	// Comparable values that DIFFER veto a duplicate: same field names/types with
 	// different contents is two entities that share a shape, not a copy. The pair
 	// may still be an extraction candidate / similar, but never a duplicate.
-	if (valuesDiffer && tier === "duplicate") tier = "extract";
+	if (valuesDiffer && tier === "error") tier = "extract";
 
 	const reason =
 		`confidence ${confidence.toFixed(2)} ` +
@@ -306,7 +306,7 @@ const decide = (a, b, { signals, weights: rawWeights, thresholds: rawThresholds 
 		(evidencing.length < IDENTITY_KEYS.length ? ` [evidence: ${[...evidencing, NAME_KEY].join(", ")}]` : "");
 
 	return {
-		isDuplicate: tier === "duplicate",
+		isError: tier === "error",
 		confidence,
 		tier,
 		reason,

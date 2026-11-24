@@ -51,7 +51,7 @@ describe("CLI", () => {
 		const md = readReport(report);
 
 		expect(md).toContain("# Entity similarity report");
-		expect(md).toContain("## High-confidence duplicates");
+		expect(md).toContain("## Error (confidence ≥ error threshold)");
 		expect(md).toContain("| UserService |");
 		expect(md).toContain("| userSchema |");
 		expect(md).toContain("## Cross-file copies");

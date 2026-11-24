@@ -26,7 +26,7 @@ const buildConfig = () =>
 	normalizeOptions({
 		root: pluginDir,
 		utilsFolder: CANON_ROOTS,
-		thresholds: { duplicate: 0.7, similar: 0.5 },
+		thresholds: { error: 0.7, warn: 0.5 },
 	});
 
 const run = async () => {
@@ -46,7 +46,7 @@ const run = async () => {
 describe("ground truth — real-run findings, replicated in test data", () => {
 	it("flags parseDay as a duplicate of parseDayParam (TRUE, 0.91 in the real run)", async () => {
 		const comp = await run();
-		const dupMatches = comp.matches.filter((m: any) => m.decision.tier === "duplicate" && m.app.name === "parseDay");
+		const dupMatches = comp.matches.filter((m: any) => m.decision.tier === "error" && m.app.name === "parseDay");
 
 		// The best (highest-confidence) duplicate match must be parseDayParam.
 		const best = dupMatches.sort((a: any, b: any) => b.decision.confidence - a.decision.confidence)[0];
@@ -56,7 +56,7 @@ describe("ground truth — real-run findings, replicated in test data", () => {
 
 	it("does NOT flag parseDay as a duplicate of formatIsoDay (inverse operation, 0.88 in the real run)", async () => {
 		const comp = await run();
-		const dupMatches = comp.matches.filter((m: any) => m.decision.tier === "duplicate");
+		const dupMatches = comp.matches.filter((m: any) => m.decision.tier === "error");
 
 		const hit = dupMatches.find((m: any) => m.app.name === "parseDay" && m.canon.name === "formatIsoDay");
 		expect(hit).toBeUndefined();
@@ -64,14 +64,14 @@ describe("ground truth — real-run findings, replicated in test data", () => {
 
 	it("does NOT flag teamKeyByValue as a duplicate of enumKeys (FP, 0.77 in the real run)", async () => {
 		const comp = await run();
-		const dupNames = new Set(comp.matches.filter((m: any) => m.decision.tier === "duplicate").map((m: any) => m.app.name));
+		const dupNames = new Set(comp.matches.filter((m: any) => m.decision.tier === "error").map((m: any) => m.app.name));
 
 		expect(dupNames.has("teamKeyByValue")).toBe(false);
 	});
 
 	it("does NOT flag contactTypes as a duplicate of enumValues (FP, 0.76 in the real run)", async () => {
 		const comp = await run();
-		const dupNames = new Set(comp.matches.filter((m: any) => m.decision.tier === "duplicate").map((m: any) => m.app.name));
+		const dupNames = new Set(comp.matches.filter((m: any) => m.decision.tier === "error").map((m: any) => m.app.name));
 
 		expect(dupNames.has("contactTypes")).toBe(false);
 	});

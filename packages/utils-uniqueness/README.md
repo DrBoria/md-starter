@@ -19,7 +19,7 @@ A candidate is compared against every canonical util on four groups of criteria,
 | **AST** | Subtree multiset hashing + Jaccard similarity, and a structural sequence compared with Levenshtein |
 | **Control flow** | The control-flow graph and a def-use summary |
 
-Each group produces a score in `0..1`; the four are combined into a single confidence with configurable weights, then cut into `duplicate` / `similar` tiers.
+Each group produces a score in `0..1`; the four are combined into a single confidence with configurable weights, then cut into two ESLint **severity** tiers: `error` (red) and `warn` (yellow). The old `duplicate` / `similar` wording is gone — a *kind* of finding still has a name, but a *tier* is a severity.
 
 ## Quick start
 
@@ -36,7 +36,14 @@ module.exports = [
     files: ["src/**/*.{ts,tsx}"],
     plugins: { "md-code": plugin },
     rules: {
+      // error tier → severity 2 (red).
       "md-code/utils-uniqueness": ["error", {
+        utilsFolder: ["src/utils", "core/utils"],
+        parts: true,
+      }],
+      // warn tier → severity 1 (yellow). ESLint fixes severity per RULE, so the
+      // warn tier is a second rule; enable it to see the yellow findings.
+      "md-code/utils-uniqueness-warn": ["warn", {
         utilsFolder: ["src/utils", "core/utils"],
         parts: true,
       }],
@@ -57,10 +64,13 @@ bunx md-code-utils-uniqueness
 
 ## What it reports
 
-| messageId | Fires when |
-| --- | --- |
-| `duplicateUtil` | An exported util duplicates a canonical one |
-| `partOfUtil` | A block inside a function duplicates a canonical util. Needs `parts: true` |
+| messageId | Fires when | Severity |
+| --- | --- | --- |
+| `duplicateUtil` | An exported util duplicates a canonical one | error (2) |
+| `similarUtil` | An exported util resembles a canonical one | warn (1) |
+| `partOfUtil` | A block inside a function duplicates a canonical util. Needs `parts: true` | error (2) |
+
+The **kind** of a finding (duplicate, partial, missing util, cross-file copy, trash one-liner) keeps its own name; its **severity** is `error` for a copy (duplicate, partial, cross-file) and `warn` for a recommendation (similar, missing util, trash one-liner).
 
 A function that already calls the canonical util is a usage, not a duplicate, and is skipped.
 
@@ -76,7 +86,7 @@ A function that already calls the canonical util is a usage, not a duplicate, an
 | `ignoreDirs` | `node_modules`, `dist`, `build` | Added to the defaults |
 | `exts` | `.ts` `.tsx` `.js` `.jsx` | File extensions |
 | `weights` | signature 0.2, structure 0.3, ast 0.35, controlFlow 0.25 | Signal weights |
-| `thresholds` | duplicate 0.75, similar 0.65 | Confidence cut-offs |
+| `thresholds` | `{ error: 0.75, warn: 0.65 }` | Confidence cut-offs. Only the keys `error` and `warn` exist; when they are **equal** every finding that passes is an `error` (never all-warn). An unknown/old key is a hard error that lists the accepted keys and what each means. |
 
 ## CLI
 
@@ -96,7 +106,7 @@ Options are read from the rule in `eslint.config.js`.
 | `--out <file>` | Catalog path |
 | `--include a.ts:b.ts` | Only scan matching app files |
 | `--ignore-dirs a:b` | Extra directories to skip |
-| `--thresholds dup:sim` | Confidence cut-offs, e.g. `0.75:0.65` |
+| `--thresholds error:warn` | Confidence cut-offs, e.g. `0.75:0.65` |
 | `--parts` | Also report blocks inside functions that duplicate a canonical util |
 | `--config file` | Read rule options from a specific `eslint.config.js` or options file |
 | `--min-cluster N` | Min app utils matching one canonical to flag it as a missing util (default 3) |
@@ -113,7 +123,7 @@ The package is a five-stage pipeline that mirrors `@md-code/component-uniqueness
 playgrounds/typescript.js   parse functions + blocks into descriptors
 normalize/                  signature · tree · control-flow · ast · candidate
 matcher/                    one matcher per group → {score, evidence}
-decision-maker.js           weighted confidence → duplicate / similar tier
+decision-maker.js           weighted confidence → error / warn severity tier
 filter/                     drop usages, drop no-structure, cluster missing utils
 report.js                   Markdown report
 ```

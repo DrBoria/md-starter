@@ -58,22 +58,25 @@ const signalOf = (key) => SIGNALS.find((s) => s.key === key) ?? SIGNALS[0];
 
 const signalColor = (key) => signalOf(key).color;
 
-// What each KIND of finding is, its colour, and the repair verb.
+// What each KIND of finding IS, and the ESLint SEVERITY badge it wears. A copied
+// component (duplicate / copied part) is an ERROR (red); similar / missing / raw
+// HTML are WARNINGS (yellow). Colours are the report theme tokens (danger/warn).
 const KINDS = {
-	[KIND.Duplicate]: { label: "Duplicate", color: "#ff6b6b", action: "use the canonical component" },
-	[KIND.Similar]: { label: "Similar", color: "#fbbf24", action: "consider unifying" },
-	[KIND.Missing]: { label: "Missing component", color: "#f0a35e", action: "extract a shared component" },
-	[KIND.RawHtml]: { label: "Raw HTML", color: "#7fdbca", action: "replace with the canonical component" },
-	[KIND.Part]: { label: "Copied part", color: "#9aa7ff", action: "reuse the canonical component" },
+	[KIND.Duplicate]: { label: "Error", color: "#ff6b6b", action: "use the canonical component" },
+	[KIND.Similar]: { label: "Warning", color: "#fbbf24", action: "consider unifying" },
+	[KIND.Missing]: { label: "Warning", color: "#fbbf24", action: "extract a shared component" },
+	[KIND.RawHtml]: { label: "Warning", color: "#fbbf24", action: "replace with the canonical component" },
+	[KIND.Part]: { label: "Error", color: "#ff6b6b", action: "reuse the canonical component" },
 	[KIND.Dropped]: { label: "Filtered out", color: "#6b7788", action: "none — a filter explained it away" },
 };
 
 const kindOf = (key) => KINDS[key] ?? KINDS[KIND.Similar];
 
-// The same kinds as a COUNTABLE list (a tile says "Duplicates: 12").
+// The same kinds as a COUNTABLE list (a tile says "Errors: 12"). The two error
+// tiles carry the severity word; the rest stay descriptive.
 const KIND_TILES = Object.freeze([
-	{ key: KIND.Duplicate, label: "Duplicates" },
-	{ key: KIND.Similar, label: "Similar" },
+	{ key: KIND.Duplicate, label: "Errors" },
+	{ key: KIND.Similar, label: "Warnings" },
 	{ key: KIND.Missing, label: "Missing components" },
 	{ key: KIND.RawHtml, label: "Raw HTML" },
 	{ key: KIND.Part, label: "Copied parts" },
@@ -81,8 +84,8 @@ const KIND_TILES = Object.freeze([
 ]);
 
 const TIER_LABEL = {
-	[TIER.Duplicate]: "High-confidence duplicates (confidence ≥ duplicate threshold)",
-	[TIER.Similar]: "Weak similarity (similar ≤ confidence < duplicate)",
+	[TIER.Error]: "Error (confidence ≥ error threshold)",
+	[TIER.Warn]: "Warning (warn ≤ confidence < error)",
 	none: "Below every threshold",
 };
 

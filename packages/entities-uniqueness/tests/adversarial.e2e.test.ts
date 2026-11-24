@@ -59,11 +59,16 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as { traps: T
 
 const pairKey = (a: string, b: string) => [a, b].sort().join("::");
 
-// The harness verdict rules (adversarial/run.cjs), verbatim.
+// The harness verdict rules (adversarial/run.cjs), verbatim, remapped to the
+// severity vocabulary: duplicate → error, similar → warn|extract|error.
 const verdict = (expect: string, tiers: string[]): "PASS" | "MISS" | "FAIL" => {
-	if (expect === "none") return tiers.includes("duplicate") ? "FAIL" : "PASS";
-	if (expect === "similar") return tiers.some((t) => ["similar", "extract", "duplicate"].includes(t)) ? "PASS" : "MISS";
-	if (expect === "extract") return tiers.some((t) => ["extract", "duplicate"].includes(t)) ? "PASS" : "MISS";
+	const isError = tiers.includes("error");
+	const isExtract = tiers.includes("extract");
+	const isWarn = tiers.includes("warn");
+	if (expect === "none") return isError ? "FAIL" : "PASS";
+	if (expect === "similar") return isWarn || isExtract || isError ? "PASS" : "MISS";
+	if (expect === "extract") return isExtract || isError ? "PASS" : "MISS";
+	if (expect === "duplicate") return isError ? "PASS" : "MISS";
 
 	return tiers.includes(expect) ? "PASS" : "MISS";
 };

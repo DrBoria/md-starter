@@ -58,7 +58,7 @@ describe("byte-identical object literals in the same file are duplicates", () =>
 		const signals = matchSignals(a, b, {});
 		const decision = decide(a, b, { signals, weights, thresholds });
 		expect(decision.confidence).toBeGreaterThanOrEqual(0.85);
-		expect(decision.tier).toBe("duplicate");
+		expect(decision.tier).toBe("error");
 	});
 });
 
@@ -84,6 +84,6 @@ describe("byte-identical object literals in DIFFERENT files are duplicates", () 
 		const signals = matchSignals(a, b, {});
 		const decision = decide(a, b, { signals, weights, thresholds });
 		expect(decision.confidence).toBeGreaterThanOrEqual(0.85);
-		expect(decision.tier).toBe("duplicate");
+		expect(decision.tier).toBe("error");
 	});
 });

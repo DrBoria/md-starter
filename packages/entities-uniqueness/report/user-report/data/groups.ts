@@ -82,7 +82,7 @@ const buildGroups = (findings) => {
 			count: members.length,
 			maxConfidence: confidences.length ? Math.max(...confidences) : null,
 			minConfidence: confidences.length ? Math.min(...confidences) : null,
-			duplicates: members.filter((m) => m.tier === TIER.Duplicate).length,
+			duplicates: members.filter((m) => m.tier === TIER.Error).length,
 		};
 	});
 

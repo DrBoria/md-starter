@@ -71,7 +71,7 @@ describe("TypeAliasDeclaration extraction (MST fixture)", () => {
 		const signals = matchSignals(pretty, data, {});
 		const decision = decide(pretty, data, { signals });
 
-		expect(decision.isDuplicate).toBe(false);
+		expect(decision.isError).toBe(false);
 		expect(decision.tier).toBe("alias");
 		expect(decision.reason).toMatch(/alias/);
 		// The alias fact is carried by the inheritance signal, not by name overlap.
@@ -86,8 +86,8 @@ describe("TypeAliasDeclaration extraction (MST fixture)", () => {
 		const signals = matchSignals(data, store, {});
 		const decision = decide(data, store, { signals });
 
-		expect(decision.isDuplicate).toBe(true);
-		expect(decision.tier).toBe("duplicate");
+		expect(decision.isError).toBe(true);
+		expect(decision.tier).toBe("error");
 		expect(decision.confidence).toBeGreaterThanOrEqual(0.85);
 		expect(decision.reason).toMatch(/store-model copy/);
 	});
@@ -109,18 +109,18 @@ describe("full pipeline over the new fixtures", () => {
 		const aliasDup = result.matches.find((m) => pairNames(m) === "DocumentData|PrettyModelData");
 		expect(aliasDup).toBeTruthy();
 		expect(aliasDup.tier).toBe("alias");
-		expect(aliasDup.decision.isDuplicate).toBe(false);
+		expect(aliasDup.decision.isError).toBe(false);
 
 		const copyDup = result.matches.find((m) => pairNames(m) === "DocumentData|DocumentStoreModel");
 		expect(copyDup).toBeTruthy();
-		expect(copyDup.tier).toBe("duplicate");
+		expect(copyDup.tier).toBe("error");
 		expect(copyDup.decision.confidence).toBeGreaterThanOrEqual(0.85);
 	});
 
 	it("flags the apollo-style identical type shapes as duplicates", () => {
 		const dup = result.matches.find((m) => pairNames(m) === "TokenQuery|TokenQueryCopy");
 		expect(dup).toBeTruthy();
-		expect(dup.tier).toBe("duplicate");
+		expect(dup.tier).toBe("error");
 	});
 
 	it("does not flag the two keystone list() schemas as duplicates of each other", () => {

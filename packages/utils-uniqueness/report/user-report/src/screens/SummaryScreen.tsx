@@ -25,8 +25,8 @@ export const SummaryScreen = ({ data }) => {
 		<>
 			<Stats>
 				<Stat label="Findings" value={stats.findings} />
-				<Stat label="Duplicates" value={stats.duplicates} color={theme.color.danger} />
-				<Stat label="Similar" value={stats.similar} color={theme.color.warn} />
+				<Stat label="Errors" value={stats.errors} color={theme.color.danger} />
+				<Stat label="Warnings" value={stats.warnings} color={theme.color.warn} />
 				<Stat label="Diffs" value={stats.pairs} color={theme.color.accent} />
 				<Stat label="Groups" value={stats.groups} color={theme.color.violet} />
 				<Stat label="Folders" value={stats.folders} color={theme.color.teal} />

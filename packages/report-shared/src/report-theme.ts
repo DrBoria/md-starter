@@ -4,7 +4,7 @@ import { theme } from "./theme";
 
 // ── THE PAGE-LEVEL `@md` CONTRACT THEME ────────────────────────────────────
 //
-// The sections the report now composes (`@md-code/sections/folder-structure`) read
+// The sections the report now composes (`@md/sections/folder-structure`) read
 // ONLY the `@md` contract, and the nearest `ThemeProvider` is their source.
 // This page is its own ZONE (a report page: sans UI, not a code surface), so
 // it installs a complete theme built from THIS report's palette — no new

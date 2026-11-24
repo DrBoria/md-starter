@@ -258,7 +258,7 @@ const renderEntityReport = (comp, verbose = false, notices = takeNotices()) => {
 	const opts = { ignoredMembers: comp.ignoredMembers ?? [], tuning: comp.tuning ?? {} };
 	const lines = [];
 	lines.push(...renderHeader(comp, findings));
-	for (const tier of [TIER.Duplicate, TIER.Extract, TIER.Similar]) lines.push(...renderTier(tier, findings, candidates, opts));
+	for (const tier of [TIER.Error, TIER.Extract, TIER.Warn]) lines.push(...renderTier(tier, findings, candidates, opts));
 	lines.push(...renderAliases(findings));
 	lines.push(...renderClusters(findings));
 	lines.push(...renderTrees(comp.trees));

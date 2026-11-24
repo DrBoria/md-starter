@@ -2,9 +2,9 @@
 
 Scanned 165 app file(s), 165 app component(s) against 109 canonical component(s).
 
-Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s) grouped under 7 potentially missing component(s).
+Found 31 duplicate component(s) and 22 similar component(s), plus 12 component(s) grouped under 4 potentially missing component(s).
 
-## High-confidence duplicates (confidence ≥ duplicate threshold) (46)
+## Error (confidence ≥ error threshold) (31)
 
 | Id | Local component | Location | Canonical | Canonical location | Confidence | Top signal | Fix |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -14,10 +14,8 @@ Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s
 | `duplicate:tests/duplicates/mui/MuiFormOverrideDup.tsx#MuiFormOverrideDup=>tests/NOT_duplicates/mui/MuiFormOverride.tsx#MuiFormOverride` | MuiFormOverrideDup | `tests/duplicates/mui/MuiFormOverrideDup.tsx:36` | MuiFormOverride | `tests/NOT_duplicates/mui/MuiFormOverride.tsx:36` | 0.68 | Structure | Replace `MuiFormOverrideDup` with `MuiFormOverride` from `tests/NOT_duplicates/mui/MuiFormOverride.tsx` — they are the same component. |
 | `duplicate:tests/duplicates/mui/MuiFormOverrideDup.tsx#MuiFormOverrideDup=>tests/NOT_duplicates/mui/MuiForm.tsx#MuiForm` | MuiFormOverrideDup | `tests/duplicates/mui/MuiFormOverrideDup.tsx:36` | MuiForm | `tests/NOT_duplicates/mui/MuiForm.tsx:23` | 0.65 | Structure | Replace `MuiFormOverrideDup` with `MuiForm` from `tests/NOT_duplicates/mui/MuiForm.tsx` — they are the same component. |
 | `duplicate:tests/duplicates/flagship/DeliveryTracks.tsx#DeliveryTracks=>tests/NOT_duplicates/flagship/content/main/MilestoneCard.tsx#MilestoneCard` | DeliveryTracks | `tests/duplicates/flagship/DeliveryTracks.tsx:49` | MilestoneCard | `tests/NOT_duplicates/flagship/content/main/MilestoneCard.tsx:5` | 0.65 | Structure | Replace `DeliveryTracks` with `MilestoneCard` from `tests/NOT_duplicates/flagship/content/main/MilestoneCard.tsx` — they are the same component. |
-| `duplicate:tests/duplicates/structure/banner/BannerShell.tsx#BannerShell=>tests/NOT_duplicates/structure/callout/CalloutFrame.tsx#CalloutFrame` | BannerShell | `tests/duplicates/structure/banner/BannerShell.tsx:8` | CalloutFrame | `tests/NOT_duplicates/structure/callout/CalloutFrame.tsx:8` | 0.65 | Structure | Replace `BannerShell` with `CalloutFrame` from `tests/NOT_duplicates/structure/callout/CalloutFrame.tsx` — they are the same component. |
-| `duplicate:tests/duplicates/a11y/SheetClose.tsx#SheetClose=>tests/NOT_duplicates/a11y/DialogDismiss.tsx#DialogDismiss` | SheetClose | `tests/duplicates/a11y/SheetClose.tsx:8` | DialogDismiss | `tests/NOT_duplicates/a11y/DialogDismiss.tsx:8` | 0.64 | Structure | Replace `SheetClose` with `DialogDismiss` from `tests/NOT_duplicates/a11y/DialogDismiss.tsx` — they are the same component. |
-| `duplicate:tests/duplicates/behavior/EmailInput.tsx#EmailInput=>tests/NOT_duplicates/behavior/SignupField.tsx#SignupField` | EmailInput | `tests/duplicates/behavior/EmailInput.tsx:7` | SignupField | `tests/NOT_duplicates/behavior/SignupField.tsx:7` | 0.60 | Structure | Replace `EmailInput` with `SignupField` from `tests/NOT_duplicates/behavior/SignupField.tsx` — they are the same component. |
-| `duplicate:tests/duplicates/structure/banner/BannerAccent.tsx#BannerAccent=>tests/NOT_duplicates/structure/callout/CalloutGlyph.tsx#CalloutGlyph` | BannerAccent | `tests/duplicates/structure/banner/BannerAccent.tsx:5` | CalloutGlyph | `tests/NOT_duplicates/structure/callout/CalloutGlyph.tsx:5` | 0.59 | Structure | Replace `BannerAccent` with `CalloutGlyph` from `tests/NOT_duplicates/structure/callout/CalloutGlyph.tsx` — they are the same component. |
+| `duplicate:tests/duplicates/a11y/menu/OptionList.tsx#OptionList=>tests/NOT_duplicates/a11y/menu/MenuList.tsx#MenuList` | OptionList | `tests/duplicates/a11y/menu/OptionList.tsx:9` | MenuList | `tests/NOT_duplicates/a11y/menu/MenuList.tsx:10` | 0.65 | Structure | Replace `OptionList` with `MenuList` from `tests/NOT_duplicates/a11y/menu/MenuList.tsx` — they are the same component. |
+| `duplicate:tests/duplicates/PaperDup.tsx#PaperDup=>tests/NOT_duplicates/Paper.tsx#Paper` | PaperDup | `tests/duplicates/PaperDup.tsx:8` | Paper | `tests/NOT_duplicates/Paper.tsx:3` | 0.60 | Structure | Replace `PaperDup` with `Paper` from `tests/NOT_duplicates/Paper.tsx` — they are the same component. |
 | `duplicate:tests/duplicates/a11y/InvoiceSection.tsx#InvoiceSection=>tests/NOT_duplicates/a11y/BillingRegion.tsx#BillingRegion` | InvoiceSection | `tests/duplicates/a11y/InvoiceSection.tsx:21` | BillingRegion | `tests/NOT_duplicates/a11y/BillingRegion.tsx:7` | 0.57 | Structure | Replace `InvoiceSection` with `BillingRegion` from `tests/NOT_duplicates/a11y/BillingRegion.tsx` — they are the same component. |
 | `duplicate:tests/duplicates/flagship/MetricTiles.tsx#MetricTiles=>tests/NOT_duplicates/flagship/tiles/BlockedTile.tsx#BlockedTile` | MetricTiles | `tests/duplicates/flagship/MetricTiles.tsx:45` | BlockedTile | `tests/NOT_duplicates/flagship/tiles/BlockedTile.tsx:7` | 0.56 | Structure | Replace `MetricTiles` with `BlockedTile` from `tests/NOT_duplicates/flagship/tiles/BlockedTile.tsx` — they are the same component. |
 | `duplicate:tests/duplicates/flagship/MetricTiles.tsx#MetricTiles=>tests/NOT_duplicates/flagship/tiles/CoverageTile.tsx#CoverageTile` | MetricTiles | `tests/duplicates/flagship/MetricTiles.tsx:45` | CoverageTile | `tests/NOT_duplicates/flagship/tiles/CoverageTile.tsx:7` | 0.56 | Structure | Replace `MetricTiles` with `CoverageTile` from `tests/NOT_duplicates/flagship/tiles/CoverageTile.tsx` — they are the same component. |
@@ -28,32 +26,19 @@ Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s
 | `duplicate:tests/duplicates/flagship/MetricTiles.tsx#MetricTiles=>tests/NOT_duplicates/flagship/tiles/CycleTimeTile.tsx#CycleTimeTile` | MetricTiles | `tests/duplicates/flagship/MetricTiles.tsx:45` | CycleTimeTile | `tests/NOT_duplicates/flagship/tiles/CycleTimeTile.tsx:7` | 0.55 | Structure | Replace `MetricTiles` with `CycleTimeTile` from `tests/NOT_duplicates/flagship/tiles/CycleTimeTile.tsx` — they are the same component. |
 | `duplicate:tests/duplicates/flagship/MetricTiles.tsx#MetricTiles=>tests/NOT_duplicates/flagship/tiles/ReviewLatencyTile.tsx#ReviewLatencyTile` | MetricTiles | `tests/duplicates/flagship/MetricTiles.tsx:45` | ReviewLatencyTile | `tests/NOT_duplicates/flagship/tiles/ReviewLatencyTile.tsx:7` | 0.55 | Structure | Replace `MetricTiles` with `ReviewLatencyTile` from `tests/NOT_duplicates/flagship/tiles/ReviewLatencyTile.tsx` — they are the same component. |
 | `duplicate:tests/duplicates/structure/banner/AlertBanner.tsx#AlertBanner=>tests/NOT_duplicates/structure/callout/NoticeCallout.tsx#NoticeCallout` | AlertBanner | `tests/duplicates/structure/banner/AlertBanner.tsx:18` | NoticeCallout | `tests/NOT_duplicates/structure/callout/NoticeCallout.tsx:17` | 0.55 | Structure | Replace `AlertBanner` with `NoticeCallout` from `tests/NOT_duplicates/structure/callout/NoticeCallout.tsx` — they are the same component. |
-| `duplicate:tests/duplicates/structure/banner/BannerInner.tsx#BannerInner=>tests/NOT_duplicates/structure/callout/CalloutBody.tsx#CalloutBody` | BannerInner | `tests/duplicates/structure/banner/BannerInner.tsx:3` | CalloutBody | `tests/NOT_duplicates/structure/callout/CalloutBody.tsx:3` | 0.55 | Structure | Replace `BannerInner` with `CalloutBody` from `tests/NOT_duplicates/structure/callout/CalloutBody.tsx` — they are the same component. |
-| `duplicate:tests/duplicates/structure/banner/BannerLead.tsx#BannerLead=>tests/NOT_duplicates/structure/callout/CalloutRow.tsx#CalloutRow` | BannerLead | `tests/duplicates/structure/banner/BannerLead.tsx:9` | CalloutRow | `tests/NOT_duplicates/structure/callout/CalloutRow.tsx:9` | 0.55 | Structure | Replace `BannerLead` with `CalloutRow` from `tests/NOT_duplicates/structure/callout/CalloutRow.tsx` — they are the same component. |
 | `duplicate:tests/duplicates/a11y/menu/ProfileDropdown.tsx#ProfileDropdown=>tests/NOT_duplicates/a11y/menu/AccountMenu.tsx#AccountMenu` | ProfileDropdown | `tests/duplicates/a11y/menu/ProfileDropdown.tsx:14` | AccountMenu | `tests/NOT_duplicates/a11y/menu/AccountMenu.tsx:16` | 0.54 | Structure | Replace `ProfileDropdown` with `AccountMenu` from `tests/NOT_duplicates/a11y/menu/AccountMenu.tsx` — they are the same component. |
 | `duplicate:tests/duplicates/structure/media/PhotoTile.tsx#PhotoTile=>tests/NOT_duplicates/structure/media/MediaCard.tsx#MediaCard` | PhotoTile | `tests/duplicates/structure/media/PhotoTile.tsx:12` | MediaCard | `tests/NOT_duplicates/structure/media/MediaCard.tsx:15` | 0.54 | Structure | Replace `PhotoTile` with `MediaCard` from `tests/NOT_duplicates/structure/media/MediaCard.tsx` — they are the same component. |
 | `duplicate:tests/duplicates/styles/TestimonialPanel.tsx#TestimonialPanel=>tests/NOT_duplicates/styles/QuoteCard.tsx#QuoteCard` | TestimonialPanel | `tests/duplicates/styles/TestimonialPanel.tsx:8` | QuoteCard | `tests/NOT_duplicates/styles/QuoteCard.tsx:20` | 0.54 | Structure | Replace `TestimonialPanel` with `QuoteCard` from `tests/NOT_duplicates/styles/QuoteCard.tsx` — they are the same component. |
 | `duplicate:tests/duplicates/flagship/WorkQueue.tsx#WorkQueue=>tests/NOT_duplicates/flagship/content/main/TaskRow.tsx#TaskRow` | WorkQueue | `tests/duplicates/flagship/WorkQueue.tsx:34` | TaskRow | `tests/NOT_duplicates/flagship/content/main/TaskRow.tsx:8` | 0.54 | Structure | Replace `WorkQueue` with `TaskRow` from `tests/NOT_duplicates/flagship/content/main/TaskRow.tsx` — they are the same component. |
-| `duplicate:tests/duplicates/PaperDup.tsx#PaperDup=>tests/NOT_duplicates/Paper.tsx#Paper` | PaperDup | `tests/duplicates/PaperDup.tsx:8` | Paper | `tests/NOT_duplicates/Paper.tsx:3` | 0.53 | Structure | Replace `PaperDup` with `Paper` from `tests/NOT_duplicates/Paper.tsx` — they are the same component. |
 | `duplicate:tests/duplicates/flagship/DashboardSidebar.tsx#DashboardSidebar=>tests/NOT_duplicates/flagship/content/aside/OverviewAside.tsx#OverviewAside` | DashboardSidebar | `tests/duplicates/flagship/DashboardSidebar.tsx:49` | OverviewAside | `tests/NOT_duplicates/flagship/content/aside/OverviewAside.tsx:11` | 0.52 | Structure | Replace `DashboardSidebar` with `OverviewAside` from `tests/NOT_duplicates/flagship/content/aside/OverviewAside.tsx` — they are the same component. |
-| `duplicate:tests/duplicates/styles/StateTag.tsx#StateTag=>tests/NOT_duplicates/styles/StatusChip.tsx#StatusChip` | StateTag | `tests/duplicates/styles/StateTag.tsx:7` | StatusChip | `tests/NOT_duplicates/styles/StatusChip.tsx:23` | 0.52 | Structure | Replace `StateTag` with `StatusChip` from `tests/NOT_duplicates/styles/StatusChip.tsx` — they are the same component. |
 | `duplicate:tests/duplicates/flagship/DashboardColophon.tsx#DashboardColophon=>tests/NOT_duplicates/flagship/content/OverviewFooter.tsx#OverviewFooter` | DashboardColophon | `tests/duplicates/flagship/DashboardColophon.tsx:11` | OverviewFooter | `tests/NOT_duplicates/flagship/content/OverviewFooter.tsx:10` | 0.51 | Structure | Replace `DashboardColophon` with `OverviewFooter` from `tests/NOT_duplicates/flagship/content/OverviewFooter.tsx` — they are the same component. |
 | `duplicate:tests/duplicates/flagship/MetricTiles.tsx#MetricTiles=>tests/NOT_duplicates/structure/StatCard.tsx#StatCard` | MetricTiles | `tests/duplicates/flagship/MetricTiles.tsx:45` | StatCard | `tests/NOT_duplicates/structure/StatCard.tsx:10` | 0.51 | Structure | Replace `MetricTiles` with `StatCard` from `tests/NOT_duplicates/structure/StatCard.tsx` — they are the same component. |
-| `duplicate:tests/duplicates/styles/CornerCounter.tsx#CornerCounter=>tests/NOT_duplicates/styles/FloatingBadge.tsx#FloatingBadge` | CornerCounter | `tests/duplicates/styles/CornerCounter.tsx:6` | FloatingBadge | `tests/NOT_duplicates/styles/FloatingBadge.tsx:6` | 0.50 | Structure | Replace `CornerCounter` with `FloatingBadge` from `tests/NOT_duplicates/styles/FloatingBadge.tsx` — they are the same component. |
 | `duplicate:tests/duplicates/FullBadgeDup.tsx#FullBadgeDup=>tests/NOT_duplicates/Badge.tsx#Badge` | FullBadgeDup | `tests/duplicates/FullBadgeDup.tsx:3` | Badge | `tests/NOT_duplicates/Badge.tsx:3` | 0.48 | Structure | Replace `FullBadgeDup` with `Badge` from `tests/NOT_duplicates/Badge.tsx` — they are the same component. |
-| `duplicate:tests/duplicates/styled/StyledBadgeDup.tsx#StyledBadgeDup=>tests/NOT_duplicates/styled/StyledBadge.tsx#StyledBadgeComponent` | StyledBadgeDup | `tests/duplicates/styled/StyledBadgeDup.tsx:15` | StyledBadgeComponent | `tests/NOT_duplicates/styled/StyledBadge.tsx:15` | 0.47 | Structure | Replace `StyledBadgeDup` with `StyledBadgeComponent` from `tests/NOT_duplicates/styled/StyledBadge.tsx` — they are the same component. |
 | `duplicate:tests/duplicates/flagship/DashboardMasthead.tsx#DashboardMasthead=>tests/NOT_duplicates/flagship/header/OverviewHeader.tsx#OverviewHeader` | DashboardMasthead | `tests/duplicates/flagship/DashboardMasthead.tsx:31` | OverviewHeader | `tests/NOT_duplicates/flagship/header/OverviewHeader.tsx:13` | 0.47 | Structure | Replace `DashboardMasthead` with `OverviewHeader` from `tests/NOT_duplicates/flagship/header/OverviewHeader.tsx` — they are the same component. |
-| `duplicate:tests/duplicates/styles/AmountBadge.tsx#AmountBadge=>tests/NOT_duplicates/styles/PriceTag.tsx#PriceTag` | AmountBadge | `tests/duplicates/styles/AmountBadge.tsx:27` | PriceTag | `tests/NOT_duplicates/styles/PriceTag.tsx:7` | 0.47 | Structure | Replace `AmountBadge` with `PriceTag` from `tests/NOT_duplicates/styles/PriceTag.tsx` — they are the same component. |
-| `duplicate:tests/duplicates/PaperDup.tsx#PaperDup=>tests/NOT_duplicates/Panel.tsx#Panel` | PaperDup | `tests/duplicates/PaperDup.tsx:8` | Panel | `tests/NOT_duplicates/Panel.tsx:3` | 0.46 | Structure | Replace `PaperDup` with `Panel` from `tests/NOT_duplicates/Panel.tsx` — they are the same component. |
-| `duplicate:tests/duplicates/PaperDup.tsx#PaperDup=>tests/NOT_duplicates/Passthrough.tsx#Passthrough` | PaperDup | `tests/duplicates/PaperDup.tsx:8` | Passthrough | `tests/NOT_duplicates/Passthrough.tsx:3` | 0.46 | Structure | Replace `PaperDup` with `Passthrough` from `tests/NOT_duplicates/Passthrough.tsx` — they are the same component. |
-| `duplicate:tests/duplicates/PaperDup.tsx#PaperDup=>tests/NOT_duplicates/Section.tsx#Section` | PaperDup | `tests/duplicates/PaperDup.tsx:8` | Section | `tests/NOT_duplicates/Section.tsx:3` | 0.46 | Structure | Replace `PaperDup` with `Section` from `tests/NOT_duplicates/Section.tsx` — they are the same component. |
 | `duplicate:tests/duplicates/a11y/menu/OptionList.tsx#OptionList=>tests/NOT_duplicates/a11y/menu/AccountMenu.tsx#AccountMenu` | OptionList | `tests/duplicates/a11y/menu/OptionList.tsx:9` | AccountMenu | `tests/NOT_duplicates/a11y/menu/AccountMenu.tsx:16` | 0.45 | Structure | Replace `OptionList` with `AccountMenu` from `tests/NOT_duplicates/a11y/menu/AccountMenu.tsx` — they are the same component. |
+| `duplicate:tests/duplicates/a11y/menu/ProfileDropdown.tsx#ProfileDropdown=>tests/NOT_duplicates/a11y/menu/MenuList.tsx#MenuList` | ProfileDropdown | `tests/duplicates/a11y/menu/ProfileDropdown.tsx:14` | MenuList | `tests/NOT_duplicates/a11y/menu/MenuList.tsx:10` | 0.45 | Structure | Replace `ProfileDropdown` with `MenuList` from `tests/NOT_duplicates/a11y/menu/MenuList.tsx` — they are the same component. |
 | `duplicate:tests/duplicates/flagship/DeliveryTracks.tsx#DeliveryTracks=>tests/NOT_duplicates/flagship/content/main/MilestoneBoard.tsx#MilestoneBoard` | DeliveryTracks | `tests/duplicates/flagship/DeliveryTracks.tsx:49` | MilestoneBoard | `tests/NOT_duplicates/flagship/content/main/MilestoneBoard.tsx:35` | 0.45 | Structure | Replace `DeliveryTracks` with `MilestoneBoard` from `tests/NOT_duplicates/flagship/content/main/MilestoneBoard.tsx` — they are the same component. |
-| `duplicate:tests/duplicates/structure/banner/BannerHeadline.tsx#BannerHeadline=>tests/NOT_duplicates/structure/callout/CalloutTitle.tsx#CalloutTitle` | BannerHeadline | `tests/duplicates/structure/banner/BannerHeadline.tsx:3` | CalloutTitle | `tests/NOT_duplicates/structure/callout/CalloutTitle.tsx:3` | 0.45 | Structure | Replace `BannerHeadline` with `CalloutTitle` from `tests/NOT_duplicates/structure/callout/CalloutTitle.tsx` — they are the same component. |
-| `duplicate:tests/duplicates/structure/banner/BannerParagraph.tsx#BannerParagraph=>tests/NOT_duplicates/structure/callout/CalloutText.tsx#CalloutText` | BannerParagraph | `tests/duplicates/structure/banner/BannerParagraph.tsx:3` | CalloutText | `tests/NOT_duplicates/structure/callout/CalloutText.tsx:3` | 0.45 | Structure | Replace `BannerParagraph` with `CalloutText` from `tests/NOT_duplicates/structure/callout/CalloutText.tsx` — they are the same component. |
 | `duplicate:tests/duplicates/behavior/SubscribePanel.tsx#SubscribePanel=>tests/NOT_duplicates/behavior/NewsletterSignup.tsx#NewsletterSignup` | SubscribePanel | `tests/duplicates/behavior/SubscribePanel.tsx:16` | NewsletterSignup | `tests/NOT_duplicates/behavior/NewsletterSignup.tsx:15` | 0.45 | Structure | Replace `SubscribePanel` with `NewsletterSignup` from `tests/NOT_duplicates/behavior/NewsletterSignup.tsx` — they are the same component. |
-| `duplicate:tests/duplicates/a11y/menu/OptionRow.tsx#OptionRow=>tests/NOT_duplicates/a11y/menu/MenuButton.tsx#MenuButton` | OptionRow | `tests/duplicates/a11y/menu/OptionRow.tsx:9` | MenuButton | `tests/NOT_duplicates/a11y/menu/MenuButton.tsx:9` | 0.43 | Structure | Replace `OptionRow` with `MenuButton` from `tests/NOT_duplicates/a11y/menu/MenuButton.tsx` — they are the same component. |
-| `duplicate:tests/duplicates/structure/banner/BannerShell.tsx#BannerShell=>tests/NOT_duplicates/flagship/tiles/TileFrame.tsx#TileFrame` | BannerShell | `tests/duplicates/structure/banner/BannerShell.tsx:8` | TileFrame | `tests/NOT_duplicates/flagship/tiles/TileFrame.tsx:4` | 0.41 | Structure | Replace `BannerShell` with `TileFrame` from `tests/NOT_duplicates/flagship/tiles/TileFrame.tsx` — they are the same component. |
 
 ### Why each one matched
 
@@ -155,56 +140,35 @@ Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s
     only canonical  Link
   **Fix** — Replace `DeliveryTracks` with `MilestoneCard` from `tests/NOT_duplicates/flagship/content/main/MilestoneCard.tsx` — they are the same component.
 
-- **BannerShell** — `BannerShell` duplicates canonical `CalloutFrame` — 0.65 (65%) confidence. Use the canonical component instead.
+- **OptionList** — `OptionList` duplicates canonical `MenuList` — 0.65 (65%) confidence. Use the canonical component instead.
   scores  Structure 100%  ·  Styles 100%  ·  Behavior 0%  ·  Accessibility 100%  ·  Framework 0%  ·  Name 0%
   Structure  100%  structure (tree)
-    chain 1/1  ·  quality 100%  ·  CSS agreement 100%
-    matched nodes  div
-  Styles  100%  styles (8/8 properties agree across 1 node pair(s))
-    div  display: flex, flex-direction: column, gap: 8px, padding: 16px, padding-bottom: 16px, padding-left: 16px, padding-right: 16px, padding-top: 16px
-  Accessibility  100%  1 shared a11y token(s)  (1↔1)
-    shared  role:alert
-  **Fix** — Replace `BannerShell` with `CalloutFrame` from `tests/NOT_duplicates/structure/callout/CalloutFrame.tsx` — they are the same component.
+    chain 3/3  ·  quality 100%  ·  CSS agreement 100%
+    matched nodes  ul, li, button
+  Styles  100%  styles (3/3 properties agree across 3 node pair(s))
+    ul  display: flex, flex-direction: column
+    button  font-size: 13px
+  Behavior  0%  0 shared event(s)  (1↔1)
+    only local  choose
+    only canonical  pick
+  Accessibility  100%  2 shared a11y token(s)  (2↔2)
+    shared  aria-label:account, role:menu
+  Framework  0%  0 shared component usage(s)  (1↔1)
+    only local  OptionRow
+    only canonical  MenuEntry
+  **Fix** — Replace `OptionList` with `MenuList` from `tests/NOT_duplicates/a11y/menu/MenuList.tsx` — they are the same component.
 
-- **SheetClose** — `SheetClose` duplicates canonical `DialogDismiss` — 0.64 (64%) confidence. Use the canonical component instead.
-  scores  Structure 67%  ·  Styles 100%  ·  Behavior 50%  ·  Accessibility 50%  ·  Framework 100%  ·  Name 0%
-  Structure  67%  structure (tree)
-    chain 2/3  ·  quality 100%  ·  CSS agreement 100%  ·  class names differ
-    matched nodes  button, svg
-  Styles  100%  styles (8/8 properties agree across 2 node pair(s))
-    button  padding: 6px, padding-bottom: 6px, padding-left: 6px, padding-right: 6px, padding-top: 6px, position: absolute, right: 12px, top: 12px
-  Behavior  50%  1 shared event(s)  (1↔1)
-    shared  click
-  Accessibility  50%  1 shared a11y token(s)  (1↔2)
-    shared  aria-hidden:true
-    only canonical  aria-label:close dialog
-  Framework  100%  1 shared component usage(s)  (1↔1)
-    shared  X
-    passed props  X: aria-hidden
-  **Fix** — Replace `SheetClose` with `DialogDismiss` from `tests/NOT_duplicates/a11y/DialogDismiss.tsx` — they are the same component.
-
-- **EmailInput** — `EmailInput` duplicates canonical `SignupField` — 0.60 (60%) confidence. Use the canonical component instead.
-  scores  Structure 100%  ·  Styles 33%  ·  Behavior 100%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
+- **PaperDup** — `PaperDup` duplicates canonical `Paper` — 0.60 (60%) confidence. Use the canonical component instead.
+  scores  Structure 100%  ·  Styles 100%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 52%
   Structure  100%  structure (tree)
-    chain 2/2  ·  quality 100%  ·  CSS agreement 100%
-    matched nodes  label, input
-  Styles  33%  styles (1/1 properties agree across 1 node pair(s))
-    label  font-size: 12px
-  Behavior  100%  2 shared event(s)  (2↔2)
-    shared  change, click
-  **Fix** — Replace `EmailInput` with `SignupField` from `tests/NOT_duplicates/behavior/SignupField.tsx` — they are the same component.
-
-- **BannerAccent** — `BannerAccent` duplicates canonical `CalloutGlyph` — 0.59 (59%) confidence. Use the canonical component instead.
-  scores  Structure 100%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 100%  ·  Name 0%
-  Structure  100%  structure (tree)
-    chain 1/1  ·  quality 100%  ·  CSS agreement 100%
-    matched nodes  svg
-  Accessibility  0%  1 shared a11y token(s)  (1↔1)
-    shared  aria-hidden:true
-  Framework  100%  1 shared component usage(s)  (1↔1)
-    shared  Info
-    passed props  Info: aria-hidden
-  **Fix** — Replace `BannerAccent` with `CalloutGlyph` from `tests/NOT_duplicates/structure/callout/CalloutGlyph.tsx` — they are the same component.
+    chain 3/3  ·  quality 100%  ·  CSS agreement 100%
+    matched nodes  div, span, div
+  Styles  100%  styles (6/6 properties agree across 2 node pair(s))
+    div  padding: 0, padding-bottom: 0, padding-left: 0, padding-right: 0, padding-top: 0
+    span  font-size: var(--text-xs)
+  Name  52%  PaperDup ↔ Paper
+    match  fuzzy-name  ·  word overlap 50%
+  **Fix** — Replace `PaperDup` with `Paper` from `tests/NOT_duplicates/Paper.tsx` — they are the same component.
 
 - **InvoiceSection** — `InvoiceSection` duplicates canonical `BillingRegion` — 0.57 (57%) confidence. Use the canonical component instead.
   scores  Structure 93%  ·  Styles 100%  ·  Behavior 0%  ·  Accessibility 50%  ·  Framework 0%  ·  Name 0%
@@ -379,27 +343,6 @@ Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s
     only canonical  CalloutFrame, CalloutRow, CalloutBody, CalloutTitle, CalloutText
   **Fix** — Replace `AlertBanner` with `NoticeCallout` from `tests/NOT_duplicates/structure/callout/NoticeCallout.tsx` — they are the same component.
 
-- **BannerInner** — `BannerInner` duplicates canonical `CalloutBody` — 0.55 (55%) confidence. Use the canonical component instead.
-  scores  Structure 100%  ·  Styles 100%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  100%  structure (tree)
-    chain 1/1  ·  quality 100%  ·  CSS agreement 100%
-    matched nodes  div
-  Styles  100%  styles (6/6 properties agree across 1 node pair(s))
-    div  display: flex, flex: 1 1 0%, flex-basis: 0%, flex-direction: column, flex-grow: 1, gap: 2px
-  **Fix** — Replace `BannerInner` with `CalloutBody` from `tests/NOT_duplicates/structure/callout/CalloutBody.tsx` — they are the same component.
-
-- **BannerLead** — `BannerLead` duplicates canonical `CalloutRow` — 0.55 (55%) confidence. Use the canonical component instead.
-  scores  Structure 100%  ·  Styles 100%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  100%  structure (tree)
-    chain 2/2  ·  quality 100%  ·  CSS agreement 100%
-    matched nodes  div, svg
-  Styles  100%  styles (3/3 properties agree across 2 node pair(s))
-    div  align-items: flex-start, display: flex, gap: 10px
-  Framework  0%  0 shared component usage(s)  (1↔1)
-    only local  BannerAccent
-    only canonical  CalloutGlyph
-  **Fix** — Replace `BannerLead` with `CalloutRow` from `tests/NOT_duplicates/structure/callout/CalloutRow.tsx` — they are the same component.
-
 - **ProfileDropdown** — `ProfileDropdown` duplicates canonical `AccountMenu` — 0.54 (54%) confidence. Use the canonical component instead.
   scores  Structure 98%  ·  Styles 100%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
   Structure  98%  structure (tree)
@@ -462,15 +405,6 @@ Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s
     only local  RowList, Row, RowCheck, RowMain, RowTitle, RowMeta, OutlinePill, StatusPill
   **Fix** — Replace `WorkQueue` with `TaskRow` from `tests/NOT_duplicates/flagship/content/main/TaskRow.tsx` — they are the same component.
 
-- **PaperDup** — `PaperDup` duplicates canonical `Paper` — 0.53 (53%) confidence. Use the canonical component instead.
-  scores  Structure 100%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 52%
-  Structure  100%  structure (tree)
-    chain 1/1  ·  quality 100%  ·  CSS agreement 0%
-    matched nodes  div
-  Name  52%  PaperDup ↔ Paper
-    match  fuzzy-name  ·  word overlap 50%
-  **Fix** — Replace `PaperDup` with `Paper` from `tests/NOT_duplicates/Paper.tsx` — they are the same component.
-
 - **DashboardSidebar** — `DashboardSidebar` duplicates canonical `OverviewAside` — 0.52 (52%) confidence. Use the canonical component instead.
   scores  Structure 94%  ·  Styles 100%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
   Structure  94%  structure (tree)
@@ -491,19 +425,6 @@ Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s
     only local  PaddedPanel, PanelTitle, InviteForm, FieldLabel, TextField, DarkAction, PaddedPanel, PanelTitle, Feed, FeedRow, Icon, FeedMain, FeedText, TinyMuted, PaddedPanel, PanelTitle, Roster, RosterRow, Image, RowMain, RosterName, TinyMuted, TinyLink
     only canonical  InviteTeammate, ActivityFeed, TeamRoster
   **Fix** — Replace `DashboardSidebar` with `OverviewAside` from `tests/NOT_duplicates/flagship/content/aside/OverviewAside.tsx` — they are the same component.
-
-- **StateTag** — `StateTag` duplicates canonical `StatusChip` — 0.52 (52%) confidence. Use the canonical component instead.
-  scores  Structure 87%  ·  Styles 67%  ·  Behavior 50%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  87%  structure (tree)
-    chain 2/2  ·  quality 87%  ·  CSS agreement 50%  ·  class names differ
-    matched nodes  span, span
-  Styles  67%  styles (2/2 properties agree across 2 node pair(s))
-    span  font-size: 12px
-  Behavior  50%  1 shared event(s)  (1↔1)
-    shared  click
-  Framework  0%  0 shared component usage(s)  (0↔1)
-    only canonical  Chip
-  **Fix** — Replace `StateTag` with `StatusChip` from `tests/NOT_duplicates/styles/StatusChip.tsx` — they are the same component.
 
 - **DashboardColophon** — `DashboardColophon` duplicates canonical `OverviewFooter` — 0.51 (51%) confidence. Use the canonical component instead.
   scores  Structure 87%  ·  Styles 38%  ·  Behavior 0%  ·  Accessibility 100%  ·  Framework 0%  ·  Name 0%
@@ -540,42 +461,18 @@ Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s
     only canonical  TrendingUp
   **Fix** — Replace `MetricTiles` with `StatCard` from `tests/NOT_duplicates/structure/StatCard.tsx` — they are the same component.
 
-- **CornerCounter** — `CornerCounter` duplicates canonical `FloatingBadge` — 0.50 (50%) confidence. Use the canonical component instead.
-  scores  Structure 95%  ·  Styles 79%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  95%  structure (tree)
-    chain 2/2  ·  quality 95%  ·  CSS agreement 79%  ·  class names differ
-    matched nodes  div, span
-  Styles  79%  styles (11/14 properties agree across 2 node pair(s))
-    div  height: 64px, position: relative, width: 64px
-    span  align-items: center, display: inline-flex, font-size: 11px, height: 20px, justify-content: center, min-width: 20px, padding-inline: 6px, position: absolute
-    only local  span inset: 12px auto auto 16px
-    only canonical  span left: 16px, span top: 12px
-  **Fix** — Replace `CornerCounter` with `FloatingBadge` from `tests/NOT_duplicates/styles/FloatingBadge.tsx` — they are the same component.
-
 - **FullBadgeDup** — `FullBadgeDup` duplicates canonical `Badge` — 0.48 (49%) confidence. Use the canonical component instead.
   scores  Structure 100%  ·  Styles 33%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 35%
   Structure  100%  structure (tree)
-    chain 1/1  ·  quality 100%  ·  CSS agreement 100%
-    matched nodes  span
-  Styles  33%  styles (1/1 properties agree across 1 node pair(s))
+    chain 4/4  ·  quality 100%  ·  CSS agreement 100%
+    matched nodes  span, svg, circle, span
+  Styles  33%  styles (1/1 properties agree across 3 node pair(s))
     span  font-size: var(--text-xs)
+  Accessibility  0%  1 shared a11y token(s)  (1↔1)
+    shared  aria-hidden:true
   Name  35%  FullBadgeDup ↔ Badge
     match  fuzzy-name  ·  word overlap 0%
   **Fix** — Replace `FullBadgeDup` with `Badge` from `tests/NOT_duplicates/Badge.tsx` — they are the same component.
-
-- **StyledBadgeDup** — `StyledBadgeDup` duplicates canonical `StyledBadgeComponent` — 0.47 (47%) confidence. Use the canonical component instead.
-  scores  Structure 100%  ·  Styles 33%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 20%
-  Structure  100%  structure (tree)
-    chain 1/1  ·  quality 100%  ·  CSS agreement 100%
-    matched nodes  span
-  Styles  33%  styles (1/1 properties agree across 1 node pair(s))
-    span  font-size: 12px
-  Framework  0%  0 shared component usage(s)  (1↔1)
-    only local  Pill
-    only canonical  StyledBadge
-  Name  20%  StyledBadgeDup ↔ StyledBadgeComponent
-    match  word-overlap  ·  word overlap 33%
-  **Fix** — Replace `StyledBadgeDup` with `StyledBadgeComponent` from `tests/NOT_duplicates/styled/StyledBadge.tsx` — they are the same component.
 
 - **DashboardMasthead** — `DashboardMasthead` duplicates canonical `OverviewHeader` — 0.47 (47%) confidence. Use the canonical component instead.
   scores  Structure 90%  ·  Styles 71%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
@@ -597,38 +494,6 @@ Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s
     only canonical  BrandMark, PrimaryNav, SearchBox, NotificationBell, HeaderAvatar
   **Fix** — Replace `DashboardMasthead` with `OverviewHeader` from `tests/NOT_duplicates/flagship/header/OverviewHeader.tsx` — they are the same component.
 
-- **AmountBadge** — `AmountBadge` duplicates canonical `PriceTag` — 0.47 (47%) confidence. Use the canonical component instead.
-  scores  Structure 92%  ·  Styles 67%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  92%  structure (tree)
-    chain 3/3  ·  quality 92%  ·  CSS agreement 46%  ·  class names differ
-    matched nodes  span, span, span
-  Styles  67%  styles (2/2 properties agree across 2 node pair(s))
-    span  font-size: 18px
-  Framework  0%  0 shared component usage(s)  (2↔0)
-    only local  Tag, Unit
-  **Fix** — Replace `AmountBadge` with `PriceTag` from `tests/NOT_duplicates/styles/PriceTag.tsx` — they are the same component.
-
-- **PaperDup** — `PaperDup` duplicates canonical `Panel` — 0.46 (46%) confidence. Use the canonical component instead.
-  scores  Structure 98%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  98%  structure (tree)
-    chain 1/1  ·  quality 100%  ·  CSS agreement 0%  ·  class names differ
-    matched nodes  div
-  **Fix** — Replace `PaperDup` with `Panel` from `tests/NOT_duplicates/Panel.tsx` — they are the same component.
-
-- **PaperDup** — `PaperDup` duplicates canonical `Passthrough` — 0.46 (46%) confidence. Use the canonical component instead.
-  scores  Structure 98%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  98%  structure (tree)
-    chain 1/1  ·  quality 100%  ·  CSS agreement 0%  ·  class names differ
-    matched nodes  div
-  **Fix** — Replace `PaperDup` with `Passthrough` from `tests/NOT_duplicates/Passthrough.tsx` — they are the same component.
-
-- **PaperDup** — `PaperDup` duplicates canonical `Section` — 0.46 (46%) confidence. Use the canonical component instead.
-  scores  Structure 98%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  98%  structure (tree)
-    chain 1/1  ·  quality 100%  ·  CSS agreement 0%  ·  class names differ
-    matched nodes  div
-  **Fix** — Replace `PaperDup` with `Section` from `tests/NOT_duplicates/Section.tsx` — they are the same component.
-
 - **OptionList** — `OptionList` duplicates canonical `AccountMenu` — 0.45 (45%) confidence. Use the canonical component instead.
   scores  Structure 75%  ·  Styles 100%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
   Structure  75%  structure (tree)
@@ -647,6 +512,24 @@ Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s
     only canonical  MenuSurface, MenuList
   **Fix** — Replace `OptionList` with `AccountMenu` from `tests/NOT_duplicates/a11y/menu/AccountMenu.tsx` — they are the same component.
 
+- **ProfileDropdown** — `ProfileDropdown` duplicates canonical `MenuList` — 0.45 (45%) confidence. Use the canonical component instead.
+  scores  Structure 75%  ·  Styles 100%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
+  Structure  75%  structure (tree)
+    chain 3/4  ·  quality 100%  ·  CSS agreement 100%  ·  class names differ
+    matched nodes  ul, li, button
+  Styles  100%  styles (3/3 properties agree across 3 node pair(s))
+    ul  display: flex, flex-direction: column
+    button  font-size: 13px
+  Behavior  0%  0 shared event(s)  (1↔1)
+    only local  choose
+    only canonical  pick
+  Accessibility  0%  0 shared a11y token(s)  (0↔2)
+    only canonical  aria-label:account, role:menu
+  Framework  0%  0 shared component usage(s)  (1↔1)
+    only local  OptionList
+    only canonical  MenuEntry
+  **Fix** — Replace `ProfileDropdown` with `MenuList` from `tests/NOT_duplicates/a11y/menu/MenuList.tsx` — they are the same component.
+
 - **DeliveryTracks** — `DeliveryTracks` duplicates canonical `MilestoneBoard` — 0.45 (45%) confidence. Use the canonical component instead.
   scores  Structure 75%  ·  Styles 100%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
   Structure  75%  structure (tree)
@@ -661,24 +544,6 @@ Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s
     only local  BoardGrid, BoardCard, Image, CardTitle, CardText, MeterRow, MeterTrack, MeterFill, MeterValue, CardFoot, TinyMuted, TinyLink
     only canonical  MilestoneCard
   **Fix** — Replace `DeliveryTracks` with `MilestoneBoard` from `tests/NOT_duplicates/flagship/content/main/MilestoneBoard.tsx` — they are the same component.
-
-- **BannerHeadline** — `BannerHeadline` duplicates canonical `CalloutTitle` — 0.45 (45%) confidence. Use the canonical component instead.
-  scores  Structure 100%  ·  Styles 33%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  100%  structure (tree)
-    chain 1/1  ·  quality 100%  ·  CSS agreement 100%
-    matched nodes  strong
-  Styles  33%  styles (1/1 properties agree across 1 node pair(s))
-    strong  font-size: 13px
-  **Fix** — Replace `BannerHeadline` with `CalloutTitle` from `tests/NOT_duplicates/structure/callout/CalloutTitle.tsx` — they are the same component.
-
-- **BannerParagraph** — `BannerParagraph` duplicates canonical `CalloutText` — 0.45 (45%) confidence. Use the canonical component instead.
-  scores  Structure 100%  ·  Styles 33%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  100%  structure (tree)
-    chain 1/1  ·  quality 100%  ·  CSS agreement 100%
-    matched nodes  p
-  Styles  33%  styles (1/1 properties agree across 1 node pair(s))
-    p  font-size: 13px
-  **Fix** — Replace `BannerParagraph` with `CalloutText` from `tests/NOT_duplicates/structure/callout/CalloutText.tsx` — they are the same component.
 
 - **SubscribePanel** — `SubscribePanel` duplicates canonical `NewsletterSignup` — 0.45 (45%) confidence. Use the canonical component instead.
   scores  Structure 61%  ·  Styles 100%  ·  Behavior 33%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
@@ -696,98 +561,34 @@ Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s
     only canonical  SignupField, SubmitControl
   **Fix** — Replace `SubscribePanel` with `NewsletterSignup` from `tests/NOT_duplicates/behavior/NewsletterSignup.tsx` — they are the same component.
 
-- **OptionRow** — `OptionRow` duplicates canonical `MenuButton` — 0.43 (43%) confidence. Use the canonical component instead.
-  scores  Structure 50%  ·  Styles 33%  ·  Behavior 50%  ·  Accessibility 100%  ·  Framework 0%  ·  Name 0%
-  Structure  50%  structure (tree)
-    chain 1/2  ·  quality 100%  ·  CSS agreement 100%
-    matched nodes  button
-  Styles  33%  styles (1/1 properties agree across 1 node pair(s))
-    button  font-size: 13px
-  Behavior  50%  1 shared event(s)  (1↔1)
-    shared  click
-  Accessibility  100%  1 shared a11y token(s)  (2↔1)
-    shared  role:menuitem
-    only local  role:none
-  **Fix** — Replace `OptionRow` with `MenuButton` from `tests/NOT_duplicates/a11y/menu/MenuButton.tsx` — they are the same component.
-
-- **BannerShell** — `BannerShell` duplicates canonical `TileFrame` — 0.41 (41%) confidence. Use the canonical component instead.
-  scores  Structure 69%  ·  Styles 88%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  69%  structure (tree)
-    chain 1/1  ·  quality 76%  ·  CSS agreement 78%  ·  1 CSS conflict(s)  ·  class names differ
-    matched nodes  div↔article
-  Styles  88%  styles (7/8 properties agree across 1 node pair(s))
-    div  display: flex, flex-direction: column, padding: 16px, padding-bottom: 16px, padding-left: 16px, padding-right: 16px, padding-top: 16px
-    differ  div gap: 8px ≠ 6px
-  Accessibility  0%  0 shared a11y token(s)  (1↔0)
-    only local  role:alert
-  **Fix** — Replace `BannerShell` with `TileFrame` from `tests/NOT_duplicates/flagship/tiles/TileFrame.tsx` — they are the same component.
-
-## Weak similarity (similar ≤ confidence < duplicate) (44)
+## Warning (warn ≤ confidence < error) (22)
 
 | Id | Local component | Location | Canonical | Canonical location | Confidence | Top signal | Fix |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `similar:tests/duplicates/a11y/RailCollapse.tsx#RailCollapse=>tests/NOT_duplicates/a11y/NavToggle.tsx#NavToggle` | RailCollapse | `tests/duplicates/a11y/RailCollapse.tsx:14` | NavToggle | `tests/NOT_duplicates/a11y/NavToggle.tsx:9` | 0.57 | Structure | No action needed beyond the note. |
 | `similar:tests/duplicates/behavior/PlaylistPager.tsx#PlaylistPager=>tests/NOT_duplicates/behavior/TransportControls.tsx#TransportControls` | PlaylistPager | `tests/duplicates/behavior/PlaylistPager.tsx:18` | TransportControls | `tests/NOT_duplicates/behavior/TransportControls.tsx:14` | 0.51 | Structure | No action needed beyond the note. |
 | `similar:tests/duplicates/behavior/ActionButton.tsx#ActionButton=>tests/NOT_duplicates/a11y/PrimaryAction.tsx#PrimaryAction` | ActionButton | `tests/duplicates/behavior/ActionButton.tsx:9` | PrimaryAction | `tests/NOT_duplicates/a11y/PrimaryAction.tsx:8` | 0.41 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/styles/ColumnCaption.tsx#ColumnCaption=>tests/NOT_duplicates/styles/StatusChip.tsx#StatusChip` | ColumnCaption | `tests/duplicates/styles/ColumnCaption.tsx:11` | StatusChip | `tests/NOT_duplicates/styles/StatusChip.tsx:23` | 0.40 | Structure | No action needed beyond the note. |
 | `similar:tests/duplicates/flagship/WorkspaceDashboard.tsx#WorkspaceDashboard=>tests/NOT_duplicates/flagship/ProjectOverview.tsx#ProjectOverview` | WorkspaceDashboard | `tests/duplicates/flagship/WorkspaceDashboard.tsx:36` | ProjectOverview | `tests/NOT_duplicates/flagship/ProjectOverview.tsx:21` | 0.38 | Structure | No action needed beyond the note. |
 | `similar:tests/duplicates/flagship/DashboardMasthead.tsx#DashboardMasthead=>tests/NOT_duplicates/flagship/header/SearchBox.tsx#SearchBox` | DashboardMasthead | `tests/duplicates/flagship/DashboardMasthead.tsx:31` | SearchBox | `tests/NOT_duplicates/flagship/header/SearchBox.tsx:9` | 0.37 | Styles | No action needed beyond the note. |
 | `similar:tests/duplicates/flagship/WorkspaceDashboard.tsx#WorkspaceDashboard=>tests/NOT_duplicates/flagship/content/OverviewContent.tsx#OverviewContent` | WorkspaceDashboard | `tests/duplicates/flagship/WorkspaceDashboard.tsx:36` | OverviewContent | `tests/NOT_duplicates/flagship/content/OverviewContent.tsx:12` | 0.36 | Structure | No action needed beyond the note. |
 | `similar:tests/duplicates/flagship/WorkQueue.tsx#WorkQueue=>tests/NOT_duplicates/flagship/content/main/TaskList.tsx#TaskList` | WorkQueue | `tests/duplicates/flagship/WorkQueue.tsx:34` | TaskList | `tests/NOT_duplicates/flagship/content/main/TaskList.tsx:24` | 0.35 | Structure | No action needed beyond the note. |
 | `similar:tests/duplicates/a11y/PressableAction.tsx#PressableAction=>tests/NOT_duplicates/behavior/SubmitControl.tsx#SubmitControl` | PressableAction | `tests/duplicates/a11y/PressableAction.tsx:11` | SubmitControl | `tests/NOT_duplicates/behavior/SubmitControl.tsx:8` | 0.34 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/a11y/PressableAction.tsx#PressableAction=>tests/NOT_duplicates/a11y/DialogDismiss.tsx#DialogDismiss` | PressableAction | `tests/duplicates/a11y/PressableAction.tsx:11` | DialogDismiss | `tests/NOT_duplicates/a11y/DialogDismiss.tsx:8` | 0.32 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/structure/banner/BannerParagraph.tsx#BannerParagraph=>tests/NOT_duplicates/structure/media/MediaNote.tsx#MediaNote` | BannerParagraph | `tests/duplicates/structure/banner/BannerParagraph.tsx:3` | MediaNote | `tests/NOT_duplicates/structure/media/MediaNote.tsx:3` | 0.31 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/structure/banner/BannerParagraph.tsx#BannerParagraph=>tests/NOT_duplicates/flagship/tiles/TileValue.tsx#TileValue` | BannerParagraph | `tests/duplicates/structure/banner/BannerParagraph.tsx:3` | TileValue | `tests/NOT_duplicates/flagship/tiles/TileValue.tsx:1` | 0.31 | Structure | No action needed beyond the note. |
 | `similar:tests/duplicates/structure/AuthorCard.tsx#AuthorCard=>tests/NOT_duplicates/flagship/tiles/BlockedTile.tsx#BlockedTile` | AuthorCard | `tests/duplicates/structure/AuthorCard.tsx:16` | BlockedTile | `tests/NOT_duplicates/flagship/tiles/BlockedTile.tsx:7` | 0.31 | Structure | No action needed beyond the note. |
 | `similar:tests/duplicates/structure/AuthorCard.tsx#AuthorCard=>tests/NOT_duplicates/flagship/tiles/CoverageTile.tsx#CoverageTile` | AuthorCard | `tests/duplicates/structure/AuthorCard.tsx:16` | CoverageTile | `tests/NOT_duplicates/flagship/tiles/CoverageTile.tsx:7` | 0.31 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/styled/StyledBadgeDup.tsx#StyledBadgeDup=>tests/NOT_duplicates/flagship/tiles/TileDelta.tsx#TileDelta` | StyledBadgeDup | `tests/duplicates/styled/StyledBadgeDup.tsx:15` | TileDelta | `tests/NOT_duplicates/flagship/tiles/TileDelta.tsx:6` | 0.31 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/a11y/SheetClose.tsx#SheetClose=>tests/NOT_duplicates/a11y/PrimaryAction.tsx#PrimaryAction` | SheetClose | `tests/duplicates/a11y/SheetClose.tsx:8` | PrimaryAction | `tests/NOT_duplicates/a11y/PrimaryAction.tsx:8` | 0.30 | Structure | No action needed beyond the note. |
 | `similar:tests/duplicates/structure/flow/FilterDrawer.tsx#FilterDrawer=>tests/NOT_duplicates/structure/flow/CollapsibleFilters.tsx#CollapsibleFilters` | FilterDrawer | `tests/duplicates/structure/flow/FilterDrawer.tsx:14` | CollapsibleFilters | `tests/NOT_duplicates/structure/flow/CollapsibleFilters.tsx:9` | 0.29 | Styles | No action needed beyond the note. |
-| `similar:tests/duplicates/a11y/RailCollapse.tsx#RailCollapse=>tests/NOT_duplicates/flagship/header/NotificationBell.tsx#NotificationBell` | RailCollapse | `tests/duplicates/a11y/RailCollapse.tsx:14` | NotificationBell | `tests/NOT_duplicates/flagship/header/NotificationBell.tsx:3` | 0.29 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/a11y/menu/OptionRow.tsx#OptionRow=>tests/NOT_duplicates/behavior/SignupField.tsx#SignupField` | OptionRow | `tests/duplicates/a11y/menu/OptionRow.tsx:9` | SignupField | `tests/NOT_duplicates/behavior/SignupField.tsx:7` | 0.27 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/behavior/EmailInput.tsx#EmailInput=>tests/NOT_duplicates/a11y/menu/MenuButton.tsx#MenuButton` | EmailInput | `tests/duplicates/behavior/EmailInput.tsx:7` | MenuButton | `tests/NOT_duplicates/a11y/menu/MenuButton.tsx:9` | 0.27 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/structure/banner/BannerInner.tsx#BannerInner=>tests/NOT_duplicates/Box.tsx#Box` | BannerInner | `tests/duplicates/structure/banner/BannerInner.tsx:3` | Box | `tests/NOT_duplicates/Box.tsx:3` | 0.26 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/structure/banner/BannerInner.tsx#BannerInner=>tests/NOT_duplicates/Stack.tsx#Stack` | BannerInner | `tests/duplicates/structure/banner/BannerInner.tsx:3` | Stack | `tests/NOT_duplicates/Stack.tsx:3` | 0.26 | Structure | No action needed beyond the note. |
+| `similar:tests/duplicates/a11y/PressableAction.tsx#PressableAction=>tests/NOT_duplicates/flagship/header/NotificationBell.tsx#NotificationBell` | PressableAction | `tests/duplicates/a11y/PressableAction.tsx:11` | NotificationBell | `tests/NOT_duplicates/flagship/header/NotificationBell.tsx:3` | 0.29 | Structure | No action needed beyond the note. |
 | `similar:tests/duplicates/behavior/ActionButton.tsx#ActionButton=>tests/NOT_duplicates/behavior/NewsletterSignup.tsx#NewsletterSignup` | ActionButton | `tests/duplicates/behavior/ActionButton.tsx:9` | NewsletterSignup | `tests/NOT_duplicates/behavior/NewsletterSignup.tsx:15` | 0.25 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/behavior/SubscribePanel.tsx#SubscribePanel=>tests/NOT_duplicates/behavior/SignupField.tsx#SignupField` | SubscribePanel | `tests/duplicates/behavior/SubscribePanel.tsx:16` | SignupField | `tests/NOT_duplicates/behavior/SignupField.tsx:7` | 0.25 | Structure | No action needed beyond the note. |
 | `similar:tests/duplicates/flagship/DashboardSidebar.tsx#DashboardSidebar=>tests/NOT_duplicates/flagship/content/aside/InviteTeammate.tsx#InviteTeammate` | DashboardSidebar | `tests/duplicates/flagship/DashboardSidebar.tsx:49` | InviteTeammate | `tests/NOT_duplicates/flagship/content/aside/InviteTeammate.tsx:7` | 0.25 | Styles | No action needed beyond the note. |
-| `similar:tests/duplicates/styles/ColumnCaption.tsx#ColumnCaption=>tests/NOT_duplicates/flagship/tiles/TileDelta.tsx#TileDelta` | ColumnCaption | `tests/duplicates/styles/ColumnCaption.tsx:11` | TileDelta | `tests/NOT_duplicates/flagship/tiles/TileDelta.tsx:6` | 0.25 | Structure | No action needed beyond the note. |
 | `similar:tests/duplicates/behavior/SubscribePanel.tsx#SubscribePanel=>tests/NOT_duplicates/flagship/content/aside/InviteTeammate.tsx#InviteTeammate` | SubscribePanel | `tests/duplicates/behavior/SubscribePanel.tsx:16` | InviteTeammate | `tests/NOT_duplicates/flagship/content/aside/InviteTeammate.tsx:7` | 0.25 | Structure | No action needed beyond the note. |
 | `similar:tests/duplicates/flagship/DashboardMasthead.tsx#DashboardMasthead=>tests/NOT_duplicates/flagship/header/NotificationBell.tsx#NotificationBell` | DashboardMasthead | `tests/duplicates/flagship/DashboardMasthead.tsx:31` | NotificationBell | `tests/NOT_duplicates/flagship/header/NotificationBell.tsx:3` | 0.24 | Styles | No action needed beyond the note. |
-| `similar:tests/duplicates/PaperDup.tsx#PaperDup=>tests/NOT_duplicates/Box.tsx#Box` | PaperDup | `tests/duplicates/PaperDup.tsx:8` | Box | `tests/NOT_duplicates/Box.tsx:3` | 0.24 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/PaperDup.tsx#PaperDup=>tests/NOT_duplicates/structure/callout/CalloutBody.tsx#CalloutBody` | PaperDup | `tests/duplicates/PaperDup.tsx:8` | CalloutBody | `tests/NOT_duplicates/structure/callout/CalloutBody.tsx:3` | 0.24 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/structure/banner/BannerShell.tsx#BannerShell=>tests/NOT_duplicates/Container.tsx#Container` | BannerShell | `tests/duplicates/structure/banner/BannerShell.tsx:8` | Container | `tests/NOT_duplicates/Container.tsx:3` | 0.24 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/structure/banner/BannerShell.tsx#BannerShell=>tests/NOT_duplicates/Panel.tsx#Panel` | BannerShell | `tests/duplicates/structure/banner/BannerShell.tsx:8` | Panel | `tests/NOT_duplicates/Panel.tsx:3` | 0.24 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/structure/banner/BannerAccent.tsx#BannerAccent=>tests/NOT_duplicates/structure/callout/CalloutRow.tsx#CalloutRow` | BannerAccent | `tests/duplicates/structure/banner/BannerAccent.tsx:5` | CalloutRow | `tests/NOT_duplicates/structure/callout/CalloutRow.tsx:9` | 0.24 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/structure/banner/BannerLead.tsx#BannerLead=>tests/NOT_duplicates/structure/callout/CalloutGlyph.tsx#CalloutGlyph` | BannerLead | `tests/duplicates/structure/banner/BannerLead.tsx:9` | CalloutGlyph | `tests/NOT_duplicates/structure/callout/CalloutGlyph.tsx:5` | 0.24 | Structure | No action needed beyond the note. |
+| `similar:tests/duplicates/a11y/RailCollapse.tsx#RailCollapse=>tests/NOT_duplicates/styles/SortHeader.tsx#SortHeader` | RailCollapse | `tests/duplicates/a11y/RailCollapse.tsx:14` | SortHeader | `tests/NOT_duplicates/styles/SortHeader.tsx:10` | 0.24 | Structure | No action needed beyond the note. |
 | `similar:tests/duplicates/flagship/WorkQueue.tsx#WorkQueue=>tests/NOT_duplicates/flagship/content/aside/TeamRoster.tsx#TeamRoster` | WorkQueue | `tests/duplicates/flagship/WorkQueue.tsx:34` | TeamRoster | `tests/NOT_duplicates/flagship/content/aside/TeamRoster.tsx:18` | 0.23 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/PrimaryAction.tsx#PrimaryAction=>tests/NOT_duplicates/a11y/NavToggle.tsx#NavToggle` | PrimaryAction | `tests/duplicates/PrimaryAction.tsx:3` | NavToggle | `tests/NOT_duplicates/a11y/NavToggle.tsx:9` | 0.23 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/SecondaryAction.tsx#SecondaryAction=>tests/NOT_duplicates/a11y/NavToggle.tsx#NavToggle` | SecondaryAction | `tests/duplicates/SecondaryAction.tsx:3` | NavToggle | `tests/NOT_duplicates/a11y/NavToggle.tsx:9` | 0.23 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/TertiaryAction.tsx#TertiaryAction=>tests/NOT_duplicates/a11y/NavToggle.tsx#NavToggle` | TertiaryAction | `tests/duplicates/TertiaryAction.tsx:3` | NavToggle | `tests/NOT_duplicates/a11y/NavToggle.tsx:9` | 0.23 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/styled/StyledBadgeDup.tsx#StyledBadgeDup=>tests/NOT_duplicates/Badge.tsx#Badge` | StyledBadgeDup | `tests/duplicates/styled/StyledBadgeDup.tsx:15` | Badge | `tests/NOT_duplicates/Badge.tsx:3` | 0.22 | Structure | No action needed beyond the note. |
-| `similar:tests/duplicates/behavior/EmailInput.tsx#EmailInput=>tests/NOT_duplicates/a11y/NavToggle.tsx#NavToggle` | EmailInput | `tests/duplicates/behavior/EmailInput.tsx:7` | NavToggle | `tests/NOT_duplicates/a11y/NavToggle.tsx:9` | 0.21 | Structure | No action needed beyond the note. |
+| `similar:tests/duplicates/behavior/SubscribePanel.tsx#SubscribePanel=>tests/NOT_duplicates/flagship/header/SearchBox.tsx#SearchBox` | SubscribePanel | `tests/duplicates/behavior/SubscribePanel.tsx:16` | SearchBox | `tests/NOT_duplicates/flagship/header/SearchBox.tsx:9` | 0.22 | Structure | No action needed beyond the note. |
 | `similar:tests/duplicates/structure/banner/AlertBanner.tsx#AlertBanner=>tests/NOT_duplicates/structure/StatCard.tsx#StatCard` | AlertBanner | `tests/duplicates/structure/banner/AlertBanner.tsx:18` | StatCard | `tests/NOT_duplicates/structure/StatCard.tsx:10` | 0.21 | Structure | No action needed beyond the note. |
 | `similar:tests/duplicates/LabResultCard.tsx#LabResultCard=>tests/NOT_duplicates/Accordion.tsx#Accordion` | LabResultCard | `tests/duplicates/LabResultCard.tsx:3` | Accordion | `tests/NOT_duplicates/Accordion.tsx:9` | 0.20 | Structure | No action needed beyond the note. |
 | `similar:tests/duplicates/PatientCard.tsx#PatientCard=>tests/NOT_duplicates/Accordion.tsx#Accordion` | PatientCard | `tests/duplicates/PatientCard.tsx:3` | Accordion | `tests/NOT_duplicates/Accordion.tsx:9` | 0.20 | Structure | No action needed beyond the note. |
 | `similar:tests/duplicates/VitalsCard.tsx#VitalsCard=>tests/NOT_duplicates/Accordion.tsx#Accordion` | VitalsCard | `tests/duplicates/VitalsCard.tsx:3` | Accordion | `tests/NOT_duplicates/Accordion.tsx:9` | 0.20 | Structure | No action needed beyond the note. |
 
 ### Why each one matched
-
-- **RailCollapse** — `RailCollapse` looks like canonical `NavToggle`, but not closely enough to call it a copy — 0.57 (57%).
-  scores  Structure 67%  ·  Styles 100%  ·  Behavior 50%  ·  Accessibility 10%  ·  Framework 70%  ·  Name 0%
-  Structure  67%  structure (tree)
-    chain 2/3  ·  quality 100%  ·  CSS agreement 100%
-    matched nodes  div↔button, svg
-  Styles  100%  styles (5/5 properties agree across 1 node pair(s))
-    div  align-items: center, display: inline-flex, height: 36px, justify-content: center, width: 36px
-  Behavior  50%  1 shared event(s)  (1↔1)
-    shared  click
-  Accessibility  10%  0 shared a11y token(s)  (6↔4)
-    only local  aria-label:collapse sidebar, aria-label:sidebar glyph, aria-pressed:true, role:button, role:img, role:presentation
-    only canonical  aria-controls:primary-nav, aria-expanded:true, aria-hidden:true, aria-label:open navigation menu
-  Framework  70%  1 shared component usage(s)  (1↔1)
-    shared  Menu
-  **Fix** — No action needed beyond the note.
 
 - **PlaylistPager** — `PlaylistPager` looks like canonical `TransportControls`, but not closely enough to call it a copy — 0.51 (51%).
   scores  Structure 51%  ·  Styles 100%  ·  Behavior 100%  ·  Accessibility 3%  ·  Framework 0%  ·  Name 0%
@@ -823,21 +624,6 @@ Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s
     only local  Loader2
   Name  30%  ActionButton ↔ PrimaryAction
     match  word-overlap  ·  word overlap 50%
-  **Fix** — No action needed beyond the note.
-
-- **ColumnCaption** — `ColumnCaption` looks like canonical `StatusChip`, but not closely enough to call it a copy — 0.40 (40%).
-  scores  Structure 74%  ·  Styles 67%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  74%  structure (tree)
-    chain 2/2  ·  quality 74%  ·  CSS agreement 36%  ·  class names differ
-    matched nodes  span, span
-  Styles  67%  styles (2/2 properties agree across 2 node pair(s))
-    span  font-size: 12px
-  Behavior  0%  0 shared event(s)  (0↔1)
-    only canonical  click
-  Accessibility  0%  0 shared a11y token(s)  (1↔0)
-    only local  aria-disabled:true
-  Framework  0%  0 shared component usage(s)  (0↔1)
-    only canonical  Chip
   **Fix** — No action needed beyond the note.
 
 - **WorkspaceDashboard** — `WorkspaceDashboard` looks like canonical `ProjectOverview`, but not closely enough to call it a copy — 0.38 (38%).
@@ -938,43 +724,6 @@ Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s
     only canonical  Loader2
   **Fix** — No action needed beyond the note.
 
-- **PressableAction** — `PressableAction` looks like canonical `DialogDismiss`, but not closely enough to call it a copy — 0.32 (32%).
-  scores  Structure 49%  ·  Styles 0%  ·  Behavior 50%  ·  Accessibility 50%  ·  Framework 0%  ·  Name 0%
-  Structure  49%  structure (tree)
-    chain 2/3  ·  quality 73%  ·  CSS agreement 12%  ·  class names differ
-    matched nodes  div↔button, svg
-  Styles  0%  styles (0/14 properties agree across 2 node pair(s))
-    only local  div align-items: center, div display: inline-flex, div font-size: 13px, div gap: 8px, div padding-block: 8px, div padding-inline: 16px
-    only canonical  div padding: 6px, div padding-bottom: 6px, div padding-left: 6px, div padding-right: 6px, div padding-top: 6px, div position: absolute, div right: 12px, div top: 12px
-  Behavior  50%  1 shared event(s)  (2↔1)
-    shared  click
-    only local  keydown
-  Accessibility  50%  1 shared a11y token(s)  (3↔2)
-    shared  aria-hidden:true
-    only local  aria-disabled:true, role:button
-    only canonical  aria-label:close dialog
-  Framework  0%  0 shared component usage(s)  (0↔1)
-    only canonical  X
-  **Fix** — No action needed beyond the note.
-
-- **BannerParagraph** — `BannerParagraph` looks like canonical `MediaNote`, but not closely enough to call it a copy — 0.31 (31%).
-  scores  Structure 79%  ·  Styles 0%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  79%  structure (tree)
-    chain 1/1  ·  quality 89%  ·  CSS agreement 71%  ·  1 CSS conflict(s)  ·  class names differ
-    matched nodes  p
-  Styles  0%  styles (0/1 properties agree across 1 node pair(s))
-    differ  p font-size: 13px ≠ 12px
-  **Fix** — No action needed beyond the note.
-
-- **BannerParagraph** — `BannerParagraph` looks like canonical `TileValue`, but not closely enough to call it a copy — 0.31 (31%).
-  scores  Structure 79%  ·  Styles 0%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  79%  structure (tree)
-    chain 1/1  ·  quality 89%  ·  CSS agreement 71%  ·  1 CSS conflict(s)  ·  class names differ
-    matched nodes  p
-  Styles  0%  styles (0/1 properties agree across 1 node pair(s))
-    differ  p font-size: 13px ≠ 24px
-  **Fix** — No action needed beyond the note.
-
 - **AuthorCard** — `AuthorCard` looks like canonical `BlockedTile`, but not closely enough to call it a copy — 0.31 (31%).
   scores  Structure 49%  ·  Styles 80%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
   Structure  49%  structure (tree)
@@ -1007,33 +756,6 @@ Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s
     only canonical  TileFrame, TileHeading, TileValue, TileDelta
   **Fix** — No action needed beyond the note.
 
-- **StyledBadgeDup** — `StyledBadgeDup` looks like canonical `TileDelta`, but not closely enough to call it a copy — 0.31 (31%).
-  scores  Structure 65%  ·  Styles 33%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  65%  structure (tree)
-    chain 1/1  ·  quality 65%  ·  CSS agreement 13%  ·  class names differ
-    matched nodes  span
-  Styles  33%  styles (1/1 properties agree across 1 node pair(s))
-    span  font-size: 12px
-  Framework  0%  0 shared component usage(s)  (1↔0)
-    only local  Pill
-  **Fix** — No action needed beyond the note.
-
-- **SheetClose** — `SheetClose` looks like canonical `PrimaryAction`, but not closely enough to call it a copy — 0.30 (30%).
-  scores  Structure 49%  ·  Styles 0%  ·  Behavior 50%  ·  Accessibility 25%  ·  Framework 0%  ·  Name 0%
-  Structure  49%  structure (tree)
-    chain 2/3  ·  quality 73%  ·  CSS agreement 12%  ·  class names differ
-    matched nodes  button, svg
-  Styles  0%  styles (0/14 properties agree across 2 node pair(s))
-    only local  button padding: 6px, button padding-bottom: 6px, button padding-left: 6px, button padding-right: 6px, button padding-top: 6px, button position: absolute, button right: 12px, button top: 12px
-    only canonical  button align-items: center, button display: inline-flex, button font-size: 13px, button gap: 8px, button padding-block: 8px, button padding-inline: 16px
-  Behavior  50%  1 shared event(s)  (1↔1)
-    shared  click
-  Accessibility  25%  1 shared a11y token(s)  (1↔1)
-    shared  aria-hidden:true
-  Framework  0%  0 shared component usage(s)  (1↔0)
-    only local  X
-  **Fix** — No action needed beyond the note.
-
 - **FilterDrawer** — `FilterDrawer` looks like canonical `CollapsibleFilters`, but not closely enough to call it a copy — 0.29 (30%).
   scores  Structure 0%  ·  Styles 100%  ·  Behavior 50%  ·  Accessibility 50%  ·  Framework 0%  ·  Name 20%
   Structure  0%  structure (tree)
@@ -1052,72 +774,24 @@ Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s
     match  word-overlap  ·  word overlap 33%
   **Fix** — No action needed beyond the note.
 
-- **RailCollapse** — `RailCollapse` looks like canonical `NotificationBell`, but not closely enough to call it a copy — 0.29 (29%).
-  scores  Structure 34%  ·  Styles 45%  ·  Behavior 50%  ·  Accessibility 10%  ·  Framework 0%  ·  Name 0%
-  Structure  34%  structure (tree)
-    chain 2/3  ·  quality 77%  ·  CSS agreement 50%  ·  2 CSS conflict(s)  ·  class names differ
-    matched nodes  div↔button, svg
-  Styles  45%  styles (5/11 properties agree across 2 node pair(s))
-    div  align-items: center, display: inline-flex, height: 36px, justify-content: center, width: 36px
-    only canonical  div position: relative, span height: 8px, span position: absolute, span right: 6px, span top: 6px, span width: 8px
-  Behavior  50%  1 shared event(s)  (1↔1)
-    shared  click
-  Accessibility  10%  0 shared a11y token(s)  (6↔2)
-    only local  aria-label:collapse sidebar, aria-label:sidebar glyph, aria-pressed:true, role:button, role:img, role:presentation
-    only canonical  aria-hidden:true, aria-label:notifications
-  Framework  0%  0 shared component usage(s)  (1↔1)
-    only local  Menu
-    only canonical  Bell
-  **Fix** — No action needed beyond the note.
-
-- **OptionRow** — `OptionRow` looks like canonical `SignupField`, but not closely enough to call it a copy — 0.27 (27%).
-  scores  Structure 36%  ·  Styles 33%  ·  Behavior 50%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  36%  structure (tree)
-    chain 1/2  ·  quality 71%  ·  CSS agreement 29%  ·  class names differ
-    matched nodes  button↔input
-  Styles  33%  styles (1/1 properties agree across 1 node pair(s))
-    button  font-size: 13px
-  Behavior  50%  1 shared event(s)  (1↔2)
-    shared  click
-    only canonical  change
-  Accessibility  0%  0 shared a11y token(s)  (2↔0)
-    only local  role:menuitem, role:none
-  **Fix** — No action needed beyond the note.
-
-- **EmailInput** — `EmailInput` looks like canonical `MenuButton`, but not closely enough to call it a copy — 0.27 (27%).
-  scores  Structure 36%  ·  Styles 33%  ·  Behavior 50%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  36%  structure (tree)
-    chain 1/2  ·  quality 71%  ·  CSS agreement 29%  ·  class names differ
-    matched nodes  input↔button
-  Styles  33%  styles (1/1 properties agree across 1 node pair(s))
-    input  font-size: 13px
+- **PressableAction** — `PressableAction` looks like canonical `NotificationBell`, but not closely enough to call it a copy — 0.29 (29%).
+  scores  Structure 33%  ·  Styles 20%  ·  Behavior 50%  ·  Accessibility 50%  ·  Framework 0%  ·  Name 0%
+  Structure  33%  structure (tree)
+    chain 3/3  ·  quality 63%  ·  CSS agreement 10%  ·  2 CSS conflict(s)  ·  class names differ
+    matched nodes  div↔button, svg, span
+  Styles  20%  styles (2/10 properties agree across 2 node pair(s))
+    div  align-items: center, display: inline-flex
+    only local  div font-size: 13px, div gap: 8px, div padding-block: 8px, div padding-inline: 16px
+    only canonical  div height: 36px, div justify-content: center, div position: relative, div width: 36px
   Behavior  50%  1 shared event(s)  (2↔1)
     shared  click
-    only local  change
-  Accessibility  0%  0 shared a11y token(s)  (0↔1)
-    only canonical  role:menuitem
-  **Fix** — No action needed beyond the note.
-
-- **BannerInner** — `BannerInner` looks like canonical `Box`, but not closely enough to call it a copy — 0.26 (26%).
-  scores  Structure 51%  ·  Styles 33%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  51%  structure (tree)
-    chain 1/1  ·  quality 71%  ·  CSS agreement 29%  ·  1 CSS conflict(s)  ·  class names differ
-    matched nodes  div
-  Styles  33%  styles (2/6 properties agree across 1 node pair(s))
-    div  display: flex, flex-direction: column
-    differ  div gap: 2px ≠ calc(var(--spacing) * 2)
-    only local  div flex: 1 1 0%, div flex-basis: 0%, div flex-grow: 1
-  **Fix** — No action needed beyond the note.
-
-- **BannerInner** — `BannerInner` looks like canonical `Stack`, but not closely enough to call it a copy — 0.26 (26%).
-  scores  Structure 51%  ·  Styles 33%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  51%  structure (tree)
-    chain 1/1  ·  quality 71%  ·  CSS agreement 29%  ·  1 CSS conflict(s)  ·  class names differ
-    matched nodes  div
-  Styles  33%  styles (2/6 properties agree across 1 node pair(s))
-    div  display: flex, flex-direction: column
-    differ  div gap: 2px ≠ calc(var(--spacing) * 3)
-    only local  div flex: 1 1 0%, div flex-basis: 0%, div flex-grow: 1
+    only local  keydown
+  Accessibility  50%  1 shared a11y token(s)  (3↔2)
+    shared  aria-hidden:true
+    only local  aria-disabled:true, role:button
+    only canonical  aria-label:notifications
+  Framework  0%  0 shared component usage(s)  (0↔1)
+    only canonical  Bell
   **Fix** — No action needed beyond the note.
 
 - **ActionButton** — `ActionButton` looks like canonical `NewsletterSignup`, but not closely enough to call it a copy — 0.25 (25%).
@@ -1137,20 +811,6 @@ Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s
     only canonical  SignupField, SubmitControl
   **Fix** — No action needed beyond the note.
 
-- **SubscribePanel** — `SubscribePanel` looks like canonical `SignupField`, but not closely enough to call it a copy — 0.25 (25%).
-  scores  Structure 50%  ·  Styles 33%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  50%  structure (tree)
-    chain 2/4  ·  quality 100%  ·  CSS agreement 100%  ·  class names differ
-    matched nodes  label, input
-  Styles  33%  styles (1/1 properties agree across 1 node pair(s))
-    label  font-size: 12px
-  Behavior  0%  0 shared event(s)  (1↔2)
-    only local  submit
-    only canonical  change, click
-  Framework  0%  0 shared component usage(s)  (2↔0)
-    only local  EmailInput, ActionButton
-  **Fix** — No action needed beyond the note.
-
 - **DashboardSidebar** — `DashboardSidebar` looks like canonical `InviteTeammate`, but not closely enough to call it a copy — 0.25 (25%).
   scores  Structure 0%  ·  Styles 100%  ·  Behavior 67%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
   Structure  0%  structure (tree)
@@ -1167,17 +827,6 @@ Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s
     only local  aria-hidden:true
   Framework  0%  0 shared component usage(s)  (23↔0)
     only local  PaddedPanel, PanelTitle, InviteForm, FieldLabel, TextField, DarkAction, PaddedPanel, PanelTitle, Feed, FeedRow, Icon, FeedMain, FeedText, TinyMuted, PaddedPanel, PanelTitle, Roster, RosterRow, Image, RowMain, RosterName, TinyMuted, TinyLink
-  **Fix** — No action needed beyond the note.
-
-- **ColumnCaption** — `ColumnCaption` looks like canonical `TileDelta`, but not closely enough to call it a copy — 0.25 (25%).
-  scores  Structure 50%  ·  Styles 33%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  50%  structure (tree)
-    chain 1/2  ·  quality 100%  ·  CSS agreement 100%  ·  class names differ
-    matched nodes  span
-  Styles  33%  styles (1/1 properties agree across 1 node pair(s))
-    span  font-size: 12px
-  Accessibility  0%  0 shared a11y token(s)  (1↔0)
-    only local  aria-disabled:true
   **Fix** — No action needed beyond the note.
 
 - **SubscribePanel** — `SubscribePanel` looks like canonical `InviteTeammate`, but not closely enough to call it a copy — 0.25 (25%).
@@ -1216,69 +865,25 @@ Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s
     only local  TopBar, Wordmark, NavBar, CurrentNavItem, NavItem, SearchForm, ScreenReaderText, SearchField, IconSubmit, Search, RoundIcon, UnreadDot, Image
   **Fix** — No action needed beyond the note.
 
-- **PaperDup** — `PaperDup` looks like canonical `Box`, but not closely enough to call it a copy — 0.24 (24%).
-  scores  Structure 60%  ·  Styles 0%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  60%  structure (tree)
-    chain 1/1  ·  quality 60%  ·  CSS agreement 0%  ·  class names differ
-    matched nodes  div
-  Styles  0%  styles (0/3 properties agree across 1 node pair(s))
-    only canonical  div display: flex, div flex-direction: column, div gap: calc(var(--spacing) * 2)
-  **Fix** — No action needed beyond the note.
-
-- **PaperDup** — `PaperDup` looks like canonical `CalloutBody`, but not closely enough to call it a copy — 0.24 (24%).
-  scores  Structure 60%  ·  Styles 0%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  60%  structure (tree)
-    chain 1/1  ·  quality 60%  ·  CSS agreement 0%  ·  class names differ
-    matched nodes  div
-  Styles  0%  styles (0/6 properties agree across 1 node pair(s))
-    only canonical  div display: flex, div flex: 1 1 0%, div flex-basis: 0%, div flex-direction: column, div flex-grow: 1, div gap: 2px
-  **Fix** — No action needed beyond the note.
-
-- **BannerShell** — `BannerShell` looks like canonical `Container`, but not closely enough to call it a copy — 0.24 (24%).
-  scores  Structure 60%  ·  Styles 0%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  60%  structure (tree)
-    chain 1/1  ·  quality 60%  ·  CSS agreement 0%  ·  class names differ
-    matched nodes  div
-  Styles  0%  styles (0/10 properties agree across 1 node pair(s))
-    only local  div display: flex, div flex-direction: column, div gap: 8px, div padding: 16px, div padding-bottom: 16px, div padding-left: 16px, div padding-right: 16px, div padding-top: 16px
-    only canonical  div margin-inline: auto, div max-width: var(--container-2xl)
-  Accessibility  0%  0 shared a11y token(s)  (1↔0)
-    only local  role:alert
-  **Fix** — No action needed beyond the note.
-
-- **BannerShell** — `BannerShell` looks like canonical `Panel`, but not closely enough to call it a copy — 0.24 (24%).
-  scores  Structure 60%  ·  Styles 0%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  60%  structure (tree)
-    chain 1/1  ·  quality 60%  ·  CSS agreement 0%  ·  class names differ
-    matched nodes  div
-  Styles  0%  styles (0/8 properties agree across 1 node pair(s))
-    only local  div display: flex, div flex-direction: column, div gap: 8px, div padding: 16px, div padding-bottom: 16px, div padding-left: 16px, div padding-right: 16px, div padding-top: 16px
-  Accessibility  0%  0 shared a11y token(s)  (1↔0)
-    only local  role:alert
-  **Fix** — No action needed beyond the note.
-
-- **BannerAccent** — `BannerAccent` looks like canonical `CalloutRow`, but not closely enough to call it a copy — 0.24 (24%).
-  scores  Structure 50%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  50%  structure (tree)
-    chain 1/2  ·  quality 100%  ·  CSS agreement 100%  ·  class names differ
-    matched nodes  svg
-  Accessibility  0%  0 shared a11y token(s)  (1↔0)
-    only local  aria-hidden:true
-  Framework  0%  0 shared component usage(s)  (1↔1)
-    only local  Info
-    only canonical  CalloutGlyph
-  **Fix** — No action needed beyond the note.
-
-- **BannerLead** — `BannerLead` looks like canonical `CalloutGlyph`, but not closely enough to call it a copy — 0.24 (24%).
-  scores  Structure 50%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  50%  structure (tree)
-    chain 1/2  ·  quality 100%  ·  CSS agreement 100%  ·  class names differ
-    matched nodes  svg
-  Accessibility  0%  0 shared a11y token(s)  (0↔1)
+- **RailCollapse** — `RailCollapse` looks like canonical `SortHeader`, but not closely enough to call it a copy — 0.24 (24%).
+  scores  Structure 27%  ·  Styles 22%  ·  Behavior 50%  ·  Accessibility 25%  ·  Framework 0%  ·  Name 0%
+  Structure  27%  structure (tree)
+    chain 3/3  ·  quality 63%  ·  CSS agreement 13%  ·  3 CSS conflict(s)  ·  class names differ
+    matched nodes  div↔button, span, svg
+  Styles  22%  styles (2/9 properties agree across 2 node pair(s))
+    div  align-items: center, display: inline-flex
+    differ  div height: 36px ≠ 32px
+    only local  div justify-content: center, div width: 36px
+    only canonical  div font-size: 12px, div gap: 6px, div padding-inline: 10px, span font-size: 12px
+  Behavior  50%  1 shared event(s)  (1↔1)
+    shared  click
+  Accessibility  25%  1 shared a11y token(s)  (6↔2)
+    shared  aria-pressed:true
+    only local  aria-label:collapse sidebar, aria-label:sidebar glyph, role:button, role:img, role:presentation
     only canonical  aria-hidden:true
   Framework  0%  0 shared component usage(s)  (1↔1)
-    only local  BannerAccent
-    only canonical  Info
+    only local  Menu
+    only canonical  ChevronDown
   **Fix** — No action needed beyond the note.
 
 - **WorkQueue** — `WorkQueue` looks like canonical `TeamRoster`, but not closely enough to call it a copy — 0.23 (23%).
@@ -1303,78 +908,24 @@ Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s
     only canonical  TeamMember
   **Fix** — No action needed beyond the note.
 
-- **PrimaryAction** — `PrimaryAction` looks like canonical `NavToggle`, but not closely enough to call it a copy — 0.23 (23%).
-  scores  Structure 38%  ·  Styles 0%  ·  Behavior 50%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  38%  structure (tree)
-    chain 1/2  ·  quality 75%  ·  CSS agreement 38%  ·  class names differ
-    matched nodes  button
-  Styles  0%  styles (0/1 properties agree across 1 node pair(s))
-    only local  button font-size: var(--text-sm)
-  Behavior  50%  1 shared event(s)  (1↔1)
-    shared  click
-  Accessibility  0%  0 shared a11y token(s)  (0↔4)
-    only canonical  aria-controls:primary-nav, aria-expanded:true, aria-hidden:true, aria-label:open navigation menu
-  Framework  0%  0 shared component usage(s)  (0↔1)
-    only canonical  Menu
-  **Fix** — No action needed beyond the note.
-
-- **SecondaryAction** — `SecondaryAction` looks like canonical `NavToggle`, but not closely enough to call it a copy — 0.23 (23%).
-  scores  Structure 38%  ·  Styles 0%  ·  Behavior 50%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  38%  structure (tree)
-    chain 1/2  ·  quality 75%  ·  CSS agreement 38%  ·  class names differ
-    matched nodes  button
-  Styles  0%  styles (0/1 properties agree across 1 node pair(s))
-    only local  button font-size: var(--text-sm)
-  Behavior  50%  1 shared event(s)  (1↔1)
-    shared  click
-  Accessibility  0%  0 shared a11y token(s)  (0↔4)
-    only canonical  aria-controls:primary-nav, aria-expanded:true, aria-hidden:true, aria-label:open navigation menu
-  Framework  0%  0 shared component usage(s)  (0↔1)
-    only canonical  Menu
-  **Fix** — No action needed beyond the note.
-
-- **TertiaryAction** — `TertiaryAction` looks like canonical `NavToggle`, but not closely enough to call it a copy — 0.23 (23%).
-  scores  Structure 38%  ·  Styles 0%  ·  Behavior 50%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  38%  structure (tree)
-    chain 1/2  ·  quality 75%  ·  CSS agreement 38%  ·  class names differ
-    matched nodes  button
-  Styles  0%  styles (0/1 properties agree across 1 node pair(s))
-    only local  button font-size: var(--text-sm)
-  Behavior  50%  1 shared event(s)  (1↔1)
-    shared  click
-  Accessibility  0%  0 shared a11y token(s)  (0↔4)
-    only canonical  aria-controls:primary-nav, aria-expanded:true, aria-hidden:true, aria-label:open navigation menu
-  Framework  0%  0 shared component usage(s)  (0↔1)
-    only canonical  Menu
-  **Fix** — No action needed beyond the note.
-
-- **StyledBadgeDup** — `StyledBadgeDup` looks like canonical `Badge`, but not closely enough to call it a copy — 0.22 (22%).
-  scores  Structure 47%  ·  Styles 0%  ·  Behavior 0%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 35%
-  Structure  47%  structure (tree)
-    chain 1/1  ·  quality 67%  ·  CSS agreement 18%  ·  1 CSS conflict(s)  ·  class names differ
-    matched nodes  span
-  Styles  0%  styles (0/1 properties agree across 1 node pair(s))
-    differ  span font-size: 12px ≠ var(--text-xs)
-  Framework  0%  0 shared component usage(s)  (1↔0)
-    only local  Pill
-  Name  35%  StyledBadgeDup ↔ Badge
-    match  fuzzy-name  ·  word overlap 0%
-  **Fix** — No action needed beyond the note.
-
-- **EmailInput** — `EmailInput` looks like canonical `NavToggle`, but not closely enough to call it a copy — 0.21 (21%).
-  scores  Structure 33%  ·  Styles 0%  ·  Behavior 50%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
-  Structure  33%  structure (tree)
-    chain 1/2  ·  quality 66%  ·  CSS agreement 14%  ·  class names differ
-    matched nodes  input↔button
-  Styles  0%  styles (0/1 properties agree across 1 node pair(s))
-    only local  input font-size: 13px
-  Behavior  50%  1 shared event(s)  (2↔1)
-    shared  click
-    only local  change
-  Accessibility  0%  0 shared a11y token(s)  (0↔4)
-    only canonical  aria-controls:primary-nav, aria-expanded:true, aria-hidden:true, aria-label:open navigation menu
-  Framework  0%  0 shared component usage(s)  (0↔1)
-    only canonical  Menu
+- **SubscribePanel** — `SubscribePanel` looks like canonical `SearchBox`, but not closely enough to call it a copy — 0.22 (22%).
+  scores  Structure 34%  ·  Styles 19%  ·  Behavior 33%  ·  Accessibility 0%  ·  Framework 0%  ·  Name 0%
+  Structure  34%  structure (tree)
+    chain 3/5  ·  quality 70%  ·  CSS agreement 22%  ·  1 CSS conflict(s)  ·  class names differ
+    matched nodes  form, input, button
+  Styles  19%  styles (3/16 properties agree across 2 node pair(s))
+    form  display: flex, gap: 8px
+    input  font-size: 13px
+    only local  form flex-direction: column, form padding: 16px, form padding-bottom: 16px, form padding-left: 16px, form padding-right: 16px, form padding-top: 16px, form width: 360px
+    only canonical  form align-items: center, form margin: 0 0 0 auto, form margin-bottom: 0, form margin-left: auto, form margin-right: 0, form margin-top: 0
+  Behavior  33%  1 shared event(s)  (1↔3)
+    shared  submit
+    only canonical  change, click
+  Accessibility  0%  0 shared a11y token(s)  (0↔3)
+    only canonical  aria-hidden:true, aria-label:search, role:search
+  Framework  0%  0 shared component usage(s)  (2↔1)
+    only local  EmailInput, ActionButton
+    only canonical  Search
   **Fix** — No action needed beyond the note.
 
 - **AlertBanner** — `AlertBanner` looks like canonical `StatCard`, but not closely enough to call it a copy — 0.21 (21%).
@@ -1441,21 +992,9 @@ Found 46 duplicate component(s) and 44 similar component(s), plus 21 component(s
     only canonical  aria-controls:panel-, aria-expanded:true, aria-hidden:true, role:region
   **Fix** — No action needed beyond the note.
 
-## Potentially missing component (7)
+## Potentially missing component (4)
 
 Several distinct components all matched the same canonical. The codebase is missing a shared component that would unify them — not that any single one is a duplicate.
-
-### ActionButton
-
-3 distinct components all matched canonical `Button`. A shared component is likely missing — weakest link 0.52.
-
-| Component | Location | Confidence |
-| --- | --- | --- |
-| PrimaryAction | `tests/duplicates/PrimaryAction.tsx:3` | 0.52 |
-| SecondaryAction | `tests/duplicates/SecondaryAction.tsx:3` | 0.52 |
-| TertiaryAction | `tests/duplicates/TertiaryAction.tsx:3` | 0.52 |
-
-**Fix** — Extract a shared component for this group and have all 3 use it.
 
 ### ModalModal
 
@@ -1502,29 +1041,5 @@ Several distinct components all matched the same canonical. The codebase is miss
 | LabOrderPanel | `tests/duplicates/LabOrderPanel.tsx:3` | 0.60 |
 | PatientSummaryPanel | `tests/duplicates/PatientSummaryPanel.tsx:3` | 0.60 |
 | VitalsTrendPanel | `tests/duplicates/VitalsTrendPanel.tsx:3` | 0.60 |
-
-**Fix** — Extract a shared component for this group and have all 3 use it.
-
-### SharedMenuEntry
-
-3 distinct components all matched canonical `MenuEntry`. A shared component is likely missing — weakest link 0.25.
-
-| Component | Location | Confidence |
-| --- | --- | --- |
-| OptionRow | `tests/duplicates/a11y/menu/OptionRow.tsx:9` | 0.54 |
-| OptionList | `tests/duplicates/a11y/menu/OptionList.tsx:9` | 0.37 |
-| ProfileDropdown | `tests/duplicates/a11y/menu/ProfileDropdown.tsx:14` | 0.25 |
-
-**Fix** — Extract a shared component for this group and have all 3 use it.
-
-### SharedMenuList
-
-3 distinct components all matched canonical `MenuList`. A shared component is likely missing — weakest link 0.37.
-
-| Component | Location | Confidence |
-| --- | --- | --- |
-| OptionList | `tests/duplicates/a11y/menu/OptionList.tsx:9` | 0.65 |
-| ProfileDropdown | `tests/duplicates/a11y/menu/ProfileDropdown.tsx:14` | 0.45 |
-| OptionRow | `tests/duplicates/a11y/menu/OptionRow.tsx:9` | 0.37 |
 
 **Fix** — Extract a shared component for this group and have all 3 use it.

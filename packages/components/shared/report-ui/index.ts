@@ -5,4 +5,6 @@ export * from "./ui";
 export * from "./ui.styles";
 export * from "./DecisionPanel";
 export * from "./DecisionPanel.styles";
+export * from "./Pagination";
+export * from "./Pagination.styles";
 export * from "./Shell.styles";

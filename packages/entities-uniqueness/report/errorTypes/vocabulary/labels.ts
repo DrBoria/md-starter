@@ -55,14 +55,15 @@ const signalOf = (key) => SIGNALS.find((s) => s.key === key) ?? SIGNALS[0];
 
 const signalColor = (key) => signalOf(key).color;
 
-// What each KIND of finding is, what colour it has, and what the reader is
-// asked to do about it. `action` is the verb of the repair, not the sentence.
+// What each KIND of finding IS, and the ESLint SEVERITY badge it wears. duplicate
+// and extract are ERRORS (red); similar is a WARNING (yellow); alias is reuse,
+// not a finding. Colours come from the report theme tokens (danger/warn).
 const KINDS = {
-	[KIND.Duplicate]: { label: "Duplicate", color: "#ff6b6b", action: "use the shared type" },
-	[KIND.Extract]: { label: "Extraction candidate", color: "#f0a35e", action: "extract a shared type" },
-	[KIND.Similar]: { label: "Similar", color: "#fbbf24", action: "consider unifying" },
-	[KIND.Cluster]: { label: "Cross-file copies", color: "#ffd166", action: "extract one shared type" },
-	[KIND.Inclusion]: { label: "Contained shape", color: "#7fdbca", action: "reuse the larger type" },
+	[KIND.Duplicate]: { label: "Error", color: "#ff6b6b", action: "use the shared type" },
+	[KIND.Extract]: { label: "Error", color: "#ff6b6b", action: "extract a shared type" },
+	[KIND.Similar]: { label: "Warning", color: "#fbbf24", action: "consider unifying" },
+	[KIND.Cluster]: { label: "Error", color: "#ff6b6b", action: "extract one shared type" },
+	[KIND.Inclusion]: { label: "Warning", color: "#fbbf24", action: "reuse the larger type" },
 	[KIND.Alias]: { label: "Alias / inheritance", color: "#9aa7ff", action: "reuse the target — already shared" },
 	[KIND.Dropped]: { label: "Filtered out", color: "#6b7788", action: "none — a filter explained it away" },
 	unreadable: { label: "Not read", color: "#6b7788", action: "nothing — the file was skipped" },
@@ -70,12 +71,13 @@ const KINDS = {
 
 const kindOf = (key) => KINDS[key] ?? KINDS[KIND.Similar];
 
-// The same kinds as a COUNTABLE list (a tile says "Duplicates: 130"). Plural on
-// purpose; the colour still comes from KINDS above.
+// The same kinds as a COUNTABLE list (a tile says "Errors: 130"). The two error
+// tiles carry the severity word; the extract tile keeps its own name so the
+// reader knows WHY the error fired.
 const KIND_TILES = Object.freeze([
-	{ key: KIND.Duplicate, label: "Duplicates" },
+	{ key: KIND.Duplicate, label: "Errors" },
 	{ key: KIND.Extract, label: "Extraction candidates" },
-	{ key: KIND.Similar, label: "Similar" },
+	{ key: KIND.Similar, label: "Warnings" },
 	{ key: KIND.Cluster, label: "Cross-file copies" },
 	{ key: KIND.Inclusion, label: "Contained shapes" },
 	{ key: KIND.Alias, label: "Aliases / inheritance" },
@@ -83,9 +85,9 @@ const KIND_TILES = Object.freeze([
 ]);
 
 const TIER_LABEL = {
-	[TIER.Duplicate]: "High-confidence duplicates (confidence ≥ duplicate threshold)",
-	[TIER.Extract]: "Strong extraction candidates (extract ≤ confidence < duplicate)",
-	[TIER.Similar]: "Weak similarity (similar ≤ confidence < extract)",
+	[TIER.Error]: "Error (confidence ≥ error threshold)",
+	[TIER.Extract]: "Extraction candidate — Error (extract ≤ confidence < error)",
+	[TIER.Warn]: "Warning (warn ≤ confidence < extract)",
 	none: "Below every threshold",
 };
 

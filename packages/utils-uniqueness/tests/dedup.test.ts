@@ -5,7 +5,7 @@ const require = createRequire(import.meta.url);
 const { dedupPairs, capSimilarFanout } = require("../dist/main.js");
 
 // A match record as produced by matchPairs: { app, canon, decision, tier, reason }.
-const match = (appPath: string, appName: string, canonPath: string, canonName: string, confidence: number, tier = "duplicate") => ({
+const match = (appPath: string, appName: string, canonPath: string, canonName: string, confidence: number, tier = "error") => ({
 	app: { path: appPath, name: appName },
 	canon: { path: canonPath, name: canonName },
 	decision: { confidence, tier, reason: `confidence ${confidence.toFixed(2)}` },
@@ -65,9 +65,9 @@ describe("capSimilarFanout", () => {
 		// `parseDay` in note-vitals-embed.ts are different functions; the
 		// name-only group capped them together.
 		const kept = capSimilarFanout([
-			match("app/a.ts", "parseDay", "utils/tx.ts", "formatIsoDay", 0.88, "similar"),
-			match("app/b.ts", "parseDay", "utils/tx.ts", "parseIsoTstz", 0.79, "similar"),
-			match("app/c.ts", "parseDay", "utils/tx.ts", "parseDayParam", 0.7, "similar"),
+			match("app/a.ts", "parseDay", "utils/tx.ts", "formatIsoDay", 0.88, "warn"),
+			match("app/b.ts", "parseDay", "utils/tx.ts", "parseIsoTstz", 0.79, "warn"),
+			match("app/c.ts", "parseDay", "utils/tx.ts", "parseDayParam", 0.7, "warn"),
 		]);
 
 		// Each distinct function keeps its own top-2 fanout; all three are
@@ -77,9 +77,9 @@ describe("capSimilarFanout", () => {
 
 	it("still caps one function's fanout to the top two canonicals", () => {
 		const kept = capSimilarFanout([
-			match("app/a.ts", "f", "utils/u1.ts", "g1", 0.85, "similar"),
-			match("app/a.ts", "f", "utils/u2.ts", "g2", 0.8, "similar"),
-			match("app/a.ts", "f", "utils/u3.ts", "g3", 0.75, "similar"),
+			match("app/a.ts", "f", "utils/u1.ts", "g1", 0.85, "warn"),
+			match("app/a.ts", "f", "utils/u2.ts", "g2", 0.8, "warn"),
+			match("app/a.ts", "f", "utils/u3.ts", "g3", 0.75, "warn"),
 		]);
 
 		expect(kept).toHaveLength(2);

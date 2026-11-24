@@ -12,7 +12,7 @@
 import { describeComp } from "./errorTypes";
 import { TIER_LABEL, signalOf } from "./errorTypes/vocabulary/labels";
 import { describe as describeMatchers } from "./matchers";
-import { KIND, TIER, SIDE, TONE } from "../constants";
+import { KIND, TIER, SIDE, TONE, severityOf } from "../constants";
 import { candidateIndex, lookupCandidate } from "../normalize/candidate";
 
 import { takeNotices } from "./notices";
@@ -39,7 +39,7 @@ const renderHeader = (comp, findings, topPairs) => {
 	const missingGroups = findings.filter((f) => f.kind === KIND.Missing);
 	const clusterGroups = findings.filter((f) => f.kind === KIND.Cluster);
 	const parts = [
-		`Found ${count(KIND.Duplicate)} duplicate util(s) and ${count(KIND.Similar)} similar util(s)`,
+		`Found ${count(KIND.Duplicate)} error util(s) and ${count(KIND.Similar)} warning util(s)`,
 		count(KIND.Part) > 0 ? `, plus ${count(KIND.Part)} partial duplicate(s)` : "",
 		missingGroups.length > 0 ? `, plus ${missingGroups.reduce((n, f) => n + (f.members?.length ?? 0), 0)} util(s) grouped under ${missingGroups.length} potentially missing util(s)` : "",
 		clusterGroups.length > 0 ? `, plus ${clusterGroups.reduce((n, f) => n + (f.members?.length ?? 0), 0)} util(s) in ${clusterGroups.length} cross-file copy group(s)` : "",
@@ -128,7 +128,7 @@ const renderTier = (tier, findings, index = candidateIndex([])) => {
 	if (rows.length === 0) return [];
 
 	const lines = [];
-	lines.push(`## ${TIER_LABEL[tier]} (${rows.length})`);
+	lines.push(`## ${TIER_LABEL[severityOf(tier)]} (${rows.length})`);
 	lines.push("");
 	lines.push(...table(["Id", "Local util", "Location", "Canonical", "Canonical location", "Confidence", "Top signal", "Fix"], verdictRows(rows)));
 	lines.push("### Why each one matched");
@@ -226,8 +226,8 @@ const renderUtilsReport = (comp, verbose, notices = takeNotices()) => {
 
 	lines.push(...renderHeader(comp, findings, topPairs));
 	const candidates = candidateIndex([...(comp.appUtils ?? []), ...(comp.canonUtils ?? [])]);
-	lines.push(...renderTier(TIER.Duplicate, topPairs, candidates));
-	lines.push(...renderTier(TIER.Similar, topPairs, candidates));
+	lines.push(...renderTier(KIND.Duplicate, topPairs, candidates));
+	lines.push(...renderTier(KIND.Similar, topPairs, candidates));
 	lines.push(...renderParts(findings.filter((f) => f.kind === KIND.Part)));
 	lines.push(
 		...renderMembers(

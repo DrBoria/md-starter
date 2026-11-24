@@ -2,6 +2,8 @@
 
 import { tokensOf } from "./matcher/a11y";
 import { NON_SEMANTIC_TAGS } from "./normalize/dom.js";
+import { DUPLICATE_GATES, GATE_LIMITS, SIMILAR_GATES, VETO } from "./constants";
+import { hasEnoughEvidence, significantDomNodeCount, structureMass, structureMeasured } from "./evidence";
 
 const DEFAULT_WEIGHTS = {
 	name: 0.10,
@@ -13,8 +15,8 @@ const DEFAULT_WEIGHTS = {
 };
 
 const DEFAULT_THRESHOLDS = {
-	duplicate: 0.4,
-	similar: 0.2,
+	error: 0.4,
+	warn: 0.2,
 };
 
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
@@ -34,8 +36,8 @@ const resolveWeights = (opts) => {
 const resolveThresholds = (opts) => {
 	const t = (opts && opts.thresholds) || {};
 	return {
-		duplicate: t.duplicate ?? DEFAULT_THRESHOLDS.duplicate,
-		similar: t.similar ?? DEFAULT_THRESHOLDS.similar,
+		error: t.error ?? DEFAULT_THRESHOLDS.error,
+		warn: t.warn ?? DEFAULT_THRESHOLDS.warn,
 	};
 };
 
@@ -53,7 +55,15 @@ const applicableWeights = (weights, applicable) => Object.fromEntries(Object.ent
 const decide = (candidate, canon, ctx) => {
 	const o: any = ctx || {};
 	const flagged = Object.fromEntries(Object.entries(o.signals || {}).filter(([, s]: [string, any]) => s && s.applicable === false).map(([key]) => [key, false]));
-	const weights: any = applicableWeights(resolveWeights(o), { ...(candidate.partial ? applicableOf(candidate) : {}), ...flagged });
+	// A candidate of two real DOM nodes (a single span, a lone div) cannot be a
+	// copy of a component. For it the denominators stay FULL: zeroing the groups
+	// it has no signal for would renormalize the two remaining groups up to 1 and
+	// inflate a two-node match into a verdict. Keeping their weights means the
+	// missing evidence is scored as missing, not redistributed.
+	const significantNodes = significantDomNodeCount(candidate.dom && candidate.dom.tree);
+	const tooSmall = significantNodes < GATE_LIMITS.MIN_SIGNIFICANT_DOM_NODES;
+	const applicable = tooSmall ? {} : { ...(candidate.partial ? applicableOf(candidate) : {}), ...flagged };
+	const weights: any = applicableWeights(resolveWeights(o), applicable);
 	const thresholds = resolveThresholds(o);
 
 	const signals: any = {};
@@ -72,13 +82,27 @@ const decide = (candidate, canon, ctx) => {
 		weights.framework * signals.framework.score;
 	const confidence = totalW === 0 ? 0 : clamp01(weighted / totalW);
 
-	let isDuplicate = false;
+	let isError = false;
 	let tier = null;
-	if (confidence >= thresholds.duplicate) {
-		isDuplicate = true;
-		tier = "duplicate";
-	} else if (confidence >= thresholds.similar) {
-		tier = "similar";
+	// WHY a pair did not reach a tier: the report prints one sentence per gate.
+	// The law — evidence MASS, not share — is enforced here: a pair backed by one
+	// or two repeating matched DOM nodes gets no verdict at all, and a component
+	// of two real nodes can never be an error.
+	const structureEvidence = signals.structure.evidence || {};
+	const mass = structureMass(structureEvidence);
+	const vetoes = [];
+	if (tooSmall) vetoes.push(VETO.SmallDom);
+	if (structureMeasured(structureEvidence) && !hasEnoughEvidence(mass, GATE_LIMITS.MIN_EVIDENCE_PIECES)) vetoes.push(VETO.ThinEvidence);
+	const canDuplicate = !vetoes.some((veto) => DUPLICATE_GATES.includes(veto));
+	const canBeSimilar = !vetoes.some((veto) => SIMILAR_GATES.includes(veto));
+	// When the two thresholds are equal every finding that passes IS an error.
+	const equalThresholds = thresholds.error === thresholds.warn;
+	const demoted = () => (equalThresholds ? "error" : confidence >= thresholds.warn && canBeSimilar ? "warn" : null);
+	if (confidence >= thresholds.error && (equalThresholds || canDuplicate)) {
+		isError = true;
+		tier = "error";
+	} else if (!equalThresholds && confidence >= thresholds.warn && canBeSimilar) {
+		tier = "warn";
 	}
 
 	// A duplicate is the SAME component, not two components that happen to share
@@ -87,11 +111,10 @@ const decide = (candidate, canon, ctx) => {
 	// styles / behavior / a11y must not carry the pair to a duplicate verdict:
 	// pixel-identical widgets that announce different things, or filter panels
 	// with different contents, are similar at most.
-	const structureEvidence = signals.structure.evidence || {};
 	const structureWeak = o.signals && o.signals.structure && o.signals.structure.applicable !== false && typeof structureEvidence.similarity === "number" && structureEvidence.similarity < 0.5;
-	if (isDuplicate && structureWeak) {
-		isDuplicate = false;
-		tier = confidence >= thresholds.similar ? "similar" : null;
+	if (isError && structureWeak) {
+		isError = false;
+		tier = demoted();
 	}
 
 	// Two widgets that ANNOUNCE different things are not the same component,
@@ -103,22 +126,25 @@ const decide = (candidate, canon, ctx) => {
 	// contract.
 	const a11yEvidence = signals.a11y.evidence || {};
 	const a11yContradicts = a11yEvidence.form === "semantic" && Array.isArray(a11yEvidence.candidateAnnouncements) && a11yEvidence.candidateAnnouncements.length > 0 && Array.isArray(a11yEvidence.canonicalAnnouncements) && a11yEvidence.canonicalAnnouncements.length > 0 && (a11yEvidence.a11ySimilarity ?? 1) < 0.5;
-	if (isDuplicate && a11yContradicts) {
-		isDuplicate = false;
-		tier = confidence >= thresholds.similar ? "similar" : null;
+	if (isError && a11yContradicts) {
+		isError = false;
+		tier = demoted();
 	}
 
 	const parts = ["name", "structure", "styles", "behavior", "a11y", "framework"].map((key) => `${key} ${signals[key].score.toFixed(2)}`);
 	const reason = `confidence ${confidence.toFixed(2)} (${parts.join(", ")})`;
 
 	return {
-		isDuplicate,
+		isError,
 		confidence,
 		tier,
 		reason,
 		signals,
 		thresholds,
 		weights,
+		vetoes,
+		// The DOM evidence mass the gate read (see ./evidence).
+		mass,
 	};
 };
 

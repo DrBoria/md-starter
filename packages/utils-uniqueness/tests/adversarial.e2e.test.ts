@@ -30,9 +30,14 @@ const fs = require("node:fs") as typeof import("node:fs");
 const pairKey = (a: string, b: string) => [a, b].sort().join("::");
 
 const verdict = (expect: string, tiers: string[]): "PASS" | "MISS" | "FAIL" => {
-	if (expect === "none") return tiers.includes("duplicate") ? "FAIL" : "PASS";
-	if (expect === "similar") return tiers.some((t) => ["similar", "extract", "duplicate"].includes(t)) ? "PASS" : "MISS";
-	if (expect === "extract") return tiers.some((t) => ["extract", "duplicate"].includes(t)) ? "PASS" : "MISS";
+	// Manifest ground truth still speaks in the historic kind names; the decision
+	// now speaks in severity words: duplicate → error, similar/extract → warn|error.
+	const isError = tiers.includes("error");
+	const isWarnOrError = tiers.includes("warn") || isError;
+	if (expect === "none") return isError ? "FAIL" : "PASS";
+	if (expect === "similar") return isWarnOrError ? "PASS" : "MISS";
+	if (expect === "extract") return isWarnOrError ? "PASS" : "MISS";
+	if (expect === "duplicate") return isError ? "PASS" : "MISS";
 	return tiers.includes(expect) ? "PASS" : "MISS";
 };
 

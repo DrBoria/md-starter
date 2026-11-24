@@ -1,11 +1,12 @@
 import { theme } from "@md-code/report-shared/theme";
-import React, { useMemo, useState } from "react";
-import { Badge, Empty, Panel, PanelHead, SearchBox, SignalPills, Subtle, Title } from "@md-code/components/report-ui";
+import React, { useEffect, useMemo, useState } from "react";
+import { Badge, Empty, Pagination, Panel, PanelHead, SearchBox, SignalPills, Subtle, Title } from "@md-code/components/report-ui";
 import { Table, Grid, Head, Cell, Toolbar, Row, Chip, Label, Slider, Value, Select, Reset } from "./FindingsScreen.styles";
 import { buildHref } from "../utils/router";
 import { KIND_LIST } from "../../../../constants";
 import { kindOf, SIGNALS } from "../../../errorTypes/vocabulary/labels";
 import { conf, loc } from "../utils/format";
+import { passesFilters } from "../utils/filters";
 
 // Every finding, flat — the one screen where the reader narrows 3 000 rows down
 // to the handful worth opening.
@@ -29,7 +30,9 @@ const SORTS = [
 	["kind", "kind"],
 ];
 
-const scoreOf = (finding, key) => finding.decision?.signals?.[key]?.score ?? 0;
+// One page of the table at a time — a 3 000-row render is a frozen tab, and the
+// pager (shared report-ui) is how the reader walks the rest.
+const PAGE_SIZE = 100;
 
 /** Every finding in one filterable, sortable table — kind, names, signals, diff link. */
 export const FindingsScreen = ({ data }) => {
@@ -38,19 +41,10 @@ export const FindingsScreen = ({ data }) => {
 	const [sort, setSort] = useState("confidence-desc");
 	// One threshold per comparison group: 0 means "do not filter on this group".
 	const [floors, setFloors] = useState(() => Object.fromEntries(SIGNALS.map((s) => [s.key, 0])));
+	const [page, setPage] = useState(0);
 
 	const rows = useMemo(() => {
-		const filtered = data.findings.filter((finding) => {
-			if (kind !== "all" && finding.kind !== kind) return false;
-			for (const signal of SIGNALS) {
-				const floor = floors[signal.key] ?? 0;
-				if (floor > 0 && scoreOf(finding, signal.key) < floor) return false;
-			}
-			if (!query) return true;
-			const haystack = `${finding.left?.name ?? ""} ${finding.left?.path ?? ""} ${finding.right?.name ?? ""} ${finding.right?.path ?? ""} ${finding.message}`.toLowerCase();
-
-			return haystack.includes(query.toLowerCase());
-		});
+		const filtered = data.findings.filter((finding) => passesFilters(finding, { kind, query, floors }));
 
 		const byConfidence = (a, b) => (b.confidence ?? 0) - (a.confidence ?? 0);
 		const sorted = [...filtered];
@@ -63,12 +57,24 @@ export const FindingsScreen = ({ data }) => {
 		return sorted;
 	}, [data.findings, kind, query, sort, floors]);
 
+	const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+	// A new filter (or order) starts the reader at the top of the new list.
+	useEffect(() => {
+		setPage(0);
+	}, [kind, query, sort, floors]);
+	// A narrower filter can strand the reader past the last page: step back in.
+	useEffect(() => {
+		if (page > pageCount - 1) setPage(pageCount - 1);
+	}, [page, pageCount]);
+	const pageRows = rows.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+
 	const anyFloor = SIGNALS.some((s) => (floors[s.key] ?? 0) > 0);
 	const reset = () => {
 		setKind("all");
 		setQuery("");
 		setSort("confidence-desc");
 		setFloors(Object.fromEntries(SIGNALS.map((s) => [s.key, 0])));
+		setPage(0);
 	};
 
 	return (
@@ -144,7 +150,7 @@ export const FindingsScreen = ({ data }) => {
 				{rows.length === 0 ? (
 					<Empty>Nothing matches the filter.</Empty>
 				) : (
-					rows.map((finding) => (
+					pageRows.map((finding) => (
 						<Grid key={finding.id}>
 							<Cell>
 								<Badge color={finding.color} nowrap>
@@ -178,6 +184,7 @@ export const FindingsScreen = ({ data }) => {
 					))
 				)}
 			</Table>
+			{rows.length > PAGE_SIZE ? <Pagination page={page} pageCount={pageCount} onChange={setPage} /> : null}
 		</Panel>
 	);
 };

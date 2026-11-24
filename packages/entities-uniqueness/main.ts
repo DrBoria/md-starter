@@ -20,6 +20,7 @@ import { resolveTuning } from "./tuning";
 import { decide, decideFacts } from "./decision-maker";
 import { buildTrees } from "./tree-builder";
 import { applyFilters } from "./filter";
+import { sameSymbol } from "./filter/same-symbol";
 import { suggest } from "./suggester";
 import { renderEntityReport } from "./report";
 import { buildCatalogEnvelope } from "./catalog-record";
@@ -61,10 +62,10 @@ const parseArgs = (argv) => {
 			if (!argv[i + 1]) fail("--log requires a value (path to the stage log file)");
 			cfg.log = argv[++i];
 		} else if (a === "--thresholds") {
-			if (!argv[i + 1]) fail("--thresholds requires a value (duplicate:extract:similar, e.g. 0.85:0.55:0.35)");
+			if (!argv[i + 1]) fail("--thresholds requires a value (error:extract:warn, e.g. 0.85:0.55:0.35)");
 			const parts = argv[++i].split(":").map((s) => Number.parseFloat(s));
-			if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) fail("--thresholds must be three numbers separated by colons (duplicate:extract:similar)");
-			cfg.thresholds = { duplicate: parts[0], extract: parts[1], similar: parts[2] };
+			if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) fail("--thresholds must be three numbers separated by colons (error:extract:warn)");
+			cfg.thresholds = { error: parts[0], extract: parts[1], warn: parts[2] };
 		} else if (a === "--require-exported") {
 			cfg.requireExported = true;
 		} else if (a === "--verbose") {
@@ -73,7 +74,7 @@ const parseArgs = (argv) => {
 			if (!argv[i + 1]) fail("--config requires a value (path to an eslint.config.js or a standalone options file)");
 			cfg.configFile = argv[++i];
 		} else if (a === "--help" || a === "-h") {
-			console.log("Usage: entities-uniqueness [--roots a:b] [--out file] [--repo-root dir] [--check] [--report [file.md]] [--files a.ts:b.ts] [--include a.ts:b.ts] [--thresholds dup:ext:sim] [--require-exported] [--config file] [--log file] [--verbose]");
+			console.log("Usage: entities-uniqueness [--roots a:b] [--out file] [--repo-root dir] [--check] [--report [file.md]] [--files a.ts:b.ts] [--include a.ts:b.ts] [--thresholds error:extract:warn] [--require-exported] [--config file] [--log file] [--verbose]");
 			console.log("Rule options (roots, weights, thresholds, ignoredProperties, include, exts) are read from the consumer's eslint.config.js (rule md-code/entities-uniqueness) or md-code-entities-uniqueness.config.js; --config points to a specific file. CLI flags override the config.");
 			process.exit(0);
 		} else {
@@ -200,6 +201,9 @@ const matchPairs = (entities, config) => {
 			const a = entities[i];
 			const b = entities[j];
 			if (a.sourceFile === b.sourceFile && a.name === b.name) continue;
+			// Two references to the SAME declaration are one type under two names —
+			// usage, never a duplicate. Rejected before any scoring.
+			if (sameSymbol(a, b)) continue;
 			if (log.enabled() && config.verbose) log.stage("matcher:before", { a: { name: a.name, path: a.sourceFile, kind: a.kind, props: (a.properties || []).length, methods: (a.methods || []).length }, b: { name: b.name, path: b.sourceFile, kind: b.kind, props: (b.properties || []).length, methods: (b.methods || []).length } });
 			const signals = matchSignals(a, b, opts);
 			if (log.enabled() && config.verbose) log.stage("matcher:after", { a: { name: a.name, path: a.sourceFile }, b: { name: b.name, path: b.sourceFile }, signals: Object.fromEntries(Object.entries(signals).map(([k, s]) => [k, { score: s.score, hasEvidence: s.hasEvidence !== false, evidence: s.evidence }])) });
@@ -259,7 +263,7 @@ const run = (config) => {
 	const trees = buildTrees(facts, entities);
 
 	if (log.enabled()) {
-		const tierCounts = { duplicate: 0, extract: 0, similar: 0 };
+		const tierCounts = { error: 0, extract: 0, warn: 0 };
 		for (const m of matches) tierCounts[m.tier] = (tierCounts[m.tier] || 0) + 1;
 		const factCounts = { inclusion: 0, extract: 0 };
 		for (const f of facts) factCounts[f.type] = (factCounts[f.type] || 0) + 1;
@@ -279,6 +283,10 @@ const run = (config) => {
 		trees,
 		weights: config.weights,
 		thresholds: config.thresholds,
+		// The reporting layer needs the SAME ignore list the matcher scored with;
+		// carrying it here keeps the decision and every report model in sync.
+		ignoredMembers: config.ignoredMembers,
+		tuning: config.tuning,
 		verbose: config.verbose,
 	};
 };
@@ -357,12 +365,12 @@ const main = async (argv) => {
 		console.error(`[entities-uniqueness] wrote overview ${path.relative(process.cwd(), written.path)} (${data.findings.length} finding(s), ${Math.round(written.bytes / 1024)} kB)`);
 	}
 
-	const dupCount = result.matches.filter((m) => m.tier === "duplicate").length;
+	const dupCount = result.matches.filter((m) => m.tier === "error").length;
 	const extractCount = result.matches.filter((m) => m.tier === "extract").length;
-	console.error(`[entities-uniqueness] scanned ${result.files} file(s), ${result.entityCount} entit${result.entityCount === 1 ? "y" : "ies"}; ${dupCount} duplicate pair(s), ${extractCount} extraction candidate pair(s)${exportPath ? `; export → ${path.relative(process.cwd(), exportPath)}` : ""}`);
+	console.error(`[entities-uniqueness] scanned ${result.files} file(s), ${result.entityCount} entit${result.entityCount === 1 ? "y" : "ies"}; ${dupCount} error pair(s), ${extractCount} extraction candidate pair(s)${exportPath ? `; export → ${path.relative(process.cwd(), exportPath)}` : ""}`);
 
 	if (args.check && dupCount > 0) {
-		console.error(`[entities-uniqueness] --check: found ${dupCount} high-confidence duplicate pair(s)`);
+		console.error(`[entities-uniqueness] --check: found ${dupCount} high-confidence error pair(s)`);
 		process.exitCode = 1;
 	}
 

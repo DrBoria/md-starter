@@ -11,8 +11,9 @@ import * as dropInheritance from "./inheritance.js";
 import * as dropUsages from "./usages.js";
 import * as dropStoreLinked from "./store-linked.js";
 import * as frameworkResidual from "./framework-residual.js";
+import * as dropSameSymbol from "./same-symbol.js";
 
-const REGISTRY: any[] = [dropInheritance, dropUsages, dropStoreLinked, frameworkResidual];
+const REGISTRY: any[] = [dropInheritance, dropUsages, dropStoreLinked, frameworkResidual, dropSameSymbol];
 
 const applyFilters = (matches, { tuning }: any = {}) => {
 	const tests = REGISTRY.map((f) => ({

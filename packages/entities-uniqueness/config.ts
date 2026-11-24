@@ -5,6 +5,8 @@ import * as path from "node:path";
 import { pathToFileURL } from "node:url";
 import { minimatch } from "minimatch";
 
+import { THRESHOLD_KEY_MEANINGS } from "./constants";
+
 // Only build artifacts and dependency trees are excluded by default — tests and
 // stories are real code and must be scanned like everything else. An emitted
 // `.d.ts` (one with a same-basename `.ts`/`.tsx` sibling) is skipped in
@@ -44,10 +46,29 @@ const normalizeFolders = (folders) =>
 
 const list = (v) => (Array.isArray(v) ? v.map(String) : typeof v === "string" && v ? [v] : []);
 
+// A config threshold key is either a valid severity tier or a hard error. There
+// is no guessing and no migration: an unknown/old key fails the run with the
+// full list of ACCEPTED keys and what each one means.
+const assertThresholdKeys = (thresholds) => {
+	if (thresholds === undefined || thresholds === null) return;
+	if (typeof thresholds !== "object" || Array.isArray(thresholds)) {
+		throw new Error("[entities-uniqueness] `thresholds` must be an object like { error: 0.85, extract: 0.5, warn: 0.35 }");
+	}
+	const unknown = Object.keys(thresholds).filter((key) => !Object.prototype.hasOwnProperty.call(THRESHOLD_KEY_MEANINGS, key));
+	if (unknown.length === 0) return;
+	const available = Object.entries(THRESHOLD_KEY_MEANINGS)
+		.map(([key, meaning]) => `  ${key}: ${meaning}`)
+		.join("\n");
+	throw new Error(
+		`[entities-uniqueness] unknown thresholds key(s): ${unknown.join(", ")}.\n` + `Available thresholds keys:\n${available}`,
+	);
+};
+
 const normalizeOptions = (opts) => {
 	const o = opts && typeof opts === "object" ? opts : {};
 	const rootMarkers = o.rootMarkers || DEFAULT_ROOT_MARKERS;
 	const root = o.root || findRepoRoot(process.cwd(), rootMarkers);
+	assertThresholdKeys(o.thresholds);
 
 	return {
 		root,
@@ -258,6 +279,7 @@ export {
 	findRepoRoot,
 	normalizeFolders,
 	normalizeOptions,
+	assertThresholdKeys,
 	isIgnored,
 	loadRuleOptions,
 	loadCatalog,

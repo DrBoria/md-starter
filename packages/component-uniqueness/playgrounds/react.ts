@@ -384,6 +384,56 @@ const findExportFile = (fileAbs, name, seen) => {
 	return null;
 };
 
+// ── Import identity ─────────────────────────────────────────────────────────
+//
+// Two components that render the SAME imported component are two USAGES of it,
+// not two duplicates (two menu entries built from one library row, etc.). The
+// identity is the imported DECLARATION, never the local name a file chose for it:
+//
+//   workspace: { file, name }            — the file that actually declares it
+//                                          (follows re-exports, so `MenuRow` and
+//                                          `import { MenuRow as Row }` agree)
+//   package:   { spec, exported }        — a binding outside the workspace
+//                                          (node_modules/.d.ts are out of AST
+//                                          scope, but two imports of the same
+//                                          package export ARE the same symbol)
+//
+// A dotted tag (`Tooltip.Trigger`) keeps its member path beside the head binding.
+type ImportIdentity =
+	| { kind: "workspace"; file: string; name: string; member: string | null }
+	| { kind: "package"; spec: string; exported: string; member: string | null };
+
+const identityCache = new WeakMap<ts.SourceFile, Map<string, ImportIdentity | null>>();
+
+const splitTagName = (name: string): { head: string; member: string | null } => {
+	const dot = name.indexOf(".");
+	return dot > 0 ? { head: name.slice(0, dot), member: name.slice(dot + 1) } : { head: name, member: null };
+};
+
+const importIdentityOf = (tag: string, sf: ts.SourceFile): ImportIdentity | null => {
+	if (!tag || isHtmlTag(tag)) return null;
+	let perFile = identityCache.get(sf);
+	if (!perFile) {
+		perFile = new Map();
+		identityCache.set(sf, perFile);
+	}
+	if (perFile.has(tag)) return perFile.get(tag) ?? null;
+	const { head, member } = splitTagName(tag);
+	const binding = moduleBindings(sf).get(head);
+	let identity: ImportIdentity | null = null;
+	if (binding) {
+		const imported = resolveModuleFile(sf.fileName, binding.spec);
+		if (imported) {
+			const located = findExportFile(imported, binding.exported, new Set());
+			identity = { kind: "workspace", file: path.resolve(located ? located.file : imported), name: located ? located.name : binding.exported, member };
+		} else {
+			identity = { kind: "package", spec: binding.spec, exported: binding.exported, member };
+		}
+	}
+	perFile.set(tag, identity);
+	return identity;
+};
+
 const memberTarget = (sf, head, prop) => {
 	let found = null;
 	const fromObject = (obj) => {
@@ -946,6 +996,9 @@ const parseParts = (fileAbs, canonicalNames, opts) => {
 							name: `part@${start.line + 1}`,
 							owner: decl.name,
 							rootTag,
+							// WHICH imported declaration this part's root usage is. Two parts
+							// whose roots are the same imported component are usages of it.
+							resolvedFrom: rootTag ? importIdentityOf(rootTag, sf) : null,
 							line: start.line + 1,
 							column: start.character,
 							endLine: end.line + 1,
@@ -1013,6 +1066,11 @@ const parseComponents = (fileAbs, canonicalNames, opts) => {
 		const root = firstComponentNodeIn(d.body);
 		const tree = root ? buildTree(root, sf, { bodies, depth: 0, nodes: 0, styledResolver: opts.styledResolver, resolveTag: (tag, props) => resolveTag(tag, fileAbs, 0, props, opts.styledResolver) }) : null;
 		const rawTree = root ? buildTree(root, sf, { bodies, depth: 0, nodes: 0, noUnfold: true }) : null;
+		// WHICH imported declaration this component's ROOT usage is (null for plain
+		// HTML roots and for components declared in this very file). Two components
+		// whose roots are the same imported component are usages of it, not copies.
+		const rootTag = root && isJsxNode(root) ? tagOf(openingOf(root).tagName) : null;
+		const resolvedFrom = rootTag ? importIdentityOf(rootTag, sf) : null;
 		const a11y = new Set();
 		gatherA11y(d.body, sf, a11y);
 		out.push({
@@ -1023,6 +1081,7 @@ const parseComponents = (fileAbs, canonicalNames, opts) => {
 			declProps: declaredPropsOf(d.node, sf),
 			tree,
 			rawTree,
+			resolvedFrom,
 			rootTags: [...rootTagsOf(d.body, sf)].sort(),
 			actions: [],
 			a11y: [...a11y].sort(),

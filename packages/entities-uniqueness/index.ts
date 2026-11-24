@@ -3,15 +3,17 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { loadCatalog, isIgnored, RULE_NAME, RULE_SHORT } from "./config";
+import { loadCatalog, isIgnored, assertThresholdKeys, RULE_NAME, RULE_SHORT } from "./config";
 import { extractEntities, matchEntityAgainst, applyFilters, dedupPairs } from "./main";
 import { refreshCatalog } from "./self-registry";
 import { resolveTuning } from "./tuning";
 
 const DEFAULT_EXPORT = "reports/entities-catalog.json";
 
-// Severity per tier: duplicates are hard errors, extraction candidates are warnings.
-const TIER_SEVERITY = { duplicate: "error", extract: "warn", similar: "off" };
+// Severity per tier: near-duplicates and extraction candidates are ERRORS, weak
+// similarity is a WARNING. ESLint fixes severity per RULE, so the plugin exposes
+// two rules (`entities-uniqueness` = error, `entities-uniqueness-warn` = warn).
+const TIER_SEVERITY = { error: "error", extract: "error", warn: "warn", alias: "off" };
 
 // A file matches a single glob when the exclude-style matcher accepts it
 // (`isIgnored` reports the NEGATION of an include match).
@@ -142,7 +144,7 @@ const filenameOf = (context, root) => {
 	return abs;
 };
 
-const createRule = () => {
+const createRule = (severityTarget) => {
 	return {
 		meta: {
 			type: "problem",
@@ -193,6 +195,7 @@ const createRule = () => {
 		},
 		create(context) {
 			const options = context.options && context.options[0] ? context.options[0] : {};
+			assertThresholdKeys(options.thresholds);
 			const filename = context.filename || (context.getFilename ? context.getFilename() : "");
 			const root = options.root || context.cwd || process.cwd();
 			const relPath = path.relative(root, filename).split(path.sep).join("/");
@@ -242,7 +245,7 @@ const createRule = () => {
 						]) {
 							if (self.sourceFile !== relPath) continue;
 							const severity = TIER_SEVERITY[m.tier] || "off";
-							if (severity === "off") continue;
+							if (severity !== severityTarget) continue;
 							const key = `${self.name}#${self.line}`;
 							const prev = best.get(key);
 							if (!prev || (m.confidence || 0) > (prev.confidence || 0)) {
@@ -252,15 +255,12 @@ const createRule = () => {
 					}
 					for (const { self, other, reason, tier } of best.values()) {
 						const line = self.line || 1;
-						// NOTE: ESLint ignores a per-report `severity` — the
-						// diagnostic severity is always the rule's configured
-						// severity (see linter.js `report.addRuleMessage(ruleId,
-						// severity, ...args)`), so the tier is conveyed via the
-						// message ("duplicate" vs "near-duplicate") and the
-						// reason string, not the severity level.
+						// ESLint fixes a rule's severity in the config, so the tier is
+						// also conveyed by the message ("duplicate" vs "near-duplicate");
+						// the two rules map the severity itself to 2 / 1.
 						context.report({
 							loc: { start: { line, column: 0 }, end: { line, column: 0 } },
-							messageId: tier === "duplicate" ? "duplicateEntity" : "nearDuplicateEntity",
+							messageId: tier === "error" ? "duplicateEntity" : "nearDuplicateEntity",
 							data: { name: self.name, other: other.name, path: other.sourceFile, reason },
 						});
 					}
@@ -270,7 +270,8 @@ const createRule = () => {
 	};
 };
 
-const rule = createRule();
+const rule = createRule("error");
+const warnRule = createRule("warn");
 import * as pkg from "./package.json";
 
 export const meta = {
@@ -279,6 +280,7 @@ export const meta = {
 };
 export const rules = {
 	"entities-uniqueness": rule,
+	"entities-uniqueness-warn": warnRule,
 };
 export { RULE_NAME };
 export { RULE_SHORT };

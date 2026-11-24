@@ -63,7 +63,7 @@ describe("structure — cheap unmatched declarations must not sink a matched bod
 			ast: { score: 0.9, evidence: {} },
 			controlFlow: { score: 0.9, evidence: {} },
 		};
-		expect(decide(asCandidate(a), asCandidate(b), { signals }).tier).toBe("duplicate");
+		expect(decide(asCandidate(a), asCandidate(b), { signals }).tier).toBe("error");
 	});
 
 	// (b) A = call + return + destructuring; B = 11 plain declarations + the
@@ -271,6 +271,6 @@ export const aggregateRows = (rows: number[][]) => {
 		const best = scored.sort((a: any, b: any) => b.decision.confidence - a.decision.confidence)[0];
 
 		expect(best.decision.confidence).toBeGreaterThanOrEqual(0.75);
-		expect(best.decision.tier).toBe("duplicate");
+		expect(best.decision.tier).toBe("error");
 	});
 });

@@ -33,7 +33,7 @@ const buildConfig = () =>
 	normalizeOptions({
 		root: pluginDir,
 		utilsFolder: CANON_ROOTS,
-		thresholds: { duplicate: 0.7, similar: 0.5 },
+		thresholds: { error: 0.7, warn: 0.5 },
 	});
 
 const run = async () => {
@@ -51,7 +51,7 @@ const run = async () => {
 };
 
 const dupAgainst = (comp: any, appName: string, canonName: string) =>
-	comp.matches.find((m: any) => m.decision.tier === "duplicate" && m.app.name === appName && m.canon.name === canonName);
+	comp.matches.find((m: any) => m.decision.tier === "error" && m.app.name === appName && m.canon.name === canonName);
 
 describe("single-expression find-lookups — splitGroupsValue FP cluster", () => {
 	it("does NOT flag answerOf as a duplicate of splitGroupsValue (FP, 0.78 in the real run)", async () => {

@@ -159,20 +159,69 @@ interface AllocContext {
 	readonly out: Positioned[];
 }
 
+/**
+ * ── ONE PLATEAU PER BLOCK ──────────────────────────────────────────────────
+ *
+ * Adjacent lanes that share the SAME caption (label) and tone must not print
+ * two plateaus (and two captions) on top of each other: they are ONE block. They
+ * keep their own chains (ids, ends, connectors — the pairing law is untouched),
+ * but they SHARE one plateau — one slot, one caption — because their rows are
+ * adjacent and their caption is the same. Different captions never merge.
+ */
+interface LaneBundle {
+	readonly lanes: readonly Lane[];
+	readonly natural: RibbonNatural;
+}
+
+const unionNatural = (a: RibbonNatural, b: RibbonNatural): RibbonNatural => {
+	const top = Math.min(a.top, b.top);
+	const bottom = Math.max(a.bottom, b.bottom);
+	return { center: (top + bottom) / 2, hug: Math.min(a.hug, b.hug), top, bottom, thickness: Math.max(a.thickness, b.thickness) };
+};
+
+/** Whether two vertically sorted lanes are adjacent enough to share a plateau. */
+const plateauAdjacent = (previous: RibbonNatural, next: RibbonNatural, rowHeight: number): boolean => next.top - previous.bottom <= rowHeight;
+
+/** Fold adjacent same-caption same-tone lanes into shared-plateau bundles. A
+ *  lane with no caption never groups (an unlabeled lane is its own thin lane). */
+const bundleLanes = (sorted: readonly Lane[], ctx: AllocContext): LaneBundle[] => {
+	const bundles: { lanes: Lane[]; natural: RibbonNatural }[] = [];
+	const captionOf = (lane: Lane): { label: string | null; tone: string } => ({
+		label: ctx.measured[lane.at]?.ribbon.label ?? null,
+		tone: ctx.measured[lane.at]?.shape.tone ?? "duplicate",
+	});
+	for (const lane of sorted) {
+		const last = bundles[bundles.length - 1];
+		const own = captionOf(lane);
+		if (last !== undefined && own.label !== null) {
+			const first = captionOf(last.lanes[0]!);
+			const tail = last.lanes[last.lanes.length - 1]!;
+			if (first.label === own.label && first.tone === own.tone && plateauAdjacent(tail.natural, lane.natural, ctx.rowHeight)) {
+				last.lanes.push(lane);
+				last.natural = unionNatural(last.natural, lane.natural);
+				continue;
+			}
+		}
+		bundles.push({ lanes: [lane], natural: lane.natural });
+	}
+	return bundles;
+};
+
 /** Pack one corridor and re-measure each lane at its allocated slot. */
 const allocate = (lanes: readonly Lane[], ctx: AllocContext): void => {
 	if (lanes.length === 0) return;
 	// Order by the block a lane hugs (a gap lane hugs its block so it packs next
 	// to that block's lane); ties fall back to its own centre and span.
 	const sorted = [...lanes].sort((a, b) => a.natural.hug - b.natural.hug || a.natural.center - b.natural.center || a.natural.top - b.natural.top || a.natural.bottom - b.natural.bottom);
-	const spanTop = Math.min(...sorted.map((lane) => lane.natural.top));
-	const spanBottom = Math.max(...sorted.map((lane) => lane.natural.bottom));
+	const bundles = bundleLanes(sorted, ctx);
+	const spanTop = Math.min(...bundles.map((bundle) => bundle.natural.top));
+	const spanBottom = Math.max(...bundles.map((bundle) => bundle.natural.bottom));
 	// Base headroom is one row height, but never less than a label band (a
 	// caption glyph must fit its slot). When the lanes' FLOORS genuinely need
 	// more vertical room than span + 2*headroom, expand symmetrically: lanes are
 	// never displaced off-board and never overlap.
 	const base = Math.max(ctx.rowHeight, LABEL_THICKNESS);
-	const floors = sorted.map((lane) => floorOf(lane.natural.thickness));
+	const floors = bundles.map((bundle) => floorOf(bundle.natural.thickness));
 	const needed = stackOf(floors, GAP);
 	const headroom = Math.max(base, (needed - (spanBottom - spanTop)) / 2);
 	// The packing band starts as the natural row span + headroom. A RED (labeled)
@@ -217,16 +266,25 @@ const allocate = (lanes: readonly Lane[], ctx: AllocContext): void => {
 			}
 		}
 	}
-	const { tops, ts } = pack(sorted, Math.min(lo, hi), Math.max(lo, hi));
-	sorted.forEach((lane, i) => {
-		const thickness = ts[i] ?? lane.natural.thickness;
-		const top = tops[i] ?? lane.natural.center - thickness / 2;
+	// Pack the BUNDLES (one slot each), then hand that slot to every lane of the
+	// bundle. A shared plateau is drawn by each lane's own path, but they all sit
+	// on ONE slot and only the first member carries the caption.
+	const pseudo: Lane[] = bundles.map((bundle, at) => ({ at, natural: bundle.natural }));
+	const { tops, ts } = pack(pseudo, Math.min(lo, hi), Math.max(lo, hi));
+	bundles.forEach((bundle, i) => {
+		const thickness = ts[i] ?? bundle.natural.thickness;
+		const top = tops[i] ?? bundle.natural.center - thickness / 2;
 		const slot: Slot = { top, bottom: top + thickness };
-		const shift = top + thickness / 2 - lane.natural.center;
-		const entry = ctx.measured[lane.at];
-		if (entry === undefined) return;
-		const settled = shift === 0 && thickness === lane.natural.thickness ? entry.shape : (ctx.measure(entry.ribbon, shift, thickness) ?? entry.shape);
-		ctx.out[lane.at] = { ribbon: entry.ribbon, shape: settled, shift, slot };
+		const slotCentre = top + thickness / 2;
+		bundle.lanes.forEach((lane, member) => {
+			const shift = slotCentre - lane.natural.center;
+			const entry = ctx.measured[lane.at];
+			if (entry === undefined) return;
+			const settled = shift === 0 && thickness === lane.natural.thickness ? entry.shape : (ctx.measure(entry.ribbon, shift, thickness) ?? entry.shape);
+			// ONE CAPTION PER BLOCK: only the first lane of a shared plateau paints it.
+			const shape = member === 0 || settled.caption === null ? settled : { ...settled, caption: null };
+			ctx.out[lane.at] = { ribbon: entry.ribbon, shape, shift, slot };
+		});
 	});
 };
 

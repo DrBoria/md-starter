@@ -35,9 +35,15 @@ module.exports = [
     files: ["src/**/*.{ts,tsx}"],
     plugins: { "md-code": plugin },
     rules: {
+      // error tier → severity 2 (red).
       "md-code/entities-uniqueness": ["error", {
         exportPath: "reports/entities-catalog.json",
-        thresholds: { duplicate: 0.85, extract: 0.5, similar: 0.35 },
+        thresholds: { error: 0.85, extract: 0.5, warn: 0.35 },
+      }],
+      // warn tier → severity 1 (yellow). ESLint fixes severity per RULE.
+      "md-code/entities-uniqueness-warn": ["warn", {
+        exportPath: "reports/entities-catalog.json",
+        thresholds: { error: 0.85, extract: 0.5, warn: 0.35 },
       }],
     },
   },
@@ -84,29 +90,32 @@ generic fields is not a 1.00 match. The evidence object exposes
   property — otherwise any two such objects would match at 1.00 on that one
   shared name.
 
-Tiers:
+Severity tiers:
 
-| Tier | Range | Meaning |
-| --- | --- | --- |
-| `duplicate` | `≥ 0.85` | Near-duplicate — strong candidate to delete/merge |
-| `extract` | `0.50 – 0.85` | Strong extraction candidate |
-| `similar` | `0.35 – 0.50` | Weak similarity, informational |
+| Tier | Range | Severity | Meaning |
+| --- | --- | --- | --- |
+| `error` | `≥ 0.85` | error (2, red) | Near-duplicate — strong candidate to delete/merge |
+| `extract` | `0.50 – 0.85` | error (2, red) | Strong extraction candidate |
+| `warn` | `0.35 – 0.50` | warn (1, yellow) | Weak similarity, informational |
 
-Thresholds and weights are both configurable (see Options).
+Thresholds and weights are both configurable (see Options). Threshold keys are
+`error`, `extract` and `warn`; an unknown/old key is a hard error listing the
+accepted keys and what each means.
 
 ## What it reports
 
 The ESLint rule fires on each entity that participates in a matched pair:
 
-| messageId | Fires when |
-| --- | --- |
-| `duplicateEntity` | The entity is a near-duplicate of another (tier `duplicate` → error, `extract` → warn, `similar` → off) |
+| messageId | Fires when | Severity |
+| --- | --- | --- |
+| `duplicateEntity` | The entity is a near-duplicate (tier `error`) | error (2) |
+| `nearDuplicateEntity` | The entity is an extraction candidate (tier `extract`) or weak similarity (tier `warn`) | extract → error (2); warn → warn (1) |
 
 The report and catalog carry the full picture: every pair with **all five signal scores**, the clusters, and refactor suggestions.
 
 ## Refactor suggestions
 
-Derived from clusters (strong candidates only — `duplicate` + `extract`), not from individual pairs:
+Derived from clusters (strong candidates only — `error` + `extract`), not from individual pairs:
 
 - **shared-base** — 3+ entities share 2+ methods → extract a shared base class/interface.
 - **shared-type** — 2+ entities overlap only on properties (no shared methods) → extract a shared type for the common fields.
@@ -120,8 +129,8 @@ Read from the rule in `eslint.config.js` (rule `md-code/entities-uniqueness`) or
 | --- | --- | --- |
 | `roots` | `[]` | Directories to scan; required unless passed via `--roots` |
 | `weights` | see table above | Per-signal weights |
-| `thresholds` | duplicate 0.85, extract 0.50, similar 0.35 | Confidence cut-offs |
-| `ignoredProperties` | `[]` | `string[]` of property/method names to ignore when scoring (e.g. `id`, `name`). Config-supplied only — the framework never invents a list. `ignoredMembers` is accepted as an alias. |
+| `thresholds` | error 0.85, extract 0.50, warn 0.35 | Confidence cut-offs; only the keys `error`, `extract`, `warn` exist |
+| `ignoredProperties` | `[]` | `string[]` of property/method names to ignore when scoring (e.g. `id`, `name`). Config-supplied only — the framework never invents a list. `ignoredMembers` is accepted as an alias. **The report shows exactly what was compared:** an ignored member produces no correspondence row, no ribbon/link and no red mark in ANY tab (properties, methods, signature, values, inheritance) — its code row stays plain ("no ribbon = nothing compared here"). The report models read the same effective member set the decision used. |
 | `include` | `[]` | Only scan matching files |
 | `exclude` | tests, stories, `*.d.ts` | Globs to skip |
 | `ignoreDirs` | `node_modules`, `dist`, `build` | Extra directories to skip |
@@ -143,7 +152,7 @@ bunx md-code-entities-uniqueness [flags]
 | `--report [file.md]` | Write a Markdown report (default `reports/entities-similarity.md`) |
 | `--check` | Exit 1 if any high-confidence duplicate pair is found |
 | `--include a.ts:b.ts` | Only scan matching files |
-| `--thresholds dup:ext:sim` | Confidence cut-offs, e.g. `0.85:0.55:0.35` |
+| `--thresholds error:extract:warn` | Confidence cut-offs, e.g. `0.85:0.55:0.35` |
 | `--require-exported` | Only consider exported entities |
 | `--config file` | Read rule options from a specific `eslint.config.js` or options file |
 | `--log file` | Write a per-stage JSONL log (see below) |

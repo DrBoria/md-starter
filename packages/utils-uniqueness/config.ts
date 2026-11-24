@@ -16,6 +16,7 @@ import {
         RULE_SHORT,
         FLAT_CANDIDATES,
         LEGACY_CANDIDATES,
+        THRESHOLD_KEY_MEANINGS,
         CODE,
 } from "./constants";
 // "out" is the default VS Code extension build dir (vsce pack / F5); "coverage"
@@ -80,10 +81,29 @@ const normalizeFolders = (folders) => {
 	});
 };
 
+// A config threshold key is either a valid severity tier or a hard error. There
+// is no guessing and no migration: an unknown/old key fails the run with the
+// full list of ACCEPTED keys and what each one means.
+const assertThresholdKeys = (thresholds) => {
+	if (thresholds === undefined || thresholds === null) return;
+	if (typeof thresholds !== "object" || Array.isArray(thresholds)) {
+		throw new Error("[utils-uniqueness] `thresholds` must be an object like { error: 0.75, warn: 0.65 }");
+	}
+	const unknown = Object.keys(thresholds).filter((key) => !Object.prototype.hasOwnProperty.call(THRESHOLD_KEY_MEANINGS, key));
+	if (unknown.length === 0) return;
+	const available = Object.entries(THRESHOLD_KEY_MEANINGS)
+		.map(([key, meaning]) => `  ${key}: ${meaning}`)
+		.join("\n");
+	throw new Error(
+		`[utils-uniqueness] unknown thresholds key(s): ${unknown.join(", ")}.\n` + `Available thresholds keys:\n${available}`,
+	);
+};
+
 const normalizeOptions = (opts) => {
 	const o = opts && typeof opts === "object" ? opts : {};
 	const rootMarkers = o.rootMarkers || DEFAULT_ROOT_MARKERS;
 	const root = o.root || findRepoRoot(process.cwd(), rootMarkers);
+	assertThresholdKeys(o.thresholds);
 
 	return {
 		root,

@@ -22,14 +22,28 @@ const SIGNAL = Object.freeze({
 
 const SIGNAL_ORDER = Object.freeze([SIGNAL.Properties, SIGNAL.Methods, SIGNAL.Signature, SIGNAL.Values, SIGNAL.Inheritance]);
 
-// ═══ 2. Tiers (three, unlike utils' two) ════════════════════════════════════
+// ═══ 2. Severity tiers (two severities, three cuts) ═════════════════════════
+// The TIER IS the ESLint severity word for the two severity-bearing cuts; the
+// mid cut keeps its own name because it is a KIND of repair (extract a shared
+// type), but its SEVERITY is ERROR — the owner's map:
+//   error   → severity error (a near-duplicate),
+//   extract → severity error (a strong extraction candidate),
+//   warn    → severity warn  (weak similarity, informational).
 const TIER = Object.freeze({
-	Duplicate: "duplicate",
+	Error: "error",
 	Extract: "extract",
-	Similar: "similar",
+	Warn: "warn",
 });
 
-const TIER_ORDER = Object.freeze([TIER.Duplicate, TIER.Extract, TIER.Similar]);
+const TIER_ORDER = Object.freeze([TIER.Error, TIER.Extract, TIER.Warn]);
+
+// The config dictionary: what each `thresholds` key means. Unknown or old keys
+// are rejected against THIS table.
+const THRESHOLD_KEY_MEANINGS = Object.freeze({
+	[TIER.Error]: "minimum confidence for an ERROR finding — a near-duplicate entity (severity 2)",
+	[TIER.Extract]: "minimum confidence for an EXTRACT finding — a strong shared-type candidate (severity 2)",
+	[TIER.Warn]: "minimum confidence for a WARN finding — weak similarity worth reviewing (severity 1)",
+});
 
 // ═══ 3. Kinds of finding ════════════════════════════════════════════════════
 const KIND = Object.freeze({
@@ -43,6 +57,23 @@ const KIND = Object.freeze({
 });
 
 const KIND_LIST = Object.freeze([KIND.Duplicate, KIND.Extract, KIND.Similar, KIND.Cluster, KIND.Inclusion, KIND.Alias, KIND.Dropped]);
+
+// ═══ 3b. Severity of each finding KIND ══════════════════════════════════════
+// A KIND says WHAT the finding is; SEVERITY says HOW LOUD. duplicate and extract
+// are ERROR (a copy / a strong extraction candidate); similar is WARN; an alias
+// is reuse, not duplication, so it is OFF.
+const KIND_SEVERITY = Object.freeze({
+	[KIND.Duplicate]: TIER.Error,
+	[KIND.Extract]: TIER.Error,
+	[KIND.Similar]: TIER.Warn,
+	[KIND.Cluster]: TIER.Error,
+	[KIND.Inclusion]: TIER.Warn,
+	[KIND.Alias]: "off",
+	[KIND.Dropped]: "off",
+});
+
+/** The ESLint severity ("error" / "warn" / "off") of a finding kind. */
+const severityOf = (kind) => KIND_SEVERITY[kind] ?? TIER.Warn;
 
 // ═══ 4. Sentence codes — the only source of any verdict/message ═════════════
 const CODE = Object.freeze({
@@ -123,8 +154,11 @@ export {
 	SIGNAL_ORDER,
 	TIER,
 	TIER_ORDER,
+	THRESHOLD_KEY_MEANINGS,
 	KIND,
 	KIND_LIST,
+	KIND_SEVERITY,
+	severityOf,
 	CODE,
 	WARN_PREFIX,
 	SIDE,

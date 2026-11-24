@@ -13,6 +13,7 @@
 // explainable from the geometry alone.
 
 import { DEFAULT_TUNING } from "../tuning";
+import { sameSymbol } from "../filter/same-symbol";
 
 const nameSet = (props, ignored) => new Set((props || []).map((p) => p.name).filter((n) => n && !ignored.has(n)));
 
@@ -46,6 +47,9 @@ const findCandidates = (entities, opts: any = {}) => {
 			const a = entities[i];
 			const b = entities[j];
 			if (a.sourceFile === b.sourceFile && a.name === b.name) continue;
+			// The facts path bypasses the filter registry, so the same-declaration
+			// guard lives here too: one type under two names is usage, not a candidate.
+			if (sameSymbol(a, b)) continue;
 			const A = nameSet(a.properties, ignored);
 			const B = nameSet(b.properties, ignored);
 			const m = rawMetrics(A, B);

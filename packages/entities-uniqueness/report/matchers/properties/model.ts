@@ -9,6 +9,7 @@
 
 import { score } from "../../../matcher/properties";
 import { typesAgree } from "../../../matcher/type-key";
+import { ignoredOf } from "../effective";
 
 const byName = (props) => {
 	const map = new Map();
@@ -20,11 +21,17 @@ const byName = (props) => {
 // One row per property name in the union, in A-then-B order. `same` means the
 // name is shared AND its type agrees; a shared name with a differing type is a
 // `differs` row (the shape matches, the type does not).
+//
+// ONLY the EFFECTIVE members are shown: the config `ignoredMembers` the matcher
+// strips before scoring are stripped here too, so an ignored property never
+// becomes a row (and therefore never a ribbon or a red mark). The model shows
+// exactly what the decision compared.
 const build = (left, right, opts = {}) => {
 	if (!left || !right) return null;
+	const ignored = ignoredOf(opts);
 	const A = byName(left.properties);
 	const B = byName(right.properties);
-	const names = [...new Set([...A.keys(), ...B.keys()])];
+	const names = [...new Set([...A.keys(), ...B.keys()])].filter((name) => !ignored.has(name));
 	const rows = names.map((name) => {
 		const a = A.get(name) ?? null;
 		const b = B.get(name) ?? null;
@@ -42,13 +49,15 @@ const build = (left, right, opts = {}) => {
 	const shared = rows.filter((r) => r.shared);
 	const agreed = shared.filter((r) => r.same);
 	const signal = score(left, right, opts);
+	const leftCount = [...A.keys()].filter((name) => !ignored.has(name)).length;
+	const rightCount = [...B.keys()].filter((name) => !ignored.has(name)).length;
 
 	return {
 		rows,
 		sharedCount: shared.length,
 		agreedCount: agreed.length,
-		leftCount: A.size,
-		rightCount: B.size,
+		leftCount,
+		rightCount,
 		score: signal.score,
 		hasEvidence: signal.hasEvidence,
 		evidence: signal.evidence,

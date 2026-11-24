@@ -7,7 +7,7 @@ const ent = (name: string) => ({ id: `x:${name}`, name });
 const match = (a: string, b: string, confidence: number) => ({
 	a: ent(a),
 	b: ent(b),
-	tier: confidence >= 0.85 ? "duplicate" : "extract",
+	tier: confidence >= 0.85 ? "error" : "extract",
 	decision: { confidence },
 });
 

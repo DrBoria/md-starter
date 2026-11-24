@@ -24,7 +24,7 @@ const buildConfig = () =>
 		componentsFolder: CANON_ROOTS,
 		rawHtml: true,
 		parts: true,
-		thresholds: { duplicate: 0.4, similar: 0.2 },
+		thresholds: { error: 0.4, warn: 0.2 },
 	});
 
 const buildComp = async () => {
@@ -67,7 +67,7 @@ describe("report vocabulary", () => {
 describe("explain", () => {
 	it("turns a decision into one row per signal with a contribution", async () => {
 		const comp = await buildComp();
-		const match = comp.matches.find((m: any) => m.decision.tier === "duplicate");
+		const match = comp.matches.find((m: any) => m.decision.tier === "error");
 		expect(match).toBeTruthy();
 
 		const decision = explain(match.decision);

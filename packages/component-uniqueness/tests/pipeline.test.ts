@@ -19,7 +19,7 @@ const buildConfig = () => {
 		componentsFolder: CANON_ROOTS,
 		rawHtml: true,
 		parts: true,
-		thresholds: { duplicate: 0.4, similar: 0.2 },
+		thresholds: { error: 0.4, warn: 0.2 },
 	});
 
 	return config;
@@ -67,7 +67,7 @@ describe("buildComponentReport", () => {
 		expect(comp.files).toBe(165);
 		expect(comp.canonCount).toBe(109);
 
-		const dupMatches = comp.matches.filter((m: any) => m.decision.tier === "duplicate");
+		const dupMatches = comp.matches.filter((m: any) => m.decision.tier === "error");
 		const dupApps = dupMatches.map((m: any) => m.app.name);
 
 		expect(dupApps).toContain("FullBadgeDup");
@@ -114,14 +114,12 @@ describe("buildComponentReport", () => {
 		expect(modalApps).toContain("TailwindModalDup");
 		expect(modalApps).toContain("RawModalLike");
 
-		const buttonCluster = clusters.find((c: any) => c.canon.name === "Button");
-		expect(buttonCluster).toBeTruthy();
-		const buttonApps = buttonCluster.matches.map((m: any) => m.app.name);
-		expect(buttonApps).toContain("PrimaryAction");
-		expect(buttonApps).toContain("SecondaryAction");
-		expect(buttonApps).toContain("TertiaryAction");
-		expect(buttonApps).not.toContain("SaveButton");
-		expect(buttonApps).not.toContain("LinkButton");
+		// No Button cluster: PrimaryAction/SecondaryAction/TertiaryAction are
+		// single-button one-liners. Under the X-H evidence-mass law a component of
+		// 1-2 real DOM nodes is never a finding, so they cannot cluster around the
+		// one-node Button canonical. The look-alike trap apps (SaveButton /
+		// LinkButton) must remain absent from every cluster — asserted below.
+		expect(clusters.find((c: any) => c.canon.name === "Button")).toBeFalsy();
 
 		const cardCluster = clusters.find((c: any) => c.canon.name === "DataCard");
 		expect(cardCluster).toBeTruthy();

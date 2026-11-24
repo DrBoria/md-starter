@@ -45,7 +45,7 @@ describe("CLI", () => {
 		// hold 57 + 108 = 165 files (one exported component each after unfolding)
 		// and the canon roots 109 unique components (was 31 files / 32 comps / 29).
 		expect(md).toMatch(/Scanned 165 app file\(s\), 165 app component\(s\) against 109 canonical component\(s\)\./);
-		expect(md).toContain("## High-confidence duplicates (confidence ≥ duplicate threshold) (");
+		expect(md).toContain("## Error (confidence ≥ error threshold) (");
 		expect(md).toContain("| FullBadgeDup |");
 		expect(md).toContain("| Badge |");
 		expect(md).toContain("## Raw HTML outside canonical packages (");
@@ -68,8 +68,8 @@ describe("CLI", () => {
 		const md = readReport(report);
 
 		expect(md).toContain("Found 0 duplicate component(s) and 0 similar component(s)");
-		expect(md).not.toContain("## High-confidence duplicates");
-		expect(md).not.toContain("## Weak similarity");
+		expect(md).not.toContain("## Error (confidence ≥ error threshold)");
+		expect(md).not.toContain("## Warning (warn ≤ confidence < error)");
 	}, 30_000);
 
 	it("reads options from --config file", () => {

@@ -45,7 +45,7 @@ const normalizeCanon = (canon, config) => {
 	return normalizedCanons.get(canon);
 };
 
-const createRule = () => {
+const createRule = (severityTarget) => {
 	return {
 		meta: {
 			type: "problem",
@@ -157,7 +157,7 @@ const createRule = () => {
 					}
 					pairs.sort((a, b) => b.decision.confidence - a.decision.confidence);
 					for (const p of pairs) {
-						if (!p.decision.isDuplicate) continue;
+						if (p.decision.tier !== severityTarget) continue;
 						const { kept } = applyFilters([{ app: candidate, canon: p.canon, decision: p.decision, tier: p.decision.tier, reason: p.decision.reason }]);
 						if (kept.length === 0) continue;
 						const line = comp.line || 1;
@@ -168,7 +168,7 @@ const createRule = () => {
 						});
 					}
 				}
-				if (config.rawHtml && !isInComponentsFolder) {
+				if (config.rawHtml && !isInComponentsFolder && severityTarget === "warn") {
 					const canons = catalogComponents.map((canon) => normalizeCanon(canon, config));
 					let elements = [];
 					try {
@@ -188,9 +188,10 @@ const createRule = () => {
 						});
 					}
 				}
-				if (config.parts) {
+				if (config.parts && severityTarget === "error") {
 					const canons = catalogComponents.map((canon) => normalizeCanon(canon, config));
 					for (const { part, best } of findParts(filename, relPath, canons, config, new Set(canonNames))) {
+						if (best.decision.tier !== "error") continue;
 						context.report({
 							loc: { start: { line: part.line, column: part.column }, end: { line: part.endLine, column: 0 } },
 							messageId: "partOfComponent",
@@ -207,7 +208,8 @@ const createRule = () => {
 	};
 };
 
-const rule = createRule();
+const rule = createRule("error");
+const warnRule = createRule("warn");
 import * as pkg from "./package.json";
 
 export const meta = {
@@ -216,6 +218,7 @@ export const meta = {
 };
 export const rules = {
 	"component-uniqueness": rule,
+	"component-uniqueness-warn": warnRule,
 };
 export { RULE_NAME };
 export { RULE_SHORT };

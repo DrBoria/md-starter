@@ -70,7 +70,7 @@ const buildGroups = (findings) => {
 				path: m.path,
 				line: m.line,
 				confidence: m.confidence,
-				tier: TIER.Similar,
+				tier: TIER.Warn,
 				side: SIDE.App,
 			})),
 			findingIds: [finding.id],
@@ -87,7 +87,7 @@ const buildGroups = (findings) => {
 			count: group.members.length,
 			maxConfidence: confidences.length ? Math.max(...confidences) : null,
 			minConfidence: confidences.length ? Math.min(...confidences) : null,
-			duplicates: group.members.filter((m) => m.tier === TIER.Duplicate).length,
+			duplicates: group.members.filter((m) => m.tier === TIER.Error).length,
 		};
 	});
 

@@ -7,30 +7,107 @@
 // per-side path, so a renamed right side anchors on its own rows.
 
 import { wordOf } from "./word";
-import { leavesOf, sourceText } from "../../matchers/values/leaf-paths";
+import { sourceText } from "../../matchers/values/leaf-paths";
 
-// path → declaration line: walk the raw lines in declaration order, finding
-// each leaf's value at or after the previous leaf's spot. A value repeated on
-// one line (`["a", "a"]`) advances the column, not the line.
+const escapeRe = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// The key token of an object entry in a source line: quoted or bare, followed
+// by its colon. A bare occurrence must not be a fragment of a longer word.
+const keyPattern = (key) => new RegExp(`(?:"${escapeRe(key)}"|'${escapeRe(key)}'|(?<![\\w$])${escapeRe(key)}(?![\\w$]))\\s*:`);
+
+// Find an object entry's key at or after the cursor; return the position JUST
+// AFTER its colon — the value lives there, not at the key itself.
+const findKeyColon = (key, lines, cursor) => {
+	const pattern = keyPattern(key);
+	for (let i = cursor.line; i < lines.length; i += 1) {
+		const line = lines[i];
+		const from = i === cursor.line ? cursor.col : 0;
+		const match = pattern.exec(line.slice(from));
+		if (match) {
+			const colon = match.index + match[0].lastIndexOf(":");
+
+			return { line: i, col: from + colon + 1 };
+		}
+	}
+
+	return null;
+};
+
+// Find a value's text at or after the cursor. A value repeated on one line
+// (`["a", "a"]`) advances the column, not the line.
+const findValue = (text, lines, cursor) => {
+	for (let i = cursor.line; i < lines.length; i += 1) {
+		const line = lines[i];
+		const from = i === cursor.line ? cursor.col : 0;
+		const at = line.indexOf(text, from);
+		if (at >= 0) return { line: i, from: at, to: at + text.length };
+	}
+
+	return null;
+};
+
+// path → the VALUE's span: walk the tree in declaration order, tracking a
+// cursor. An object-entry leaf anchors on the value AFTER its key's colon
+// (`"7": 7` anchors the second `7`, not the key); an array element keeps the
+// running-text behaviour. An unresolved reference has no span at all.
 const linesOfLeaves = (tree, span) => {
 	const out = new Map();
-	if (!tree || !span || !span.lines) return out;
-	let lineAt = 0;
-	let colAt = 0;
-	for (const leaf of leavesOf(tree)) {
-		const text = sourceText(leaf.text);
-		if (!text || text === "ƒ") continue;
-		let found = null;
-		for (let i = lineAt; i < span.lines.length && found === null; i += 1) {
-			const from = i === lineAt ? colAt : 0;
-			const at = String(span.lines[i]).indexOf(text, from);
-			if (at >= 0) found = { line: (span.startLine ?? 1) + i, col: at + text.length };
+	if (!tree || !span || !span.lines || !span.lines.length) return out;
+	const lines = span.lines.map((line) => String(line));
+	const startLine = span.startLine ?? 1;
+	const cursor = { line: 0, col: 0 };
+	const record = (path, hit) => {
+		if (!hit) return;
+		out.set(path, { line: startLine + hit.line, from: hit.from, to: hit.to });
+		cursor.line = hit.line;
+		cursor.col = hit.to;
+	};
+	const valueText = (node) => sourceText(node.kind === "primitive" ? node.value : node.text);
+	const isContainer = (node) => node != null && typeof node === "object" && (node.kind === "array" || node.kind === "object");
+	const isLeafValue = (node) => node != null && typeof node === "object" && (node.kind === "primitive" || node.kind === "opaque");
+	const visit = (node, prefix) => {
+		if (node == null || typeof node !== "object") return;
+		if (node.kind === "object") {
+			for (const [key, value] of Object.entries(node.entries || {})) {
+				const path = prefix ? `${prefix}.${key}` : key;
+				const keyAt = findKeyColon(key, lines, cursor);
+				if (keyAt) {
+					cursor.line = keyAt.line;
+					cursor.col = keyAt.col;
+				}
+				if (isContainer(value)) {
+					visit(value, path);
+					continue;
+				}
+				if (!isLeafValue(value)) continue;
+				const text = valueText(value);
+				if (!text || text === "ƒ") continue;
+				record(path, findValue(text, lines, cursor));
+			}
+
+			return;
 		}
-		if (found === null) continue;
-		out.set(leaf.path, found.line);
-		lineAt = found.line - (span.startLine ?? 1);
-		colAt = found.col;
-	}
+		if (node.kind === "array") {
+			(node.items || []).forEach((item, i) => {
+				const path = `${prefix}[${i}]`;
+				if (isContainer(item)) {
+					visit(item, path);
+					return;
+				}
+				if (!isLeafValue(item)) return;
+				const text = valueText(item);
+				if (!text || text === "ƒ") return;
+				record(path, findValue(text, lines, cursor));
+			});
+
+			return;
+		}
+		if (isLeafValue(node)) {
+			const text = valueText(node);
+			if (text && text !== "ƒ") record(prefix, findValue(text, lines, cursor));
+		}
+	};
+	visit(tree, "");
 
 	return out;
 };
@@ -41,9 +118,9 @@ const anchorOf = (side, row, lines) => {
 	// Tree rows carry per-side paths; set rows (enum ↔ union) name the value
 	// itself on both sides — the text IS the anchor, no line hint needed.
 	const path = (side === "left" ? row.leftPath : row.rightPath) ?? row.name;
-	const line = lines.get(path);
+	const at = lines.get(path);
 
-	return { name: text, key: `${path}:${side}`, ...(line === undefined ? {} : { line }) };
+	return { name: text, key: `${path}:${side}`, ...(at === undefined ? {} : { line: at.line, from: at.from, to: at.to }) };
 };
 
 /** One link per leaf of the Values model, anchored on the value text. A shared

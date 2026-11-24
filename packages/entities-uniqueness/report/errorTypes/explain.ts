@@ -45,7 +45,10 @@ const fastPhrase = (decision) => {
 	return null;
 };
 
-const explain = (decision) => {
+// `members` is the EFFECTIVE compared-member set for the pair (per group), or
+// null when the caller has no entity context. It is passed through untouched so
+// the page can read exactly what the decision compared — it never re-derives it.
+const explain = (decision, members = null) => {
 	const totalWeight = SIGNALS.reduce((sum, s) => sum + (decision.weights?.[s.key] ?? 0), 0) || 1;
 	const evidencing = new Set(decision.evidencing ?? SIGNALS.map((s) => s.key));
 
@@ -104,7 +107,7 @@ const explain = (decision) => {
 		});
 	}
 
-	const verdict = decision.tier === TIER.Duplicate ? KIND.Duplicate : decision.tier === TIER.Extract ? KIND.Extract : decision.tier === TIER.Similar ? KIND.Similar : "none";
+	const verdict = decision.tier === TIER.Error ? KIND.Duplicate : decision.tier === TIER.Extract ? KIND.Extract : decision.tier === TIER.Warn ? KIND.Similar : "none";
 
 	return {
 		confidence: decision.confidence ?? 0,
@@ -114,6 +117,9 @@ const explain = (decision) => {
 		weights: decision.weights ?? {},
 		vetoes: [],
 		reason: decision.reason ?? null,
+		// The effective compared members per group — the report models and links
+		// are built from this same set, so the UI shows exactly what was compared.
+		members,
 		signals: rows,
 		why,
 		headline: (() => {

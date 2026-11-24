@@ -9,10 +9,11 @@
 // so the Methods tab paints the correspondence instead of reading 0%.
 
 import { score, correspondMethods } from "../../../matcher/methods";
+import { ignoredOf } from "../effective";
 
-const byName = (methods) => {
+const byName = (methods, ignored: Set<string>) => {
 	const map = new Map();
-	for (const m of methods ?? []) if (m && m.name && m.name !== "new" && m.name !== "call") map.set(m.name, m);
+	for (const m of methods ?? []) if (m && m.name && m.name !== "new" && m.name !== "call" && !ignored.has(m.name)) map.set(m.name, m);
 
 	return map;
 };
@@ -21,8 +22,9 @@ const sideOf = (m, name) => (m ? { name, params: m.params ?? [], returnType: m.r
 
 const build = (left, right, opts = {}) => {
 	if (!left || !right) return null;
-	const A = byName(left.methods);
-	const B = byName(right.methods);
+	const ignored = ignoredOf(opts);
+	const A = byName(left.methods, ignored);
+	const B = byName(right.methods, ignored);
 	// The FULL correspondence the score grades: exact names, then a uniform
 	// ceremony prefix, then near misses — so the rows and the number never
 	// disagree (a prefix rename is a shared row at 85%, not two "unique" stubs).

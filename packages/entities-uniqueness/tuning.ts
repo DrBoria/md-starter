@@ -19,7 +19,7 @@ const DEFAULT_TUNING = {
 	// a FULL match is the renamed-copy fast path, a partial match grades a
 	// values-only pair (two configs / enums) without diluting structural pairs.
 	weights: { properties: 0.25, methods: 0.3, signature: 0.2, values: 0, name: 0.15, inheritance: 0.1 },
-	thresholds: { duplicate: 0.85, extract: 0.5, similar: 0.35 },
+	thresholds: { error: 0.85, extract: 0.5, warn: 0.35 },
 
 	// candidate matcher (raw geometry, pre-decision)
 	candidates: {

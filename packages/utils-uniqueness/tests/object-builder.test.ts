@@ -30,7 +30,7 @@ const buildConfig = () =>
 	normalizeOptions({
 		root: pluginDir,
 		utilsFolder: CANON_ROOTS,
-		thresholds: { duplicate: 0.7, similar: 0.5 },
+		thresholds: { error: 0.7, warn: 0.5 },
 	});
 
 const run = async () => {
@@ -50,7 +50,7 @@ const run = async () => {
 describe("object builders — trivial zero-init canonical (emptyTotals FP cluster)", () => {
 	it("does NOT flag buildLinkedItemsList as a duplicate of emptyTotals (FP, 0.77 in the real run)", async () => {
 		const comp = await run();
-		const dupMatches = comp.matches.filter((m: any) => m.decision.tier === "duplicate");
+		const dupMatches = comp.matches.filter((m: any) => m.decision.tier === "error");
 
 		const hit = dupMatches.find((m: any) => m.app.name === "buildLinkedItemsList" && m.canon.name === "emptyTotals");
 		expect(hit).toBeUndefined();
@@ -58,7 +58,7 @@ describe("object builders — trivial zero-init canonical (emptyTotals FP cluste
 
 	it("does NOT flag toNoteSnapshot as a duplicate of emptyTotals (FP, 0.73 in the real run)", async () => {
 		const comp = await run();
-		const dupMatches = comp.matches.filter((m: any) => m.decision.tier === "duplicate");
+		const dupMatches = comp.matches.filter((m: any) => m.decision.tier === "error");
 
 		const hit = dupMatches.find((m: any) => m.app.name === "toNoteSnapshot" && m.canon.name === "emptyTotals");
 		expect(hit).toBeUndefined();
@@ -66,7 +66,7 @@ describe("object builders — trivial zero-init canonical (emptyTotals FP cluste
 
 	it("STILL flags emptyTotalsCopy as a duplicate of emptyTotals (TRUE twin — regression guard)", async () => {
 		const comp = await run();
-		const dupMatches = comp.matches.filter((m: any) => m.decision.tier === "duplicate");
+		const dupMatches = comp.matches.filter((m: any) => m.decision.tier === "error");
 
 		const hit = dupMatches.find((m: any) => m.app.name === "emptyTotalsCopy" && m.canon.name === "emptyTotals");
 		expect(hit).toBeTruthy();

@@ -67,7 +67,7 @@ const runRule = (fileRel, options) => {
 const baseOptions = (extra = {}) => ({
 	catalogPath: tmpCatalog,
 	utilsFolder: [rel(canonDir)],
-	thresholds: { duplicate: 0.7, similar: 0.6 },
+	thresholds: { error: 0.7, warn: 0.6 },
 	...extra,
 });
 

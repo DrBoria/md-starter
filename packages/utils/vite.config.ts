@@ -20,6 +20,7 @@ export default defineConfig({
         hooks: resolve(rootDir, 'hooks/index.ts'),
         debounce: resolve(rootDir, 'debounce.ts'),
         withPagination: resolve(rootDir, 'withPagination.ts'),
+        evidence: resolve(rootDir, 'evidence/index.ts'),
       },
       formats: ['es'],
       fileName: (_format, entryName) => `${entryName}.js`,

@@ -8,7 +8,7 @@
 import { describeComp } from "./errorTypes";
 import { TIER_LABEL, signalOf } from "./vocabulary/labels";
 import { describe as describeMatchers } from "./matchers";
-import { KIND, TONE, TIER } from "../constants";
+import { KIND, TONE, TIER, severityOf } from "../constants";
 
 const loc = (p) => (p?.line ? `\`${p.path}:${p.line}\`` : `\`${p?.path ?? "—"}\``);
 
@@ -107,7 +107,7 @@ const renderTier = (tier, findings, candidates) => {
 	const rows = findings.filter((f) => f.kind === tier).sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0));
 	if (rows.length === 0) return [];
 	const lines = [];
-	lines.push(`## ${TIER_LABEL[tier]} (${rows.length})`);
+	lines.push(`## ${TIER_LABEL[severityOf(tier)]} (${rows.length})`);
 	lines.push("");
 	lines.push(...table(["Id", "Local component", "Location", "Canonical", "Canonical location", "Confidence", "Top signal", "Fix"], verdictRows(rows)));
 	lines.push("### Why each one matched");
@@ -186,7 +186,7 @@ const renderComponentReport = (comp, verbose = false) => {
 	const candidates = new Map((comp.candidates ?? []).map((c) => [`${c.path}#${c.name}`, c]));
 	const lines = [];
 	lines.push(...renderHeader(comp, findings));
-	for (const tier of [TIER.Duplicate, TIER.Similar]) lines.push(...renderTier(tier, findings, candidates));
+	for (const tier of [KIND.Duplicate, KIND.Similar]) lines.push(...renderTier(tier, findings, candidates));
 	lines.push(...renderMissing(findings));
 	lines.push(...renderRawHtml(findings));
 	lines.push(...renderParts(findings));

@@ -20,7 +20,7 @@
 
 import { DEFAULT_TUNING } from "../tuning";
 
-const CLUSTER_TIERS = new Set(["duplicate", "extract"]);
+const CLUSTER_TIERS = new Set(["error", "extract"]);
 
 const clusterMatches = (matches, options: any = {}) => {
 	const floor = options.clusterFloor ?? DEFAULT_TUNING.cluster.linkFloor;

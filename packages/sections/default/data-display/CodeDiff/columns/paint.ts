@@ -32,7 +32,10 @@ export interface RowViewArgs {
 const spansOf = (row: Row, column: Column, focus: readonly TextRangeHighlight[], tokenize: BoardProps["tokenize"]): readonly RowTextSpan[] => {
 	if (row.spans !== undefined) return row.spans;
 	if (row.text === undefined) return [{ text: String(row.id) }];
-	const marks = focus.length === 0 ? (row.marks ?? []) : [...(row.marks ?? []), ...focus];
+	// WORD-NARROWING: a hot chain paints ONLY its own ranges. When a focus is
+	// present it REPLACES the row's standing marks rather than adding to them —
+	// hovering one word must never light its sibling marks on the same row.
+	const marks = focus.length === 0 ? (row.marks ?? []) : focus;
 	const tokens: readonly Token[] = tokenize?.(row.text, column.id) ?? [{ text: row.text }];
 	return buildSpans(row.text, tokens, marks);
 };

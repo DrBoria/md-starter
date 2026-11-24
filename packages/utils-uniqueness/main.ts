@@ -108,10 +108,10 @@ const parseArgs = (argv) => {
 			if (!argv[i + 1]) fail(render(CODE.OptionValue, { flag: "--log", suffix: " (path to the stage log file)" }));
 			cfg.log = argv[++i];
 		} else if (a === "--thresholds") {
-			if (!argv[i + 1]) fail(render(CODE.OptionValue, { flag: "--thresholds", suffix: " (duplicate:similar, e.g. 0.7:0.5)" }));
-			const [dup, sim] = argv[++i].split(":").map((s) => Number.parseFloat(s));
-			if (!Number.isFinite(dup) || !Number.isFinite(sim)) fail(render(CODE.OptionInvalid, { flag: "--thresholds", requirement: "must be two numbers separated by a colon (duplicate:similar)" }));
-			cfg.thresholds = { duplicate: dup, similar: sim };
+			if (!argv[i + 1]) fail(render(CODE.OptionValue, { flag: "--thresholds", suffix: " (error:warn, e.g. 0.7:0.5)" }));
+			const [err, warnT] = argv[++i].split(":").map((s) => Number.parseFloat(s));
+			if (!Number.isFinite(err) || !Number.isFinite(warnT)) fail(render(CODE.OptionInvalid, { flag: "--thresholds", requirement: "must be two numbers separated by a colon (error:warn)" }));
+			cfg.thresholds = { error: err, warn: warnT };
 		} else if (a === "--min-cluster") {
 			if (!argv[i + 1]) fail(render(CODE.OptionValue, { flag: "--min-cluster", suffix: " (min app utils matching one canonical to flag it as a missing util)" }));
 			const n = Number.parseInt(argv[i + 1], 10);
@@ -210,7 +210,7 @@ const matchPairs = (appUtils, canonUtils, config) => {
 			const signals = matchSignals(app, canon, { reliability: config.weights?.evidence, limits: config.limits });
 			if (log.enabled()) log.stage("matcher:after", { app: { name: app.name, path: app.path }, canon: { name: canon.name, path: canon.path }, signals });
 			const decision = decide(app, canon, { signals, weights: config.weights, thresholds: config.thresholds });
-			if (log.enabled()) log.stage("decision:after", { app: { name: app.name, path: app.path }, canon: { name: canon.name, path: canon.path }, confidence: decision.confidence, tier: decision.tier, isDuplicate: decision.isDuplicate });
+			if (log.enabled()) log.stage("decision:after", { app: { name: app.name, path: app.path }, canon: { name: canon.name, path: canon.path }, confidence: decision.confidence, tier: decision.tier, isError: decision.isError });
 			if (!decision.tier) continue;
 			matches.push({ app, canon, decision, tier: decision.tier, reason: decision.reason });
 		}
@@ -261,7 +261,7 @@ const matchAppPairs = (appUtils, config, trashSet) => {
 			const signals = matchSignals(a, b, { reliability: config.weights?.evidence, limits: config.limits });
 			if (log.enabled()) log.stage("matcher:after", { app: { name: a.name, path: a.path }, peer: { name: b.name, path: b.path }, signals });
 			const decision = decide(a, b, { signals, weights: config.weights, thresholds: config.thresholds });
-			if (log.enabled()) log.stage("decision:after", { app: { name: a.name, path: a.path }, peer: { name: b.name, path: b.path }, confidence: decision.confidence, tier: decision.tier, isDuplicate: decision.isDuplicate });
+			if (log.enabled()) log.stage("decision:after", { app: { name: a.name, path: a.path }, peer: { name: b.name, path: b.path }, confidence: decision.confidence, tier: decision.tier, isError: decision.isError });
 			if (!decision.tier) continue;
 			pairs.push({ app: a, peer: b, decision, tier: decision.tier, reason: decision.reason });
 		}
@@ -321,12 +321,12 @@ const dedupPairs = (matches) => {
 const capSimilarFanout = (matches) => {
 	const byApp = new Map();
 	for (const m of matches) {
-		if (m.decision.tier !== TIER.Similar) continue;
+		if (m.decision.tier !== TIER.Warn) continue;
 		const key = `${m.app.path}#${m.app.name}`;
 		if (!byApp.has(key)) byApp.set(key, []);
 		byApp.get(key).push(m);
 	}
-	const keep = new Set(matches.filter((m) => m.decision.tier !== TIER.Similar));
+	const keep = new Set(matches.filter((m) => m.decision.tier !== TIER.Warn));
 	for (const group of byApp.values()) {
 		group.sort((a, b) => b.decision.confidence - a.decision.confidence || a.canon.name.localeCompare(b.canon.name));
 		for (const m of group.slice(0, SIMILAR_FANOUT_CAP)) keep.add(m);
