@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import React, { useState } from "react";
-import { PageContainer as MDPageContainer } from "@md/components/containers";
-import { Logo } from "@md/components/logo";
+import { PageContainer as MDPageContainer } from "@md-code/components/containers";
+import { Logo } from "@md-code/components/logo";
 import { Navigation } from "@keystone-6/core/admin-ui/components";
 import styled from 'styled-components';
 import { MenuIcon, XCircleIcon } from '@keystone-ui/icons';

@@ -6,9 +6,9 @@ import {
   NavigationContainer,
 } from "@keystone-6/core/admin-ui/components";
 
-import { transformPathToReadableFormat } from "@md/utils";
-import { Button } from "@md/components/button";
-import { Toggle } from "@md/components/toggle";
+import { transformPathToReadableFormat } from "@md-code/utils";
+import { Button } from "@md-code/components/button";
+import { Toggle } from "@md-code/components/toggle";
 import { Icons, NavItem } from "@/admin/components/keystone";
 import { NavigationContainerStyled } from "./styles";
 import { useSignOut, useGetSessionData } from "@/admin/sections";

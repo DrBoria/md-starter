@@ -1,4 +1,4 @@
-import { Link } from '@md/components/link';
+import { Link } from '@md-code/components/link';
 import type { TWithBasicElementOffsets } from '@md/styles';
 import { withOffsetBottom, withOffsetsRight } from '@md/styles';
 import styled from 'styled-components';

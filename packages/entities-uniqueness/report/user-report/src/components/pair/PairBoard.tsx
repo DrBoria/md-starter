@@ -2,8 +2,8 @@
 
 import React from "react";
 import { ThemeProvider } from "styled-components";
-import { Board as CodeDiff } from "@md/sections/code-diff/board";
-import { adaptLegacyBoard } from "@md/sections/code-diff/model";
+import { Board as CodeDiff } from "@md-code/sections/code-diff/board";
+import { adaptLegacyBoard } from "@md-code/sections/code-diff/model";
 import { buildContractTheme } from "../../domain/contract-theme";
 import { tokenizerFor } from "@md-code/report-shared/syntax";
 

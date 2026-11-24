@@ -1,9 +1,9 @@
 import React from 'react'
-import { Button } from "@md/components/button";
-import { Form } from "@md/components/form";
-import { Input } from "@md/components/input";
-import { Section, TextContainer } from "@md/components/containers";
-import { PageTitle } from "@md/components/typography";
+import { Button } from "@md-code/components/button";
+import { Form } from "@md-code/components/form";
+import { Input } from "@md-code/components/input";
+import { Section, TextContainer } from "@md-code/components/containers";
+import { PageTitle } from "@md-code/components/typography";
 import { useAuthenticate } from '@md/api/graphql';
 import { useRouter } from 'next/router';
 import { useMutation } from '@apollo/client';

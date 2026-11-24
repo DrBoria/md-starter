@@ -8,7 +8,7 @@ import { NodeBox } from "./NodeBox.js";
 import { Edge, ArrowDefs } from "./EdgeLayer.js";
 import type { useZoomPan } from "./useZoomPan.js";
 import type { NodeColors } from "./theme.js";
-import type { Box, GraphEdge, GraphNode, Link, Loop } from "@md/sections/default/data-display/ConnectionsGraph/model/index.js";
+import type { Box, GraphEdge, GraphNode, Link, Loop } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
 
 // The SVG padding around the graph (graph units). Shared so the viewBox and the
 // inner translate never drift.

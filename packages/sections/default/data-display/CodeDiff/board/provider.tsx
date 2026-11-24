@@ -3,7 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 import { useTheme } from "styled-components";
 import type { ThemeInterface, ThemeStatusKeys } from "@md/styles/types";
 import type { BoardProps, ResolvedConfig } from "./types.js";
-import { resolveConfig } from "@md/sections/default/data-display/CodeDiff/config.js";
+import { resolveConfig } from "@md-code/sections/default/data-display/CodeDiff/config.js";
 import { makeEmitter } from "./events.js";
 import type { Emitter } from "./events.js";
 import { useBoardState } from "./hooks/state.js";

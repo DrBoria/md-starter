@@ -6,8 +6,8 @@ The fixture `test-app/` is **not** part of the pnpm workspace. It installs the
 packed `@md/*` tarballs with npm (an external install) and runs a production
 `vite build` of two entries:
 
-- **entry A** — `import { Button } from "@md/components/button"` +
-  `import { Input } from "@md/components/input"`, rendered inside a
+- **entry A** — `import { Button } from "@md-code/components/button"` +
+  `import { Input } from "@md-code/components/input"`, rendered inside a
   `ThemeProvider` with a custom theme.
 - **entry B** — `Button` only (the control).
 
@@ -34,12 +34,12 @@ adding `Input` to an app that already ships `Button`.
 
 entry B (Button only) resolves **1566 modules** from `lucide-react`
 out of 1597 total. `Button` imports `LucideIcon`
-(`@md/components/icons`), and `atoms/Icons/index.tsx` does
+(`@md-code/components/icons`), and `atoms/Icons/index.tsx` does
 `import * as LucideIcons from "lucide-react"` so it can expose
 `name: IconName`. A namespace import cannot be tree-shaken, so the whole icon
 library rides along with every component that renders an icon.
 
-This is a **code-level coupling inside `@md/components`**, not a
+This is a **code-level coupling inside `@md-code/components`**, not a
 `package.json`/`exports` defect — no package config fix can remove it. Follow-up
 code fix (out of scope for the publication phase): replace the namespace lookup
 with a per-icon module map (or an explicit icon registry) so an app ships only
@@ -62,22 +62,22 @@ content-level check greps for a CSS fragment that only one component emits
 
 | Result | Assertion | Detail |
 | --- | --- | --- |
-| ✅ | entry a (1147910 B, 1598 modules): module graph has Button | @md/components/dist/button.js |
+| ✅ | entry a (1147910 B, 1598 modules): module graph has Button | @md-code/components/dist/button.js |
 | ✅ | entry a (1147910 B, 1598 modules): bundle emits Button styles | 0 0 10px color-mix |
-| ✅ | entry a (1147910 B, 1598 modules): module graph has Input | @md/components/dist/input.js |
+| ✅ | entry a (1147910 B, 1598 modules): module graph has Input | @md-code/components/dist/input.js |
 | ✅ | entry a (1147910 B, 1598 modules): bundle emits Input styles | caret-color |
 | ✅ | entry a (1147910 B, 1598 modules): module graph has packaged @md/styles | @md/styles/dist/index.js |
-| ✅ | entry a (1147910 B, 1598 modules): no Calendar module | @md/components/dist/calendar.js |
-| ✅ | entry a (1147910 B, 1598 modules): no Radio module | @md/components/dist/radio.js |
-| ✅ | entry a (1147910 B, 1598 modules): no Tabs module | @md/components/dist/tabs.js |
-| ✅ | entry a (1147910 B, 1598 modules): no Textarea module | @md/components/dist/textarea.js |
-| ✅ | entry a (1147910 B, 1598 modules): no Select module | @md/components/dist/select.js |
-| ✅ | entry a (1147910 B, 1598 modules): no Table module | @md/components/dist/table.js |
-| ✅ | entry a (1147910 B, 1598 modules): no Carousel module | @md/components/dist/carousel.js |
-| ✅ | entry a (1147910 B, 1598 modules): no HtmlEditor module | @md/components/dist/html-editor.js |
-| ✅ | entry a (1147910 B, 1598 modules): no TokenInputField module | @md/components/dist/token-input-field.js |
-| ✅ | entry a (1147910 B, 1598 modules): no SearchInput module | @md/components/dist/search-input.js |
-| ✅ | entry a (1147910 B, 1598 modules): no date utils module | @md/utils/dist/date |
+| ✅ | entry a (1147910 B, 1598 modules): no Calendar module | @md-code/components/dist/calendar.js |
+| ✅ | entry a (1147910 B, 1598 modules): no Radio module | @md-code/components/dist/radio.js |
+| ✅ | entry a (1147910 B, 1598 modules): no Tabs module | @md-code/components/dist/tabs.js |
+| ✅ | entry a (1147910 B, 1598 modules): no Textarea module | @md-code/components/dist/textarea.js |
+| ✅ | entry a (1147910 B, 1598 modules): no Select module | @md-code/components/dist/select.js |
+| ✅ | entry a (1147910 B, 1598 modules): no Table module | @md-code/components/dist/table.js |
+| ✅ | entry a (1147910 B, 1598 modules): no Carousel module | @md-code/components/dist/carousel.js |
+| ✅ | entry a (1147910 B, 1598 modules): no HtmlEditor module | @md-code/components/dist/html-editor.js |
+| ✅ | entry a (1147910 B, 1598 modules): no TokenInputField module | @md-code/components/dist/token-input-field.js |
+| ✅ | entry a (1147910 B, 1598 modules): no SearchInput module | @md-code/components/dist/search-input.js |
+| ✅ | entry a (1147910 B, 1598 modules): no date utils module | @md-code/utils/dist/date |
 | ✅ | entry a (1147910 B, 1598 modules): no getDateFromNow export | getDateFromNow |
 | ✅ | entry a (1147910 B, 1598 modules): no recharts | recharts |
 | ✅ | entry a (1147910 B, 1598 modules): no prismjs | prismjs |
@@ -88,22 +88,22 @@ content-level check greps for a CSS fragment that only one component emits
 | ✅ | entry a (1147910 B, 1598 modules): React not inlined (react-stack-bottom-frame) | react-stack-bottom-frame |
 | ✅ | entry a (1147910 B, 1598 modules): styled-components not inlined (data-styled) | data-styled |
 | ✅ | entry a (1147910 B, 1598 modules): styled-components not inlined (SC_ATTR) | SC_ATTR |
-| ✅ | entry b (1145133 B, 1597 modules): module graph has Button | @md/components/dist/button.js |
+| ✅ | entry b (1145133 B, 1597 modules): module graph has Button | @md-code/components/dist/button.js |
 | ✅ | entry b (1145133 B, 1597 modules): bundle emits Button styles | 0 0 10px color-mix |
-| ✅ | entry b (1145133 B, 1597 modules): module graph does NOT have Input | @md/components/dist/input.js |
+| ✅ | entry b (1145133 B, 1597 modules): module graph does NOT have Input | @md-code/components/dist/input.js |
 | ✅ | entry b (1145133 B, 1597 modules): bundle does NOT emit Input styles | caret-color |
 | ✅ | entry b (1145133 B, 1597 modules): module graph has packaged @md/styles | @md/styles/dist/index.js |
-| ✅ | entry b (1145133 B, 1597 modules): no Calendar module | @md/components/dist/calendar.js |
-| ✅ | entry b (1145133 B, 1597 modules): no Radio module | @md/components/dist/radio.js |
-| ✅ | entry b (1145133 B, 1597 modules): no Tabs module | @md/components/dist/tabs.js |
-| ✅ | entry b (1145133 B, 1597 modules): no Textarea module | @md/components/dist/textarea.js |
-| ✅ | entry b (1145133 B, 1597 modules): no Select module | @md/components/dist/select.js |
-| ✅ | entry b (1145133 B, 1597 modules): no Table module | @md/components/dist/table.js |
-| ✅ | entry b (1145133 B, 1597 modules): no Carousel module | @md/components/dist/carousel.js |
-| ✅ | entry b (1145133 B, 1597 modules): no HtmlEditor module | @md/components/dist/html-editor.js |
-| ✅ | entry b (1145133 B, 1597 modules): no TokenInputField module | @md/components/dist/token-input-field.js |
-| ✅ | entry b (1145133 B, 1597 modules): no SearchInput module | @md/components/dist/search-input.js |
-| ✅ | entry b (1145133 B, 1597 modules): no date utils module | @md/utils/dist/date |
+| ✅ | entry b (1145133 B, 1597 modules): no Calendar module | @md-code/components/dist/calendar.js |
+| ✅ | entry b (1145133 B, 1597 modules): no Radio module | @md-code/components/dist/radio.js |
+| ✅ | entry b (1145133 B, 1597 modules): no Tabs module | @md-code/components/dist/tabs.js |
+| ✅ | entry b (1145133 B, 1597 modules): no Textarea module | @md-code/components/dist/textarea.js |
+| ✅ | entry b (1145133 B, 1597 modules): no Select module | @md-code/components/dist/select.js |
+| ✅ | entry b (1145133 B, 1597 modules): no Table module | @md-code/components/dist/table.js |
+| ✅ | entry b (1145133 B, 1597 modules): no Carousel module | @md-code/components/dist/carousel.js |
+| ✅ | entry b (1145133 B, 1597 modules): no HtmlEditor module | @md-code/components/dist/html-editor.js |
+| ✅ | entry b (1145133 B, 1597 modules): no TokenInputField module | @md-code/components/dist/token-input-field.js |
+| ✅ | entry b (1145133 B, 1597 modules): no SearchInput module | @md-code/components/dist/search-input.js |
+| ✅ | entry b (1145133 B, 1597 modules): no date utils module | @md-code/utils/dist/date |
 | ✅ | entry b (1145133 B, 1597 modules): no getDateFromNow export | getDateFromNow |
 | ✅ | entry b (1145133 B, 1597 modules): no recharts | recharts |
 | ✅ | entry b (1145133 B, 1597 modules): no prismjs | prismjs |
@@ -123,6 +123,6 @@ content-level check greps for a CSS fragment that only one component emits
 ## How to reproduce
 
 ```bash
-pnpm build            # dist/ for @md/styles, @md/components, @md/utils
+pnpm build            # dist/ for @md/styles, @md-code/components, @md-code/utils
 pnpm test:treeshake   # packs, installs into test-app/, builds, asserts
 ```

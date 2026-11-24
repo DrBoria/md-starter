@@ -26,9 +26,9 @@ import path from "node:path";
 export const publishablePackages = [
   // Design system (UI family) — ESM-only, versioned together via a linked group.
   "packages/styles", // @md/styles
-  "packages/components", // @md/components
-  "packages/sections", // @md/sections
-  "packages/utils", // @md/utils
+  "packages/components", // @md-code/components
+  "packages/sections", // @md-code/sections
+  "packages/utils", // @md-code/utils
   // Tooling
   "packages/follow-architecture", // @md-code/follow-architecture
   "packages/utils-uniqueness", // @md-code/utils-uniqueness

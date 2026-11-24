@@ -8,7 +8,7 @@
     /*
      * styled-components declares an optional `react-native` peer, so pnpm
      * materialises one instance per peer environment (the app gets the
-     * react-native@0.76 hash, @md/components the 0.83 hash pulled in by the
+     * react-native@0.76 hash, @md-code/components the 0.83 hash pulled in by the
      * lint toolchain). TypeScript's node10 resolution walks up from the
      * importing file and therefore sees two module instances, which splits
      * the `DefaultTheme` augmentation. Webpack already collapses this by

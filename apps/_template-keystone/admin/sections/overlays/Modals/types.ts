@@ -1,4 +1,4 @@
-import type { TSideBarModalData, IModalButton } from "@md/components/modals";
+import type { TSideBarModalData, IModalButton } from "@md-code/components/modals";
 import type { ITabs, TConditionalField } from "@/admin/sections/forms/DynamicForms";
 
 export type TSideBarModalDataKeystone = {

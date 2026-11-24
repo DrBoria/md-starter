@@ -1,8 +1,8 @@
 import React from 'react';
-import { Input } from "@md/components/input";
-import { TextCheckbox } from "@md/components/text-checkbox";
-import { Select } from "@md/components/select";
-import { FormLabel } from "@md/components/form-label";
+import { Input } from "@md-code/components/input";
+import { TextCheckbox } from "@md-code/components/text-checkbox";
+import { Select } from "@md-code/components/select";
+import { FormLabel } from "@md-code/components/form-label";
 import { RelationshipSelect } from './RelationshipSelect';
 
 

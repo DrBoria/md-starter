@@ -1,8 +1,8 @@
 import React from "react";
 
-import type { IModalButton } from "@md/components/modals";
-import { Button } from "@md/components/button";
-import { OneLineContainer } from "@md/components/containers";
+import type { IModalButton } from "@md-code/components/modals";
+import { Button } from "@md-code/components/button";
+import { OneLineContainer } from "@md-code/components/containers";
 import { Icons } from "@/admin/components/keystone";
 
 interface TButtonGroupProps {

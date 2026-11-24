@@ -1,5 +1,5 @@
 import React from "react";
-import { Button } from "@md/components/button";
+import { Button } from "@md-code/components/button";
 import { ThemeProvider } from "@md/styles";
 
 import { DeleteTemplate } from "@/admin/sections/overlays/Modals/templates";

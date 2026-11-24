@@ -6,8 +6,8 @@
 // `renderExtra` slot, so the core needs no application shapes.
 
 import type { ReactElement, ReactNode } from "react";
-import { COL, textFlow } from "@md/sections/default/data-display/ConnectionsGraph/model/index.js";
-import type { GraphNode, Box, Loop } from "@md/sections/default/data-display/ConnectionsGraph/model/index.js";
+import { COL, textFlow } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
+import type { GraphNode, Box, Loop } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
 import type { NodeColors } from "./theme.js";
 
 // Monospace advances ~0.6em per character; clip rather than overflow the box.

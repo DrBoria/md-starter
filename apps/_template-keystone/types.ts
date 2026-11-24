@@ -56,7 +56,7 @@ export type TValue = Record<
   | { kind: "value"; value: unknown }
 >;
 
-import type { TSideBarModalData, IModalButton } from "@md/components/modals";
+import type { TSideBarModalData, IModalButton } from "@md-code/components/modals";
 import type { ITabs, TConditionalField } from "@/admin/sections";
 
 export type TSideBarModalDataKeystone = {

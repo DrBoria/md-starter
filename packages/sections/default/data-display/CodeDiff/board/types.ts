@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
-import type { Column, Fit, SyncGroup } from "@md/sections/default/data-display/CodeDiff/columns/types.js";
-import type { Row, RowRef, Token } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
-import type { Ribbon } from "@md/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { BoardAction } from "@md/sections/default/data-display/CodeDiff/components/types.js";
+import type { Column, Fit, SyncGroup } from "@md-code/sections/default/data-display/CodeDiff/columns/types.js";
+import type { Row, RowRef, Token } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
+import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
+import type { BoardAction } from "@md-code/sections/default/data-display/CodeDiff/components/types.js";
 import type { Events } from "./events.js";
 
 /**

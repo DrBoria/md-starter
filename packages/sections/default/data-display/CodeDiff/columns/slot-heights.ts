@@ -1,4 +1,4 @@
-import { observedHtml } from "@md/sections/default/data-display/CodeDiff/surface/dom.js";
+import { observedHtml } from "@md-code/sections/default/data-display/CodeDiff/surface/dom.js";
 
 /**
  * Read the REAL heights of every mounted slot of a virtual list. Each slot

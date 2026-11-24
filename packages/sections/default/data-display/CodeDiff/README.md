@@ -78,9 +78,9 @@ renders exactly like the original package — same preset, same output.
 
 | subpath                   | entry                     |
 |---------------------------|---------------------------|
-| `@md/sections/code-diff`  | `CodeDiff.tsx` (section)  |
-| `@md/sections/code-diff/model` | `index.ts` (pure helpers/types) |
-| `@md/sections/code-diff/interface` | `interface-types.ts` (types only) |
+| `@md-code/sections/code-diff`  | `CodeDiff.tsx` (section)  |
+| `@md-code/sections/code-diff/model` | `index.ts` (pure helpers/types) |
+| `@md-code/sections/code-diff/interface` | `interface-types.ts` (types only) |
 
 ## Tests
 

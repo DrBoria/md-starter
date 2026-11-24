@@ -1,6 +1,6 @@
 import { forwardRef } from "react";
 import type { ReactElement, ReactNode, Ref } from "react";
-import { useBoard } from "@md/sections/default/data-display/CodeDiff/board/provider.js";
+import { useBoard } from "@md-code/sections/default/data-display/CodeDiff/board/provider.js";
 import { Layer } from "./styles.js";
 
 /** The backdrop layer's props: pointer handlers plus optional children (the ribbons). */

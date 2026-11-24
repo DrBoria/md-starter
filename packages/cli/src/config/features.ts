@@ -66,9 +66,9 @@ export const FEATURES: FeatureDef[] = [
     },
     {
         id: 'utils',
-        label: 'Utils (@md/utils)',
+        label: 'Utils (@md-code/utils)',
         category: 'logic',
-        packageJsonKeys: ['@md/utils'],
+        packageJsonKeys: ['@md-code/utils'],
         filesToRemove: ['packages/utils']
     },
     {
@@ -80,9 +80,9 @@ export const FEATURES: FeatureDef[] = [
     },
 
     // --- UI COMPONENTS ---
-    // Note: The main component library is @md/components. 
+    // Note: The main component library is @md-code/components. 
     // We can allow selecting specific sub-features if we split them, 
-    // or we treat @md/components as one big block for now, OR prune export list.
+    // or we treat @md-code/components as one big block for now, OR prune export list.
     // User requested: "Ask which components to copy".
     // Since 'init' copies the 'packages' folder, we can prune INSIDE 'packages/components'.
     // But for 'init', we are pruning the ROOT repo structure.
@@ -90,16 +90,16 @@ export const FEATURES: FeatureDef[] = [
 
     {
         id: 'components',
-        label: 'Resulting Component Library (@md/components)',
+        label: 'Resulting Component Library (@md-code/components)',
         category: 'ui',
-        packageJsonKeys: ['@md/components'],
+        packageJsonKeys: ['@md-code/components'],
         filesToRemove: ['packages/components'], // Entire package
     },
     {
         id: 'sections',
-        label: 'Sections Library (@md/sections)',
+        label: 'Sections Library (@md-code/sections)',
         category: 'ui',
-        packageJsonKeys: ['@md/sections'],
+        packageJsonKeys: ['@md-code/sections'],
         filesToRemove: ['packages/sections'], // Entire package
     }
 ];

@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { ROW_METRICS } from "@md/sections/default/data-display/CodeDiff/constants.js";
+import { ROW_METRICS } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
 
 // The row's paint: the plate, the code line, counters, explanation, the merge
 // select box and the action slots, plus the painted word range. Every colour and

@@ -1,5 +1,5 @@
 import { gql } from "@apollo/client";
-import { lowerCaseFirstLetter } from "@md/utils";
+import { lowerCaseFirstLetter } from "@md-code/utils";
 import { TUseQuery } from ".";
 
 interface IUseQueryList<TData> {

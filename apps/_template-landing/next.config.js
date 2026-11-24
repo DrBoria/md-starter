@@ -24,8 +24,8 @@ const nextConfig = {
   },
   transpilePackages: [
     '@md/styles',
-    '@md/components',
-    '@md/sections',
+    '@md-code/components',
+    '@md-code/sections',
     '@md/api',
     'next-image-export-optimizer'
   ],

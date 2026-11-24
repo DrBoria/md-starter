@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { ATOM } from "@md/sections/default/data-display/CodeDiff/constants.js";
+import { ATOM } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
 
 // The atoms' and actions' paint, kept beside their components. Every colour and
 // every size reads the nearest `@md` contract theme (README §5). The handful of

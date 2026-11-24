@@ -1,8 +1,8 @@
 import type { FieldMeta } from "@keystone-6/core/types";
 import React, { useEffect, useRef, useState } from "react";
-import { Button } from "@md/components/button";
+import { Button } from "@md-code/components/button";
 import { ChevronDownIcon } from "@keystone-ui/icons";
-import { upperCaseFirstLetter } from "@md/utils";
+import { upperCaseFirstLetter } from "@md-code/utils";
 import type { IOption } from "@md/types";
 
 import type {

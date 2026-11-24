@@ -4,19 +4,19 @@ import type { BoardProps } from "./types.js";
 import { BoardProvider, useBoard } from "./provider.js";
 import { Frame, templateOf } from "./layout.js";
 import { BoardColumns } from "./columns.js";
-import { Surface } from "@md/sections/default/data-display/CodeDiff/surface/index.js";
-import { useSurfaceMeasure } from "@md/sections/default/data-display/CodeDiff/surface/hooks/measure.js";
-import { useScrollRepaint, useSyncedScroll } from "@md/sections/default/data-display/CodeDiff/surface/hooks/scroll.js";
-import { useRibbonTone } from "@md/sections/default/data-display/CodeDiff/ribbon/hooks/tone.js";
-import { useRibbonChain } from "@md/sections/default/data-display/CodeDiff/ribbon/hooks/chain.js";
-import { useRibbonPaint } from "@md/sections/default/data-display/CodeDiff/ribbon/hooks/paint.js";
-import { useRibbonGeometry } from "@md/sections/default/data-display/CodeDiff/ribbon/hooks/geometry.js";
-import { useRowGroups } from "@md/sections/default/data-display/CodeDiff/rows/hooks/groups.js";
+import { Surface } from "@md-code/sections/default/data-display/CodeDiff/surface/index.js";
+import { useSurfaceMeasure } from "@md-code/sections/default/data-display/CodeDiff/surface/hooks/measure.js";
+import { useScrollRepaint, useSyncedScroll } from "@md-code/sections/default/data-display/CodeDiff/surface/hooks/scroll.js";
+import { useRibbonTone } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/tone.js";
+import { useRibbonChain } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/chain.js";
+import { useRibbonPaint } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/paint.js";
+import { useRibbonGeometry } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/geometry.js";
+import { useRowGroups } from "@md-code/sections/default/data-display/CodeDiff/rows/hooks/groups.js";
 import { useBoardFocus } from "./hooks/focus.js";
 import { useBoardPointer, ribbonAt } from "./hooks/pointer.js";
-import { elementOf } from "@md/sections/default/data-display/CodeDiff/surface/dom.js";
-import { Actions } from "@md/sections/default/data-display/CodeDiff/components/Actions.js";
-import { Toolbar } from "@md/sections/default/data-display/CodeDiff/components/atoms.js";
+import { elementOf } from "@md-code/sections/default/data-display/CodeDiff/surface/dom.js";
+import { Actions } from "@md-code/sections/default/data-display/CodeDiff/components/Actions.js";
+import { Toolbar } from "@md-code/sections/default/data-display/CodeDiff/components/atoms.js";
 
 /**
  * The composition root: columns over a backdrop, ribbons painted between them.

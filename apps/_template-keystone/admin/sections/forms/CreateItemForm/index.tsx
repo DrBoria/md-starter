@@ -18,7 +18,7 @@ import { TabsFields } from "@/admin/sections/forms/DynamicForms/TabsFields";
 import { getAllTabsFieldsNames } from "@/admin/sections/forms/DynamicForms/TabsFields/utils";
 
 import { ButtonGroup } from "./buttonGroup";
-import type { IModalButton } from "@md/components/modals";
+import type { IModalButton } from "@md-code/components/modals";
 
 export interface ICreateItemForm {
   listName: string;

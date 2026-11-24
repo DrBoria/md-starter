@@ -1,10 +1,10 @@
 import { useCallback, useRef, useState } from "react";
 import type { RefObject } from "react";
-import type { VirtualRange } from "@md/sections/default/data-display/CodeDiff/columns/window.js";
-import { decideWindow } from "@md/sections/default/data-display/CodeDiff/columns/decide.js";
+import type { VirtualRange } from "@md-code/sections/default/data-display/CodeDiff/columns/window.js";
+import { decideWindow } from "@md-code/sections/default/data-display/CodeDiff/columns/decide.js";
 import { useSlotHeights } from "./slot-heights.js";
-import { useDomObserver } from "@md/sections/default/data-display/CodeDiff/surface/hooks/observer.js";
-import { commitIfChanged } from "@md/sections/default/data-display/CodeDiff/surface/gate.js";
+import { useDomObserver } from "@md-code/sections/default/data-display/CodeDiff/surface/hooks/observer.js";
+import { commitIfChanged } from "@md-code/sections/default/data-display/CodeDiff/surface/gate.js";
 
 /**
  * Windowed list logic: only the rows the pane can show are mounted (viewport +

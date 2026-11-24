@@ -8,7 +8,7 @@
     "rootDir": ".",
     "baseUrl": ".",
     "paths": {
-      "@md/sections/*": [
+      "@md-code/sections/*": [
         "./*"
       ],
       "react": ["./node_modules/@types/react"],

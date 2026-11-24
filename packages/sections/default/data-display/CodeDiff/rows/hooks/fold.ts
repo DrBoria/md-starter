@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import type { Column, ConnectedMap } from "@md/sections/default/data-display/CodeDiff/columns/types.js";
-import type { Row, RowId } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
+import type { Column, ConnectedMap } from "@md-code/sections/default/data-display/CodeDiff/columns/types.js";
+import type { Row, RowId } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
 
 /**
  * Folding is a ROW behaviour, not a separate entity: rows that take part in no

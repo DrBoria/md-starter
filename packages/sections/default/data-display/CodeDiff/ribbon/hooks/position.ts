@@ -1,7 +1,7 @@
-import type { Ribbon, MeasuredRibbon, RibbonNatural } from "@md/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
-import { LABEL_THICKNESS } from "@md/sections/default/data-display/CodeDiff/ribbon/measure.js";
-import { RIBBON } from "@md/sections/default/data-display/CodeDiff/constants.js";
+import type { Ribbon, MeasuredRibbon, RibbonNatural } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
+import { LABEL_THICKNESS } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure.js";
+import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
 
 /**
  * ── ONE LANE, ONE SLOT (BOUNDED PACKING) ──────────────────────────────────

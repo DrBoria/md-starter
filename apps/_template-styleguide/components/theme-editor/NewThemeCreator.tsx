@@ -1,7 +1,7 @@
 import React from 'react';
-import { BasicSection, OneLineContainer } from "@md/components/containers";
-import { Button } from "@md/components/button";
-import { SectionTitle } from "@md/components/typography";
+import { BasicSection, OneLineContainer } from "@md-code/components/containers";
+import { Button } from "@md-code/components/button";
+import { SectionTitle } from "@md-code/components/typography";
 import { ThemeProvider } from "@md/styles";
 import { PalettePreview } from "./PalettePreview";
 

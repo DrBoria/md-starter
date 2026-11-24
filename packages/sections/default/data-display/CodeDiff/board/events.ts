@@ -1,6 +1,6 @@
-import type { RowRef } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
-import type { Ribbon } from "@md/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { ActionParams } from "@md/sections/default/data-display/CodeDiff/components/types.js";
+import type { RowRef } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
+import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
+import type { ActionParams } from "@md-code/sections/default/data-display/CodeDiff/components/types.js";
 import type { BoardState } from "./types.js";
 
 /**

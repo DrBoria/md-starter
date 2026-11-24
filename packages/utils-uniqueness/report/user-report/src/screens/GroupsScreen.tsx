@@ -1,6 +1,6 @@
 import { theme } from "@md-code/report-shared/theme";
 import React, { useState } from "react";
-import { Badge, Empty, Panel, PanelHead, SearchBox, Stack, Subtle, Title } from "@md/components/report-ui";
+import { Badge, Empty, Panel, PanelHead, SearchBox, Stack, Subtle, Title } from "@md-code/components/report-ui";
 import { Layout, GroupRow, GroupTitle, MemberRow, Ellipsis } from "./GroupsScreen.styles";
 import { Diff } from "../components/pair";
 import { buildHref } from "../utils/router";

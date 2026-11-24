@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import dynamic from "next/dynamic";
 import { ThemeProvider } from "styled-components";
-import { Button } from "@md/components/button";
+import { Button } from "@md-code/components/button";
 import { codeEditor } from "@md/styles";
 import { CodeEditorContainer } from "./styles.js";
 

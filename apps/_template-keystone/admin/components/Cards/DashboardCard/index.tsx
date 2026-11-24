@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import styled, { css } from "styled-components";
-import { SectionTitle } from "@md/components/typography";
+import { SectionTitle } from "@md-code/components/typography";
 
 const DashboardCardContainer = styled.div`
   min-width: ${({ theme }) => theme.elements.form.minWidth};

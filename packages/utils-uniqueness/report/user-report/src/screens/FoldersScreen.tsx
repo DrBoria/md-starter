@@ -1,12 +1,12 @@
 import React from "react";
-import { FolderStructure } from "@md/sections/folder-structure";
+import { FolderStructure } from "@md-code/sections/folder-structure";
 import { theme } from "@md-code/report-shared/theme";
-import { Badge, DecisionPanel, PanelHead, Subtle, Title } from "@md/components/report-ui";
+import { Badge, DecisionPanel, PanelHead, Subtle, Title } from "@md-code/components/report-ui";
 import { Diff } from "../components/pair";
 import { buildHref } from "../utils/router";
 import { conf, loc } from "../utils/format";
 
-// The report BY FOLDER — a thin wrapper around `@md/sections/folder-structure`.
+// The report BY FOLDER — a thin wrapper around `@md-code/sections/folder-structure`.
 //
 // Everything this screen USED to own (the two-pane layout, the filter, the
 // collapsible tree, the bounded findings list, the detail panel frame) is the

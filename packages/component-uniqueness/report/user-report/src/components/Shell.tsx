@@ -9,7 +9,7 @@ import {
 	Swatch,
 	TabLink,
 	Tabs,
-} from "@md/components/report-ui";
+} from "@md-code/components/report-ui";
 import { dateOf } from "../utils/format";
 import { NAV } from "../navigation";
 import { theme, MARK_COLOR } from "@md-code/report-shared/theme";

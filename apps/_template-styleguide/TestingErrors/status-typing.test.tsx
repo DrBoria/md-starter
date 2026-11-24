@@ -1,6 +1,6 @@
 import React from 'react';
-import { Badge } from '@md/components/badge';
-import { Button } from '@md/components/button';
+import { Badge } from '@md-code/components/badge';
+import { Button } from '@md-code/components/button';
 import { Zone } from '../components/theme-editor/Zone';
 import {
   liquidGlassStatusTheme,

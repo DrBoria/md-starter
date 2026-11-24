@@ -10,9 +10,9 @@ export {
 } from './forms/Form';
 export { Toggle } from './forms/Toggle';
 export { LoggerProvider, useLogger } from './feedback/Logger';
-export { PageTitle, SubTitle } from "@md/components/typography";
-export { ModalContext, useModal, ModalProvider } from "@md/components/modals";
-export { FullScreenModal } from "@md/components/full-screen-modal";
-export { CentralModal } from "@md/components/central-modal";
+export { PageTitle, SubTitle } from "@md-code/components/typography";
+export { ModalContext, useModal, ModalProvider } from "@md-code/components/modals";
+export { FullScreenModal } from "@md-code/components/full-screen-modal";
+export { CentralModal } from "@md-code/components/central-modal";
 
 export type { TTextAreaPlugins } from './forms/Form'

@@ -9,11 +9,11 @@ import {
 import { useRouter } from "@keystone-6/core/admin-ui/router";
 import { VisuallyHidden } from "@keystone-ui/core";
 import { SignInContainer } from "@/admin/sections";
-import { BasicSection } from "@md/components/containers";
-import { Button } from "@md/components/button";
-import { Form } from "@md/components/form";
-import { Input } from "@md/components/input";
-import { PageTitle, PlainText } from "@md/components/typography";
+import { BasicSection } from "@md-code/components/containers";
+import { Button } from "@md-code/components/button";
+import { Form } from "@md-code/components/form";
+import { Input } from "@md-code/components/input";
+import { PageTitle, PlainText } from "@md-code/components/typography";
 import { useAuthenticate } from "@md/api/graphql";
 
 // TODO: use after approve and design update

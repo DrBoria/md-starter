@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
 import { useQueryList } from '@md/api/graphql';
 import { useQuery } from '@apollo/client';
-import { Select } from "@md/components/select";
-import type { TOption } from "@md/components/select";
-import { FormLabel } from "@md/components/form-label";
+import { Select } from "@md-code/components/select";
+import type { TOption } from "@md-code/components/select";
+import { FormLabel } from "@md-code/components/form-label";
 
 interface FieldProps {
     fieldMeta: {

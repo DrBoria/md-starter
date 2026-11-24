@@ -9,9 +9,9 @@ import { pathsOf } from "../../utils/imports";
 // cannot exist, so a subpath import through an entry-file alias never resolved.
 describe("aliases as TypeScript paths", () => {
 	it("a folder alias maps its subpaths under the same folder", () => {
-		expect(pathsOf({ "@md/utils": "packages/utils" })).toEqual({
-			"@md/utils": ["packages/utils"],
-			"@md/utils/*": ["packages/utils/*"],
+		expect(pathsOf({ "@md-code/utils": "packages/utils" })).toEqual({
+			"@md-code/utils": ["packages/utils"],
+			"@md-code/utils/*": ["packages/utils/*"],
 		});
 	});
 

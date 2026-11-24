@@ -1,6 +1,6 @@
 import React, { useState } from "react";
-import { Input } from "@md/components/input";
-import { Button } from "@md/components/button";
+import { Input } from "@md-code/components/input";
+import { Button } from "@md-code/components/button";
 import { FieldContainer, FlexContainer, FieldLabel, FieldDescription } from "./styles.js";
 
 interface TokenInputFieldProps {

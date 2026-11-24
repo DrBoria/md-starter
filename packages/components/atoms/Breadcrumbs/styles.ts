@@ -1,6 +1,6 @@
 import styled from "styled-components";
 import Link from "next/link";
-import { LucideIcon } from "@md/components/icons";
+import { LucideIcon } from "@md-code/components/icons";
 
 /**
  * The breadcrumb row. Glyphs read the section content colour (proper-naming,

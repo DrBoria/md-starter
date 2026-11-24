@@ -1,6 +1,7 @@
 {
   "name": "@md-code/entities-uniqueness",
-  "version": "0.11.0",  "private": false,  "description": "ESLint rule + CLI that finds duplicate entities (classes, interfaces, object shapes, constructor functions) sharing the same members across the codebase \u2014 they should be declared once.",
+  "version": "0.3.0",
+  "private": false,  "description": "ESLint rule + CLI that finds duplicate entities (classes, interfaces, object shapes, constructor functions) sharing the same members across the codebase \u2014 they should be declared once.",
   "license": "Apache-2.0",
   "author": "DrBoria <dr.boria@gmail.com>",
   "repository": {
@@ -18,7 +19,6 @@
   },
   "files": [
     "dist/",
-    "report/user-report/src/",
     "README.md",
     "CHANGELOG.md"
   ],
@@ -55,8 +55,8 @@
   },
   "devDependencies": {
     "@md-code/report-shared": "workspace:*",
-    "@md/components": "workspace:*",
-    "@md/sections": "workspace:*",
+    "@md-code/components": "^0.0.1",
+    "@md-code/sections": "^0.0.1",
     "@md/styles": "workspace:*",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",

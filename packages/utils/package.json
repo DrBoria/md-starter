@@ -1,12 +1,15 @@
 {
-  "name": "@md/utils",
-  "version": "1.0.0",
+  "name": "@md-code/utils",
+  "version": "0.0.1",
+  "private": false,
   "type": "module",
   "description": "",
   "main": "./dist/index.js",
   "types": "./dist/types/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
   ],
   "sideEffects": false,
   "exports": {

@@ -1,5 +1,5 @@
 import React from "react";
-import { Badge, Empty, Panel, PanelHead, Stat, Stats, Subtle, Title } from "@md/components/report-ui";
+import { Badge, Empty, Panel, PanelHead, Stat, Stats, Subtle, Title } from "@md-code/components/report-ui";
 import { Grid, Line, Grow } from "./SummaryScreen.styles";
 import { buildHref } from "../utils/router";
 import { KIND } from "../../../../constants";

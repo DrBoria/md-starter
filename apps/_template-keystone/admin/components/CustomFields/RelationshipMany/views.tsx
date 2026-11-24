@@ -6,17 +6,17 @@ import type {
 } from "@keystone-6/core/types";
 import React, { useEffect } from "react";
 import { useList } from "@keystone-6/core/admin-ui/context";
-import { BasicSection } from "@md/components/containers";
-import { Button } from "@md/components/button";
-import { DescriptionText, Label } from "@md/components/typography";
-import type { TSideBarModalData } from "@md/components/modals";
+import { BasicSection } from "@md-code/components/containers";
+import { Button } from "@md-code/components/button";
+import { DescriptionText, Label } from "@md-code/components/typography";
+import type { TSideBarModalData } from "@md-code/components/modals";
 
 // import type { TOperation } from "@/types";
 import { getWhereParameters } from "./utils";
 import { useQueryList } from "@md/api/graphql";
 import type { QueryResult } from "@apollo/client";
 import { useQuery } from "@apollo/client";
-import { toReadablePascalCase } from "@md/utils";
+import { toReadablePascalCase } from "@md-code/utils";
 import { useModal } from "@/admin/components/keystone";
 // import { MultiSelect } from "@keystone-ui/fields";
 import type { TSession } from "@/schema/utils/access";

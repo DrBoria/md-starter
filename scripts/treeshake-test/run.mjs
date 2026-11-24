@@ -8,9 +8,9 @@
  *
  * What the script does, end to end:
  *   1. ensure `@md/{styles,components,utils}` are built,
- *   2. `pnpm pack` them (plus `@md/types`, a real dependency of `@md/components`)
+ *   2. `pnpm pack` them (plus `@md/types`, a real dependency of `@md-code/components`)
  *      and install the tarballs into `test-app/` with npm — an external install,
- *      exactly like `pnpm add @md/components`,
+ *      exactly like `pnpm add @md-code/components`,
  *   3. build entry A (Button + Input) and entry B (Button only) in library mode
  *      with react/react-dom/styled-components **external** (they are peers),
  *   4. assert on the emitted bundles:
@@ -64,22 +64,22 @@ const PACKAGE_DIRS = [
  * plugin) — not against identifiers, which the library build minifies away.
  */
 const UNUSED_COMPONENT_MODULES = {
-  Calendar: "@md/components/dist/calendar.js",
-  Radio: "@md/components/dist/radio.js",
-  Tabs: "@md/components/dist/tabs.js",
-  Textarea: "@md/components/dist/textarea.js",
-  Select: "@md/components/dist/select.js",
-  Table: "@md/components/dist/table.js",
-  Carousel: "@md/components/dist/carousel.js",
-  HtmlEditor: "@md/components/dist/html-editor.js",
-  TokenInputField: "@md/components/dist/token-input-field.js",
-  SearchInput: "@md/components/dist/search-input.js",
+  Calendar: "@md-code/components/dist/calendar.js",
+  Radio: "@md-code/components/dist/radio.js",
+  Tabs: "@md-code/components/dist/tabs.js",
+  Textarea: "@md-code/components/dist/textarea.js",
+  Select: "@md-code/components/dist/select.js",
+  Table: "@md-code/components/dist/table.js",
+  Carousel: "@md-code/components/dist/carousel.js",
+  HtmlEditor: "@md-code/components/dist/html-editor.js",
+  TokenInputField: "@md-code/components/dist/token-input-field.js",
+  SearchInput: "@md-code/components/dist/search-input.js",
 };
 
 /** Modules that must be reachable from entry A (and Input not from B). */
 const USED_MODULES = {
-  Button: "@md/components/dist/button.js",
-  Input: "@md/components/dist/input.js",
+  Button: "@md-code/components/dist/button.js",
+  Input: "@md-code/components/dist/input.js",
 };
 
 /**
@@ -171,8 +171,8 @@ function ensureLibrariesBuilt() {
       "turbo",
       "build",
       "--filter=@md/styles",
-      "--filter=@md/components",
-      "--filter=@md/utils",
+      "--filter=@md-code/components",
+      "--filter=@md-code/utils",
     ],
     ROOT,
     { env: { npm_config_manage_package_manager_versions: "false" } },
@@ -317,8 +317,8 @@ function assertBundle(entry, bundle) {
 
   record(
     `${label}: no date utils module`,
-    !hasModule("@md/utils/dist/date"),
-    "@md/utils/dist/date",
+    !hasModule("@md-code/utils/dist/date"),
+    "@md-code/utils/dist/date",
   );
   record(`${label}: no getDateFromNow export`, !hasCode("getDateFromNow"), "getDateFromNow");
   for (const heavy of ["recharts", "prismjs"]) {
@@ -540,8 +540,8 @@ The fixture \`test-app/\` is **not** part of the pnpm workspace. It installs the
 packed \`@md/*\` tarballs with npm (an external install) and runs a production
 \`vite build\` of two entries:
 
-- **entry A** — \`import { Button } from "@md/components/button"\` +
-  \`import { Input } from "@md/components/input"\`, rendered inside a
+- **entry A** — \`import { Button } from "@md-code/components/button"\` +
+  \`import { Input } from "@md-code/components/input"\`, rendered inside a
   \`ThemeProvider\` with a custom theme.
 - **entry B** — \`Button\` only (the control).
 
@@ -568,12 +568,12 @@ adding \`Input\` to an app that already ships \`Button\`.
 
 entry B (Button only) resolves **${lucideModules} modules** from \`lucide-react\`
 out of ${b.modules.length} total. \`Button\` imports \`LucideIcon\`
-(\`@md/components/icons\`), and \`atoms/Icons/index.tsx\` does
+(\`@md-code/components/icons\`), and \`atoms/Icons/index.tsx\` does
 \`import * as LucideIcons from "lucide-react"\` so it can expose
 \`name: IconName\`. A namespace import cannot be tree-shaken, so the whole icon
 library rides along with every component that renders an icon.
 
-This is a **code-level coupling inside \`@md/components\`**, not a
+This is a **code-level coupling inside \`@md-code/components\`**, not a
 \`package.json\`/\`exports\` defect — no package config fix can remove it. Follow-up
 code fix (out of scope for the publication phase): replace the namespace lookup
 with a per-icon module map (or an explicit icon registry) so an app ships only
@@ -598,7 +598,7 @@ ${rows}
 ## How to reproduce
 
 \`\`\`bash
-pnpm build            # dist/ for @md/styles, @md/components, @md/utils
+pnpm build            # dist/ for @md/styles, @md-code/components, @md-code/utils
 pnpm test:treeshake   # packs, installs into test-app/, builds, asserts
 \`\`\`
 `;

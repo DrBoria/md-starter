@@ -3,7 +3,7 @@ import { getTemplatePath } from '../utils/paths';
 export const TEMPLATES = {
     landing: {
         dir: getTemplatePath('_template-landing'),
-        componentPkg: '@md/components',
+        componentPkg: '@md-code/components',
         label: 'Landing Page (Next.js)',
         infraType: 'static-site'
     },
@@ -21,7 +21,7 @@ export const TEMPLATES = {
     },
     styleguide: {
         dir: getTemplatePath('_template-styleguide'),
-        componentPkg: '@md/components',
+        componentPkg: '@md-code/components',
         label: 'UI Kit (Styleguidist)',
         infraType: 'static-site'
     }

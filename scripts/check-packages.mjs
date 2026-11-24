@@ -117,9 +117,9 @@ function runLocalBin(bin, args, cwd) {
  */
 const ESM_ONLY = new Set([
   "@md/styles",
-  "@md/components",
-  "@md/sections",
-  "@md/utils",
+  "@md-code/components",
+  "@md-code/sections",
+  "@md-code/utils",
 ]);
 const CJS_TOOLS = new Set([
   "@md-code/follow-architecture",

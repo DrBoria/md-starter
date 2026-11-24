@@ -142,7 +142,7 @@ const compile = () => {
 // directory is derived from it rather than read out of `package.json`.
 const vendorDist = () => {
 	try {
-		return path.dirname(nodeRequire.resolve("@md/sections/code-diff/board", { paths: [__dirname] }));
+		return path.dirname(nodeRequire.resolve("@md-code/sections/code-diff/board", { paths: [__dirname] }));
 	} catch {
 		return null;
 	}

@@ -3,7 +3,7 @@
   "changelog": "@changesets/cli/changelog",
   "commit": false,
   "fixed": [],
-  "linked": [["@md/styles", "@md/components", "@md/sections"]],
+  "linked": [["@md/styles", "@md-code/components", "@md-code/sections"]],
   "access": "public",
   "baseBranch": "master",
   "updateInternalDependencies": "patch",

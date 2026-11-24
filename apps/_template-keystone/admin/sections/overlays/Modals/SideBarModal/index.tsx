@@ -2,8 +2,8 @@ import React from 'react';
 import ReactDOM from "react-dom";
 import styled, { css } from "styled-components";
 
-import { PageTitle, SubTitle } from "@md/components/typography";
-import { useModal } from "@md/components/modals";
+import { PageTitle, SubTitle } from "@md-code/components/typography";
+import { useModal } from "@md-code/components/modals";
 import { CreateItemForm } from "@/admin/sections/forms/CreateItemForm";
 import { EditItemForm } from "@/admin/sections/forms/EditItemForm";
 

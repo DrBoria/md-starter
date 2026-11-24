@@ -7,7 +7,7 @@ const rootDir = fileURLToPath(new URL('.', import.meta.url));
 
 /**
  * One entry per public subpath declared in package.json `exports`.
- * Entry name MUST match the kebab-case subpath (`@md/components/<name>`).
+ * Entry name MUST match the kebab-case subpath (`@md-code/components/<name>`).
  */
 const libEntries: Record<string, string> = {
   // atoms
@@ -88,7 +88,9 @@ export default defineConfig({
         /^react($|\/)/,
         /^react-dom($|\/)/,
         /^styled-components($|\/)/,
-        /^@md\//,
+        // Published `@md-code/*` deps (utils + self subpaths) stay external.
+        // `@md/styles` is NOT published, so it must NOT match and gets bundled.
+        /^@md-code\//,
         /^prismjs($|\/)/,
         /^prism-themes($|\/)/,
         /^lucide-react($|\/)/,

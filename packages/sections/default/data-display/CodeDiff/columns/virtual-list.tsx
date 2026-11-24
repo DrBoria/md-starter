@@ -2,8 +2,8 @@ import { useCallback } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { useVirtualList } from "./hooks/virtual-list.js";
 import type { VirtualArgs } from "./hooks/virtual-list.js";
-import { useDomObserver } from "@md/sections/default/data-display/CodeDiff/surface/hooks/observer.js";
-import { useBoard } from "@md/sections/default/data-display/CodeDiff/board/provider.js";
+import { useDomObserver } from "@md-code/sections/default/data-display/CodeDiff/surface/hooks/observer.js";
+import { useBoard } from "@md-code/sections/default/data-display/CodeDiff/board/provider.js";
 import { readSlotHeights } from "./slot-heights.js";
 import { Content, Scroller, Slot } from "./styles.js";
 

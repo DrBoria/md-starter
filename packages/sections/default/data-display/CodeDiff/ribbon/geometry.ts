@@ -1,7 +1,7 @@
-import type { Column } from "@md/sections/default/data-display/CodeDiff/columns/types.js";
+import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types.js";
 import type { Ribbon, MeasuredRibbon } from "./types.js";
-import type { SurfaceLayout, AnchorLookup } from "@md/sections/default/data-display/CodeDiff/surface/types.js";
-import { layoutColumn, layoutLookup, readScrollTops } from "@md/sections/default/data-display/CodeDiff/surface/measure.js";
+import type { SurfaceLayout, AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
+import { layoutColumn, layoutLookup, readScrollTops } from "@md-code/sections/default/data-display/CodeDiff/surface/measure.js";
 import { measureRibbon } from "./measure.js";
 import type { RibbonColumnBox } from "./measure.js";
 

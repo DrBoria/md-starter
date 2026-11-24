@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adaptLegacyBoard } from "@md/sections/default/data-display/CodeDiff/board/legacy.js";
+import { adaptLegacyBoard } from "@md-code/sections/default/data-display/CodeDiff/board/legacy.js";
 
 // The legacy adapter bridges the historical domain shape (items / connections /
 // blocks / tones) into the current contract (rows / ribbons). It must accept

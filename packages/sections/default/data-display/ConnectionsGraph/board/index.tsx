@@ -7,8 +7,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { useTheme } from "styled-components";
-import { buildGraph, visibleIds, loopKindsOf } from "@md/sections/default/data-display/ConnectionsGraph/model/index.js";
-import type { EdgeKind, GraphEdge, GraphNode } from "@md/sections/default/data-display/ConnectionsGraph/model/index.js";
+import { buildGraph, visibleIds, loopKindsOf } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
+import type { EdgeKind, GraphEdge, GraphNode } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
 import { Canvas, Overlay, OverlayHead, PlacesHost, ZoomBar, ZoomBtn, Pct } from "./styles.js";
 import { Drawing } from "./Drawing.js";
 import type { DrawingScene } from "./Drawing.js";

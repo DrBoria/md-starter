@@ -51,7 +51,7 @@ const sections = [
     components: getComponentPathPatterns(path.resolve(__dirname, "./components")),
   },
   {
-    name: "@md/components",
+    name: "@md-code/components",
     sections: [
       {
         name: "Atoms",
@@ -68,7 +68,7 @@ const sections = [
     ],
   },
   {
-    name: "@md/sections",
+    name: "@md-code/sections",
     sections: [
       {
         name: "Feedback",

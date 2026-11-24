@@ -1,6 +1,6 @@
 // The public surface of the shared report vocabulary: the small UI atoms, the
 // verdict panel and the page-frame styles. One owner per component; consumers
-// import them from `@md/components/report-ui`, never a local copy or shim.
+// import them from `@md-code/components/report-ui`, never a local copy or shim.
 export * from "./ui";
 export * from "./ui.styles";
 export * from "./DecisionPanel";

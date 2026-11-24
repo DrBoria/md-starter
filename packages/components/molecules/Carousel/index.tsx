@@ -1,10 +1,10 @@
 import type { FC, ReactNode } from 'react';
 import React, { useRef, useState } from 'react';
-import { Column, ColumnsContainer } from '@md/components/containers';
-import ConditionalWrapper from '@md/components/conditional-wrapper';
-import CircleImage from '@md/components/circle-image';
-import { PlainText, SectionTitle } from '@md/components/typography';
-import { debounce, useIsMobile } from '@md/utils';
+import { Column, ColumnsContainer } from '@md-code/components/containers';
+import ConditionalWrapper from '@md-code/components/conditional-wrapper';
+import CircleImage from '@md-code/components/circle-image';
+import { PlainText, SectionTitle } from '@md-code/components/typography';
+import { debounce, useIsMobile } from '@md-code/utils';
 import ArrowIcon from './arrow.svg'
 import { CarouselButton, CarouselPage, Container, Slide } from './styles.js';
 

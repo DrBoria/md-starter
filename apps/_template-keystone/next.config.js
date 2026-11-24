@@ -16,12 +16,12 @@ const nextConfig = {
     // We use transpilePackages for the custom admin-ui pages in the ./admin folder
     transpilePackages: [
         '../../admin',
-        '@md/components',
+        '@md-code/components',
         '@md/styles', 
         '@md/api', 
-        '@md/utils', 
+        '@md-code/utils', 
         '@md/types', 
-        '@md/sections', 
+        '@md-code/sections', 
         '@md/eslint', 
         '@md/tsconfig'
     ],

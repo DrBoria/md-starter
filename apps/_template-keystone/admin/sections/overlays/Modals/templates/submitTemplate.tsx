@@ -1,9 +1,9 @@
 import React from "react";
 
-import { HeaderText } from "@md/components/typography";
-import { upperCaseFirstLetter } from "@md/utils";
-import type { ButtonProps } from "@md/components/button";
-import { Button } from "@md/components/button";
+import { HeaderText } from "@md-code/components/typography";
+import { upperCaseFirstLetter } from "@md-code/utils";
+import type { ButtonProps } from "@md-code/components/button";
+import { Button } from "@md-code/components/button";
 
 interface TSubmitTemplateProps {
   actionName: string;

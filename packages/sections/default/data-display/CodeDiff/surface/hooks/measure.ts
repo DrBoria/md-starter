@@ -3,7 +3,7 @@ import type { RefObject } from "react";
 import { useLayoutState } from "./layout-state.js";
 import type { LayoutState } from "./layout-state.js";
 import { useDomObserver } from "./observer.js";
-import { settleMeasure } from "@md/sections/default/data-display/CodeDiff/surface/settle.js";
+import { settleMeasure } from "@md-code/sections/default/data-display/CodeDiff/surface/settle.js";
 
 /**
  * The lifecycle of the backdrop measurement: measure on mount, on every

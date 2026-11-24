@@ -1,10 +1,10 @@
 import type { Ribbon, MeasuredRibbon } from "./types.js";
-import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
 import type { ToneApi } from "./hooks/tone.js";
 import type { ThemeInterface } from "@md/styles/types";
 import type { RibbonContext } from "./context.js";
 import type { Scene } from "./scene.js";
-import { RIBBON } from "@md/sections/default/data-display/CodeDiff/constants.js";
+import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
 
 /**
  * The SVG writers of the backdrop: one group per ribbon (its ONE unbroken

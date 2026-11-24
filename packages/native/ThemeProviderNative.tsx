@@ -2,7 +2,7 @@ import React from 'react';
 import { Dimensions } from 'react-native';
 import { ThemeProvider } from 'styled-components/native';
 import { baseTheme } from '@md/styles/themes';
-import { mergeDeep } from '@md/utils/mapping/mergeDeep';
+import { mergeDeep } from '@md-code/utils/mapping/mergeDeep';
 import type { ThemeInterface } from '@md/styles/themes/types';
 
 // Get device screen width

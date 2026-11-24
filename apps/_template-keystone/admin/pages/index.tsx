@@ -1,8 +1,8 @@
 import React from "react";
 
 import { DashboardCard } from "@/admin/components/Cards/DashboardCard";
-import { DashboardCardsContainer } from "@md/components/containers";
-import { PageTitle } from "@md/components/typography";
+import { DashboardCardsContainer } from "@md-code/components/containers";
+import { PageTitle } from "@md-code/components/typography";
 import { PageContainer } from "@/admin/sections";
 import { useQueryAdminMeta } from "@md/api/graphql";
 import { useQuery } from "@apollo/client";

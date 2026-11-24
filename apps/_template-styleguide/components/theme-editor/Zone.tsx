@@ -1,9 +1,9 @@
 import React from 'react';
 import { ThemeProvider } from '@md/styles';
-import { Badge } from '@md/components/badge';
-import type { BadgeProps } from '@md/components/badge';
-import { Button } from '@md/components/button';
-import type { ButtonProps } from '@md/components/button';
+import { Badge } from '@md-code/components/badge';
+import type { BadgeProps } from '@md-code/components/badge';
+import { Button } from '@md-code/components/button';
+import type { ButtonProps } from '@md-code/components/button';
 import type { DefaultTheme } from 'styled-components';
 
 /**

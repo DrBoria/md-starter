@@ -1,5 +1,5 @@
 import React from "react";
-import { Loader } from "@md/components/loading";
+import { Loader } from "@md-code/components/loading";
 import type { StatusKeyOf } from "@md/styles";
 import type { DefaultTheme } from "styled-components";
 import { StateContainer, StatusDot } from "./styles.js";

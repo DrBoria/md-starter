@@ -6,7 +6,7 @@
 
 import type { ReactElement, ReactNode } from "react";
 import { Line } from "./styles.js";
-import type { GraphEdge } from "@md/sections/default/data-display/ConnectionsGraph/model/index.js";
+import type { GraphEdge } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
 import type { GraphChrome } from "./theme.js";
 
 type HoverLineProps = { edge: GraphEdge; colorOf: (kind: string) => string; chrome: GraphChrome; renderDetail?: (edge: GraphEdge) => ReactNode };

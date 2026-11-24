@@ -1,5 +1,5 @@
 import type { Ribbon, MeasuredRibbon } from "./types.js";
-import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
 import { measureRibbon } from "./measure.js";
 import { positionRibbons } from "./hooks/position.js";
 import type { Positioned, BoardBounds } from "./hooks/position.js";

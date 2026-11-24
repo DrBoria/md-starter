@@ -1,7 +1,7 @@
 import React from "react";
-import type { IconName } from "@md/components/icons";
-import { LucideIcon } from "@md/components/icons";
-import { Loader } from "@md/components/loading";
+import type { IconName } from "@md-code/components/icons";
+import { LucideIcon } from "@md-code/components/icons";
+import { Loader } from "@md-code/components/loading";
 import type { StatusKeyOf } from "@md/styles";
 import type { DefaultTheme } from "styled-components";
 import { StyledButton } from "./styles.js";

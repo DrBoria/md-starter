@@ -1,4 +1,4 @@
-import { PlainText } from '@md/components/typography';
+import { PlainText } from '@md-code/components/typography';
 import type { TWithBasicElementOffsets } from '@md/styles';
 import React from 'react';
 

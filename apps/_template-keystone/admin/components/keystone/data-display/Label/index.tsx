@@ -1,8 +1,8 @@
 import React from "react";
 import styled from "styled-components";
 
-import type { IconName } from "@md/components/icons";
-import { LucideIcon } from "@md/components/icons";
+import type { IconName } from "@md-code/components/icons";
+import { LucideIcon } from "@md-code/components/icons";
 
 const LabelContainer = styled.div`
   font-size: ${({ theme }) => theme.font.sizes.small};

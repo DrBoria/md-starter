@@ -1,6 +1,6 @@
 import { theme } from "@md-code/report-shared/theme";
 import React, { useMemo, useState } from "react";
-import { Badge, Empty, Panel, PanelHead, SearchBox, SignalPills, Subtle, Title } from "@md/components/report-ui";
+import { Badge, Empty, Panel, PanelHead, SearchBox, SignalPills, Subtle, Title } from "@md-code/components/report-ui";
 import { Table, Grid, Head, Cell, Toolbar, Row, Chip, Label, Slider, Value, Select, Reset } from "./FindingsScreen.styles";
 import { buildHref } from "../utils/router";
 import { KIND_LIST } from "../../../../constants";

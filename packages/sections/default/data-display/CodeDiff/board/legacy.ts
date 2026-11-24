@@ -8,9 +8,9 @@
  * It is a bridge, not a second source of truth: the board only ever sees the new
  * shape.
  */
-import type { Column } from "@md/sections/default/data-display/CodeDiff/columns/types.js";
-import type { Row, RowId } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
-import type { Ribbon, RibbonEnd, RibbonTextAnchor } from "@md/sections/default/data-display/CodeDiff/ribbon/types.js";
+import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types.js";
+import type { Row, RowId } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
+import type { Ribbon, RibbonEnd, RibbonTextAnchor } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
 
 export interface LegacyItem {
 	readonly id: RowId;

@@ -12,7 +12,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
-import type { Box } from "@md/sections/default/data-display/ConnectionsGraph/model/index.js";
+import type { Box } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
 
 // Zoom limits: 1 = the whole graph fits, 12 = one label is readable.
 const ZOOM_MIN = 1;

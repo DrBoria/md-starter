@@ -19,18 +19,18 @@ Publishing is **never** part of this phase. `changeset version` and
 - `baseBranch: "master"` — the repository default branch. Feature work happens
   on short-lived branches (e.g. `refactor/design-system`) and lands on `master`.
 - `commit: false` — changeset files are committed manually, never by the tool.
-- `linked: [["@md/styles", "@md/components", "@md/sections"]]` — these three
-  packages are released as one family: an `@md/components` release that depends
+- `linked: [["@md/styles", "@md-code/components", "@md-code/sections"]]` — these three
+  packages are released as one family: an `@md-code/components` release that depends
   on a new `@md/styles` must not ship a stale styles version. `linked` keeps
   their versions aligned (all start at `0.0.0`, first release `0.1.0`).
 
-`@md/utils` is deliberately **not** linked: it is already on its own `1.x`
+`@md-code/utils` is deliberately **not** linked: it is already on its own `1.x`
 line, and a linked group forces every member up to the highest resulting
 version (which would drag `styles`/`components`/`sections` to `1.1.0` on the
 first release instead of `0.1.0`). It is a plain dependency of `components`
 and `sections`, so `updateInternalDependencies: "patch"` rewrites the internal
 range when it changes. If the whole family should eventually share one version
-line, lower `@md/utils` to `0.0.0` and add it back to `linked`.
+line, lower `@md-code/utils` to `0.0.0` and add it back to `linked`.
 
 The `@md-code/*` tool packages (`code-diff`, `follow-architecture`,
 `*-uniqueness`) version independently and are already published.

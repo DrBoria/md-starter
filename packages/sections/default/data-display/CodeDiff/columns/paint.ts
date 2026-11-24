@@ -1,7 +1,7 @@
 import type { Column } from "./types.js";
-import type { Row, RowTextSpan, TextRangeHighlight, Token } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
-import type { BoardProps } from "@md/sections/default/data-display/CodeDiff/board/types.js";
-import { buildSpans } from "@md/sections/default/data-display/CodeDiff/rows/paint.js";
+import type { Row, RowTextSpan, TextRangeHighlight, Token } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
+import type { BoardProps } from "@md-code/sections/default/data-display/CodeDiff/board/types.js";
+import { buildSpans } from "@md-code/sections/default/data-display/CodeDiff/rows/paint.js";
 import type { ThemeInterface, ThemeStatusKeys } from "@md/styles/types";
 
 /**

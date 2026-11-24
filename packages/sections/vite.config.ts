@@ -7,7 +7,7 @@ const rootDir = fileURLToPath(new URL('.', import.meta.url));
 
 /**
  * One entry per public subpath declared in package.json `exports`.
- * Entry name MUST match the kebab-case subpath (`@md/sections/<name>`).
+ * Entry name MUST match the kebab-case subpath (`@md-code/sections/<name>`).
  */
 const libEntries: Record<string, string> = {
   'not-found-section': 'default/feedback/NotFoundSection/index.tsx',
@@ -34,14 +34,14 @@ const entry = Object.fromEntries(
 );
 
 export default defineConfig({
-  // The package's own tsconfig declares `@md/sections/* -> ./*`, so internal
+  // The package's own tsconfig declares `@md-code/sections/* -> ./*`, so internal
   // cross-folder imports (a section is one feature with subfolders) can use the
   // package subpath instead of `../` (banned by `no-restricted-imports`). The
-  // alias keeps those imports OUT of the published bundle: `@md/sections/...`
+  // alias keeps those imports OUT of the published bundle: `@md-code/sections/...`
   // resolves to this package's source and is bundled, while every OTHER `@md/*`
   // import stays external (see `external` below).
   resolve: {
-    alias: { '@md/sections': rootDir },
+    alias: { '@md-code/sections': rootDir },
   },
   build: {
     outDir: 'dist',
@@ -58,9 +58,10 @@ export default defineConfig({
         /^react($|\/)/,
         /^react-dom($|\/)/,
         /^styled-components($|\/)/,
-        // Every `@md/*` package stays external EXCEPT this package's own
-        // `@md/sections/...` subpaths, which the alias above resolves locally.
-        /^@md\/(?!sections($|\/))/,
+        // Every `@md-code/*` package stays external EXCEPT this package's own
+        // `@md-code/sections/...` subpaths, which the alias above resolves locally.
+        // `@md/styles` is NOT published, so it is bundled rather than externalized.
+        /^@md-code\/(?!sections($|\/))/,
       ],
       treeshake: true,
     },

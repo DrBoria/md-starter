@@ -10,10 +10,10 @@ const rootDir = fileURLToPath(new URL('.', import.meta.url));
 //   FolderStructure/tests/model/** — the by-folder tree helpers (pure).
 //   FolderStructure/tests/view/**  — the folder section, in jsdom.
 export default defineConfig({
-  // Mirrors `vite.config.ts`: the package's own `@md/sections/*` subpaths
+  // Mirrors `vite.config.ts`: the package's own `@md-code/sections/*` subpaths
   // resolve to this package's source, so internal imports need no `../`.
   resolve: {
-    alias: { '@md/sections': rootDir },
+    alias: { '@md-code/sections': rootDir },
   },
   test: {
     include: [

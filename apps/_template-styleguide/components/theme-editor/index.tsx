@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import styled from 'styled-components';
 import tinycolor from 'tinycolor2';
-import { Button } from "@md/components/button";
-import { Tabs } from "@md/components/tabs";
+import { Button } from "@md-code/components/button";
+import { Tabs } from "@md-code/components/tabs";
 import { ThemeProvider } from '@md/styles';
 import { ThemeSelector } from './ThemeSelector';
 import { PaletteGenerator } from './PaletteGenerator';

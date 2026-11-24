@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import React from 'react';
 
-import type { TOption } from '@md/components/select';
-import { Select } from '@md/components/select';
-import { Pagination } from '@md/components/pagination';
-import { SubTitle } from '@md/components/typography';
+import type { TOption } from '@md-code/components/select';
+import { Select } from '@md-code/components/select';
+import { Pagination } from '@md-code/components/pagination';
+import { SubTitle } from '@md-code/components/typography';
 
 import { StyledHeaderCell } from './TableCels/styles.js';
 import { Grid, PaginationContainer } from './styles.js';

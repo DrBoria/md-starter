@@ -1,9 +1,9 @@
 import React from "react";
 import styled from "styled-components";
 
-import { LucideIcon } from "@md/components/icons";
+import { LucideIcon } from "@md-code/components/icons";
 import { useLogger } from "@/admin/components/keystone";
-import { ColumnsContainer } from "@md/components/containers";
+import { ColumnsContainer } from "@md-code/components/containers";
 
 interface TShortedTextProps {
   text: string | null;

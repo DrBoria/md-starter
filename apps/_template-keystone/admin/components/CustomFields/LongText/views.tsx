@@ -4,8 +4,8 @@ import type { controller } from "@/admin/components/CustomFields/utils/viewStart
 import { CellContainer, CellLink } from "@keystone-6/core/admin-ui/components";
 
 import { ShortedText, TextArea } from "@/admin/components/keystone";
-import { BasicSection } from "@md/components/containers";
-import { DescriptionText, Label } from "@md/components/typography";
+import { BasicSection } from "@md-code/components/containers";
+import { DescriptionText, Label } from "@md-code/components/typography";
 
 function Field({ field, value, onChange }: FieldProps<typeof controller>) {
   return (

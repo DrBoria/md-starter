@@ -1,6 +1,6 @@
 import styled from "styled-components";
 
-import { Button } from "@md/components/button";
+import { Button } from "@md-code/components/button";
 
 /** The empty-state CTA: the `@md` Button recoloured to the highlighted surface. */
 export const StyledButton = styled(Button)`

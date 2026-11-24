@@ -1,4 +1,4 @@
-import { upperCaseFirstLetter, transformToReadableFormat, lowerCaseFirstLetter } from "@md/utils";
+import { upperCaseFirstLetter, transformToReadableFormat, lowerCaseFirstLetter } from "@md-code/utils";
 
 export type ConditionType =
   // TEXT

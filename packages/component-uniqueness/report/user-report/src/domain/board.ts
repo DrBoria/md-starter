@@ -7,7 +7,7 @@
 // marks and twins (`resolveLanes`). This module only arranges the result into the
 // columns/items code-diff renders — it never computes a range or pairs a row.
 
-import { diffLines, resolveLanes } from "@md/sections/code-diff/model";
+import { diffLines, resolveLanes } from "@md-code/sections/code-diff/model";
 
 const textOf = (cell) => (cell == null ? "" : cell.words ? cell.words.map((w) => w.text).join("") : (cell.text ?? ""));
 

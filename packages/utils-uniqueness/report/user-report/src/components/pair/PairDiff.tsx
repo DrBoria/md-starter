@@ -2,8 +2,8 @@
 
 import React, { useState } from "react";
 import { ThemeProvider } from "styled-components";
-import { Board as CodeDiff } from "@md/sections/code-diff/board";
-import { adaptLegacyBoard } from "@md/sections/code-diff/model";
+import { Board as CodeDiff } from "@md-code/sections/code-diff/board";
+import { adaptLegacyBoard } from "@md-code/sections/code-diff/model";
 import { nameEvidence } from "./lenses";
 import { textOf } from "./model";
 import { INK, langOf, tokensOf } from "@md-code/report-shared/syntax";
@@ -11,7 +11,7 @@ import { GROUP_WEIGHT, saturate, percentOf } from "../../../../../evidence";
 import { pairTheme } from "@md-code/report-shared/pair-theme";
 import { buildContractTheme } from "./contract-theme";
 
-// ── THE PAIR, DRAWN BY @md/sections code-diff ────────────────────────────
+// ── THE PAIR, DRAWN BY @md-code/sections code-diff ────────────────────────────
 //
 // The adapter. It only states FACTS and nothing about drawing:
 //   • per row: the line `text`, the character `marks` that carry a shared name,

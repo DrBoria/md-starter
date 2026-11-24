@@ -13,7 +13,7 @@
   "license": "ISC",
   "dependencies": {
     "@md/styles": "workspace:*",
-    "@md/utils": "workspace:*",
+    "@md-code/utils": "workspace:*",
     "react-native": "0.83.1",
     "react-router-native": "^6.30.0"
   },

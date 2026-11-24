@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { useActions } from "./hooks/use-actions.js";
 import type { ActionsArgs } from "./hooks/use-actions.js";
 import { IconButton, TextButton } from "./styles.js";
-import { useBoard } from "@md/sections/default/data-display/CodeDiff/board/provider.js";
+import { useBoard } from "@md-code/sections/default/data-display/CodeDiff/board/provider.js";
 
 /**
  * ONE action renderer for every entity. Two variants:

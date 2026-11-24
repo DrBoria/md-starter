@@ -1,7 +1,7 @@
 import React from 'react';
-import { Section } from "@md/components/containers";
+import { Section } from "@md-code/components/containers";
 import { useEffect, useState } from 'react';
-import { Loading } from "@md/components/loading";
+import { Loading } from "@md-code/components/loading";
 import { Posts } from '@/sections/posts';
 
 // Starts from center

@@ -7,7 +7,7 @@ import type {
 import { useMemo } from "react";
 import { makeDataGetter } from "@keystone-6/core/admin-ui/utils";
 
-import { lowerCaseFirstLetter } from "@md/utils";
+import { lowerCaseFirstLetter } from "@md-code/utils";
 
 export type FlexibleItemData = Record<string, DeepNullable<ItemData>>;
 

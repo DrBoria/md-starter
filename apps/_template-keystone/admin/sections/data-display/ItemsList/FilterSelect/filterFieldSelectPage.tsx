@@ -2,10 +2,10 @@ import type { FieldMeta } from "@keystone-6/core/types";
 import React, { useState } from "react";
 import { ChevronRightIcon } from "@keystone-ui/icons";
 
-import { Input } from "@md/components/input";
+import { Input } from "@md-code/components/input";
 import { FilterTitle } from "./styles";
 import { getFieldType } from "@md/api/graphql";
-import { upperCaseFirstLetter } from "@md/utils";
+import { upperCaseFirstLetter } from "@md-code/utils";
 
 interface IFilterFieldSelectPageProps {
   fields: FieldMeta[];

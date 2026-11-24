@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { measureRibbon } from "@md/sections/default/data-display/CodeDiff/ribbon/measure.js";
-import type { RibbonColumnBox } from "@md/sections/default/data-display/CodeDiff/ribbon/measure.js";
-import { sceneOf } from "@md/sections/default/data-display/CodeDiff/ribbon/scene.js";
-import { ribbonGroup } from "@md/sections/default/data-display/CodeDiff/ribbon/svg.js";
-import type { RibbonContext } from "@md/sections/default/data-display/CodeDiff/ribbon/context.js";
-import type { ToneApi } from "@md/sections/default/data-display/CodeDiff/ribbon/hooks/tone.js";
-import type { Column } from "@md/sections/default/data-display/CodeDiff/columns/types.js";
-import type { Ribbon } from "@md/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
-import type { AnchorLookup } from "@md/sections/default/data-display/CodeDiff/surface/types.js";
+import { measureRibbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure.js";
+import type { RibbonColumnBox } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure.js";
+import { sceneOf } from "@md-code/sections/default/data-display/CodeDiff/ribbon/scene.js";
+import { ribbonGroup } from "@md-code/sections/default/data-display/CodeDiff/ribbon/svg.js";
+import type { RibbonContext } from "@md-code/sections/default/data-display/CodeDiff/ribbon/context.js";
+import type { ToneApi } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/tone.js";
+import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types.js";
+import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
+import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
 
 // THE RIBBON IS ONE ENTITY (user's rule): a single unbroken path that covers
 // its rows AND the corridor between them. There are no separate "bands", no

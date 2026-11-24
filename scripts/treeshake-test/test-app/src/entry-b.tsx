@@ -1,4 +1,4 @@
-import { Button } from "@md/components/button";
+import { Button } from "@md-code/components/button";
 import { ThemeProvider } from "@md/styles";
 
 import { customTheme } from "./theme";

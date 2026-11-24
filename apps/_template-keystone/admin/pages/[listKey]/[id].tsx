@@ -1,8 +1,8 @@
 import React from "react";
 import { useRouter } from "next/router";
 import { useKeystone } from "@keystone-6/core/admin-ui/context";
-import { ColumnsContainer } from "@md/components/containers";
-import { Input } from "@md/components/input";
+import { ColumnsContainer } from "@md-code/components/containers";
+import { Input } from "@md-code/components/input";
 import { EditItemForm, PageContainer } from "@/admin/sections";
 
 const GenericEditPage = () => {

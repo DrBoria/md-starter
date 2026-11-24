@@ -1,6 +1,6 @@
 import { gql, useMutation } from "@apollo/client";
 
-import { upperCaseFirstLetter } from "@md/utils";
+import { upperCaseFirstLetter } from "@md-code/utils";
 
 // Define the variables interface for the create mutation
 interface TCreateVariables {

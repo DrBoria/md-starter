@@ -1,11 +1,11 @@
 import type { ReactElement } from "react";
 import type { Column as ColumnModel } from "./types.js";
-import type { Row as RowModel, RowRef, TextRangeHighlight } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
-import type { Ribbon, RibbonTextAnchor } from "@md/sections/default/data-display/CodeDiff/ribbon/types.js";
-import { Row } from "@md/sections/default/data-display/CodeDiff/rows/index.js";
+import type { Row as RowModel, RowRef, TextRangeHighlight } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
+import type { Ribbon, RibbonTextAnchor } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
+import { Row } from "@md-code/sections/default/data-display/CodeDiff/rows/index.js";
 import { rowViewOf } from "./paint.js";
-import { Actions } from "@md/sections/default/data-display/CodeDiff/components/Actions.js";
-import { useBoard } from "@md/sections/default/data-display/CodeDiff/board/provider.js";
+import { Actions } from "@md-code/sections/default/data-display/CodeDiff/components/Actions.js";
+import { useBoard } from "@md-code/sections/default/data-display/CodeDiff/board/provider.js";
 
 /**
  * One row of a column: the pure view-model (column-row-view) decides its spans

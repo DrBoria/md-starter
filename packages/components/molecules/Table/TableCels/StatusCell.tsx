@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyledTextCell } from './styles.js';
-import type { StatusLabelProps } from '@md/components/status-label';
-import { StatusLabel } from '@md/components/status-label';
+import type { StatusLabelProps } from '@md-code/components/status-label';
+import { StatusLabel } from '@md-code/components/status-label';
 
 interface StatusCellProps extends StatusLabelProps {
   align?: 'center' | 'left' | 'right';

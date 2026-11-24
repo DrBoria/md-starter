@@ -24,7 +24,7 @@
     "@md/api": "workspace:*",
     "@md/native": "workspace:*",
     "@md/styles": "workspace:*",
-    "@md/utils": "workspace:*",
+    "@md-code/utils": "workspace:*",
     "@react-native-community/async-storage": "^1.12.1",
     "@react-native-google-signin/google-signin": "^13.1.0",
     "@react-native/codegen": "^0.76.0",

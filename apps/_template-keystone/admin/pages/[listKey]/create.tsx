@@ -1,7 +1,7 @@
 import React from "react";
 import { useRouter } from "next/router";
 import { useKeystone } from "@keystone-6/core/admin-ui/context";
-import { ColumnsContainer } from "@md/components/containers";
+import { ColumnsContainer } from "@md-code/components/containers";
 import { CreateItemForm, PageContainer } from "@/admin/sections";
 
 const GenericCreatePage = () => {

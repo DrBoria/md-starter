@@ -1,6 +1,6 @@
 import { gql } from "@apollo/client";
 
-import { upperCaseFirstLetter, toPlural, lowerCaseFirstLetter } from "@md/utils";
+import { upperCaseFirstLetter, toPlural, lowerCaseFirstLetter } from "@md-code/utils";
 import { TUseQuery } from ".";
 
 type TSortOrder = "asc" | "desc";

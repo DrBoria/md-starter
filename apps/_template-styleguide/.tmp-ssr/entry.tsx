@@ -3,8 +3,8 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server';
 import { ServerStyleSheet, ThemeProvider } from 'styled-components';
-import { Badge } from '@md/components/badge';
-import { Button } from '@md/components/button';
+import { Badge } from '@md-code/components/badge';
+import { Button } from '@md-code/components/button';
 import { vikingStatusTheme, liquidGlassStatusTheme } from '../components/theme-editor/demoStatusTheme';
 
 const TONES = ['active', 'passive', 'negative', 'neutral', 'positive', 'warning', 'help'] as const;

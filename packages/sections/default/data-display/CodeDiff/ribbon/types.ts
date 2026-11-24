@@ -1,4 +1,4 @@
-import type { Box, RowId } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
+import type { Box, RowId } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
 
 /**
  * ── RIBBON ─────────────────────────────────────────────────────────────────

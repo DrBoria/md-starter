@@ -1,7 +1,7 @@
 import React from "react";
 
-import { Button } from "@md/components/button";
-import { useModal } from "@md/components/modals";
+import { Button } from "@md-code/components/button";
+import { useModal } from "@md-code/components/modals";
 import { DeleteTemplate } from "@/admin/sections/overlays/Modals/templates";
 
 interface TActionButtonsProps {

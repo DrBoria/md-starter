@@ -8,7 +8,7 @@ export { ItemsList } from './data-display/ItemsList';
 export { DeleteTemplate, FileUpload, SubmitTemplate } from './overlays/Modals/templates';
 export { SideBarModal } from './overlays/Modals/SideBarModal';
 
-export { NotFoundSection } from '@md/sections/not-found-section';
+export { NotFoundSection } from '@md-code/sections/not-found-section';
 export { PageContainer } from './layout/PageContainer';
 export { SignInContainer } from './forms/SignInContainer';
 

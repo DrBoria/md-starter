@@ -2,7 +2,7 @@
 import { Fragment } from "react";
 import TableContainer from ".";
 import { TextDisplayCell, BoldTextDisplayCell, StatusCell, NavigationCell } from "./TableCels";
-import { withPagination } from "@md/utils";
+import { withPagination } from "@md-code/utils";
 const headerCols = [
   { text: 'Order Id' },
   { text: 'Client Name' },

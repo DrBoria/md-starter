@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { LucideIcon } from "@md/components/icons";
-import { Input } from "@md/components/input";
+import { LucideIcon } from "@md-code/components/icons";
+import { Input } from "@md-code/components/input";
 
 import {
   ClearButton,

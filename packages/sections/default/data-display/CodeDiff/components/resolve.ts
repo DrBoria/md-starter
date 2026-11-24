@@ -1,5 +1,5 @@
 import type { BoardAction, ActionEntity, ActionPlacement, ActionParams } from "./types.js";
-import type { Emitter } from "@md/sections/default/data-display/CodeDiff/board/events.js";
+import type { Emitter } from "@md-code/sections/default/data-display/CodeDiff/board/events.js";
 
 /**
  * The pure resolution of the owner's single actions array for one entity +

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveConfig, DEFAULT_CONFIG } from "@md/sections/default/data-display/CodeDiff/config.js";
+import { resolveConfig, DEFAULT_CONFIG } from "@md-code/sections/default/data-display/CodeDiff/config.js";
 
 // The board is configurable, not closed: every display knob has a default and is
 // overridable through the single config. These lock that contract.

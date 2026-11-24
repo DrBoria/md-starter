@@ -1,6 +1,6 @@
 {
   "name": "@md-code/follow-architecture",
-  "version": "0.2.0-beta.1",
+  "version": "0.3.0",
   "private": false,
   "description": "ESLint rule + CLI that enforces a declarative architecture: where files may live, what they may be named, and what they may contain.",
   "license": "Apache-2.0",
@@ -23,7 +23,6 @@
   },
   "files": [
     "dist/",
-    "report/user-report/src/",
     "report/user-report/shared/",
     "report/errorTypes/vocabulary/",
     "entities/operators.ts",

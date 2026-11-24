@@ -1,9 +1,12 @@
 {
-  "name": "@md/sections",
-  "version": "0.0.0",
+  "name": "@md-code/sections",
+  "version": "0.0.1",
+  "private": false,
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
   ],
   "sideEffects": false,
   "exports": {
@@ -95,14 +98,14 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@md/components": "workspace:*",
-    "@md/styles": "workspace:*"
+    "@md-code/components": "^0.0.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.0",
     "@eslint/js": "^9.9.1",
-    "@md/components": "workspace:*",
+    "@md-code/components": "workspace:*",
     "@md/eslint": "workspace:*",
+    "@md/styles": "workspace:*",
     "@md/tsconfig": "workspace:*",
     "@md/types": "workspace:*",
     "@testing-library/react": "^16.3.3",

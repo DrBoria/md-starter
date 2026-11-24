@@ -1,7 +1,7 @@
-import type { Column } from "@md/sections/default/data-display/CodeDiff/columns/types.js";
-import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
+import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types.js";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
 import type { Ribbon } from "./types.js";
-import type { AnchorLookup } from "@md/sections/default/data-display/CodeDiff/surface/types.js";
+import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
 import type { RibbonColumnBox } from "./measure.js";
 import type { ToneApi } from "./hooks/tone.js";
 

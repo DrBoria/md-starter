@@ -1,4 +1,4 @@
-import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
 import { anchorKey, anchorParts } from "./types.js";
 import type { AnchorLookup, SurfaceLayout } from "./types.js";
 

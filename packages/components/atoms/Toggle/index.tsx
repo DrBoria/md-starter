@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { LucideIcon } from "@md/components/icons";
+import { LucideIcon } from "@md-code/components/icons";
 import { MainContainer, ToggleContent, Title, ArrowContainer, ChildrensContainer } from "./styles.js";
 
 interface ToggleProps {

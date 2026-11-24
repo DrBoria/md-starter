@@ -1,8 +1,8 @@
 import React, { useEffect } from 'react';
 import { useToasts } from '@keystone-ui/toast';
 import { useApolloClient, gql } from '@apollo/client';
-import type { ToastsContextType as LoggerContextType, TToastData } from "@md/components/toasts";
-import { ToastsContext as LoggerContext, useToasts as useLogger } from "@md/components/toasts";
+import type { ToastsContextType as LoggerContextType, TToastData } from "@md-code/components/toasts";
+import { ToastsContext as LoggerContext, useToasts as useLogger } from "@md-code/components/toasts";
 export { useLogger };
 
 // Apollo mutations for logging toast actions

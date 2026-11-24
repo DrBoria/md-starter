@@ -1,7 +1,7 @@
 import { FiX, FiSearch } from 'react-icons/fi';
 import styled, { css } from 'styled-components';
 
-import { Button } from '@md/components/button';
+import { Button } from '@md-code/components/button';
 
 import type { TWithBasicElementOffsets } from '@md/styles';
 import { withOffsetBottom, withOffsetsRight } from '@md/styles';

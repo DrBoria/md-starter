@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { measureRibbon } from "@md/sections/default/data-display/CodeDiff/ribbon/measure.js";
-import type { RibbonColumnBox } from "@md/sections/default/data-display/CodeDiff/ribbon/measure.js";
-import type { Ribbon } from "@md/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
-import type { AnchorLookup } from "@md/sections/default/data-display/CodeDiff/surface/types.js";
+import { measureRibbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure.js";
+import type { RibbonColumnBox } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure.js";
+import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
+import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
 
 // Geometry is domain-free and column-count-free. A ribbon names row ids; this
 // measures their real boxes and returns bands + connectors. Crucially a ribbon

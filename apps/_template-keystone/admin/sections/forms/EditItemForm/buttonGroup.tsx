@@ -1,9 +1,9 @@
 import React from "react";
 
 import { DeleteTemplate } from "@/admin/sections/overlays/Modals/templates";
-import { Button } from "@md/components/button";
-import { ColumnsContainer } from "@md/components/containers";
-import type { IModalButton } from "@md/components/modals";
+import { Button } from "@md-code/components/button";
+import { ColumnsContainer } from "@md-code/components/containers";
+import type { IModalButton } from "@md-code/components/modals";
 
 interface TButtonGroupProps {
   listName: string;

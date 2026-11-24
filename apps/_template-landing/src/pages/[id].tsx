@@ -1,8 +1,8 @@
 import React from 'react';
 import { useQueryListItem } from '@md/api/graphql'; // Import your hook here
 import { useRouter } from 'next/router'; // Import useRouter
-import { PageTitle, PlainText } from "@md/components/typography";
-import { Section, TextContainer } from "@md/components/containers";
+import { PageTitle, PlainText } from "@md-code/components/typography";
+import { Section, TextContainer } from "@md-code/components/containers";
 import { useQuery } from '@apollo/client';
 
 export default function PostPage() {

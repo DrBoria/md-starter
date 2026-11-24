@@ -1,10 +1,10 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
 import type { RefObject } from "react";
-import { measureLayout, layoutLookup, readScrollTops, layoutColumn, layoutRowBoxes } from "@md/sections/default/data-display/CodeDiff/surface/measure.js";
-import { sceneOf } from "@md/sections/default/data-display/CodeDiff/ribbon/scene.js";
-import type { PaintedExtent } from "@md/sections/default/data-display/CodeDiff/ribbon/scene.js";
-import { commitScene } from "@md/sections/default/data-display/CodeDiff/ribbon/svg.js";
-import type { RibbonContext } from "@md/sections/default/data-display/CodeDiff/ribbon/context.js";
+import { measureLayout, layoutLookup, readScrollTops, layoutColumn, layoutRowBoxes } from "@md-code/sections/default/data-display/CodeDiff/surface/measure.js";
+import { sceneOf } from "@md-code/sections/default/data-display/CodeDiff/ribbon/scene.js";
+import type { PaintedExtent } from "@md-code/sections/default/data-display/CodeDiff/ribbon/scene.js";
+import { commitScene } from "@md-code/sections/default/data-display/CodeDiff/ribbon/svg.js";
+import type { RibbonContext } from "@md-code/sections/default/data-display/CodeDiff/ribbon/context.js";
 import type { ThemeInterface } from "@md/styles/types";
 
 /**

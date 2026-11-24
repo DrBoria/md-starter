@@ -31,7 +31,7 @@ import { declarationOf } from "../../matchers/signature/declaration";
 import { KIND, ROW, MAX_EXPANSIONS_PER_PAIR, EXPANSION_MIN_CONFIDENCE, STRUCTURAL_KINDS } from "../../../constants";
 // W2R — the ONE gluing law lives in the owner (code-diff / sections); this data
 // feed only emits facts. `segmentPairs` / `pairLinesByText` are its implementation.
-import { segmentPairs, pairLinesByText, type RowTexts } from "@md/sections/code-diff/model";
+import { segmentPairs, pairLinesByText, type RowTexts } from "@md-code/sections/code-diff/model";
 
 // A filtered-out pair is informational: the decision panel explains why, and a
 // side-by-side of rows a filter has already dismissed would only inflate the

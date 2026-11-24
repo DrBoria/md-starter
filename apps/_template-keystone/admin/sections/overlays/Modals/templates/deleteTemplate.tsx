@@ -1,7 +1,7 @@
 import React from "react";
 
-import { Button } from "@md/components/button";
-import { HeaderText } from "@md/components/typography";
+import { Button } from "@md-code/components/button";
+import { HeaderText } from "@md-code/components/typography";
 
 interface TDeleteTemplateProps {
   item: string;

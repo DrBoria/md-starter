@@ -3,12 +3,12 @@ import type { Dispatch, SetStateAction } from "react";
 import React, { useState } from "react";
 import { Fields } from "@keystone-6/core/admin-ui/utils";
 import type { TValue } from "@md/types";
-import { toKebabCase } from "@md/utils";
+import { toKebabCase } from "@md-code/utils";
 import { useDeleteMutation } from "@md/api/graphql";
 import { useMutation } from "@apollo/client";
 import { useRouter } from "next/router";
 import { useLogger } from "@/admin/components/keystone";
-import type { IModalButton } from "@md/components/modals";
+import type { IModalButton } from "@md-code/components/modals";
 
 import type { TConditionalField } from "@/admin/sections/forms/DynamicForms";
 import type { ITabs } from "@/admin/sections/forms/DynamicForms/TabsFields";

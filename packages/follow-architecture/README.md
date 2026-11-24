@@ -625,7 +625,7 @@ Contributors running from source without a build still get overviews: when the
 asset is missing, `getBundle` compiles `src/` on the fly and caches it in
 `os.tmpdir()`. Only that dev fallback resolves esbuild. `pnpm build` = `tsc`
 followed by `prebuild:report`; run the workspace build (`turbo build` / `pnpm -r
-run build`) so `@md/sections` (which owns the code-diff board) is compiled
+run build`) so `@md-code/sections` (which owns the code-diff board) is compiled
 before packages that bundle its view.
 
 ## Tests

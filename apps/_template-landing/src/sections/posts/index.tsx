@@ -1,6 +1,6 @@
 import React from 'react';
-import { Card } from "@md/components/card";
-import { Section } from "@md/components/containers";
+import { Card } from "@md-code/components/card";
+import { Section } from "@md-code/components/containers";
 import { useQueryList } from '@md/api/graphql'
 // import type { Lists } from '@md/types';
 import { useEffect } from 'react';

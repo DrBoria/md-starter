@@ -3,13 +3,13 @@ import React from "react";
 
 import type { IOption } from "@md/types";
 import type { TCondition } from "@/admin/sections/common/utils/data-mapping/mapFilterParameters";
-import { Button } from "@md/components/button";
-import { Input } from "@md/components/input";
-import { Select } from "@md/components/select";
+import { Button } from "@md-code/components/button";
+import { Input } from "@md-code/components/input";
+import { Select } from "@md-code/components/select";
 import { toRelationSelect } from "@/admin/sections/common/utils/data-mapping/toRelationSelect";
 import { BackButton, FilterTitle } from "./styles";
 import { getOptionsByFilterType } from "./utils";
-import { upperCaseFirstLetter } from "@md/utils";
+import { upperCaseFirstLetter } from "@md-code/utils";
 import { getFieldType, useQueryList } from "@md/api/graphql";
 import type { QueryResult } from "@apollo/client";
 import { useQuery } from "@apollo/client";

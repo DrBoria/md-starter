@@ -1,10 +1,10 @@
-import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
 import type { Ribbon, RibbonConnector, MeasuredRibbon, RibbonEnd, RibbonSwept, RibbonCaption, RibbonNatural } from "./types.js";
-import type { AnchorLookup } from "@md/sections/default/data-display/CodeDiff/surface/types.js";
+import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
 import { waistOf, waistPath } from "./waist.js";
 import type { WaistInput } from "./waist.js";
 import { gapYOf } from "./gap.js";
-import { RIBBON } from "@md/sections/default/data-display/CodeDiff/constants.js";
+import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
 
 /**
  * ── RIBBON GEOMETRY ────────────────────────────────────────────────────────

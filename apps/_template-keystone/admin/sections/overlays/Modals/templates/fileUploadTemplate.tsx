@@ -2,11 +2,11 @@ import React, { useCallback, useRef, useState } from "react";
 import { useDropzone } from "react-dropzone";
 import styled from "styled-components";
 
-import { Button } from "@md/components/button";
-import { Input } from "@md/components/input";
-import { ProgressBar } from "@md/components/progress-bar";
+import { Button } from "@md-code/components/button";
+import { Input } from "@md-code/components/input";
+import { ProgressBar } from "@md-code/components/progress-bar";
 import { TextArea } from "@/admin/components/keystone";
-import { HeaderText, PlainText } from "@md/components/typography";
+import { HeaderText, PlainText } from "@md-code/components/typography";
 
 const Dropzone = styled.div<{ $isDragActive: boolean }>`
   border: ${({ theme }) => `calc(${theme.border.size} * 2)`} dashed ${({ theme }) =>

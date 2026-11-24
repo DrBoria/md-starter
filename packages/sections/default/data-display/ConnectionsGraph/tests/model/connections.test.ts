@@ -8,8 +8,8 @@ import {
 	textFlow,
 	computeDepths,
 	COL,
-} from "@md/sections/default/data-display/ConnectionsGraph/model/index.js";
-import type { GraphNode, GraphEdge } from "@md/sections/default/data-display/ConnectionsGraph/model/index.js";
+} from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
+import type { GraphNode, GraphEdge } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
 
 // The layout is GENERIC: these fixtures use a project-dependency graph — nodes
 // `app`/`lib`/`utils`, edges of kind `imports`/`calls` — never FA vocabulary.
