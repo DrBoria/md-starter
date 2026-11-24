@@ -1,5 +1,5 @@
 import React from "react";
-import { theme } from "../theme";
+import { theme } from "@md-code/report-shared/theme";
 import { BadgeBox, SearchInput, StatGrid, StatCell } from "./ui.styles";
 
 // The small vocabulary every screen shares: a panel, a badge, a stat cell, a

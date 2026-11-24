@@ -19,7 +19,7 @@
 
 import { diffLines, resolveLanes, locate, rangeOf } from "@md/sections/code-diff/model";
 import { compareCss } from "../../../../matcher/css-matching";
-import { pairTheme } from "../components/pair/theme";
+import { pairTheme } from "@md-code/report-shared/pair-theme";
 
 // The ink a focused mark is underlined in: red = duplicate, green = unique.
 const INK = { same: pairTheme.band.same, differs: pairTheme.band.diff };

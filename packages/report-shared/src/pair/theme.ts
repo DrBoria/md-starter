@@ -1,6 +1,6 @@
 "use strict";
 
-import { theme } from "../../theme";
+import { theme } from "../theme";
 
 // ── THE PAIR THEME ────────────────────────────────────────────────────────
 //
@@ -85,3 +85,7 @@ export const tokenStyles = (selector = ".token") => `
 	${selector}.operator, ${selector}.punctuation { color: ${TOKEN.operator}; }
 	${selector}.decorator, ${selector}.annotation, ${selector}.attr-name { color: ${TOKEN.decorator}; }
 `;
+
+// The pair board's column gutter widths, keyed by the number of columns shown.
+// The header and the rows read the same table so they always line up.
+export const GUTTERS: Record<number, number> = { 3: 220, 4: 300, 5: 380 };

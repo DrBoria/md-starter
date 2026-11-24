@@ -2,7 +2,7 @@
 
 import { codeBoard } from "@md/styles/themes";
 import type { StatusPair, ThemeInterface } from "@md/styles/themes/types";
-import { boardTheme, tones } from "./tones";
+import { boardTheme, tonesWithPaint as tones } from "@md-code/report-shared/tones";
 
 // ── THE CONTRACT THEME the board will read (phase B3a) ─────────────────────
 //

@@ -2,7 +2,7 @@
 
 import React from "react";
 import { SIGNALS } from "../../../../errorTypes/vocabulary/labels";
-import { pairTheme } from "./theme";
+import { pairTheme } from "@md-code/report-shared/pair-theme";
 import { Bar, Tab, Dot, Chip } from "./PairTabs.styles";
 
 // The signal tabs (one per comparison group), the show-all toggle and the gutter

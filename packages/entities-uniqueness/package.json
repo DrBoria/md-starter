@@ -53,6 +53,7 @@
     "eslint": ">=8.40.0"
   },
   "devDependencies": {
+    "@md-code/report-shared": "workspace:*",
     "@md/sections": "workspace:*",
     "@md/styles": "workspace:*",
     "@types/node": "^26.6.6",

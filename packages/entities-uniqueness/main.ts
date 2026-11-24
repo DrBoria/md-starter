@@ -126,6 +126,17 @@ const buildConfig = (root, ruleOptions, args) => {
 	};
 };
 
+// A `.d.ts` that sits beside a same-basename source file is an EMITTED
+// declaration: it restates the source's own interfaces, so scanning both would
+// report every interface as a duplicate of itself. Hand-written declaration
+// files (no sibling source) are real code and stay in scope.
+const isEmittedDeclaration = (file) => {
+	if (!file.endsWith(".d.ts")) return false;
+	const base = file.slice(0, -".d.ts".length);
+
+	return [".ts", ".tsx"].some((ext) => fs.existsSync(base + ext));
+};
+
 const collectFiles = (roots, repoRoot, config) => {
 	// --files restricts the scan to the given files (agent stop-hooks lint only
 	// changed files); missing files are skipped.
@@ -141,6 +152,7 @@ const collectFiles = (roots, repoRoot, config) => {
 		const rootDir = resolveAgainst(relRoot, repoRoot);
 		if (!fs.existsSync(rootDir)) continue;
 		for (const file of walk(rootDir, config.exts, config.ignoreDirs)) {
+			if (isEmittedDeclaration(file)) continue;
 			const rel = relPosix(repoRoot, file);
 			if (isIgnored(rel, config.include, config.exclude)) continue;
 			count += 1;

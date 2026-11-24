@@ -2,7 +2,7 @@
 
 import React from "react";
 import { textOf } from "./model";
-import { pairTheme } from "./theme";
+import { pairTheme } from "@md-code/report-shared/pair-theme";
 import { Panel, Head, Line, Pre } from "./Detail.styles";
 
 // ── DETAIL ────────────────────────────────────────────────────────────────

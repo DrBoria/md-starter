@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { pairTheme } from "./theme";
+import { pairTheme } from "@md-code/report-shared/pair-theme";
 
 // Style blocks for the detail panel in `Detail.tsx`. They read `pairTheme`
 // (./theme), the single source of this sub-view's colours and fonts — not the

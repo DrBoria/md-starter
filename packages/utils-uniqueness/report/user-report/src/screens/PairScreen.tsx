@@ -1,4 +1,4 @@
-import { theme } from "../theme";
+import { theme } from "@md-code/report-shared/theme";
 import React, { useMemo, useState } from "react";
 import { Badge, Empty, SearchBox } from "../components/ui";
 import { Panel, PanelHead, Subtle, Title, Stack } from "../components/ui.styles";

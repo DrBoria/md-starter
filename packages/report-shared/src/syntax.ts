@@ -54,9 +54,11 @@ export const tokensOf = (text, lang) => {
 
 // Prism says what a piece IS (`keyword`, `string`); the pair theme says what it
 // looks like. The view receives coloured tokens, never a CSS string.
-import { pairTheme } from "../components/pair/theme";
+// `INK` is exported because the utils board maps Prism types to the same palette
+// directly; eu/cu go through `tokenizerFor`.
+import { pairTheme } from "./pair/theme";
 
-const INK = {
+export const INK = {
 	keyword: pairTheme.token.keyword,
 	string: pairTheme.token.string,
 	number: pairTheme.token.number,

@@ -5,7 +5,7 @@ import { Grid, Line, Grow } from "./SummaryScreen.styles";
 import { buildHref } from "../utils/router";
 import { KIND } from "../../../../constants";
 import { kindOf, KIND_TILES } from "../../../errorTypes/vocabulary/labels";
-import { theme } from "../theme";
+import { theme } from "@md-code/report-shared/theme";
 import { conf, shortPath } from "../utils/format";
 
 // What the run found, in one screen: the counts, the shape of the problem (which

@@ -5,7 +5,7 @@ import { SIGNALS, signalOf } from "../../../../errorTypes/vocabulary/labels";
 import { percentOf } from "../../../../../evidence";
 import { PairDiff } from "./PairDiff";
 import { Detail } from "./Detail";
-import { pairTheme } from "./theme";
+import { pairTheme, GUTTERS } from "@md-code/report-shared/pair-theme";
 import { Frame, Bar, Tab, Dot, Chip, Legend, Head } from "./PairView.styles";
 
 // ── THE PAIR VIEW ─────────────────────────────────────────────────────────
@@ -20,8 +20,7 @@ import { Frame, Bar, Tab, Dot, Chip, Legend, Head } from "./PairView.styles";
 // Nothing here draws a line of code, a rectangle or a ribbon.
 
 // The gutter is where ribbons and captions live. The chips change its width.
-const GUTTERS = { 3: 220, 4: 300, 5: 380 };
-
+// GUTTERS is owned by @md-code/report-shared (shared with eu/cu).
 // The AST tab has five columns: code, tree, corridor, tree, code. Its subject is
 // the tree, so the trees get real width and scroll on their own; the corridor is
 // narrow because a node is named by a word or two.

@@ -2,7 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { ThemeProvider } from "styled-components";
 import App from "./App";
-import { GlobalStyle, theme } from "./theme";
+import { GlobalStyle, theme } from "@md-code/report-shared/theme";
 
 const node = document.getElementById("utils-data");
 const data = JSON.parse(node.textContent);

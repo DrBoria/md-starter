@@ -6,9 +6,9 @@ import { Board as CodeDiff } from "@md/sections/code-diff/board";
 import { adaptLegacyBoard } from "@md/sections/code-diff/model";
 import { nameEvidence } from "./lenses";
 import { textOf } from "./model";
-import { langOf, tokensOf } from "./code/syntax";
+import { INK, langOf, tokensOf } from "@md-code/report-shared/syntax";
 import { GROUP_WEIGHT, saturate, percentOf } from "../../../../../evidence";
-import { pairTheme } from "./theme";
+import { pairTheme } from "@md-code/report-shared/pair-theme";
 import { buildContractTheme } from "./contract-theme";
 
 // ── THE PAIR, DRAWN BY @md/sections code-diff ────────────────────────────
@@ -240,22 +240,8 @@ const correspondencesOf = (pair, key = "connections") => {
 };
 
 // Prism says what a piece of text IS (`keyword`, `string`), this table says what
-// it looks like. It lives here because the palette is the report's, not the
-// package's: the package only receives `ink` colours.
-const INK = {
-	keyword: pairTheme.token.keyword,
-	string: pairTheme.token.string,
-	number: pairTheme.token.number,
-	"class-name": pairTheme.token.className,
-	"function-variable": pairTheme.token.function,
-	operator: pairTheme.token.operator,
-	"template-string": pairTheme.token.string,
-	punctuation: pairTheme.chrome.dim,
-	comment: pairTheme.token.comment,
-	boolean: pairTheme.token.number,
-	builtin: pairTheme.token.function,
-};
-
+// it looks like. INK is owned by @md-code/report-shared/syntax (one declaration
+// shared with eu/cu).
 const inkOf = (type) => INK[type] ?? undefined;
 
 // Every mark is a COLUMN RANGE the data already located — `site.column` for a

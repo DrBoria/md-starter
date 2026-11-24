@@ -7,7 +7,7 @@ import { PairTabs } from "./PairTabs";
 import { PairLegend } from "./PairLegend";
 import { PairBoard } from "./PairBoard";
 import { Detail } from "./Detail";
-import { pairTheme } from "./theme";
+import { pairTheme, GUTTERS } from "@md-code/report-shared/pair-theme";
 import { Frame, Head } from "./PairView.styles";
 
 // ── THE PAIR VIEW ─────────────────────────────────────────────────────────
@@ -16,8 +16,6 @@ import { Frame, Head } from "./PairView.styles";
 // the usePairBoard hook; this view owns the selected signal tab, the gutter width
 // and the show-all toggle, and hands the result to the board. It draws no code,
 // no rectangle, no ribbon itself.
-
-const GUTTERS = { 3: 220, 4: 300, 5: 380 };
 
 // The tab that best explains WHY the two entities are connected: the signal with
 // the most semantic links (the ribbons), tie-broken by the applied signal score.

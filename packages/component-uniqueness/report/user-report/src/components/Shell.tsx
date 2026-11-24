@@ -4,7 +4,7 @@ import { Badge } from "./ui";
 import { Frame, Head, Repo, Tabs, TabLink, Legend, Swatch } from "./Shell.styles";
 import { dateOf } from "../utils/format";
 import { NAV } from "../navigation";
-import { theme, MARK_COLOR } from "../theme";
+import { theme, MARK_COLOR } from "@md-code/report-shared/theme";
 
 // The frame: where the run came from, what it found, and the legend that gives
 // every colour on the page a meaning. The legend reads the signal list out of the

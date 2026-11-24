@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import { pairTheme } from "./theme";
+import { pairTheme } from "@md-code/report-shared/pair-theme";
 
 // Style blocks for the pair view in `PairView.tsx`. They read `pairTheme`
 // (./theme), the single source of every colour and font this sub-view uses —

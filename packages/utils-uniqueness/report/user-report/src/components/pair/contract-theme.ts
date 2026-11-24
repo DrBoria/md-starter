@@ -2,7 +2,8 @@
 
 import { codeBoard } from "@md/styles/themes";
 import type { StatusPair, ThemeInterface } from "@md/styles/themes/types";
-import { pairTheme } from "./theme";
+import { tones } from "@md-code/report-shared/tones";
+import { pairTheme } from "@md-code/report-shared/pair-theme";
 
 // ── THE CONTRACT THEME the board will read (phase B3a) ─────────────────────
 //
@@ -65,15 +66,8 @@ const BOARD_SHADOW = "0 1px 2px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,0.85)";
 
 // One LIGHT colour per tone: the wash behind a row and the ribbon through the
 // corridor are the SAME pale fill, so a lane is one continuous, non-shouting
-// shape and never changes colour in the middle.
-export const tones = {
-	same: { fill: pairTheme.wash.same, line: pairTheme.ribbon.same, lineHot: pairTheme.ribbon.hot, hot: pairTheme.wash.hot },
-	differs: { fill: pairTheme.wash.diff, line: pairTheme.ribbon.diff, lineHot: pairTheme.ribbon.hotDiff, hot: pairTheme.wash.hotDiff },
-	// A one-sided member is its OWN lane (stub ribbon + word mark), never a row wash.
-	added: { fill: pairTheme.wash.diff, line: pairTheme.ribbon.diff, hot: pairTheme.wash.hotDiff },
-	removed: { fill: pairTheme.wash.same, line: pairTheme.ribbon.same, hot: pairTheme.wash.hot },
-};
-
+// shape and never changes colour in the middle. The tones themselves are owned
+// by @md-code/report-shared (one declaration for uu/eu/cu).
 type PairTone = (typeof tones)[keyof typeof tones];
 
 /** One legacy tone → one contract status pair: surface verbatim, caption ink

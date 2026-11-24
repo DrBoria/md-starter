@@ -110,3 +110,15 @@ export const GlobalStyle = createGlobalStyle`
 	::-webkit-scrollbar-track { background: transparent; }
 	button { font-family: inherit; }
 `;
+
+// The report palette is the app's `DefaultTheme`: augments the styled-components
+// contract so `GlobalStyle` (and any component reading `p.theme`) sees the same
+// shape this module exports. The report apps install this exact `theme`.
+declare module "styled-components" {
+	export interface DefaultTheme {
+		color: (typeof theme)["color"];
+		font: (typeof theme)["font"];
+		radius: (typeof theme)["radius"];
+		space: (typeof theme)["space"];
+	}
+}

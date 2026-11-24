@@ -1,8 +1,8 @@
 import React from "react";
 import { ThemeProvider } from "styled-components";
 import { FolderStructure } from "@md/sections/folder-structure";
-import { reportTheme } from "../report-theme";
-import { theme } from "../theme";
+import { reportTheme } from "@md-code/report-shared/report-theme";
+import { theme } from "@md-code/report-shared/theme";
 import { Badge } from "../components/ui";
 import { PanelHead, Subtle, Title } from "../components/ui.styles";
 import { DecisionPanel } from "../components/DecisionPanel";

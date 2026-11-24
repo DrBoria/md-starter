@@ -1,7 +1,7 @@
 "use strict";
 
 import React from "react";
-import { pairTheme } from "./theme";
+import { pairTheme } from "@md-code/report-shared/pair-theme";
 import { Panel, Head, Pre } from "./Detail.styles";
 
 // ── DETAIL ────────────────────────────────────────────────────────────────

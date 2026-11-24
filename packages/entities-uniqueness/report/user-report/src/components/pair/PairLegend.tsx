@@ -3,7 +3,7 @@
 import React from "react";
 import { signalOf } from "../../../../errorTypes/vocabulary/labels";
 import { percentOf } from "../../../../../evidence";
-import { pairTheme } from "./theme";
+import { pairTheme } from "@md-code/report-shared/pair-theme";
 import { Legend, Dot } from "./PairLegend.styles";
 
 // The legend under the tabs: what the colours mean, and the selected signal's

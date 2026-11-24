@@ -5,7 +5,7 @@ import { ThemeProvider } from "styled-components";
 import { Board as CodeDiff } from "@md/sections/code-diff/board";
 import { adaptLegacyBoard } from "@md/sections/code-diff/model";
 import { buildContractTheme } from "../../domain/contract-theme";
-import { tokenizerFor } from "../../domain/syntax";
+import { tokenizerFor } from "@md-code/report-shared/syntax";
 
 // ── THE BOARD ──────────────────────────────────────────────────────────────
 //

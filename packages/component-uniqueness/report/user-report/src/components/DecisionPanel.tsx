@@ -1,4 +1,4 @@
-import { theme } from "../theme";
+import { theme } from "@md-code/report-shared/theme";
 import React from "react";
 import { Badge } from "./ui";
 import { Panel, PanelHead, Subtle, Title } from "./ui.styles";

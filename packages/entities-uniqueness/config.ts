@@ -5,8 +5,10 @@ import * as path from "node:path";
 import { pathToFileURL } from "node:url";
 import { minimatch } from "minimatch";
 
-// Only build artifacts and dependency trees are excluded by default — tests,
-// stories and .d.ts are real code and must be scanned like everything else.
+// Only build artifacts and dependency trees are excluded by default — tests and
+// stories are real code and must be scanned like everything else. An emitted
+// `.d.ts` (one with a same-basename `.ts`/`.tsx` sibling) is skipped in
+// `collectFiles`: it restates its source, not a second fact.
 const DEFAULT_EXCLUDE = ["**/node_modules/**"];
 const DEFAULT_EXTS = [".ts", ".tsx", ".js", ".jsx"];
 // The walker does not read .gitignore, so common build-artifact names must be
