@@ -129,8 +129,10 @@ const pack = (lanes: readonly Lane[], lo: number, hi: number): { tops: number[];
 	for (let i = 0; i < n && caption.size < k; i += 1) {
 		if ((lanes[i]?.natural.thickness ?? 0) >= LABELED_FLOOR) caption.add(i);
 	}
-	// 3. Target thickness: pinned readable slot, or a thin unlabeled lane.
-	const ts: number[] = lanes.map((_, i) => (caption.has(i) ? LABELED_FLOOR : FLOOR));
+	// 3. Target thickness: a bundle keeps its FULL span height (one wide block,
+	//    3 returns → 3 rows); a single labeled lane keeps a readable 14px slot;
+	//    an unlabeled lane is thin.
+	const ts: number[] = lanes.map((lane, i) => (caption.has(i) ? Math.max(LABELED_FLOOR, lane.natural.thickness) : FLOOR));
 	// 4. Keep the GAP while the whole stack fits; otherwise close it.
 	const gap = stackOf(ts, GAP) <= band ? GAP : 0;
 	// 5. If the thin lanes still overflow the room left after the pinned
@@ -138,7 +140,7 @@ const pack = (lanes: readonly Lane[], lo: number, hi: number): { tops: number[];
 	if (stackOf(ts, gap) > band) {
 		const thin: number[] = [];
 		for (let i = 0; i < n; i += 1) if (!caption.has(i)) thin.push(i);
-		const reserve = caption.size * LABELED_FLOOR + gap * Math.max(0, n - 1);
+		const reserve = ts.reduce((sum, t, i) => (caption.has(i) ? sum + t : sum), 0) + gap * Math.max(0, n - 1);
 		const room = Math.max(0, band - reserve);
 		const fitted = fitBand(thin.map((i) => ts[i] ?? FLOOR), room, 0);
 		thin.forEach((i, j) => {
@@ -176,7 +178,9 @@ interface LaneBundle {
 const unionNatural = (a: RibbonNatural, b: RibbonNatural): RibbonNatural => {
 	const top = Math.min(a.top, b.top);
 	const bottom = Math.max(a.bottom, b.bottom);
-	return { center: (top + bottom) / 2, hug: Math.min(a.hug, b.hug), top, bottom, thickness: Math.max(a.thickness, b.thickness) };
+	// A shared plateau is as TALL as the rows it spans (3 returns → 3 rows),
+	// never thinner than one label band. This is the "one wide block" law.
+	return { center: (top + bottom) / 2, hug: Math.min(a.hug, b.hug), top, bottom, thickness: Math.max(bottom - top, LABEL_THICKNESS) };
 };
 
 /** Whether two vertically sorted lanes are adjacent enough to share a plateau. */
@@ -221,7 +225,7 @@ const allocate = (lanes: readonly Lane[], ctx: AllocContext): void => {
 	// more vertical room than span + 2*headroom, expand symmetrically: lanes are
 	// never displaced off-board and never overlap.
 	const base = Math.max(ctx.rowHeight, LABEL_THICKNESS);
-	const floors = bundles.map((bundle) => floorOf(bundle.natural.thickness));
+	const floors = bundles.map((bundle) => Math.max(floorOf(bundle.natural.thickness), bundle.natural.thickness));
 	const needed = stackOf(floors, GAP);
 	const headroom = Math.max(base, (needed - (spanBottom - spanTop)) / 2);
 	// The packing band starts as the natural row span + headroom. A RED (labeled)
