@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { ROW_METRICS } from "@md/sections/default/data-display/CodeDiff/constants.js";
 
 // The row's paint: the plate, the code line, counters, explanation, the merge
 // select box and the action slots, plus the painted word range. Every colour and
@@ -13,7 +14,7 @@ export const Entry = styled.div<{ $selected?: boolean }>`
 	position: relative;
 	/* Rows carry NO background wash: the comparison is shown by ribbons and
 	   word marks only. A tinted rectangle behind half the code is noise. */
-	${({ $selected, theme }) => ($selected === true ? `box-shadow: inset 3px 0 0 ${theme.colors.sectionContent};` : "")}
+	${({ $selected, theme }) => ($selected === true ? `box-shadow: inset ${ROW_METRICS.SelectionBarWidth}px 0 0 ${theme.colors.sectionContent};` : "")}
 `;
 
 /** The code line: mono text sized by the board's row height. */
@@ -27,7 +28,7 @@ export const Line = styled.div<{ $rubber: boolean; $rowHeight: number; $mirrored
 	font-family: ${({ theme }) => theme.font.family.text};
 	font-size: ${({ theme }) => theme.font.sizes.regular};
 	line-height: ${({ $rowHeight }) => $rowHeight}px;
-	padding-left: ${({ $indent }) => $indent * 16}px;
+	padding-left: ${({ $indent }) => $indent * ROW_METRICS.IndentSize}px;
 `;
 
 /** The number gutter: sticky so it stays visible on horizontal scroll. */
@@ -151,6 +152,6 @@ export const Paint = styled.span<{ $strong?: boolean; $paint?: string }>`
 	text-decoration: underline;
 	box-decoration-break: clone;
 	text-shadow: ${({ theme }) => theme.shadows.content};
-	${({ $strong }) => ($strong === true ? "outline: 1px solid currentColor;" : "")}
+	${({ $strong, theme }) => ($strong === true ? `outline: ${theme.border.size} solid currentColor;` : "")}
 `;
 

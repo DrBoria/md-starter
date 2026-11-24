@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 import { Bar, ChipButton, Dot, LegendRow } from "./styles.js";
 import { useBoard } from "@md/sections/default/data-display/CodeDiff/board/provider.js";
+import { ATOM } from "@md/sections/default/data-display/CodeDiff/constants.js";
 
 // Small reusable atoms: typography, chip, toolbar, legend. No feature logic.
 
@@ -9,18 +10,18 @@ import { useBoard } from "@md/sections/default/data-display/CodeDiff/board/provi
  * transient props (the `$rowHeight`/`$indent` pattern, README §4.4). The pill
  * radius stays 999px (NOT 50%, which would change the look).
  */
-const CHIP_PAD_Y = 1;
-const CHIP_PAD_X = 9;
-const CHIP_RADIUS = 999;
-const CHIP_LINE_HEIGHT = 16;
-const BAR_GAP = 6;
-const BAR_PAD_Y = 6;
-const BAR_PAD_X = 8;
-const LEGEND_GAP = 14;
-const LEGEND_PAD_Y = 5;
-const LEGEND_PAD_X = 8;
-const DOT_SIZE = 8;
-const DOT_MARGIN = 5;
+const CHIP_PAD_Y = ATOM.ChipPadY;
+const CHIP_PAD_X = ATOM.ChipPadX;
+const CHIP_RADIUS = ATOM.ChipRadius;
+const CHIP_LINE_HEIGHT = ATOM.ChipLineHeight;
+const BAR_GAP = ATOM.BarGap;
+const BAR_PAD_Y = ATOM.BarPadY;
+const BAR_PAD_X = ATOM.BarPadX;
+const LEGEND_GAP = ATOM.LegendGap;
+const LEGEND_PAD_Y = ATOM.LegendPadY;
+const LEGEND_PAD_X = ATOM.LegendPadX;
+const DOT_SIZE = ATOM.DotSize;
+const DOT_MARGIN = ATOM.DotMargin;
 
 /** A toggle chip: a pill button whose palette reflects its `on` state. */
 export const Chip = ({ on, onClick, children, title }: { on?: boolean; onClick?: () => void; children: ReactNode; title?: string }): ReactElement => {

@@ -69,11 +69,12 @@ export const PairView = ({ pair, decision }) => {
 			</Bar>
 			<Legend>
 				<span>
-					<Dot $c={pairTheme.band.same} /> red = duplicate · no % = 100% · with % = a partial duplicate at that percent
+					<Dot $c={pairTheme.band.same} /> red = correspondence · no % = 100% duplicate · with % = a partial duplicate at that percent
 				</span>
 				<span>
-					<Dot $c={pairTheme.band.diff} /> green = a member on one side only (100% unique), same arc into an empty line
+					<Dot $c={pairTheme.band.diff} /> green = a member on one side only (100% unique) — same arc into an empty line
 				</span>
+				<span>outline = difference within a lane (same hue, outlined)</span>
 				<span>no ribbon = nothing compared here</span>
 				{signatureNames ? (
 					<span title="names both sides declare" style={{ color: pairTheme.chrome.text }}>

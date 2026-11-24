@@ -25,6 +25,16 @@ import { theme } from "./theme";
 // `faint` idiom), and the report's count vocabulary (`duplicate`, `similar`,
 // `part`, `trash`) is declared here ONCE, tinted exactly like the old `Badge`
 // (`${hue}1f` surface, the hue as ink).
+// WHY THIS IS DUPLICATED IN uu/eu/cu RATHER THAN ONE `@md/styles` FACTORY (D3):
+// `@md/styles` ships ZERO status names (README §3.4 "Never in styles") and no
+// application palette vocabulary. This file declares the report's COUNT
+// vocabulary (`duplicate/similar/part/trash`) in its open `colors.status` map and
+// maps a report-specific palette object (`theme.color.*`, `theme.radius.*`,
+// `theme.space()`). Both are the report APPLICATION's data, not the design
+// system's contract — extracting a factory into `@md/styles` would make the
+// design system own this app's vocabulary, exactly what §3.4 forbids. The three
+// copies therefore stay byte-identical on purpose; re-extract only into a shared
+// REPORT package, never into `@md/styles`.
 export const reportTheme: ThemeInterface = {
 	...baseTheme,
 	theme: "report",

@@ -1,6 +1,7 @@
 import type { Ribbon, MeasuredRibbon, RibbonNatural } from "@md/sections/default/data-display/CodeDiff/ribbon/types.js";
 import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
 import { LABEL_THICKNESS } from "@md/sections/default/data-display/CodeDiff/ribbon/measure.js";
+import { RIBBON } from "@md/sections/default/data-display/CodeDiff/constants.js";
 
 /**
  * ── ONE LANE, ONE SLOT (BOUNDED PACKING) ──────────────────────────────────
@@ -28,10 +29,10 @@ import { LABEL_THICKNESS } from "@md/sections/default/data-display/CodeDiff/ribb
 /** A corridor slot: the vertical extent a lane's plateau claims (a Box without x). */
 type Slot = Pick<Box, "top" | "bottom">;
 
-const GAP = 2;
-const LABELED_FLOOR = 14;
-const FLOOR = 3;
-const MAX_ITERATIONS = 8;
+const GAP = RIBBON.PackGap;
+const LABELED_FLOOR = RIBBON.LabeledFloor;
+const FLOOR = RIBBON.Floor;
+const MAX_ITERATIONS = RIBBON.MaxPackIterations;
 
 interface Lane {
 	readonly at: number;

@@ -4,6 +4,7 @@ import type { ToneApi } from "./hooks/tone.js";
 import type { ThemeInterface } from "@md/styles/types";
 import type { RibbonContext } from "./context.js";
 import type { Scene } from "./scene.js";
+import { RIBBON } from "@md/sections/default/data-display/CodeDiff/constants.js";
 
 /**
  * The SVG writers of the backdrop: one group per ribbon (its ONE unbroken
@@ -37,7 +38,7 @@ const hintEdges = (ctx: RibbonContext, column: string, colBox: Box): { x1: numbe
 	const edge = (c: { id: string; box: Box }): number => (c.box.left > colBox.right ? c.box.left : c.box.right);
 	if (others.length === 0) {
 		const x1 = colBox.left <= centre ? colBox.right : colBox.left;
-		return { x1, x2: x1 + (x1 === colBox.right ? 14 : -14) };
+		return { x1, x2: x1 + (x1 === colBox.right ? RIBBON.HintStub : -RIBBON.HintStub) };
 	}
 	const twin = others.reduce((best, c) => (Math.abs(edge(c) - centre) < Math.abs(edge(best) - centre) ? c : best));
 	const toRight = twin.box.left > colBox.right;
@@ -94,7 +95,7 @@ export const captionGroup = ({ shape, theme, hot }: CaptionGroupArgs): SVGElemen
 	text.setAttribute("x", String(caption.x));
 	text.setAttribute("y", String(caption.y));
 	text.setAttribute("text-anchor", "middle");
-	text.setAttribute("font-size", "10");
+	text.setAttribute("font-size", String(RIBBON.CaptionFontSize));
 	text.setAttribute("font-family", theme.font.family.text);
 	text.setAttribute("fill", hot ? theme.colors.sectionContent : (theme.colors.status?.dim?.content ?? theme.colors.sectionContent));
 	text.setAttribute("data-caption", shape.id);

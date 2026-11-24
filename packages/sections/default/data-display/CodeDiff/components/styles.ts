@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { ATOM } from "@md/sections/default/data-display/CodeDiff/constants.js";
 
 // The atoms' and actions' paint, kept beside their components. Every colour and
 // every size reads the nearest `@md` contract theme (README §5). The handful of
@@ -11,7 +12,7 @@ import styled from "styled-components";
  *  `sectionContent`), so the template never branches on a status path. */
 export const Typography = styled.span<{ $ink?: string; $size?: number }>`
 	font-family: ${({ theme }) => theme.font.family.text};
-	font-size: ${({ $size }) => $size ?? 11}px;
+	font-size: ${({ $size }) => $size ?? ATOM.TypographySize}px;
 	color: ${({ $ink, theme }) => $ink ?? theme.colors.sectionContent};
 `;
 
@@ -103,7 +104,7 @@ export const TextButton = styled.button<{ $opacity: number; $revealed: number; $
 	font-family: ${({ theme }) => theme.font.family.text};
 	cursor: pointer;
 	opacity: ${({ $opacity }) => $opacity};
-	transition: opacity 90ms ease;
+	transition: opacity ${ATOM.TextButtonFadeMs}ms ease;
 	/* The label is tooltip-only: a wide text chip in the gutter would spill
 	   over the code it is supposed to leave alone. */
 	& > span { display: none; }

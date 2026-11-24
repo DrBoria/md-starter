@@ -8,6 +8,7 @@
  */
 import type { MarkRow, MemberLink, Located } from "./model.js";
 import type { AnchorLookup } from "@md/sections/default/data-display/CodeDiff/surface/types.js";
+import { RIBBON } from "@md/sections/default/data-display/CodeDiff/constants.js";
 
 const columnIndex = (columns: readonly string[], id: string): number => Math.max(0, columns.indexOf(id));
 import type { RibbonEnd } from "./types.js";
@@ -97,11 +98,11 @@ export const gapYOf = (end: RibbonEnd, lookup: AnchorLookup): number | null => {
 	if (gap === undefined) return null;
 	if (gap.after !== undefined) {
 		const box = lookup(end.column, String(gap.after));
-		if (box !== null) return box.bottom + 1;
+		if (box !== null) return box.bottom + RIBBON.GapNudge;
 	}
 	if (gap.before !== undefined) {
 		const box = lookup(end.column, String(gap.before));
-		if (box !== null) return box.top - 1;
+		if (box !== null) return box.top - RIBBON.GapNudge;
 	}
 	return null;
 };

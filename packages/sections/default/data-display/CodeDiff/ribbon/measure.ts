@@ -4,6 +4,7 @@ import type { AnchorLookup } from "@md/sections/default/data-display/CodeDiff/su
 import { waistOf, waistPath } from "./waist.js";
 import type { WaistInput } from "./waist.js";
 import { gapYOf } from "./gap.js";
+import { RIBBON } from "@md/sections/default/data-display/CodeDiff/constants.js";
 
 /**
  * ── RIBBON GEOMETRY ────────────────────────────────────────────────────────
@@ -16,21 +17,18 @@ import { gapYOf } from "./gap.js";
  */
 
 const round = (v: number): number => Math.round(v * 10) / 10;
-const ADJACENT = 2;
+/** Band thicknesses by lane kind (see `RIBBON` for why each value). Exported so
+ *  the slot packer's headroom uses the SAME label band budget. */
+export const LABEL_THICKNESS = RIBBON.LabelThickness;
+const RED_THICKNESS = RIBBON.RedThickness;
+const GAP_THICKNESS = RIBBON.GapThickness;
+const ADJACENT = RIBBON.Adjacent;
 /** Half-thickness of a gap end: the thin inter-line tip BETWEEN rows. */
-const GAP_HALF = 1;
+const GAP_HALF = RIBBON.GapHalf;
 /** Approximate monospace advance used to fit a caption to the corridor. */
-const CHAR_W = 6;
-/** Band thickness by lane kind: a caption needs room, a red lane is thinner,
- *  a gap stub is a hairline between rows. All capped by the live row height.
- *  Exported so the slot packer's headroom uses the SAME label band budget. */
-export const LABEL_THICKNESS = 16;
-/** Caption baseline inside its own slot: a 10px glyph box is ~14px tall
- *  (ascent ~10 above the baseline, descent ~3 below), so placing the baseline
- *  11px below the slot top centres it (slotTop+1 .. slotTop+14). */
-const CAPTION_BASELINE = 11;
-const RED_THICKNESS = 6;
-const GAP_THICKNESS = 4;
+const CHAR_W = RIBBON.CharWidth;
+/** Caption baseline inside its own slot (see `RIBBON.CaptionBaseline`). */
+const CAPTION_BASELINE = RIBBON.CaptionBaseline;
 /** The band thickness of one lane, before any slot packing shrinks it. */
 const thicknessOf = (label: string | null, gapEnded: boolean, rowHeight: number): number => {
 	// A LABELED gap lane still carries a caption: its slot must fit the glyph
@@ -113,7 +111,7 @@ const connectorPath = (a: Box, b: Box, edges: { ax: number; bx: number; al: numb
 const realBoxes = (end: { column: string; rows?: readonly (string | number)[] }, lookup: AnchorLookup): { id: string | number; box: Box }[] =>
 	(end.rows ?? [])
 		.map((id) => ({ id, box: lookup(end.column, String(id)) }))
-		.filter((e): e is { id: string | number; box: Box } => e.box !== null && e.box.bottom - e.box.top > 0.5);
+		.filter((e): e is { id: string | number; box: Box } => e.box !== null && e.box.bottom - e.box.top > RIBBON.MinRowHeight);
 
 /**
  * A GAP end's measured box: a THIN box at the inter-line gap it names on its
@@ -220,7 +218,7 @@ const captionOf = (ends: readonly MeasuredEnd[], ctx: PairContext, label: string
 		const top = round(waist.nodeY - waist.half);
 		return { caption: make(waist.midX, round(top + CAPTION_BASELINE)), box: { top, bottom: round(waist.nodeY + waist.half), left: round(input.ax), right: round(input.bx) } };
 	}
-	return { caption: make(round((input.ax + input.bx) / 2), round(Math.min(first.box.top, second.box.top) + 10)), box: { top: Math.min(first.box.top, second.box.top), bottom: Math.max(first.box.bottom, second.box.bottom), left: round(input.ax), right: round(input.bx) } };
+	return { caption: make(round((input.ax + input.bx) / 2), round(Math.min(first.box.top, second.box.top) + RIBBON.NCaptionOffset)), box: { top: Math.min(first.box.top, second.box.top), bottom: Math.max(first.box.bottom, second.box.bottom), left: round(input.ax), right: round(input.bx) } };
 };
 
 /** Every connector of a measured ribbon, neighbouring end to neighbouring end. */
@@ -262,7 +260,7 @@ const nearestColumn = (ownColumn: string, ownBox: Box, columns: readonly RibbonC
 
 /** A virtual column just outside a lone column (the no-neighbour case): the
  *  SAME waist still bends into it, so a single-column board keeps one geometry. */
-const virtualColumn = (ownColumn: string, ownCol: Box): RibbonColumnBox => ({ id: `${ownColumn}:opposite`, box: { top: ownCol.top, bottom: ownCol.bottom, left: ownCol.right + 14, right: ownCol.right + 28 } });
+const virtualColumn = (ownColumn: string, ownCol: Box): RibbonColumnBox => ({ id: `${ownColumn}:opposite`, box: { top: ownCol.top, bottom: ownCol.bottom, left: ownCol.right + RIBBON.VirtualColumnGap, right: ownCol.right + RIBBON.VirtualColumnWidth } });
 
 interface Synthesized {
 	readonly ends: MeasuredEnd[];
@@ -291,8 +289,8 @@ const synthesizeGapEnd = (lone: MeasuredEnd, columns: readonly RibbonColumnBox[]
 	const ownCentre = (lone.box.top + lone.box.bottom) / 2;
 	const boxes = (placed?.get(target.id) ?? [])
 		.map((id) => lookup(target.id, id))
-		.filter((b): b is Box => b !== null && b.bottom - b.top > 0.5);
-	let gapY = round(lone.box.bottom + 1);
+		.filter((b): b is Box => b !== null && b.bottom - b.top > RIBBON.MinRowHeight);
+	let gapY = round(lone.box.bottom + RIBBON.GapNudge);
 	// The block this lone member hugs: the opposite column's placed rows. Its
 	// midpoint becomes the lane's packing anchor so the green plateau packs NEXT
 	// TO the red lane of the same block (never separated by other lanes).
@@ -303,7 +301,7 @@ const synthesizeGapEnd = (lone: MeasuredEnd, columns: readonly RibbonColumnBox[]
 		hug = round((first + last) / 2);
 		// The tip enters the inter-line gap IMMEDIATELY at the block boundary
 		// (no folded/other rows between): just below its last row / above its first.
-		gapY = ownCentre >= hug ? round(last + 1) : round(first - 1);
+		gapY = ownCentre >= hug ? round(last + RIBBON.GapNudge) : round(first - RIBBON.GapNudge);
 	}
 	const thin: Box = { top: gapY - GAP_HALF, bottom: gapY + GAP_HALF, left: target.box.left, right: target.box.right };
 	const synth: MeasuredEnd = { column: target.id, blocks: [{ box: thin, rows: [] }], box: thin, gap: true, hug };

@@ -1,4 +1,5 @@
 import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
+import { RIBBON } from "@md/sections/default/data-display/CodeDiff/constants.js";
 
 /**
  * ── THE WAIST ──────────────────────────────────────────────────────────────
@@ -15,7 +16,7 @@ import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/types.
 const round = (v: number): number => Math.round(v * 10) / 10;
 
 /** The plateau covers the middle 60% of the corridor (half = 30%). */
-const PLATEAU_HALF = 0.3;
+const PLATEAU_HALF = RIBBON.PlateauHalf;
 
 export interface Waist {
 	readonly midX: number;
@@ -65,8 +66,8 @@ export const waistPath = ({ a, b, ax, bx, al, br }: WaistInput, waist: Waist): s
 	const { midX, nodeY, half, plateau } = waist;
 	const pL = round(midX - plateau);
 	const pR = round(midX + plateau);
-	const runL = (pL - ax) * 0.45;
-	const runR = (bx - pR) * 0.45;
+	const runL = (pL - ax) * RIBBON.RunFraction;
+	const runR = (bx - pR) * RIBBON.RunFraction;
 	const nTop = round(nodeY - half);
 	const nBot = round(nodeY + half);
 	const leftEdge = round(al ?? ax);
