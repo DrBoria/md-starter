@@ -1,40 +1,85 @@
 "use strict";
 
-import { namesOf, commonNames, nameSimilarity } from "../normalize/words.js";
-import { GROUP_WEIGHT, RELIABILITY, saturate, combine, pieceEvidence } from "../evidence";
+import { namesOf, commonNames, nameSimilarity } from "../normalize/words";
+import { compareObjects } from "../normalize/object";
+import { roleOf } from "../normalize/signature";
+import { GROUP_WEIGHT, RELIABILITY, coverageScore } from "../evidence";
 
 // ---------------------------------------------------------------------------
-// Group 1 — Signature / Parameters.
-// Scored from:
-//   exactKey   — canonical signatureKey identical (renamed generics, normalized types)
-//   shape      — parameter-role shape hash identical
-//   roleSeq    — per-parameter role sequence similarity
-//   names      — EVERY name the two functions declare: the function's own name,
-//                its parameters, and the names its body introduces (variables,
-//                object keys). A multiset, so a name declared twice counts twice.
-//                The tree normalizer replaces identifiers with `v`, so the
-//                candidate carries the names separately (`candidate.names`);
-//                a renamed copy keeps them, and that is a duplicate signal.
+// Group 1 — Signature / Parameters. WEIGHTED COVERAGE.
+//
+//   score = Σ weight(matched facts) / Σ weight(facts of the LARGER side)
+//
+// The scored facts are:
+//   · the parameter TYPES, position by position (deep compareObjects);
+//   · the declared RETURN TYPE (deep);
+//   · the RETURN VALUES the body hands back (deep, best-match pairing);
+//   · the names the body DECLARES (by name — a multiset);
+//   · the WORDS of the function name.
+//
+// A matched fact weighs `RELIABILITY[kind]` and fills the numerator; a fact only
+// one side has, or one whose type/value DEEP-DIFFERS, only lengthens the larger
+// side's denominator. Parameter NAMES are labels, not facts — a renamed copy is
+// still a copy — so they never enter the name category.
 // ---------------------------------------------------------------------------
 
-// ── WHAT THE FUNCTION HANDS BACK ────────────────────────────────────────
+// ── ASYNC IS A MECHANISM, NOT AN OPERATION ─────────────────────────────────
 //
-// Not the declared type — the VALUES of its own `return`s: which kind (number,
-// string, object, call, undefined) and which shape (the same number, the same
-// object with the same values). Different amounts of evidence:
+// An `async` function and a `.then` chain are the SAME work through the same
+// Promise boundary. When exactly one side is `async`, the declared `Promise<T>` on
+// one side and `T` on the other is the value handed back through that boundary —
+// not a different operation. So a return type and a return role are compared on
+// their UNWRAPPED types, and their wrapper never refutes.
+const unwrapPromise = (text) => {
+	let inner = String(text ?? "").trim();
+	for (;;) {
+		const match = /^Promise\s*<([\s\S]*)>$/i.exec(inner);
+		if (!match) return inner;
+		inner = match[1].trim();
+	}
+};
+// The STRUCTURED counterpart: `<T>` is the single type argument of a `Promise`.
+const unwrapPromiseNode = (node) => {
+	if (node && node.kind === "generic" && String(node.name).toLowerCase() === "promise" && (node.args ?? []).length > 0) return unwrapPromiseNode(node.args[0]);
+
+	return node;
+};
+const roleOfReturn = (node, typeText) => roleOf(node ? unwrapPromiseNode(node) : { kind: "named", name: unwrapPromise(typeText) });
+
+// ── ONE COMPARATOR FOR EVERY TYPE ─────────────────────────────────────────
 //
-//   same shapes                       1.00  — a copy returns the same thing
-//   same kinds, different values      0.55  — a number, but not the same one
-//   some kinds in common              0.25 × share
-//   nothing in common                 0.10
-//   both return nothing               1.00  — equally nothing
-//   one returns, the other does not   0.00  — and this scores below
-//                                             `return undefined` vs no return
+// A return value, a parameter type and a declared return type are all compared by
+// the SAME deep comparator over the structured trees the checker produced. When a
+// side has no tree (a hand-built fixture), the DISPLAY text is compared for exact
+// equality — never parsed. 1 = deep-equal, 0.5 = weak (`any`/`unknown` on one side),
+// 0 = different.
+const typesCompare = (leftNode, leftText, rightNode, rightText) => {
+	if (leftNode && rightNode) return compareObjects(leftNode, rightNode);
+
+	return String(leftText ?? "").replace(/\s+/g, " ").trim() === String(rightText ?? "").replace(/\s+/g, " ").trim() ? 1 : 0;
+};
+
+// The DISPLAY share of the returned values — kept for the report model, which
+// paints it; the score no longer reads it.
 const returnsSimOf = (a, b) => {
 	const left = a ?? [];
 	const right = b ?? [];
 	if (left.length === 0 && right.length === 0) return 1;
 	if (left.length === 0 || right.length === 0) return 0;
+
+	const typed = [...left, ...right].every((value) => typeof value.type === "string" && value.type !== "");
+	if (typed) {
+		const total = Math.max(left.length, right.length);
+		let sum = 0;
+		for (let at = 0; at < total; at += 1) {
+			const here = left[at];
+			const there = right[at];
+			if (!here || !there) continue;
+			sum += typesCompare(unwrapPromiseNode(here.typeNode), here.type, unwrapPromiseNode(there.typeNode), there.type);
+		}
+
+		return sum / total;
+	}
 
 	const leftShapes = left.map((value) => value.shape).sort();
 	const rightShapes = right.map((value) => value.shape).sort();
@@ -48,37 +93,107 @@ const returnsSimOf = (a, b) => {
 	return union === 0 ? 1 : 0.55 * (common / union);
 };
 
-const matchSignature = (candidate, canon, reliability: any = {}) => {
+// ── THE FACTS, COMPUTED ONCE ───────────────────────────────────────────────
+//
+// The SCORE and the PICTURE must agree about WHICH fact matched: if the matcher
+// counts a deep-equal inferred type in the numerator, the report has to draw it
+// as a match, not as a text-equality mismatch. So the deep comparisons live here
+// once — `matchSignature` counts these facts and `report/matchers/signature`
+// draws exactly the same list.
+//
+// `cmp` is the comparator's answer (1 equal, 0.5 weak, 0 different); `same` is
+// the score's reading of it (only a deep-equal 1 counts as matched).
+const signatureFacts = (candidate, canon) => {
+	const cs = candidate?.signature;
+	const ns = canon?.signature;
+	const partial = !!candidate?.partial;
+	const asyncMismatch = !!cs?.flags?.async !== !!ns?.flags?.async;
+
+	// ── PARAMETER TYPES (POSITIONAL, DEEP) ──────────────────────────────────
+	const paramText = (param) => String(param?.type ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+	const leftParams = cs?.params ?? [];
+	const rightParams = ns?.params ?? [];
+	const params = [];
+	for (let at = 0; at < Math.max(leftParams.length, rightParams.length); at += 1) {
+		const lp = leftParams[at] ?? null;
+		const rp = rightParams[at] ?? null;
+		const cmp = lp && rp ? typesCompare(lp.typeNode, paramText(lp), rp.typeNode, paramText(rp)) : 0;
+		params.push({ index: at, left: lp, right: rp, cmp, same: cmp === 1 });
+	}
+
+	// ── DECLARED RETURN TYPE (DEEP) ─────────────────────────────────────────
+	const typeText = (side) => String(side?.returns?.type ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+	const typePresent = (type) => type !== "" && type !== "?";
+	const leftType = typeText(cs);
+	const rightType = typeText(ns);
+	const leftDeclNode = cs?.returns?.typeNode ?? null;
+	const rightDeclNode = ns?.returns?.typeNode ?? null;
+	const cmp =
+		typePresent(leftType) && typePresent(rightType)
+			? asyncMismatch
+				? typesCompare(unwrapPromiseNode(leftDeclNode), unwrapPromise(leftType), unwrapPromiseNode(rightDeclNode), unwrapPromise(rightType))
+				: typesCompare(leftDeclNode, leftType, rightDeclNode, rightType)
+			: 0;
+	const returnType = { left: leftType, right: rightType, leftPresent: typePresent(leftType), rightPresent: typePresent(rightType), present: typePresent(leftType) || typePresent(rightType), cmp, same: cmp === 1 };
+
+	// ── RETURN VALUES (DEEP, BEST-MATCH PAIRING) ────────────────────────────
+	const leftValues = cs?.returns?.values ?? [];
+	const rightValues = ns?.returns?.values ?? [];
+	const compareValues = (a, b) => typesCompare(unwrapPromiseNode(a?.typeNode), unwrapPromise(a?.type), unwrapPromiseNode(b?.typeNode), unwrapPromise(b?.type));
+	const valuePairs = [];
+	const rightUsed = new Set();
+	let matchedReturns = 0;
+	for (let at = 0; at < leftValues.length; at += 1) {
+		const here = leftValues[at];
+		let best = 0;
+		let bestAt = -1;
+		for (let other = 0; other < rightValues.length; other += 1) {
+			if (rightUsed.has(other)) continue;
+			const value = compareValues(here, rightValues[other]);
+			if (value > best) {
+				best = value;
+				bestAt = other;
+			}
+		}
+		if (bestAt >= 0) rightUsed.add(bestAt);
+		if (bestAt >= 0 && best === 1) matchedReturns += 1;
+		valuePairs.push({ leftIndex: at, rightIndex: bestAt, cmp: bestAt >= 0 ? best : 0, same: bestAt >= 0 && best === 1 });
+	}
+	const totalReturns = partial ? leftValues.length : Math.max(leftValues.length, rightValues.length);
+
+	return { partial, asyncMismatch, params, returnType, leftValues, rightValues, valuePairs, matchedReturns, totalReturns };
+};
+
+const matchSignature = (candidate, canon, opts: any = {}) => {
+	const reliability: any = opts.reliability ?? {};
 	const cs = candidate.signature;
 	const ns = canon.signature;
-	// The weight ONE match of a kind is worth: the engine's default unless the owner
-	// set it in the ESLint config (`weights.evidence`).
+	const facts = signatureFacts(candidate, canon);
+	// PARTIAL INTERFACE EXEMPTION. A part (a block inside a body) has no interface
+	// of its own: no parameters, no declared return type. The canonical function's
+	// interface facts therefore lie OUTSIDE the part's construct — their absence is
+	// not evidence against it. For a partial, every denominator counts only the
+	// CANDIDATE side's own facts.
+	const partial = !!candidate.partial;
+	// Exactly one side crosses an async boundary: the Promise wrapper never refutes.
+	const asyncMismatch = !!cs?.flags?.async !== !!ns?.flags?.async;
 	const worth = (kind) => reliability[kind] ?? RELIABILITY[kind] ?? GROUP_WEIGHT.signature;
 
-	const names = namesOf(candidate);
-	const canonNames = namesOf(canon);
-	const shared = commonNames(names, canonNames);
+	let matchedWeight = 0;
+	let totalWeight = 0;
+	const add = (matched, total, kind) => {
+		matchedWeight += matched * worth(kind);
+		totalWeight += total * worth(kind);
+	};
 
-	// ── EVIDENCE, ONE PIECE PER KIND OF THING ───────────────────────────────
-	//
-	// Signature compares FIVE things and nothing else: the names the body declares,
-	// the TYPES of the parameters, the name of the FUNCTION (as words), the names of
-	// the parameters, and what the function returns. Each piece is
-	// `1 - (1 - w)^matched` — one match is one observation, and twenty matches of one
-	// kind are still one kind. Pieces combine like independent observations
-	// (`1 - Π(1 - e)`), so a bag of shared names with a different return type cannot
-	// pass for a copy.
-	// A piece counts with the SHARE of it that corresponds: `createSomeAdapter` against
-	// `createPlainAdapter` is the same shape but not the same name, and five of thirteen
-	// calls is 38% — below the floor a piece is not evidence at all.
-	const piece = (matched, total, kind) => pieceEvidence(matched, total, worth(kind));
-
-	// Evidence per KIND OF NAME: how many names of this kind both sides share, and
-	// how much one match of that kind is worth. Not a share of the total — a name
-	// that matches once is one observation, not "100%".
+	// ── DECLARED NAMES (BY NAME) ────────────────────────────────────────────
+	// Every name the BODY declares, per kind, as a multiset. Parameter names and
+	// the function's own name are LABELS, not interface facts, so they are excluded.
+	const LABEL_KINDS = new Set(["param", "function"]);
 	const bagByKind = (source) => {
 		const bags = new Map();
 		for (const site of source?.names ?? []) {
+			if (LABEL_KINDS.has(site.kind)) continue;
 			const bag = bags.get(site.kind) ?? new Map();
 			bag.set(site.name, (bag.get(site.name) ?? 0) + 1);
 			bags.set(site.kind, bag);
@@ -86,100 +201,90 @@ const matchSignature = (candidate, canon, reliability: any = {}) => {
 
 		return bags;
 	};
-	const matchedOf = (left, right) => {
-		let matched = 0;
-		let totalLeft = 0;
-		let totalRight = 0;
-		for (const count of left.values()) totalLeft += count;
-		for (const count of right.values()) totalRight += count;
-		for (const [name, count] of left) matched += Math.min(count, right.get(name) ?? 0);
-
-		return { matched, total: Math.max(totalLeft, totalRight) };
-	};
-
 	const leftBags = bagByKind(candidate);
 	const rightBags = bagByKind(canon);
-	const byKind: any = {};
-	// NAMES ARE ONE PIECE, NOT ONE PIECE PER KIND. Combining five separately saturated
-	// kinds let a handful of names in five categories read like a copy: five kinds ×
-	// two names each saturated to ~0.4 and combined to ~0.92, while the bodies shared
-	// almost nothing. One count over all kinds says what the reader expects: twenty
-	// shared names are a copy, one shared name is one observation.
 	let matchedNames = 0;
 	let totalNames = 0;
 	for (const kind of new Set([...leftBags.keys(), ...rightBags.keys()])) {
-		const counts = matchedOf(leftBags.get(kind) ?? new Map(), rightBags.get(kind) ?? new Map());
-		const confidence = piece(counts.matched, counts.total, kind);
-		byKind[kind] = { ...counts, confidence: Math.round(confidence * 100) / 100 };
-		matchedNames += counts.matched;
-		totalNames += counts.total;
+		const left = leftBags.get(kind) ?? new Map();
+		const right = rightBags.get(kind) ?? new Map();
+		const leftCount = [...left.values()].reduce((sum, n) => sum + n, 0);
+		const rightCount = [...right.values()].reduce((sum, n) => sum + n, 0);
+		let matched = 0;
+		for (const [name, count] of left) matched += Math.min(count, right.get(name) ?? 0);
+		matchedNames += matched;
+		totalNames += partial ? leftCount : Math.max(leftCount, rightCount);
 	}
-	const pieces = [];
-	if (matchedNames > 0) pieces.push(piece(matchedNames, totalNames, "name"));
+	add(matchedNames, totalNames, "name");
 
-	// THE TYPES of the parameters, position by position: `(options: Options)` on both
-	// sides is the same interface even when the body was rewritten.
-	const typesOf = (side) => (side.params ?? []).map((param) => String(param.type ?? "").replace(/\s+/g, " ").trim().toLowerCase());
-	const leftTypes = typesOf(cs);
-	const rightTypes = typesOf(ns);
-	let sameTypes = 0;
-	for (let at = 0; at < Math.min(leftTypes.length, rightTypes.length); at += 1) {
-		if (leftTypes[at] !== "" && leftTypes[at] === rightTypes[at]) sameTypes += 1;
-	}
-	if (leftTypes.length > 0 || rightTypes.length > 0) {
-		const confidence = piece(sameTypes, Math.max(leftTypes.length, rightTypes.length), "type");
-		byKind.type = { matched: sameTypes, total: Math.max(leftTypes.length, rightTypes.length), confidence: Math.round(confidence * 100) / 100 };
-		pieces.push(confidence);
-	}
+	// ── PARAMETER TYPES (POSITIONAL, DEEP) ──────────────────────────────────
+	// The per-position comparison lives in `signatureFacts`, so the report draws
+	// the SAME matched/unmatched facts the score counts.
+	const matchedParams = facts.params.filter((fact) => fact.same).length;
+	const totalParams = facts.params.length;
+	add(matchedParams, totalParams, "type");
 
-	// THE DECLARED RETURN TYPE: `Promise<void>` against `void` is a different function
-	// however much of the body matches.
-	const typeText = (side) => String(side.returns?.type ?? "").replace(/\s+/g, " ").trim().toLowerCase();
-	const leftType = typeText(cs);
-	const rightType = typeText(ns);
-	const sameReturnType = leftType !== "" && leftType !== "?" && leftType === rightType;
-	if (sameReturnType) pieces.push(worth("returnType"));
+	// ── DECLARED RETURN TYPE (DEEP) ─────────────────────────────────────────
+	const leftType = facts.returnType.left;
+	const rightType = facts.returnType.right;
+	const sameReturnType = facts.returnType.same;
+	const returnTypePresent = facts.returnType.present;
+	const returnTypeMatched = sameReturnType ? 1 : 0;
+	add(returnTypeMatched, returnTypePresent ? 1 : 0, "returnType");
 
-	// THE VALUES it hands back: the same number back is stronger than `undefined`
-	// twice, and one returning while the other does not is no evidence at all.
-	const returnValues = { left: cs.returns.values ?? [], right: ns.returns.values ?? [] };
-	const sameReturns = returnValues.left.filter((value, at) => returnValues.right[at] && returnValues.right[at].shape === value.shape).length;
-	if (returnValues.left.length > 0 || returnValues.right.length > 0) {
-		const confidence = piece(sameReturns, Math.max(returnValues.left.length, returnValues.right.length), "return");
-		byKind.return = { matched: sameReturns, total: Math.max(returnValues.left.length, returnValues.right.length), confidence: Math.round(confidence * 100) / 100 };
-		pieces.push(confidence);
-	}
+	// ── RETURN VALUES (DEEP, BEST-MATCH PAIRING) ────────────────────────────
+	const leftValues = facts.leftValues;
+	const rightValues = facts.rightValues;
+	const matchedReturns = facts.matchedReturns;
+	const totalReturns = facts.totalReturns;
+	add(matchedReturns, totalReturns, "return");
 
-	// THE NAME of the function: a WORD match, not a whole-string one.
-	// `createPlainAdapter` and `createDifficultAdapter` share `create` and `Adapter` —
-	// two observations; `plain`/`difficult` contributes nothing.
+	// ── FUNCTION-NAME WORDS ─────────────────────────────────────────────────
 	const nameWords = nameSimilarity(candidate.name ?? "", canon.name ?? "");
-	const wordPiece = piece(nameWords.common.length, Math.max(nameWords.left.length, nameWords.right.length), "name-word");
-	if (wordPiece > 0) pieces.push(wordPiece);
-	if (nameWords.same) pieces.push(worth("name"));
+	const matchedWords = nameWords.common.length;
+	const totalWords = partial ? nameWords.left.length : Math.max(nameWords.left.length, nameWords.right.length);
+	add(matchedWords, totalWords, "name-word");
 
-	// THE INTERFACE AS A WHOLE: the parameter-role shape plus the return role. A
-	// renamed copy of `(s: string): string` keeps the whole shape even when every
-	// word of its name is new — that is one strong observation, not zero.
-	const sameShape = cs.shapeHash !== "" && cs.shapeHash === ns.shapeHash;
-	if (sameShape) pieces.push(worth("type"));
-	const returnRoleMatch = cs.returns?.role === ns.returns?.role;
-	if (returnRoleMatch) pieces.push(worth("returnType"));
+	// ── THE RETURN ROLE (a VETO flag, not a scored fact) ───────────────────
+	let returnRoleMatch;
+	if (partial) {
+		const ownRoles = leftValues.map((value) => value.role);
+		const canonRole = roleOfReturn(ns?.returns?.typeNode, ns?.returns?.type);
+		returnRoleMatch = ownRoles.length === 0 || ownRoles.every((role) => role === canonRole);
+	} else {
+		const leftRole = asyncMismatch ? roleOfReturn(cs?.returns?.typeNode, cs?.returns?.type) : cs?.returns?.role;
+		const rightRole = asyncMismatch ? roleOfReturn(ns?.returns?.typeNode, ns?.returns?.type) : ns?.returns?.role;
+		returnRoleMatch = leftRole === rightRole;
+	}
 
-	const confidence = combine(pieces);
+	const sameShape = cs?.shapeHash !== "" && cs?.shapeHash === ns?.shapeHash;
+	const shared = commonNames(namesOf(candidate), namesOf(canon));
 
 	return {
-		score: confidence,
+		score: coverageScore(matchedWeight, totalWeight),
 		evidence: {
 			commonNames: shared.slice(0, 40),
-			byKind,
 			sameReturnType,
 			returnRoleMatch,
 			sameShape,
 			returnTypes: [leftType, rightType],
 			nameWords: nameWords.common,
+			matchedNames,
+			totalNames,
+			// The fact counts behind the score, per category — the report draws exactly
+			// these facts as lanes and stubs.
+			paramMatched: matchedParams,
+			paramTotal: totalParams,
+			returnTypeMatched,
+			returnTypeTotal: returnTypePresent ? 1 : 0,
+			returnValueMatched: matchedReturns,
+			returnValueTotal: totalReturns,
+			wordMatched: matchedWords,
+			wordTotal: totalWords,
+			matchedWeight: Math.round(matchedWeight * 1000) / 1000,
+			totalWeight: Math.round(totalWeight * 1000) / 1000,
 		},
 	};
 };
 
-export {  matchSignature, returnsSimOf  };
+export { matchSignature, returnsSimOf, signatureFacts };

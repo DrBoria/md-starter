@@ -27,13 +27,23 @@ const caretAt = (doc: Document, x: number, y: number): CaretPosition | null => {
 	return { offsetNode: range.startContainer, offset: range.startOffset };
 };
 
-/** Count text-node characters from the row's start to the caret node. */
+/**
+ * Count text-node characters from the row's TEXT to the caret node. The line
+ * number plate (`[data-plate]`) is a sibling of the text inside the row, and
+ * its digits are NOT part of the code the parser sees — its whole subtree is
+ * rejected so a plate "14" never shifts the offset by two characters.
+ */
 const offsetInRow = (row: HTMLElement, node: Node, offset: number): number | undefined => {
 	let total = 0;
-	const walker = document.createTreeWalker(row, NodeFilter.SHOW_TEXT);
+	const walker = document.createTreeWalker(row, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+		acceptNode: (current: Node): number => {
+			if (current.nodeType === Node.ELEMENT_NODE && (current as Element).hasAttribute("data-plate")) return NodeFilter.FILTER_REJECT;
+			return NodeFilter.FILTER_ACCEPT;
+		},
+	});
 	for (let current = walker.nextNode(); current !== null; current = walker.nextNode()) {
 		if (current === node) return total + offset;
-		total += (current.textContent ?? "").length;
+		if (current.nodeType === Node.TEXT_NODE) total += (current.textContent ?? "").length;
 	}
 	return undefined;
 };

@@ -1,5 +1,7 @@
 "use strict";
 
+import { EVIDENCE_LIMITS } from "./constants";
+
 // ── EVIDENCE, NOT SHARE ─────────────────────────────────────────────────────
 //
 // A share answers "how much of what I compared matched"; it says 100% for one
@@ -68,15 +70,22 @@ const RELIABILITY = Object.freeze({
 /** 1 - (1 - w)^matched: each further match adds LESS than the previous one. */
 const saturate = (matched, weight) => 1 - Math.pow(1 - clamp01(weight), Math.max(0, matched));
 
-/**
- * Evidence of `matched` items of a kind.
- *
- * It is the SATURATION and nothing else: 45 and 55 matching items differ by a
- * fraction of a percent, not by their ratio — the difference between them is not
- * the difference between 100% and 82%, because neither of them is certainty. What
- * `total` adds is only the check that a kind was compared at all.
- */
-const evidenceOf = (matched, total, weight) => (total > 0 ? saturate(matched, weight) : 0);
+// ── WEIGHTED COVERAGE ──────────────────────────────────────────────────────
+//
+// The group's verdict is the share of the LARGER side's fact weight that the
+// matched facts cover:
+//
+//   score(group) = Σ weight(matched facts) / Σ weight(facts of the larger side)
+//
+// Each fact is counted EXACTLY ONCE. A matched fact lands in the numerator; an
+// unmatched fact only lengthens the denominator. There is no second "contra"
+// set: the refutation is simply the uncovered part of the denominator, so a
+// cheap, unmatched declaration can never outweigh a rare, matched call — it
+// contributes its own small weight to the denominator, nothing more.
+//
+// `totalWeight` is the weight of the larger side's facts (what the pair could
+// have covered); `matchedWeight` is what actually corresponded.
+const coverageScore = (matchedWeight, totalWeight) => (totalWeight > 0 ? clamp01(matchedWeight / totalWeight) : 0);
 
 /** Independent pieces of evidence add up: 1 - Π(1 - e). */
 const combine = (pieces) => clamp01(1 - pieces.reduce((rest, piece) => rest * (1 - clamp01(piece)), 1));
@@ -112,29 +121,24 @@ const percentOf = (value) => {
 const weighed = (evidence, weight, groups) => (weight > 0 ? 1 - Math.pow(1 - clamp01(evidence), weight * groups) : 0);
 
 /**
- * ── HOW MUCH OF A PIECE CORRESPONDS ────────────────────────────────────────
+ * ── DISPLAY-ONLY: HOW MUCH OF A PIECE CORRESPONDS ──────────────────────────
  *
- * A piece is not a yes/no: `createSomeAdapter` against `createPlainAdapter` is the
- * same shape, not the same name, and five calls against thirteen is not "both call".
- * So a piece carries a CORRESPONDENCE — matched / total — and that number is a
- * MULTIPLIER on its evidence, not a caption nobody uses:
+ * A share is a CAPTION, not a coefficient. It says `call · 60%` for the reader —
+ * five calls against thirteen — and it NEVER feeds a score any more. Single-count
+ * means the unmatched five are already contra observations; scaling the six
+ * matched calls by 0.6 on top of that counted the same five facts twice.
  *
- *   · 1.00 — the piece corresponds exactly; it counts in full and prints no number,
- *            because a 100% label on every row is noise;
- *   · 0.5…1 — it corresponds partly; it counts with its share, and the row states %;
- *   · below 0.5 — it does not correspond; it is not counted and not drawn.
+ * Kept for the report only:
+ *   · 1.00 — the piece corresponds exactly; it prints no number (a 100% label on
+ *            every row is noise);
+ *   · 0.5…1 — it corresponds partly; the row states %;
+ *   · below 0.5 — it hardly corresponds; the row is not drawn (see
+ *            `MIN_CORRESPONDENCE`, read by the report's lane builders).
  */
 const correspondence = (matched, total) => (total > 0 ? clamp01(matched / total) : 0);
 
-/** Below this share a piece is not a correspondence at all. */
+/** Below this share a piece is not a correspondence worth DRAWING (report only). */
 const MIN_CORRESPONDENCE = 0.5;
-
-/** Evidence of a piece, multiplied by how much of it corresponds. */
-const pieceEvidence = (matched, total, weight) => {
-	const share = correspondence(matched, total);
-
-	return share < MIN_CORRESPONDENCE ? 0 : saturate(matched, weight) * share;
-};
 
 /** The caption a piece prints: its name alone at 100%, `name · NN%` when it differs. */
 const pieceWord = (word, matched, total) => {
@@ -143,4 +147,42 @@ const pieceWord = (word, matched, total) => {
 	return share >= 1 ? word : `${word} · ${percentOf(share)}%`;
 };
 
-export {  RELIABILITY, GROUP_WEIGHT, clamp01, saturate, evidenceOf, combine, meanOf, weighed, percentOf, correspondence, MIN_CORRESPONDENCE, pieceEvidence, pieceWord  };
+/**
+ * DIVERSITY > QUANTITY: the k-th observation of the SAME kind in one contiguous
+ * RUN counts for less than the one before it. A pile of five identical `var:const`
+ * on adjacent lines is one habit, not five facts; two DIFFERENT kinds are worth
+ * more than that pile. The decay is geometric so a long run stops contributing
+ * instead of merely tapering, and a run that scatters across the body (a line
+ * between each observation) resets to full weight.
+ */
+const runDiscount = (index, limits: any = {}) => Math.pow(limits.RUN_DECAY ?? EVIDENCE_LIMITS.RUN_DECAY, Math.max(0, index));
+
+/**
+ * One piece per observation, already discounted by its position in a run.
+ *
+ * An observation is a line/step number, or `{ position, form }`. A run is a stretch
+ * of ADJACENT observations (gap ≤ 1) that share the same `form` — so a chain of
+ * calls to DIFFERENT functions (`trim` → `toLowerCase` → `replace`) is not one habit
+ * and keeps full weight, while five `var:const` on consecutive lines are discounted.
+ * Returns `saturate(1, weight) × discount` per observation.
+ */
+const runPieces = (observations, weight, limits: any = {}) => {
+	const one = saturate(1, weight);
+	const normal = observations
+		.map((observation) => (typeof observation === "number" ? { position: observation, form: null } : observation))
+		.sort((a, b) => a.position - b.position);
+	const pieces = [];
+	let run = 0;
+	let previous = null;
+	for (const observation of normal) {
+		const formChanged = previous !== null && previous.form !== null && observation.form !== null && previous.form !== observation.form;
+		if (previous !== null && (observation.position - previous.position > 1 || formChanged)) run = 0;
+		pieces.push(one * runDiscount(run, limits));
+		run += 1;
+		previous = observation;
+	}
+
+	return pieces;
+};
+
+export {  RELIABILITY, GROUP_WEIGHT, clamp01, saturate, coverageScore, combine, meanOf, weighed, percentOf, correspondence, MIN_CORRESPONDENCE, pieceWord, runDiscount, runPieces  };

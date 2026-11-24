@@ -7,7 +7,7 @@
 // `var:const`) — and inside a block the children are aligned in order. A body of 40
 // statements where 12 are the same 12 statements has twelve shared pieces, not zero.
 //
-// One implementation feeds both the score and the page (`matcher/blocks.js`), so
+// One implementation feeds both the score and the page (`matcher/ast-blocks.js`), so
 // a block the board draws a lane for is a block the score counted.
 //
 // The model ships each tree as nested arrays
@@ -16,9 +16,9 @@
 // is the whole picture: rows, lanes and ranges are all derived from it — never from
 // comparing rows or from an exact-subtree hash.
 
-import { matchBlocks, formOf, massOf } from "../../../matcher/blocks.js";
-import { matchAst } from "../../../matcher/tree.js";
-import { correspondence, GROUP_WEIGHT, saturate, percentOf } from "../../../evidence.js";
+import { matchBlocks, formOf, massOf } from "../../../matcher/blocks";
+import { matchAst } from "../../../matcher/tree";
+import { correspondence, GROUP_WEIGHT, saturate, percentOf } from "../../../evidence";
 
 const countNodes = (node) => {
 	if (!node) return 0;
@@ -47,6 +47,14 @@ const build = (leftCandidate, rightCandidate) => {
 	const rightTree = rightCandidate.tree ?? null;
 	const matched = matchBlocks(leftTree, rightTree);
 	const floor = correspondence(1, 2);
+
+	// ONE-SIDED PIECES get a block INDEX on the side that has them, so the tree column
+	// can name the construct and the board draws its green stub. They are pieces no block
+	// pairs, so the index is free.
+	for (const piece of matched.unmatchedBlocks ?? []) {
+		(piece.side === "left" ? matched.leftBlock : matched.rightBlock).set(piece.node, piece.index);
+	}
+
 	const serialized = (block) => ({
 		index: block.index,
 		kind: block.kind,
@@ -60,18 +68,21 @@ const build = (leftCandidate, rightCandidate) => {
 		confidence: Math.round(saturate(block.matched, GROUP_WEIGHT.ast) * 100) / 100,
 	});
 
+	// A block is a CORRESPONDENCE when its root forms are the SAME construct (`return:return`,
+	// `if:if`) — the construct exists on both sides even when its body differs, so it is a
+	// PARTIAL duplicate (red, with its %), never `unmatched`. A cross-kind rewrite is a
+	// correspondence only once its share clears the floor.
+	const corresponds = (block) => block.sameForm === true || block.share >= floor;
+
 	return {
 		left: serialize(leftTree, matched.leftBlock, matched.leftMatched),
 		right: serialize(rightTree, matched.rightBlock, matched.rightMatched),
-		// Only the blocks that actually correspond are pieces of the picture: below the
-		// floor a block is not a correspondence, so it is neither counted nor printed with
-		// a number.
-		blocks: matched.blocks.filter((block) => block.share >= floor).map(serialized),
-		// THE PIECES THAT WERE COMPARED AND DID NOT CORRESPOND. They are in no percentage —
-		// a block under the floor is not a correspondence — but their rows are on the board
-		// (the code exists, the tree exists), so they get a lane that says `differs` and no
-		// number. Without it a tree row hangs with nothing said about it.
-		unmatched: matched.blocks.filter((block) => block.share < floor).map(serialized),
+		// Only the blocks that actually correspond are pieces of the picture.
+		blocks: matched.blocks.filter(corresponds).map(serialized),
+		// THE PIECES THAT DID NOT CORRESPOND: a cross-kind pair under the floor, and the
+		// constructs genuinely present on ONE side. They are in no percentage, but their
+		// rows are on the board, so they get a lane that says `differs` and no number.
+		unmatched: [...matched.blocks.filter((block) => !corresponds(block)).map(serialized), ...(matched.unmatchedBlocks ?? []).map((block) => ({ ...serialized(block), oneSided: true }))],
 		// The nodes both trees actually share — the number the verdict counts.
 		sharedCount: matched.matched,
 		leftCount: countNodes(leftTree),

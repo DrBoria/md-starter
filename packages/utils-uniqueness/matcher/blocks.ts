@@ -18,6 +18,7 @@
 
 import { signatureOf } from "../normalize/subtree";
 import { alignForms, alignWeighed, formOf, weightOf } from "./align";
+import { STATEMENT_KINDS } from "../constants";
 
 const walk = (node, at) => {
 	if (!node) return;
@@ -53,6 +54,51 @@ const PIECE_KINDS = new Set(["var", "var-destr", "if", "for", "for-of", "while",
 
 const isPiece = (node) => PIECE_KINDS.has(node.kind);
 
+/**
+ * The pieces of `tree` that no block pairs — the constructs genuinely present on ONE
+ * side. The walk is the same one the CF sequence performs: it descends THROUGH the
+ * wrappers a body is glued from (`block`, `seq`, a callback `func`), so a construct
+ * written inside a `.then(fn)` callback is reached and a matched piece owns its whole
+ * subtree. A piece that was never paired is listed at its own head; its matched
+ * descendants already have their own blocks, so the walk does not descend into it.
+ */
+const WRAPPER_KINDS = new Set(["block", "seq", "func"]);
+// A construct a reader names as a ROW of its own on one side: the statements and
+// declarations (the one vocabulary `STATEMENT_KINDS` already defines). An expression
+// piece is not listed separately — it is the value OF the statement whose stub marks it.
+const STATEMENT_PIECES = new Set(STATEMENT_KINDS);
+
+const oneSidedPieces = (tree, matchedSet, side, out = []) => {
+	if (!tree) return out;
+	const visit = (node) => {
+		if (!node) return;
+		// A wrapper (a body block, a sequence, a callback body) is glue, not a fact: the
+		// walk descends through it so a construct written inside a `.then(fn)` callback is
+		// reached. A MATCHED piece also descends — a partial block (18% of `return`) has
+		// genuinely one-sided descendants that must not be swallowed by its own row.
+		if (WRAPPER_KINDS.has(node.kind) || matchedSet.has(node)) {
+			for (const kid of node.children ?? []) visit(kid);
+
+			return;
+		}
+		if (isPiece(node)) {
+			// Only a STATEMENT is a one-sided row of its own; an expression piece is reached
+			// through the statement that owns it.
+			if (STATEMENT_PIECES.has(node.kind)) {
+				out.push({ kind: node.kind, label: node.label ?? "", form: formOf(node), node, side, size: countNodes(node), mass: massOf(node) });
+			} else {
+				for (const kid of node.children ?? []) visit(kid);
+			}
+
+			return;
+		}
+		for (const kid of node.children ?? []) visit(kid);
+	};
+	visit(tree);
+
+	return out;
+};
+
 const matchBlocks = (leftTree, rightTree) => {
 	const leftBlock = new Map();
 	const rightBlock = new Map();
@@ -70,7 +116,7 @@ const matchBlocks = (leftTree, rightTree) => {
 	// empty correspondence — the same shape a real match returns, with no blocks. Both
 	// the score (matchAst) and the report (ast/model) read this; neither may crash on it.
 	if (!leftTree || !rightTree) {
-		return { blocks, leftBlock, rightBlock, leftMatched, rightMatched, matched, matchedMass };
+		return { blocks, unmatchedBlocks: [], leftBlock, rightBlock, leftMatched, rightMatched, matched, matchedMass };
 	}
 
 	// A pre-order signature per node, computed once: the price of the identical-subtree
@@ -111,6 +157,12 @@ const matchBlocks = (leftTree, rightTree) => {
 				kind: left.kind,
 				label: left.label ?? "",
 				form: formOf(left),
+				// THE CONSTRUCT ITSELF. Two nodes of the SAME FORM (`return:return`) are one
+				// construct whatever their bodies hold: the block EXISTS as a correspondence,
+				// and its `share` below is the PERCENT of a PARTIAL duplicate — never a reason
+				// to call it unmatched. Only a cross-kind rewrite (interchangeable kinds, a
+				// different form) depends on the share to be a correspondence at all.
+				sameForm: formOf(left) === formOf(right),
 				left,
 				right,
 				matched: 1,
@@ -180,6 +232,16 @@ const matchBlocks = (leftTree, rightTree) => {
 
 			return { ...block, weight: Math.round(block.mass * 100) / 100, share: total === 0 ? 0 : block.matched / total };
 		}),
+		// THE PIECES ONE SIDE HAS AND THE OTHER DOES NOT. A block is a PAIR, so a construct
+		// written on one side only never becomes one — yet its rows are on the board and
+		// silence about them reads as a bug. These are the TOP-MOST pieces whose whole
+		// subtree is unmatched: a construct with a matched descendant belongs to that
+		// descendant's block, and a matched piece belongs to its own — only what is
+		// genuinely present on one side is listed here.
+		unmatchedBlocks: [
+			...oneSidedPieces(leftTree, leftMatched, "left"),
+			...oneSidedPieces(rightTree, rightMatched, "right"),
+		].map((piece, at) => ({ ...piece, index: blocks.length + at, matched: 0, weight: Math.round(piece.mass * 100) / 100, share: 0 })),
 		leftBlock,
 		rightBlock,
 		leftMatched,
@@ -189,5 +251,5 @@ const matchBlocks = (leftTree, rightTree) => {
 	};
 };
 
-export { matchBlocks, massOf };
+export { matchBlocks, massOf, isPiece };
 export { alignForms, alignWeighed, formOf, weightOf } from "./align";

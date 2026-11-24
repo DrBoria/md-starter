@@ -1,7 +1,7 @@
 "use strict";
 
-import { STRUCTURAL_KINDS } from "../constants";
-import { RELIABILITY, GROUP_WEIGHT, clamp01, saturate, combine, correspondence, MIN_CORRESPONDENCE } from "../evidence";
+import { STRUCTURAL_KINDS, EVIDENCE_LIMITS, isInterchangeable, baseKind } from "../constants";
+import { RELIABILITY, GROUP_WEIGHT, clamp01, coverageScore, runPieces } from "../evidence";
 
 // ---------------------------------------------------------------------------
 // Group 2 — Structure.
@@ -13,6 +13,14 @@ import { RELIABILITY, GROUP_WEIGHT, clamp01, saturate, combine, correspondence, 
 //
 // Counted per ROW: two calls written on one line are one structural block, the
 // same block the page draws a lane for.
+//
+// WEIGHTED COVERAGE, every fact counted ONCE:
+//   score = Σ weight(matched facts) / Σ weight(facts of the LARGER side)
+// A matched construct fills the numerator; an unmatched one only lengthens the
+// larger side's denominator (there is no separate contra set). Weight is
+// `RELIABILITY[kind] × rarity(kind)`, run-discounted, so a rare matched `try`
+// outweighs a pile of cheap declarations. Leftover facts pair with an
+// INTERCHANGEABLE kind first — a rewrite is simply a matched fact.
 // ---------------------------------------------------------------------------
 
 const countsOf = (tree, out = new Map(), seen = new Set()) => {
@@ -29,6 +37,26 @@ const countsOf = (tree, out = new Map(), seen = new Set()) => {
 	return out;
 };
 
+// The SAME constructs countsOf counts, but with the line each sits on and its FORM
+// (`call:map`, `var:const`) — so a run of IDENTICAL constructs on adjacent lines can
+// be discounted (diversity > quantity) while a chain of different calls keeps full
+// weight, and the page and the score still agree on which constructs exist.
+const sitesOf = (tree, out = new Map(), seen = new Set()) => {
+	if (!tree) return out;
+	if (STRUCTURAL_KINDS.has(tree.kind) && tree.start != null) {
+		const key = `${tree.kind}\u0000${tree.start}`;
+		if (!seen.has(key)) {
+			seen.add(key);
+			const list = out.get(tree.kind) ?? [];
+			list.push({ position: tree.start, form: `${tree.kind}:${tree.keyword ?? tree.label ?? ""}` });
+			out.set(tree.kind, list);
+		}
+	}
+	for (const child of tree.children ?? []) sitesOf(child, out, seen);
+
+	return out;
+};
+
 // `sum(min) / sum(max)`: the share of the larger side the smaller one covers.
 const countAgreement = (left, right) => {
 	let shared = 0;
@@ -41,60 +69,100 @@ const countAgreement = (left, right) => {
 	return { shared, total, score: total === 0 ? 0 : shared / total };
 };
 
-const matchStructure = (candidate, canon, reliability = {}) => {
-	const left = countsOf(candidate.tree);
-	const right = countsOf(canon.tree);
+const sumOf = (pieces) => pieces.reduce((sum, piece) => sum + piece, 0);
+
+// WEIGHTED COVERAGE. Every structural fact is counted exactly once: a matched
+// fact fills the numerator, an unmatched fact only lengthens the larger side's
+// denominator. There is no separate "contra" set — the uncovered remainder of the
+// denominator IS the refutation, so an unmatched cheap declaration can never sink
+// a body whose rare facts matched. Leftover facts of a kind that exists on one
+// side only are paired, k-th with k-th, against an INTERCHANGEABLE kind on the
+// other side; such a rewrite is a MATCHED fact.
+const matchStructure = (candidate, canon, opts: any = {}) => {
+	const reliability: any = opts.reliability ?? {};
+	const limits: any = opts.limits ?? {};
+	const leftSites = sitesOf(candidate.tree);
+	const rightSites = sitesOf(canon.tree);
+	const sizeOf = (sites) => new Map([...sites.entries()].map(([kind, list]) => [kind, list.length]));
+	const left = sizeOf(leftSites);
+	const right = sizeOf(rightSites);
 	const effects = (list) => new Set((list ?? []).map((effect) => effect.key));
 	const leftEffects = effects(candidate.sideEffects);
 	const rightEffects = effects(canon.sideEffects);
 	const effectKeys = new Set([...leftEffects, ...rightEffects]);
 	const effectsShared = [...leftEffects].filter((key) => rightEffects.has(key)).length;
 
-	// ── EVIDENCE PER KIND, WEIGHED BY HOW RARE THE KIND IS ──────────────────
-	//
-	// The question stays HOW MANY, but the answer is observations, not a share. Each
-	// kind contributes `1 - (1 - w)^matched`: two `try/catch` blocks are a rarity and
-	// prove a lot, two `var`s are in every body and prove almost nothing — so the
-	// weight of a kind is its reliability scaled by how rarely it occurs HERE.
 	const kinds = [...new Set([...left.keys(), ...right.keys()])].sort();
 	const total = kinds.reduce((sum, kind) => sum + (left.get(kind) ?? 0) + (right.get(kind) ?? 0), 0);
-	const counts = {};
-	const pieces = [];
+	const rarityFloor = limits.RARITY_FLOOR ?? EVIDENCE_LIMITS.RARITY_FLOOR;
+	const raritySpread = limits.RARITY_SPREAD ?? EVIDENCE_LIMITS.RARITY_SPREAD;
+	const rarityGain = limits.RARITY_GAIN ?? EVIDENCE_LIMITS.RARITY_GAIN;
+	const frequencyOf = (kind) => (left.get(kind) ?? 0) + (right.get(kind) ?? 0);
+	// A kind's rarity inside THIS pair: `total / frequency` (a `var` occurs often
+	// and scores low, a `try` occurs once and scores up to the gain ceiling).
+	const rarityOf = (kind) => Math.max(rarityFloor, clamp01(total / Math.max(1, frequencyOf(kind)) / raritySpread) * rarityGain);
+	const worth = (kind) => clamp01((reliability[kind] ?? RELIABILITY[kind] ?? GROUP_WEIGHT.structure) * rarityOf(kind));
+
+	let matchedWeight = 0;
+	let totalWeight = 0;
 	let shared = 0;
+	let rewriteMatched = 0;
+	const leftoverLeft = new Map();
+	const leftoverRight = new Map();
+
 	for (const kind of kinds) {
 		const l = left.get(kind) ?? 0;
 		const r = right.get(kind) ?? 0;
-		counts[kind] = [l, r];
-		const frequency = l + r;
-		if (frequency === 0) continue;
+		if (l + r === 0) continue;
+		const weight = worth(kind);
 		const matched = Math.min(l, r);
 		shared += matched;
-		// `total / frequency` is how rare the kind is in this pair: a `var` occurs often
-		// and scores low, a `try` occurs once and scores up to the 2.5× ceiling. The
-		// floor is 1: a pair with ONE kind (a pure call chain) is not "half as convincing".
-		const rarity = Math.max(1, clamp01((total / frequency) / 4) * 2.5);
-		const weight = clamp01((reliability[kind] ?? RELIABILITY[kind] ?? GROUP_WEIGHT.structure) * rarity);
-		// EVERY matched construct is one observation at the kind's weight — four
-		// identical calls are four observations, not one. A kind that only partly
-		// corresponds (five calls against thirteen) keeps its matched count, but the
-		// unmatched majority is counter-evidence: the kind's evidence is scaled by
-		// the share that corresponds, and below the floor it is not evidence at all.
-		const share = correspondence(matched, Math.max(l, r));
-		if (share >= MIN_CORRESPONDENCE) {
-			for (let i = 0; i < matched; i += 1) pieces.push(saturate(1, weight) * share);
+		if (matched > 0) {
+			// The MATCHED facts of this kind: the smaller side's sites, run-discounted.
+			const matchedSites = l <= r ? (leftSites.get(kind) ?? []) : (rightSites.get(kind) ?? []);
+			matchedWeight += sumOf(runPieces(matchedSites.slice(0, matched), weight, limits));
 		}
+		// Every fact of the LARGER side is in the denominator; the matched ones are
+		// covered, the rest are simply uncovered.
+		const largeSites = l >= r ? (leftSites.get(kind) ?? []) : (rightSites.get(kind) ?? []);
+		totalWeight += sumOf(runPieces(largeSites, weight, limits));
+		if (l > r) leftoverLeft.set(kind, l - r);
+		if (r > l) leftoverRight.set(kind, r - l);
 	}
 
+	// INTERCHANGEABLE PAIRING of leftovers: the k-th leftover of a kind on one side
+	// pairs with the k-th leftover of an interchangeable kind on the other. A
+	// rewrite is a MATCHED fact — credited to the numerator, never a refutation.
+	const pairLeftovers = (from: Map<string, number>, to: Map<string, number>) => {
+		for (const [kind, count] of [...from.entries()].sort()) {
+			if (count <= 0) continue;
+			const partner = [...to.entries()].sort().find(([other, otherCount]) => otherCount > 0 && other !== kind && isInterchangeable(baseKind(kind), baseKind(other)));
+			if (!partner) continue;
+			const [other, otherCount] = partner;
+			const pairs = Math.min(count, otherCount);
+			matchedWeight += pairs * Math.min(worth(kind), worth(other));
+			rewriteMatched += pairs;
+			from.set(kind, count - pairs);
+			to.set(other, otherCount - pairs);
+		}
+	};
+	pairLeftovers(leftoverLeft, leftoverRight);
+	pairLeftovers(leftoverRight, leftoverLeft);
+
 	return {
-		score: combine(pieces),
+		score: coverageScore(matchedWeight, totalWeight),
 		evidence: {
-			// A body with no structural kinds (a pure expression: a template, a call
-			// chain) gave this group NOTHING to observe. That is not counter-evidence,
-			// so the decision renormalizes the group away instead of averaging a 0 in.
+			// A body with no structural kinds gave this group NOTHING to observe;
+			// that is not counter-evidence, so the decision renormalizes it away.
 			applicable: total > 0,
+			// `structFacts` is the denominator's COUNT (Σ max per kind) — exactly the
+			// number of construct lanes+stubs the report must draw.
 			structShared: shared,
 			structTotal: total,
-			counts,
+			structFacts: kinds.reduce((sum, kind) => sum + Math.max(left.get(kind) ?? 0, right.get(kind) ?? 0), 0),
+			matchedWeight: Math.round(matchedWeight * 1000) / 1000,
+			totalWeight: Math.round(totalWeight * 1000) / 1000,
+			rewriteSurplus: rewriteMatched,
 			// Side effects are stated, not scored: this group answers "same shape?".
 			candidateSideEffects: [...leftEffects],
 			canonicalSideEffects: [...rightEffects],
@@ -104,4 +172,4 @@ const matchStructure = (candidate, canon, reliability = {}) => {
 	};
 };
 
-export {  matchStructure, countsOf, countAgreement  };
+export { matchStructure, countsOf, countAgreement, sitesOf };

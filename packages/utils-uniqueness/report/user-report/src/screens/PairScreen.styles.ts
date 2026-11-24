@@ -58,3 +58,45 @@ export const Nav = styled.div`
 	align-items: baseline;
 	font-size: 12.5px;
 `;
+
+// THE MEMBER SWITCHER. A cross-file cluster is opened as representative ↔ member; the
+// left column is pinned to the representative and this list swaps the RIGHT column
+// through every other member. Each entry is a link (`#/pair?id=clusterPair:…:N`), so a
+// chosen member is shareable.
+export const Switcher = styled.div`
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	margin: 4px 0 10px;
+	padding: 8px;
+	border: 1px solid ${(p) => p.theme.color.border};
+	border-radius: ${(p) => p.theme.radius.sm};
+	background: ${(p) => p.theme.color.panelAlt};
+`;
+
+export const SwitcherLabel = styled.span`
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.6px;
+	color: ${(p) => p.theme.color.textFaint};
+`;
+
+export const MemberTab = styled.a`
+	display: inline-flex;
+	align-items: baseline;
+	gap: 6px;
+	font-size: 12px;
+	padding: 3px 8px;
+	border-radius: 999px;
+	border: 1px solid ${(p) => (p.$active ? p.theme.color.accent : p.theme.color.border)};
+	background: ${(p) => (p.$active ? `${p.theme.color.accent}33` : "transparent")};
+	color: ${(p) => (p.$active ? p.theme.color.text : p.theme.color.textDim)};
+	&:hover { text-decoration: none; color: ${(p) => p.theme.color.text}; }
+`;
+
+export const MemberMeta = styled.span`
+	font-family: ${(p) => p.theme.font.mono};
+	font-size: 10.5px;
+	color: ${(p) => p.theme.color.textFaint};
+`;

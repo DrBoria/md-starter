@@ -111,27 +111,22 @@ export const lensFor = (mode, rows, pair, expanded = false) => {
 		const shared = (index) => namesIn(rows[index], sites, common);
 		const shares = (index) => shared(index).names.length > 0;
 
-		// THE TONE IS A MONOTONIC FUNCTION OF THE MEASURED SCORE. The signature group
-		// scored this pair (`analysis.signature.score`); a row that corresponds takes
-		// `same` (red, duplicate) when that score is at least half, and `differs`
-		// (green, the text breaks the correspondence) below it. The SAME threshold for
-		// every pair, so a 50% match can never read "more unique" than a 33% one — the
-		// old verdict painted the whole declaration span red regardless of the score,
-		// which is exactly the "33% is a duplicate but 50% is unique?" contradiction.
-		const score = pair?.analysis?.signature?.names?.score ?? (common.length > 0 ? 1 : 0);
-		const tone = score >= 0.5 ? "same" : "differs";
-
+		// THE TONE IS ALWAYS THE MATCHED HUE. One colour logic: a matched lane is RED
+		// whether or not some of its rows differ — a row that breaks the correspondence
+		// gets a strong outline in the SAME hue (the marks), never a second colour. The
+		// only other semantic render is a green one-sided stub, which this lens does not
+		// produce. The score still groups rows (a `break` starts a new run) without
+		// changing the hue.
 		return {
 			keep: (side, index) => expanded || index <= end || shares(index),
 			fragments: true,
 			same: (row, index) => (declared && index <= end && Boolean(row.left) && Boolean(row.right)) || shares(index),
-			verdict: (row, index) =>
-				(declared && index <= end) || rows[index]?.marks?.signature === "same" ? tone : "differs",
+			verdict: () => "same",
 			// The label is the group: consecutive rows of the same part — including a
 			// run of rows that declare the same kind of name — merge into ONE ribbon,
 			// and a change of part starts a new one with a gap between them.
 			group: (side, index) =>
-				`${labelAt(declaration, index) ?? shared(index).label ?? "body"}|${rows[index]?.marks?.signature === "same" ? tone : "differs"}`,
+				`${labelAt(declaration, index) ?? shared(index).label ?? "body"}|${rows[index]?.marks?.signature === "same" ? "match" : "break"}`,
 		};
 	}
 
@@ -156,16 +151,15 @@ export const lensFor = (mode, rows, pair, expanded = false) => {
 	}
 
 	// The AST tab compares the expression tree node by node. A ribbon is therefore
-	// one run of rows that carry the SAME node (`block`, `return`, `if` …) and get
-	// the same verdict from this group — one shape is not glued to the next, so the
-	// reader can name the pair of pieces a ribbon connects instead of guessing
-	// which of the whole body matched which.
+	// one run of rows that carry the SAME node (`block`, `return`, `if` …). Everything
+	// here is a matched correspondence, so it carries the ONE matched hue; a node the
+	// matcher disagrees on starts a new run (a `break`) but never a second colour.
 	return {
 		keep: () => true,
 		fragments: false,
 		same: (row) => astOf(row, "left") !== "" && astOf(row, "left") === astOf(row, "right"),
-		verdict: (row) => (row?.marks?.ast === "differs" ? "differs" : "same"),
-		group: (side, index) => `${astNode(rows[index], side)}|${rows[index]?.marks?.ast === "differs" ? "differs" : "same"}`,
+		verdict: () => "same",
+		group: (side, index) => `${astNode(rows[index], side)}|${rows[index]?.marks?.ast === "differs" ? "break" : "match"}`,
 	};
 };
 

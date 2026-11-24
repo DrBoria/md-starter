@@ -33,6 +33,13 @@ const SORTS = [
 
 const scoreOf = (finding, key) => finding.decision?.signals?.[key]?.score ?? 0;
 
+// A cluster finding names no left/right place of its own: its representative is the
+// first member, and the row shows that real name (never `— vs —`).
+const representativeOf = (finding) => finding.left ?? (Array.isArray(finding.members) && finding.members.length > 0 ? finding.members[0] : null);
+
+// The confidence a row prints: a cluster's own number is its WEAKEST link.
+const rowConfidence = (finding) => finding.clusterConfidence ?? finding.confidence;
+
 /** Every finding in one filterable, sortable table — kind, names, signals, diff link. */
 export const FindingsScreen = ({ data }) => {
 	const [kind, setKind] = useState("all");
@@ -43,6 +50,8 @@ export const FindingsScreen = ({ data }) => {
 
 	const rows = useMemo(() => {
 		const filtered = data.findings.filter((finding) => {
+			// A cluster's pair view is a drill-down of the cluster row, not a finding.
+			if (finding.clusterPair) return false;
 			if (kind !== "all" && finding.kind !== kind) return false;
 			for (const signal of SIGNALS) {
 				const floor = floors[signal.key] ?? 0;
@@ -78,7 +87,7 @@ export const FindingsScreen = ({ data }) => {
 			<PanelHead>
 				<Title>Findings ({rows.length})</Title>
 				<Subtle>
-					of {data.findings.length} · click a row for the diff and the full decision
+					of {data.findings.filter((finding) => !finding.clusterPair).length} · click a row for the diff and the full decision
 				</Subtle>
 			</PanelHead>
 			<SearchBox value={query} onChange={setQuery} placeholder="Filter by name, path or words…" />
@@ -154,15 +163,15 @@ export const FindingsScreen = ({ data }) => {
 								</Badge>
 							</Cell>
 							<Cell>
-								<strong>{finding.left?.name ?? "—"}</strong>
-								<div style={{ color: theme.color.textFaint, fontFamily: theme.font.mono, fontSize: 11.5 }}>{loc(finding.left)}</div>
+								<strong>{representativeOf(finding)?.name ?? "—"}</strong>
+								<div style={{ color: theme.color.textFaint, fontFamily: theme.font.mono, fontSize: 11.5 }}>{loc(representativeOf(finding))}</div>
 							</Cell>
 							<Cell>
-								{finding.right?.name ?? (finding.members ? `${finding.members.length} member(s)` : "—")}
+								{finding.right?.name ?? (finding.members ? `↔ ${finding.members.length} members` : "—")}
 								<div style={{ color: theme.color.textFaint, fontFamily: theme.font.mono, fontSize: 11.5 }}>{finding.right ? loc(finding.right) : ""}</div>
 							</Cell>
 							<Cell>
-								<strong>{conf(finding.confidence)}</strong>
+								<strong>{conf(rowConfidence(finding))}</strong>
 							</Cell>
 							<Cell>
 								<div style={{ display: "flex", flexWrap: "wrap", gap: 3 }}>
@@ -170,8 +179,8 @@ export const FindingsScreen = ({ data }) => {
 								</div>
 							</Cell>
 							<Cell>
-								{finding.hasPair ? (
-									<a href={buildHref("pair", { id: finding.id })}>open diff →</a>
+								{finding.pairId || finding.hasPair || finding.code ? (
+									<a href={buildHref("pair", { id: finding.pairId ?? finding.id })}>{finding.pairId ? "open cluster pair →" : finding.code ? "open body →" : "open diff →"}</a>
 								) : (
 									<span style={{ color: theme.color.textFaint }}>—</span>
 								)}

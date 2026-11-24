@@ -30,6 +30,11 @@ const build = (leftCandidate, rightCandidate) => {
 	const sumOf = (list) => list.reduce((sum, kind) => sum + (weight.get(kind) ?? 1), 0);
 	const value = sumOf(kinds);
 	const total = Math.max(sumOf(left), sumOf(right));
+	// DISPLAY ONLY. This share is the number the page paints for the reader; it is
+	// NOT the score. The engine's control-flow group is `saturate(run)` alone — the
+	// unmatched steps are contra observations there, so a share multiplier here would
+	// double-count them. Kept here so the on-page figure still reads "how much of the
+	// bodies the run covers".
 	const score = combine([saturate(run, RELIABILITY.flow), total === 0 ? 0 : value / total]);
 
 	return {

@@ -2,11 +2,11 @@
 
 import { TIER, DEFAULT_MIN_CLUSTER, MIN_PAIR_FLOOR, CANON_CONF_FLOOR } from "../constants";
 
-import { pascalWords } from "../normalize/words.js";
-import { matchStructure } from "../matcher/structure.js";
-import { matchAst } from "../matcher/tree.js";
-import { matchControlFlow } from "../matcher/control-flow.js";
-import { signatureOf } from "../normalize/subtree.js";
+import { pascalWords } from "../normalize/words";
+import { matchStructure } from "../matcher/structure";
+import { matchAst } from "../matcher/tree";
+import { matchControlFlow } from "../matcher/control-flow";
+import { signatureOf } from "../normalize/subtree";
 
 // Two functions are "mutually similar" (and thus evidence of a missing shared
 // util) only when the composite of the body-shape signals is high. Structure
@@ -49,6 +49,10 @@ const differsOnlyInLiterals = (a, b) => {
 // it reads as a near-copy (the factory family) rather than as coarse-shape noise.
 const pairSimilarity = (a, b) => {
 	if (differsOnlyInLiterals(a, b)) return 0.95;
+	// A TEMPLATE one-liner's static text is its fingerprint. Two templates with
+	// DIFFERENT static text are different operations, however identical their
+	// skeleton — the shape signal saturates on them, so they are not comparable.
+	if (a.tree?.kind === "template" && b.tree?.kind === "template") return 0;
 	const struct = a.tree && b.tree ? matchStructure(a, b).score : 0;
 	const ast = a.ast && b.ast ? matchAst(a, b).score : 0;
 	const flow = a.tree && b.tree ? matchControlFlow(a, b).score : 0;

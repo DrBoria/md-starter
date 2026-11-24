@@ -61,8 +61,10 @@ export const useBoardPointer = ({ emit, chain, focusedRibbon, setFocused, setHov
 	},
 });
 
-/** The ribbon a pointer event is over (its SVG group carries data-ribbon). */
+/** The ribbon a pointer event is over: its SVG group carries data-ribbon; a
+ *  caption in the top layer carries data-caption (it must light the same chain). */
 export const ribbonAt = (target: Element, ribbons: readonly Ribbon[]): Ribbon | null => {
-	const id = target.closest("[data-ribbon]")?.getAttribute("data-ribbon");
+	const owner = target.closest("[data-ribbon]");
+	const id = owner?.getAttribute("data-ribbon") ?? target.closest("[data-caption]")?.getAttribute("data-caption");
 	return id == null ? null : (ribbons.find((r) => r.id === id) ?? null);
 };

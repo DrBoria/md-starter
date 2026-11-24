@@ -15,7 +15,7 @@
 // not a correspondence: two `var:const` with different content are two pieces,
 // not one broken piece.
 
-import { flowRarity } from "../constants";
+import { flowRarity, isInterchangeable } from "../constants";
 
 /** What makes two nodes the same CONSTRUCT (`var:const`, `call:log`). */
 const formOf = (node) => `${node.kind}:${node.keyword ?? node.label ?? ""}`;
@@ -94,9 +94,21 @@ const alignWeighed = (left, right) => {
 	const candidates = [];
 	for (let i = 0; i < left.length; i += 1) {
 		for (let j = 0; j < right.length; j += 1) {
-			if (formOf(left[i]) !== formOf(right[j])) continue;
+			const sameForm = formOf(left[i]) === formOf(right[j]);
+			// Exact form pairs first. When the KINDS differ, an INTERCHANGEABLE pair (a
+			// `for` against a `reduce` call, a `.then` against an `await`) is still a
+			// candidate correspondence — the rewrite is MATCHED, not unmatched. A same
+			// KIND with a different label (a renamed property, different template text)
+			// is NOT a rewrite: it is a differing declaration and must stay unmatched.
+			const rewriteKind = left[i].kind !== right[j].kind && isInterchangeable(left[i].kind, right[j].kind);
+			if (!sameForm && !rewriteKind) continue;
+			// The IDENTITY FLOOR decides EXISTENCE only for a CROSS-KIND rewrite: a `for`
+			// against a `reduce` is a correspondence only when the bodies are close enough.
+			// The SAME FORM at the root is the construct itself — `return:return` is one
+			// correspondence whatever its body holds — so it is always a candidate; the
+			// similarity then sets its PERCENT (a partial duplicate), never whether it exists.
 			const similarity = similarityOf(left[i], right[j], cache);
-			if (similarity < IDENTITY_FLOOR) continue;
+			if (!sameForm && similarity < IDENTITY_FLOOR) continue;
 			candidates.push({ i, j, worth: weightOf(left[i]) * similarity, similarity });
 		}
 	}

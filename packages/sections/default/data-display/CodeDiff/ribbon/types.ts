@@ -55,6 +55,43 @@ export interface RibbonConnector {
 	readonly cy: number;
 }
 
+/** The vertical span a lane sweeps inside the corridor: its waist plus the
+ *  cubic approach runs at the corridor edges. Slot allocation reserves it so
+ *  two lanes never own the same corridor height. */
+export interface RibbonSwept {
+	readonly top: number;
+	readonly bottom: number;
+}
+
+/** A lane's natural vertical facts, INDEPENDENT of any allocation: where its
+ *  plateau wants to sit (`center`), the span its two ends cover, and how thick
+ *  its band is (a label needs room, a red lane is thin, a gap stub hairline). */
+export interface RibbonNatural {
+	/** The plateau's natural centre: the gap Y for a gap-ended lane, else the
+	 *  midpoint of its outer ends. */
+	readonly center: number;
+	/** The block midpoint this lane belongs to, used ONLY for packing order: a
+	 *  gap lane hugs a block so its plateau packs next to that block's lanes;
+	 *  every other lane hugs itself (`hug === center`). */
+	readonly hug: number;
+	/** The topmost end box (the lane's span starts here). */
+	readonly top: number;
+	/** The bottommost end box (the lane's span ends here). */
+	readonly bottom: number;
+	/** The band thickness (label / red / gap). */
+	readonly thickness: number;
+}
+
+/** A caption: its anchor, the corridor it must stay inside, and the fitted
+ *  text. `title` carries the full label when `text` is truncated. */
+export interface RibbonCaption {
+	readonly x: number;
+	readonly y: number;
+	readonly maxWidth: number;
+	readonly text: string;
+	readonly title?: string;
+}
+
 /** A measured ribbon: ONE entity. Its path is a single unbroken strip that
  *  covers its rows and the corridor between them — there are no separate
  *  "bands" or "ends": the ribbon itself is the whole highlight. */
@@ -62,6 +99,10 @@ export interface MeasuredRibbon extends Pick<Ribbon, "id"> {
 	readonly tone: string;
 	readonly label: string | null;
 	readonly connectors: readonly RibbonConnector[];
-	readonly caption: { x: number; y: number } | null;
+	readonly caption: RibbonCaption | null;
 	readonly box: Box | null;
+	/** The full corridor sweep (waist + approaches), null when unmeasured. */
+	readonly swept: RibbonSwept | null;
+	/** The lane's natural vertical facts, before any slot is allocated. */
+	readonly natural: RibbonNatural;
 }

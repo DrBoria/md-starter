@@ -101,6 +101,9 @@ const normalizeOptions = (opts) => {
 		exportPath: o.exportPath || o.catalogPath || "reports/utils-catalog.json",
 		parts: o.parts === true,
 		weights: o.weights && typeof o.weights === "object" ? o.weights : null,
+		// The evidence arithmetic LIMITS (see `constants.EVIDENCE_LIMITS`): overridable
+		// the same way `weights.evidence` is, and handed to the matchers unchanged.
+		limits: o.limits && typeof o.limits === "object" ? o.limits : null,
 		thresholds: o.thresholds && typeof o.thresholds === "object" ? o.thresholds : null,
 		utilsFolder: normalizeFolders(o.utilsFolder || []),
 		include: o.include || [],

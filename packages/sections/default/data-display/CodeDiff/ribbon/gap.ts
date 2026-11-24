@@ -7,6 +7,7 @@
  * its first. Pure facts about row ids — no DOM, no colour.
  */
 import type { MarkRow, MemberLink, Located } from "./model.js";
+import type { AnchorLookup } from "@md/sections/default/data-display/CodeDiff/surface/types.js";
 
 const columnIndex = (columns: readonly string[], id: string): number => Math.max(0, columns.indexOf(id));
 import type { RibbonEnd } from "./types.js";
@@ -83,5 +84,25 @@ export const oneSidedGap = ({ rows, columns, link, left, right, placedOf }: OneS
 	const placedOther = placedOf(otherColumn).filter((id) => otherIds.includes(id));
 
 	return gapEndFor({ ownLine, placedOwn: placedOf(ownColumn), placedOther, otherColumn });
+};
+
+/**
+ * The inter-line gap Y a gap end names on its own column: `after` a row → the
+ * gap BELOW that row, `before` → the gap ABOVE it. Null when the anchor row is
+ * not on screen. This is the only fact a one-ended ribbon needs to place its
+ * synthetic thin second end — it is geometry data, not a second ribbon shape.
+ */
+export const gapYOf = (end: RibbonEnd, lookup: AnchorLookup): number | null => {
+	const gap = end.gap;
+	if (gap === undefined) return null;
+	if (gap.after !== undefined) {
+		const box = lookup(end.column, String(gap.after));
+		if (box !== null) return box.bottom + 1;
+	}
+	if (gap.before !== undefined) {
+		const box = lookup(end.column, String(gap.before));
+		if (box !== null) return box.top - 1;
+	}
+	return null;
 };
 

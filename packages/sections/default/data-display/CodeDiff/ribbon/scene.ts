@@ -23,16 +23,32 @@ const chainKeys = (ribbon: Ribbon): Set<string> => {
 	return keys;
 };
 
+/** Every placed row id per column — the blocks a lone member hugs. Built from
+ *  ALL ribbons' ends (include the ribbon being measured: its own rows sit on
+ *  its own column, so they never pollute the opposite column's block). */
+const placedOf = (ribbons: readonly Ribbon[]): Map<string, string[]> => {
+	const placed = new Map<string, string[]>();
+	for (const ribbon of ribbons) {
+		for (const end of ribbon.ends ?? []) {
+			const rows = placed.get(end.column) ?? [];
+			for (const id of end.rows ?? []) rows.push(String(id));
+			placed.set(end.column, rows);
+		}
+	}
+	return placed;
+};
+
 /** Measure every ribbon, then allocate one corridor slot per lane. */
 const placeAll = (ctx: RibbonContext): Positioned[] => {
+	const placed = placedOf(ctx.ribbons);
 	const natural: { ribbon: Ribbon; shape: MeasuredRibbon }[] = [];
 	for (const ribbon of ctx.ribbons) {
-		const shape = measureRibbon({ ribbon, columns: ctx.columnBoxes, lookup: ctx.lookup, rowHeight: ctx.rowHeight });
+		const shape = measureRibbon({ ribbon, columns: ctx.columnBoxes, lookup: ctx.lookup, rowHeight: ctx.rowHeight, placed });
 		if (shape !== null) natural.push({ ribbon, shape });
 	}
-	// ONE LANE, ONE SLOT: crowded corridors shift a lane's waist (and its
-	// caption) down between rows; ends never leave their rows.
-	return positionRibbons(natural, ctx.columnBoxes, (ribbon, shift) => measureRibbon({ ribbon, columns: ctx.columnBoxes, lookup: ctx.lookup, rowHeight: ctx.rowHeight, shift }));
+	// ONE LANE, ONE SLOT: crowded corridors pack a lane's plateau (and its
+	// caption) into a bounded band between rows; ends never leave their rows.
+	return positionRibbons(natural, (ribbon, shift, thickness) => measureRibbon({ ribbon, columns: ctx.columnBoxes, lookup: ctx.lookup, rowHeight: ctx.rowHeight, placed, shift, thickness }), ctx.rowHeight);
 };
 
 /** A hovered group header's member hints — corridor lanes, never over the

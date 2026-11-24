@@ -27,23 +27,46 @@ const calledNames = (text) => {
 	return [...names];
 };
 
-// Index of every parsed function, by file: `relPath -> Map<name, {line,endLine}>`.
+// Index of every parsed function, by file: `relPath -> Map<name, entries[]>`.
+// The list is a list because a name is not unique inside a file — two anonymous
+// arrows on the same line share a name — and the report must be able to resolve
+// the exact one a place names.
 const buildIndex = (candidates) => {
 	const index = new Map();
 	for (const candidate of candidates ?? []) {
 		if (!candidate.path || !candidate.name) continue;
 		if (!index.has(candidate.path)) index.set(candidate.path, new Map());
 		const byName = index.get(candidate.path);
-		const previous = byName.get(candidate.name);
-		// The first declaration wins — overloads resolve to the same body.
-		if (!previous) byName.set(candidate.name, { line: candidate.line, endLine: candidate.endLine ?? candidate.line });
+		const entry = { line: candidate.line, endLine: candidate.endLine ?? candidate.line, column: candidate.column ?? null };
+		const list = byName.get(candidate.name);
+		if (list) list.push(entry);
+		else byName.set(candidate.name, [entry]);
 	}
 
 	return index;
 };
 
+// The entry that matches a place: the exact column first (two anonymous arrows
+// on one line share a name), then the line, then the first declaration — the
+// first wins for overloads, which resolve to the same body.
+const entryOf = (index, place) => {
+	if (!index || !place?.path || !place?.name) return null;
+	const list = index.get(place.path)?.get(place.name);
+	if (!list || list.length === 0) return null;
+	if (place.column != null) {
+		const exact = list.find((entry) => entry.column === place.column);
+		if (exact) return exact;
+	}
+	if (place.line != null) {
+		const byLine = list.find((entry) => entry.line === place.line);
+		if (byLine) return byLine;
+	}
+
+	return list[0];
+};
+
 const spanFor = (index, relPath, name, source, repoRoot) => {
-	const entry = index.get(relPath)?.get(name);
+	const entry = index.get(relPath)?.get(name)?.[0];
 	if (!entry) return null;
 
 	return source.spanOf(path.resolve(repoRoot, relPath), entry.line, entry.endLine);
@@ -71,4 +94,4 @@ const expansionsFor = ({ leftPath, rightPath, leftText, index, source, repoRoot,
 	return out.sort((a, b) => Number(b.identical) - Number(a.identical) || a.name.localeCompare(b.name));
 };
 
-export {  buildIndex, calledNames, expansionsFor  };
+export {  buildIndex, entryOf, calledNames, expansionsFor  };

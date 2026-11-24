@@ -14,30 +14,32 @@ import { FLOW_KINDS } from "../constants";
 // when the expressions inside differ.
 // ---------------------------------------------------------------------------
 
-// The skeleton keeps its CONTEXT: a call inside `try` is not the call outside it.
-// Each step is written `try>if/call` — the enclosing flow blocks, then the block
-// itself — so two steps are the same step only in the same place of the shape.
-// A DECLARATION carries its KEYWORD: `const x` and `let x` are different steps,
-// and the shape says so instead of calling both `var`.
+// A step is the SAME FACT structure compares: the bare tree kind (`call`) or, for
+// a declaration, kind plus KEYWORD (`var:const`). The enclosing blocks do NOT
+// prefix the key — that is display context only (`path`, below), because two steps
+// are the same step wherever they sit in the shape. This is the one vocabulary:
+// structure, AST and control flow all name a fact this way.
 const stepKindOf = (tree) => (typeof tree.keyword === "string" ? `${tree.kind}:${tree.keyword}` : tree.kind);
 
-const flowSteps = (tree, stack = [], out = [], depth = 0) => {
+const flowSteps = (tree, stack = [], out = []) => {
 	if (!tree) return out;
-	// A NESTED function is a different flow: its `return` is not this body's return, and a
-	// call inside a callback is not a step of the body that merely passes the callback.
-	// The skeleton is the order of THIS body, so an inner function is not walked at all.
-	if (tree.kind === "func" && depth > 0) return out;
+	// The WHOLE body is walked, nested/callback function bodies included — exactly as
+	// structure's `sitesOf` walks the whole tree. A `.then(fn)` chain carries its
+	// branch/return skeleton INSIDE the callback; skipping it dropped those steps from
+	// the parent's sequence and made a `.then` copy look like it did almost nothing.
 	const isFlow = FLOW_KINDS.has(tree.kind);
 	const kind = stepKindOf(tree);
 	if (isFlow) out.push({ kind, path: stack.join(">"), line: tree.start ?? null, column: tree.column ?? null, columnEnd: tree.columnEnd ?? null, endLine: tree.endLine ?? null });
 	const isScope = tree.kind === "func";
 	const next = isFlow ? [...stack, kind] : isScope ? [...stack, "fn"] : stack;
-	for (const child of tree.children ?? []) flowSteps(child, next, out, depth + 1);
+	for (const child of tree.children ?? []) flowSteps(child, next, out);
 
 	return out;
 };
 
-const flowSequence = (tree) => flowSteps(tree).map((step) => `${step.path}/${step.kind}`);
+// The matching key is the bare step kind — `path` is display only and never
+// participates in matching.
+const flowSequence = (tree) => flowSteps(tree).map((step) => step.kind);
 
 // The same walk, keeping WHERE each step is written. Same order, same lengths as
 // `flowSequence`: the n-th token and the n-th site are the same step, so the text

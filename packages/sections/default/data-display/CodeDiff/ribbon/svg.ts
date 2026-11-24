@@ -64,30 +64,47 @@ export interface RibbonGroupArgs {
 	readonly ribbon: Ribbon;
 	readonly shape: MeasuredRibbon;
 	readonly tone: ToneApi;
-	readonly theme: ThemeInterface;
 	readonly hot: boolean;
 }
 
-/** One ribbon's group: its connectors and its caption, in one shade. */
-export const ribbonGroup = ({ ribbon, shape, tone, theme, hot }: RibbonGroupArgs): SVGGElement => {
+/** One ribbon's group: its connectors, in one shade. Captions live in their
+ *  own TOP layer (see captionGroup) so no later ribbon paints over them. */
+export const ribbonGroup = ({ ribbon, shape, tone, hot }: RibbonGroupArgs): SVGGElement => {
 	const fill = hot ? tone.hotOf(ribbon) : tone.fillOf(ribbon);
 	const group = document.createElementNS(NS, "g");
 	group.setAttribute("data-ribbon", shape.id);
 	group.setAttribute("data-hot", hot ? "true" : "false");
 	for (const connector of shape.connectors) group.append(pathOf(connector.path, fill));
-	if (shape.caption !== null && shape.label !== null) {
-		const text = document.createElementNS(NS, "text");
-		text.setAttribute("x", String(shape.caption.x));
-		text.setAttribute("y", String(shape.caption.y));
-		text.setAttribute("text-anchor", "middle");
-		text.setAttribute("font-size", "10");
-		text.setAttribute("font-family", theme.font.family.text);
-		text.setAttribute("fill", hot ? theme.colors.sectionContent : (theme.colors.status?.dim?.content ?? theme.colors.sectionContent));
-		text.setAttribute("data-caption", shape.id);
-		text.textContent = shape.label;
-		group.append(text);
-	}
 	return group;
+};
+
+export interface CaptionGroupArgs {
+	readonly shape: MeasuredRibbon;
+	readonly theme: ThemeInterface;
+	readonly hot: boolean;
+}
+
+/** A ribbon's caption: a top-layer text with a clamped, possibly truncated
+ *  label. The full label is a <title> child when truncated (hover tooltip).
+ *  `data-caption` keeps hover-chain resolution working from the caption. */
+export const captionGroup = ({ shape, theme, hot }: CaptionGroupArgs): SVGElement | null => {
+	if (shape.caption === null || shape.label === null) return null;
+	const caption = shape.caption;
+	const text = document.createElementNS(NS, "text");
+	text.setAttribute("x", String(caption.x));
+	text.setAttribute("y", String(caption.y));
+	text.setAttribute("text-anchor", "middle");
+	text.setAttribute("font-size", "10");
+	text.setAttribute("font-family", theme.font.family.text);
+	text.setAttribute("fill", hot ? theme.colors.sectionContent : (theme.colors.status?.dim?.content ?? theme.colors.sectionContent));
+	text.setAttribute("data-caption", shape.id);
+	text.textContent = caption.text;
+	if (caption.title !== undefined) {
+		const title = document.createElementNS(NS, "title");
+		title.textContent = caption.title;
+		text.append(title);
+	}
+	return text;
 };
 
 /** Ensure a layer group exists inside the SVG, creating it once. */
@@ -100,17 +117,20 @@ export const layerGroup = (svg: SVGSVGElement, current: SVGGElement | null): SVG
 
 export interface CommitArgs {
 	readonly svg: SVGSVGElement;
-	readonly layers: { hints: SVGGElement | null; ribbons: SVGGElement | null };
+	readonly layers: { hints: SVGGElement | null; ribbons: SVGGElement | null; captions: SVGGElement | null };
 	readonly scene: Scene;
 	readonly ctx: RibbonContext;
 	readonly theme: ThemeInterface;
 }
 
-/** Commit a whole scene to the SVG: corridor hints, then the ribbons. */
-export const commitScene = ({ svg, layers, scene, ctx, theme }: CommitArgs): { hints: SVGGElement; ribbons: SVGGElement } => {
+/** Commit a whole scene to the SVG: corridor hints, then the ribbons, then the
+ *  captions in a TOP layer — every caption paints after every ribbon path. */
+export const commitScene = ({ svg, layers, scene, ctx, theme }: CommitArgs): { hints: SVGGElement; ribbons: SVGGElement; captions: SVGGElement } => {
 	const hints = layerGroup(svg, layers.hints);
 	hints.replaceChildren(...scene.hints);
 	const ribbons = layerGroup(svg, layers.ribbons);
-	ribbons.replaceChildren(...scene.measured.map(({ ribbon, shape }) => ribbonGroup({ ribbon, shape, tone: ctx.tone, theme, hot: ctx.hotRibbon === ribbon.id })));
-	return { hints, ribbons };
+	ribbons.replaceChildren(...scene.measured.map(({ ribbon, shape }) => ribbonGroup({ ribbon, shape, tone: ctx.tone, hot: ctx.hotRibbon === ribbon.id })));
+	const captions = layerGroup(svg, layers.captions);
+	captions.replaceChildren(...scene.measured.map(({ shape }) => captionGroup({ shape, theme, hot: ctx.hotRibbon === shape.id })).filter((node): node is SVGElement => node !== null));
+	return { hints, ribbons, captions };
 };

@@ -182,29 +182,56 @@ const correspondencesOf = (pair, key = "connections") => {
 
 	for (const conn of pair?.[key] ?? []) {
 		const marks = conn.marks ?? [];
-		// STRUCTURE Pairs its constructs: the range a lane holds on the left and the range it
-		// holds on the right are the same construct, so each is the other's twin.
-		if (key === "structureConnections") {
-			const left = marks.filter((mark) => mark.column === "0");
-			const right = marks.filter((mark) => mark.column === "1");
-			for (let index = 0; index < Math.min(left.length, right.length); index += 1) {
-				const a = left[index];
-				const b = right[index];
-				if (a === undefined || b === undefined) continue;
-				a.twin = { column: b.column, line: b.line, from: b.from, to: b.to };
-				b.twin = { column: a.column, line: a.line, from: a.from, to: a.to };
-			}
+		// EVERY LANE PAIRS ITS CONSTRUCTS THE SAME WAY: the range a lane holds on the left
+		// and the range it holds on the right are the same construct, so each is the
+		// other's twin. This is not a structure-only rule — a return expression, a type
+		// and a construct all correspond range to range.
+		const left = marks.filter((mark) => mark.column === "0");
+		const right = marks.filter((mark) => mark.column === "1");
+		for (let index = 0; index < Math.min(left.length, right.length); index += 1) {
+			const a = left[index];
+			const b = right[index];
+			if (a === undefined || b === undefined) continue;
+			a.twin = { column: b.column, line: b.line, from: b.from, to: b.to };
+			b.twin = { column: a.column, line: a.line, from: a.from, to: a.to };
+		}
+		// A lane carries the RANGES it is about, so the board can underline the exact
+		// occurrence instead of washing the row. The signature lanes name rows and shared
+		// names; the ranges of those names come with the pair (`names.sites`), one per
+		// end, and are attached here — the page never searches a row for a word.
+		const laneMarks = marks.length > 0 ? marks : key === "connections" ? nameRangesOf(pair, conn) : [];
+		// ONE LANE, MANY RIBBONS. Every lane carries its correspondence as a SEGMENT
+		// LIST, whatever group it belongs to. Each segment is contiguous on both sides,
+		// so the board draws a ribbon per segment and the lines BETWEEN two matched rows
+		// stay unpainted; where the correspondence diverges it branches.
+		//
+		// A segment with ONE side empty is green: the same arc, ending in an empty line.
+		const segments = Array.isArray(conn.segments) && conn.segments.length > 0 ? conn.segments : null;
+		// The builders emit `diff` for a one-sided member; the target board's contract theme
+		// names that green status `differs`.
+		const tone = conn.tone === "diff" ? "differs" : "same";
+		if (segments !== null) {
+			segments.forEach((segment, index) => {
+				// ONE LANE, ONE LABEL. Every ribbon of the lane carries the SAME label text,
+				// so no segment after the first is an anonymous thin ribbon.
+				const id = segments.length === 1 ? conn.connectionId : `${conn.connectionId}#${index + 1}`;
+				// A one-sided member keeps only the end it has: one end is what tells the
+				// board to draw the arc into an empty line instead of a corridor.
+				const ends = [
+					{ column: "0", items: segment.left ?? [] },
+					{ column: "1", items: segment.right ?? [] },
+				].filter((end) => end.items.length > 0);
+				connections.push({ id, tone, label: conn.label, ends, marks: laneMarks });
+				for (const end of ends) for (const item of end.items) chosen.add(`${end.column}\u0000${item}`);
+			});
+			continue;
 		}
 		connections.push({
 			id: conn.connectionId,
-			tone: "same",
+			tone,
 			label: conn.label,
 			ends: conn.ends.map((end) => ({ column: end.column, items: end.items })),
-			// A lane carries the RANGES it is about, so the board can underline the exact
-			// occurrence instead of washing the row. The signature lanes name rows and shared
-			// names; the ranges of those names come with the pair (`names.sites`), one per
-			// end, and are attached here — the page never searches a row for a word.
-			marks: marks.length > 0 ? marks : key === "connections" ? nameRangesOf(pair, conn) : [],
+			marks: laneMarks,
 		});
 		for (const end of conn.ends) for (const id of end.items) chosen.add(`${end.column}\u0000${id}`);
 	}
@@ -329,12 +356,16 @@ const SIDES = ["left", "right"];
 
 const buildTree = (node, inherited, counter) => {
 	if (!Array.isArray(node)) return null;
-	const [kind, , block, kids, start, , syntax, column, columnEnd, matched] = node;
+	const [kind, , block, kids, start, end, syntax, column, columnEnd, matched] = node;
 	const ownBlock = typeof block === "number" ? block : -1;
 	const record = {
 		id: `n${counter.at}`,
+		khind: String(kind),
 		kind: String(syntax ?? kind),
 		line: String(start ?? ""),
+		// The row a MULTI-LINE construct closes on. Its closing bracket is part of the
+		// construct, so the lane marks it on that row too — and nowhere in between.
+		endLine: typeof end === "number" ? String(end) : null,
 		ownBlock,
 		block: ownBlock >= 0 ? ownBlock : inherited,
 		matched: matched === 1,
@@ -392,7 +423,9 @@ export const astMatchOf = (pair) =>
 			// was a count nobody could use.
 			text: block.percent === null ? block.form : `${block.form} · ${block.percent}%`,
 		})),
-		...(pair?.analysis?.ast?.unmatched ?? []).map((block) => ({ id: `m:${block.index}`, text: block.form })),
+		// A ONE-SIDED piece has no counterpart, so it has no MATCH row: it exists on one side
+		// only, and its green stub lane is its whole statement.
+		...(pair?.analysis?.ast?.unmatched ?? []).filter((block) => block.oneSided !== true).map((block) => ({ id: `m:${block.index}`, text: block.form })),
 	];
 
 const astColumnsOf = (list, pair, chosen, marksAtFor) => {
@@ -431,31 +464,56 @@ const astColumnsOf = (list, pair, chosen, marksAtFor) => {
  * `call:toLowerCase` lit three columns and the duplicate on the right stayed dark — a
  * "duplicates" screen where the duplicate cannot be seen.
  *
- * `marks` are the ranges of every MATCHED node in the block's subtree, so a lane
- * underlines the whole construction it is about (`if` plus its body), never a bare row.
+ * `marks` are the ranges of the construct's OWN head — the root node's token (plus the
+ * closing bracket on its row for a multi-row object/array/pattern). NOT its descendants:
+ * a descendant has its own lane, so hovering a word lights the narrowest construct that
+ * writes it instead of the function around it.
  */
+// The kinds whose `columnEnd` is the CLOSING bracket, possibly on another row: their own
+// head is two ranges (opening on the start row, closing on the end row). Everything else
+// is marked by its own token on its start row.
+const BRACED_HEADS = new Set(["object", "array", "var-destr"]);
+
+const headSpans = (root) => {
+	const braced = BRACED_HEADS.has(root.khind) && root.endLine !== null && root.endLine !== root.line;
+
+	return braced;
+};
+
+const headMarksOf = (root, column) => {
+	if (root.from === null || root.to === null || root.line === "") return [];
+	const marks = headSpans(root)
+		? [
+				{ column, line: root.line, from: root.from, to: root.from + 1 },
+				{ column, line: String(root.endLine), from: root.to - 1, to: root.to },
+			]
+		: [{ column, line: root.line, from: root.from, to: root.to }];
+
+	return marks.filter((mark) => mark.to > mark.from);
+};
+
+const headLinesOf = (root) => {
+	const lines = [root.line];
+	if (headSpans(root)) lines.push(String(root.endLine));
+
+	return lines.filter((line) => line !== "");
+};
+
 const astConnectionsOf = (pair) => {
 	// The pieces that were compared and did not correspond: they get a lane too, in the
 	// `differs` tone and with no number — they are in no percentage, but their rows are on
 	// the board and silence about them read as a bug.
 	const unmatched = new Set((pair?.analysis?.ast?.unmatched ?? []).map((block) => block.index));
-	// Per side: which block a construct belongs to, and the nodes under it.
+	// Per side: which block a construct belongs to. The lane marks the construct's OWN
+	// head, never its descendants — a descendant has its own lane.
 	const sides = [0, 1].map((side) => {
 		const byBlock = new Map();
 		eachNode(astRootOf(pair, side), (node) => {
 			if (node.ownBlock < 0) return;
-			byBlock.set(node.ownBlock, { root: node, nodes: [], all: [] });
+			byBlock.set(node.ownBlock, node);
 		});
-		// A block's ranges are its whole matched SUBTREE, so the row underlines the piece
-		// and not only its first token.
-		for (const entry of byBlock.values()) {
-			eachNode(entry.root, (node) => {
-				entry.all.push(node);
-				if (node.matched) entry.nodes.push(node);
-			});
-		}
 
-		return { side, codeColumn: side === 0 ? "0" : "4", treeColumn: side === 0 ? "1" : "3", byBlock };
+		return { codeColumn: side === 0 ? "0" : "4", treeColumn: side === 0 ? "1" : "3", byBlock };
 	});
 
 	const rows = [];
@@ -464,22 +522,31 @@ const astConnectionsOf = (pair) => {
 	for (const block of [...blocks].sort((a, b) => a - b)) {
 		const ends = [];
 		const marks = [];
+		const codeLines = { "0": [], "4": [] };
+		let sideCount = 0;
 		for (const { codeColumn, treeColumn, byBlock } of sides) {
-			const entry = byBlock.get(block);
-			// An unpaired block exists on one side only: that side's ends are the whole lane.
-			if (entry === undefined) continue;
-			// A piece that did not correspond may have no matched node at all — the lane then
-			// covers the rows it was written on, because that is what the reader has to see.
-			const covered = entry.nodes.length > 0 ? entry.nodes : entry.all;
-			const lines = [...new Set(covered.filter((node) => node.line !== "").map((node) => node.line))];
-			for (const node of entry.nodes) {
-				if (node.from === null || node.to === null || node.line === "") continue;
-				marks.push({ column: codeColumn, line: node.line, from: node.from, to: node.to });
+			const root = byBlock.get(block);
+			// An unpaired block exists on one side only: that side's head is the whole lane.
+			if (root === undefined) continue;
+			sideCount += 1;
+			marks.push(...headMarksOf(root, codeColumn));
+			const lines = headLinesOf(root);
+			if (lines.length > 0) {
+				ends.push({ column: codeColumn, items: lines });
+				codeLines[codeColumn].push(...lines);
 			}
-			if (lines.length > 0) ends.push({ column: codeColumn, items: lines });
-			ends.push({ column: treeColumn, items: [entry.root.id] });
+			ends.push({ column: treeColumn, items: [root.id] });
 		}
 		if (ends.length === 0) continue;
+		// ONE SHAPE FOR EVERY LANE — one-sided or not: the block's own head rows per side
+		// as a segment. A green stub is the SAME shape with one side empty.
+		const segments = [{ left: codeLines["0"], right: codeLines["4"] }];
+		if (sideCount === 1) {
+			const column = codeLines["0"].length > 0 ? "0" : "4";
+			if (codeLines[column].length === 0) continue;
+			rows.push({ id: `b:${block}:stub`, tone: "differs", label: null, ends: [{ column, items: codeLines[column] }], marks, segments });
+			continue;
+		}
 		ends.push({ column: "2", items: [`m:${block}`] });
 		// ONE BLOCK, ONE DUPLICATE: the range in the left code column and its range in the
 		// right one are the same construct, so each carries the other and a hover lights both.
@@ -492,7 +559,7 @@ const astConnectionsOf = (pair) => {
 			a.twin = { column: b.column, line: b.line, from: b.from, to: b.to };
 			b.twin = { column: a.column, line: a.line, from: a.from, to: a.to };
 		}
-		rows.push({ id: `b:${block}`, tone: unmatched.has(block) ? "differs" : "same", label: null, ends, marks });
+		rows.push({ id: `b:${block}`, tone: unmatched.has(block) ? "differs" : "same", label: null, ends, marks, segments });
 	}
 
 	return rows;
@@ -526,7 +593,9 @@ export const PairDiff = ({ rows, pair, reveal = false, onReveal, corridor = 220,
 		for (const mark of conn.marks ?? []) {
 			const markKey = `${mark.column}\u0000${mark.line}`;
 			const list = laneMarks.get(markKey) ?? [];
-			list.push({ from: mark.from, to: mark.to });
+			// `strong` is the DIFFERENCE channel: the SAME hue, outlined — never a second
+			// colour over a `same` row.
+			list.push({ from: mark.from, to: mark.to, ...(mark.strong === true ? { strong: true } : {}) });
 			laneMarks.set(markKey, list);
 		}
 	}
@@ -594,6 +663,9 @@ export const PairDiff = ({ rows, pair, reveal = false, onReveal, corridor = 220,
 		tone: "same",
 		label: null,
 		ends: [{ column: "0", items: [String(step.left)] }, { column: "2", items: [step.id] }, { column: "1", items: [String(step.right)] }],
+		// ONE SHAPE: a single-pair segment. The middle-column number is extra context,
+		// but the correspondence itself is the same pair every other lane carries.
+		segments: [{ left: [String(step.left)], right: [String(step.right)] }],
 		marks: flowStepMarks.get(step.id) ?? [],
 	}));
 	for (const step of numbers) chosen.add(`2\u0000${step.id}`);
@@ -644,7 +716,11 @@ export const PairDiff = ({ rows, pair, reveal = false, onReveal, corridor = 220,
 
 	// The legacy adapter turns the domain's columns/connections/blocks into the
 	// board's rows/ribbons; the theme carries the semantic colours.
-	const adapted = adaptLegacyBoard({ columns, connections: astLinks ?? (mode === "controlFlow" ? flowConnections : connections), blocks: [] });
+	// Control flow keeps its middle numbering column; the UNMATCHED steps join it as
+	// the same green arcs into an empty line every other group uses — `connections`
+	// already carries them for this tab (laneKey is `controlFlowConnections`).
+	const flowRibbons = mode === "controlFlow" ? [...flowConnections, ...connections.filter((conn) => conn.tone === "differs")] : connections;
+	const adapted = adaptLegacyBoard({ columns, connections: astLinks ?? (mode === "controlFlow" ? flowRibbons : connections), blocks: [] });
 	const contractTheme = buildContractTheme();
 
 	return (

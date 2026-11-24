@@ -170,7 +170,7 @@ const createRule = () => {
 						}
 						if (!canSeeCanon(relPath, canon.path, config.utilsFolder, config.compareAll)) continue;
 						const normCanon = normalizeCanon(canon, config);
-						const signals = matchSignals(candidate, normCanon, { reliability: config.weights?.evidence });
+										const signals = matchSignals(candidate, normCanon, { reliability: config.weights?.evidence, limits: config.limits });
 						const decision = decide(candidate, normCanon, { signals, weights: config.weights, thresholds: config.thresholds });
 						pairs.push({ canon: normCanon, signals, decision });
 					}

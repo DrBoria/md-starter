@@ -13,6 +13,7 @@ import { describeComp } from "./errorTypes";
 import { TIER_LABEL, signalOf } from "./errorTypes/vocabulary/labels";
 import { describe as describeMatchers } from "./matchers";
 import { KIND, TIER, SIDE, TONE } from "../constants";
+import { candidateIndex, lookupCandidate } from "../normalize/candidate";
 
 import { takeNotices } from "./notices";
 
@@ -73,9 +74,9 @@ const verdictRows = (rows) =>
 // The same four explanations the page draws, as markdown: what the signature
 // table, the construct table, the step alignment and the two trees show. Without
 // them "confidence 0.66" is a number nobody can check in a terminal.
-const matcherBlocks = (candidates, finding) => {
-	const left = candidates.get(`${finding.left?.path}#${finding.left?.name}`);
-	const right = candidates.get(`${finding.right?.path}#${finding.right?.name}`);
+const matcherBlocks = (index, finding) => {
+	const left = lookupCandidate(index, finding.left);
+	const right = lookupCandidate(index, finding.right);
 	const blocks = describeMatchers(left, right);
 	if (blocks.length === 0) return [];
 
@@ -93,7 +94,7 @@ const matcherBlocks = (candidates, finding) => {
 // ONE finding, ONE block: the verdict sentence, every reason, each matcher's own
 // lines, the repair. Both the markdown report and the HTML page print this — the
 // page does not re-word it, so the two cannot drift apart.
-const findingBlock = (f, candidates = new Map()) => {
+const findingBlock = (f, index = candidateIndex([])) => {
 	const lines = [`- **${f.left?.name ?? "—"}** — ${f.message}`];
 	// The four "agrees at …" sentences were four lines of the same fact. One line
 	// states every score; the group sections below say WHAT was compared.
@@ -101,7 +102,7 @@ const findingBlock = (f, candidates = new Map()) => {
 	if (scores.length > 0) lines.push(`  scores  ${scores.join("  ·  ")}`);
 	// Gates are not scores: a veto says WHY the pair cannot be a copy, so it stays.
 	for (const why of f.decision?.why ?? []) if (why.tone === TONE.Veto) lines.push(`  ! ${why.text}`);
-	lines.push(...matcherBlocks(candidates, f));
+	lines.push(...matcherBlocks(index, f));
 	lines.push(`  **Fix** — ${f.fix?.text ?? ""}`);
 
 	return lines;
@@ -110,7 +111,7 @@ const findingBlock = (f, candidates = new Map()) => {
 // The same block, plus the row the table carries above it: the id, the two names
 // with their locations, the confidence and the signal that decided it. This is
 // the whole console entry for one finding, as a single string.
-const findingText = (f, candidates = new Map()) => {
+const findingText = (f, index = candidateIndex([])) => {
 	const top = f.decision ? f.decision.signals.reduce((best, s) => (s.contribution > best.contribution ? s : best), f.decision.signals[0]) : null;
 	const head = [
 		`\`${f.id}\``,
@@ -119,10 +120,10 @@ const findingText = (f, candidates = new Map()) => {
 		"",
 	];
 
-	return [...head, ...findingBlock(f, candidates)].join("\n");
+	return [...head, ...findingBlock(f, index)].join("\n");
 };
 
-const renderTier = (tier, findings, candidates = new Map()) => {
+const renderTier = (tier, findings, index = candidateIndex([])) => {
 	const rows = findings.filter((f) => f.kind === tier).sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0));
 	if (rows.length === 0) return [];
 
@@ -132,7 +133,7 @@ const renderTier = (tier, findings, candidates = new Map()) => {
 	lines.push(...table(["Id", "Local util", "Location", "Canonical", "Canonical location", "Confidence", "Top signal", "Fix"], verdictRows(rows)));
 	lines.push("### Why each one matched");
 	lines.push("");
-	for (const f of rows) lines.push(...findingBlock(f, candidates));
+	for (const f of rows) lines.push(...findingBlock(f, index));
 	lines.push("");
 
 	return lines;
@@ -224,7 +225,7 @@ const renderUtilsReport = (comp, verbose, notices = takeNotices()) => {
 	const lines = [];
 
 	lines.push(...renderHeader(comp, findings, topPairs));
-	const candidates = new Map([...(comp.appUtils ?? []), ...(comp.canonUtils ?? [])].map((candidate) => [`${candidate.path}#${candidate.name}`, candidate]));
+	const candidates = candidateIndex([...(comp.appUtils ?? []), ...(comp.canonUtils ?? [])]);
 	lines.push(...renderTier(TIER.Duplicate, topPairs, candidates));
 	lines.push(...renderTier(TIER.Similar, topPairs, candidates));
 	lines.push(...renderParts(findings.filter((f) => f.kind === KIND.Part)));

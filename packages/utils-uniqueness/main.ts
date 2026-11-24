@@ -207,7 +207,7 @@ const matchPairs = (appUtils, canonUtils, config) => {
 			if (canon.path === app.path && (sameNesting(app.name, canon.name) || overlaps(app, canon))) continue;
 			if (!canSeeCanon(app.path, canon.path, config.utilsFolder, config.compareAll)) continue;
 			if (log.enabled()) log.stage("matcher:before", { app: { name: app.name, path: app.path }, canon: { name: canon.name, path: canon.path } });
-			const signals = matchSignals(app, canon, { reliability: config.weights?.evidence });
+			const signals = matchSignals(app, canon, { reliability: config.weights?.evidence, limits: config.limits });
 			if (log.enabled()) log.stage("matcher:after", { app: { name: app.name, path: app.path }, canon: { name: canon.name, path: canon.path }, signals });
 			const decision = decide(app, canon, { signals, weights: config.weights, thresholds: config.thresholds });
 			if (log.enabled()) log.stage("decision:after", { app: { name: app.name, path: app.path }, canon: { name: canon.name, path: canon.path }, confidence: decision.confidence, tier: decision.tier, isDuplicate: decision.isDuplicate });
@@ -258,7 +258,7 @@ const matchAppPairs = (appUtils, config, trashSet) => {
 			// Two trash members still pair (they form a "trash cluster").
 			if (trashSet && (trashSet.has(a) !== trashSet.has(b))) continue;
 			if (log.enabled()) log.stage("matcher:before", { app: { name: a.name, path: a.path }, peer: { name: b.name, path: b.path } });
-			const signals = matchSignals(a, b, { reliability: config.weights?.evidence });
+			const signals = matchSignals(a, b, { reliability: config.weights?.evidence, limits: config.limits });
 			if (log.enabled()) log.stage("matcher:after", { app: { name: a.name, path: a.path }, peer: { name: b.name, path: b.path }, signals });
 			const decision = decide(a, b, { signals, weights: config.weights, thresholds: config.thresholds });
 			if (log.enabled()) log.stage("decision:after", { app: { name: a.name, path: a.path }, peer: { name: b.name, path: b.path }, confidence: decision.confidence, tier: decision.tier, isDuplicate: decision.isDuplicate });
@@ -381,9 +381,9 @@ const collectParts = (appFiles, canonUtils, config) => {
 	const rows = [];
 	for (const { file, rel } of appFiles) {
 		for (const { part, best, alt } of findParts(file, rel, canonUtils, config)) {
-			const suggestions = [{ util: best.canon.name, path: best.canon.path, confidence: best.decision.confidence, reason: best.decision.reason }];
-			if (alt) suggestions.push({ util: alt.canon.name, path: alt.canon.path, confidence: alt.decision.confidence, reason: alt.decision.reason });
-			rows.push({ owner: part.owner, tag: part.rootTag, path: rel, line: part.line, endLine: part.endLine, suggestions });
+			const suggestions = [{ util: best.canon.name, path: best.canon.path, line: best.canon.line ?? null, column: best.canon.column ?? null, confidence: best.decision.confidence, reason: best.decision.reason }];
+			if (alt) suggestions.push({ util: alt.canon.name, path: alt.canon.path, line: alt.canon.line ?? null, column: alt.canon.column ?? null, confidence: alt.decision.confidence, reason: alt.decision.reason });
+			rows.push({ owner: part.owner, tag: part.rootTag, path: rel, line: part.line, endLine: part.endLine, column: part.column ?? null, suggestions });
 		}
 	}
 	return rows;

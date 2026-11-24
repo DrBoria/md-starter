@@ -5,13 +5,17 @@ import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/types.
  *
  * A two-column connector leaves the FULL height of one end, climbs to a flat
  * plateau (where the caption sits), runs straight, then descends to the full
- * height of the other end. The plateau is one row tall at most, so lanes that
- * join the same rows still have room to separate. `shift` moves the flat middle
- * down inside the corridor while BOTH ENDS stay on their rows — the road bends
- * away instead of leaving its bands, and the caption rides the plateau.
+ * height of the other end. The plateau spans the MIDDLE 60% of the corridor and
+ * the cubic approach runs live ONLY in the 20% edge zones next to each column —
+ * so a crowded corridor is a stack of disjoint horizontal bands, not a pile of
+ * diagonals. `shift` moves the plateau to its allocated slot while BOTH ENDS
+ * stay on their boxes — a gap end's tip stays at its gap Y, always.
  */
 
 const round = (v: number): number => Math.round(v * 10) / 10;
+
+/** The plateau covers the middle 60% of the corridor (half = 30%). */
+const PLATEAU_HALF = 0.3;
 
 export interface Waist {
 	readonly midX: number;
@@ -21,7 +25,8 @@ export interface Waist {
 }
 
 /** Everything the waist needs: the two end boxes, their corridor edges, the
- *  outer column edges (the ribbon covers its rows to those edges), knobs. */
+ *  outer column edges (the ribbon covers its rows to those edges), the band
+ *  thickness, and the slot shift. */
 export interface WaistInput {
 	readonly a: Box;
 	readonly b: Box;
@@ -31,25 +36,24 @@ export interface WaistInput {
 	readonly al?: number;
 	/** Outer edge of the right column (ribbon end). Defaults to bx. */
 	readonly br?: number;
-	readonly rowHeight: number;
-	readonly labelWidth?: number;
+	/** The band thickness (half of it is the plateau half-height). */
+	readonly thickness: number;
 	readonly shift?: number;
+	/** The lane's plateau centre when it is NOT the ends' midpoint (a gap
+	 *  lane's centre is its gap Y). The packer shifts relative to THIS. */
+	readonly center?: number;
 }
 
-const overlapOf = (a: Box, b: Box): number => Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+const centreY = (box: Box): number => (box.top + box.bottom) / 2;
 
-/** Where the flat middle sits and how tall it is. `rowHeight` caps the band. */
-export const waistOf = ({ a, b, ax, bx, rowHeight, labelWidth = 0, shift = 0 }: WaistInput): Waist => {
+/** Where the flat middle sits and how tall it is. The natural centre is the
+ *  midpoint of the two ends (or the lane's own `center`); `shift` moves it to
+ *  its allocated slot. */
+export const waistOf = ({ a, b, ax, bx, thickness, shift = 0, center }: WaistInput): Waist => {
 	const midX = round((ax + bx) / 2);
-	const top = Math.max(a.top, b.top);
-	const overlap = overlapOf(a, b);
-	// With a caption the plateau must fit 10px text (≥14px tall).
-	const minHalf = labelWidth > 0 ? 7 : 2;
-	const maxHalf = round(rowHeight);
-	const half = round(Math.min(Math.max(minHalf, overlap / 2), maxHalf));
-	const nodeY = round(top + half + shift);
-	const span = Math.abs(bx - ax);
-	const plateau = Math.max(16, Math.ceil(span * 0.14), Math.ceil((labelWidth + 16) / 2));
+	const half = round(thickness / 2);
+	const nodeY = round((center ?? (centreY(a) + centreY(b)) / 2) + shift);
+	const plateau = round(Math.abs(bx - ax) * PLATEAU_HALF);
 	return { midX, nodeY, half, plateau };
 };
 

@@ -35,10 +35,6 @@ export const buildRuns = (rows, signal, lens) => {
 		const same = lens?.same ? lens.same(row, index) : Boolean(row.left) && Boolean(row.right) && row.marks?.[signal] === "same";
 		// Two lines are the same block only if the matcher reads them the same way.
 		const group = lens?.group ? lens.group("left", index) : "all";
-		// A lens may also say what the correspondence LOOKS like: the signature
-		// tab joins the name and every parameter whether they match or not, and
-		// the ribbon says which case it is with its colour.
-		const verdict = lens?.verdict ? lens.verdict(row, index) : "same";
 		const continues = current && current.group === group;
 
 		if (!same) {
@@ -48,9 +44,8 @@ export const buildRuns = (rows, signal, lens) => {
 		}
 		if (continues) {
 			current.to = index;
-			if (verdict === "differs") current.tone = "differs";
 		} else {
-			current = { id: `run${runs.length}`, from: index, to: index, signal, group, tone: verdict === "differs" ? "differs" : "same" };
+			current = { id: `run${runs.length}`, from: index, to: index, signal, group, tone: "same" };
 			runs.push(current);
 		}
 	});

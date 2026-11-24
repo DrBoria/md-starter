@@ -51,7 +51,7 @@ const RowLine = ({ row, spans, paint, mirrored, rubber, rowHeight }: RowProps): 
 	const { chrome } = useBoard();
 	return (
 		<Line $rubber={rubber} $rowHeight={rowHeight} $mirrored={mirrored} $indent={row.indent ?? 0} $tabSize={TAB_SIZE} data-anchor={String(row.id)}>
-			{row.plate === undefined ? null : <Plate $mirrored={mirrored} $plate={PLATE_WIDTH} $faint={chrome.faint} $edge={chrome.edge} $zPlate={chrome.zPlate}>{row.plate}</Plate>}
+			{row.plate === undefined ? null : <Plate $mirrored={mirrored} $plate={PLATE_WIDTH} $faint={chrome.faint} $edge={chrome.edge} $zPlate={chrome.zPlate} data-plate>{row.plate}</Plate>}
 			<Text $rubber={rubber} $header={row.groupHeader === true}>
 				<RowText spans={spans} {...(paint === undefined ? {} : { paint })} />
 				{(row.counters ?? []).map((counter: Counter, at: number) => (

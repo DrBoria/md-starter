@@ -29,6 +29,9 @@ const place = (item) => ({
 	name: item?.name ?? null,
 	path: item?.path ?? null,
 	line: item?.line ?? null,
+	// The COLUMN is part of the place: two anonymous arrows on one line share a
+	// name, and only the column says which body the finding is about.
+	column: item?.column ?? null,
 	endLine: item?.endLine ?? item?.line ?? null,
 	nodes: item?.nodes ?? null,
 });
@@ -125,8 +128,8 @@ const partFinding = (row, index, { inLayer }) => {
 			right: `\`${best.util}\` from \`${best.path}\``,
 			confidence: `${conf(best.confidence)} (${pct(best.confidence)})`,
 		},
-		left: { name: `${row.owner} › <${row.tag}>`, path: row.path, line: row.line, endLine: row.endLine, side: inLayer ? SIDE.Utils : SIDE.App },
-		right: { name: best.util, path: best.path, line: null, endLine: null, side: SIDE.Utils },
+		left: { name: `${row.owner} › <${row.tag}>`, path: row.path, line: row.line, endLine: row.endLine, column: row.column ?? null, side: inLayer ? SIDE.Utils : SIDE.App },
+		right: { name: best.util, path: best.path, line: null, endLine: null, column: best.column ?? null, side: SIDE.Utils },
 		fix: asks.useCanonical({ name: best.util, path: best.path }),
 		evidence: { suggestions: row.suggestions, alternatives },
 	});
@@ -146,7 +149,7 @@ const missingFinding = (cluster, index) => {
 			confidence: `${conf(weakest)}–${conf(strongest)}`,
 		},
 		left: null,
-		right: { name: cluster.canon.name, path: cluster.canon.path, line: null, endLine: null, side: SIDE.Utils },
+		right: { name: cluster.canon.name, path: cluster.canon.path, line: null, endLine: null, column: cluster.canon.column ?? null, side: SIDE.Utils },
 		fix: asks.moveToUtils(cluster.name, []),
 		members: cluster.matches.map((m) => ({ ...place(m.app), side: SIDE.App, confidence: m.decision.confidence, reason: m.decision.reason })),
 	});

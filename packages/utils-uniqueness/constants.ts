@@ -68,10 +68,10 @@ const SIMILAR_GATES = Object.freeze([VETO.NoInterface, VETO.PartAstFloor]);
 // The four groups are weighted and averaged; the result is tiered against the
 // two thresholds. A gate below is a limit that can veto a high score.
 const DEFAULT_WEIGHTS = Object.freeze({
-	[SIGNAL.Signature]: 0.3,
+	[SIGNAL.Signature]: 0.2,
 	[SIGNAL.Structure]: 0.3,
-	[SIGNAL.Ast]: 0.2,
-	[SIGNAL.ControlFlow]: 0.2,
+	[SIGNAL.Ast]: 0.35,
+	[SIGNAL.ControlFlow]: 0.25,
 });
 
 const DEFAULT_THRESHOLDS = Object.freeze({
@@ -109,6 +109,44 @@ const GATE_LIMITS = Object.freeze({
 	// Interfaces that share nothing, on a small body, are a shape coincidence.
 	NO_INTERFACE_SIGNATURE: 0.3,
 	NO_INTERFACE_MAX_NODES: 12,
+});
+
+// ═══ 4b. Evidence arithmetic limits ══════════════════════════════════════════
+// The coefficients the evidence maths uses. They are LIMITS, not weights, so they
+// live here next to the thresholds — and, like `weights.evidence`, any of them can
+// be overridden from the ESLint config: `limits: { CONTRA_MULTIPLIER: 2 }`. The
+// matchers read them from the options they are handed; these are the defaults.
+const EVIDENCE_LIMITS = Object.freeze({
+	// An unmatched observation refutes `CONTRA_MULTIPLIER` × its reliability: one
+	// contradiction outweighs one confirmation.
+	CONTRA_MULTIPLIER: 2.5,
+	// `contraEvidence` amplifies by how MANY refutations there are: `1 + N / AMPLIFIER_COUNT`.
+	AMPLIFIER_COUNT: 20,
+	// A same-kind RUN of observations decays geometrically by this factor per step.
+	RUN_DECAY: 0.5,
+	// Control flow: the rarest flow kind, the ceiling a region's average rarity is read against.
+	RARITY_CEILING: 3,
+	// The AST group: one unmatched foreign piece refutes at this fraction of a match.
+	AST_UNMATCHED_WEIGHT: 0.01,
+	// Structure rarity: `max(FLOOR, clamp01((total / frequency) / SPREAD) * GAIN)`.
+	RARITY_FLOOR: 1,
+	RARITY_SPREAD: 4,
+	RARITY_GAIN: 2.5,
+	// The damped verdict: `score = P / (1 + (C / VERDICT_K) ^ VERDICT_BETA)`.
+	//
+	// Derivation (P is the confirmed evidence, C the refutation, both ≥ 0):
+	//   · C = 0        → 1, so verdict(P, 0) = P exactly (confirmed, never more);
+	//   · C → 0⁺       → 1 continuously, so a hair of refutation barely moves P
+	//                    (C = 0.001 changes a score by well under 1%);
+	//   · small C      → the loss is ~(C/K)^β, tiny: C = 0.1 loses ≈0.2% of P;
+	//   · C = 1        → ratio 1/(1+(1/K)^β) ≈ 0.339 ≤ 0.35 (a strong refutation crushes);
+	//   · C → ∞        → 0, and the form is strictly decreasing, so the verdict is
+	//                    MONOTONE NON-INCREASING in C for every fixed P.
+	// The anchor A (P = saturate(6, 0.2) = 0.7379, C = 0.525) lands at 0.575, in
+	// the 0.55–0.65 target band. K = 0.8, β = 3 satisfy every constraint: gentle at
+	// small C, crushing at C ≥ 1, continuous at 0.
+	VERDICT_K: 0.8,
+	VERDICT_BETA: 3,
 });
 
 // ═══ 5. Trash detection ══════════════════════════════════════════════════════
@@ -159,7 +197,7 @@ const AST_KINDS = Object.freeze(new Set([...EXPRESSION_KINDS, ...JSX_KINDS, ...S
 // Expressions count as structure too: a template one-liner or a call chain has a
 // shape worth comparing, and without these kinds every expression body read as
 // "no structure" and scored 0 on the group.
-const STRUCTURAL_KINDS = Object.freeze(new Set(["if", "for", "for-of", "while", "do-while", "switch", "try", "cond", "return", "throw", "call", "new", "template", "bin", "member", "index", "unary", "unary-post", "prop", "object", "array"]));
+const STRUCTURAL_KINDS = Object.freeze(new Set(["if", "for", "for-of", "while", "do-while", "switch", "try", "cond", "return", "throw", "call", "new", "template", "bin", "member", "index", "unary", "unary-post", "prop", "object", "array", "var-decl", "assign"]));
 
 // The ordered skeleton of a body (the control-flow signature).
 // Expressions are steps too: a one-liner body (`s.trim()…`, a template) walks a
@@ -235,6 +273,75 @@ const DECLARING_KINDS = Object.freeze(new Set(["var-decl", "prop", "type-prop", 
 // that compares NAMES is signature, not the tree. Keeping the property name in the
 // shape made two identical statements 33% apart.
 const RENAMED_KINDS = Object.freeze(new Set(["ident", "var-decl", "member"]));
+
+// Kinds that commonly REWRITE into each other in a restructured copy: a template
+// literal becomes string concatenation, an early `if` becomes a `cond`, a `for-of`
+// becomes a `for`, an `await` becomes a `.then` call, a `var-destr` becomes two
+// `var`s, a `try`/`catch` becomes `.catch`. This is VOCABULARY — which construct
+// spells which — not a weight or a threshold. The matchers use it to tell a
+// REWRITE surplus (one side wrote the partner kind instead) from FOREIGN vocabulary
+// (a construct the other side has no equivalent for at all), so a restructured
+// twin is not refuted by the constructs its writer chose differently.
+//
+// A group may be a PAIR or a TRIPLE+: every kind listed together is a mechanism
+// rewrite of every other. MINIMAL groups, and NO group may be a subset of another
+// — a subset would say nothing the larger group does not already say, and two
+// overlapping copies of "the same mechanism" is how vocabularies drift apart.
+//
+// `call` appears in several groups (iteration, async, construction) on purpose:
+// these are MECHANISM FAMILIES, not a partition — a `call` can be a rewritten
+// loop, a `.then`, OR a `new`, and each is a different rewrite of a different
+// construct. What no group does is claim `call` ↔ `bin`: a call site is too
+// generic to prove a string-assembly construct was rewritten.
+//
+// The last group is the INDEXED-ITERATION family: an index-based loop walks its
+// collection through `bin`/`index`/`member` (`item[i]`, `.length`, `i - 1`), the
+// same iteration mechanism spelled element by element. Linking it here as DATA —
+// rather than a hand-written Set in the structure matcher — is what lets a
+// surplus of those expressions against a body that ITERATES read as a rewrite
+// while the same surplus against a body that does not iterate stays FOREIGN.
+const INTERCHANGEABLE_KINDS = Object.freeze([
+	Object.freeze(["template", "bin"]),
+	Object.freeze(["cond", "if", "try"]),
+	Object.freeze(["for", "for-of", "while", "do-while", "call"]),
+	Object.freeze(["var", "var-destr", "assign"]),
+	Object.freeze(["await", "call"]),
+	Object.freeze(["return", "throw"]),
+	Object.freeze(["call", "new"]),
+	// The accumulator RECORD (`object`/`prop`, a reduce's `{ sum, mass }` accessed
+	// field by field) is the iteration's state spelled as a value — the same mechanism
+	// as the index expressions, linked here as DATA.
+	Object.freeze(["bin", "index", "member", "for", "for-of", "while", "do-while", "object", "prop"]),
+]);
+
+// ── THE READERS OF THE TABLE ───────────────────────────────────────────────
+//
+// The vocabulary owns how it is read: a matcher asks the table, it never keeps a
+// private copy of "which kinds are the same".
+
+/** True when some group lists BOTH kinds: one is a mechanism rewrite of the other. */
+const isInterchangeable = (a, b) => INTERCHANGEABLE_KINDS.some((group) => group.includes(a) && group.includes(b));
+
+/** Every kind that is a mechanism rewrite of `kind` (across every group), excluding itself. */
+const partnersOf = (kind) => {
+	const partners = new Set();
+	for (const group of INTERCHANGEABLE_KINDS) {
+		if (!group.includes(kind)) continue;
+		for (const other of group) if (other !== kind) partners.add(other);
+	}
+
+	return partners;
+};
+
+/** The whole mechanism family of `kind`: the kind itself and every partner it rewrites to. */
+const kindsOfFamily = (kind) => new Set([kind, ...partnersOf(kind)]);
+
+/**
+ * The kind a flow STEP is about, without its declaration keyword: the flow key
+ * spells a declaration `var:const` / `var:let` / `var:var` (they are different
+ * facts for control flow), but the interchangeability table speaks of `var`.
+ */
+const baseKind = (kind) => (String(kind).startsWith("var:") ? "var" : String(kind));
 
 // What a body can DO to the outside world. `kinds` are the tree kinds that carry
 // the effect, `what` is the sentence a report prints — the wording lives here,
@@ -451,6 +558,7 @@ export {
 	DEFAULT_WEIGHTS,
 	DEFAULT_THRESHOLDS,
 	GATE_LIMITS,
+	EVIDENCE_LIMITS,
 	TRASH_THRESHOLD,
 	SUSPICIOUS_THRESHOLD,
 	MAX_TRASH_DEPTH,
@@ -473,6 +581,11 @@ export {
 	flowWord,
 	DECLARING_KINDS,
 	RENAMED_KINDS,
+	INTERCHANGEABLE_KINDS,
+	isInterchangeable,
+	partnersOf,
+	kindsOfFamily,
+	baseKind,
 	SIDE_EFFECTS,
 	STRUCTURE_BY_SIZE_NODES,
 	SIZE_RATIO,

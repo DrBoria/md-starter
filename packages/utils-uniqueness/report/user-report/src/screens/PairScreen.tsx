@@ -2,7 +2,7 @@ import { theme } from "../theme";
 import React, { useMemo, useState } from "react";
 import { Badge, Empty, SearchBox } from "../components/ui";
 import { Panel, PanelHead, Subtle, Title, Stack } from "../components/ui.styles";
-import { Layout, List, Item, ItemName, Ellipsis, Nav } from "./PairScreen.styles";
+import { Layout, List, Item, ItemName, Ellipsis, Nav, Switcher, SwitcherLabel, MemberTab, MemberMeta } from "./PairScreen.styles";
 import { Diff } from "../components/pair";
 import { buildHref } from "../utils/router";
 import { conf, loc, shortPath } from "../utils/format";
@@ -27,9 +27,15 @@ export const PairScreen = ({ data, params }) => {
 		return map;
 	}, [data.groups]);
 
-	const ordered = findings.filter((f) => f.hasPair);
+	// Findings with a two-column diff, plus a trash one-liner's own body. The
+	// per-cluster pair views stay reachable by link but do not flood the list.
+	const ordered = findings.filter((f) => (f.hasPair && !f.clusterPair) || f.code);
 	const visible = ordered.filter((f) => !filter || f.id.toLowerCase().includes(filter.toLowerCase()) || (f.left?.name ?? "").includes(filter) || (f.right?.name ?? "").includes(filter));
-	const current = findings.find((f) => f.id === params.id) ?? ordered[0] ?? null;
+	// A cluster row (id `cluster:…`) has no pair of its own — it opens its first
+	// representative↔member pair. A clusterPair id opens that member directly.
+	const selected = findings.find((f) => f.id === params.id) ?? null;
+	const redirected = selected && !selected.hasPair && selected.pairId ? findings.find((f) => f.id === selected.pairId) ?? null : null;
+	const current = (selected && selected.hasPair ? selected : null) ?? redirected ?? ordered[0] ?? null;
 	const index = current ? visible.findIndex((f) => f.id === current.id) : -1;
 	const prev = index > 0 ? visible[index - 1] : null;
 	const next = index >= 0 && index < visible.length - 1 ? visible[index + 1] : null;
@@ -66,15 +72,20 @@ export const PairScreen = ({ data, params }) => {
 			<Stack>
 				{current ? (
 					<>
-						<Panel $accent={current.color}>
+						<Panel $accent={current.color ?? theme.color.accent}>
 							<PanelHead>
 								<Title>
 									{current.left?.name ?? "—"} <Subtle>vs</Subtle> {current.right?.name ?? "—"}
 								</Title>
-								<Badge color={current.color}>{current.label}</Badge>
+								<Badge color={current.color ?? theme.color.accent}>{current.label ?? current.kind}</Badge>
 								<Badge color={theme.color.accent} nowrap>
 									{conf(current.confidence)}
 								</Badge>
+								{Number.isFinite(current.clusterConfidence) ? (
+									<Badge color={current.color ?? theme.color.accent} nowrap>
+										cluster weakest {conf(current.clusterConfidence)}
+									</Badge>
+								) : null}
 								<Nav>
 									{prev ? <a href={buildHref("pair", { id: prev.id })}>← {prev.left?.name ?? prev.id.slice(0, 12)}</a> : <span style={{ opacity: 0.4 }}>←</span>}
 									{next ? <a href={buildHref("pair", { id: next.id })}>{next.left?.name ?? next.id.slice(0, 12)} →</a> : <span style={{ opacity: 0.4 }}>→</span>}
@@ -90,10 +101,27 @@ export const PairScreen = ({ data, params }) => {
 									canonical <code>{loc(current.right)}</code>
 								</span>
 							</div>
+							{current.clusterMembers?.length ? (
+								<Switcher>
+									<SwitcherLabel>right column</SwitcherLabel>
+									{current.clusterMembers.map((member) => (
+										<MemberTab key={member.id} href={buildHref("pair", { id: member.id })} $active={member.id === current.id}>
+											<strong>{member.name ?? "—"}</strong>
+											<MemberMeta>
+												{shortPath(member.path, 2)}:{member.line ?? "?"} · {conf(member.confidence)}
+											</MemberMeta>
+										</MemberTab>
+									))}
+								</Switcher>
+							) : null}
 							{pairsByFinding.get(current.id) ? (
 								<Diff pair={pairsByFinding.get(current.id)} decision={current.decision} signals={data.signals} />
+							) : current.code ? (
+								// A trash one-liner has no second side to diff. The board cannot draw a
+								// one-column ribbon, so the function body itself is the evidence here.
+								<pre style={{ margin: 0, padding: "8px 10px", background: theme.color.panelAlt, border: `1px solid ${theme.color.border}`, borderRadius: theme.radius.sm, overflow: "auto", fontSize: 12.5, fontFamily: theme.font.mono }}>{current.code}</pre>
 							) : (
-								<Diff pair={pairsByFinding.get(current.id)} decision={current.decision} signals={data.signals} />
+								<Empty>No diff for this finding.</Empty>
 							)}
 						</Panel>
 						{current.members?.length ? (

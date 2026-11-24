@@ -24,14 +24,16 @@ const matchSignals = (candidate, canon, opts) => {
 	const target = restrictTo(candidate, canon);
 	// WHICH WEIGHT ONE MATCH IS WORTH is the engine's default (`RELIABILITY`), and the
 	// owner can set any of them from the ESLint config: `weights.evidence: { type: 0.3 }`.
-	// Passed down as an OVERRIDE MAP, so a matcher never reaches for configuration.
-	const reliability = opts?.reliability ?? {};
+	// The evidence LIMITS (`CONSTANT`s inside the maths) can be overridden the same
+	// way: `limits: { VERDICT_BETA: 2 }`. Both are handed down as OVERRIDE maps, so a
+	// matcher never reaches for configuration.
+	const matcherOptions = { reliability: opts?.reliability ?? {}, limits: opts?.limits ?? {} };
 
 	return {
-		signature: matchSignature(candidate, target, reliability),
-		structure: matchStructure(candidate, target, reliability),
-		ast: matchAst(candidate, target, reliability),
-		controlFlow: matchControlFlow(candidate, target, reliability),
+		signature: matchSignature(candidate, target, matcherOptions),
+		structure: matchStructure(candidate, target, matcherOptions),
+		ast: matchAst(candidate, target, matcherOptions),
+		controlFlow: matchControlFlow(candidate, target, matcherOptions),
 	};
 };
 

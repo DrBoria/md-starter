@@ -1,9 +1,9 @@
 import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
-import type { Ribbon, RibbonConnector, MeasuredRibbon } from "./types.js";
+import type { Ribbon, RibbonConnector, MeasuredRibbon, RibbonEnd, RibbonSwept, RibbonCaption, RibbonNatural } from "./types.js";
 import type { AnchorLookup } from "@md/sections/default/data-display/CodeDiff/surface/types.js";
 import { waistOf, waistPath } from "./waist.js";
 import type { WaistInput } from "./waist.js";
-import { stubShape } from "./stub.js";
+import { gapYOf } from "./gap.js";
 
 /**
  * ── RIBBON GEOMETRY ────────────────────────────────────────────────────────
@@ -17,6 +17,28 @@ import { stubShape } from "./stub.js";
 
 const round = (v: number): number => Math.round(v * 10) / 10;
 const ADJACENT = 2;
+/** Half-thickness of a gap end: the thin inter-line tip BETWEEN rows. */
+const GAP_HALF = 1;
+/** Approximate monospace advance used to fit a caption to the corridor. */
+const CHAR_W = 6;
+/** Band thickness by lane kind: a caption needs room, a red lane is thinner,
+ *  a gap stub is a hairline between rows. All capped by the live row height.
+ *  Exported so the slot packer's headroom uses the SAME label band budget. */
+export const LABEL_THICKNESS = 16;
+/** Caption baseline inside its own slot: a 10px glyph box is ~14px tall
+ *  (ascent ~10 above the baseline, descent ~3 below), so placing the baseline
+ *  11px below the slot top centres it (slotTop+1 .. slotTop+14). */
+const CAPTION_BASELINE = 11;
+const RED_THICKNESS = 6;
+const GAP_THICKNESS = 4;
+/** The band thickness of one lane, before any slot packing shrinks it. */
+const thicknessOf = (label: string | null, gapEnded: boolean, rowHeight: number): number => {
+	// A LABELED gap lane still carries a caption: its slot must fit the glyph
+	// box exactly like any labeled lane (green = same mechanics as red). Only
+	// an UNLABELED gap lane is the thin hairline.
+	if (gapEnded && label === null) return GAP_THICKNESS;
+	return Math.min(label === null ? RED_THICKNESS : LABEL_THICKNESS, rowHeight);
+};
 
 /** A column's measured extent: its identity plus the box it occupies (or null
  *  when it is not on screen). The identity half is shared with every named
@@ -37,10 +59,16 @@ interface MeasuredEnd {
 	readonly column: string;
 	readonly blocks: readonly MeasuredBlock[];
 	readonly box: Box | null;
+	/** True when this end is a THIN inter-line gap tip (no real row). */
+	readonly gap: boolean;
+	/** The block midpoint this synthetic gap end hugs. The packer orders the
+	 *  lane next to that block's lanes (its plateau sits parallel to the red
+	 *  lane of the same block, while the thin tip stays at its gap Y). */
+	readonly hug?: number;
 }
 
 /** The knobs every pair measurement shares: the measure args' geometry half. */
-type PairContext = Pick<MeasureArgs, "columns" | "rowHeight"> & { readonly shift: number };
+type PairContext = Pick<MeasureArgs, "columns"> & { readonly shift: number; readonly thickness: number; readonly center: number };
 
 /** Gather measured ids into contiguous blocks by visual adjacency. */
 const blocksOf = (boxes: readonly { id: string | number; box: Box }[]): MeasuredBlock[] => {
@@ -87,6 +115,27 @@ const realBoxes = (end: { column: string; rows?: readonly (string | number)[] },
 		.map((id) => ({ id, box: lookup(end.column, String(id)) }))
 		.filter((e): e is { id: string | number; box: Box } => e.box !== null && e.box.bottom - e.box.top > 0.5);
 
+/**
+ * A GAP end's measured box: a THIN box at the inter-line gap it names on its
+ * own column. This is how a one-ended ribbon gets a second, synthetic end
+ * measured through the SAME pipeline as a two-ended one: data (a thin box),
+ * never a second geometry. Empty when the gap's anchor row is off screen.
+ */
+const gapBoxes = (end: RibbonEnd, columns: readonly RibbonColumnBox[], lookup: AnchorLookup): { id: string | number; box: Box }[] => {
+	const y = gapYOf(end, lookup);
+	if (y === null) return [];
+	const col = columns.find((c) => c.id === end.column)?.box;
+	if (col === null || col === undefined) return [];
+	return [{ id: `gap:${end.column}:${round(y)}`, box: { top: y - GAP_HALF, bottom: y + GAP_HALF, left: col.left, right: col.right } }];
+};
+
+/** An end's measured boxes: its real rows, or a thin inter-line gap box. */
+const endBoxes = (end: RibbonEnd, columns: readonly RibbonColumnBox[], lookup: AnchorLookup): { boxes: { id: string | number; box: Box }[]; gap: boolean } => {
+	const real = realBoxes(end, lookup);
+	if (real.length > 0) return { boxes: real, gap: false };
+	return { boxes: gapBoxes(end, columns, lookup), gap: true };
+};
+
 /** The ribbon's ends in column order, each with its measured blocks. */
 const measureEnds = (ribbon: Ribbon, columns: readonly RibbonColumnBox[], lookup: AnchorLookup): MeasuredEnd[] => {
 	const orderOf = (id: string): number => columns.findIndex((c) => c.id === id);
@@ -95,10 +144,18 @@ const measureEnds = (ribbon: Ribbon, columns: readonly RibbonColumnBox[], lookup
 		.filter((e) => e.order >= 0)
 		.sort((a, b) => a.order - b.order)
 		.map(({ end }) => {
-			const boxes = realBoxes(end, lookup);
-			return { column: end.column, blocks: blocksOf(boxes), box: boxes.length > 0 ? endBox(boxes.map((b) => b.box)) : null };
+			const { boxes, gap } = endBoxes(end, columns, lookup);
+			return { column: end.column, blocks: blocksOf(boxes), box: boxes.length > 0 ? endBox(boxes.map((b) => b.box)) : null, gap };
 		})
 		.filter((e) => e.box !== null);
+};
+
+/** The full corridor sweep of a lane: every end box plus the waist box. */
+const sweptOf = (ends: readonly MeasuredEnd[], box: Box | null): RibbonSwept | null => {
+	const boxes = ends.map((e) => e.box).filter((b): b is Box => b !== null);
+	if (box !== null) boxes.push(box);
+	if (boxes.length === 0) return null;
+	return { top: round(Math.min(...boxes.map((b) => b.top))), bottom: round(Math.max(...boxes.map((b) => b.bottom))) };
 };
 
 /** One end's x-edges: the corridor edge (towards the neighbour) and the outer
@@ -112,51 +169,68 @@ const endEdges = (end: MeasuredEnd, ctx: PairContext, side: "left" | "right"): {
 };
 
 /** The waist inputs for a pair of ends (the corridor the label rides). */
-const waistInputOf = (left: MeasuredEnd, right: MeasuredEnd, ctx: PairContext, labelWidth: number): WaistInput | null => {
+const waistInputOf = (left: MeasuredEnd, right: MeasuredEnd, ctx: PairContext): WaistInput | null => {
 	if (left.box === null || right.box === null) return null;
 	const le = endEdges(left, ctx, "left");
 	const re = endEdges(right, ctx, "right");
-	return { a: left.box, b: right.box, ax: le.corridor, bx: re.corridor, al: le.outer, br: re.outer, rowHeight: ctx.rowHeight, labelWidth, shift: ctx.shift };
+	return { a: left.box, b: right.box, ax: le.corridor, bx: re.corridor, al: le.outer, br: re.outer, thickness: ctx.thickness, shift: ctx.shift, center: ctx.center };
 };
 
 /** One connector between neighbouring ends: ONE unbroken strip covering both
  *  rows and the corridor between them (waist for a pair, straight strip for N). */
-const connectorOf = (left: MeasuredEnd, right: MeasuredEnd, ctx: PairContext, label: { width: number; twoEnds: boolean }): RibbonConnector | null => {
-	const input = waistInputOf(left, right, ctx, label.width);
+const connectorOf = (left: MeasuredEnd, right: MeasuredEnd, ctx: PairContext, twoEnds: boolean): RibbonConnector | null => {
+	const input = waistInputOf(left, right, ctx);
 	if (input === null || left.box === null || right.box === null) return null;
-	if (label.twoEnds) {
+	if (twoEnds) {
 		const waist = waistOf(input);
 		return { from: left.column, to: right.column, path: waistPath(input, waist), height: round(waist.half * 2), cx: waist.midX, cy: waist.nodeY };
 	}
 	const { ax, bx } = input;
 	const al = input.al ?? ax;
 	const br = input.br ?? bx;
-	const height = Math.max(left.box.bottom - left.box.top, right.box.bottom - right.box.top, ctx.rowHeight);
+	const height = Math.max(left.box.bottom - left.box.top, right.box.bottom - right.box.top);
 	return { from: left.column, to: right.column, path: connectorPath(left.box, right.box, { ax, bx, al, br }), height: round(height), cx: round((ax + bx) / 2), cy: round((Math.max(left.box.top, right.box.top) + Math.min(left.box.bottom, right.box.bottom)) / 2) };
 };
 
-/** The caption + corridor box of the first two ends (where the label lives). */
-const captionOf = (ends: readonly MeasuredEnd[], ctx: PairContext, labelWidth: number): { caption: { x: number; y: number } | null; box: Box | null } => {
+/** Fit a label to the corridor: truncate with "…" and keep the full text as
+ *  the caption title (the renderer turns it into a <title> tooltip). */
+const fitCaption = (label: string, width: number): { text: string; title?: string } => {
+	const max = Math.max(1, Math.floor(width / CHAR_W));
+	if (label.length <= max) return { text: label };
+	return { text: `${label.slice(0, Math.max(1, max - 1))}…`, title: label };
+};
+
+/** The caption + corridor box of the first two ends (where the label lives).
+ *  The caption NEVER exceeds the corridor: it is clamped to ax..bx — a label
+ *  wider than the corridor is truncated, never spilled over code. */
+const captionOf = (ends: readonly MeasuredEnd[], ctx: PairContext, label: string | null): { caption: RibbonCaption | null; box: Box | null } => {
 	const first = ends[0];
 	const second = ends[1];
 	if (first?.box == null || second?.box == null) return { caption: null, box: null };
-	const input = waistInputOf(first, second, ctx, labelWidth);
+	const input = waistInputOf(first, second, ctx);
 	if (input === null) return { caption: null, box: null };
+	const width = Math.max(0, round(input.bx - input.ax));
+	const fitted = label === null ? { text: "" } : fitCaption(label, width);
+	const make = (x: number, y: number): RibbonCaption => ({ x, y, maxWidth: width, text: fitted.text, ...(fitted.title === undefined ? {} : { title: fitted.title }) });
 	if (ends.length === 2) {
 		const waist = waistOf(input);
-		return { caption: { x: waist.midX, y: round(waist.nodeY - waist.half + 11) }, box: { top: round(waist.nodeY - waist.half), bottom: round(waist.nodeY + waist.half), left: round(input.ax), right: round(input.bx) } };
+		// Slot-relative baseline: the caption rides INSIDE its own band, never
+		// into the neighbour's slot. The band top is nodeY - half; the 10px
+		// glyph box (ascent ~10, descent ~3) starts one px below it.
+		const top = round(waist.nodeY - waist.half);
+		return { caption: make(waist.midX, round(top + CAPTION_BASELINE)), box: { top, bottom: round(waist.nodeY + waist.half), left: round(input.ax), right: round(input.bx) } };
 	}
-	return { caption: { x: round((input.ax + input.bx) / 2), y: round(Math.min(first.box.top, second.box.top) + 10) }, box: { top: Math.min(first.box.top, second.box.top), bottom: Math.max(first.box.bottom, second.box.bottom), left: round(input.ax), right: round(input.bx) } };
+	return { caption: make(round((input.ax + input.bx) / 2), round(Math.min(first.box.top, second.box.top) + 10)), box: { top: Math.min(first.box.top, second.box.top), bottom: Math.max(first.box.bottom, second.box.bottom), left: round(input.ax), right: round(input.bx) } };
 };
 
 /** Every connector of a measured ribbon, neighbouring end to neighbouring end. */
-const connectorsOf = (ends: readonly MeasuredEnd[], ctx: PairContext, labelWidth: number): RibbonConnector[] => {
+const connectorsOf = (ends: readonly MeasuredEnd[], ctx: PairContext): RibbonConnector[] => {
 	const out: RibbonConnector[] = [];
 	for (let i = 0; i < ends.length - 1; i += 1) {
 		const left = ends[i];
 		const right = ends[i + 1];
 		if (left === undefined || right === undefined) continue;
-		const connector = connectorOf(left, right, ctx, { width: i === 0 ? labelWidth : 0, twoEnds: ends.length === 2 });
+		const connector = connectorOf(left, right, ctx, ends.length === 2);
 		if (connector !== null) out.push(connector);
 	}
 	return out;
@@ -167,22 +241,121 @@ export interface MeasureArgs {
 	readonly columns: readonly RibbonColumnBox[];
 	readonly lookup: AnchorLookup;
 	readonly rowHeight: number;
-	/** Moves the two-column waist down (slot allocation); ends stay put. */
+	/** Moves the two-column waist to its allocated slot; ends stay put. */
 	readonly shift?: number;
+	/** The allocated band thickness when the slot packer shrank it; the
+	 *  natural thickness (label / red / gap) when omitted. */
+	readonly thickness?: number;
+	/** The row ids OTHER ribbons place on each column (the blocks a lone end
+	 *  hugs). A one-ended ribbon's synthetic gap end aims at the gap above the
+	 *  opposite block's first row / below its last row — never into mid-air. */
+	readonly placed?: ReadonlyMap<string, readonly string[]>;
+}
+
+/** The nearest column a lone end continues into (none when it is the only one). */
+const nearestColumn = (ownColumn: string, ownBox: Box, columns: readonly RibbonColumnBox[]): RibbonColumnBox | null => {
+	const centre = (ownBox.left + ownBox.right) / 2;
+	const others = columns.filter((c): c is RibbonColumnBox & { box: Box } => c.id !== ownColumn && c.box !== null);
+	if (others.length === 0) return null;
+	return others.reduce((best, c) => (Math.abs(c.box.left - centre) < Math.abs(best.box.left - centre) ? c : best));
+};
+
+/** A virtual column just outside a lone column (the no-neighbour case): the
+ *  SAME waist still bends into it, so a single-column board keeps one geometry. */
+const virtualColumn = (ownColumn: string, ownCol: Box): RibbonColumnBox => ({ id: `${ownColumn}:opposite`, box: { top: ownCol.top, bottom: ownCol.bottom, left: ownCol.right + 14, right: ownCol.right + 28 } });
+
+interface Synthesized {
+	readonly ends: MeasuredEnd[];
+	readonly columns: RibbonColumnBox[];
 }
 
 /**
- * Measure one ribbon. Returns null when NO end is on screen. Two or more ends
- * draw ONE unbroken strip across them; a single end draws one strip over its
- * row continuing as an inter-line micro-line to the opposite block.
+ * Give a LONE end a synthetic thin second end at an inter-line gap on the
+ * opposite column. It is data only: the normal waistPath then bends it exactly
+ * like a two-ended ribbon, and sweptOf gives it a measurable box (so the slot
+ * allocator treats it like every other lane). The parenthesised gap metadata
+ * (RibbonEnd.gap) is already measured above; this fallback only covers ribbons
+ * that name a single end with no gap — it hugs the lone row's own inter-line gap.
  */
-export const measureRibbon = ({ ribbon, columns, lookup, rowHeight, shift = 0 }: MeasureArgs): MeasuredRibbon | null => {
-	const ends = measureEnds(ribbon, columns, lookup);
-	const first = ends[0];
+const synthesizeGapEnd = (lone: MeasuredEnd, columns: readonly RibbonColumnBox[], lookup: AnchorLookup, placed: ReadonlyMap<string, readonly string[]> | undefined): Synthesized | null => {
+	if (lone.box === null) return null;
+	const ownCol = columns.find((c) => c.id === lone.column)?.box ?? lone.box;
+	const opp = nearestColumn(lone.column, ownCol, columns);
+	const effColumns = opp === null ? [...columns, virtualColumn(lone.column, ownCol)] : [...columns];
+	const target = opp ?? effColumns[effColumns.length - 1];
+	if (target?.box == null) return null;
+	// HUG THE BLOCK: the opposite column's placed rows (every OTHER ribbon's
+	// ends) form the block this lone member belongs to. Below the block's last
+	// row → the gap UNDER it; above its first row → the gap OVER it. With no
+	// placed rows the lone row's own inter-line gap is the only fact there is.
+	const ownCentre = (lone.box.top + lone.box.bottom) / 2;
+	const boxes = (placed?.get(target.id) ?? [])
+		.map((id) => lookup(target.id, id))
+		.filter((b): b is Box => b !== null && b.bottom - b.top > 0.5);
+	let gapY = round(lone.box.bottom + 1);
+	// The block this lone member hugs: the opposite column's placed rows. Its
+	// midpoint becomes the lane's packing anchor so the green plateau packs NEXT
+	// TO the red lane of the same block (never separated by other lanes).
+	let hug = round(ownCentre);
+	if (boxes.length > 0) {
+		const first = Math.min(...boxes.map((b) => b.top));
+		const last = Math.max(...boxes.map((b) => b.bottom));
+		hug = round((first + last) / 2);
+		// The tip enters the inter-line gap IMMEDIATELY at the block boundary
+		// (no folded/other rows between): just below its last row / above its first.
+		gapY = ownCentre >= hug ? round(last + 1) : round(first - 1);
+	}
+	const thin: Box = { top: gapY - GAP_HALF, bottom: gapY + GAP_HALF, left: target.box.left, right: target.box.right };
+	const synth: MeasuredEnd = { column: target.id, blocks: [{ box: thin, rows: [] }], box: thin, gap: true, hug };
+	const leftOf = (end: MeasuredEnd): number => columns.find((c) => c.id === end.column)?.box?.left ?? end.box?.left ?? 0;
+	const ends = [lone, synth].sort((a, b) => leftOf(a) - leftOf(b));
+	return { ends, columns: effColumns };
+};
+
+const centreY = (box: Box): number => (box.top + box.bottom) / 2;
+
+/** The lane's natural vertical facts: its centre (the gap Y for a gap lane,
+ *  else the midpoint of its outer ends), its end span, and its band thickness. */
+const naturalOf = (ends: readonly MeasuredEnd[], thickness: number): RibbonNatural => {
+	const boxes = ends.map((e) => e.box).filter((b): b is Box => b !== null);
+	const top = round(Math.min(...boxes.map((b) => b.top)));
+	const bottom = round(Math.max(...boxes.map((b) => b.bottom)));
+	const gap = ends
+		.filter((e) => e.gap)
+		.map((e) => e.box)
+		.find((b): b is Box => b !== null);
+	const centres = boxes.map(centreY);
+	const firstCentre = centres[0] ?? 0;
+	const lastCentre = centres[centres.length - 1] ?? firstCentre;
+	const center = gap !== undefined ? round(centreY(gap)) : round((firstCentre + lastCentre) / 2);
+	// A gap lane packs next to the block it hugs (its `hug` midpoint), while its
+	// plateau centre stays at the gap Y. Ordinary lanes hug themselves.
+	const hug = ends.find((e) => e.hug !== undefined)?.hug ?? center;
+	return { center, top, bottom, thickness, hug };
+};
+
+/**
+ * Measure one ribbon. Returns null when NO end is on screen. Two or more ends
+ * draw ONE unbroken strip across them; a single end gets a synthetic thin gap
+ * end on the opposite column and is measured by the SAME waist pipeline.
+ */
+export const measureRibbon = ({ ribbon, columns, lookup, rowHeight, shift = 0, thickness, placed }: MeasureArgs): MeasuredRibbon | null => {
+	const measured = measureEnds(ribbon, columns, lookup);
+	const first = measured[0];
 	if (first === undefined) return null;
-	const ctx: PairContext = { columns, rowHeight, shift };
-	if (ends.length === 1) return stubShape({ ribbon, first, columns: ctx.columns, rowHeight: ctx.rowHeight, lookup });
-	const labelWidth = (ribbon.label?.length ?? 0) * 6;
-	const { caption, box } = captionOf(ends, ctx, labelWidth);
-	return { id: ribbon.id, tone: ribbon.tone ?? "duplicate", label: ribbon.label ?? null, connectors: connectorsOf(ends, ctx, labelWidth), caption, box };
+	const label = ribbon.label ?? null;
+	const gapEnded = measured.length === 1 || measured.some((e) => e.gap);
+	const t = thickness ?? thicknessOf(label, gapEnded, rowHeight);
+	let ends = measured;
+	let effColumns = columns;
+	if (measured.length === 1) {
+		const synthesized = synthesizeGapEnd(first, columns, lookup, placed);
+		if (synthesized === null) return null;
+		ends = synthesized.ends;
+		effColumns = synthesized.columns;
+	}
+	const natural = naturalOf(ends, t);
+	const ctx: PairContext = { columns: effColumns, shift, thickness: t, center: natural.center };
+	const { caption, box } = captionOf(ends, ctx, label);
+	return { id: ribbon.id, tone: ribbon.tone ?? "duplicate", label, connectors: connectorsOf(ends, ctx), caption, box, swept: sweptOf(ends, box), natural };
 };

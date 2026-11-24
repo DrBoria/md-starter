@@ -1,7 +1,7 @@
 "use strict";
 
-import { pascalWords } from "../normalize/words.js";
-import { DEFAULT_PAIR_FLOOR, MIN_APP_CLUSTER, AST_COPY_FLOOR, MIN_COPY_PARAMS } from "../constants";
+import { pascalWords } from "../normalize/words";
+import { DEFAULT_PAIR_FLOOR, MIN_APP_CLUSTER, AST_COPY_FLOOR, MIN_COPY_PARAMS, GATE_LIMITS } from "../constants";
 
 // The app↔app mode surfaces functions that are near-identical copies of *each
 // other*, with no canonical anchor — the cross-file duplication the canonical
@@ -43,6 +43,15 @@ const isCopyCandidate = (m) => {
 	const signals = m.decision && m.decision.signals;
 	if (!signals) return true;
 	if ((signals.ast ? signals.ast.score : 0) < AST_COPY_FLOOR) return false;
+	// A trivial NAMED body (a one-liner accessor / count) is never a "copy worth
+	// moving": its identical COVERAGE is a shape coincidence, the same rule the
+	// decision maker applies through `MIN_DUPLICATE_NODES`. An ANONYMOUS callback
+	// (an inline `.some(...)`) is a different question — two byte-identical
+	// callbacks are still a copy — so it is exempt. Only measured candidates carry
+	// a node count; a confidence-only fixture is not size-gated.
+	const measured = typeof m.app?.nodes === "number" && typeof m.peer?.nodes === "number";
+	const anonymous = String(m.app?.name ?? "").includes("#anon@") || String(m.peer?.name ?? "").includes("#anon@");
+	if (measured && !anonymous && m.app.nodes < GATE_LIMITS.MIN_DUPLICATE_NODES && m.peer.nodes < GATE_LIMITS.MIN_DUPLICATE_NODES) return false;
 	if (isTypeCandidate(m.app) && isTypeCandidate(m.peer)) return true;
 	const appParams = (m.app && m.app.params) || [];
 	const peerParams = (m.peer && m.peer.params) || [];

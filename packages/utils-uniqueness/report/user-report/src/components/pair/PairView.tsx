@@ -72,7 +72,7 @@ export const PairView = ({ pair, decision }) => {
 					<Dot $c={pairTheme.band.same} /> red = duplicate · no % = 100% · with % = a partial duplicate at that percent
 				</span>
 				<span>
-					<Dot $c={pairTheme.band.diff} /> green = a member on one side only (100% unique), drawn as a short stub
+					<Dot $c={pairTheme.band.diff} /> green = a member on one side only (100% unique), same arc into an empty line
 				</span>
 				<span>no ribbon = nothing compared here</span>
 				{signatureNames ? (

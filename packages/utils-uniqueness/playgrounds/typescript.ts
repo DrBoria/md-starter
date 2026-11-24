@@ -391,9 +391,178 @@ const assignTarget = (left) => {
 // signature keys; strip the import prefix so both contexts compare equal.
 const sanitizeTypeText = (text) => String(text || "").replace(/import\("[^"]*"\)\./g, "").replace(/import\("[^"]*"\)/g, "import");
 
+// ---------------------------------------------------------------------------
+// THE TYPE TREE — the type checker's own structure, not parsed text.
+//
+// `typeNodeOf` walks a ts-morph `Type` and returns a JSON-serializable tree that
+// `normalize/object.compareObjects` compares deeply. The checker already KNOWS
+// the shape; the old text parser (splitTop / closingAngle) re-derived it from a
+// string and got `Record<string, unknown>` wrong. This builds the tree directly:
+//
+//   { kind: "primitive", name }               string / number / any / unknown / …
+//   { kind: "object", members: { name: node } }
+//   { kind: "array", element: node }
+//   { kind: "union", members: [node] }
+//   { kind: "generic", name, args: [node] }   Map/Promise/Set/…
+//   { kind: "fn", params: [node], returns: node }
+//   { kind: "named", name }                   an opaque interface/class alias
+//
+// Recursion is guarded: a depth cap and a `seen` set of compiler type ids, so a
+// recursive type (`type Tree = { children: Tree[] }`) stops instead of hanging.
+// ---------------------------------------------------------------------------
+const TYPE_MAX_DEPTH = 8;
+
+const safeTypeText = (type) => {
+	try {
+		return typeof type?.getText === "function" ? sanitizeTypeText(type.getText()) : "?";
+	} catch {
+		return "?";
+	}
+};
+
+const typeIdOf = (type) => {
+	try {
+		const id = type?.compilerType?.id;
+
+		return typeof id === "number" ? id : null;
+	} catch {
+		return null;
+	}
+};
+
+const symbolNameOf = (type) => {
+	try {
+		const name = type?.getSymbol?.()?.getName?.();
+
+		return typeof name === "string" && name !== "" ? name : null;
+	} catch {
+		return null;
+	}
+};
+
+const primitiveNameOf = (type) => {
+	try {
+		if (type.isAny?.()) return "any";
+		if (type.isUnknown?.()) return "unknown";
+		if (type.isNever?.()) return "never";
+		if (type.isVoid?.()) return "void";
+		if (type.isUndefined?.()) return "undefined";
+		if (type.isNull?.()) return "null";
+		if (type.isString?.()) return "string";
+		if (type.isNumber?.()) return "number";
+		if (type.isBoolean?.()) return "boolean";
+		if (type.isBigInt?.()) return "bigint";
+		if (typeof type.getFlags === "function" && (type.getFlags() & ts.TypeFlags.ESSymbol) !== 0) return "symbol";
+	} catch {
+		return null;
+	}
+
+	return null;
+};
+
+const typeNodeOf = (type, anchor = null, seen = null, depth = 0) => {
+	if (!type) return { kind: "named", name: "?" };
+	if (depth > TYPE_MAX_DEPTH) return { kind: "named", name: safeTypeText(type) };
+
+	const id = typeIdOf(type);
+	const visited = seen ?? new Set();
+	if (id !== null) {
+		if (visited.has(id)) return { kind: "named", name: safeTypeText(type) };
+		visited.add(id);
+	}
+	const next = (child) => typeNodeOf(child, anchor, visited, depth + 1);
+
+	try {		if (type.isUnion?.()) {
+			const members = (type.getUnionTypes?.() ?? []).map(next);
+			// `A | A` is `A`: collapse identical members so a union of one shape compares
+			// as that shape (a rewritten `Promise<{…} | {…}>` is a `Promise<{…}>`).
+			const seenMember = new Set();
+			const unique = members.filter((member) => {
+				const key = JSON.stringify(member);
+				if (seenMember.has(key)) return false;
+				seenMember.add(key);
+
+				return true;
+			});
+
+			return unique.length === 1 ? unique[0] : { kind: "union", members: unique };
+		}
+		if (type.isIntersection?.()) return { kind: "generic", name: "&", args: (type.getIntersectionTypes?.() ?? []).map(next) };
+		// Literal types are their own value: `"a"` and `"b"` are different returns.
+		if (type.isStringLiteral?.() || type.isNumberLiteral?.() || type.isBooleanLiteral?.()) return { kind: "named", name: safeTypeText(type) };
+		// A tuple compares if its ELEMENTS do: keep them as one union of element types.
+		if (type.isTuple?.()) return { kind: "array", element: { kind: "union", members: (type.getTupleElements?.() ?? []).map(next) } };
+		if (type.isArray?.()) {
+			const element = type.getArrayElementType?.();
+
+			return { kind: "array", element: element ? next(element) : { kind: "named", name: "?" } };
+		}
+
+		// A callable type is a function: its parameters and its return, recursively.
+		const signatures = typeof type.getCallSignatures === "function" ? type.getCallSignatures() : [];
+		if (signatures.length > 0) {
+			const sig = signatures[0];
+			const params = (sig.getParameters?.() ?? []).map((param) => {
+				try {
+					return next(param.getTypeAtLocation(anchor ?? param.getDeclarations?.()[0]));
+				} catch {
+					return { kind: "named", name: "?" };
+				}
+			});
+			let returns;
+			try {
+				returns = next(sig.getReturnType());
+			} catch {
+				returns = { kind: "named", name: "?" };
+			}
+
+			return { kind: "fn", params, returns };
+		}
+
+		// A generic reference keeps its arguments: `Map<K, V>`, `Promise<T>`, `Set<T>`.
+		const args = typeof type.getTypeArguments === "function" ? type.getTypeArguments() : [];
+		const name = symbolNameOf(type);
+		if (args.length > 0 && name) return { kind: "generic", name, args: args.map(next) };
+
+		// A named interface / class / enum is OPAQUE: it compares by name, and its
+		// members are not walked (a recursive interface has no bottom).
+		if (type.isInterface?.() || type.isClass?.() || type.isEnum?.()) return { kind: "named", name: name ?? safeTypeText(type) };
+
+		// An anonymous object type expands: every property AND method, recursively.
+		if (type.isObject?.()) {
+			const members = {};
+			for (const prop of type.getProperties?.() ?? []) {
+				let propType = null;
+				try {
+					propType = prop.getTypeAtLocation(anchor ?? prop.getDeclarations?.()[0]);
+				} catch {
+					propType = null;
+				}
+				members[prop.getName()] = propType ? next(propType) : { kind: "named", name: "?" };
+			}
+
+			return { kind: "object", members };
+		}
+
+		const primitive = primitiveNameOf(type);
+		if (primitive) return { kind: "primitive", name: primitive };
+
+		return { kind: "named", name: safeTypeText(type) };
+	} catch {
+		return { kind: "named", name: safeTypeText(type) };
+	} finally {
+		// Backtrack: the id is on the PATH, not forever — two sibling members of the
+		// same type (a `Promise<{…} | {…}>` union) must both expand, not the second
+		// collapse to a cycle guard.
+		if (id !== null) visited.delete(id);
+	}
+};
+
 const paramInfo = (p) => ({
 	name: p.getName() || "?",
 	type: p.getType() ? sanitizeTypeText(p.getType().getText()) : "",
+	// The STRUCTURED type, beside the display text: the deep comparison reads this.
+	typeNode: p.getType() ? typeNodeOf(p.getType(), p) : null,
 	hasDefault: !!p.getInitializer(),
 	isRest: !!p.getDotDotDotToken(),
 	isOptional: p.isOptional ? p.isOptional() : false,
@@ -607,13 +776,64 @@ const shapeOfExpr = (expr) => {
 // callbacks it hands to other calls (the `async (…) => { … return … }` that comes
 // back with the value). Those are part of what a copy copies: skipping them made
 // the whole return of a tool-registering function invisible to signature.
+//
+// Each return carries the TYPE the checker gives its expression (`type`) alongside
+// the coarse `role`/`shape`: `return line` is a `string`, `return prev` is a
+// `Record<string, unknown>`, and the deep comparison in normalize/object reads the
+// structured `typeNode`. The shape is kept for the report and for fixtures that
+// build returns by hand.
+const returnTypeOf = (expr) => {
+	if (!expr) return "";
+	try {
+		const type = typeof expr.getType === "function" ? expr.getType() : null;
+
+		return type && typeof type.getText === "function" ? sanitizeTypeText(type.getText()) : "";
+	} catch {
+		return "";
+	}
+};
+
+// One entry for a returned expression: its coarse shape, its DEEP type tree, its
+// display coordinates and the line it is read on.
+const expressionEntry = (expression, line) => {
+	const shape = shapeOfExpr(expression);
+	// DISPLAY ONLY: the expression's text and its own start/end coordinates.
+	// `line` stays the `return` statement's line (the row a lane addresses);
+	// `expressionLine` is where the expression itself begins, which can differ
+	// when `return` and its value sit on separate lines. `columnAt` is the one
+	// offset→column helper the parser already uses.
+	const display = expression
+		? (() => {
+				const sourceFile = expression.getSourceFile();
+
+				return {
+					text: expression.getText(),
+					expressionLine: expression.getStartLineNumber(),
+					column: columnAt(sourceFile, expression.getStart()),
+					endLine: expression.getEndLineNumber(),
+					columnEnd: columnAt(sourceFile, expression.getEnd()),
+				};
+			})()
+		: {};
+
+	// The STRUCTURED type of the returned VALUE (beside the display `type`): the
+	// deep comparison reads this, so `return line` (string) never matches
+	// `return prev` (Record<string, unknown>).
+	const typeNode = expression && typeof expression.getType === "function" ? typeNodeOf(expression.getType(), expression) : null;
+
+	return { ...shape, type: returnTypeOf(expression), typeNode, line, ...display };
+};
+
 const returnsOf = (fn) => {
 	const body = fn.getBody();
 	if (!body) return [];
 
-	return body
-		.getDescendantsOfKind(ts.SyntaxKind.ReturnStatement)
-		.map((ret) => ({ ...shapeOfExpr(ret.getExpression()), line: ret.getStartLineNumber() }));
+	// An EXPRESSION-BODIED arrow (`(s) => s.trim()…`) returns its body: there is no
+	// `return` keyword to collect, so without this the whole returned value is
+	// invisible and a byte-identical pair loses the return evidence it deserves.
+	if (!body.isKind(ts.SyntaxKind.Block)) return [expressionEntry(body, body.getStartLineNumber())];
+
+	return body.getDescendantsOfKind(ts.SyntaxKind.ReturnStatement).map((ret) => expressionEntry(ret.getExpression(), ret.getStartLineNumber()));
 };
 
 // ---------------------------------------------------------------------------
@@ -632,6 +852,8 @@ const buildDescriptor = (node, sourceFile, fileAbs) => {
 	// The call signature's return type is the actual return type.
 	const callSig = node.getType() && node.getType().getCallSignatures ? node.getType().getCallSignatures() : [];
 	const returnType = callSig.length && callSig[0].getReturnType() ? sanitizeTypeText(callSig[0].getReturnType().getText()) : "";
+	// The declared return type as a STRUCTURED tree, beside the display text.
+	const returnTypeNode = callSig.length && callSig[0].getReturnType() ? typeNodeOf(callSig[0].getReturnType(), node) : null;
 	const isAsync = node.getModifiers().some((m) => m.isKind(ts.SyntaxKind.AsyncKeyword));
 	const isGenerator = typeof node.getAsteriskToken === "function" ? node.getAsteriskToken() != null : false;
 
@@ -656,6 +878,7 @@ const buildDescriptor = (node, sourceFile, fileAbs) => {
 		// for it: the decision maker hands over the position it read the name from.
 		nameSite: nameNodeFor(node) ? { name, ...siteOf(nameNodeFor(node)) } : null,
 		returnType,
+		returnTypeNode,
 		typeParams,
 		returnValues: returnsOf(node),
 		flags: {
@@ -859,7 +1082,5 @@ const toPlainTree = (node) => {
 };
 
 const available = () => true;
-// Nothing to warm up for the TypeScript playground; kept as an async no-op so
-// the shared entrypoint can `await whenReady()` uniformly.
-const whenReady = async (_config?) => undefined;
+const whenReady = async (_config?) => {};
 export { available, whenReady, parseFunctions, parseParts, setLiveSource, setTsConfig, functionName, toPlainTree };
