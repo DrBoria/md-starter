@@ -1,6 +1,6 @@
 {
   "name": "@md-code/utils-uniqueness",
-  "version": "0.15.1",
+  "version": "0.16.0",
   "private": false,
   "description": "ESLint rule and CLI that find duplicate utility functions by comparing signature, structure, AST and control flow against a canonical utils folder.",
   "license": "Apache-2.0",
@@ -33,7 +33,8 @@
   "files": [
     "dist/",
     "report/user-report/src/",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "exports": {
     ".": "./dist/index.js",

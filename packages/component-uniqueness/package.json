@@ -1,6 +1,6 @@
 {
   "name": "@md-code/component-uniqueness",
-  "version": "0.19.1",
+  "version": "0.20.0",
   "private": false,
   "description": "ESLint rule and CLI that find duplicate components, raw HTML that should be a canonical component, and copied parts of components, by comparing structure, CSS, behavior, accessibility and framework profile.",
   "license": "Apache-2.0",
@@ -31,7 +31,8 @@
   "files": [
     "dist/",
     "report/user-report/src/",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "exports": {
     ".": "./dist/index.js",

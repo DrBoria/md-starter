@@ -75,8 +75,8 @@ A function that already calls the canonical util is a usage, not a duplicate, an
 | `exclude` | stories, tests, `*.d.ts`, `__tests__` | Globs to skip |
 | `ignoreDirs` | `node_modules`, `dist`, `build` | Added to the defaults |
 | `exts` | `.ts` `.tsx` `.js` `.jsx` | File extensions |
-| `weights` | signature 0.3, structure 0.3, ast 0.2, controlFlow 0.2 | Signal weights |
-| `thresholds` | duplicate 0.7, similar 0.5 | Confidence cut-offs |
+| `weights` | signature 0.2, structure 0.3, ast 0.35, controlFlow 0.25 | Signal weights |
+| `thresholds` | duplicate 0.75, similar 0.65 | Confidence cut-offs |
 
 ## CLI
 
@@ -96,7 +96,7 @@ Options are read from the rule in `eslint.config.js`.
 | `--out <file>` | Catalog path |
 | `--include a.ts:b.ts` | Only scan matching app files |
 | `--ignore-dirs a:b` | Extra directories to skip |
-| `--thresholds dup:sim` | Confidence cut-offs, e.g. `0.7:0.5` |
+| `--thresholds dup:sim` | Confidence cut-offs, e.g. `0.75:0.65` |
 | `--parts` | Also report blocks inside functions that duplicate a canonical util |
 | `--config file` | Read rule options from a specific `eslint.config.js` or options file |
 | `--min-cluster N` | Min app utils matching one canonical to flag it as a missing util (default 3) |
