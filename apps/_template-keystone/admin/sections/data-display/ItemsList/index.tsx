@@ -30,7 +30,7 @@ import {
 import { getNextSortOrder } from "@/admin/sections/common/utils/getNextSortOrder";
 import { useFieldsData } from "@/admin/sections/common/utils/useFieldsData";
 import { DeleteTemplate } from "@/admin/sections/overlays/Modals/templates";
-import { NotFoundSection } from "@/admin/sections/feedback/NotFoundSection";
+import { NotFoundSection } from "@md/sections/not-found-section";
 import { EditableCell } from "./EditableCell";
 import { FilterSelect } from "./FilterSelect";
 import {

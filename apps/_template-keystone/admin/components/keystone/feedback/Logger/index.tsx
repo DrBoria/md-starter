@@ -52,10 +52,14 @@ export const LoggerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const id = Date.now().toString();
       const toastData = { id, ...toast };
 
+      // TToastData.tone is a free string; the keystone toast API accepts only
+      // its four tones — anything else falls back to the default positive.
+      const tone = toastData.tone;
+      const keystoneTone = tone === "negative" || tone === "warning" || tone === "help" ? tone : "positive";
       toasts.addToast({
         title: toastData.title || "Log",
         message: toastData.description || "No message",
-        tone: toastData.tone || "positive"
+        tone: keystoneTone
       });
 
       await client.mutate({

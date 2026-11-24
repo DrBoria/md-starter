@@ -1,5 +1,5 @@
 export { Checkbox } from './Checkbox';
-export { Select } from './Select';
+export { Select } from '@md/components/select';
 export { TextArea } from './TextArea';
 export { ShortedText } from './ShortedText';
 
