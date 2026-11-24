@@ -77,8 +77,8 @@ const withPiece = (plan: Plan, what: string | null, file: string): Plan =>
 	what && plan.before ? { ...plan, before: { ...plan.before, paths: [file] } } : plan;
 
 const rankOf = (f: EnrichedFinding): number => {
-	if (f.category === "invariant") return 0;
-	return f.category === "codeRole" ? 1 : 2;
+	if (f.category === "rule") return 0;
+	return f.category === "entity" ? 1 : 2;
 };
 
 const destinationOf = (relation: FindingViolation | null, violation: FindingViolation | null, byPath: (rel: string) => ArchNode | null): ArchNode | null => {
@@ -88,12 +88,12 @@ const destinationOf = (relation: FindingViolation | null, violation: FindingViol
 
 // The finding's resolved inputs: its subject, owner, violation, and the plan
 // the decision maker reads.
-const subjectOf = (f: Finding): { dedupeKey: string; role: string | null; invariant: string | null } => {
+const subjectOf = (f: Finding): { dedupeKey: string; entity: string | null; ruleId: string | null } => {
 	const dedupeKey = stringField(f, "dedupeKey") || stringField(f, "key");
 	return {
 		dedupeKey,
-		role: /^role:([^:]+)/.exec(dedupeKey)?.[1] ?? null,
-		invariant: /^invariant:([^:]+)/.exec(dedupeKey)?.[1] ?? null,
+		entity: /^entity:([^:]+)/.exec(dedupeKey)?.[1] ?? null,
+		ruleId: /^rule:([^:]+)/.exec(dedupeKey)?.[1] ?? null,
 	};
 };
 
@@ -109,15 +109,15 @@ const resolveFinding = (args: { f: Finding; arch: Arch; nodes: readonly NodeSumm
 	const { f, arch, nodes, bySlug, byPath } = args;
 	const file = stringField(f, "file");
 	const ownerNode = byPath(file);
-	const { dedupeKey, role, invariant } = subjectOf(f);
+	const { dedupeKey, entity, ruleId } = subjectOf(f);
 	const violation = violationOf(f);
 	const relation = relationOf(violation);
 	const targetNode = targetNodeOf(relation, violation, bySlug);
 	const destination = destinationOf(relation, violation, byPath);
-	const plan = buildPlan({ role, ownerNode, destination, targetNode, arch });
+	const plan = buildPlan({ entity, ownerNode, destination, targetNode, arch });
 	const boundaryTarget = boundaryTargetOf(targetNode, relation, bySlug);
-	const meta = describe({ finding: f, file, key: dedupeKey, violation, ownerNode, plan, nodes: [...nodes], arch, invariant });
-	return { f, file, ownerNode, dedupeKey, role, invariant, violation, relation, boundaryTarget, meta, nodes, plan };
+	const meta = describe({ finding: f, file, key: dedupeKey, violation, ownerNode, plan, nodes: [...nodes], arch, rule: ruleId });
+	return { f, file, ownerNode, dedupeKey, entity, ruleId, violation, relation, boundaryTarget, meta, nodes, plan };
 };
 
 // The plan with the relation, after-card, repair and piece attached — the card
@@ -132,7 +132,7 @@ const planOf = (resolved: ReturnType<typeof resolveFinding>): Plan => {
 
 const enrichOne = (args: { f: Finding; arch: Arch; nodes: readonly NodeSummary[]; bySlug: Map<string, NodeSummary>; byPath: (rel: string) => ArchNode | null }): EnrichedFinding => {
 	const resolved = resolveFinding(args);
-	const { f, file, ownerNode, dedupeKey, role, invariant, violation, boundaryTarget, meta } = resolved;
+	const { f, file, ownerNode, dedupeKey, entity, ruleId, violation, boundaryTarget, meta } = resolved;
 	const story = meta.story;
 	const plan = planOf(resolved);
 	const message = meta.message ?? stringField(f, "message");
@@ -147,25 +147,25 @@ const enrichOne = (args: { f: Finding; arch: Arch; nodes: readonly NodeSummary[]
 		key: stringField(f, "key"),
 		dedupeKey,
 		category: categoryOf(rule),
-		title: titleFor({ invariant, role, node: ownerNode?.slug, rule, message }),
+		title: titleFor({ ruleId, entity, node: ownerNode?.slug, rule, message }),
 		message,
 		engineMessage: stringField(f, "message"),
 		fixOptions: meta.options,
 		errorType: meta.type,
 		...ownerFields(ownerNode),
-		role,
-		invariant,
+		entity,
+		ruleId,
 		violation,
-		boundary: boundaryTarget ? boundaryDetail({ ownerNode, targetNode: boundaryTarget, roles: actors }) : null,
+		boundary: boundaryTarget ? boundaryDetail({ ownerNode, targetNode: boundaryTarget, entities: actors }) : null,
 		plan,
 		story,
 		highlight: highlightOf(f),
 	};
 };
 
-const ownerFields = (ownerNode: ArchNode | null): { ownerNode: string | null; nodeRoles: string[]; ownerPaths: string[] } => ({
+const ownerFields = (ownerNode: ArchNode | null): { ownerNode: string | null; nodeEntities: string[]; ownerPaths: string[] } => ({
 	ownerNode: ownerNode?.slug ?? null,
-	nodeRoles: ownerNode?.roles ?? [],
+	nodeEntities: ownerNode?.entities ?? [],
 	ownerPaths: ownerNode ? [ownerNode.path] : [],
 });
 

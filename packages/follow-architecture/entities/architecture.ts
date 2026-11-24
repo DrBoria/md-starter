@@ -2,14 +2,14 @@
 
 // THE typed model of an architecture config — the ONE description every consumer
 // shares. `main.ts` builds it; `tree`, `location`, `kinds`, `queries`, `nodes`,
-// `invariants` and the report read it. No module keeps a local copy of these
+// `rules` and the report read it. No module keeps a local copy of these
 // shapes: a second spelling of `Arch` is a second truth that drifts.
 //
 // Two layers live here:
 //   • the RAW config as written (`RawNode`, `RawChild`, `RawArch`) — what YAML
 //     gives, before any normalisation;
 //   • the BUILT model (`Arch`, `ArchNode`, `ArchVariant`, `ArchChild`, …) — what
-//     the tree, the roles and the invariants actually hand to the engine.
+//     the tree, the entities and the rules actually hand to the engine.
 
 import type { FieldValue } from "../utils/field";
 import type { DepthCache } from "./ast/depth";
@@ -43,12 +43,12 @@ type ReportFix = { message?: string | null; location?: WhereEntry | string | (Wh
 type ReportValue = string | ReportObject | null;
 
 // ── the `where` / place vocabulary ──────────────────────────────────────────
-// One entry, shared by role actions, invariants and node roles: a role, a node,
+// One entry, shared by entity actions, rules and node entities: an entity, a node,
 // a glob, a template, or a filter over the file's facts.
-type WhereType = "role" | "node" | "glob" | "template" | "query";
+type WhereType = "entity" | "node" | "glob" | "template" | "query";
 type WhereEntry = {
 	type?: WhereType;
-	role?: string;
+	entity?: string;
 	same?: boolean;
 	via?: string | null;
 	node?: string;
@@ -64,7 +64,7 @@ type WhereEntry = {
 // How code is reached through a declared accessor: `{ scope, segments }`.
 type ScopeAccessor = { scope: string; segments: string[] };
 
-// One action a role allows on its code (`import`/`call`/`mutate`/…).
+// One action an entity allows on its code (`import`/`call`/`mutate`/…).
 type ActionDef = {
 	where?: WhereEntry[];
 	except?: WhereEntry[];
@@ -72,18 +72,18 @@ type ActionDef = {
 	scopeAccess?: ScopeAccessor[] | null;
 };
 
-// One declared code role, normalised.
-type RoleDef = {
+// One declared code entity, normalised.
+type EntityDef = {
 	slug: string;
 	name: string;
 	infer: QueryFilter[];
 	report: ReportValue;
 	actions: Record<string, ActionDef>;
 };
-type CodeRoles = Record<string, RoleDef>;
+type Entities = Record<string, EntityDef>;
 
-// One normalised invariant.
-type Invariant = {
+// One normalised rule.
+type Rule = {
 	id: string;
 	where: WhereEntry[];
 	ignore: WhereEntry[];
@@ -91,19 +91,19 @@ type Invariant = {
 	infer: QueryFilter[];
 	report: ReportValue;
 	dedupeBy: WhereEntry[];
-	children: Invariant[];
+	children: Rule[];
 };
 
 // One `infer` entry as the runtime reads it: a filter (plain data — the filter
 // language's own model) plus the `report` template that is NOT a fact field
 // (stripped before matching).
-type InvariantCheck = QueryFilter & { report?: ReportValue };
+type RuleCheck = QueryFilter & { report?: ReportValue };
 
 // ── the tree ─────────────────────────────────────────────────────────────────
 
-// Where code of a role is declared to live: a path template and the node it
+// Where code of an entity is declared to live: a path template and the node it
 // came from.
-type RoleHome = { template: string; node: string | null };
+type EntityHome = { template: string; node: string | null };
 
 // A `{ placeholder }` claim a variant carries: a literal child name locks a
 // capture position to one value (a fixed child is not a `{kebab-case}` sibling).
@@ -130,7 +130,7 @@ type ArchChild = {
 	forbidden: boolean;
 	query: QueryFilter | null;
 	report: ReportValue;
-	roles: string[];
+	entities: string[];
 	slug?: string | null;
 };
 
@@ -141,7 +141,7 @@ type ArchNode = {
 	parent?: string | string[] | null;
 	parents: (string | null)[];
 	children: ArchChild[];
-	roles: string[];
+	entities: string[];
 	report?: ReportValue;
 	required?: boolean;
 	variants: ArchVariant[];
@@ -158,7 +158,7 @@ type ArchNodes = {
 	all: ArchNode[];
 	bySlug: Record<string, ArchNode>;
 	roots: ArchNode[];
-	roleHomes: Record<string, RoleHome[]>;
+	entityHomes: Record<string, EntityHome[]>;
 };
 
 // A cache slot the engine lazily fills per run. Both shapes are DERIVED from
@@ -168,8 +168,8 @@ type ArchNodes = {
 // THE architecture. Everything the engine reasons about hangs off this.
 type Arch = {
 	nodes: ArchNodes;
-	codeRoles: CodeRoles;
-	invariants: Invariant[];
+	entities: Entities;
+	rules: Rule[];
 	aliases: Record<string, string>;
 	raw: RawArch;
 	// Filled by the run, not by the config:
@@ -185,7 +185,7 @@ type Arch = {
 type RawChildSpec = {
 	name?: string;
 	node?: string;
-	role?: string | string[];
+	entity?: string | string[];
 	required?: boolean;
 	forbidden?: boolean;
 	query?: QueryFilter | null;
@@ -199,17 +199,17 @@ type RawNode = {
 	name: string;
 	parent?: string | string[] | null;
 	children?: RawChild[];
-	role?: string | string[];
+	entity?: string | string[];
 	report?: ReportValue;
 };
 
-// A codeRole as written: every key is data until `normalizeCodeRoles` reads it
+// An entity as written: every key is data until `normalizeEntities` reads it
 // (the schema check rejects unknown keys by name, so nothing is typed shut).
-type RawRole = { readonly [key: string]: FieldValue };
+type RawEntity = { readonly [key: string]: FieldValue };
 
-// The `codeRoles:` section: a list of `{ slug, … }` entries, or a map keyed by
-// slug. Both normalize to the same `{ [slug]: role }` shape.
-type RawCodeRoles = RawRole[] | Record<string, RawRole>;
+// The `entities:` section: a list of `{ slug, … }` entries, or a map keyed by
+// slug. Both normalize to the same `{ [slug]: entity }` shape.
+type RawEntities = RawEntity[] | Record<string, RawEntity>;
 
 // The `nodes:` section: a list, or a map keyed by slug.
 type RawNodes = RawNode[] | Record<string, RawNode>;
@@ -219,8 +219,8 @@ type RawArch = {
 	// The path this config came from, when it was loaded from a file.
 	file?: string;
 	nodes?: RawNodes | null;
-	codeRoles?: RawCodeRoles | null;
-	invariants?: FieldValue[];
+	entities?: RawEntities | null;
+	rules?: FieldValue[];
 	aliases?: Record<string, FieldValue> | null;
 	report?: ReportValue;
 };
@@ -235,11 +235,11 @@ export type {
 	WhereEntry,
 	ScopeAccessor,
 	ActionDef,
-	RoleDef,
-	CodeRoles,
-	Invariant,
-	InvariantCheck,
-	RoleHome,
+	EntityDef,
+	Entities,
+	Rule,
+	RuleCheck,
+	EntityHome,
 	ArchClaim,
 	ArchVariant,
 	ArchChild,
@@ -252,7 +252,7 @@ export type {
 	RawChild,
 	RawNode,
 	RawNodes,
-	RawRole,
-	RawCodeRoles,
+	RawEntity,
+	RawEntities,
 	RawArch,
 };

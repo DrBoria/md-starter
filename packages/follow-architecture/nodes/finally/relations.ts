@@ -1,6 +1,6 @@
 "use strict";
 
-// Relations: every file→file edge, judged by the role that owns the target.
+// Relations: every file→file edge, judged by the entity that owns the target.
 // Collect (group the refusals), then describe (one token per group). The
 // judgment of ONE edge lives in `relations-edge`; the accessor-import check
 // in `relations-access`; the group's sentence in `relations-group`.
@@ -31,24 +31,24 @@ const uniqueEdges = (kind: string, edges: Edge[]): Edge[] => {
 };
 
 // Is this edge the closed-world rule's business? A LIBRARY is not a place the
-// tree declares: `react`, `@apollo/client`, `fs` have no node and no role home,
+// tree declares: `react`, `@apollo/client`, `fs` have no node and no entity home,
 // so there is no folder-level rule to judge them by. What a piece may do with a
 // library is the CANDIDATE's own business — `infer` reads `calls.module` /
 // `imports.source` directly. Skipping here keeps the closed-world rule about
 // REPO code; a library edge judged against an empty home list would report
 // every `styled.div` and every `useState` as a forbidden relation. The verdicts
 // are the shared gate: an edge is judged when none of the skips fires.
-const judgedEdge = (edge: Edge, fileRoles: readonly string[]): boolean =>
-	admitsWhenNoneReject(edge, [(e) => e.external, (e) => Boolean(e.piece) && !e.role, (e) => !e.piece && !fileRoles.length]);
+const judgedEdge = (edge: Edge, fileEntities: readonly string[]): boolean =>
+	admitsWhenNoneReject(edge, [(e) => e.external, (e) => Boolean(e.piece) && !e.entity, (e) => !e.piece && !fileEntities.length]);
 
 // The edges of one fact kind that the closed-world rule owns (not a library's,
-// not an unroled piece's, not a roleless file's) — the ones it judges.
+// not an unclassified piece's, not a entityless file's) — the ones it judges.
 const ownedEdges = (kind: string, ctx: FileContext): Edge[] => {
 	const facts = ctx.facts;
 	if (!facts) return [];
-	const fileRoles = facts.roles ?? [];
+	const fileEntities = facts.entities ?? [];
 
-	return uniqueEdges(kind, EDGE_FACTS[kind](facts)).filter((e) => judgedEdge(e, fileRoles));
+	return uniqueEdges(kind, EDGE_FACTS[kind](facts)).filter((e) => judgedEdge(e, fileEntities));
 };
 
 // One kind's refusals → groups. The judge-and-keep walk is the shared
@@ -56,9 +56,9 @@ const ownedEdges = (kind: string, ctx: FileContext): Edge[] => {
 // Returns whether any edge of this kind was owned (passed the skips).
 const collectKind = (kind: string, actionDecls: Map<string, ActionDef>, jctx: { ctx: FileContext; arch: Arch; groups: Map<string, RelationGroup> }): boolean => {
 	const { ctx, arch, groups } = jctx;
-	const fileRoles = ctx.facts?.roles ?? [];
+	const fileEntities = ctx.facts?.entities ?? [];
 	const edges = ownedEdges(kind, ctx);
-	const judgments = judgedItems(edges, (e) => judgeEdge(e, { ctx, arch, kind, actionDecls, fileRoles }));
+	const judgments = judgedItems(edges, (e) => judgeEdge(e, { ctx, arch, kind, actionDecls, fileEntities }));
 	accumulateByKey(judgments.map(({ item, verdict }) => ({ key: verdict.key, item, bucket: verdict.group })), groups, joinGroup);
 
 	return edges.length > 0;

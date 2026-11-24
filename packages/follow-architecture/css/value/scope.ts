@@ -10,8 +10,8 @@
 //     it produces facts; `scopeFromFacts` reads the `variableName` that language
 //     marked and never inspects the spelling. ONE map, no per-syntax field.
 //   • Objects — the object literals a path read may reach. NOT scanned here:
-//     which literals a read uses is a ROLE question, answered by the caller
-//     (`code-roles/project`) and handed in with the resolve context.
+//     which literals a read uses is a ENTITY question, answered by the caller
+//     (`code-entities/project`) and handed in with the resolve context.
 //
 // A scope is plain data, so a caller can merge a shared stylesheet's scope into a
 // component's. What is missing is reported by the resolver as an undeclared
@@ -27,7 +27,7 @@ import type { DocumentFacts } from "../syntax/styled/document";
 
 // One object literal the project declares and the name it was declared under.
 // Its members may be the value a path read reaches. The resolver does not know
-// which file declares it — a caller hands it the literals a role declared.
+// which file declares it — a caller hands it the literals an entity declared.
 type ObjectLiteral = { name: string; node: ObjectLiteralExpression };
 
 // One declaration of a variable in scope. Its value is PIECES, because a
@@ -37,7 +37,7 @@ type ObjectLiteral = { name: string; node: ObjectLiteralExpression };
 type ScopeEntry = { name: string; pieces: Piece[]; media: string | null; declaredLine: number | null; expression: (index: number) => Expression | null };
 
 // Every variable a declaration may read, by NAME, and the object literals a read
-// may reach. Empty objects when the caller names no object role — never filled
+// may reach. Empty objects when the caller names no object entity — never filled
 // from a project-wide literals scan.
 type Scope = {
 	variables: Map<string, ScopeEntry[]>;
@@ -74,7 +74,7 @@ const mergeScopes = (...scopes: Scope[]): Scope => {
 };
 
 // The same scope with a different object set: resolution is asked of the object
-// literals ONE invariant named, not of any project-wide list.
+// literals ONE rule named, not of any project-wide list.
 const withObjects = (scope: Scope, objects: readonly ObjectLiteral[]): Scope => ({ ...scope, objects: [...objects] });
 
 // A custom property declaration as written inside template text. The name is

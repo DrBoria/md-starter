@@ -1,6 +1,6 @@
 "use strict";
 
-// The role screen's styled pieces: the two-column layout, the role list, the
+// The entity screen's styled pieces: the two-column layout, the entity list, the
 // kind filter buttons (tinted with the arrow colour they filter), and the
 // dashboard that spans the page under the panes.
 
@@ -29,7 +29,7 @@ const Cell = styled.div`
 `;
 
 // The dashboard sits UNDER the two panes and spans the page: its cards are the
-// role's own answers, not a sidebar.
+// entity's own answers, not a sidebar.
 const Dash = styled.section`
 	display: grid;
 	gap: 12px;
@@ -46,7 +46,7 @@ const DashHead = styled.header`
 	min-width: 0;
 `;
 
-const RoleRow = styled.div<{ $active?: boolean }>`
+const EntityRow = styled.div<{ $active?: boolean }>`
 	padding: 7px 9px;
 	border-radius: ${(p) => p.theme.radius.sm};
 	cursor: pointer;
@@ -60,7 +60,7 @@ const Scroll = styled.div`
 	overflow: auto;
 	display: grid;
 	gap: 2px;
-	/* On a large screen the list gets the room the page has: the roles are the
+	/* On a large screen the list gets the room the page has: the entities are the
 	   navigation, and a 300px window over them is a scrollbar for nothing. */
 	@media (min-width: 1200px) {
 		max-height: 620px;
@@ -93,4 +93,4 @@ const KindButton = styled.button<{ $active?: boolean; $color?: string }>`
 	&:hover { border-color: ${(p) => p.$color}; background: ${(p) => `${p.$color}24`}; }
 `;
 
-export { Layout, Cell, Dash, DashHead, RoleRow, Scroll, Bar, KindButton };
+export { Layout, Cell, Dash, DashHead, EntityRow, Scroll, Bar, KindButton };

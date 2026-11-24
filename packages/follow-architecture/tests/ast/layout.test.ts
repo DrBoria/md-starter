@@ -5,7 +5,7 @@
 // value that carries the SOURCE LAYOUT can never match: the same declaration,
 // re-wrapped by the formatter, reads as a different one. These tests pin that
 // down for every fact built out of node text — the bug that made a multi-line
-// `t.model(...)` miss its `storeModel` role.
+// `t.model(...)` miss its `storeModel` entity.
 
 import { createRequire } from "node:module";
 import { describe, expect, it, beforeAll } from "vitest";

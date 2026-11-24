@@ -1,28 +1,28 @@
 "use strict";
 
-// THE ROLE → PLACE ANSWER. "Where does code of this role live" is the SAME
+// THE ENTITY → PLACE ANSWER. "Where does code of this entity live" is the SAME
 // question as "what does this place entry resolve to", so this module owns both
 // the declared homes and the concrete place-for-this-file answer.
 //
-//   homesOf(arch, role)            — the path templates that role may occupy
-//   placeFor(arch, role, rel)      — where this role's code belongs FOR THIS FILE
-//   destinationOf(arch, role, rel) — the concrete, hostable place, or null
+//   homesOf(arch, entity)            — the path templates that entity may occupy
+//   placeFor(arch, entity, rel)      — where this entity's code belongs FOR THIS FILE
+//   destinationOf(arch, entity, rel) — the concrete, hostable place, or null
 //
-// Nothing here is stored on the codeRole: a role knows what code IS, never which
+// Nothing here is stored on the entity: an entity knows what code IS, never which
 // folder it is in. Anything that needs a location asks the tree.
 
 import { folderOwner, instanceAt, ancestorsAreReal } from "../tree/match";
 import { fillTemplate, matchesWhere } from "./where";
 import { dirOf } from "./place";
 import { rankedOffers } from "../../utils/rank";
-import type { Arch, RoleHome } from "../architecture";
+import type { Arch, EntityHome } from "../architecture";
 
-// Every path the tree gives this role, in the order the config declares them.
-const homesOf = (arch: Arch, role: string): RoleHome[] => arch.nodes.roleHomes[role] ?? [];
+// Every path the tree gives this entity, in the order the config declares them.
+const homesOf = (arch: Arch, entity: string): EntityHome[] => arch.nodes.entityHomes[entity] ?? [];
 
 // A home as a `{ node, path }` destination.
 type Destination = { slug: string | null; path: string | null; folder: boolean; template: string };
-// The concrete place a role's code belongs, for one file.
+// The concrete place an entity's code belongs, for one file.
 type Place = { path: string; concrete: boolean; folder: boolean };
 
 // How much of the template's start this file shares. Used only to pick which
@@ -67,8 +67,8 @@ const sameBranch = (home: string[], dir: string[]): boolean => {
 // branch (`packages/utils`) that still applies.
 const branchFor = (fileHome: boolean, home: string[], dir: string[]): boolean => (fileHome ? home.length === dir.length && sameBranch(home, dir) : sameBranch(home, dir));
 
-type Scored = { entry: RoleHome; i: number; keep: boolean; branch: boolean; score: number };
-const scoreEntry = (entry: RoleHome, i: number, dir: string[], rel: string): Scored => {
+type Scored = { entry: EntityHome; i: number; keep: boolean; branch: boolean; score: number };
+const scoreEntry = (entry: EntityHome, i: number, dir: string[], rel: string): Scored => {
 	const home = homeDir(entry.template);
 	const last = String(entry.template).split("/").filter((seg) => seg !== "**").pop() ?? "";
 	const fileHome = /\.[A-Za-z0-9]+$/.test(last);
@@ -76,19 +76,19 @@ const scoreEntry = (entry: RoleHome, i: number, dir: string[], rel: string): Sco
 	return { entry, i, keep: branch || !fileHome, branch, score: sharedPrefix(entry.template, rel) };
 };
 
-// The concrete places a role's code may go FOR THIS FILE, best first. The
+// The concrete places an entity's code may go FOR THIS FILE, best first. The
 // score-keep-rank walk is the shared `rankedOffers` core — the same one the
 // folder lookalikes use; the scoring policy (branch, prefix, declared order)
 // is this module's own.
-const destinationsIn = (arch: Arch, role: string, rel: string): Destination[] => {
-	const entries = homesOf(arch, role);
+const destinationsIn = (arch: Arch, entity: string, rel: string): Destination[] => {
+	const entries = homesOf(arch, entity);
 	if (!entries.length) return [];
-	// A role with ONE declared place has no branch question to answer.
+	// An entity with ONE declared place has no branch question to answer.
 	if (entries.length === 1 && !/\*\*\s*$/.test(entries[0].template)) {
 		return [{ slug: entries[0].node, path: fillTemplate(entries[0].template, rel), folder: false, template: entries[0].template }];
 	}
 	const dir = fileDir(rel);
-	const destinationOfEntry = (entry: RoleHome): Destination => ({ slug: entry.node, path: fillTemplate(entry.template, rel), folder: /\*\*\s*$/.test(entry.template), template: entry.template });
+	const destinationOfEntry = (entry: EntityHome): Destination => ({ slug: entry.node, path: fillTemplate(entry.template, rel), folder: /\*\*\s*$/.test(entry.template), template: entry.template });
 	const kept = rankedOffers(
 		entries.map((entry, i) => ({ entry, i })),
 		({ entry, i }) => {
@@ -102,7 +102,7 @@ const destinationsIn = (arch: Arch, role: string, rel: string): Destination[] =>
 	return kept.map(({ slug, path, folder, template }) => ({ slug, path, folder, template }));
 };
 
-// The place a role's code belongs FOR THIS FILE, and only when that place can
+// The place an entity's code belongs FOR THIS FILE, and only when that place can
 // exist: the FOLDER has to be a real node instance, while a home that names a
 // FILE may still be created — its parent being an instance is enough.
 // Does the node that owns the folder own it for THIS destination (the node
@@ -119,8 +119,8 @@ const nodeOk = (arch: Arch, dest: Destination): boolean => {
 	return !destNode || ancestorsAreReal(destNode, dest.path ?? "", arch);
 };
 
-const destinationOf = (arch: Arch, role: string, rel: string): Destination | null => {
-	for (const dest of destinationsIn(arch, role, rel)) {
+const destinationOf = (arch: Arch, entity: string, rel: string): Destination | null => {
+	for (const dest of destinationsIn(arch, entity, rel)) {
 		if (!dest?.slug || !dest.path) continue;
 		if (!nodeOk(arch, dest)) continue;
 		const folder = hostFolder(dest);
@@ -131,15 +131,15 @@ const destinationOf = (arch: Arch, role: string, rel: string): Destination | nul
 	return null;
 };
 
-// WHERE a role's code belongs FOR THIS FILE — the ONE answer every caller uses.
-const placeFor = (arch: Arch, role: string, rel: string): Place | null => {
-	const dest = destinationOf(arch, role, rel);
+// WHERE an entity's code belongs FOR THIS FILE — the ONE answer every caller uses.
+const placeFor = (arch: Arch, entity: string, rel: string): Place | null => {
+	const dest = destinationOf(arch, entity, rel);
 	if (dest?.path) return { path: dest.path, concrete: true, folder: Boolean(dest.folder) };
-	const homes = homesOf(arch, role).map((h) => h.template);
-	// A role with SEVERAL homes and none of them hostable here has no answer for
+	const homes = homesOf(arch, entity).map((h) => h.template);
+	// An entity with SEVERAL homes and none of them hostable here has no answer for
 	// this file: picking one would be a guess dressed as advice.
 	if (homes.length !== 1) {
-		const nearest = destinationsIn(arch, role, rel)[0];
+		const nearest = destinationsIn(arch, entity, rel)[0];
 		if (!nearest?.template) return null;
 		const last = nearest.template.split("/").filter((seg) => seg !== "**").pop() ?? "";
 		const folder = /\*\*\s*$/.test(nearest.template) || !/\.[A-Za-z0-9]+$/.test(last);
@@ -152,33 +152,33 @@ const placeFor = (arch: Arch, role: string, rel: string): Place | null => {
 	return { path: only.replace(/\/\*\*$/, ""), concrete: false, folder: true };
 };
 
-// Does this file sit inside one of the role's homes, asked THROUGH the tree?
-const roleFitsAt = (arch: Arch, role: string, rel: string | null | undefined): boolean => {
+// Does this file sit inside one of the entity's homes, asked THROUGH the tree?
+const entityFitsAt = (arch: Arch, entity: string, rel: string | null | undefined): boolean => {
 	if (!rel) return false;
-	return (arch.nodes.roleHomes[role] ?? []).some((h) => matchesWhere({ type: "template", template: h.template }, rel, arch, null, null));
+	return (arch.nodes.entityHomes[entity] ?? []).some((h) => matchesWhere({ type: "template", template: h.template }, rel, arch, null, null));
 };
 
-// The roles whose declared home covers this path — MOST SPECIFIC FIRST.
-const rolesAtPath = (arch: Arch, path: string | null | undefined): string[] => {
+// The entities whose declared home covers this path — MOST SPECIFIC FIRST.
+const entitiesAtPath = (arch: Arch, path: string | null | undefined): string[] => {
 	if (!path) return [];
-	return Object.keys(arch.nodes.roleHomes)
-		.filter((role) => roleFitsAt(arch, role, path))
-		.map((role, i) => ({
-			role,
+	return Object.keys(arch.nodes.entityHomes)
+		.filter((entity) => entityFitsAt(arch, entity, path))
+		.map((entity, i) => ({
+			entity,
 			i,
-			depth: Math.max(0, ...homesOf(arch, role).map((h) => sharedPrefix(h.template, path))),
+			depth: Math.max(0, ...homesOf(arch, entity).map((h) => sharedPrefix(h.template, path))),
 		}))
 		.sort((a, b) => b.depth - a.depth || a.i - b.i)
-		.map((x) => x.role);
+		.map((x) => x.entity);
 };
 
-// Where a role's code belongs FOR THIS FILE, as the BOX and the PATH together.
-const homeForRole = (arch: Arch, role: string, rel: string): { role: string; path: string; folder: boolean; concrete: boolean; node: string | null } | null => {
-	const place = placeFor(arch, role, rel);
+// Where an entity's code belongs FOR THIS FILE, as the BOX and the PATH together.
+const homeForEntity = (arch: Arch, entity: string, rel: string): { entity: string; path: string; folder: boolean; concrete: boolean; node: string | null } | null => {
+	const place = placeFor(arch, entity, rel);
 	if (!place?.path) return null;
 	const folder = place.folder ? place.path : dirOf(place.path);
-	return { role, path: place.path, folder: place.folder, concrete: Boolean(place.concrete), node: folderOwner(arch, folder)?.slug ?? null };
+	return { entity, path: place.path, folder: place.folder, concrete: Boolean(place.concrete), node: folderOwner(arch, folder)?.slug ?? null };
 };
 
-export { homesOf, sharedPrefix, destinationsIn, destinationOf, placeFor, roleFitsAt, rolesAtPath, homeForRole };
+export { homesOf, sharedPrefix, destinationsIn, destinationOf, placeFor, entityFitsAt, entitiesAtPath, homeForEntity };
 export type { Destination, Place };

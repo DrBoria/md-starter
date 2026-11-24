@@ -1,9 +1,9 @@
 // Slug → the path a reader recognises. The node list is the overview's own
-// summaries (folder boxes or role boxes — both carry slug/name/paths).
+// summaries (folder boxes or entity boxes — both carry slug/name/paths).
 import type { NodeSummary } from "../../../../entities/overview/summaries";
-import type { RoleNode } from "../../../../entities/overview/graph";
+import type { EntityNode } from "../../../../entities/overview/graph";
 
-type Named = Pick<NodeSummary, "slug" | "name" | "paths"> | RoleNode;
+type Named = Pick<NodeSummary, "slug" | "name" | "paths"> | EntityNode;
 
 export const nameOf = (nodes: readonly Named[] | null | undefined, slug: string | null | undefined): string => {
 	if (!slug) return "—";

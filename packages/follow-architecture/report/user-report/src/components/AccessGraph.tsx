@@ -133,7 +133,7 @@ const AccessGraph = React.memo(function AccessGraph(scene: AccessGraphProps): Re
 				<Overlay>
 					<OverlayHead>
 						<span style={{ color: "#c3ccd9" }}>
-							{drawNodes.length} roles · {drawEdges.length} rules
+							{drawNodes.length} entities · {drawEdges.length} rules
 						</span>
 						<span>wheel = zoom · drag = move · Esc = close</span>
 						<div style={{ marginLeft: "auto" }}>{toolbar}</div>

@@ -3,11 +3,11 @@
 import * as configError from "../report/configErrors";
 
 // The closed vocabulary of file→file relations: one producer per relation,
-// turning raw AST facts into `{ path, line, piece, role, what }` edges.
-// Whether an edge is allowed is the owning role's business (nodes/finally).
+// turning raw AST facts into `{ path, line, piece, entity, what }` edges.
+// Whether an edge is allowed is the owning entity's business (nodes/finally).
 //
 // The list is a CONTRACT: ast/ produces the facts, this file turns them into
-// edges, code-roles/roles validates `of:`, nodes/finally enforces.
+// edges, code-entities/entities validates `of:`, nodes/finally enforces.
 // A `call` also carries `with` — the arguments whose type a repo file declares.
 
 import type { Arch, ActionDef, QueryFilter } from "./architecture";
@@ -47,14 +47,14 @@ type Edge = {
 	external: boolean;
 	fact: QueryFilter;
 	what: string;
-	role: string | null;
+	entity: string | null;
 	action?: string | null;
 };
-type EdgeInput = Omit<Edge, "role">;
+type EdgeInput = Omit<Edge, "entity">;
 type EdgeProducer = (facts: Facts) => Edge[];
 
-// The role of the piece of code a fact belongs to, by the piece's name.
-const roleOfPiece = (facts: Facts, piece: string | null): string | null => (piece ? ((facts.candidates ?? []).find((c) => c.name === piece && c.role)?.role ?? null) : null);
+// The entity of the piece of code a fact belongs to, by the piece's name.
+const entityOfPiece = (facts: Facts, piece: string | null): string | null => (piece ? ((facts.candidates ?? []).find((c) => c.name === piece && c.entity)?.entity ?? null) : null);
 
 // Is a module path a FILE of this repo?
 const isRepoModule = (facts: Facts, module: string | null | undefined): boolean => Boolean(module) && (facts.repoFiles ?? []).includes(module ?? "");
@@ -64,7 +64,7 @@ const lineOf = (c: Candidate): number => c.lines?.[0] ?? 1;
 
 // The shape EVERY edge has: the target, the piece it belongs to and whether the
 // target is a library, plus the structured `fact` and its sentence.
-const edgeOf = (facts: Facts, edge: EdgeInput): Edge => ({ ...edge, role: roleOfPiece(facts, edge.piece) });
+const edgeOf = (facts: Facts, edge: EdgeInput): Edge => ({ ...edge, entity: entityOfPiece(facts, edge.piece) });
 
 const callsOf = (facts: Facts): Edge[] =>
 	(facts.candidates ?? []).flatMap((c) =>
@@ -233,11 +233,11 @@ const EDGE_FACTS: Record<string, EdgeProducer> = {
 	[RELATION.READ]: readsOf,
 };
 
-// Which roles declare an ACTION for each relation: `Map<factKind, Map<roleSlug,
+// Which entities declare an ACTION for each relation: `Map<factKind, Map<entitySlug,
 // action>>`.
 const declaredActions = (arch: Arch): Map<string, Map<string, ActionDef>> => {
 	const byFact = new Map<string, Map<string, ActionDef>>();
-	for (const [slug, def] of Object.entries(arch.codeRoles ?? {})) {
+	for (const [slug, def] of Object.entries(arch.entities ?? {})) {
 		for (const [key, action] of Object.entries(def.actions ?? {})) {
 			const factKind = action.of ?? key;
 			if (!byFact.has(factKind)) byFact.set(factKind, new Map());
@@ -247,7 +247,7 @@ const declaredActions = (arch: Arch): Map<string, Map<string, ActionDef>> => {
 	return byFact;
 };
 
-// A role may only say `of: <kind>` for a relation the engine can see, and every
+// An entity may only say `of: <kind>` for a relation the engine can see, and every
 // declared kind must have a producer. Checked at load, so a typo fails loudly.
 for (const kind of FACT_KINDS) {
 	if (!EDGE_FACTS[kind]) throw configError.relationWithoutProducer({ relation: kind });

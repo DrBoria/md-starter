@@ -50,7 +50,7 @@ const facets = (): FrameworkFacet[] => {
 };
 
 // `ctx` is the run context a facet may ask about: the file, its path, its text.
-// Enrichment happens once per file, before classification, so a code role can be
+// Enrichment happens once per file, before classification, so a code entity can be
 // defined on a framework fact just like on `kind`.
 const enrich = (candidates: Candidate[], ctx: FacetContext): Candidate[] => {
 	for (const facet of facets()) {

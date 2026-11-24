@@ -7,11 +7,11 @@
 // banner has to separate sections, no comment may appear outside an action. All
 // of that is already the vocabulary the engine speaks — `location`, `lines`,
 // `kind` — so a comment is collected as a CANDIDATE, exactly like a function or
-// a type, and the architecture gives it a role the same way.
+// a type, and the architecture gives it an entity the same way.
 //
 // What is a fact here: which syntactic form the comment has, its raw text, the
 // lines it covers and where it sits. What is NOT: whether the comment is wanted,
-// long, or in the right place — that is a role and a rule in the YAML.
+// long, or in the right place — that is an entity and a rule in the YAML.
 
 import type { SourceFile, CommentRange, Node } from "ts-morph";
 import { SK, isFunctionNode, isClassNode, kindFact, rangeLines } from "./tree";

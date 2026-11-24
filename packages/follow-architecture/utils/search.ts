@@ -2,7 +2,7 @@
 
 // A TEXT SEARCH is one mechanism: does a haystack contain a needle, ignoring
 // case? An empty needle matches everything (no filter). The browser searches
-// findings / roles / nodes (`utils/format`); any consumer that filters text by
+// findings / entities / nodes (`utils/format`); any consumer that filters text by
 // a substring asks the same question. The decision is the shared gate — admit
 // when none of the refusals fires (no needle to filter by, or the needle is
 // absent) — the same `admitsWhenNoneReject` the AST read gate uses.

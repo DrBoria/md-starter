@@ -4,7 +4,7 @@
 //
 // A piece that calls an imported function which calls another which calls
 // another is not readable at the call site: nobody can see where the state is
-// finally changed, and no role rule can point at the place that changed it.
+// finally changed, and no entity rule can point at the place that changed it.
 // The chain is what this fact measures — `toggleLineAction → applyDecorations →
 // applyActiveEditorDecorations → …` is a depth of 5, and a rule may refuse it.
 //
@@ -114,7 +114,7 @@ const candidatesIn = (rel: string, ctx: DepthWalk): Candidate[] => {
 		const importMap = importNameModules(sf, ctx.repoRoot, ctx.aliases ?? {}, ctx.repoFiles);
 		const candidates = collectCandidates(sf, importMap, rel, ctx.repoRoot);
 		// The facets read the same file the walk does, so a rendered component is a
-		// link here exactly as it is in the invariants. The import map is handed over
+		// link here exactly as it is in the rules. The import map is handed over
 		// so a tag imported from another module names that module.
 		attachFrameworkFacts(candidates, { rel, sf, text, repoRoot: ctx.repoRoot, importMap });
 

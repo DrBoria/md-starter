@@ -23,7 +23,7 @@
 //   local  — the root is a local binding of this function
 //   relation — the ONE classification of the write: `mutate` (somebody else's
 //            value), `assign` (state handed in or declared by another file), or
-//            null (this file's own private state — no role has a say in it)
+//            null (this file's own private state — no entity has a say in it)
 
 import { type Node, type SourceFile } from "ts-morph";
 import { isFunctionNode, isClassNode } from "./tree";
@@ -45,7 +45,7 @@ const isSameFile = (file: string | null | undefined, rel: string | null): boolea
 //            file (`this.x`): somebody else's state changes.
 //   assign — the value was HANDED IN (a parameter) or its type is declared by
 //            ANOTHER file: the piece writes into state it does not own.
-//   null   — this file's own state: private, and no role has a say in it.
+//   null   — this file's own state: private, and no entity has a say in it.
 const relationOf = (entry: Partial<AssignmentFact>, rel: string | null): string | null => {
 	if (!entry.performed) return null;
 	if (entry.param) return RELATION.ASSIGN;

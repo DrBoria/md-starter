@@ -1,10 +1,10 @@
 "use strict";
 
 // A finding's TITLE: the engine's own first sentence when it sent one, else a
-// humanized id (the invariant, the role, the node). The report invents no
+// humanized id (the rule, the entity, the node). The report invents no
 // vocabulary of its own — a relation finding is titled by the engine's sentence.
 
-// `some-custom-rule` / `someRole` → `Some custom rule` / `Some Role`.
+// `some-custom-rule` / `someEntity` → `Some custom rule` / `Some Entity`.
 const humanize = (id: string | null | undefined): string =>
 	String(id ?? "")
 		.replace(/[-_]+/g, " ")
@@ -19,21 +19,21 @@ const firstSentence = (text: string | null | undefined, max = 72): string => {
 	return cut.length > max ? `${cut.slice(0, max - 1).trim()}…` : cut;
 };
 
-type TitleArgs = { invariant: string | null; role: string | null; node: string | null | undefined; rule: string; message: string };
+type TitleArgs = { ruleId: string | null; entity: string | null; node: string | null | undefined; rule: string; message: string };
 
-// The id-based title when the engine sent no sentence: the invariant, the role,
+// The id-based title when the engine sent no sentence: the rule, the entity,
 // the node — whichever the finding names first.
-const titleFallback = (args: TitleArgs): string => humanize(args.invariant ?? args.role ?? args.node ?? args.rule);
+const titleFallback = (args: TitleArgs): string => humanize(args.ruleId ?? args.entity ?? args.node ?? args.rule);
 
 const titleFor = (args: TitleArgs): string => {
 	const sentence = firstSentence(args.message);
 	return sentence || titleFallback(args);
 };
 
-// The category a rule belongs to: invariant, codeRole, or structure.
+// The category a rule belongs to: rule, entity, or structure.
 const categoryOf = (rule: string): string => {
-	if (rule === "invariant") return "invariant";
-	return rule === "codeRoles" ? "codeRole" : "structure";
+	if (rule === "rule") return "rule";
+	return rule === "entities" ? "entity" : "structure";
 };
 
 export { humanize, firstSentence, titleFor, categoryOf };

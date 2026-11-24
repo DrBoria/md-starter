@@ -2,7 +2,7 @@
 
 // WHAT IS WRITTEN ON AN ARROW, line by line: one action per line (a merged pair
 // carries several), then HOW the same code may be reached without an import —
-// `getRoot(…)`, `getParent(…)` and the rest of the role's `scopeAccess`. The
+// `getRoot(…)`, `getParent(…)` and the rest of the entity's `scopeAccess`. The
 // prefix is part of the TEXT, not of the renderer: the pill's width is measured
 // from these strings, and a label the layout thinks is narrower than it is
 // drawn is exactly how a pill ends up on top of an arrow.

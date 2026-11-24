@@ -1,7 +1,7 @@
 "use strict";
 
 // The tree screen's styled pieces and the node-detail sections: the paths, the
-// roles that may live here, the local graph with its kind filters, the sample,
+// entities that may live here, the local graph with its kind filters, the sample,
 // and the findings in this folder.
 
 import React from "react";
@@ -11,7 +11,7 @@ import { CodePanel } from "../../components/code-preview/CodePanel";
 import { AccessGraph } from "../../components/AccessGraph";
 import { categoryColor } from "../../theme";
 import { navigate } from "../../utils/router";
-import type { NodeSummary, RoleSummary } from "../../../../../entities/overview/summaries";
+import type { NodeSummary, EntitySummary } from "../../../../../entities/overview/summaries";
 import type { EnrichedFinding } from "../../../../../entities/overview/finding";
 import type { AccessEdge } from "../../../../../entities/overview/graph";
 
@@ -72,7 +72,7 @@ const FileLink = styled.span`
 	white-space: nowrap;
 `;
 
-// The same colour-coded action filters as the Code Roles screen.
+// The same colour-coded action filters as the Entities screen.
 const FilterBar = styled.div`
 	display: flex;
 	gap: 6px;
@@ -96,17 +96,17 @@ const KindButton = styled.button<{ $active?: boolean; $color?: string }>`
 	&:hover { border-color: ${(p) => p.$color}; background: ${(p) => `${p.$color}24`}; }
 `;
 
-// The roles that may live here, plus the closed-folder flag.
-const RolesSection = ({ node, nodeRoles }: { node: NodeSummary; nodeRoles: readonly RoleSummary[] }): React.JSX.Element => (
+// The entities that may live here, plus the closed-folder flag.
+const EntitiesSection = ({ node, nodeEntities }: { node: NodeSummary; nodeEntities: readonly EntitySummary[] }): React.JSX.Element => (
 	<Section>
 		<Label>code that may live here</Label>
 		<div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
-			{nodeRoles.map((r) => (
+			{nodeEntities.map((r) => (
 				<Badge key={r.slug} color="#b48ef0">
 					{r.slug}
 				</Badge>
 			))}
-			{!nodeRoles.length ? <Badge>structure only</Badge> : null}
+			{!nodeEntities.length ? <Badge>structure only</Badge> : null}
 			{node.closed ? <Badge color="#fbbf24">closed folder</Badge> : null}
 		</div>
 	</Section>
@@ -182,5 +182,5 @@ const SampleSection = ({ node }: { node: NodeSummary }): React.JSX.Element | nul
 	);
 };
 
-export { Layout, TreeBox, Section, Label, PathLine, RolesSection, LocalGraphSection, FindingsSection, SampleSection };
+export { Layout, TreeBox, Section, Label, PathLine, EntitiesSection, LocalGraphSection, FindingsSection, SampleSection };
 export type { LocalGraphAsk };

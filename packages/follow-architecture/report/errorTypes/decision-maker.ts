@@ -26,19 +26,19 @@ import type { FindingType } from "./finding-type";
 
 import * as wrongAction from "./types/wrongAction";
 import * as wrongPlacement from "./types/wrongPlacement";
-import * as unknownRole from "./types/unknownRole";
+import * as unknownEntity from "./types/unknownEntity";
 import * as fileContents from "./types/fileContents";
 
 // Order is the decision: the first type that claims the finding wins, and
 // fileContents claims everything, so it stays last.
-const TYPES: FindingType[] = [wrongAction, wrongPlacement, unknownRole, fileContents];
+const TYPES: FindingType[] = [wrongAction, wrongPlacement, unknownEntity, fileContents];
 
 // One shape for every option, whatever produced it: an old string-returning type
 // cannot reintroduce a second format. The walk lives in `entities/repair`.
 const normalize = (list: readonly (string | StatedRepair | null | undefined)[] | null | undefined): ReturnType<typeof normalizeRepairs> => normalizeRepairs(list);
 
 /**
- * ctx = { finding, file, key, violation, ownerNode, plan, nodes, arch, invariant }
+ * ctx = { finding, file, key, violation, ownerNode, plan, nodes, arch, rule }
  *
  * → { type, label, story, message, options }
  *

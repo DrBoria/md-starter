@@ -72,8 +72,8 @@ const Body = styled.main`
 const TABS = [
 	{ id: "summary", label: "Overview" },
 	{ id: "tree", label: "Nodes" },
-	{ id: "graph", label: "Code Roles" },
-	{ id: "invariants", label: "Invariants" },
+		{ id: "graph", label: "Entities" },
+	{ id: "rules", label: "Rules" },
 	{ id: "findings", label: "Findings" },
 ];
 
@@ -81,8 +81,8 @@ export const Shell = ({ data, tab, children }: { data: OverviewData; tab: string
 	const { meta, stats } = data;
 	const counters: Record<string, number> = {
 		tree: stats.nodes,
-		graph: stats.roles,
-		invariants: stats.invariants,
+		graph: stats.entities,
+		rules: stats.rules,
 		findings: stats.findings,
 	};
 

@@ -2,8 +2,8 @@
 
 // A FIXPOINT is one mechanism: a step changes state and reports whether it did,
 // and the walk repeats until a step changes nothing (or a stated pass limit is
-// reached). Role assignment and call-target resolution feed each other — a
-// role may be inferred from the roles of the callees, while a callee's role is
+// reached). Entity assignment and call-target resolution feed each other — a
+// entity may be inferred from the entities of the callees, while a callee's entity is
 // what classification resolves — so the passes repeat until nothing moves.
 // The walk is the same for any mutually-feeding enrichment; what a step DOES
 // is the caller's own.

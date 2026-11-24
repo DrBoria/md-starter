@@ -21,7 +21,7 @@ const renderStructure: (id: string, facts: StructureFacts) => StructureVerdict =
 
 // The node one entry belongs to, plus the path it was found at.
 type EntryMatch = NodeMatch & { isFile: boolean; rel: string };
-type Spot = { role: string; path: string; folder: boolean; file: string | null };
+type Spot = { entity: string; path: string; folder: boolean; file: string | null };
 
 // The repair object the report reads: the sentence plus the box it points at.
 // The place fields are the SAME ones a report spec states (`ReportObject`) —
@@ -40,18 +40,18 @@ const templateNode = (arch: Arch, parentSlug: string, child: ArchChild, relPath:
 	return r.length ? r[r.length - 1] : null;
 };
 
-// The places the file's roles would put it: at home here, or elsewhere.
+// The places the file's entities would put it: at home here, or elsewhere.
 const scanPlaces = (arch: Arch, facts: FileFacts | null | undefined, rel: string): { homeHere: string[]; spots: Spot[] } => {
 	const ownDir = dirOf(rel);
 	const homeHere: string[] = [];
 	const spots: Spot[] = [];
-	for (const role of facts?.roles ?? []) {
-		const def = arch.codeRoles?.[role];
+	for (const entity of facts?.entities ?? []) {
+		const def = arch.entities?.[entity];
 		if (!def) continue;
-		const place = placeFor(arch, role, rel);
+		const place = placeFor(arch, entity, rel);
 		if (!place) continue;
-		if (place.path === ownDir || place.path === rel) homeHere.push(role);
-		else spots.push({ role, path: place.path, folder: place.folder, file: place.folder ? null : place.path });
+		if (place.path === ownDir || place.path === rel) homeHere.push(entity);
+		else spots.push({ entity, path: place.path, folder: place.folder, file: place.folder ? null : place.path });
 	}
 	return { homeHere, spots };
 };
@@ -63,7 +63,7 @@ const structureFactsFor = (match: EntryMatch, arch: Arch, facts: FileFacts | nul
 	// What the folder is FOR, in the reader's words: "a feature holds: …".
 	const seen = allowed.length ? ` A \`${node.slug}\` folder holds: ${allowed.map((n) => `\`${n}\``).join(", ")}.` : "";
 	const { homeHere, spots } = scanPlaces(arch, facts, match.rel);
-	const homeFiles = new Map(spots.filter((sp) => !sp.folder && sp.file === sp.path).map((sp) => [sp.role, sp.path]));
+	const homeFiles = new Map(spots.filter((sp) => !sp.folder && sp.file === sp.path).map((sp) => [sp.entity, sp.path]));
 	const dest = spots[0]?.path ?? null;
 	const named = node.children.find((c) => !c.folder)?.name ?? "the declared pattern";
 
@@ -72,8 +72,8 @@ const structureFactsFor = (match: EntryMatch, arch: Arch, facts: FileFacts | nul
 		dest,
 		duplicate: [...homeFiles.values()][0] ?? null,
 		homeHere,
-		roles: [...new Set(facts?.roles ?? [])],
-		held: [...new Set(spots.map((sp) => sp.role))],
+		entities: [...new Set(facts?.entities ?? [])],
+		held: [...new Set(spots.map((sp) => sp.entity))],
 		named,
 		seen,
 	};

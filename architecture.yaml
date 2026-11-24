@@ -10,15 +10,15 @@ aliases:
   "@md/types": packages/types/index.ts
   "@md-code/utils": packages/utils/index.ts
 
-# ── codeRoles ────────────────────────────────────────────────────────────────
+# ── entities ────────────────────────────────────────────────────────────────
 #
-# A role describes a PIECE of code — a function, a binding, a type — because that
+# An entity describes a PIECE of code — a function, a binding, a type — because that
 # is what a candidate is. A palette token (`colors.sectionContent`) is a member
-# of an object literal, not a piece, so the colour FAMILIES are not roles: they
+# of an object literal, not a piece, so the colour FAMILIES are not entities: they
 # are facts of the token (`name`, `value`, `css`) and the pairing with the
 # property that reads it is a rule (`proper-naming`).
 
-codeRoles:
+entities:
   # ── module boundaries ──────────────────────────────────────────────────────
   # A BARREL is a file that declares nothing of its own and only re-exports what
   # other files declare: the module's public surface. It is a PLACE, not a piece
@@ -35,27 +35,27 @@ codeRoles:
           descendants:
             none: { is: { in: [FunctionDeclaration, ArrowFunction, FunctionExpression, ClassDeclaration, VariableDeclaration] } }
       # A barrel IS an index. A re-export file with any other name is
-      # `barrel-named-index`'s finding, not this role.
+      # `barrel-named-index`'s finding, not this entity.
       - location: { fileName: { equals: index } }
     actions:
       declare:
-        where: [{ role: barrel }]
+        where: [{ entity: barrel }]
       export:
-        where: [{ role: barrel }]
+        where: [{ entity: barrel }]
       # WHO MAY IMPORT ME: everyone. A barrel is the package's public surface, so
-      # every role reads it, and the index files import one another.
+      # every entity reads it, and the index files import one another.
       import:
         where:
-          - { role: component }
-          - { role: section }
-          - { role: apiRequest }
-          - { role: pureFunction }
-          - { role: sharedTypes }
-          - { role: handler }
-          - { role: state }
-          - { role: constant }
-          - { role: testCode }
-          - { role: barrel }
+          - { entity: component }
+          - { entity: section }
+          - { entity: apiRequest }
+          - { entity: pureFunction }
+          - { entity: sharedTypes }
+          - { entity: handler }
+          - { entity: state }
+          - { entity: constant }
+          - { entity: testCode }
+          - { entity: barrel }
           - "packages/**"
           - "apps/**"
     report:
@@ -79,15 +79,15 @@ codeRoles:
       - framework: { component: { equals: true } }
       # Everything that renders markup and does NOT reach the data layer. A
       # component that fetches is a section, and it says so by calling one.
-      - calls: { none: { targetRole: { equals: apiRequest } } }
+      - calls: { none: { targetEntity: { equals: apiRequest } } }
       # …and not the transport either: a component that calls the client directly
       # is data access wearing a component's clothes.
       - calls: { none: { module: { startsWith: &transport "@apollo/client" } } }
     actions:
       declare:
-        where: [{ role: component }, { role: section }]
+        where: [{ entity: component }, { entity: section }]
       export:
-        where: [{ role: component }, { role: section }, { role: barrel }]
+        where: [{ entity: component }, { entity: section }, { entity: barrel }]
       # WHO MAY USE ME. A component is imported by:
       #   component   — components are made of components;
       #   section     — a section composes them;
@@ -95,20 +95,20 @@ codeRoles:
       # NOT by `apiRequest`: the data layer never reaches into the UI, and NOT by
       # anything that does not appear here.
       import:
-        where: [{ role: component }, { role: section }, { role: testCode }]
+        where: [{ entity: component }, { entity: section }, { entity: testCode }]
       # Rendering is calling. A component renders components and helpers; a
       # component NEVER renders a section — that would put business logic inside
       # something whose whole job is to draw what it was handed.
       call:
-        where: [{ role: component }, { role: section }, { role: pureFunction }, { role: testCode }]
+        where: [{ entity: component }, { entity: section }, { entity: pureFunction }, { entity: testCode }]
       # It is handed what it shows: nothing writes into a component's props.
       mutate:
-        where: [{ role: component }, { role: section }, { role: testCode }]
+        where: [{ entity: component }, { entity: section }, { entity: testCode }]
       # A component's OWN props types (`ButtonTone`, `ButtonSize`) are named by
       # its styles to type the transient props — a type-only dependency, nothing
       # is bound at runtime. The styles of a component may name its shapes.
       typeImport:
-        where: [{ role: component }, { role: section }, { role: testCode }]
+        where: [{ entity: component }, { entity: section }, { entity: testCode }]
     report:
       description: "A presentation component renders what it was given and nothing else — a request belongs to the section that owns the screen."
 
@@ -118,22 +118,22 @@ codeRoles:
     name: section
     infer:
       - framework: { component: { equals: true } }
-      - calls: { any: { targetRole: { equals: apiRequest } } }
+      - calls: { any: { targetEntity: { equals: apiRequest } } }
     actions:
       declare:
-        where: [{ role: section }]
+        where: [{ entity: section }]
       export:
-        where: [{ role: section }, { role: barrel }]
+        where: [{ entity: section }, { entity: barrel }]
       # WHO MAY USE ME. A section is imported by another section (a page composing
       # blocks), by its styles (`styles.ts` next to it), and by a test.
       #
       # A presentation COMPONENT must not import a section: that is exactly the
-      # line between the two roles — a component renders what it was handed, and
+      # line between the two entities — a component renders what it was handed, and
       # the moment it pulls a section it is the screen.
       import:
-        where: [{ role: section }, { role: testCode }]
+        where: [{ entity: section }, { entity: testCode }]
       call:
-        where: [{ role: section }, { role: testCode }]
+        where: [{ entity: section }, { entity: testCode }]
     report:
       description: "A section assembles business logic: it composes components and reaches the data layer, and a presentation component must never import it."
 
@@ -143,7 +143,7 @@ codeRoles:
   # `useQueryList()` are both "a function returning a value", and only the second
   # one calls the client.
   #
-  # A role is what a piece IS; the node below is only where it may live, so moving
+  # An entity is what a piece IS; the node below is only where it may live, so moving
   # the data layer to another folder is a one-line change here.
   - slug: apiRequest
     name: data access
@@ -151,21 +151,21 @@ codeRoles:
       - calls: { any: { module: { startsWith: *transport } } }
     actions:
       declare:
-        where: [{ role: apiRequest }]
+        where: [{ entity: apiRequest }]
       export:
-        where: [{ role: apiRequest }, { role: barrel }]
+        where: [{ entity: apiRequest }, { entity: barrel }]
       # WHO MAY REACH THE DATA LAYER: a section, another request, a test. This list
-      # IS the difference between the two UI roles — a presentation component is
+      # IS the difference between the two UI entities — a presentation component is
       # not on it: the data layer has no look, so UI never imports it.
       import:
-        where: [{ role: section }, { role: apiRequest }, { role: pureFunction }, { role: testCode }]
+        where: [{ entity: section }, { entity: apiRequest }, { entity: pureFunction }, { entity: testCode }]
       call:
-        where: [{ role: section }, { role: apiRequest }, { role: pureFunction }, { role: testCode }]
+        where: [{ entity: section }, { entity: apiRequest }, { entity: pureFunction }, { entity: testCode }]
     report:
       description: "Reaching the data layer is a section's job — this API may be called from a section, never from a presentation component."
 
-  # ── style roles: what a block PAINTS ───────────────────────────────────────
-  # A style block is one value, so its role says what that value is FOR — and that
+  # ── style entities: what a block PAINTS ───────────────────────────────────────
+  # A style block is one value, so its entity says what that value is FOR — and that
   # is what decides which token family it may read. A surface paints what the
   # content sits on; content paints the glyphs on a surface. They are interchangeable
   # only in ONE place: a state that inverts them (`&:hover` swaps the two), which is
@@ -184,23 +184,23 @@ codeRoles:
             type: { contains: ThemeInterface, not: { contains: "[" } }
     actions:
       declare:
-        where: [{ role: theme }]
+        where: [{ entity: theme }]
       export:
-        where: [{ role: theme }, { role: component }, { role: section }, { role: barrel }]
+        where: [{ entity: theme }, { entity: component }, { entity: section }, { entity: barrel }]
       # A theme is assembled FROM the theme package (base values, its own status
       # map) and consumed by the provider and by tests — it imports no UI and no
       # data.
       import:
-        where: [{ role: theme }, { role: component }, { glob: "packages/styles/**" }, { role: testCode }]
+        where: [{ entity: theme }, { entity: component }, { glob: "packages/styles/**" }, { entity: testCode }]
       # A theme is DATA: reading its groups (`baseTheme.font.sizes`) is how
       # another theme is assembled and how a style block paints. Writing into
       # it is nobody's job — a theme is replaced, never patched. A constant
       # reads it the same way: a value assembled from theme values is still a
       # value (symmetric with constant's own open lists).
       read:
-        where: [{ role: theme }, { role: component }, { role: section }, { role: pureFunction }, { role: testCode }, { role: constant }]
+        where: [{ entity: theme }, { entity: component }, { entity: section }, { entity: pureFunction }, { entity: testCode }, { entity: constant }]
       call:
-        where: [{ role: theme }, { role: pureFunction }, { role: testCode }]
+        where: [{ entity: theme }, { entity: pureFunction }, { entity: testCode }]
     report:
       description: "A theme is the design context of a situation (README §2): token groups only, assembled from the shared base — new variants are new themes, not new variables."
 
@@ -227,23 +227,23 @@ codeRoles:
           - name: { or: [{ startsWith: "on" }, { startsWith: "handle" }] }
     actions:
       declare:
-        where: [{ role: component }, { role: section }, { role: handler }]
+        where: [{ entity: component }, { entity: section }, { entity: handler }]
       export:
-        where: [{ role: handler }, { role: barrel }]
+        where: [{ entity: handler }, { entity: barrel }]
       # WHO MAY USE ME: the UI that owns the interaction (component, section),
       # another handler, and a test. NOT the data layer — a request is not an
       # event.
       import:
-        where: [{ role: component }, { role: section }, { role: handler }, { role: testCode }]
+        where: [{ entity: component }, { entity: section }, { entity: handler }, { entity: testCode }]
       # A handler calls helpers and other handlers; rendering/state hooks are
       # libraries, judged by `calls.module`, not by this list.
       call:
-        where: [{ role: component }, { role: section }, { role: handler }, { role: pureFunction }, { role: testCode }]
+        where: [{ entity: component }, { entity: section }, { entity: handler }, { entity: pureFunction }, { entity: testCode }]
       # A constant reads the values a handler-homed module exports the same way
-      # any other role does: it assembles its own value from them. This is the
+      # any other entity does: it assembles its own value from them. This is the
       # symmetry of constant's own open read list.
       read:
-        where: [{ role: component }, { role: section }, { role: handler }, { role: pureFunction }, { role: testCode }, { role: constant }]
+        where: [{ entity: component }, { entity: section }, { entity: handler }, { entity: pureFunction }, { entity: testCode }, { entity: constant }]
 
   # ── state ──────────────────────────────────────────────────────────────────
   # A STATE container: the value a state factory returns — React's
@@ -265,27 +265,27 @@ codeRoles:
       declare:
         where: ["packages/**", "apps/**"]
       export:
-        where: [{ role: state }, { role: component }, { role: section }, { role: sharedTypes }, { role: barrel }]
+        where: [{ entity: state }, { entity: component }, { entity: section }, { entity: sharedTypes }, { entity: barrel }]
       # WHO MAY READ & CALL IT: the UI that provides/consumes it, a handler that
       # mutates it, another state composing it, a helper that reads it, a test.
       import:
-        where: [{ role: component }, { role: section }, { role: handler }, { role: state }, { role: pureFunction }, { role: testCode }]
+        where: [{ entity: component }, { entity: section }, { entity: handler }, { entity: state }, { entity: pureFunction }, { entity: testCode }]
       call:
-        where: [{ role: component }, { role: section }, { role: handler }, { role: state }, { role: pureFunction }, { role: testCode }]
+        where: [{ entity: component }, { entity: section }, { entity: handler }, { entity: state }, { entity: pureFunction }, { entity: testCode }]
       # A constant reads a state container's value to build its own value — the
       # symmetry of constant's own open read list.
       read:
-        where: [{ role: component }, { role: section }, { role: handler }, { role: state }, { role: pureFunction }, { role: testCode }, { role: constant }]
+        where: [{ entity: component }, { entity: section }, { entity: handler }, { entity: state }, { entity: pureFunction }, { entity: testCode }, { entity: constant }]
       # STATE IS WRITTEN BY BEHAVIOUR: a handler or another state, never the view
       # that merely renders it.
       mutate:
-        where: [{ role: handler }, { role: state }, { role: testCode }]
+        where: [{ entity: handler }, { entity: state }, { entity: testCode }]
     report:
       description: "A state container holds the value the UI reads; only handlers and other state write into it."
 
   # A HELPER. A theme may still be assembled from token GROUPS (the shared
-  # sources, the rhythm origin) — those have no role of their own: they are data
-  # whose VALUES the css-fact invariants judge, not a kind of code to permit.
+  # sources, the rhythm origin) — those have no entity of their own: they are data
+  # whose VALUES the css-fact rules judge, not a kind of code to permit.
   - slug: pureFunction
     name: helper
     infer:
@@ -296,17 +296,17 @@ codeRoles:
       - returns: { any: { exprKind: { isSet: true } } }
     actions:
       declare:
-        where: [{ role: pureFunction }]
+        where: [{ entity: pureFunction }]
       export:
-        where: [{ role: pureFunction }, { role: barrel }]
-      # WHO MAY IMPORT ME: everyone who computes with a value — the two UI roles, the
+        where: [{ entity: pureFunction }, { entity: barrel }]
+      # WHO MAY IMPORT ME: everyone who computes with a value — the two UI entities, the
       # data layer (it formats what it receives), a style block (a helper that turns a
-      # theme value into CSS), another helper, a test. A helper is the one role with no
+      # theme value into CSS), another helper, a test. A helper is the one entity with no
       # direction of its own, so nothing is excluded here.
       import:
-        where: [{ role: component }, { role: section }, { role: apiRequest }, { role: pureFunction }, { role: testCode }]
+        where: [{ entity: component }, { entity: section }, { entity: apiRequest }, { entity: pureFunction }, { entity: testCode }]
       call:
-        where: [{ role: component }, { role: section }, { role: apiRequest }, { role: pureFunction }, { role: testCode }]
+        where: [{ entity: component }, { entity: section }, { entity: apiRequest }, { entity: pureFunction }, { entity: testCode }]
 
   - slug: testCode
     name: test
@@ -314,60 +314,60 @@ codeRoles:
       - location: { path: { matches: "**/*.test.ts*" } }
     actions:
       declare:
-        where: [{ role: testCode }]
+        where: [{ entity: testCode }]
       export:
-        where: [{ role: testCode }, { role: barrel }]
+        where: [{ entity: testCode }, { entity: barrel }]
   - slug: sharedTypes
     name: shared type
     infer:
       - kind: { own: { is: { in: [InterfaceDeclaration, TypeAliasDeclaration] } } }
     actions:
       declare:
-        where: [{ role: sharedTypes }]
+        where: [{ entity: sharedTypes }]
       export:
-        where: [{ role: sharedTypes }, { role: barrel }]
-      # EVERY role imports types: a type is the shape two pieces agree on, so there
+        where: [{ entity: sharedTypes }, { entity: barrel }]
+      # EVERY entity imports types: a type is the shape two pieces agree on, so there
       # is no pair that may not share one. Written out instead of left unrestricted
-      # so the list is readable next to the other roles' lists — a role added later
+      # so the list is readable next to the other entities' lists — an entity added later
       # has to be added here too, and that is the point.
       import:
         where:
-          - { role: component }
-          - { role: section }
-          - { role: apiRequest }
-          - { role: theme }
-          - { role: handler }
-          - { role: pureFunction }
-          - { role: testCode }
-          - { role: sharedTypes }
+          - { entity: component }
+          - { entity: section }
+          - { entity: apiRequest }
+          - { entity: theme }
+          - { entity: handler }
+          - { entity: pureFunction }
+          - { entity: testCode }
+          - { entity: sharedTypes }
       # A type is READ wherever it is used as a shape — annotating a theme, a
       # style block's props, a helper's parameter. Same openness as import —
       # a constant may name a type to type the value it assembles.
       read:
         where:
-          - { role: component }
-          - { role: section }
-          - { role: apiRequest }
-          - { role: theme }
-          - { role: handler }
+          - { entity: component }
+          - { entity: section }
+          - { entity: apiRequest }
+          - { entity: theme }
+          - { entity: handler }
           # A token group is a piece of the contract and is typed by it
           # (`border` satisfies `ThemeInterface['variables']['border']`).
-          - { role: pureFunction }
-          - { role: testCode }
-          - { role: sharedTypes }
-          - { role: constant }
+          - { entity: pureFunction }
+          - { entity: testCode }
+          - { entity: sharedTypes }
+          - { entity: constant }
       # `import type { ThemeInterface }` — naming the shape binds nothing at
       # runtime, so the same openness applies to the type-only import.
       typeImport:
         where:
-          - { role: component }
-          - { role: section }
-          - { role: apiRequest }
-          - { role: theme }
-          - { role: handler }
-          - { role: pureFunction }
-          - { role: testCode }
-          - { role: sharedTypes }
+          - { entity: component }
+          - { entity: section }
+          - { entity: apiRequest }
+          - { entity: theme }
+          - { entity: handler }
+          - { entity: pureFunction }
+          - { entity: testCode }
+          - { entity: sharedTypes }
 
   # ── constants ──────────────────────────────────────────────────────────────
   # A CONSTANT: a module-scope binding the language will not let change, holding a
@@ -375,11 +375,11 @@ codeRoles:
   # alias (`const X = StyledX`), a numeric factor (`const F = 5`), a computed value
   # (`const f = encodeURIComponent(…)`) and a `keyframes` tag are all NAMES FOR A
   # VALUE. A function initializer is NOT a constant: that is component / handler /
-  # pureFunction, and it is matched by those roles first.
+  # pureFunction, and it is matched by those entities first.
   #
   # A `styled`/`css` tagged template is deliberately NOT here: it is a style BLOCK,
-  # governed by the css-fact invariants, not a plain value. Only the `keyframes`
-  # tag (an animation VALUE) belongs to this role.
+  # governed by the css-fact rules, not a plain value. Only the `keyframes`
+  # tag (an animation VALUE) belongs to this entity.
   - slug: constant
     name: constant
     infer:
@@ -411,41 +411,41 @@ codeRoles:
       declare:
         where: ["packages/**", "apps/**"]
       export:
-        where: [{ role: constant }, { role: component }, { role: section }, { role: sharedTypes }, { role: barrel }]
+        where: [{ entity: constant }, { entity: component }, { entity: section }, { entity: sharedTypes }, { entity: barrel }]
       # CONSTANTS ARE READ BY EVERYONE: they are values, so no pair is excluded.
       import:
         where:
-          - { role: component }
-          - { role: section }
-          - { role: apiRequest }
-          - { role: handler }
-          - { role: state }
-          - { role: pureFunction }
-          - { role: sharedTypes }
-          - { role: constant }
-          - { role: testCode }
+          - { entity: component }
+          - { entity: section }
+          - { entity: apiRequest }
+          - { entity: handler }
+          - { entity: state }
+          - { entity: pureFunction }
+          - { entity: sharedTypes }
+          - { entity: constant }
+          - { entity: testCode }
       read:
         where:
-          - { role: component }
-          - { role: section }
-          - { role: apiRequest }
-          - { role: handler }
-          - { role: state }
-          - { role: pureFunction }
-          - { role: sharedTypes }
-          - { role: constant }
-          - { role: testCode }
+          - { entity: component }
+          - { entity: section }
+          - { entity: apiRequest }
+          - { entity: handler }
+          - { entity: state }
+          - { entity: pureFunction }
+          - { entity: sharedTypes }
+          - { entity: constant }
+          - { entity: testCode }
     report:
       description: "A constant is a module-scope value's name — a literal, an alias, a computed value or a keyframes tag — not behaviour."
 
 # ── nodes ────────────────────────────────────────────────────────────────────
 
 nodes:
-  # A node says WHERE code lives, and the `role:` on it says what that place is a
-  # HOME for. The two are separate on purpose: the role is recognised by facts
-  # wherever it sits, and the node is the one place it is expected to sit. A role
-  # with no home is "anywhere allowed" — so a role that is really about a place
-  # carries its home here, and a role that is about a SHAPE (a helper, a type, a
+  # A node says WHERE code lives, and the `entity:` on it says what that place is a
+  # HOME for. The two are separate on purpose: the entity is recognised by facts
+  # wherever it sits, and the node is the one place it is expected to sit. An entity
+  # with no home is "anywhere allowed" — so an entity that is really about a place
+  # carries its home here, and an entity that is about a SHAPE (a helper, a type, a
   # test) is deliberately left unhomed.
 
   - slug: root
@@ -455,14 +455,14 @@ nodes:
   # An app IS the UI it renders: pages, layouts and the blocks they are built from
   # are components, and the styles they are built from live beside them. What else
   # an app holds — keystone schemas, cdk stacks, next/postcss configs — is data and
-  # tooling, which no role claims.
-  # `role:` on the node covers the WHOLE app folder (`apps/**`); a `{ name: "*" }`
+  # tooling, which no entity claims.
+  # `entity:` on the node covers the WHOLE app folder (`apps/**`); a `{ name: "*" }`
   # child only matches ONE segment, so every file two levels down would have no
-  # declared place — which is the "has no role" storm.
+  # declared place — which is the "has no entity" storm.
   - slug: apps
     name: apps
     parent: root
-    role: [component, section, handler, state, barrel]
+    entity: [component, section, handler, state, barrel]
     children: ["*"]
 
   - slug: packages
@@ -471,7 +471,7 @@ nodes:
     children: [components, sections, styles, types, utils, api, native, eslint, tsconfig, stylelint, cli, infrastructure, follow-architecture, utils-uniqueness, entities-uniqueness, component-uniqueness]
 
   # ── UI packages ────────────────────────────────────────────────────────────
-  # A package of UI homes BOTH roles, because a component and the style block it is
+  # A package of UI homes BOTH entities, because a component and the style block it is
   # built from live in the same folder: `Title.tsx` is a component, `styles.ts` next
   # to it is a style block, and neither belongs anywhere else. A component's OWN
   # props types (`ButtonProps`, `ButtonTone`) live beside it too — they describe
@@ -481,45 +481,45 @@ nodes:
   - slug: components
     name: components
     parent: packages
-    role: [component, handler, sharedTypes, state, barrel]
+    entity: [component, handler, sharedTypes, state, barrel]
     children: ["*"]
 
   # A section is not a third kind of code: it renders markup and takes props, which
   # is what a component is. What makes it a SECTION is that a page composes it, and
-  # that is a usage rule (`place-where-it-called`), not a role — so the package
-  # homes the same two roles and no new vocabulary appears.
+  # that is a usage rule (`place-where-it-called`), not an entity — so the package
+  # homes the same two entities and no new vocabulary appears.
   - slug: sections
     name: sections
     parent: packages
-    role: [component, section, handler, sharedTypes, state, barrel]
+    entity: [component, section, handler, sharedTypes, state, barrel]
     children:
       - "*"
-      - { name: index.tsx, role: barrel }
+      - { name: index.tsx, entity: barrel }
       # A `"*"` child matches FOLDERS only, so the package's own root files
       # (`styled.d.ts`, `vite.config.ts`, any co-located module) need the file
       # patterns named explicitly or each is an undeclared entry. The `index.tsx`
-      # child above stays first so its `barrel` role still wins over `*.tsx`.
+      # child above stays first so its `barrel` entity still wins over `*.tsx`.
       - "*.ts"
       - "*.tsx"
 
   # The native package renders the same kind of thing through a different runtime;
-  # the framework facet decides which component it is looking at, so the role is the
+  # the framework facet decides which component it is looking at, so the entity is the
   # same one and this node is just its second home.
   - slug: native
     name: native
     parent: packages
-    role: [component, handler, sharedTypes, state, barrel]
+    entity: [component, handler, sharedTypes, state, barrel]
     children:
       - "*"
-      - { name: index.ts, role: barrel }
+      - { name: index.ts, entity: barrel }
 
   # ── styles ─────────────────────────────────────────────────────────────────
   # The theme package holds the contract, the themes and the helpers that read
   # them, and each is named here instead of hiding behind a `"*"`:
   #   • `GlobalStyles.ts` — `createGlobalStyle` is a style block, governed by the
-  #     css-fact invariants (it has no role);
+  #     css-fact rules (it has no entity);
   #   • `ThemeProviderWrapper.tsx` — a provider renders its children, i.e. a component;
-  #   • `themes/` — the token VALUES: a full theme literal is the `theme` role
+  #   • `themes/` — the token VALUES: a full theme literal is the `theme` entity
   #     (the provider `proper-values` resolves against); the shared token groups
   #     and the contract (`types.ts`, README §5.6) are values a shape describes;
   #   • `helpers/` — the functions (and css fragments) that read the tokens.
@@ -530,17 +530,17 @@ nodes:
     parent: packages
     children:
       - { name: GlobalStyles.ts }
-      - { name: ThemeProviderWrapper.tsx, role: component }
+      - { name: ThemeProviderWrapper.tsx, entity: component }
       # The THEME CONTRACT lives here and only here: `ThemeInterface` and the
       # token shapes. Naming `sharedTypes` on this folder (not on every package)
       # keeps a component's own props types local — they describe the component,
       # they are not the theme.
-      - { name: themes, role: [theme, sharedTypes] }
-      - { name: types.ts, role: sharedTypes }
+      - { name: themes, entity: [theme, sharedTypes] }
+      - { name: types.ts, entity: sharedTypes }
       - { name: helpers }
       # hands out, it holds no code of its own. `no-re-exports` exempts it, and
       # it is a `barrel` — the package's public surface.
-      - { name: index.ts, role: barrel }
+      - { name: index.ts, entity: barrel }
       - "*"
 
   # ── types ──────────────────────────────────────────────────────────────────
@@ -549,15 +549,15 @@ nodes:
   #
   # `sharedTypes` is NOT homed here, and that is the whole point: a type is declared
   # where the thing it describes lives — the repo declares types in well over a
-  # hundred files — so homing the role would report every local interface as
+  # hundred files — so homing the entity would report every local interface as
   # "belongs in packages/types". What makes a type SHARED is that other packages
-  # import it, which is what the role's `actions` say; it is not a place.
+  # import it, which is what the entity's `actions` say; it is not a place.
   - slug: types
     name: types
     parent: packages
     children:
       - { name: "{kebab-case}.json" }
-      - { name: index.ts, role: barrel }
+      - { name: index.ts, entity: barrel }
       - "*.d.ts"
       - "*.js"
       - "*.map"
@@ -574,17 +574,17 @@ nodes:
     name: utils
     parent: packages
     # The package's own entry is a barrel; its helpers stay unhomed on purpose.
-    role: [barrel]
+    entity: [barrel]
     children:
       - "*"
-      - { name: index.ts, role: barrel }
+      - { name: index.ts, entity: barrel }
 
   # The data layer's home: a request is made here and nowhere else, which is what
   # lets a section compose the UI without knowing how data arrives.
   - slug: api
     name: api
     parent: packages
-    role: apiRequest
+    entity: apiRequest
     children: ["*"]
 
   - slug: cli
@@ -598,7 +598,7 @@ nodes:
     children: ["*"]
 
   # Config packages: they publish rule sets and tsconfig bases, so they hold no code
-  # any role describes — the structure is the whole description.
+  # any entity describes — the structure is the whole description.
   - slug: eslint
     name: eslint
     parent: packages
@@ -621,33 +621,33 @@ nodes:
   # publishes (`report/user-report/src`).
   #
   # The engine is made of `pureFunction` pieces and the tests are `testCode`, and
-  # BOTH roles are deliberately left UNHOMED on purpose (a role about a SHAPE, not
+  # BOTH entities are deliberately left UNHOMED on purpose (an entity about a SHAPE, not
   # a place — same reasoning as `utils` above). Declaring either here would make
   # every helper and every test in the repo a misfit told to move into this
   # package, so neither is declared.
   #
-  # What IS declared is every role these packages hold that ALREADY has a home
+  # What IS declared is every entity these packages hold that ALREADY has a home
   # elsewhere — leaving it out would send that code across the repo instead:
   #   • `sharedTypes` — the engine's contracts (`Arch`, `Facts`, `Finding`, the
   #     fact/type vocabulary) describe THIS package, so they get their home beside
   #     the code that uses them, not in `packages/types`;
   #   • `barrel` — the package entry (`index.ts`) and the report's
   #     `user-report/index.ts` are the published surfaces;
-  #   • `handler` / `state` — the report UI's hooks and event handlers (the role is
+  #   • `handler` / `state` — the report UI's hooks and event handlers (the entity is
   #     a FACT, so an engine function named like one is covered too).
-  # The `report` subtree is the UI those tools ship, so it adds the two UI roles on
+  # The `report` subtree is the UI those tools ship, so it adds the two UI entities on
   # a CHILD: `component` (Shell, screens, FindingCard…) and `section` (a screen).
   # They are named on the child, not on the node, so the ENGINE folders are never
   # described as UI places.
   - slug: follow-architecture
     name: follow-architecture
     parent: packages
-    role: [sharedTypes, barrel, handler, state]
+    entity: [sharedTypes, barrel, handler, state]
     children:
-      - { name: report, role: [component, section] }
+      - { name: report, entity: [component, section] }
       # The published subpath surface (`./plugin` in package.json): publishing
       # IS its job, so the tree NAMES it as a barrel.
-      - { name: plugin.ts, role: barrel }
+      - { name: plugin.ts, entity: barrel }
       # A `"*"` child matches FOLDERS only, so the engine's own root modules
       # (`aliases.ts`, `main.ts`, `pipeline*.ts`, `vitest.config.ts`…) need the
       # file pattern named explicitly or every one of them is an undeclared entry.
@@ -658,9 +658,9 @@ nodes:
   - slug: utils-uniqueness
     name: utils-uniqueness
     parent: packages
-    role: [sharedTypes, barrel, handler, state]
+    entity: [sharedTypes, barrel, handler, state]
     children:
-      - { name: report, role: [component, section] }
+      - { name: report, entity: [component, section] }
       - "*"
       - "*.ts"
 
@@ -668,9 +668,9 @@ nodes:
   - slug: entities-uniqueness
     name: entities-uniqueness
     parent: packages
-    role: [sharedTypes, barrel, handler, state]
+    entity: [sharedTypes, barrel, handler, state]
     children:
-      - { name: report, role: [component, section] }
+      - { name: report, entity: [component, section] }
       - "*"
       - "*.ts"
 
@@ -678,15 +678,15 @@ nodes:
   - slug: component-uniqueness
     name: component-uniqueness
     parent: packages
-    role: [sharedTypes, barrel, handler, state]
+    entity: [sharedTypes, barrel, handler, state]
     children:
-      - { name: report, role: [component, section] }
+      - { name: report, entity: [component, section] }
       - "*"
       - "*.ts"
 
-# ── invariants ───────────────────────────────────────────────────────────────
+# ── rules ───────────────────────────────────────────────────────────────
 
-invariants:
+rules:
   # ── BASE, ON COMPONENTS ────────────────────────────────────────────────────
   # A component's JSDoc is covered by `proper-documentation`; this section holds
   # the structural rules about how a component is written.
@@ -696,7 +696,7 @@ invariants:
   # rendered components — and nothing is counted here: the rule asks how many
   # links the chain has.
   - id: no-props-drilling
-    where: [{ role: component }]
+    where: [{ entity: component }]
     infer:
       - kind:
           chain: { length: { gt: 3 } }
@@ -712,7 +712,7 @@ invariants:
   # prop through four levels is the rule above; ten props through one level is
   # this one.
   - id: no-props-overload
-    where: [{ role: component }]
+    where: [{ entity: component }]
     infer:
       - framework:
           forwarded: { length: { gt: 3 } }
@@ -724,7 +724,7 @@ invariants:
 
   # A PUBLIC SURFACE HAS ONE NAME. A file that declares nothing and only
   # re-exports is a barrel; a barrel is named `index`, and a folder has one. The
-  # two facts being checked (no own code, exports present) are the barrel role's
+  # two facts being checked (no own code, exports present) are the barrel entity's
   # own — this rule is what makes the NAME true and keeps two surfaces from
   # growing side by side.
   - id: barrel-named-index
@@ -775,7 +775,7 @@ invariants:
   # is a re-export of that child written as markup: it adds no logic, only a
   # signature, and it hides where the markup really comes from.
   - id: component-wrapper
-    where: [{ role: component }]
+    where: [{ entity: component }]
     infer:
       - framework:
           component: { equals: true }
@@ -801,28 +801,28 @@ invariants:
   # written here.
   - id: place-where-it-called
     infer:
-      - role: { equals: component }
+      - entity: { equals: component }
         references: { usedIn: { length: { equals: 0 } } }
         report:
           code: remove
           description: "`{what}` is a component rendered nowhere — nothing in the repo needs it."
           fix:
             message: "Delete it: a component kept 'for later' is code every reader has to rule out."
-      - role: { equals: component }
+      - entity: { equals: component }
         references: { usedIn: { length: { equals: 1 } } }
         report:
           code: move
           description: "`{what}` is rendered from one file only (`{usedIn}`) — it is that screen's own part, not a shared component."
           fix:
             message: "Move `{what}` into `{usedIn}` and stop publishing it from `packages/components`: one caller is not sharing."
-      - role: { equals: pureFunction }
+      - entity: { equals: pureFunction }
         references: { usedIn: { length: { equals: 0 } } }
         report:
           code: remove
           description: "`{what}` is called from nowhere — nothing in the repo needs it."
           fix:
             message: "Delete it: a helper kept 'for later' is code every reader has to rule out."
-      - role: { equals: pureFunction }
+      - entity: { equals: pureFunction }
         references: { usedIn: { length: { equals: 1 } } }
         location: { path: { startsWith: "packages/utils/" } }
         report:
@@ -830,7 +830,7 @@ invariants:
           description: "`{what}` is called from one file only (`{usedIn}`) — shared code starts at two callers, so this is that file's own step."
           fix:
             message: "Move `{what}` into `{usedIn}` and stop exporting it through `packages/utils`: one caller is not sharing."
-      - role: { equals: pureFunction }
+      - entity: { equals: pureFunction }
         references: { usedIn: { length: { gte: 2 } } }
         not: { location: { path: { startsWith: "packages/utils/" } } }
         report:
@@ -850,7 +850,7 @@ invariants:
           - candidates: { any: { framework: { component: { equals: true } } } }
         report:
           code: split
-          description: "This file declares both style blocks and components ({roles}). Styles and markup are two reasons to open a file."
+          description: "This file declares both style blocks and components ({entities}). Styles and markup are two reasons to open a file."
           fix:
             message: "Move the style blocks into the component's own `styles.ts` and leave the file with one job."
       # FUNCTION: the same demand one level down. What makes a local value a
@@ -877,10 +877,10 @@ invariants:
   # ── STYLES ─────────────────────────────────────────────────────────────────
   # The contract is `packages/styles/README.md`; these rules are its enforcement.
   #
-  # STYLE CODE IS NOT A ROLE. A styled block, a theme fragment, a token group and
-  # a helper have no codeRole of their own: they are code whose VALUES are judged
-  # by the css-fact invariants below (what a declaration resolves to, what token a
-  # property reads, whether the block is documented). Roles describe UI and data
+  # STYLE CODE IS NOT A ENTITY. A styled block, a theme fragment, a token group and
+  # a helper have no entity of their own: they are code whose VALUES are judged
+  # by the css-fact rules below (what a declaration resolves to, what token a
+  # property reads, whether the block is documented). Entities describe UI and data
   # code (component, section, apiRequest, theme, pureFunction, testCode,
   # sharedTypes); what a style block paints is a FACT question, not a permission.
   #
@@ -893,9 +893,9 @@ invariants:
   # (README §3.4, §5.1) — never palette tokens, never a nested provider per status.
   #
   # PROVIDERS. Which literals a declaration's theme paths resolve against is the
-  # role a rule NAMES: `when: { codeRole: { theme: … } }` declares that the
-  # `theme` role's object literals are the providers. Resolution is lazy and per
-  # role — there is no scan of every object literal in the project.
+  # entity a rule NAMES: `when: { entity: { theme: … } }` declares that the
+  # `theme` entity's object literals are the providers. Resolution is lazy and per
+  # entity — there is no scan of every object literal in the project.
   #
   # The rules below are grouped by what they demand:
   #   proper-documentation   a block says why it exists; a component owes its JSDoc
@@ -916,7 +916,7 @@ invariants:
           description: "`{what}` declares a style block with no comment above it: why these values, and why they are not theme values, is invisible."
           fix:
             message: "Write a comment above the block that says what it styles and why the values are what they are."
-      - role: { equals: component }
+      - entity: { equals: component }
         exported: { equals: true }
         kind:
           own: { is: { in: [FunctionDeclaration, FunctionExpression, ArrowFunction, VariableDeclaration] } }
@@ -934,7 +934,7 @@ invariants:
   # which compiles and is invisible. A state may invert the pair (the state belongs
   # to the theme), which is why the resting rules exclude `*:*`.
   - id: proper-naming
-    when: { codeRole: { theme: { length: { gt: 0 } } } }
+    when: { entity: { theme: { length: { gt: 0 } } } }
     infer:
       - css:
           templates:
@@ -981,9 +981,9 @@ invariants:
   # variant), the CSS grammar's verdict, and anything unresolved. One rule, several
   # causes, a different sentence for each — no rule per property, no value list:
   # the providers and the CSS grammar are the source of truth. The gate NAMES the
-  # provider role, so resolution has literals to resolve against.
+  # provider entity, so resolution has literals to resolve against.
   - id: proper-values
-    when: { codeRole: { theme: { length: { gt: 0 } } } }
+    when: { entity: { theme: { length: { gt: 0 } } } }
     infer:
       # a) a reading the grammar REJECTS (e.g. `blur(10px)` reaching
       #    `background-image`): the provider's value is wrong for the property.
@@ -1137,7 +1137,7 @@ invariants:
             message: "Implement it, or delete it and its call sites."
 
   - id: no-useless-functions
-    where: [{ role: { not: component } }]
+    where: [{ entity: { not: component } }]
     infer:
       # ONE return, no branches, no locals.
       - kind:

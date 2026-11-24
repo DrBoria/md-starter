@@ -40,13 +40,13 @@ const AboutPanel = ({ data }: { data: OverviewData }): React.JSX.Element => {
 				<Title>What this report is</Title>
 			</PanelHead>
 			<Subtle>
-				A visual reading of <code>{meta.architecturePath}</code> — every declared node, the code roles it accepts, the
+				A visual reading of <code>{meta.architecturePath}</code> — every declared node, the entities it accepts, the
 				import boundaries between nodes, and every current violation shown in full context.
 			</Subtle>
 			<Stats style={{ marginTop: 14 }}>
 				<Stat label="nodes" value={stats.nodes} color="#6ea8fe" />
-				<Stat label="code roles" value={stats.roles} color="#b48ef0" />
-				<Stat label="invariants" value={stats.invariants} color="#56c8a8" />
+				<Stat label="entities" value={stats.entities} color="#b48ef0" />
+				<Stat label="rules" value={stats.rules} color="#56c8a8" />
 				<Stat label="findings" value={stats.findings} color={stats.findings ? "#ff6b6b" : "#4ade80"} />
 			</Stats>
 		</Panel>
@@ -106,10 +106,10 @@ const HelpPanel = (): React.JSX.Element => (
 				<strong>Graph</strong> — folders and the arrows the architecture allows between them, filterable by the action the config declares (<code>import</code>, <code>usage</code>, <code>mutation</code>, …). The tree shows the same arrows as coloured dots.
 			</li>
 			<li>
-				<strong>Code roles</strong> — how each declaration is classified, with real examples from this repo.
+				<strong>Entities</strong> — how each declaration is classified, with real examples from this repo.
 			</li>
 			<li>
-				<strong>Invariants</strong> — cross-cutting rules, written out as plain conditions.
+				<strong>Rules</strong> — cross-cutting rules, written out as plain conditions.
 			</li>
 			<li>
 				<strong>Findings</strong> — what fires now, with the boundary it crossed and the fix.

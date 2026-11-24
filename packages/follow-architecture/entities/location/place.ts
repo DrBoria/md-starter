@@ -1,7 +1,7 @@
 "use strict";
 
 // ONE PATH, DESCRIBED AS A LIST OF ITS PARTS — the shared path vocabulary.
-// Everything that needs to cut a path apart (a place, a box, a role home) reads
+// Everything that needs to cut a path apart (a place, a box, an entity home) reads
 // it through these functions, so the engine never splits a path a second way.
 //
 // Nothing derivable from a list is stored twice: the folder is `segments.at(-2)`,

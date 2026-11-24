@@ -13,7 +13,7 @@ import { categoryColor } from "../../theme";
 import { nodeLabel } from "../../utils/format";
 import type { ProblemView } from "../../graph/decision";
 import type { EnrichedFinding, FindingHighlight } from "../../../../../entities/overview/finding";
-import type { InvariantSummary } from "../../../../../entities/overview/summaries";
+import type { RuleSummary } from "../../../../../entities/overview/summaries";
 
 const Block = styled.div<{ $bg?: string }>`
 	margin-top: 10px;
@@ -37,7 +37,7 @@ const Label = styled.div`
 const repairColors: Record<string, string> = { move: "#6ea8fe", split: "#fbbf24", route: "#4ade80", remove: "#ff8f8f", delete: "#ff8f8f", rules: "#8b98ab" };
 
 // The rule as declared: its first infer block's condition lines, as badges.
-const RuleBlock = ({ rule }: { rule: InvariantSummary }): React.JSX.Element => (
+const RuleBlock = ({ rule }: { rule: RuleSummary }): React.JSX.Element => (
 	<Block>
 		<Label>rule as declared — {rule.id}</Label>
 		<div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
@@ -86,7 +86,7 @@ const ValueHighlight = ({ highlight }: { highlight: FindingHighlight }): React.J
 };
 
 // The statement panel: title, badges, message, before/after, rule, repairs.
-const StatementPanel = ({ current, rule }: { current: EnrichedFinding; rule: InvariantSummary | null }): React.JSX.Element => {
+const StatementPanel = ({ current, rule }: { current: EnrichedFinding; rule: RuleSummary | null }): React.JSX.Element => {
 	const fixOptions = current.fixOptions ?? [];
 	return (
 		<Panel>
@@ -94,9 +94,9 @@ const StatementPanel = ({ current, rule }: { current: EnrichedFinding; rule: Inv
 				<Title>{current.title}</Title>
 				<Badge color={categoryColor(current.category)}>{current.category}</Badge>
 				{current.ownerPaths?.length ? <Badge color="#6ea8fe">{nodeLabel({ paths: current.ownerPaths }, 2)}</Badge> : null}
-				{current.nodeRoles?.length ? <Badge color="#8b98ab">holds: {current.nodeRoles.join(" / ")}</Badge> : null}
+				{current.nodeEntities?.length ? <Badge color="#8b98ab">holds: {current.nodeEntities.join(" / ")}</Badge> : null}
 				{/* The rule by ID — the name a reader can search for in the config. */}
-				{current.invariant ? <Badge color="#c8a2ff">{current.invariant}</Badge> : null}
+				{current.ruleId ? <Badge color="#c8a2ff">{current.ruleId}</Badge> : null}
 			</PanelHead>
 			<div style={{ fontSize: 13, color: "#c3ccd9" }}>{current.message}</div>
 			{current.highlight ? <ValueHighlight highlight={current.highlight} /> : null}

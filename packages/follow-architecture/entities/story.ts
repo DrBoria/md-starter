@@ -22,7 +22,7 @@ type StoryTarget = Place & { exact: boolean };
 // One destination the decision maker chose: where the code belongs, and how
 // confident the decision is. The picture draws one arrow per destination.
 type Destination = {
-	role: string;
+	entity: string;
 	node: string;
 	path: string;
 	confidence: number;
@@ -55,16 +55,16 @@ type WrongActionStory = StoryBase & {
 // The code sits where it may not: one destination (move) or many (split).
 type WrongPlacementStory = StoryBase & {
 	shape: "move" | "split";
-	invariant: string | null;
+	rule: string | null;
 };
 
 // Nothing declares this kind of code here.
-type UnknownRoleStory = StoryBase;
+type UnknownEntityStory = StoryBase;
 
 // The finding judges the file's own contents.
 type FileContentsStory = StoryBase;
 
-type Story = WrongActionStory | WrongPlacementStory | UnknownRoleStory | FileContentsStory;
+type Story = WrongActionStory | WrongPlacementStory | UnknownEntityStory | FileContentsStory;
 
 // The decision maker's full output: the story plus the wording and the repairs.
 type Described = {
@@ -75,4 +75,4 @@ type Described = {
 	options: Repair[];
 };
 
-export type { StoryTarget, Destination, StoryBase, WrongActionStory, WrongPlacementStory, UnknownRoleStory, FileContentsStory, Story, Described };
+export type { StoryTarget, Destination, StoryBase, WrongActionStory, WrongPlacementStory, UnknownEntityStory, FileContentsStory, Story, Described };

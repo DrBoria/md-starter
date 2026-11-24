@@ -8,11 +8,11 @@ import React, { useMemo } from "react";
 import { buildProblemView } from "../../graph";
 import { StatementPanel, PicturePanel } from "./detail-panels";
 import type { EnrichedFinding } from "../../../../../entities/overview/finding";
-import type { InvariantSummary, NodeSummary } from "../../../../../entities/overview/summaries";
+import type { RuleSummary, NodeSummary } from "../../../../../entities/overview/summaries";
 
 type FindingDetailProps = {
 	current: EnrichedFinding | null;
-	rule: InvariantSummary | null;
+	rule: RuleSummary | null;
 	nodes: NodeSummary[];
 	graphKinds: Record<string, string>;
 	showGraph: boolean;

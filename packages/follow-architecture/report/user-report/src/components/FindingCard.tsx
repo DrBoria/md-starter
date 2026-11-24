@@ -105,8 +105,8 @@ export const FindingCard = ({ finding }: { finding: EnrichedFinding & { fix?: st
 
 			<div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
 				{finding.ownerNode ? <Badge color="#6ea8fe">node {finding.ownerNode}</Badge> : null}
-				{finding.role ? <Badge color="#b48ef0">role {finding.role}</Badge> : null}
-				{finding.invariant ? <Badge color="#56c8a8">invariant {finding.invariant}</Badge> : null}
+				{finding.entity ? <Badge color="#b48ef0">entity {finding.entity}</Badge> : null}
+				{finding.ruleId ? <Badge color="#56c8a8">rule {finding.ruleId}</Badge> : null}
 				<Badge>{finding.rule}</Badge>
 			</div>
 

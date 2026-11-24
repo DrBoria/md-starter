@@ -55,7 +55,7 @@ const Note = styled.div`
 // A single highlighted snippet. `tone` drives the ✓ / ✗ framing used by the
 // ESLint-style bad/good pairs. `matched` is a list of `{ from, to, why }` line
 // ranges RELATIVE to the snippet's first line: those lines are tinted and
-// titled with WHY they matched, so a role card shows the exact declarations
+// titled with WHY they matched, so an entity card shows the exact declarations
 // its infer caught instead of an unmarked window of code.
 type CodePanelProps = {
 	title?: string | null;

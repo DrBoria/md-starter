@@ -20,11 +20,11 @@
 	"include": [
 		"*.ts",
 		"bin/**/*.ts",
-		"code-roles/**/*.ts",
+		"code-entities/**/*.ts",
 		"css/**/*.ts",
 		"entities/**/*.ts",
 		"frameworks/**/*.ts",
-		"invariants/**/*.ts",
+		"rules/**/*.ts",
 		"nodes/**/*.ts",
 		"report/**/*.ts",
 		"scripts/**/*.ts",

@@ -6,7 +6,7 @@
 //
 //   move   — this code belongs in another place   `Move <what> to <where>.`
 //   remove — this code must not exist here        `Delete <what>.`
-//   role   — nothing describes this code          `Delete it, or declare its kind.`
+//   entity   — nothing describes this code          `Delete it, or declare its kind.`
 //   add    — the folder requires what is missing  `Create <what>.`
 //
 // Why it is one module and not five: the same demand used to be worded
@@ -64,10 +64,10 @@ const remove = (args: { what: string; what_is?: string | null; why?: string | nu
 	fix: `Delete it.`,
 });
 
-const role = (args: { what: string; why: string }): { ask: string; to: string[]; message: string; fix: string } => ({
-	ask: "role",
+const entity = (args: { what: string; why: string }): { ask: string; to: string[]; message: string; fix: string } => ({
+	ask: "entity",
 	to: [],
-	message: `${args.what} has no role: ${args.why}`,
+	message: `${args.what} has no entity: ${args.why}`,
 	fix: `Delete ${args.what}, or move it to a place whose code the architecture describes.`,
 });
 
@@ -78,5 +78,5 @@ const add = (args: { what: string; why: string }): { ask: string; to: string[]; 
 	fix: `Create ${args.what}.`,
 });
 
-const __exported_asks = { move, remove, role, add };
+const __exported_asks = { move, remove, entity, add };
 export { __exported_asks as asks, repair, names, q };

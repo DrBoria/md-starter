@@ -1,13 +1,13 @@
 "use strict";
 
-// The ACCESS GRAPH helpers: the vocabulary of action kinds, the homes a role
+// The ACCESS GRAPH helpers: the vocabulary of action kinds, the homes an entity
 // may live in, and the "same instance" question for a repeating node. Split
 // from the builder so each file stays small and the decisions are named.
 
 import { segmentsOf } from "../../../entities/location";
 import { admitsWhenNoneReject } from "../../../utils/gate";
 import { FACT_KINDS } from "../../../entities/kinds";
-import type { Arch, CodeRoles } from "../../../entities/architecture";
+import type { Arch, Entities } from "../../../entities/architecture";
 import type { NodeSummary } from "../../../entities/overview/summaries";
 
 // Two node templates address the same instance when their DIRECTORY segments
@@ -30,12 +30,12 @@ const sameInstance = (a: NodeSummary, b: NodeSummary): boolean => {
 };
 
 // The action names the config uses, in declaration order: the relation
-// vocabulary first, then any name the config invented. A kind no role mentions
+// vocabulary first, then any name the config invented. A kind no entity mentions
 // is still listed — "0 edges" is a fact about the architecture, not a gap.
-const actionKinds = (roles: CodeRoles): string[] => {
+const actionKinds = (entities: Entities): string[] => {
 	const kinds = [...FACT_KINDS];
 	const seen = new Set(kinds);
-	for (const def of Object.values(roles)) {
+	for (const def of Object.values(entities)) {
 		for (const kind of Object.keys(def.actions ?? {})) {
 			if (seen.has(kind)) continue;
 			seen.add(kind);
@@ -45,25 +45,25 @@ const actionKinds = (roles: CodeRoles): string[] => {
 	return kinds;
 };
 
-// Folders a role may live in: the node children that declare `role:`. A role
+// Folders an entity may live in: the node children that declare `entity:`. An entity
 // with no such child cannot appear on this graph.
 const homesOf = (slug: string, arch: Arch, bySlug: Map<string, NodeSummary>): NodeSummary[] => {
 	const out: NodeSummary[] = [];
-	for (const h of arch.nodes.roleHomes[slug] ?? []) {
+	for (const h of arch.nodes.entityHomes[slug] ?? []) {
 		const node = h.node ? bySlug.get(h.node) : undefined;
 		if (node && !out.includes(node)) out.push(node);
 	}
 	return out;
 };
 
-// Which roles live in a folder — so an arrow can be attributed to the role that
-// OWNS the source side, not only to the role it points at.
-const rolesAtNode = (roles: CodeRoles, arch: Arch, nodes: readonly NodeSummary[], bySlug: Map<string, NodeSummary>): Map<string, string[]> => {
+// Which entities live in a folder — so an arrow can be attributed to the entity that
+// OWNS the source side, not only to the entity it points at.
+const entitiesAtNode = (entities: Entities, arch: Arch, nodes: readonly NodeSummary[], bySlug: Map<string, NodeSummary>): Map<string, string[]> => {
 	const map = new Map<string, string[]>(nodes.map((n) => [n.slug, []]));
-	for (const slug of Object.keys(roles)) {
+	for (const slug of Object.keys(entities)) {
 		for (const node of homesOf(slug, arch, bySlug)) map.get(node.slug)?.push(slug);
 	}
 	return map;
 };
 
-export { sameInstance, actionKinds, homesOf, rolesAtNode };
+export { sameInstance, actionKinds, homesOf, entitiesAtNode };

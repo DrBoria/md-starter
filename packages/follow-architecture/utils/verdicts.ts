@@ -2,7 +2,7 @@
 
 // A VERDICT LIST is one mechanism: entries are judged, the refusals are ranked
 // by how well they EXPLAIN the rule, and the best explanation is the one the
-// reader gets. The relation check ranks the target roles an edge could be
+// reader gets. The relation check ranks the target entities an edge could be
 // judged by (`nodes/finally/relations`); any consumer that must pick the most
 // informative refusal asks the same question. The ranking is the caller's own
 // policy; the walk — rank, then take the head only when EVERY entry refuses —

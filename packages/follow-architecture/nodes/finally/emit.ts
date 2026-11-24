@@ -16,26 +16,26 @@ const withoutDeclareDuplicates = (violations: Violation[]): Violation[] => {
 	return violations.filter((v) => v.kind !== "declare" || !called.has(`${v.line}|${v.targetPath}`));
 };
 
-// Same role, several functions: one sentence naming all of them.
-const roleSentence = (v: Violation): Violation => {
+// Same entity, several functions: one sentence naming all of them.
+const entitySentence = (v: Violation): Violation => {
 	const names = (v.names ?? []).filter(Boolean);
 	const shown = names.slice(0, 4).map((n) => `\`${n}\``).join(", ");
 	const rest = names.length > 4 ? ` and ${names.length - 4} more` : "";
-	const tail = v.where ? `they belong in ${v.where}` : `${v.owning ?? "this folder"} declares no home for a \`${v.role}\``;
+	const tail = v.where ? `they belong in ${v.where}` : `${v.owning ?? "this folder"} declares no home for a \`${v.entity}\``;
 	const move = v.where ? `Move ${shown}${rest} to ${v.where}.` : null;
 
-	return { ...v, fix: move, text: `This file declares \`${v.role}\` functions (${shown}${rest}): ${tail}.` };
+	return { ...v, fix: move, text: `This file declares \`${v.entity}\` functions (${shown}${rest}): ${tail}.` };
 };
 
-// One decision per key: a role's many functions merge into one sentence; any
+// One decision per key: an entity's many functions merge into one sentence; any
 // other violation is its own decision, keyed by its text.
 const decisionsOf = (violations: Violation[]): Violation[] => {
 	const byText = new Map<string, Violation>();
 	for (const v of violations) {
-		const key = v.role ? `role:${v.role}` : v.text;
+		const key = v.entity ? `entity:${v.entity}` : v.text;
 		const names = (v.names ?? []).filter(Boolean);
-		if (v.role && names.length > 1 && !byText.has(key)) {
-			byText.set(key, roleSentence(v));
+		if (v.entity && names.length > 1 && !byText.has(key)) {
+			byText.set(key, entitySentence(v));
 			continue;
 		}
 		if (!byText.has(key)) byText.set(key, v);

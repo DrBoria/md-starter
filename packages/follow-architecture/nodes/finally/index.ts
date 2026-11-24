@@ -8,7 +8,7 @@ import { deepestMatch } from "../../entities/tree";
 import { missingRequiredChild } from "../children";
 import { EDGE_FACTS } from "../../entities/kinds";
 
-import { fitsRole } from "./roles";
+import { fitsEntity } from "./entities";
 import { checkRequiredChildren } from "./required";
 import { checkChildQueries } from "./queries";
 import { checkRelations } from "./relations";
@@ -37,4 +37,4 @@ const checkFinally = (ctx: FileContext, arch: Arch, out: Finding[], findingFrom:
 
 const __exported_missingRequiredChild = (node: ArchNode, arch: Arch, rel: string, files: string[] | null | undefined): boolean =>
 	missingRequiredChild(node, arch, rel, { repoFiles: files, concreteFolder: fillTemplate });
-export { checkFinally, fitsRole, __exported_missingRequiredChild as missingRequiredChild, EDGE_FACTS };
+export { checkFinally, fitsEntity, __exported_missingRequiredChild as missingRequiredChild, EDGE_FACTS };

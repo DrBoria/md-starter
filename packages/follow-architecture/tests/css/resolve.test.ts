@@ -14,7 +14,7 @@ import type { ObjectLiteral } from "../../css/value/scope";
 // property list or a value list, and every expected value is what the source
 // actually reaches.
 //
-// Providers are now explicit (which literals are providers is a ROLE question):
+// Providers are now explicit (which literals are providers is a ENTITY question):
 // this helper reads every object-literal variable in a file as a provider, which
 // is what these fixtures spell their themes as.
 const unwrapLiteral = (node: Node): Node => {

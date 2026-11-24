@@ -31,7 +31,7 @@ nodes:
     name: .
     children: ["**"]
 
-invariants:
+rules:
   - id: token-family
     infer:
       - css:

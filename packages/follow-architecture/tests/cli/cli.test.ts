@@ -10,10 +10,10 @@ import { main } from "../../main";
 const ARCH = JSON.stringify({
 	nodes: {
 		apps: { slug: "apps", name: "apps", children: ["backend"] },
-		backend: { slug: "backend", name: "backend", parent: "apps", role: "entry", children: ["index.ts", "package.json"] },
+		backend: { slug: "backend", name: "backend", parent: "apps", entity: "entry", children: ["index.ts", "package.json"] },
 	},
-	codeRoles: [{ slug: "entry", infer: [{ kind: { own: { is: { equals: "VariableDeclaration" } } } }], actions: { declare: { where: ["**/*.ts"] }, export: { where: ["**/*.ts"] } } }],
-	invariants: [],
+	entities: [{ slug: "entry", infer: [{ kind: { own: { is: { equals: "VariableDeclaration" } } } }], actions: { declare: { where: ["**/*.ts"] }, export: { where: ["**/*.ts"] } } }],
+	rules: [],
 });
 
 let root;

@@ -1,13 +1,13 @@
-// Minimal hash router: `#/findings?invariant=no-re-exports&file=src/a.ts&line=1`
+// Minimal hash router: `#/findings?rule=no-re-exports&file=src/a.ts&line=1`
 //
-// Deep links matter here: a finding, a role or a node is something you want to
+// Deep links matter here: a finding, an entity or a node is something you want to
 // send to a colleague ("look at this"), and the browser's back button should
 // behave. No dependency needed for five routes.
 
 import { useEffect, useState } from "react";
 
 // The five screens, in tab order. A readonly tuple — the route check reads it.
-export const TABS: readonly string[] = ["summary", "tree", "graph", "invariants", "findings"];
+export const TABS: readonly string[] = ["summary", "tree", "graph", "rules", "findings"];
 
 // One route: a tab and its query params (all strings — the hash is text).
 type Route = { tab: string; params: Record<string, string> };

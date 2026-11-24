@@ -1,6 +1,6 @@
 "use strict";
 
-// ONE BOX of the graph: its rectangle, its title (a role by NAME, a folder by
+// ONE BOX of the graph: its rectangle, its title (an entity by NAME, a folder by
 // path), its places or its one description line, its file count, and its
 // self-rule badges. Every y comes from `textFlow` — the same arithmetic the
 // layout uses to size the box — so a badge never lands on a place line.
@@ -27,7 +27,7 @@ const fit = (text: string | null | undefined, size = 10.5, reserved = 0): string
 // shows a "split" sign next to the word "declare".
 const GLYPH: Record<string, string> = { delete: "✕", split: "⑂", rewrite: "✎", merge: "⊕", declare: "◇", create: "＋", move: "→" };
 
-// A self-relation badge: the action, and the roles that may do it.
+// A self-relation badge: the action, and the entities that may do it.
 type Loop = { kind: string; who: string[] };
 
 // The box's verdict colours: wrong (red cross), right (green tick), active
@@ -51,7 +51,7 @@ type NodeBoxProps = {
 	mark?: Mark | null;
 };
 
-// The title and the places listed under it (a role is ONE thing with several
+// The title and the places listed under it (an entity is ONE thing with several
 // homes; a folder's title IS its path, so no second line repeats it).
 const titleOf = (node: LayoutNode): string =>
 	node.places?.length || node.note ? node.name ?? node.slug : node.paths?.[0] ?? node.slug;
@@ -64,7 +64,7 @@ const tooltipOf = (node: LayoutNode, places: readonly string[]): string => {
 };
 
 // The rectangle's border: a verdict is dashed and thick, an active box thick,
-// a placeless (role) box dashed, a folder plain.
+// a placeless (entity) box dashed, a folder plain.
 const borderOf = (mark: Mark | null, active: boolean, dashed: boolean | undefined): { width: number; dash: string | undefined } => {
 	if (mark) return { width: 2.2, dash: "6 4" };
 	if (dashed) return { width: active ? 2 : 1, dash: "5 4" };
@@ -104,8 +104,8 @@ const BoxText = ({ node, box, title, places, label, flow, ty, reserved, onMore }
 			</text>
 		) : null}
 		{node.fileCount ? (
-			<text x={box.x + box.w - 9} y={box.y + 13} fill="#6b7788" fontSize="10" textAnchor="end" fontFamily="monospace">
-				{node.fileCount}f
+			<text x={box.x + box.w - 9} y={box.y + 13} fill="#6b7788" fontSize="9" textAnchor="end" fontFamily="monospace">
+				{node.fileCount} files
 			</text>
 		) : null}
 	</>
@@ -122,7 +122,7 @@ const NodeBox = ({ box, node, active, onClick, onMore, dashed, loops = [], mark 
 	const ty = (offset: number): number => box.y + offset + dy;
 	const tone = toneOf(mark, active);
 	const border = borderOf(mark, active, dashed);
-	const reserved = node.fileCount ? 26 : 0;
+	const reserved = node.fileCount ? 54 : 0;
 
 	return (
 		<g onClick={onClick} style={{ cursor: onClick ? "pointer" : "default" }}>
@@ -135,7 +135,7 @@ const NodeBox = ({ box, node, active, onClick, onMore, dashed, loops = [], mark 
 	);
 };
 
-// The place lines inside a role box: at most three, then a `+N more` control
+// The place lines inside an entity box: at most three, then a `+N more` control
 // that opens the full list ON the canvas.
 const PlaceLines = ({ places, box, ty, flow, reserved, onMore, slug }: { places: string[]; box: Box; ty: (n: number) => number; flow: ReturnType<typeof textFlow>; reserved: number; onMore?: (slug: string) => void; slug: string }): React.JSX.Element | null => {
 	if (!places.length) return null;

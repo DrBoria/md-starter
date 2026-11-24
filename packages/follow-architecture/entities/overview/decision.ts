@@ -19,10 +19,10 @@ import type { RelationToken } from "../token";
 type Places = {
 	folderOf: (slug: string | null | undefined) => string | null;
 	pathOf: (slug: string) => string;
-	roles: () => string[];
-	rolesAtPath: (rel: string) => string[];
-	homeTemplates: (role: string) => string[];
-	homeFor: (role: string, rel: string) => { role: string; path: string; folder: boolean; concrete: boolean; node: string | null } | null;
+	entities: () => string[];
+	entitiesAtPath: (rel: string) => string[];
+	homeTemplates: (entity: string) => string[];
+	homeFor: (entity: string, rel: string) => { entity: string; path: string; folder: boolean; concrete: boolean; node: string | null } | null;
 	nodeAtPath: (path: string | null | undefined) => string | null;
 };
 
@@ -36,7 +36,7 @@ type CtxPlan = {
 };
 
 // The owner node as the context carries it: a slug plus the paths it covers.
-type CtxOwner = { slug?: string; path?: string; paths?: string[]; roles?: string[] } | null | undefined;
+type CtxOwner = { slug?: string; path?: string; paths?: string[]; entities?: string[] } | null | undefined;
 
 // The violation as the context carries it: the engine's structured evidence.
 type CtxViolation = {
@@ -57,7 +57,7 @@ type DecisionCtx = {
 	plan?: CtxPlan;
 	nodes?: NodeSummary[];
 	arch?: Arch;
-	invariant?: string | null;
+	rule?: string | null;
 	places: Places;
 };
 

@@ -1,7 +1,7 @@
 "use strict";
 
 // The syntax tree: what a node IS, what it is called, and where it sits.
-// Everything here is a question about ONE node — never about a project, a role
+// Everything here is a question about ONE node — never about a project, an entity
 // or a folder. Names come from ts-morph itself (`getKindName`), so the engine
 // speaks exactly the vocabulary of the parser.
 
@@ -16,7 +16,7 @@ import type { LooseNode } from "./loose";
 const IMPORT_DECL_KINDS = new Set(["ImportSpecifier", "ImportClause", "NamespaceImport"]);
 const isImportDecl = (decl?: LooseNode): boolean => IMPORT_DECL_KINDS.has(decl?.getKindName?.());
 
-// Function-like nodes — the candidates for any function-shaped role.
+// Function-like nodes — the candidates for any function-shaped entity.
 const FUNCTION_KINDS = new Set([
 	SK.FunctionDeclaration,
 	SK.FunctionExpression,
@@ -38,7 +38,7 @@ const kindName = (node: Node): string => node.getKindName();
 // A node's text as an IDENTITY, not as formatting. A fact is compared to what
 // the architecture writes by hand (`origin: { equals: "t.model" }`,
 // `source: { equals: "./x" }`), so the source LAYOUT must not leak into it: a
-// chain broken across lines is the same callee, and roles silently stopped
+// chain broken across lines is the same callee, and entities silently stopped
 // matching the moment it was not.
 //
 // Two rules, one helper:

@@ -15,7 +15,7 @@ const held = (f: StructureFacts): string => f.held?.[0] ?? f.named ?? "";
 const CODES: Record<string, StructureCode> = {
 	// The fallback: the entry is not declared, and no destination is certain.
 	"structure.entry": {
-		ask: "role",
+		ask: "entity",
 		message: (f) => `\`{basename}\` is not an entry this folder declares.${f.seen ?? ""}`,
 		// A file the tree does not name has no home and no kind: the fix is to
 		// declare it (the folder's own list is right there) or to move it where it
@@ -55,28 +55,28 @@ const CODES: Record<string, StructureCode> = {
 		fix: (f) => `Rename \`{basename}\` to \`${f.named}\`.`,
 	},
 
-	"structure.role-no-home": {
-		ask: "role",
+	"structure.entity-no-home": {
+		ask: "entity",
 		message: (f) =>
-			`\`{basename}\` is not an entry this folder declares.${f.seen ?? ""} It holds a \`${f.roles?.[0]}\`, and that role has no declared home — the architecture names no destination for this file.`,
+			`\`{basename}\` is not an entry this folder declares.${f.seen ?? ""} It holds a \`${f.entities?.[0]}\`, and that entity has no declared home — the architecture names no destination for this file.`,
 		fix: () => `Delete it: the code in here belongs to no place the tree has, so there is nothing to move it into.`,
 	},
 
 	"structure.contents": {
 		ask: "move",
-		message: (f) => `\`{basename}\` is not an entry this folder declares.${f.seen ?? ""} Nothing in it belongs to a role this folder holds.`,
+		message: (f) => `\`{basename}\` is not an entry this folder declares.${f.seen ?? ""} Nothing in it belongs to an entity this folder holds.`,
 		fix: (f) => `Move what \`{basename}\` holds into the files this folder declares (${f.named}), then delete \`{basename}\`.`,
 	},
 };
 
 // The code the facts earn, first claim wins: a directory, a certain destination,
-// a duplicate, a rename, a homeless role, else the folder's contents.
+// a duplicate, a rename, a homeless entity, else the folder's contents.
 const choose = (facts: StructureFacts): string => {
 	if (facts.asDir) return "structure.directory";
 	if (facts.dest) return "structure.belongs-in";
 	if (facts.duplicate) return "structure.duplicate";
 	if (facts.homeHere?.length) return "structure.rename";
-	if (facts.roles?.length) return "structure.role-no-home";
+	if (facts.entities?.length) return "structure.entity-no-home";
 	return "structure.contents";
 };
 

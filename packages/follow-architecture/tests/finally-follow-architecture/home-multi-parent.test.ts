@@ -7,7 +7,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { main } from "../../main";
 
-// A role (`action`) whose home node has SEVERAL PARENTS: `actions` lives
+// An entity (`action`) whose home node has SEVERAL PARENTS: `actions` lives
 // under both `alpha` and `beta`, giving it two concrete path variants
 // (`src/alpha/actions`, `src/beta/actions`). Regression: the home check used
 // the node's canonical (first-variant) path, so an action in
@@ -20,14 +20,14 @@ const ARCH = JSON.stringify({
 		{ slug: "beta", name: "beta", parent: "src", children: ["store.ts", "actions", "**/*.ts"] },
 		{
 			slug: "actions",
-			role: "action",
+			entity: "action",
 			name: "actions",
 			parent: ["alpha", "beta"],
 			children: ["**/*.ts"],
 
 		},
 	],
-	codeRoles: [
+	entities: [
 		{
 			slug: "action",
 			// Identity: it writes into the model it was handed — that is what an MST
@@ -42,7 +42,7 @@ const ARCH = JSON.stringify({
 		// described too — a declaration is a relation like any other.
 		{ slug: "model", infer: [{ name: { equals: "M" } }], actions: { declare: { where: ["**/*.ts"] }, export: { where: ["**/*.ts"] } } },
 	],
-	invariants: [],
+	rules: [],
 });
 
 // MST-style model: every `.actions((self) => ({ ... }))` member is an `action`.
@@ -87,7 +87,7 @@ const run = (argv) => {
 
 const runFile = (file) => run(["--config", path.join(root, "architecture.json"), "--check", "--files", file]);
 
-describe("role home with a multi-parent home node", () => {
+describe("entity home with a multi-parent home node", () => {
 	it("points an action at ITS OWN feature's actions folder, not the first variant", () => {
 		const { printed, code } = runFile("src/beta/store.ts");
 		expect(code).toBe(1);

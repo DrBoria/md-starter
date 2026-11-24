@@ -1,14 +1,14 @@
 "use strict";
 
-// HOW MUCH a folder LOOKS LIKE a declared entity — measured in ROLES, not in
+// HOW MUCH a folder LOOKS LIKE a declared entity — measured in ENTITYS, not in
 // file names.
 //
 // A folder is a feature when the code inside it IS the code a feature holds: a
 // store model, actions, a controller. Whether the file is called `store.ts` or
-// `whatever.ts` says nothing — the ROLE of the code does. So each declared
-// entity contributes the roles its children declare, the folder contributes the
-// roles its files actually have (classified exactly like everything else), and
-// the score is the share of the entity's roles that are already there.
+// `whatever.ts` says nothing — the ENTITY of the code does. So each declared
+// entity contributes the entities its children declare, the folder contributes the
+// entities its files actually have (classified exactly like everything else), and
+// the score is the share of the entity's entities that are already there.
 //
 // Only entities at or above the threshold are offered, and ALL of them are: a
 // folder can be 80% a feature and 66% a type home, and both are true answers.
@@ -21,23 +21,23 @@ import { notice } from "../report/notices";
 
 import { DEFAULT_SIMILARITY, compilePattern } from "../utils/pattern";
 import { loadSourceFile, importNameModules, collectCandidates } from "../entities/ast";
-import { classifyRoles } from "../code-roles/classify";
+import { classifyEntities } from "../code-entities/classify";
 import { segmentsOf } from "../entities/location";
 import { readOrFallback } from "../utils/try-read";
 import { reasonOf } from "../utils/reason";
 import { distinctFlat } from "../utils/distinct";
 import { rankedOffers } from "../utils/rank";
-import { rolesOfChild } from "./child-roles";
+import { entitiesOfChild } from "./child-entities";
 import type { Arch, ArchNode } from "../entities/architecture";
 import type { ScanContext } from "../entities/context";
 
-// The roles an entity is MADE OF — one criterion per role, not per file.
+// The entities an entity is MADE OF — one criterion per entity, not per file.
 // The distinct-collect walk is the shared `distinctFlat` core; the child's
-// roles are the shared `rolesOfChild` reading.
+// entities are the shared `entitiesOfChild` reading.
 const criteriaOf = (arch: Arch, node: ArchNode): string[] => {
 	const children = node.children ?? [];
 
-	return distinctFlat(children, (c) => rolesOfChild(arch, c));
+	return distinctFlat(children, (c) => entitiesOfChild(arch, c));
 };
 
 // The files that belong to this folder: the entity's children live at the top of
@@ -48,18 +48,18 @@ const filesIn = (folder: string, repoFiles: readonly string[] | null | undefined
 	return (repoFiles ?? []).filter((file) => file.startsWith(`${folder}/`) && segmentsOf(file).length - depth <= 2);
 };
 
-// The per-run cache: the roles each file's code was classified into. DERIVED
+// The per-run cache: the entities each file's code was classified into. DERIVED
 // from the walk's own map so the cache and the walk cannot disagree.
 type SimilarCache = { files: Map<string, string[]> };
 
-// The scan view plus the run's per-file role cache and the architecture the
+// The scan view plus the run's per-file entity cache and the architecture the
 // files are classified against.
 type SimilarScan = ScanContext & { arch?: Arch; cache?: SimilarCache };
 
-// The roles one file's code has, parsed and classified exactly like everything
-// else. A file outside the project contributes no roles — and says why,
-// because "no roles" and "could not look" are different answers.
-const rolesOfFile = (rel: string, ctx: SimilarScan): string[] =>
+// The entities one file's code has, parsed and classified exactly like everything
+// else. A file outside the project contributes no entities — and says why,
+// because "no entities" and "could not look" are different answers.
+const entitiesOfFile = (rel: string, ctx: SimilarScan): string[] =>
 	readOrFallback(
 		rel,
 		(file) => {
@@ -68,23 +68,23 @@ const rolesOfFile = (rel: string, ctx: SimilarScan): string[] =>
 			const importMap = importNameModules(sf, ctx.repoRoot, ctx.aliases ?? {}, ctx.repoFiles);
 			const candidates = collectCandidates(sf, importMap, file, ctx.repoRoot);
 
-			return classifyRoles(candidates, ctx.arch?.codeRoles ?? {}, ctx.arch).present;
+			return classifyEntities(candidates, ctx.arch?.entities ?? {}, ctx.arch).present;
 		},
 		[],
-		(e) => notice(`the roles in ${rel} could not be read`, reasonOf(e)),
+		(e) => notice(`the entities in ${rel} could not be read`, reasonOf(e)),
 	);
 
-// The roles the folder's code actually has. Parsed and classified once per file
+// The entities the folder's code actually has. Parsed and classified once per file
 // per run — the folder is judged by the same facts its own findings come from.
-const rolesInFolder = (ctx: SimilarScan, folder: string): Set<string> => {
-	const roles = new Set<string>();
+const entitiesInFolder = (ctx: SimilarScan, folder: string): Set<string> => {
+	const entities = new Set<string>();
 	const cache: SimilarCache = (ctx.cache ??= { files: new Map<string, string[]>() });
 	for (const rel of filesIn(folder, ctx.repoFiles)) {
-		if (!cache.files.has(rel)) cache.files.set(rel, rolesOfFile(rel, ctx));
-		for (const role of cache.files.get(rel) ?? []) roles.add(role);
+		if (!cache.files.has(rel)) cache.files.set(rel, entitiesOfFile(rel, ctx));
+		for (const entity of cache.files.get(rel) ?? []) entities.add(entity);
 	}
 
-	return roles;
+	return entities;
 };
 
 // Whether this folder IS this entity — the node's path as a template, matched
@@ -97,24 +97,24 @@ const isOwnPath = (node: ArchNode, folder: string): boolean =>
 
 // Lookalikes answer ONE question: "this folder is declared nowhere — what does it
 // look like?" A folder the architecture already places gets a precise answer from
-// the role homes (`placeFor`), and offering it a sibling entity made of the same
-// roles only says "move an action out of `actions/`", which is not its problem:
-// its problem is that a piece inside it fits no declared role.
+// the entity homes (`placeFor`), and offering it a sibling entity made of the same
+// entities only says "move an action out of `actions/`", which is not its problem:
+// its problem is that a piece inside it fits no declared entity.
 const isDeclaredPath = (arch: Arch, folder: string): boolean => (arch.nodes.all ?? []).some((n) => isOwnPath(n, folder));
 
 // One lookalike: the entity, its path, and how much of its shape the folder holds.
-type Lookalike = { slug: string; path: string | null; score: number; hit: number; total: number; roles: string[] };
+type Lookalike = { slug: string; path: string | null; score: number; hit: number; total: number; entities: string[] };
 
 // TWO SIDES OF ONE COMPARISON. The entity must cover most of its OWN shape
-// (`commands` declares two roles and every folder holding both is 2/2 —
+// (`commands` declares two entities and every folder holding both is 2/2 —
 // "looks like a command folder" was true of a whole feature), AND the entity
 // must account for most of what the folder actually holds, or it explains
 // only a corner of it and is not a shape this folder has.
 const resembles = (criteria: readonly string[], present: ReadonlySet<string>, threshold: number): string[] | null => {
-	// A shape needs at least two roles to be a shape: an entity declaring one
-	// role would match half the folders in any repo.
+	// A shape needs at least two entities to be a shape: an entity declaring one
+	// entity would match half the folders in any repo.
 	if (criteria.length < 2) return null;
-	const hit = criteria.filter((role) => present.has(role));
+	const hit = criteria.filter((entity) => present.has(entity));
 	const score = hit.length / criteria.length;
 	if (score < threshold || hit.length / present.size < threshold) return null;
 
@@ -126,14 +126,14 @@ const resembles = (criteria: readonly string[], present: ReadonlySet<string>, th
 // is an instance of `apps/backend/{kebab-case}`, and the variant's own path is
 // a template — comparing it as text never matched, so the offer read "move
 // this feature's controller into this feature".
-// The offer a measured hit earns: the entity's own path, its score, its roles.
+// The offer a measured hit earns: the entity's own path, its score, its entities.
 const offerOf = (node: ArchNode, hit: string[], total: number): Lookalike => ({
 	slug: node.slug,
 	path: node.variants?.[0]?.path ?? node.path ?? null,
 	score: hit.length / total,
 	hit: hit.length,
 	total,
-	roles: hit,
+	entities: hit,
 });
 
 const lookalikeOf = (node: ArchNode, folder: string, match: { arch: Arch; present: ReadonlySet<string>; threshold: number }): Lookalike | null => {
@@ -142,21 +142,21 @@ const lookalikeOf = (node: ArchNode, folder: string, match: { arch: Arch; presen
 	return hit ? offerOf(node, hit, criteria.length) : null;
 };
 
-// The folder's own role set, when there is anything to compare: a folder the
+// The folder's own entity set, when there is anything to compare: a folder the
 // architecture already declares (or that holds no classifiable code) has no
 // lookalike question to answer.
-const folderRoles = (arch: Arch, folder: string, ctx: SimilarScan | null | undefined): Set<string> | null => {
+const folderEntities = (arch: Arch, folder: string, ctx: SimilarScan | null | undefined): Set<string> | null => {
 	if (!ctx?.project || isDeclaredPath(arch, folder)) return null;
-	const present = rolesInFolder({ ...ctx, arch }, folder);
+	const present = entitiesInFolder({ ...ctx, arch }, folder);
 
 	return present.size ? present : null;
 };
 
 // The declared entities this folder resembles, best first. `score` is the share
-// of the entity's roles the folder already holds. The score-keep-rank walk is
+// of the entity's entities the folder already holds. The score-keep-rank walk is
 // the shared `rankedOffers` core.
 const similarNodes = (arch: Arch, folder: string, ctx: SimilarScan | null | undefined, threshold: number = arch.similarity ?? DEFAULT_SIMILARITY): Lookalike[] => {
-	const present = folderRoles(arch, folder, ctx);
+	const present = folderEntities(arch, folder, ctx);
 	if (!present) return [];
 	const match = { arch, present, threshold };
 

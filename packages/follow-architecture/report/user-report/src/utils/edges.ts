@@ -3,7 +3,7 @@ import { countBy } from "../../../../utils/count";
 import type { AccessEdge } from "../../../../entities/overview/graph";
 
 // Kind helpers shared by the screens. An edge carries its action kinds as
-// `kinds` (with a single legacy `kind` fallback); both the Code Roles screen and
+// `kinds` (with a single legacy `kind` fallback); both the Entities screen and
 // the Declared-architecture screen need the distinct kinds, their counts, and
 // the edges filtered by one kind — the same three readings, written once.
 

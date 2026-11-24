@@ -78,8 +78,8 @@ const callText = (fact: FieldValue): string =>
 
 const mutateText = (fact: FieldValue): string => {
 	if (booleanField(fact, "onThis")) return `changes ${q(fieldOf(fact, "target"))} of its own file`;
-	const ownerRole = fieldOf(fact, "ownerRole");
-	if (ownerRole) return `changes ${q(fieldOf(fact, "target"))} of the ${q(ownerRole)} (${q(fieldOf(fact, "module"))})`;
+	const ownerEntity = fieldOf(fact, "ownerEntity");
+	if (ownerEntity) return `changes ${q(fieldOf(fact, "target"))} of the ${q(ownerEntity)} (${q(fieldOf(fact, "module"))})`;
 	return `changes ${q(fieldOf(fact, "target"))} of ${q(fieldOf(fact, "module"))}`;
 };
 
@@ -116,38 +116,38 @@ const factText = (fact: FieldValue): string => {
 	return `does a \`${kind}\` the architecture does not describe`;
 };
 
-const rolesSuffix = (roles: string[]): string => {
-	if (!roles.length) return "";
-	return roles.length === 1 ? ` (${roles[0]})` : ` (${roles.join(" / ")})`;
+const entitiesSuffix = (entities: string[]): string => {
+	if (!entities.length) return "";
+	return entities.length === 1 ? ` (${entities[0]})` : ` (${entities.join(" / ")})`;
 };
 
 const subjectText = (subject: FieldValue, file: string): string => {
-	const roleNames = stringListField(subject, "roles").filter(Boolean);
-	const roles = roleNames.map(q);
-	const rolesPart = rolesSuffix(roles);
+	const entityNames = stringListField(subject, "entities").filter(Boolean);
+	const entities = entityNames.map(q);
+	const entitiesPart = entitiesSuffix(entities);
 	if (!isObj(subject) || booleanField(subject, "scope")) {
-		return `the module scope of ${q(file)}${rolesPart}`;
+		return `the module scope of ${q(file)}${entitiesPart}`;
 	}
 	const pieces = stringListField(subject, "pieces").filter(Boolean).map(q);
-	if (!pieces.length) return `the module scope of ${q(file)}${rolesPart}`;
-	const who = roleNames.length === 1 ? ` (${article(roleNames[0])} ${q(roleNames[0])})` : rolesPart;
-	return `${pieces.join(", ")}${who || " (which no role describes)"}`;
+	if (!pieces.length) return `the module scope of ${q(file)}${entitiesPart}`;
+	const who = entityNames.length === 1 ? ` (${article(entityNames[0])} ${q(entityNames[0])})` : entitiesPart;
+	return `${pieces.join(", ")}${who || " (which no entity describes)"}`;
 };
 
 // WHY it is refused — a code from the engine, not a sentence.
 const whyText = (why: FieldValue): string => {
 	if (!isObj(why)) return "it is not allowed";
 	if (stringField(why, "code") === "silent") return "nothing in the architecture allows it";
-	const same = new Set(stringListField(why, "sameRoles"));
-	// A role the rule limits to the SAME feature instance says so: without the
-	// limit the sentence reads as "this role may not do it at all", which is the
+	const same = new Set(stringListField(why, "sameEntities"));
+	// An entity the rule limits to the SAME feature instance says so: without the
+	// limit the sentence reads as "this entity may not do it at all", which is the
 	// opposite of what the architecture declares.
-	const roles = stringListField(why, "roles").filter(Boolean).map((r) => (same.has(r) ? `${q(r)} in the same feature` : q(r)));
-	// The role DOES allow the call — what it refuses is the value handed over.
+	const entities = stringListField(why, "entities").filter(Boolean).map((r) => (same.has(r) ? `${q(r)} in the same feature` : q(r)));
+	// The entity DOES allow the call — what it refuses is the value handed over.
 	if (booleanField(why, "outward")) return "that value may not be handed to it";
-	if (!roles.length) return stringField(why, "code") === "nobody" ? "no code may do it" : "it is not allowed";
-	if (booleanField(why, "self")) return `only ${roles.join(", ")} may do it`;
-	return `only ${roles.join(", ")} may do it with ${q(fieldOf(why, "targetNode"))} code`;
+	if (!entities.length) return stringField(why, "code") === "nobody" ? "no code may do it" : "it is not allowed";
+	if (booleanField(why, "self")) return `only ${entities.join(", ")} may do it`;
+	return `only ${entities.join(", ")} may do it with ${q(fieldOf(why, "targetNode"))} code`;
 };
 
 // The one sentence a refused relation gets.

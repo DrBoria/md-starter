@@ -2,11 +2,11 @@
 
 // The entry point of the AST layer. Every entity module collects facts about
 // ONE kind of node; this file puts them together into a candidate — the unit a
-// role classifies — and hands back the public API the pipeline uses.
+// entity classifies — and hands back the public API the pipeline uses.
 //
 // Facts are plain data: no comparisons, no predicates, no project rules. The
 // YAML pairs a fact with a filter (entities/queries.js) to express any rule.
-// Nothing here names a project, a framework, or a role.
+// Nothing here names a project, a framework, or an entity.
 //
 // A candidate describes a PIECE of code with four things and nothing else:
 //   location    — where it is: `path` (the file) and `piece` (the piece it sits
@@ -70,7 +70,7 @@ const collectCandidateFacts = (node: LooseNode, { sf, importMap, rel, repoRoot }
 		// `nested` separates "no enclosing function" from "an enclosing function
 		// without a name": a `const` inside `function () {…}` is still a LOCAL, and
 		// reading its `piece: null` as module scope made the report ask the reader to
-		// give a role to a one-line alias.
+		// give an entity to a one-line alias.
 		location: { path: rel ?? null, piece: enclosing ? (nameOf(enclosing) ?? null) : null, nested: Boolean(enclosing) },
 		lines: linesOf(node),
 		// What it is, what is around and below it, and what it is SPELLED with.
@@ -124,7 +124,7 @@ const declarationCandidate = (n: Node, ctx: CandidateCtx): Candidate => {
 // this kind must carry a reason, that banner must separate sections, no comment
 // may sit outside an action. Those are the same questions `location`, `lines`
 // and `kind` already answer for code, so nothing new is invented for it: it is
-// collected as a candidate and the YAML gives it a role like anything else.
+// collected as a candidate and the YAML gives it an entity like anything else.
 const collectCandidates = (sf: SourceFile, importMap: ImportMap, rel: string | null, repoRoot: string): Candidate[] => {
 	const ctx: CandidateCtx = { sf, importMap, rel, repoRoot };
 	const declarations = sf

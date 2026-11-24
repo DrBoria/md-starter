@@ -76,7 +76,7 @@ const returnsFact = (node: LooseNode): ReturnFact[] => {
 // ── Parameters ──────────────────────────────────────────────────────────────
 // `typeFile` is the file that declares the parameter's TYPE, resolved by the
 // checker through imports and aliases — the same answer `writes` uses. That is
-// how a role can say "this function receives data from the host layer" without
+// how an entity can say "this function receives data from the host layer" without
 // naming a folder and without naming a type.
 //
 // A destructured parameter (`{ a, b }`) is ONE parameter whose name is the whole

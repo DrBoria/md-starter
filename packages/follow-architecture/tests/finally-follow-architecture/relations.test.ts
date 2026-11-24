@@ -9,25 +9,25 @@ import { main } from "../../main";
 import { FACT_KINDS } from "../../entities/kinds";
 
 // The seven relations are the whole vocabulary of what one file may do to
-// another, and every one of them is CLOSED: a role that does not say who may do
+// another, and every one of them is CLOSED: an entity that does not say who may do
 // it allows nobody. These tests pin that, because the alternative — silence
 // meaning permission — is what let a store be written from anywhere.
 const ARCH = JSON.stringify({
-	// The tree is what gives a file its ROLE HOME — a role that lives nowhere is
-	// a role no edge can be checked against.
-	nodes: [{ slug: "src", name: "src", children: [{ name: "state.ts", role: "store" }, "**/*.ts"] }],
-	codeRoles: [
+	// The tree is what gives a file its ENTITY HOME — an entity that lives nowhere is
+	// an entity no edge can be checked against.
+	nodes: [{ slug: "src", name: "src", children: [{ name: "state.ts", entity: "store" }, "**/*.ts"] }],
+	entities: [
 		{
-			// the ONE role that may be read, and the only one that may be written
+			// the ONE entity that may be read, and the only one that may be written
 			slug: "store",
 			infer: [{ name: { equals: "state" } }],
 			actions: {
 				declare: { where: ["**/*.ts"] },
 				export: { where: ["**/*.ts"] },
 				// importing the state is how a reader gets a handle on it
-				import: { where: [{ role: "entry" }] },
-				read: { where: [{ role: "entry" }] },
-				mutate: { where: [{ role: "entry" }] },
+				import: { where: [{ entity: "entry" }] },
+				read: { where: [{ entity: "entry" }] },
+				mutate: { where: [{ entity: "entry" }] },
 			},
 		},
 		{
@@ -36,8 +36,8 @@ const ARCH = JSON.stringify({
 			actions: {
 				declare: { where: ["**/*.ts"] },
 				export: { where: ["**/*.ts"] },
-				import: { where: [{ role: "entry" }] },
-				read: { where: [{ role: "entry" }] },
+				import: { where: [{ entity: "entry" }] },
+				read: { where: [{ entity: "entry" }] },
 			},
 		},
 		{
@@ -46,7 +46,7 @@ const ARCH = JSON.stringify({
 			actions: { declare: { where: ["**/*.ts"] }, export: { where: ["**/*.ts"] } },
 		},
 	],
-	invariants: [],
+	rules: [],
 });
 
 let root;
@@ -66,7 +66,7 @@ beforeAll(() => {
 	write("src/peek.ts", "import { state } from './state';\nexport function helperPeek() {\n  return state.value;\n}\n");
 	// writes into it from a `helper`
 	write("src/writer.ts", "import { state } from './state';\nexport function helperWrite() {\n  state.value = 2;\n}\n");
-	// reaches it from a file no role describes at all
+	// reaches it from a file no entity describes at all
 	write("src/nobody.ts", "import { state } from './state';\nexport const n = () => state.value;\n");
 });
 
@@ -101,17 +101,17 @@ describe("the seven relations", () => {
 });
 
 describe("reading state", () => {
-	it("allows the roles the store names as readers", () => {
+	it("allows the entities the store names as readers", () => {
 		const { code, printed } = check("src/reader.ts");
 		expect(code).toBe(0);
 		expect(printed).not.toContain("may read `store`");
 	});
 
-	it("forbids a role the store does not name — closed, not silent", () => {
+	it("forbids an entity the store does not name — closed, not silent", () => {
 		const { printed } = check("src/peek.ts");
 		expect(printed).toContain("reads `state.value`");
 		expect(printed).toContain("but only `entry` may do it");
-		// The role is named for the PIECE of code that reads, not for the file
+		// The entity is named for the PIECE of code that reads, not for the file
 		expect(printed).toContain("`helperPeek` (a `helper`)");
 	});
 });
@@ -124,12 +124,12 @@ describe("changing state", () => {
 	});
 });
 
-describe("a file no role describes", () => {
+describe("a file no entity describes", () => {
 	it("is reported per PIECE of code, because a piece is granted nothing", () => {
 		const { printed, code } = check("src/nobody.ts");
 		expect(code).toBe(1);
-		expect(printed).toContain("has no role");
+		expect(printed).toContain("has no entity");
 		// …and each relation it makes says why it is refused
-		expect(printed).toContain("has no role");
+		expect(printed).toContain("has no entity");
 	});
 });

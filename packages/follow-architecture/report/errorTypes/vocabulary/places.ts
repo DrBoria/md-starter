@@ -1,12 +1,12 @@
 "use strict";
 
-// Engine names → report names: role → box, place → node.
+// Engine names → report names: entity → box, place → node.
 
 // ONE source for every place question. `homeFor`, `nodeAtPath`, `homeTemplates`
 // and `pathOf` used to be spelled again here, in a second wording, next to the
 // real ones in `entities/location.js` — the report and the engine then disagreed
-// about where a role lives. This file only NAMES things now.
-import { homesOf, rolesAtPath as rolesDeclaredAt, homeForRole, boxOfPlace } from "../../../entities/location";
+// about where an entity lives. This file only NAMES things now.
+import { homesOf, entitiesAtPath as entitiesDeclaredAt, homeForEntity, boxOfPlace } from "../../../entities/location";
 import type { Arch } from "../../../entities/architecture";
 import type { NodeSummary } from "../../../entities/overview/summaries";
 import type { Places } from "../../../entities/overview/decision";
@@ -21,26 +21,26 @@ const make = ({ nodes, arch }: { nodes: NodeSummary[]; arch: Arch }): Places => 
 	// A node slug as the path a human recognises.
 	const pathOf = (slug: string): string => nodes.find((n) => n.slug === slug)?.paths?.[0] ?? slug;
 
-	// EVERY role that declares a place — the candidate set a destination decision
+	// EVERY entity that declares a place — the candidate set a destination decision
 	// may choose from ("какие есть").
-	const roles = (): string[] => Object.keys(arch.nodes.roleHomes);
+	const entities = (): string[] => Object.keys(arch.nodes.entityHomes);
 
-	// Roles whose declared home covers this path, most specific first: what this
+	// Entities whose declared home covers this path, most specific first: what this
 	// file already IS, according to the tree.
-	const rolesAtPath = (rel: string): string[] => rolesDeclaredAt(arch, rel);
+	const entitiesAtPath = (rel: string): string[] => entitiesDeclaredAt(arch, rel);
 
-	// The path templates a role declares (`…/constants.ts`, `…/actions/**`).
-	const homeTemplates = (role: string): string[] => homesOf(arch, role).map((h) => h.template);
+	// The path templates an entity declares (`…/constants.ts`, `…/actions/**`).
+	const homeTemplates = (entity: string): string[] => homesOf(arch, entity).map((h) => h.template);
 
-	// Where this role's code belongs FOR THIS FILE, and the box that hosts it —
+	// Where this entity's code belongs FOR THIS FILE, and the box that hosts it —
 	// the engine's own answer, never a folder invented here.
-	const homeFor = (role: string, rel: string) => homeForRole(arch, role, rel);
+	const homeFor = (entity: string, rel: string) => homeForEntity(arch, entity, rel);
 
 	// The box that HOLDS a path — `apps/backend/document/store.ts` → the node that
 	// owns `apps/backend/document`.
 	const nodeAtPath = (path: string | null | undefined): string | null => boxOfPlace(arch, path);
 
-	return { folderOf, pathOf, roles, rolesAtPath, homeTemplates, homeFor, nodeAtPath };
+	return { folderOf, pathOf, entities, entitiesAtPath, homeTemplates, homeFor, nodeAtPath };
 };
 
 export { make };

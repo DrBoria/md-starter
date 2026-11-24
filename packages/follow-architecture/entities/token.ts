@@ -13,21 +13,21 @@
 
 import type { FieldValue } from "../utils/field";
 
-// WHY a relation is refused: a code from the engine, the roles that may do it,
+// WHY a relation is refused: a code from the engine, the entities that may do it,
 // the ones limited to the same instance, and the target it names.
 type TokenWhy = {
 	code?: string;
-	roles?: string[];
-	sameRoles?: string[];
+	entities?: string[];
+	sameEntities?: string[];
 	self?: boolean;
 	outward?: boolean;
 	targetNode?: string | null;
 };
 
-// WHO did it: the pieces, their roles, and whether the subject is plural.
+// WHO did it: the pieces, their entities, and whether the subject is plural.
 type TokenSubject = {
 	pieces?: string[];
-	roles?: string[];
+	entities?: string[];
 	plural?: boolean;
 	scope?: boolean;
 };

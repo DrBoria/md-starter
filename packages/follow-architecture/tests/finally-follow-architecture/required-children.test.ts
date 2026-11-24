@@ -25,8 +25,8 @@ const ARCH = JSON.stringify({
 			],
 		},
 	],
-	codeRoles: [],
-	invariants: [],
+	entities: [],
+	rules: [],
 });
 
 let root;

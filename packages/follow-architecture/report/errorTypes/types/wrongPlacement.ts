@@ -25,8 +25,8 @@ const classify = (ctx: DecisionCtx): WrongPlacementStory | null => {
 		shape: "move",
 		from: before,
 		to: [to],
-		// An invariant states a rule; a folder walk states where this file goes.
-		invariant: ctx.invariant ?? null,
+		// A rule states a rule; a folder walk states where this file goes.
+		rule: ctx.rule ?? null,
 	};
 };
 
@@ -35,12 +35,12 @@ const message = (): null => null;
 
 const splitFix = (story: WrongPlacementStory, from: string, to: string[]): StatedRepair => {
 	if (to.length === 1) {
-		return { code: "split", to: story.to, text: `Split the file: the code that belongs in ${to[0]} goes there, the rest stays in ${from} — one file may hold one role.` };
+		return { code: "split", to: story.to, text: `Split the file: the code that belongs in ${to[0]} goes there, the rest stays in ${from} — one file may hold one entity.` };
 	}
 	return {
 		code: "split",
 		to: story.to,
-		text: `Split the file by role: the part that belongs in ${to.slice(0, -1).join(", ")} and ${to[to.length - 1]} moves there, the part that is allowed in ${from} stays — one file may hold one role.`,
+		text: `Split the file by entity: the part that belongs in ${to.slice(0, -1).join(", ")} and ${to[to.length - 1]} moves there, the part that is allowed in ${from} stays — one file may hold one entity.`,
 	};
 };
 
@@ -49,9 +49,9 @@ const fixes = (story: WrongPlacementStory, ctx: DecisionCtx): StatedRepair[] => 
 	const from = `\`${pathOf(story.from ?? "")}\``;
 	const to = story.to.map((slug) => `\`${pathOf(slug)}\``);
 
-	// An invariant cannot be satisfied by moving a file: it describes a rule that
-	// spans folders (`one file, one role`), so the only repair is to divide it.
-	if (story.invariant) return [splitFix(story, from, to)];
+	// A rule cannot be satisfied by moving a file: it describes a rule that
+	// spans folders (`one file, one entity`), so the only repair is to divide it.
+	if (story.rule) return [splitFix(story, from, to)];
 
 	if (story.shape === "split") {
 		return [{ code: "split", to: story.to, text: `Divide the file: each part goes to its own destination (${to.join(", ")}), and nothing stays in ${from}.` }];

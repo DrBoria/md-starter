@@ -3,7 +3,7 @@
 // A RECORD WITHOUT KEYS is one mechanism: a record carries some keys that are
 // NOT data (a report template beside a filter, an `arch` beside the facts),
 // and a reader that wants only the data takes the record minus those keys.
-// The invariant runtime strips `report` before matching (`invariants/vars`);
+// The rule runtime strips `report` before matching (`rules/vars`);
 // the query engine strips `arch` before resolving a `$ref`
 // (`entities/queries`). The walk is the same — copy every key except the named
 // ones — so it lives here once. Which keys are not data is the caller's own.

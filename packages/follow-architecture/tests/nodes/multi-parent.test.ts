@@ -5,7 +5,7 @@ import { describe, it, expect } from "vitest";
 import { buildTree, deepestMatch, checkTree } from "../../entities/tree";
 import { buildArchitecture } from "../../main";
 
-const archOf = (nodes) => ({ nodes: buildTree(nodes), invariants: [] });
+const archOf = (nodes) => ({ nodes: buildTree(nodes), rules: [] });
 
 describe("nodes: multi-parent (parent: [a, b])", () => {
 	const arch = archOf({
@@ -50,7 +50,7 @@ describe("nodes: multi-parent (parent: [a, b])", () => {
 		// is not a second rule to spell out.
 		expect(finding.report.message).toContain("is not an entry this folder declares");
 		expect(finding.report.message).toContain("A `shared` folder holds: `index.ts`");
-		// No role here declares a home, so no destination can be invented. The fix
+		// No entity here declares a home, so no destination can be invented. The fix
 		// names only what the folder DOES declare — where the content belongs and
 		// that the stray file then goes — so it is actionable without guessing.
 		expect(finding.report.fix).toContain("files this folder declares");
@@ -112,11 +112,11 @@ describe("node-reference children", () => {
 });
 
 describe("nodes: structure only", () => {
-	it("rejects a key that belongs to a codeRole", () => {
-		// A node is a folder. `kind` / `declares` / `location` / `roles` were node
+	it("rejects a key that belongs to an entity", () => {
+		// A node is a folder. `kind` / `declares` / `location` / `entities` were node
 		// keys once — silently ignoring one would let the YAML claim a rule that
 		// nothing enforces.
-		for (const key of ["kind", "declares", "location", "roles"]) {
+		for (const key of ["kind", "declares", "location", "entities"]) {
 			expect(() => buildTree([{ slug: "a", name: "a", [key]: {} }])).toThrow(new RegExp(`\`a\\.${key}\` is not a node key`));
 		}
 	});
@@ -129,28 +129,28 @@ describe("nodes: structure only", () => {
 	});
 });
 
-describe("nodes: which role their code is", () => {
+describe("nodes: which entity their code is", () => {
 	const arch = () => buildArchitecture({
 		nodes: [
 			{ slug: "src", name: "src" },
-			{ slug: "store", name: "store.ts", parent: "src", role: ["storeModel"] },
-			{ slug: "type", name: "type.ts", parent: "src", role: "sharedTypes" },
+			{ slug: "store", name: "store.ts", parent: "src", entity: ["storeModel"] },
+			{ slug: "type", name: "type.ts", parent: "src", entity: "sharedTypes" },
 		],
-		codeRoles: { storeModel: {}, sharedTypes: {} },
+		entities: { storeModel: {}, sharedTypes: {} },
 	});
 
-	it("gives the role a home without the role naming any folder", () => {
+	it("gives the entity a home without the entity naming any folder", () => {
 		const tree = arch().nodes;
-		expect(tree.roleHomes.storeModel).toEqual([{ template: "src/store.ts", node: "store" }]);
-		expect(tree.roleHomes.sharedTypes).toEqual([{ template: "src/type.ts", node: "type" }]);
-		// …and the roles themselves carry no location at all.
-		expect(arch().codeRoles.storeModel).not.toHaveProperty("where");
-		expect(arch().codeRoles.storeModel).not.toHaveProperty("home");
+		expect(tree.entityHomes.storeModel).toEqual([{ template: "src/store.ts", node: "store" }]);
+		expect(tree.entityHomes.sharedTypes).toEqual([{ template: "src/type.ts", node: "type" }]);
+		// …and the entities themselves carry no location at all.
+		expect(arch().entities.storeModel).not.toHaveProperty("where");
+		expect(arch().entities.storeModel).not.toHaveProperty("home");
 	});
 
-	it("fails loudly when a node gives a home to a role nothing declares", () => {
+	it("fails loudly when a node gives a home to an entity nothing declares", () => {
 		expect(() =>
-			buildArchitecture({ nodes: [{ slug: "src", name: "src", role: "nope" }], codeRoles: {} }),
-		).toThrow(/role: nope/);
+			buildArchitecture({ nodes: [{ slug: "src", name: "src", entity: "nope" }], entities: {} }),
+		).toThrow(/entity: nope/);
 	});
 });

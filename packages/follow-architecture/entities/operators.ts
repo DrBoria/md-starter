@@ -2,7 +2,7 @@
 
 // The operator vocabulary AS THE REPORT READS IT: which keys stand for a list,
 // which of them say "one of them", and how a scalar operator is spelled for a
-// human. Two readers share it — the Node-side summarizer (`data/invariants.js`)
+// human. Two readers share it — the Node-side summarizer (`data/rules.js`)
 // and the browser describer (`src/utils/describe.js`) — because they used to
 // carry the same three tables twice and printed two different truths.
 //

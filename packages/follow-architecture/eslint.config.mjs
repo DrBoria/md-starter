@@ -28,16 +28,16 @@ const architectureConfig = require("../eslint/architecture.js");
 // One scan root for every feature: the plugins compare the whole package.
 const scan = { root: here, tsconfig: "tsconfig.json" };
 
-const ENGINE_FOLDERS = ["entities", "utils", "css", "frameworks", "invariants", "nodes", "code-roles", "report"];
+const ENGINE_FOLDERS = ["entities", "utils", "css", "frameworks", "rules", "nodes", "code-entities", "report"];
 
 const SOURCES = [
 	"*.ts",
 	"bin/**/*.ts",
 	"css/**/*.ts",
 	"frameworks/**/*.ts",
-	"invariants/**/*.ts",
+	"rules/**/*.ts",
 	"nodes/**/*.ts",
-	"code-roles/**/*.ts",
+	"code-entities/**/*.ts",
 	"entities/**/*.ts",
 	"utils/**/*.ts",
 	"report/**/*.ts",
@@ -124,6 +124,6 @@ export default [
 		rules: { "no-console": "off" },
 	},
         // The tool checks itself against the ROOT architecture.yaml — the same
-        // nodes/roles the rest of the monorepo is linted with.
+        // nodes/entities the rest of the monorepo is linted with.
         ...architectureConfig,
 ];

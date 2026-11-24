@@ -31,7 +31,7 @@ export const Title = styled.h2`
 	font-weight: 650;
 	margin: 0;
 	letter-spacing: 0.2px;
-	/* A role title lists every action it declares, so it is long: it shrinks and
+	/* An entity title lists every action it declares, so it is long: it shrinks and
 	   wraps inside the panel head instead of running past the panel edge. */
 	flex: 1 1 auto;
 	min-width: 0;
@@ -84,7 +84,7 @@ export const Badge = ({ children, color, nowrap, ...rest }: BadgeProps): React.J
 );
 
 export const CategoryBadge = ({ category }: { category: string }): React.JSX.Element => (
-	<Badge color={categoryColor(category)}>{category === "codeRole" ? "code role" : category}</Badge>
+	<Badge color={categoryColor(category)}>{category === "entity" ? "code entity" : category}</Badge>
 );
 
 export const Empty = ({ children }: { children: ReactNode }): React.JSX.Element => (

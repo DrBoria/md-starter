@@ -3,10 +3,10 @@
 // A KEYED SECTION is one mechanism: the YAML may write a section as a LIST of
 // `{ slug, … }` entries or as a MAP keyed by slug, and both spellings describe
 // the same defs. The nodes section reads it one way (`entities/tree/build`),
-// the codeRoles section the same way (`code-roles/roles`) — so the walk lives
+// the entities section the same way (`code-entities/entities`) — so the walk lives
 // here once: a list is itself; a map's entries take their key as the slug when
 // the entry does not name one. What a def IS and what is validated afterwards
-// is the caller's own; nothing here knows nodes or roles.
+// is the caller's own; nothing here knows nodes or entities.
 
 import { isObj } from "./field";
 

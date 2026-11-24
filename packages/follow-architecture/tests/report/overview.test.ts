@@ -9,24 +9,24 @@ import * as path from "node:path";
 import { loadArchitecture } from "../../main";
 import { createTsProject } from "../../entities/ast";
 import { collectOverviewData, renderOverview } from "../../report/user-report";
-import { describeCondition } from "../../report/user-report/data/invariants";
+import { describeCondition } from "../../report/user-report/data/rules";
 
 const ARCH = {
 	nodes: [
 		{ slug: "root", name: ".", children: ["src"] },
 		{ slug: "src", name: "src", parent: "root", children: ["feature"] },
-		{ slug: "feature", name: "feature", parent: "src", children: ["{kebab-case}.ts"], role: "pureFunction" },
-		{ slug: "feature-store", name: "store.ts", parent: "feature", role: "storeModel" },
+		{ slug: "feature", name: "feature", parent: "src", children: ["{kebab-case}.ts"], entity: "pureFunction" },
+		{ slug: "feature-store", name: "store.ts", parent: "feature", entity: "storeModel" },
 	],
-	codeRoles: [
+	entities: [
 		{
 			slug: "storeModel",
 			infer: [{ kind: { own: { is: { equals: "VariableDeclaration" } } } }],
-			actions: { import: { where: [{ role: "pureFunction" }] } },
+			actions: { import: { where: [{ entity: "pureFunction" }] } },
 		},
 		{ slug: "pureFunction", infer: [{ kind: { own: { is: { in: ["FunctionDeclaration"] } } } }] },
 	],
-	invariants: [
+	rules: [
 		{
 			id: "no-long-files",
 			where: "src/**/*.ts",
@@ -72,8 +72,8 @@ describe("collectOverviewData", () => {
 		const data = collect();
 		const feature = data.nodes.find((n) => n.slug === "feature");
 		expect(feature.children).toEqual(["{kebab-case}.ts"]);
-		// Which roles may be declared here is derived from the roles' own `in`.
-		expect(feature.roles).toEqual(["pureFunction"]);
+		// Which entities may be declared here is derived from the entities' own `in`.
+		expect(feature.entities).toEqual(["pureFunction"]);
 		expect(data.stats.nodes).toBe(data.nodes.length);
 	});
 
@@ -84,35 +84,35 @@ describe("collectOverviewData", () => {
 		expect(store.fileCount).toBe(1);
 	});
 
-	it("collects code-role examples with snippets", () => {
+	it("collects code-entity examples with snippets", () => {
 		const data = collect();
-		const pure = data.roles.find((r) => r.slug === "pureFunction");
+		const pure = data.entities.find((r) => r.slug === "pureFunction");
 		expect(pure.exampleCount).toBeGreaterThan(0);
 		expect(pure.examples[0].file).toMatch(/\.ts$/);
 		expect(pure.examples[0].code.lines.length).toBeGreaterThan(0);
 	});
 
-	it("derives folder → folder arrows from the roles' actions", () => {
+	it("derives folder → folder arrows from the entities' actions", () => {
 		const data = collect();
 		expect(data.access.kinds).toContain("import");
 		const edge = data.access.edges.find((e) => e.kind === "import");
 		expect(edge).toBeTruthy();
-		// the arrow lands on a DECLARED FOLDER, not on a role name
+		// the arrow lands on a DECLARED FOLDER, not on an entity name
 		expect(data.nodes.some((n) => n.slug === edge.to)).toBe(true);
 	});
 
-	it("describes invariant conditions without leaking report text", () => {
+	it("describes rule conditions without leaking report text", () => {
 		const data = collect();
-		const inv = data.invariants.find((i) => i.id === "no-long-files");
+		const inv = data.rules.find((i) => i.id === "no-long-files");
 		expect(inv.infer[0].conditions).toEqual(["lines > 200"]);
 		expect(inv.infer[0].fix).toBe("Split it.");
 	});
 
-	it("counts findings per invariant using the engine dedupe key", () => {
+	it("counts findings per rule using the engine dedupe key", () => {
 		const data = collect([
-			{ file: "src/other.ts", rule: "invariant", key: "infer", dedupeKey: "invariant:no-long-files:infer", message: "m", fix: null, pos: { line: 1, column: 1 } },
+			{ file: "src/other.ts", rule: "rule", key: "infer", dedupeKey: "rule:no-long-files:infer", message: "m", fix: null, pos: { line: 1, column: 1 } },
 		]);
-		expect(data.invariants.find((i) => i.id === "no-long-files").findingCount).toBe(1);
+		expect(data.rules.find((i) => i.id === "no-long-files").findingCount).toBe(1);
 	});
 
 	it("explains a boundary violation from the engine's structured data", () => {
@@ -134,7 +134,7 @@ describe("collectOverviewData", () => {
 							kind: "import",
 							targetNode: "feature-store",
 							line: 1,
-							token: { code: "relation.forbidden", why: { code: "allowed", roles: ["pureFunction"], targetNode: "feature-store" } },
+							token: { code: "relation.forbidden", why: { code: "allowed", entities: ["pureFunction"], targetNode: "feature-store" } },
 						},
 					],
 				},
@@ -173,16 +173,16 @@ describe("collectOverviewData", () => {
 		const data = collect([
 			{
 				file: "src/other.ts",
-				infer: "invariant",
+				infer: "rule",
 				key: "rule",
-				dedupeKey: "invariant:some-custom-rule:infer",
+				dedupeKey: "rule:some-custom-rule:infer",
 				message: "",
 				fix: null,
 				pos: { line: 1, column: 1 },
 			},
 		]);
 		expect(data.findings[0].title).toBe("Some custom rule");
-		expect(data.findings[0].invariant).toBe("some-custom-rule");
+		expect(data.findings[0].ruleId).toBe("some-custom-rule");
 	});
 
 	it("builds a real file tree annotated with nodes and finding counts", () => {
@@ -198,9 +198,9 @@ describe("collectOverviewData", () => {
 		const data = collect([
 			{
 				file: "src/other.ts",
-				rule: "invariant",
+				rule: "rule",
 				key: "infer",
-				dedupeKey: "invariant:proper-values:infer",
+				dedupeKey: "rule:proper-values:infer",
 				message: "bad calc",
 				fix: null,
 				pos: { line: 1, column: 1 },
@@ -219,9 +219,9 @@ describe("collectOverviewData", () => {
 
 describe("describeCondition", () => {
 	it("flattens nested query objects into readable conditions", () => {
-		expect(describeCondition({ mutants: { length: { gt: 0 } }, role: { not: "action" } })).toEqual([
+		expect(describeCondition({ mutants: { length: { gt: 0 } }, entity: { not: "action" } })).toEqual([
 			"mutants.length > 0",
-			"role ≠ action",
+			"entity ≠ action",
 		]);
 		expect(describeCondition({ kind: { descendants: { any: { is: { equals: "ClassDeclaration" } } } } })).toEqual([
 			"kind.descendants[*].is = ClassDeclaration",
@@ -229,10 +229,10 @@ describe("describeCondition", () => {
 	});
 });
 
-describe("invariant labels", () => {
+describe("rule labels", () => {
 	it("names `where` / `ignore` entries by kind instead of [object Object]", () => {
 		const data = collect();
-		const inv = data.invariants.find((i) => i.id === "no-long-files");
+		const inv = data.rules.find((i) => i.id === "no-long-files");
 		expect(inv.where.length).toBeGreaterThan(0);
 		for (const label of [...inv.where, ...inv.ignore]) {
 			expect(label).not.toContain("object Object");

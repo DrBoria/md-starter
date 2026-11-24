@@ -5,7 +5,7 @@ import { describe, it, expect } from "vitest";
 import { FACT_KINDS, EDGE_FACTS } from "../../entities/kinds";
 
 // `entities/kinds.js` is a CONTRACT, not a helper library: the vocabulary and
-// its producers must agree exactly, or a role could declare a rule the engine
+// its producers must agree exactly, or an entity could declare a rule the engine
 // cannot check (or the engine could produce a relation nobody can name). The
 // module asserts this at load; these tests pin the shape.
 describe("the fact layer's contract", () => {
@@ -44,8 +44,8 @@ describe("the fact layer's contract", () => {
 			const edges = EDGE_FACTS[kind](facts);
 			expect(edges.length).toBeGreaterThan(0);
 			for (const e of edges) {
-			// `{ path, line, what, piece, role, fact }` is the edge every consumer
-			// reads: a role belongs to the PIECE of code that makes the relation
+			// `{ path, line, what, piece, entity, fact }` is the edge every consumer
+			// reads: an entity belongs to the PIECE of code that makes the relation
 			// (`getHost` is a view, `storeSettings` in the same file is an action),
 			// so the edge carries both. `call` names the callee as well — "which
 			// function of that module" is what tells a declared store accessor
@@ -54,7 +54,7 @@ describe("the fact layer's contract", () => {
 			// with NO words in it: `report/errorTypes/phrases.js` writes the
 			// sentence, so the AST layer cannot disagree with the report about what
 			// happened.
-			const allowed = kind === "call" ? ["action", "external", "fact", "line", "path", "piece", "role", "what"] : ["external", "fact", "line", "path", "piece", "role", "what"];
+			const allowed = kind === "call" ? ["action", "entity", "external", "fact", "line", "path", "piece", "what"] : ["entity", "external", "fact", "line", "path", "piece", "what"];
 				expect(Object.keys(e).sort()).toEqual(allowed);
 				expect(typeof e.path).toBe("string");
 				expect(typeof e.line).toBe("number");
@@ -63,7 +63,7 @@ describe("the fact layer's contract", () => {
 		}
 	});
 
-	it("points a `this.x` write at the file itself — its own role decides", () => {
+	it("points a `this.x` write at the file itself — its own entity decides", () => {
 		const paths = EDGE_FACTS.mutate(facts).map((e) => e.path);
 		expect(paths).toContain("src/feature/a.ts");
 		expect(paths).toContain("src/shared/c.ts");

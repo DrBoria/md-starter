@@ -58,9 +58,9 @@ const FindingRow = React.memo(function FindingRow({ f, at, active, onOpen }: { f
 				</span>
 			</div>
 			<Line>
-				{/* WHICH RULE fired, by id: an invariant is found by its name
+				{/* WHICH RULE fired, by id: a rule is found by its name
 				    (`package-does-not-import-the-app`), not by re-reading the prose. */}
-				{f.invariant ? `${f.invariant} · ` : ""}
+				{f.ruleId ? `${f.ruleId} · ` : ""}
 				{f.file}:{f.line}
 			</Line>
 		</Entry>
@@ -81,8 +81,8 @@ type FindingListProps = {
 	onQuery: (q: string) => void;
 	category: string;
 	onCategory: (c: string) => void;
-	invariantFilter: string | null;
-	onClearInvariant: () => void;
+	ruleFilter: string | null;
+	onClearRule: () => void;
 	openFinding: (f: EnrichedFinding, at: number) => void;
 	viewport?: number;
 };
@@ -95,8 +95,8 @@ export const FindingList = ({
 	onQuery,
 	category,
 	onCategory,
-	invariantFilter,
-	onClearInvariant,
+	ruleFilter,
+	onClearRule,
 	openFinding,
 	viewport = 840,
 }: FindingListProps): React.JSX.Element => (
@@ -107,9 +107,9 @@ export const FindingList = ({
 		</PanelHead>
 		<SearchBox value={query} onChange={onQuery} placeholder="Search findings…" />
 		<div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
-			{invariantFilter ? (
-				<Badge color="#56c8a8" onClick={onClearInvariant} style={{ cursor: "pointer" }}>
-					{invariantFilter} ✕
+			{ruleFilter ? (
+				<Badge color="#56c8a8" onClick={onClearRule} style={{ cursor: "pointer" }}>
+					{ruleFilter} ✕
 				</Badge>
 			) : (
 				<>

@@ -1,7 +1,7 @@
 "use strict";
 
 // A SEEN-SET is one mechanism: a bucket of sets keyed by an id, where a value
-// is spoken for once. The invariant runtime dedupes file-level findings per
+// is spoken for once. The rule runtime dedupes file-level findings per
 // PLACE across the whole run (`dedupeBy`); the structure checks report once per
 // folder instead of once per file inside it (`required`). The walk is the same
 // — read the bucket's set, ask whether the value is there, remember it — so it

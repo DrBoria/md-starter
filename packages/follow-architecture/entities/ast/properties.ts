@@ -131,10 +131,10 @@ const isWholeRead = (node: Node): boolean => {
 
 // Every member of ANOTHER module this file looks at: `requireRootStore().settings`,
 // `Settings.debug`, `host.workspace`. Reads are what a view does, so they are a
-// relation of their own — "may read the store" is a permission a role needs, and
+// relation of their own — "may read the store" is a permission an entity needs, and
 // calling it a use made the permission impossible to state.
 // The named declaration a node sits in — a function or a variable, the piece of
-// code a role belongs to. Null at module level, where the file itself is the
+// code an entity belongs to. Null at module level, where the file itself is the
 // only thing there is.
 const FUNCTION_PIECE_KINDS = new Set([SK.FunctionDeclaration, SK.ArrowFunction, SK.FunctionExpression, SK.MethodDeclaration]);
 

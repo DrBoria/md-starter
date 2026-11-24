@@ -2,7 +2,7 @@
 
 // LOADING a source file into the run's project. One Project per run, one
 // reader per file; single-file components keep their line grid. Nothing here
-// knows roles, folders or rules — it only answers "give me the parsed file".
+// knows entities, folders or rules — it only answers "give me the parsed file".
 
 import { Project, ts, type SourceFile } from "ts-morph";
 import { pathsOf } from "../../utils/imports";

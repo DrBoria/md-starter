@@ -8,8 +8,8 @@ import * as path from "node:path";
 import { execFileSync } from "node:child_process";
 import { buildArchitecture, loadArchitecture } from "../../main";
 import { buildTree } from "../../entities/tree/build";
-import { normalizeCodeRoles } from "../../code-roles/roles";
-import { normalizeInvariant } from "../../invariants/normalize";
+import { normalizeEntities } from "../../code-entities/entities";
+import { normalizeRule } from "../../rules/normalize";
 import { checkRegex } from "../../utils/pattern";
 import { SCHEMA } from "../../entities/schema";
 import * as configErrors from "../../report/configErrors";
@@ -35,7 +35,7 @@ const BROKEN = [
 	{
 		what: "the file is not a map",
 		run: () => buildArchitecture(null),
-		says: [/^architecture:/, /expected an object/, /`aliases`, `codeRoles`, `nodes`, `invariants`/],
+		says: [/^architecture:/, /expected an object/, /`aliases`, `entities`, `nodes`, `rules`/],
 	},
 	{
 		what: "there are no nodes",
@@ -43,19 +43,19 @@ const BROKEN = [
 		says: [/architecture\.nodes/, /non-empty/],
 	},
 	{
-		what: "two invariants share an id",
-		run: () => buildArchitecture({ nodes: [{ slug: "a", name: "a" }], invariants: [{ id: "x" }, { id: "x" }] }),
-		says: [/invariants/, /unique/, /`x`/],
+		what: "two rules share an id",
+		run: () => buildArchitecture({ nodes: [{ slug: "a", name: "a" }], rules: [{ id: "x" }, { id: "x" }] }),
+		says: [/rules/, /unique/, /`x`/],
 	},
 	{
-		what: "a node names a role the config never describes",
-		run: () => buildArchitecture({ nodes: [{ slug: "a", name: "a", role: "nope" }] }),
-		says: [/`role: nope`/, /names no codeRole/],
+		what: "a node names an entity the config never describes",
+		run: () => buildArchitecture({ nodes: [{ slug: "a", name: "a", entity: "nope" }] }),
+		says: [/`entity: nope`/, /names no entity/],
 	},
 	{
 		what: "a node carries a key that is not structure",
 		run: () => buildTree([{ slug: "a", name: "a", kind: { own: {} } }]),
-		says: [/`a\.kind`/, /not a node key/, /`slug`, `name`, `parent`, `children`, `report`, `role`, `required`/],
+		says: [/`a\.kind`/, /not a node key/, /`slug`, `name`, `parent`, `children`, `report`, `entity`, `required`/],
 	},
 	{
 		what: "a node names a parent that does not exist",
@@ -68,84 +68,84 @@ const BROKEN = [
 		says: [/`a`/, /unknown child/, /`zz`/],
 	},
 	{
-		what: "a codeRole is not an object",
-		run: () => normalizeCodeRoles([3]),
-		says: [/codeRoles/, /object/, /`slug`/],
+		what: "an entity is not an object",
+		run: () => normalizeEntities([3]),
+		says: [/entities/, /object/, /`slug`/],
 	},
 	{
-		what: "a codeRole has no slug",
-		run: () => normalizeCodeRoles([{ name: "x" }]),
-		says: [/codeRoles/, /needs a `slug`/],
+		what: "an entity has no slug",
+		run: () => normalizeEntities([{ name: "x" }]),
+		says: [/entities/, /needs a `slug`/],
 	},
 	{
-		what: "a codeRole claims a `where` — a role is WHAT, a node is WHERE",
-		run: () => normalizeCodeRoles([{ slug: "r", where: ["**/*.ts"] }]),
-		says: [/`r\.where`/, /a node says WHERE/, /role: r/],
+		what: "an entity claims a `where` — an entity is WHAT, a node is WHERE",
+		run: () => normalizeEntities([{ slug: "r", where: ["**/*.ts"] }]),
+		says: [/`r\.where`/, /a node says WHERE/, /entity: r/],
 	},
 	{
-		what: "a codeRole carries a key the entity does not have",
-		run: () => normalizeCodeRoles([{ slug: "r", kind: {} }]),
-		says: [/`r\.kind`/, /not a role key/, /`slug`, `name`, `infer`, `report`, `actions`/],
+		what: "an entity carries a key the entity does not have",
+		run: () => normalizeEntities([{ slug: "r", kind: {} }]),
+		says: [/`r\.kind`/, /not an entity key/, /`slug`, `name`, `infer`, `report`, `actions`/],
 	},
 	{
-		what: "a role infers by a role that does not exist",
-		run: () => normalizeCodeRoles([{ slug: "r", infer: ["zz"] }]),
-		says: [/`r`/, /unknown role/, /`zz`/],
+		what: "an entity infers by an entity that does not exist",
+		run: () => normalizeEntities([{ slug: "r", infer: ["zz"] }]),
+		says: [/`r`/, /unknown entity/, /`zz`/],
 	},
 	{
-		what: "a role infers by itself",
-		run: () => normalizeCodeRoles([{ slug: "r", infer: ["r"] }]),
+		what: "an entity infers by itself",
+		run: () => normalizeEntities([{ slug: "r", infer: ["r"] }]),
 		says: [/`r`/, /by itself/],
 	},
 	{
 		what: "an action is not an object",
-		run: () => normalizeCodeRoles([{ slug: "r", actions: { import: 3 } }]),
+		run: () => normalizeEntities([{ slug: "r", actions: { import: 3 } }]),
 		says: [/`r\.actions\.import`/, /object/, /`where`/],
 	},
 	{
 		what: "an action has no `where` — a permission that names nobody",
-		run: () => normalizeCodeRoles([{ slug: "r", actions: { import: {} } }]),
+		run: () => normalizeEntities([{ slug: "r", actions: { import: {} } }]),
 		says: [/`r\.actions\.import`/, /no `where`/],
 	},
 	{
 		what: "an action carries a key the entity does not have",
-		run: () => normalizeCodeRoles([{ slug: "r", actions: { import: { where: ["**/*.ts"], nope: 1 } } }]),
+		run: () => normalizeEntities([{ slug: "r", actions: { import: { where: ["**/*.ts"], nope: 1 } } }]),
 		says: [/`r\.actions\.import\.nope`/, /not an action key/, /`where`, `except`, `of`, `scopeAccess`/],
 	},
 	{
 		what: "`of:` names a fact the engine does not produce",
-		run: () => normalizeCodeRoles([{ slug: "r", actions: { import: { where: ["**/*.ts"], of: "bogus" } } }]),
+		run: () => normalizeEntities([{ slug: "r", actions: { import: { where: ["**/*.ts"], of: "bogus" } } }]),
 		says: [/`of: bogus`/, /produces/, /import/],
 	},
 	{
 		what: "scopeAccess names a scope that is not one",
-		run: () => normalizeCodeRoles([{ slug: "r", actions: { call: { where: ["**/*.ts"], scopeAccess: [{ scope: "weird", segments: ["a"] }] } } }]),
+		run: () => normalizeEntities([{ slug: "r", actions: { call: { where: ["**/*.ts"], scopeAccess: [{ scope: "weird", segments: ["a"] }] } } }]),
 		says: [/scopeAccess/, /function \| object \| method/, /weird/],
 	},
 	{
 		what: "scopeAccess spells a root with no segments",
-		run: () => normalizeCodeRoles([{ slug: "r", actions: { call: { where: ["**/*.ts"], scopeAccess: [{ scope: "function", segments: [] }] } } }]),
+		run: () => normalizeEntities([{ slug: "r", actions: { call: { where: ["**/*.ts"], scopeAccess: [{ scope: "function", segments: [] }] } } }]),
 		says: [/scopeAccess/, /segments/, /`function`/],
 	},
 	{
-		what: "an invariant is not an object",
-		run: () => normalizeInvariant(3),
-		says: [/invariants/, /object/, /`id`/],
+		what: "a rule is not an object",
+		run: () => normalizeRule(3),
+		says: [/rules/, /object/, /`id`/],
 	},
 	{
-		what: "an invariant has no id",
-		run: () => normalizeInvariant({}),
-		says: [/invariants/, /needs an `id`/],
+		what: "a rule has no id",
+		run: () => normalizeRule({}),
+		says: [/rules/, /needs an `id`/],
 	},
 	{
 		what: "`dedupeBy` is not a place",
-		run: () => normalizeInvariant({ id: "x", dedupeBy: "a" }),
+		run: () => normalizeRule({ id: "x", dedupeBy: "a" }),
 		says: [/`dedupeBy: a`/, /not a place/, /`where` entry/],
 	},
 	{
 		what: "a `where` entry holds a broken regular expression",
-		run: () => checkRegex("(", "invariant x.where"),
-		says: [/invariant x\.where/, /invalid pattern/, /`\(`/],
+		run: () => checkRegex("(", "rule x.where"),
+		says: [/rule x\.where/, /invalid pattern/, /`\(`/],
 	},
 ];
 
@@ -174,7 +174,7 @@ describe("config — every way to write it wrong has a sentence", () => {
 		// the entity and the key, not a file line they cannot act on.
 		for (const { run } of BROKEN) {
 			const { message } = messageOf(run);
-			expect(message).toMatch(/architecture|nodes:|codeRoles:|invariants:|where/);
+			expect(message).toMatch(/architecture|nodes:|entities:|rules:|where/);
 		}
 	});
 });
@@ -302,7 +302,7 @@ describe("config — a config may be called anything, and it anchors the repo", 
 		fs.mkdirSync(path.join(repo, "src"), { recursive: true });
 		fs.writeFileSync(
 			path.join(repo, "arch.custom.yaml"),
-			"codeRoles:\n  - slug: logic\n    infer:\n      - kind:\n          own:\n            is:\n              equals: FunctionDeclaration\nnodes:\n  - slug: src\n    name: src\n    children: [a.ts]\n",
+			"entities:\n  - slug: logic\n    infer:\n      - kind:\n          own:\n            is:\n              equals: FunctionDeclaration\nnodes:\n  - slug: src\n    name: src\n    children: [a.ts]\n",
 		);
 		// A decoy with a DEFAULT name one level up: a run that searched by default
 		// names would stop here and describe the wrong repo.
@@ -354,26 +354,26 @@ describe("config — a config may be called anything, and it anchors the repo", 
 
 describe("config — the schema and the sentences cannot drift", () => {
 	it("every key list the reader is shown comes from SCHEMA", () => {
-		const role = messageOf(() => normalizeCodeRoles([{ slug: "r", kind: {} }])).message;
+		const entity = messageOf(() => normalizeEntities([{ slug: "r", kind: {} }])).message;
 		const node = messageOf(() => buildTree([{ slug: "a", name: "a", kind: {} }])).message;
-		const invariant = messageOf(() => normalizeInvariant({ id: "x", kind: {} })).message;
-		for (const key of SCHEMA.role) expect(role).toContain(`\`${key}\``);
+		const rule = messageOf(() => normalizeRule({ id: "x", kind: {} })).message;
+		for (const key of SCHEMA.entity) expect(entity).toContain(`\`${key}\``);
 		for (const key of SCHEMA.node) expect(node).toContain(`\`${key}\``);
-		for (const key of SCHEMA.invariant) expect(invariant).toContain(`\`${key}\``);
+		for (const key of SCHEMA.rule) expect(rule).toContain(`\`${key}\``);
 	});
 
 	it("every key an entity accepts is one SCHEMA declares", () => {
 		// The other direction: a key that works but is not declared would be a rule
 		// nobody can find in the format. Each entry below must be ACCEPTED.
 		const accepted = {
-			role: normalizeCodeRoles([{ slug: "r", name: "R", infer: [], report: { message: "m" }, actions: {} }]),
+			entity: normalizeEntities([{ slug: "r", name: "R", infer: [], report: { message: "m" }, actions: {} }]),
 			node: buildTree([{ slug: "a", name: "a", children: [], report: { message: "m" } }]),
-			invariant: normalizeInvariant({ id: "x", where: [], ignore: [], when: [], infer: [], report: { message: "m" }, dedupeBy: { node: "a" }, children: [] }),
-			top: buildArchitecture({ nodes: [{ slug: "a", name: "a" }], codeRoles: [], invariants: [], aliases: {} }),
+			rule: normalizeRule({ id: "x", where: [], ignore: [], when: [], infer: [], report: { message: "m" }, dedupeBy: { node: "a" }, children: [] }),
+			top: buildArchitecture({ nodes: [{ slug: "a", name: "a" }], entities: [], rules: [], aliases: {} }),
 		};
-		expect(accepted.role).toBeTruthy();
+		expect(accepted.entity).toBeTruthy();
 		expect(accepted.node).toBeTruthy();
-		expect(accepted.invariant).toBeTruthy();
+		expect(accepted.rule).toBeTruthy();
 		expect(accepted.top).toBeTruthy();
 	});
 

@@ -150,7 +150,7 @@ describe("queries.matches — list ops", () => {
 	});
 
 	it("one interface everywhere — nested object facts compose with the same ops", () => {
-		// The same filter language the invariant `when` gate uses works on any
+		// The same filter language the rule `when` gate uses works on any
 		// raw fact, at any depth — no special operators needed.
 		expect(matches({ lines: 250 }, { lines: { gt: 200 } })).toBe(true);
 		expect(matches({ lines: 100 }, { lines: { gt: 200 } })).toBe(false);

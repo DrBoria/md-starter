@@ -1,8 +1,8 @@
 "use strict";
 
 // THE run context — what every check layer is handed about the file being
-// checked. The pipeline builds it once; the node checks, the invariant runtime
-// and the report read it through this ONE shape. `facts` and `roles` are filled
+// checked. The pipeline builds it once; the node checks, the rule runtime
+// and the report read it through this ONE shape. `facts` and `entities` are filled
 // as the pipeline progresses, so they are optional here — a layer runs only
 // after the phase that fills what it reads.
 
@@ -21,17 +21,17 @@ type FileContext = {
 	sf?: SourceFile;
 	repoRoot?: string;
 	aliases?: Record<string, string>;
-	// The built architecture — present in a full run; the invariant runtime
+	// The built architecture — present in a full run; the rule runtime
 	// also serves plain fact sets (a test, a facet probe) without one.
 	arch?: Arch;
-	roles?: string[];
-	roleCtx?: { present: string[]; candidates: FileFacts["candidates"] } | null;
+	entities?: string[];
+	entityCtx?: { present: string[]; candidates: FileFacts["candidates"] } | null;
 	facts?: Facts | null;
 	repoFiles?: string[];
 	// Shared across the run: lets node-level checks report once per folder
 	// instead of once per file inside it.
 	dedupe?: Map<string, Set<string>>;
-	// The object literals a set of code-role slugs offers ACROSS the project —
+	// The object literals a set of code-entity slugs offers ACROSS the project —
 	// the lazy resolution's source (only filled when a run has a project).
 	objectsFor?: (slugs: readonly string[]) => ObjectLiteral[];
 };

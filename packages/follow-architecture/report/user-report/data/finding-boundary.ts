@@ -1,18 +1,18 @@
 "use strict";
 
 // The boundary panel: WHO may reach the node the relation touched. The list is
-// NOT recomputed here — it is the engine's own verdict (`token.why.roles`), the
+// NOT recomputed here — it is the engine's own verdict (`token.why.entities`), the
 // same array the sentence and the repairs print. One evaluation, three readers.
 
 import type { ArchNode } from "../../../entities/architecture";
 import type { NodeSummary } from "../../../entities/overview/summaries";
 import type { Boundary } from "../../../entities/overview/finding";
 
-const boundaryDetail = (args: { ownerNode: ArchNode | null; targetNode: NodeSummary | null; roles: readonly string[] }): Boundary | null => {
-	const { ownerNode, targetNode, roles } = args;
+const boundaryDetail = (args: { ownerNode: ArchNode | null; targetNode: NodeSummary | null; entities: readonly string[] }): Boundary | null => {
+	const { ownerNode, targetNode, entities } = args;
 	if (!targetNode) return null;
 	const where = targetNode.paths.join(" | ");
-	const list = roles.filter(Boolean);
+	const list = entities.filter(Boolean);
 	const ownerPath = ownerNode ? ownerNode.path : "";
 	const ownerText = ownerNode ? `\`${ownerNode.slug}\` (${ownerPath})` : "no declared node";
 	return {

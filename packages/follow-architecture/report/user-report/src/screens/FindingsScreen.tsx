@@ -28,28 +28,28 @@ export const FindingsScreen = ({ data, params }: ScreenProps): React.JSX.Element
 	const [category, setCategory] = useState("all");
 	// The picture is the fastest way to SEE what broke, so it is drawn by default.
 	const [showGraph, setShowGraph] = useState(true);
-	const invariantFilter = params.invariant ?? null;
+	const ruleFilter = params.rule ?? null;
 
 	const haystacks = useMemo(() => haystacksOf(data.findings), [data.findings]);
 	// Typing must not wait for 350 rows to re-render: the input keeps its own
 	// state and React decides when the filtered list catches up.
 	const deferredQuery = useDeferredValue(query);
 	const filtered = useMemo(
-		() => filteredOf({ findings: data.findings, haystacks, needle: deferredQuery.trim().toLowerCase(), invariantFilter, category }),
-		[data.findings, haystacks, invariantFilter, category, deferredQuery],
+		() => filteredOf({ findings: data.findings, haystacks, needle: deferredQuery.trim().toLowerCase(), ruleFilter, category }),
+		[data.findings, haystacks, ruleFilter, category, deferredQuery],
 	);
 
 	// Selection lives in the URL, so a finding is linkable and the back button works.
 	const { rows, selectedIndex } = useMemo(() => rowsOf(filtered, params), [filtered, params]);
 	const current = filtered[selectedIndex] ?? null;
-	const rule = current?.invariant ? data.invariants.find((i) => i.id === current.invariant) ?? null : null;
+	const rule = current?.ruleId ? data.rules.find((i) => i.id === current.ruleId) ?? null : null;
 	const graphKinds = useMemo(() => kindColors(data.access.kinds), [data.access.kinds]);
 
 	const openFinding = React.useCallback(
-		(f: EnrichedFinding, at: number) => navigate("findings", { ...(invariantFilter ? { invariant: invariantFilter } : {}), file: f.file, line: f.line, n: String(at) }),
-		[invariantFilter],
+		(f: EnrichedFinding, at: number) => navigate("findings", { ...(ruleFilter ? { rule: ruleFilter } : {}), file: f.file, line: f.line, n: String(at) }),
+		[ruleFilter],
 	);
-	const clearInvariant = (): void => navigate("findings", {});
+	const clearRule = (): void => navigate("findings", {});
 
 	return (
 		<Layout>
@@ -62,8 +62,8 @@ export const FindingsScreen = ({ data, params }: ScreenProps): React.JSX.Element
 				onQuery={setQuery}
 				category={category}
 				onCategory={setCategory}
-				invariantFilter={invariantFilter}
-				onClearInvariant={clearInvariant}
+				ruleFilter={ruleFilter}
+				onClearRule={clearRule}
 			/>
 			{current ? (
 				<FindingDetail

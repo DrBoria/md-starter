@@ -44,9 +44,9 @@ const recordProblem = (item: UnresolvedValue, list: UnresolvedValue[], seen: Set
 	list.push(item);
 };
 
-// A read that needs an object literal but the invariant named no object role: say
+// A read that needs an object literal but the rule named no object entity: say
 // that as its own kind, rather than silently resolving against nothing.
-const objectlessKind = (problem: BranchProblem, noObjectRole: boolean): string => (noObjectRole && problem.kind === "unresolved-expr" ? "no-object-role" : problem.kind);
+const objectlessKind = (problem: BranchProblem, noObjectEntity: boolean): string => (noObjectEntity && problem.kind === "unresolved-expr" ? "no-object-entity" : problem.kind);
 
 // Where problems are recorded: the list and the set that keeps them distinct.
 type ProblemSink = { unresolved: UnresolvedValue[]; seen: Set<string> };
@@ -54,9 +54,9 @@ type ProblemSink = { unresolved: UnresolvedValue[]; seen: Set<string> };
 // Every problem ONE branch carries: the resolver's own kinds, the objects a
 // fixed path was absent in (an object literal is incomplete, not the component),
 // and an empty branch that is neither a nested block nor a value.
-const collectProblems = (branch: Branch, raw: { rawValue: string; noObjectRole: boolean }, sink: ProblemSink): void => {
+const collectProblems = (branch: Branch, raw: { rawValue: string; noObjectEntity: boolean }, sink: ProblemSink): void => {
 	const text = collapseSpaces(branch.text);
-	for (const problem of branch.problems) recordProblem({ kind: objectlessKind(problem, raw.noObjectRole), text: problem.text ?? (text || raw.rawValue), name: problem.name }, sink.unresolved, sink.seen);
+	for (const problem of branch.problems) recordProblem({ kind: objectlessKind(problem, raw.noObjectEntity), text: problem.text ?? (text || raw.rawValue), name: problem.name }, sink.unresolved, sink.seen);
 	if (branch.problems.length) return;
 	for (const missing of branch.absent ?? []) recordProblem({ kind: "absent", text: raw.rawValue, object: missing.object }, sink.unresolved, sink.seen);
 	// A branch that was ONLY a nested block (`${aCssFragment}`) is not an empty
@@ -92,7 +92,7 @@ const resolveDeclaration = (declaration: { prop: string; pieces: Piece[] }, cont
 	const seenReadings = new Set<string>();
 	const seenProblems = new Set<string>();
 	const problemSink: ProblemSink = { unresolved, seen: seenProblems };
-	const raw = { rawValue, noObjectRole: context.scope.objects.length === 0 };
+	const raw = { rawValue, noObjectEntity: context.scope.objects.length === 0 };
 	for (const branch of resolvePieces(declaration.pieces, context)) {
 		collectProblems(branch, raw, problemSink);
 		if (!branch.problems.length) collectReading(branch, declaration.prop, resolvedValues, seenReadings);

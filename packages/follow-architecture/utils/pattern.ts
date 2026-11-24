@@ -1,7 +1,7 @@
 import * as configError from "../report/configErrors";
 
 // Glob → regex and the naming-convention placeholder machinery shared by
-// every entity that matches file paths (nodes, invariants, fileSpecs).
+// every entity that matches file paths (nodes, rules, fileSpecs).
 
 // Directories that never contain source code. A repo may add more via `ignoreDirs`.
 const DEFAULT_IGNORE_DIRS = ["node_modules", ".git", ".vscode-test", "out", "dist", "build", "coverage"];

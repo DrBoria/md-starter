@@ -24,11 +24,11 @@ describe("renderReport", () => {
 		expect(text).not.toContain("## Orphan files");
 	});
 
-	it("groups findings by code role and then by the piece, naming the place", () => {
+	it("groups findings by code entity and then by the piece, naming the place", () => {
 		// A file is not what a finding is ABOUT: two actions in one file are two
-		// answers about one role, and a reader looking for "what is wrong with this
+		// answers about one entity, and a reader looking for "what is wrong with this
 		// action" must not have to open a file name first.
-		const f = (file, message, fix, what, role) => ({ file, message, fix, what, role, node: "n", rule: "r", key: `role:${role}`, pos: { line: 1, column: 1 } });
+		const f = (file, message, fix, what, entity) => ({ file, message, fix, what, entity, node: "n", rule: "r", key: `entity:${entity}`, pos: { line: 1, column: 1 } });
 		const text = renderReport(
 			[
 				f("a.ts", "bad a", "fix a", "openAction", "action"),
@@ -37,7 +37,7 @@ describe("renderReport", () => {
 			],
 			"/repo"
 		);
-		// Role headings, one per role, pieces under them.
+		// Entity headings, one per entity, pieces under them.
 		expect(text).toContain("### `action` code");
 		expect(text).toContain("### `pureFunction` code");
 		expect(text).not.toContain("### `a.ts`");
@@ -50,9 +50,9 @@ describe("renderReport", () => {
 		expect(text).toContain("fix a");
 	});
 
-	it("keeps findings that belong to no role in their own section", () => {
-		const f = (file, message) => ({ file, message, fix: null, what: null, role: null, node: "n", rule: "r", key: file, pos: { line: 2, column: 1 } });
-		const text = renderReport([f("a.ts", "no role here")], "/repo");
+	it("keeps findings that belong to no entity in their own section", () => {
+		const f = (file, message) => ({ file, message, fix: null, what: null, entity: null, node: "n", rule: "r", key: file, pos: { line: 2, column: 1 } });
+		const text = renderReport([f("a.ts", "no entity here")], "/repo");
 		expect(text).toContain("### node `n`");
 		expect(text).toContain("#### `a.ts` — `a.ts:2`");
 	});

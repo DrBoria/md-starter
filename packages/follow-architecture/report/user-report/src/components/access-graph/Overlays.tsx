@@ -27,7 +27,7 @@ const Toolbar = ({ zoom, full, onZoom, onFit, onFull }: { zoom: View; full: bool
 	</ZoomBar>
 );
 
-// The full list of a role's places, ON the canvas: `+N more` opens it here, not
+// The full list of an entity's places, ON the canvas: `+N more` opens it here, not
 // in a strip below the drawing out of sight.
 const PlacesOverlay = ({ node, onClose }: { node: LayoutNode; onClose: () => void }): React.JSX.Element => (
 	<PlacesPanel>
@@ -72,8 +72,8 @@ const HoverLine = ({ edge, colorOf }: { edge: LayoutEdge; colorOf: (kind: string
 // The status line when nothing is hovered: the counts and the self-rule note.
 const StatusLine = ({ nodeCount, edgeCount, selfCount }: { nodeCount: number; edgeCount: number; selfCount: number }): React.JSX.Element => (
 	<div style={{ fontSize: 11.5, color: "#6b7788" }}>
-		{nodeCount} roles · {edgeCount} rules
-		{selfCount ? ` · ${selfCount} self-rule${selfCount === 1 ? "" : "s"} (↻ on the role)` : ""} — click a role for its boundary
+		{nodeCount} entities · {edgeCount} rules
+		{selfCount ? ` · ${selfCount} self-rule${selfCount === 1 ? "" : "s"} (↻ on the entity)` : ""} — click an entity for its boundary
 	</div>
 );
 

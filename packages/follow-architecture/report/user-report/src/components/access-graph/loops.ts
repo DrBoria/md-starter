@@ -1,7 +1,7 @@
 "use strict";
 
 // The self-relation badges: a self-loop is a property of the folder, not a
-// place on the canvas, so it is written ON the box — WITH the role that may do
+// place on the canvas, so it is written ON the box — WITH the entity that may do
 // it. One badge per action, the actors merged across the edges that carry it.
 
 import type { LayoutEdge } from "../../utils/layout";
@@ -17,9 +17,9 @@ const addKind = (list: Loop[], kind: string, who: readonly string[]): void => {
 	for (const r of who) if (!existing.who.includes(r)) existing.who.push(r);
 };
 
-// One self-loop edge's badges: the named role, or the folder's roles.
+// One self-loop edge's badges: the named entity, or the folder's entities.
 const edgeLoops = (e: LayoutEdge, list: Loop[]): void => {
-	const who = e.actorRole ? [e.actorRole] : e.actorRoles ?? [];
+	const who = e.actorEntity ? [e.actorEntity] : e.actorEntities ?? [];
 	for (const kind of e.kinds ?? [e.kind]) addKind(list, kind, who);
 };
 

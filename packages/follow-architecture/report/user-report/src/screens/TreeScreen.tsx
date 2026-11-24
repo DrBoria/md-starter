@@ -1,5 +1,5 @@
 // The declared-architecture screen: the tree on the left (search, kind legend,
-// expandable rows), the selected node's detail on the right (paths, roles,
+// expandable rows), the selected node's detail on the right (paths, entities,
 // local graph, sample, findings). The reads live in `tree-screen/reads`, the
 // detail sections in `tree-screen/parts`; this screen is the state only.
 
@@ -10,7 +10,7 @@ import { kindColors } from "../theme";
 import { edgeKinds, edgeKindCounts, edgesOfKind } from "../utils/edges";
 import { navigate } from "../utils/router";
 import { kindFlagsOf, childrenOf, findingCountsOf, matchesOf, chainOf, localGraphOf } from "./tree-screen/reads";
-import { Layout, TreeBox, PathLine, RolesSection, LocalGraphSection, FindingsSection, SampleSection } from "./tree-screen/parts";
+import { Layout, TreeBox, PathLine, EntitiesSection, LocalGraphSection, FindingsSection, SampleSection } from "./tree-screen/parts";
 import type { ScreenProps } from "./contract";
 import type { NodeSummary } from "../../../../entities/overview/summaries";
 
@@ -80,7 +80,7 @@ export const TreeScreen = ({ data, params }: ScreenProps): React.JSX.Element => 
 	const detail = useNodeDetail(selected, data);
 
 	const treeCtx: TreeCtx = { childrenByParent, expanded, onToggle: toggle, onSelect: setSelected, selected, findingCounts, kindFlags, colors };
-	const { node, nodeRoles, nodeFindings, local, setKind } = detail;
+	const { node, nodeEntities, nodeFindings, local, setKind } = detail;
 
 	return (
 		<Layout>
@@ -107,7 +107,7 @@ export const TreeScreen = ({ data, params }: ScreenProps): React.JSX.Element => 
 					{nodeFindings.length ? <Badge color="#ff6b6b">{nodeFindings.length}</Badge> : null}
 				</PanelHead>
 				{node ? (
-					<NodeDetail node={node} nodeRoles={nodeRoles} nodeFindings={nodeFindings} local={local} onKind={setKind} />
+					<NodeDetail node={node} nodeEntities={nodeEntities} nodeFindings={nodeFindings} local={local} onKind={setKind} />
 				) : (
 					<Subtle>Select a node on the left.</Subtle>
 				)}
@@ -116,12 +116,12 @@ export const TreeScreen = ({ data, params }: ScreenProps): React.JSX.Element => 
 	);
 };
 
-// The selected node's reads: the node, its roles, its findings, and its local
+// The selected node's reads: the node, its entities, its findings, and its local
 // graph with the kind filter (which resets per node).
-const useNodeDetail = (selected: string | null, data: ScreenProps["data"]): { node: NodeSummary | null; nodeRoles: ScreenProps["data"]["roles"]; nodeFindings: ScreenProps["data"]["findings"]; local: NodeDetailAsk["local"]; setKind: (k: string) => void } => {
-	const { nodes, findings, roles, access } = data;
+const useNodeDetail = (selected: string | null, data: ScreenProps["data"]): { node: NodeSummary | null; nodeEntities: ScreenProps["data"]["entities"]; nodeFindings: ScreenProps["data"]["findings"]; local: NodeDetailAsk["local"]; setKind: (k: string) => void } => {
+	const { nodes, findings, entities, access } = data;
 	const node = selected ? nodes.find((n) => n.slug === selected) ?? null : null;
-	const nodeRoles = node ? roles.filter((r) => (node.roles ?? []).includes(r.slug)) : [];
+	const nodeEntities = node ? entities.filter((r) => (node.entities ?? []).includes(r.slug)) : [];
 	const nodeFindings = node ? findings.filter((f) => f.ownerNode === node.slug) : [];
 	const { localEdges, localNodes } = useMemo(() => localGraphOf(node, nodes, access.edges), [node, nodes, access.edges]);
 	const [kind, setKind] = useState("all");
@@ -130,24 +130,24 @@ const useNodeDetail = (selected: string | null, data: ScreenProps["data"]): { no
 	const kindCounts = useMemo(() => edgeKindCounts(localEdges), [localEdges]);
 	const shownEdges = useMemo(() => edgesOfKind(localEdges, kind), [localEdges, kind]);
 	const colors = useMemo(() => kindColors(access.kinds), [access.kinds]);
-	return { node, nodeRoles, nodeFindings, local: { localEdges, localNodes, localKinds, kindCounts, shownEdges, kind, colors }, setKind };
+	return { node, nodeEntities, nodeFindings, local: { localEdges, localNodes, localKinds, kindCounts, shownEdges, kind, colors }, setKind };
 };
 
-// The selected node's detail: its paths, roles, local graph, sample, findings.
+// The selected node's detail: its paths, entities, local graph, sample, findings.
 type NodeDetailAsk = {
 	node: NodeSummary;
-	nodeRoles: ScreenProps["data"]["roles"];
+	nodeEntities: ScreenProps["data"]["entities"];
 	nodeFindings: ScreenProps["data"]["findings"];
 	local: { localEdges: ScreenProps["data"]["access"]["edges"]; localNodes: NodeSummary[]; localKinds: string[]; kindCounts: Map<string, number>; shownEdges: ScreenProps["data"]["access"]["edges"]; kind: string; colors: Record<string, string> };
 	onKind: (k: string) => void;
 };
 
-const NodeDetail = ({ node, nodeRoles, nodeFindings, local, onKind }: NodeDetailAsk): React.JSX.Element => (
+const NodeDetail = ({ node, nodeEntities, nodeFindings, local, onKind }: NodeDetailAsk): React.JSX.Element => (
 	<>
 		{node.paths.slice(1).map((p) => (
 			<PathLine key={p}>{p}</PathLine>
 		))}
-		<RolesSection node={node} nodeRoles={nodeRoles} />
+		<EntitiesSection node={node} nodeEntities={nodeEntities} />
 		<LocalGraphSection node={node} localEdges={local.localEdges} localNodes={local.localNodes} localKinds={local.localKinds} kindCounts={local.kindCounts} shownEdges={local.shownEdges} kind={local.kind} colors={local.colors} onKind={onKind} />
 		<SampleSection node={node} />
 		{nodeFindings.length ? <FindingsSection findings={nodeFindings} /> : null}

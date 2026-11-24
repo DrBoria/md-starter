@@ -60,8 +60,8 @@ const withResolutions = (facts: DocumentFacts, context: ResolveContext): Documen
 	declarations: facts.declarations.map((declaration) => ({ ...declaration, resolution: resolveDeclaration(declaration, context) })),
 });
 
-// A template fact may be RESOLVED later, when an invariant asks about
-// `resolution` and names the object role to resolve against. The recompute
+// A template fact may be RESOLVED later, when a rule asks about
+// `resolution` and names the object entity to resolve against. The recompute
 // capability and its per-set cache live off the plain-data fact (a WeakMap), so
 // the fact stays plain data and nothing resolves until asked.
 type ResolutionEntry = { resolve: (objects: readonly ObjectLiteral[]) => DocumentFacts; cache: Map<string, DocumentFacts> };
@@ -70,7 +70,7 @@ const RESOLUTIONS = new WeakMap<object, ResolutionEntry>();
 const objectSignature = (objects: readonly ObjectLiteral[]): string => objects.map((object) => `${object.name}|${object.node.getSourceFile().getFilePath()}|${object.node.getStart()}`).join(",");
 
 // Resolve one template fact against an explicit object set (cached by that set)
-// and write the readings onto the fact's declarations — the fact an invariant's
+// and write the readings onto the fact's declarations — the fact a rule's
 // filter reads. Idempotent: asking twice reuses the cached readings.
  
 const materialiseResolution = (template: { declarations?: FieldValue }, objects: readonly ObjectLiteral[]): void => {
@@ -94,7 +94,7 @@ const materialiseResolution = (template: { declarations?: FieldValue }, objects:
 // Facts for one styled/CSS template held by a candidate. The substituted template
 // is plain CSS, so it is read by the `css` language whatever file it sits in.
 // RESOLUTION is NOT computed here: classification and the raw readings never need
-// it, so it is attached only when an invariant asks (`materialiseResolution`). A
+// it, so it is attached only when a rule asks (`materialiseResolution`). A
 // caller that already knows its objects (a unit test) may pass them to resolve
 // eagerly.
 const templateFacts = (node: TaggedTemplateExpression, options?: { objects?: readonly ObjectLiteral[] }): DocumentFacts & { tag: string; line: number | null; startLine: number | null; comment: LeadingComment } => {

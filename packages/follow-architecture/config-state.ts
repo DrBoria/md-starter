@@ -66,7 +66,7 @@ const buildState = (repoRoot: string, opts: RuleOptions): RuleState => {
 	// never the architecture, which describes code, not how to find it.
 	const exts = [...new Set([...DEFAULT_EXTS, ...(opts.exts ?? [])])];
 	const ignoreDirs = [...new Set([...DEFAULT_IGNORE_DIRS, ...(opts.ignoreDirs ?? [])])];
-	// How alike a folder must be to a declared entity before a "no role" finding
+	// How alike a folder must be to a declared entity before a "no entity" finding
 	// may offer it as a destination. A RULE option, not a fact of the
 	// architecture: the default is 60%.
 	arch.similarity = typeof opts.similarity === "number" ? opts.similarity : DEFAULT_SIMILARITY;

@@ -2,9 +2,9 @@
 
 // A RANKED SHORTLIST is one mechanism: candidates are scored against a subject,
 // the ones below the bar are dropped, and the rest are offered best first. A
-// role's destinations are its homes scored by branch and prefix
+// entity's destinations are its homes scored by branch and prefix
 // (`entities/location/homes`); a folder's lookalikes are the declared entities
-// scored by the share of their roles it holds (`nodes/similar`). The walk is
+// scored by the share of their entities it holds (`nodes/similar`). The walk is
 // the same — score, keep, rank — so it lives here once. What a candidate IS,
 // how it is scored and what the bar means are the caller's own.
 

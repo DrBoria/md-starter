@@ -80,9 +80,9 @@ for (const f of data.findings) {
 	//    divergence this file exists to catch.
 	for (const o of f.fixOptions ?? []) {
 		// Repairs with no geometry: the rule's own words (`rules`), "give this code
-		// a role" (`role`), "create what is missing" (`add`). They name no place,
+		// an entity" (`entity`), "create what is missing" (`add`). They name no place,
 		// and the card says so — that is not a divergence.
-		if (o.code === "rules" || o.code === "role" || o.code === "add") continue;
+		if (o.code === "rules" || o.code === "entity" || o.code === "add") continue;
 		// A deletion has no geometry either — and it is NOT the same as "nothing":
 		// the card must say "removed", which `plan.remove` carries.
 		if (o.code === "remove") {

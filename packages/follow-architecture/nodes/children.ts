@@ -6,6 +6,8 @@
 // Both live here because they are node-specific, not shared machinery.
 
 import { patternBody, PLACEHOLDER, compilePattern } from "../utils/pattern";
+import { SCHEMA } from "../entities/schema";
+import * as configError from "../report/configErrors";
 import type { Arch, ArchChild, ArchNode, ArchVariant, RawChild, RawChildSpec, RawNode } from "../entities/architecture";
 
 // A regex that never matches: the placeholder `re` of a `{ node }` child before
@@ -80,17 +82,17 @@ const nodePrefixRe = (template: string): PrefixMatcher => {
 	return { re: new RegExp(`^${body}/([^/]+)(?:/(.*))?$`), names, literalLen, isFile: false };
 };
 
-// A child may declare which codeRole(s) live in it: one role, several roles (a
+// A child may declare which entity(s) live in it: one entity, several entities (a
 // file holding both a model and its types), or none. The NODE says where code
-// lives — the codeRole says what code is, never where it goes.
-const rolesOf = (spec: { role?: string | string[] | null } | null | undefined): string[] => {
-	const raw = spec?.role;
+// lives — the entity says what code is, never where it goes.
+const entitiesOf = (spec: { entity?: string | string[] | null } | null | undefined): string[] => {
+	const raw = spec?.entity;
 	if (raw == null) return [];
 	return (Array.isArray(raw) ? raw : [raw]).map(String).filter(Boolean);
 };
 
 // `{ node: slug }` — the child IS another declared node.
-const referencedChild = (spec: RawChildSpec): ArchChild => ({ nodeSlug: String(spec.node), name: null, re: DETACHED, captures: [], folder: true, required: Boolean(spec.required), forbidden: Boolean(spec.forbidden), query: null, report: spec.report ?? null, roles: rolesOf(spec) });
+const referencedChild = (spec: RawChildSpec): ArchChild => ({ nodeSlug: String(spec.node), name: null, re: DETACHED, captures: [], folder: true, required: Boolean(spec.required), forbidden: Boolean(spec.forbidden), query: null, report: spec.report ?? null, entities: entitiesOf(spec) });
 
 // A child named by a pattern: a FILE child (extension) or a FOLDER child.
 const childOf = (rawName: string, spec: RawChildSpec | null): ArchChild => {
@@ -109,18 +111,24 @@ const childOf = (rawName: string, spec: RawChildSpec | null): ArchChild => {
 		// the child's query but sits elsewhere.
 		query: spec?.query ?? null,
 		report: spec?.report ?? null,
-		roles: rolesOf(spec),
+		entities: entitiesOf(spec),
 	};
 };
 
 const compileChild = (name: RawChild): ArchChild => {
-	// A child is either a bare name or a spec `{ name?, node?, role?, required?, forbidden?, query?, report? }`.
+	// A child is either a bare name or a spec `{ name?, node?, entity?, required?, forbidden?, query?, report? }`.
 	const spec: RawChildSpec | null = name && typeof name === "object" ? name : null;
+	if (spec) {
+		const known = new Set<string>(SCHEMA.child);
+		for (const key of Object.keys(spec)) {
+			if (!known.has(key)) throw configError.unknownChildKey({ node: String(spec.name ?? spec.node ?? "child"), key });
+		}
+	}
 	if (spec?.node) return referencedChild(spec);
 	return childOf(String(spec ? spec.name : name), spec);
 };
 
-export { nodePathRe, nodePrefixRe, compileChild, folderContents, missingRequiredChild, ancestorChain, rolesOf };
+export { nodePathRe, nodePrefixRe, compileChild, folderContents, missingRequiredChild, ancestorChain, entitiesOf };
 export type { ConcreteFolder };
 
 // `RawNode`/`RawChild` are re-exported for callers that build raw configs.

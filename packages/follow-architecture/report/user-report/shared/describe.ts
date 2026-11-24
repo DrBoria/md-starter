@@ -1,9 +1,9 @@
 "use strict";
 
-// Turn a nested architecture query (`infer` blocks, invariant conditions, `when`
+// Turn a nested architecture query (`infer` blocks, rule conditions, `when`
 // blocks) into short, readable lines: `subscriptions.length > 0`,
 // `descendants[*].kind = ClassDeclaration`. ONE walk, shared by the Node-side
-// summarizer (`data/invariants`) and the browser describer
+// summarizer (`data/rules`) and the browser describer
 // (`src/utils/describe`), which used to carry the same algorithm twice and
 // could drift.
 //

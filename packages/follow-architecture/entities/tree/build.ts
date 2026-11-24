@@ -1,12 +1,12 @@
 "use strict";
 
-// Nodes → path variants (one per parent) + the role homes they imply.
+// Nodes → path variants (one per parent) + the entity homes they imply.
 
-import { nodePrefixRe, compileChild, rolesOf } from "../../nodes/children";
+import { nodePrefixRe, compileChild, entitiesOf } from "../../nodes/children";
 import { SCHEMA } from "../schema";
 import { keyedDefs } from "../../utils/keyed";
 import * as configError from "../../report/configErrors";
-import type { ArchChild, ArchNode, ArchNodes, ArchVariant, ArchClaim, RawNode, RawNodes, RoleHome } from "../architecture";
+import type { ArchChild, ArchNode, ArchNodes, ArchVariant, ArchClaim, RawNode, RawNodes, EntityHome } from "../architecture";
 
 // A regex that never matches — the placeholder `re` of a node before its path is
 // resolved. Overwritten in the same pass that computes the real one.
@@ -32,7 +32,7 @@ const NODE_KEYS = new Set(SCHEMA.node);
 const make = (n: RawNode): ArchNode => {
 	for (const key of Object.keys(n)) {
 		if (NODE_KEYS.has(key)) continue;
-		throw configError.unknownNodeKey({ node: n.slug, key, allowed: SCHEMA.node });
+		throw configError.unknownNodeKey({ node: n.slug, key });
 	}
 	return {
 		slug: n.slug ?? "",
@@ -40,8 +40,8 @@ const make = (n: RawNode): ArchNode => {
 		parent: n.parent,
 		parents: parentsOf(n.parent),
 		children: (n.children ?? []).map(compileChild),
-		// `role:` on the node itself = the whole folder is that code (its `**`).
-		roles: rolesOf(n),
+		// `entity:` on the node itself = the whole folder is that code (its `**`).
+		entities: entitiesOf(n),
 		report: n.report,
 		variants: [],
 		path: "",
@@ -93,18 +93,18 @@ const resolveNodeChildren = (all: ArchNode[], bySlug: Record<string, ArchNode>):
 			child.captures = compiled.captures;
 			child.name = target.name;
 			child.folder = compiled.folder;
-			if (!child.roles?.length) child.roles = target.roles ?? [];
+			if (!child.entities?.length) child.entities = target.entities ?? [];
 		}
 	}
 };
 
-// A node's `role:` covers any child that names no role of its own.
-const propagateRoles = (all: ArchNode[]): void => {
+// A node's `entity:` covers any child that names no entity of its own.
+const propagateEntities = (all: ArchNode[]): void => {
 	for (const n of all) {
-		if (!n.roles?.length) continue;
+		if (!n.entities?.length) continue;
 		for (const c of n.children) {
-			if (c.nodeSlug || c.roles?.length) continue;
-			c.roles = n.roles;
+			if (c.nodeSlug || c.entities?.length) continue;
+			c.entities = n.entities;
 		}
 	}
 };
@@ -122,9 +122,9 @@ const assignPrimary = (all: ArchNode[]): void => {
 	}
 };
 
-// The role homes: a node that declares `role:` IS that code.
-const addHome = (roleHomes: Record<string, RoleHome[]>, role: string, template: string, nodeSlug: string | null): void => {
-	const list = (roleHomes[role] ??= []);
+// The entity homes: a node that declares `entity:` IS that code.
+const addHome = (entityHomes: Record<string, EntityHome[]>, entity: string, template: string, nodeSlug: string | null): void => {
+	const list = (entityHomes[entity] ??= []);
 	if (!list.some((h) => h.template === template)) list.push({ template, node: nodeSlug });
 };
 
@@ -137,27 +137,27 @@ const childBases = (n: ArchNode, child: ArchChild, bySlug: Record<string, ArchNo
 	return n.variants.map((v) => ({ path: variantBasePath(v, child), node: n.slug }));
 };
 
-const addChildHomes = (roleHomes: Record<string, RoleHome[]>, n: ArchNode, child: ArchChild, bySlug: Record<string, ArchNode>): void => {
+const addChildHomes = (entityHomes: Record<string, EntityHome[]>, n: ArchNode, child: ArchChild, bySlug: Record<string, ArchNode>): void => {
 	for (const base of childBases(n, child, bySlug)) {
 		// A folder child owns everything below it; a file child only itself.
 		const template = child.folder ? `${base.path}/**` : base.path;
-		for (const role of child.roles) addHome(roleHomes, role, template, base.node);
+		for (const entity of child.entities) addHome(entityHomes, entity, template, base.node);
 	}
 };
 
-const buildRoleHomes = (all: ArchNode[], bySlug: Record<string, ArchNode>): Record<string, RoleHome[]> => {
-	const roleHomes: Record<string, RoleHome[]> = {};
+const buildEntityHomes = (all: ArchNode[], bySlug: Record<string, ArchNode>): Record<string, EntityHome[]> => {
+	const entityHomes: Record<string, EntityHome[]> = {};
 	for (const n of all) {
-		if (!n.roles?.length) continue;
-		for (const v of n.variants) for (const role of n.roles) addHome(roleHomes, role, ownHomeTemplate(v), n.slug);
+		if (!n.entities?.length) continue;
+		for (const v of n.variants) for (const entity of n.entities) addHome(entityHomes, entity, ownHomeTemplate(v), n.slug);
 	}
 	for (const n of all) {
 		for (const child of n.children) {
-			if (!child.roles?.length) continue;
-			addChildHomes(roleHomes, n, child, bySlug);
+			if (!child.entities?.length) continue;
+			addChildHomes(entityHomes, n, child, bySlug);
 		}
 	}
-	return roleHomes;
+	return entityHomes;
 };
 
 // The literal (fixed) folder-child names a parent declares — the values a
@@ -217,12 +217,12 @@ const buildTree = (nodes: RawNodes | null | undefined): ArchNodes => {
 	validateParents(all, bySlug);
 	resolveVariants(all, bySlug);
 	resolveNodeChildren(all, bySlug);
-	propagateRoles(all);
+	propagateEntities(all);
 	assignPrimary(all);
-	const roleHomes = buildRoleHomes(all, bySlug);
+	const entityHomes = buildEntityHomes(all, bySlug);
 	applyClaims(all, bySlug);
 	const roots = all.filter((n) => !n.parents[0]);
-	return { all, bySlug, roots, roleHomes };
+	return { all, bySlug, roots, entityHomes };
 };
 
 export { buildTree, variantsOf };

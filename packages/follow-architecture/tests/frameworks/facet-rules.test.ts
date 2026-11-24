@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 
 const require = createRequire(import.meta.url);
-import { classifyRoles } from "../../code-roles/classify";
+import { classifyEntities } from "../../code-entities/classify";
 
 // The point of the facets: a rule written against `framework.*` or `css.*` needs
 // NO new machinery — the same `queries` / `location` / `kind` / `length` / `gt`
@@ -19,11 +19,11 @@ const fn = (name, extra = {}) => ({
 	...extra,
 });
 
-const roles = (defs, candidates) => classifyRoles(candidates, defs, {}).candidates;
+const classify = (defs, candidates) => classifyEntities(candidates, defs, {}).candidates;
 
 describe("facets — rules read them like any other fact", () => {
-	it("a code role can be defined on how much a component drills", () => {
-		const codeRoles = {
+	it("a code entity can be defined on how much a component drills", () => {
+		const entities = {
 			drillingComponent: { infer: [{ framework: { forwarded: { length: { gt: 3 } } } }] },
 			leafComponent: { infer: [{ framework: { component: { equals: true } } }, { framework: { forwarded: { length: { equals: 0 } } } }] },
 		};
@@ -33,15 +33,15 @@ describe("facets — rules read them like any other fact", () => {
 			fn("Chip", { framework: { id: "react", component: true, props: ["label"], forwarded: [], jsx: [] } }),
 		];
 
-		const out = roles(codeRoles, candidates);
+		const out = classify(entities, candidates);
 
-		expect(out.find((c) => c.name === "Panel").role).toContain("drillingComponent");
-		expect(out.find((c) => c.name === "Chip").role).toContain("leafComponent");
-		expect(out.find((c) => c.name === "Chip").role).not.toContain("drillingComponent");
+		expect(out.find((c) => c.name === "Panel").entity).toContain("drillingComponent");
+		expect(out.find((c) => c.name === "Chip").entity).toContain("leafComponent");
+		expect(out.find((c) => c.name === "Chip").entity).not.toContain("drillingComponent");
 	});
 
-	it("a code role can be defined on style literals and on the design-system variables", () => {
-		const codeRoles = {
+	it("a code entity can be defined on style literals and on the design-system variables", () => {
+		const entities = {
 			hardcodedStyle: { infer: [{ css: { templates: { any: { declarations: { any: { literals: { length: { gt: 0 } } } } } } } }] },
 			themedStyle: { infer: [{ css: { templates: { any: { declarations: { any: { vars: { length: { gt: 0 } } } } } } } }] },
 		};
@@ -52,22 +52,22 @@ describe("facets — rules read them like any other fact", () => {
 			fn("Panel", { css: { templates: [{ declarations: [{ prop: "padding", literals: [], vars: ["--gap"], exprs: [] }] }] } }),
 		];
 
-		const out = roles(codeRoles, candidates);
+		const out = classify(entities, candidates);
 
-		expect(out.find((c) => c.name === "Box").role).toBe("hardcodedStyle");
-		expect(out.find((c) => c.name === "Panel").role).toBe("themedStyle");
+		expect(out.find((c) => c.name === "Box").entity).toBe("hardcodedStyle");
+		expect(out.find((c) => c.name === "Panel").entity).toBe("themedStyle");
 	});
 
-	it("a framework role and a kind gate can be combined in one piece", () => {
-		const codeRoles = {
+	it("a framework entity and a kind gate can be combined in one piece", () => {
+		const entities = {
 			componentForwardingWhole: { infer: [{ kind: { own: { is: { equals: "ArrowFunction" } } } }, { framework: { forwarded: { any: { equals: "props" } } } }] },
 		};
 
 		const candidates = [fn("Wrapper", { framework: { id: "react", component: true, props: ["props"], forwarded: ["props"], jsx: [] } }), fn("Sum")];
 
-		const out = roles(codeRoles, candidates);
+		const out = classify(entities, candidates);
 
-		expect(out.find((c) => c.name === "Wrapper").role).toBe("componentForwardingWhole");
-		expect(out.find((c) => c.name === "Sum").role).toBeNull();
+		expect(out.find((c) => c.name === "Wrapper").entity).toBe("componentForwardingWhole");
+		expect(out.find((c) => c.name === "Sum").entity).toBeNull();
 	});
 });

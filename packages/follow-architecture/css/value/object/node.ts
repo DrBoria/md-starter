@@ -3,7 +3,7 @@
 // READING a TypeScript node as a path or as text — the primitives the object walk
 // and the expression fold build on: what a member chain spells, what a literal
 // holds, and what a name is initialised with. Nothing here knows a project, a
-// role or a value vocabulary.
+// entity or a value vocabulary.
 
 import { Node, type Symbol as MorphSymbol } from "ts-morph";
 import { SK } from "../../../entities/ast/tree";

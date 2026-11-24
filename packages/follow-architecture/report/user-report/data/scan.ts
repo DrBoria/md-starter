@@ -3,7 +3,7 @@
 // Filesystem helpers for the overview report: cached file reads, code
 // snippets around a declaration, and small path utilities. The overview
 // re-reads sources (separately from the lint pass) so a single file is read
-// once no matter how many roles/examples point at it.
+// once no matter how many entities/examples point at it.
 
 import * as fs from "node:fs";
 import { readOrFallback } from "../../../utils/try-read";

@@ -9,11 +9,11 @@ import { main } from "../../main";
 
 // What a finding SAYS, not only what the facts contain. Three sentences matter:
 //   1. code that changes state it may not change is MOVED, not deleted — and the
-//      owner is named by its role (`the \`storeModel\``), not by a file path;
+//      owner is named by its entity (`the \`storeModel\``), not by a file path;
 //   2. a helper outside its home names that home (`packages/utils`);
-//   3. a role whose home is a TEMPLATE names the template — for an entity that is
+//   3. an entity whose home is a TEMPLATE names the template — for an entity that is
 //      not a feature, the sentence must not say "feature".
-// The wording is built from the tree (`placeFor`, the owner node's role), so
+// The wording is built from the tree (`placeFor`, the owner node's entity), so
 // these hold for any architecture, not just the one in md-prettify.
 
 let root;
@@ -55,14 +55,14 @@ describe("a write into state the architecture does not let this code change", ()
 	const ARCH = {
 		nodes: [
 			{ slug: "src", name: "src", children: [{ node: "store" }, "app.ts"] },
-			{ slug: "store", name: "store.ts", parent: "src", role: "storeModel" },
+			{ slug: "store", name: "store.ts", parent: "src", entity: "storeModel" },
 		],
-		codeRoles: [
+		entities: [
 			{ slug: "storeModel", infer: [{ calls: { any: { action: { equals: "model" } } } }], actions: { declare: { where: ["**/*.ts"] }, export: { where: ["**/*.ts"] } } },
 			{
 				// An action: a function that writes into a store.
 				slug: "action",
-				infer: [{ assignments: { any: { module: { location: { role: "storeModel" } } } } }],
+				infer: [{ assignments: { any: { module: { location: { entity: "storeModel" } } } } }],
 				actions: { declare: { where: ["**/*.ts"] }, export: { where: ["**/*.ts"] } },
 			},
 		],
@@ -88,14 +88,14 @@ export const logWarn = (m: string): void => { getRootStore()!.level = m; };
 		);
 	});
 
-	it("names the owner by its role, and every piece that does it", () => {
+	it("names the owner by its entity, and every piece that does it", () => {
 		const { code, printed } = run(["--files", "src/app.ts"]);
 
 		expect(code).toBe(1);
 		// both pieces, one sentence — no name is dropped
 		expect(printed).toContain("`logInfo`, `logWarn`");
 		expect(printed).toContain("change `getRootStore()!.level`");
-		// the owner is the store, said as a role
+		// the owner is the store, said as an entity
 		expect(printed).toContain("of the `storeModel` (`src/store.ts`)");
 	});
 
@@ -115,9 +115,9 @@ describe("a helper outside its home", () => {
 		const ARCH = {
 			nodes: [
 				{ slug: "src", name: "src", children: ["**/*.ts"] },
-				{ slug: "utils", name: "packages/utils", role: "pureFunction" },
+				{ slug: "utils", name: "packages/utils", entity: "pureFunction" },
 			],
-			codeRoles: [
+			entities: [
 				{
 					slug: "pureFunction",
 					infer: [{ kind: { own: { is: { equals: "ArrowFunction" } } } }, { returns: { any: { exprKind: { isSet: true } } } }],
@@ -138,16 +138,16 @@ describe("a helper outside its home", () => {
 	});
 });
 
-describe("a role whose home is a TEMPLATE of a non-feature entity", () => {
+describe("an entity whose home is a TEMPLATE of a non-feature entity", () => {
 	beforeAll(() => {
 		const ARCH = {
 			nodes: [
 				{ slug: "src", name: "src", children: ["**/*.ts"] },
 				// a home that names a PLACEHOLDER in a folder the tree does not
 				// declare: nothing can be hosted there, so the template stays a template
-				{ slug: "views", name: "src/views/{kebab-case}.ts", role: "viewModel" },
+				{ slug: "views", name: "src/views/{kebab-case}.ts", entity: "viewModel" },
 			],
-			codeRoles: [
+			entities: [
 				{
 					slug: "viewModel",
 					infer: [{ kind: { own: { is: { equals: "ArrowFunction" } } } }, { returns: { any: { exprKind: { isSet: true } } } }],

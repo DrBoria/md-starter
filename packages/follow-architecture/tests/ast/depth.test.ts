@@ -4,8 +4,8 @@ import * as path from "node:path";
 import { describe, expect, it } from "vitest";
 import { createTsProject, loadSourceFile, collectCandidates, importNameModules } from "../../entities/ast";
 import { attachCallDepth } from "../../entities/ast/depth";
-import { normalizeInvariant } from "../../invariants/normalize";
-import { checkInvariants } from "../../invariants/index";
+import { normalizeRule } from "../../rules/normalize";
+import { checkRules } from "../../rules/index";
 import type { Candidate } from "../../entities/facts";
 
 // The depth walk asks ONE question: how does this piece hand work to the next?
@@ -47,7 +47,7 @@ const chainOf = (candidates: Candidate[], name: string): string[] => {
 const fired = (candidates: Candidate[]): number => {
 	const raw = { id: "chain", infer: [{ kind: { chain: { length: { gt: 3 } } } }], report: "too deep" };
 	const out: unknown[] = [];
-	checkInvariants([normalizeInvariant(raw)], { rel: "src/x.ts", dir: "src", basename: "x.ts", facts: { candidates } }, out, (item: unknown) => item);
+	checkRules([normalizeRule(raw)], { rel: "src/x.ts", dir: "src", basename: "x.ts", facts: { candidates } }, out, (item: unknown) => item);
 
 	return out.length;
 };

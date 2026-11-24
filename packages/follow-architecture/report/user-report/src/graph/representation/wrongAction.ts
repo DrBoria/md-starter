@@ -30,9 +30,9 @@ const build = ({ story, options }: Scene): { edges: ProblemEdge[]; marks: Record
 
 const headOf = (story: WrongActionStory, nodes: Scene["nodes"]): string => {
 	const touched = story.target?.paths?.[0];
-	const role = story.target?.node ? ` (\`${story.target.node}\` code)` : "";
+	const entity = story.target?.node ? ` (\`${story.target.node}\` code)` : "";
 	const from = `\`${nameOf(nodes, story.from)}\``;
-	if (touched) return `✕ ${from} may not ${baseVerbOf(story.kind)} \`${touched}\`${role}.`;
+	if (touched) return `✕ ${from} may not ${baseVerbOf(story.kind)} \`${touched}\`${entity}.`;
 	return `✕ ${from} may not ${baseVerbOf(story.kind)} into \`${nameOf(nodes, story.to[0])}\`.`;
 };
 

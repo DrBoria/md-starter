@@ -5,7 +5,7 @@
 //
 //   { code, to, from, path, text }
 //
-//   code  what kind of repair it is (`move` | `remove` | `role` | `add` | …)
+//   code  what kind of repair it is (`move` | `remove` | `entity` | `add` | …)
 //   to    the BOXES it lands in — the picture draws one arrow per entry
 //   from  the box a removal points at
 //   path  the place the sentence names, when it names one
@@ -20,7 +20,7 @@
 // The repair codes the report knows. A producer may state its own (`rewrite`,
 // `merge`, `split`, `delete`, `declare`, `create`, `rules`); the picture maps
 // each to a word, so the list here is the COMMON core, not a closed vocabulary.
-type RepairCode = "move" | "remove" | "role" | "add" | "split" | "rewrite" | "merge" | "delete" | "declare" | "create" | "rules";
+type RepairCode = "move" | "remove" | "entity" | "add" | "split" | "rewrite" | "merge" | "delete" | "declare" | "create" | "rules";
 
 type Repair = {
 	code: RepairCode | string;

@@ -30,7 +30,7 @@ const objOf = (v: FieldValue): { readonly [key: string]: FieldValue } | null => 
 type ScopeRecord = { readonly [key: string]: ScopeValue };
 const isScopeRecord = (scope: QueryScope): scope is ScopeRecord => scope !== null && scope !== undefined && typeof scope === "object" && !Array.isArray(scope);
 
-const isArchLike = (v: ScopeValue): boolean => v != null && typeof v === "object" && !Array.isArray(v) && "nodes" in v && "codeRoles" in v;
+const isArchLike = (v: ScopeValue): boolean => v != null && typeof v === "object" && !Array.isArray(v) && "nodes" in v && "entities" in v;
 // A scope entry that is plain data (everything except `arch`).
 const isFieldValue = (v: ScopeValue): v is FieldValue => !isArchLike(v);
 

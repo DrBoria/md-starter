@@ -53,7 +53,7 @@ const classify = (ctx: DecisionCtx, places: Places): WrongActionStory | null => 
 			to: [p.to],
 			line: numberField(violation, "line", 0) || null,
 			target: targetOf(targetNode, stringField(violation, "targetPath") || null, places),
-			actors: stringListField(fieldOf(violation, "token"), "why.roles").filter(Boolean),
+			actors: stringListField(fieldOf(violation, "token"), "why.entities").filter(Boolean),
 			token: violation?.token ?? null,
 		}),
 	);
@@ -73,17 +73,17 @@ const fallbackMessage = (story: WrongActionStory, file: string): string | null =
 const message = (story: WrongActionStory, ctx: DecisionCtx): string | null =>
 	story.token?.fact ? relationMessage(story.token, { file: ctx.file }) : fallbackMessage(story, ctx.file);
 
-// WHERE IT BELONGS — already decided by the decision maker, from code roles.
+// WHERE IT BELONGS — already decided by the decision maker, from code entities.
 // Each place is one arrow and one line; the percentage is the decision's own
 // confidence, so the reader sees why this box and not another.
 const moveFixes = (story: WrongActionStory, them: string): StatedRepair[] =>
 	(story.destinations ?? []).map((place) => ({
 		code: "move",
-		text: `Move ${them} into \`${place.path}\` — that is where a \`${place.role}\` lives (fit ${Math.round(place.confidence * 100)}%).`,
+		text: `Move ${them} into \`${place.path}\` — that is where a \`${place.entity}\` lives (fit ${Math.round(place.confidence * 100)}%).`,
 		to: [place.node],
 	}));
 
-// The repair for a write with no destination: the code must leave, but no role
+// The repair for a write with no destination: the code must leave, but no entity
 // owns it here, so the repair only marks the code that has to go.
 const writeOutFix = (them: string, plural: boolean, from: string | null): StatedRepair => ({
 	code: "move",
@@ -129,7 +129,7 @@ const tokenStory = (token: RelationToken, targetPath: string | null | undefined)
 		to: [],
 		line: null,
 		target: { node: stringField(why, "targetNode") || null, paths, exact: Boolean(targetPath) },
-		actors: stringListField(why, "roles"),
+		actors: stringListField(why, "entities"),
 		token,
 	};
 };

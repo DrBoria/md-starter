@@ -76,7 +76,7 @@ describe("ast — candidate facts", () => {
 	// A chain broken across lines is the SAME callee. The facts are compared to
 	// what the architecture writes (`origin: { equals: "t.model" }`), so the
 	// source formatting must not leak into the value: an origin read as
-	// "t\n\t.model" made every multi-line `t.model(…)` miss its role.
+	// "t\n\t.model" made every multi-line `t.model(…)` miss its entity.
 	it("origin does not depend on how the chain is laid out", () => {
 		const oneLine = factsFor("const store = t.model('X', {});\n").facts.candidates.find((c) => c.kind.own.is === "VariableDeclaration");
 		const wrapped = factsFor("const store = t\n\t.model('X', {})\n\t.volatile(() => ({}));\n").facts.candidates.find((c) => c.kind.own.is === "VariableDeclaration");
@@ -361,20 +361,20 @@ describe("ast — candidate kinds", () => {
 });
 
 describe("ast.collectFileFacts — before classification", () => {
-	// The pipeline asks for the file facts BEFORE it knows any roles: a role may
+	// The pipeline asks for the file facts BEFORE it knows any entities: an entity may
 	// be recognised by what the file depends on, not only by its own shape. Only
-	// `candidates` / `roles` need the classification, so the facts are complete
+	// `candidates` / `entities` need the classification, so the facts are complete
 	// without them — that is what makes one collector enough for both readers.
 	it("is complete with no candidates, and gets its candidates later", () => {
 		const sf = loadSourceFile(project, "a/x.ts", "import * as vscode from 'vscode';\nexport const go = () => 1;\n");
 		const early = collectFileFacts(sf, { rel: "a/x.ts", repoFiles: ["a/x.ts"], aliases: {}, repoRoot: ".", candidates: [] });
 		expect(early.candidates).toEqual([]);
-		expect(early.roles).toEqual([]);
-		// Everything a role may want to filter on is already there.
+		expect(early.entities).toEqual([]);
+		// Everything an entity may want to filter on is already there.
 		expect(early.imports.map((i) => i.source)).toEqual(["vscode"]);
 		expect(early.location.segments).toEqual(["a", "x.ts"]);
 		expect(early.lines).toEqual([1, 2, 3]);
-		expect(early.roles).toEqual([]);
+		expect(early.entities).toEqual([]);
 	});
 });
 
@@ -382,7 +382,7 @@ describe("ast — one fact per question", () => {
 	// The fact set is a CONTRACT: every fact answers ONE question, and a question
 	// already answered by an action (`call`, `assign`, `declare`, `export`) has no
 	// second field. Pinned so the old duplicates cannot creep back.
-	// `file` and `role` are attached by the pipeline (classification), not here.
+	// `file` and `entity` are attached by the pipeline (classification), not here.
 	const CANDIDATE_FACTS = ["assignments", "branches", "calls", "exported", "implementations", "kind", "lines", "location", "mutable", "name", "parameters", "references", "returns"];
 
 	it("a candidate is location + lines + parameters + actions, and nothing else", () => {

@@ -1,7 +1,7 @@
 "use strict";
 
 // The terminal / --out report: findings grouped by what they are ABOUT (the code
-// role first, then the piece), each with its message and its repairs. Wording
+// entity first, then the piece), each with its message and its repairs. Wording
 // comes from report/errorTypes; the finding bag is the engine's own.
 
 import { renderToken } from "./errorTypes";
@@ -18,13 +18,13 @@ type TextFinding = {
 	message: string;
 	fix: string | null;
 	what: string | null;
-	role: string | null;
+	entity: string | null;
 	node: string | null;
 	rule: string;
 	line: number;
 	token: RelationToken | null;
 	// The SINGULAR `data.violation` bag — only the grouping fallback reads it
-	// (a relation finding's `violations` list must not claim a role group).
+	// (a relation finding's `violations` list must not claim an entity group).
 	singularToken: RelationToken | null;
 	targetPath: string | null;
 };
@@ -42,7 +42,7 @@ const textFinding = (f: Finding): TextFinding => {
 		message: stringField(f, "message"),
 		fix: stringField(f, "fix") || null,
 		what: stringField(f, "what") || null,
-		role: stringField(f, "role") || null,
+		entity: stringField(f, "entity") || null,
 		node: stringField(f, "node") || null,
 		rule: stringField(f, "rule"),
 		line: numberField(fieldOf(f, "pos"), "line", 1),
@@ -60,31 +60,31 @@ const renderFinding = (f: TextFinding): { message: string; fixes: StatedRepair[]
 	return { message: rendered.message, fixes: rendered.fixes };
 };
 
-// The group a finding belongs to: its role, else its node, else "unroled".
+// The group a finding belongs to: its entity, else its node, else "unclassified".
 // The token fallback reads `data.violation` (the SINGULAR bag a structure
 // verdict carries) — a relation finding's `data.violations` list is the
-// picture's evidence, not a grouping claim: its subject roles name the FILE's
-// roles, and grouping by them moved module-scope relations out of their node.
+// picture's evidence, not a grouping claim: its subject entities name the FILE's
+// entities, and grouping by them moved module-scope relations out of their node.
 const groupKeyOf = (f: TextFinding): string => {
-	const role = f.role ?? stringListField(fieldOf(f.singularToken, "subject"), "roles")[0] ?? null;
-	if (role) return `role:${role}`;
-	return f.node ? `node:${f.node}` : "unroled";
+	const entity = f.entity ?? stringListField(fieldOf(f.singularToken, "subject"), "entities")[0] ?? null;
+	if (entity) return `entity:${entity}`;
+	return f.node ? `node:${f.node}` : "unclassified";
 };
 
 const groupOrder = (k: string): number => {
-	if (k === "unroled") return 3;
-	return k.startsWith("role:") ? 0 : 1;
+	if (k === "unclassified") return 3;
+	return k.startsWith("entity:") ? 0 : 1;
 };
 
 const groupHeading = (k: string): string => {
-	if (k.startsWith("role:")) return `\`${k.slice(5)}\` code`;
-	return k.startsWith("node:") ? `node \`${k.slice(5)}\`` : "not code a role describes";
+	if (k.startsWith("entity:")) return `\`${k.slice("entity:".length)}\` code`;
+	return k.startsWith("node:") ? `node \`${k.slice("node:".length)}\`` : "not code an entity describes";
 };
 
-// Within a role: by piece, then by place. One piece may have several findings.
+// Within an entity: by piece, then by place. One piece may have several findings.
 const rankOf = (f: TextFinding): number => {
-	if (f.rule === "invariant") return 0;
-	return f.rule === "codeRoles" ? 1 : 2;
+	if (f.rule === "rule") return 0;
+	return f.rule === "entities" ? 1 : 2;
 };
 
 const byPiece = (a: TextFinding, b: TextFinding): number =>
@@ -109,17 +109,17 @@ const groupLines = (key: string, list: TextFinding[]): string[] => {
 
 const orphanLines = (orphans: readonly string[]): string[] => {
 	if (!orphans.length) return [];
-	const lines = ["## Orphan files", "", "Files the architecture says nothing about (no node prefix, no invariant `where`):"];
+	const lines = ["## Orphan files", "", "Files the architecture says nothing about (no node prefix, no rule `where`):"];
 	for (const o of orphans) lines.push(`- \`${o}\``);
 	lines.push("");
 	return lines;
 };
 
-const invariantLines = (findings: readonly TextFinding[]): string[] => {
-	const invariants = findings.filter((f) => f.rule === "invariant");
-	if (!invariants.length) return [];
-	const lines = ["## Invariants", ""];
-	for (const f of [...invariants].sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line)) {
+const ruleLines = (findings: readonly TextFinding[]): string[] => {
+	const rules = findings.filter((f) => f.rule === "rule");
+	if (!rules.length) return [];
+	const lines = ["## Rules", ""];
+	for (const f of [...rules].sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line)) {
 		lines.push(`- \`${f.file}\` (line ${f.line}) — ${f.message}`);
 		if (f.fix) lines.push(`  fix: ${f.fix}`);
 	}
@@ -131,9 +131,9 @@ const renderReport = (findings: readonly Finding[], repoRoot: string, opts: { or
 	const text = findings.map(textFinding);
 	const lines = ["# follow-architecture report", "", `Generated against \`${repoRoot}\`.`, ""];
 	lines.push(...orphanLines(opts.orphans ?? []));
-	lines.push(...invariantLines(text));
+	lines.push(...ruleLines(text));
 	lines.push("## Findings");
-	// GROUPED BY WHAT THE FINDING IS ABOUT — the code role first, then the piece.
+	// GROUPED BY WHAT THE FINDING IS ABOUT — the code entity first, then the piece.
 	const groups = groupBy(text, groupKeyOf).sort((a, b) => groupOrder(a[0]) - groupOrder(b[0]) || a[0].localeCompare(b[0]));
 	for (const [key, list] of groups) lines.push(...groupLines(key, list));
 	lines.push("");

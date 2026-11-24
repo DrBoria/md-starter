@@ -48,7 +48,7 @@ const collectFileFacts = (sf: SourceFile, options: CollectOptions): FileFacts =>
 		// What is in the file: its own node, and every node below it.
 		kind: { own: descriptor(sf), descendants: descendantsOf(sf) },
 		candidates: candidates ?? [],
-		roles: [...new Set((candidates ?? []).map((c) => c.role).filter((r): r is string => Boolean(r)))],
+		entities: [...new Set((candidates ?? []).map((c) => c.entity).filter((r): r is string => Boolean(r)))],
 	};
 };
 

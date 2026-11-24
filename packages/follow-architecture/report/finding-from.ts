@@ -48,10 +48,10 @@ const specOf = (item: FindingItem): ReportObject | string | null => {
 const placeOf = (spec: ReportObject | string | null): string | null =>
 	resolveReference(spec, (s) => (typeof s === "string" ? null : s), (s) => s.place ?? s.path ?? null);
 
-// The finding's identity and subject: what it is about, and which role.
-const subjectOf = (item: FindingItem, key: string, vars: TemplateVars): { what: string | null; role: string | null } => ({
+// The finding's identity and subject: what it is about, and which entity.
+const subjectOf = (item: FindingItem, key: string, vars: TemplateVars): { what: string | null; entity: string | null } => ({
 	what: stringField(vars, "what") || null,
-	role: /^role:([^:]+)/.exec(key)?.[1] ?? item.role ?? null,
+	entity: /^entity:([^:]+)/.exec(key)?.[1] ?? item.entity ?? null,
 });
 
 // The message and fix sentences a finding carries: the rendered spec's, or the

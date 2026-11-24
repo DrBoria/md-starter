@@ -1,7 +1,7 @@
 "use strict";
 
 // THE SHAPE OF THE FACTS. Every producer in `entities/ast` writes one of these
-// shapes; every consumer (queries, location, nodes, invariants, report) reads
+// shapes; every consumer (queries, location, nodes, rules, report) reads
 // them through it. They are plain data — object type aliases, so a fact is
 // assignable to the `FieldValue` model the filter engine walks, and no consumer
 // ever meets an untyped value.
@@ -97,8 +97,8 @@ type CallFact = {
 	receiverOnly: boolean;
 	bare: boolean;
 	arguments: ArgumentFact[];
-	// Attached by the connector: the role of the function the call targets.
-	targetRole?: string | null;
+	// Attached by the connector: the entity of the function the call targets.
+	targetEntity?: string | null;
 };
 
 // A value a function yields.
@@ -199,11 +199,11 @@ type FrameworkFacts = {
 	jsx?: JsxElementFact[];
 	links?: Link[];
 	// This piece is referenced by an event attribute (`onClick={close}`) — the
-	// framework's convention, not a name list. A role infers from it like any fact.
+	// framework's convention, not a name list. An entity infers from it like any fact.
 	handler?: boolean;
 };
 
-// THE candidate: a piece of code a role classifies. Every field a producer may
+// THE candidate: a piece of code an entity classifies. Every field a producer may
 // give is listed; a candidate that lacks one simply omits it.
 type Candidate = {
 	name?: string | null;
@@ -226,9 +226,9 @@ type Candidate = {
 	constructorParams?: ConstructorParam[];
 	hasConstructor?: boolean;
 	text?: string;
-	role?: string | null;
+	entity?: string | null;
 	// Attached by the connector (classification) and the facets, not by the AST:
-	parentRole?: string | null;
+	parentEntity?: string | null;
 	css?: CssFacts;
 	framework?: FrameworkFacts;
 	file?: FileFacts;
@@ -270,7 +270,7 @@ type FileFacts = {
 	reads: ReadFact[];
 	kind: { own: Descriptor; descendants: DescendantFact[] };
 	candidates: Candidate[];
-	roles: string[];
+	entities: string[];
 };
 
 export type {

@@ -2,51 +2,51 @@
 
 // The per-file pipeline. One entry point the CLI and the ESLint rule both call,
 // in named phases: load the source file and collect its facts
-// (`pipeline-facts`), classify the candidates' roles, assert those roles'
-// homes (`pipeline-roles`), report the pieces no role describes
-// (`pipeline-unroled`), then run the three check layers — node tree, node
-// structure, and invariants. Every layer receives the same context and appends
+// (`pipeline-facts`), classify the candidates' entities, assert those entities'
+// homes (`pipeline-entities`), report the pieces no entity describes
+// (`pipeline-unclassified`), then run the three check layers — node tree, node
+// structure, and rules. Every layer receives the same context and appends
 // findings to the same list.
 
 import type { Project } from "ts-morph";
 import { createTsProject } from "./entities/ast";
-import { classifyRoles } from "./code-roles/classify";
-import { projectRoleIndex, codeRoleScope, objectsFor } from "./code-roles/project";
+import { classifyEntities } from "./code-entities/classify";
+import { projectEntityIndex, entityScope, objectsFor } from "./code-entities/project";
 import { checkTree } from "./entities/tree";
 import { checkFinally } from "./nodes/finally";
-import { checkInvariants } from "./invariants";
+import { checkRules } from "./rules";
 import { findingFrom } from "./report/cli-report";
 import { collectFacts } from "./pipeline-facts";
-import { checkRoleHomes } from "./pipeline-roles";
-import { checkUnroled } from "./pipeline-unroled";
-import type { Arch, Invariant, QueryFilter } from "./entities/architecture";
+import { checkEntityHomes } from "./pipeline-entities";
+import { checkUnclassified } from "./pipeline-unclassified";
+import type { Arch, Rule, QueryFilter } from "./entities/architecture";
 import type { Candidate } from "./entities/facts";
 import type { Finding } from "./entities/findings";
 import type { SeenStore } from "./utils/seen";
 
-// Does any filter name the project-wide `codeRole` scope (as a field or a
-// `$codeRole.…` reference)? Only then is the project-wide classify pass worth
+// Does any filter name the project-wide `entity` scope (as a field or a
+// `$entity.…` reference)? Only then is the project-wide classify pass worth
 // running — a config that never asks for it pays nothing.
  
-const filterNamesCodeRole = (filter: QueryFilter): boolean => {
-	if (typeof filter === "string") return filter.includes("$codeRole");
-	if (Array.isArray(filter)) return filter.some(filterNamesCodeRole);
+const filterNamesCodeEntity = (filter: QueryFilter): boolean => {
+	if (typeof filter === "string") return filter.includes("$entity");
+	if (Array.isArray(filter)) return filter.some(filterNamesCodeEntity);
 	if (filter === null || typeof filter !== "object") return false;
 
-	return Object.entries(filter).some(([key, value]) => key === "codeRole" || filterNamesCodeRole(value));
+	return Object.entries(filter).some(([key, value]) => key === "entity" || filterNamesCodeEntity(value));
 };
 
-const invariantNamesCodeRole = (inv: Invariant): boolean =>
-	inv.when !== null && filterNamesCodeRole(inv.when) ? true : inv.infer.some(filterNamesCodeRole) || inv.children.some(invariantNamesCodeRole);
+const ruleNamesCodeEntity = (inv: Rule): boolean =>
+	inv.when !== null && filterNamesCodeEntity(inv.when) ? true : inv.infer.some(filterNamesCodeEntity) || inv.children.some(ruleNamesCodeEntity);
 
-const namesCodeRole = (invs: readonly Invariant[]): boolean => invs.some(invariantNamesCodeRole);
+const namesCodeEntity = (invs: readonly Rule[]): boolean => invs.some(ruleNamesCodeEntity);
 
-// The lazy `codeRole` scope: role slug → the project-wide classified pieces.
+// The lazy `entity` scope: entity slug → the project-wide classified pieces.
 // Defined as a getter so the whole-project scan runs only when a filter reads
 // it, and memoised in the closure so it runs once per file.
-const defineCodeRole = (facts: object, build: () => Record<string, Candidate[]>): void => {
+const defineCodeEntity = (facts: object, build: () => Record<string, Candidate[]>): void => {
 	let cached: Record<string, Candidate[]> | null = null;
-	Object.defineProperty(facts, "codeRole", {
+	Object.defineProperty(facts, "entity", {
 		enumerable: true,
 		configurable: true,
 		get: () => (cached ??= build()),
@@ -58,32 +58,32 @@ const checkFile = (...args: [abs: string, arch: Arch, project: Project, repoFile
 	// 1. LOAD → FACTS: candidates once, facets attached, the file's fact set.
 	const { ctx, candidates, fileFacts } = collectFacts(abs, arch, project, repoFiles, dedupe);
 
-	// 2. ROLES: classify, then fill the two fields that need the classification.
-	const { present, roleCtx, candidates: withRoles } = classifyRoles(candidates, arch.codeRoles ?? {}, arch, fileFacts);
-	ctx.roles = present;
-	ctx.roleCtx = roleCtx;
-	// `c.file` is the snapshot every candidate carries, and roles are known only
+	// 2. ENTITYS: classify, then fill the two fields that need the classification.
+	const { present, entityCtx, candidates: withEntities } = classifyEntities(candidates, arch.entities ?? {}, arch, fileFacts);
+	ctx.entities = present;
+	ctx.entityCtx = entityCtx;
+	// `c.file` is the snapshot every candidate carries, and entities are known only
 	// now: filling them here keeps "the file this piece sits in" complete instead
 	// of a copy that silently lacks the one field a rule asks about.
-	fileFacts.roles = [...new Set<string>(present)];
-	// File facts (candidates attached) — the invariants' filter target.
+	fileFacts.entities = [...new Set<string>(present)];
+	// File facts (candidates attached) — the rules' filter target.
 	// `repoFiles` travels with the facts: an edge's module is a repo FILE or a
 	// library SPECIFIER, and the file list is the one place that tells them apart.
-	ctx.facts = { ...fileFacts, candidates: withRoles, roles: [...new Set(present)], repoFiles };
-	// The project-wide role index serves two things, both lazy: the `codeRole`
+	ctx.facts = { ...fileFacts, candidates: withEntities, entities: [...new Set(present)], repoFiles };
+	// The project-wide entity index serves two things, both lazy: the `entity`
 		// scope a filter can navigate, and the objects resolution resolves against.
-		if (namesCodeRole(arch.invariants)) defineCodeRole(ctx.facts, () => codeRoleScope(projectRoleIndex(project, arch, repoFiles)));
-		ctx.objectsFor = (slugs) => objectsFor(projectRoleIndex(project, arch, repoFiles), slugs);
+		if (namesCodeEntity(arch.rules)) defineCodeEntity(ctx.facts, () => entityScope(projectEntityIndex(project, arch, repoFiles)));
+		ctx.objectsFor = (slugs) => objectsFor(projectEntityIndex(project, arch, repoFiles), slugs);
 	const out: Finding[] = [];
-	// 3. ROLE HOMES: every candidate must fit its role's declared home.
-	checkRoleHomes(withRoles, ctx, arch, out);
-	// 4. UNROLED: the pieces no role describes, and the file nothing describes.
-	checkUnroled(withRoles, { present, ctx, arch, project, repoFiles, out });
+	// 3. ENTITY HOMES: every candidate must fit its entity's declared home.
+	checkEntityHomes(withEntities, ctx, arch, out);
+	// 4. UNCLASSIFIED: the pieces no entity describes, and the file nothing describes.
+	checkUnclassified(withEntities, { present, ctx, arch, project, repoFiles, out });
 	// 5. STRUCTURE: the node tree, then the built-in structure rule (kind +
-	// declaration), then the invariants.
+	// declaration), then the rules.
 	checkTree(ctx.rel, arch, out, findingFrom, ctx.facts, ctx.repoFiles);
 	checkFinally(ctx, arch, out, findingFrom);
-	checkInvariants(arch.invariants, ctx, out, findingFrom, dedupe);
+	checkRules(arch.rules, ctx, out, findingFrom, dedupe);
 
 	return out;
 };

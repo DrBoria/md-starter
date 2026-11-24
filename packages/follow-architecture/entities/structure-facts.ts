@@ -10,7 +10,7 @@ type StructureFacts = {
 	dest?: string | null;
 	duplicate?: string | null;
 	homeHere?: string[];
-	roles?: string[];
+	entities?: string[];
 	held?: string[];
 	named?: string;
 	seen?: string;

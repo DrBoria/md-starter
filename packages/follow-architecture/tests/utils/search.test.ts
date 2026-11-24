@@ -5,7 +5,7 @@ import { matchesText } from "../../utils/search";
 // `if (!needle) return true; return haystack.includes(needle)`: an EMPTY needle
 // is "no filter", so every row stays. The TS rewrite inverted that case (the
 // `!needle` refusal fired first), which emptied every filtered list on first
-// paint — the graph's role list showed 0 rows until the reader typed.
+// paint — the graph's entity list showed 0 rows until the reader typed.
 
 describe("matchesText", () => {
 	it("an EMPTY needle admits every haystack — a string, null and undefined", () => {

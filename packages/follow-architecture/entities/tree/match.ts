@@ -111,8 +111,8 @@ const deepestMatch = (relPath: string, arch: Arch): NodeMatch | null => {
 const placeholderPositions = (arch: Arch): Record<string, number> => {
 	const pos: Record<string, number> = {};
 	const globs: string[] = [];
-	for (const role of Object.values(arch.codeRoles)) {
-		for (const entry of Object.values(role.actions).flatMap((a) => a.where ?? [])) {
+	for (const entity of Object.values(arch.entities)) {
+		for (const entry of Object.values(entity.actions).flatMap((a) => a.where ?? [])) {
 			if (entry.type === "glob" && entry.glob != null) globs.push(entry.glob);
 		}
 	}

@@ -2,8 +2,8 @@
 
 // A TYPED FIELD is one mechanism: a record's field is read as plain data, and
 // only the value of the expected shape is kept — anything else is nothing. A
-// report template's string fields are read this way (`invariants/index`); a
-// scope accessor's `scope` is read this way (`code-roles/roles`). The walk is
+// report template's string fields are read this way (`rules/index`); a
+// scope accessor's `scope` is read this way (`code-entities/entities`). The walk is
 // the same — read, qualify, keep or drop — so it lives here once. What the
 // field IS and which shape qualifies is the caller's own.
 

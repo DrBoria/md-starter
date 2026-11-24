@@ -12,7 +12,7 @@
 import type { AccessGraph } from "./graph";
 import type { EnrichedFinding } from "./finding";
 import type { FileTreeEntry } from "./file-tree";
-import type { InvariantSummary, NodeSummary, RoleSummary } from "./summaries";
+import type { RuleSummary, NodeSummary, EntitySummary } from "./summaries";
 
 // One counted group: a key and how many findings carry it.
 type CountGroup = { key: string; count: number };
@@ -30,8 +30,8 @@ type OverviewStats = {
 	nodes: number;
 	folders: number;
 	fileNodes: number;
-	roles: number;
-	invariants: number;
+	entities: number;
+	rules: number;
 	findings: number;
 	filesWithFindings: number;
 	edges: number;
@@ -43,11 +43,11 @@ type OverviewData = {
 	stats: OverviewStats;
 	nodes: NodeSummary[];
 	access: AccessGraph;
-	roles: RoleSummary[];
-	invariants: InvariantSummary[];
+	entities: EntitySummary[];
+	rules: RuleSummary[];
 	findings: EnrichedFinding[];
 	fileTree: FileTreeEntry;
-	groups: { byCategory: CountGroup[]; byInvariant: CountGroup[]; byNode: CountGroup[] };
+	groups: { byCategory: CountGroup[]; byRule: CountGroup[]; byNode: CountGroup[] };
 };
 
 export type { CountGroup, OverviewMeta, OverviewStats, OverviewData };

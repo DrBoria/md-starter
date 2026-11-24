@@ -3,7 +3,7 @@ import { buildGraph, edgeLines, COL } from "../../report/user-report/src/utils/l
 
 // The canvas must stay readable: a label is drawn ABOVE or BELOW its own arrow,
 // and it may never sit on a box, on another arrow, or on another label. These
-// are the invariants the placement search exists to satisfy — measured with the
+// are the rules the placement search exists to satisfy — measured with the
 // same `edgeLines` the renderer draws, so a label can never be narrower in the
 // layout than it is on screen.
 

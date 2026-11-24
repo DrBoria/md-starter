@@ -5,8 +5,8 @@ import * as path from "node:path";
 import { pipe, map, filter, flatMap } from "remeda";
 
 import { buildTree, matchers } from "./entities/tree";
-import { normalizeCodeRoles } from "./code-roles/roles";
-import { normalizeInvariant } from "./invariants/normalize";
+import { normalizeEntities } from "./code-entities/entities";
+import { normalizeRule } from "./rules/normalize";
 import { normalizeAliases } from "./aliases";
 import { checkFile } from "./pipeline";
 import { DEFAULT_EXTS, DEFAULT_IGNORE_DIRS } from "./utils/pattern";
@@ -18,7 +18,8 @@ import { toRel } from "./utils/imports";
 import { collectFiles } from "./utils/files";
 import { parseArgs } from "./args";
 import { keyedDefs } from "./utils/keyed";
-import { isObj } from "./utils/field";
+import { isObj, type FieldValue } from "./utils/field";
+import { SCHEMA } from "./entities/schema";
 import * as configError from "./report/configErrors";
 import * as yaml from "js-yaml";
 import type { Project } from "ts-morph";
@@ -36,14 +37,14 @@ const writeOverview = writeRaw;
 // tree builder reads.
 const nodesOf = (raw: RawArch): RawNode[] => keyedDefs(raw.nodes).filter((n): n is RawNode => n != null);
 
-// Every invariant id must be unique, and every role a node names must exist —
-// a typo would otherwise give a home to a role nothing ever infers.
-const checkBuilt = (arch: Pick<Arch, "invariants" | "codeRoles" | "nodes">): void => {
-	const ids = arch.invariants.map((i) => i.id);
-	if (new Set(ids).size !== ids.length) throw configError.duplicateInvariantIds(ids);
-	const known = new Set(Object.keys(arch.codeRoles));
-	for (const role of Object.keys(arch.nodes.roleHomes)) {
-		if (!known.has(role)) throw configError.nodeRoleUnknown(role);
+// Every rule id must be unique, and every entity a node names must exist —
+// a typo would otherwise give a home to an entity nothing ever infers.
+const checkBuilt = (arch: Pick<Arch, "rules" | "entities" | "nodes">): void => {
+	const ids = arch.rules.map((i) => i.id);
+	if (new Set(ids).size !== ids.length) throw configError.duplicateRuleIds(ids);
+	const known = new Set(Object.keys(arch.entities));
+	for (const entity of Object.keys(arch.nodes.entityHomes)) {
+		if (!known.has(entity)) throw configError.nodeEntityUnknown(entity);
 	}
 };
 
@@ -51,19 +52,54 @@ const checkBuilt = (arch: Pick<Arch, "invariants" | "codeRoles" | "nodes">): voi
 // optional. The rule's options bag carries the same sections beside the tool's
 // own keys, so it is accepted too — the normalizers validate every section and
 // ignore what is not theirs.
-type ArchSections = Pick<RawArch, "nodes" | "codeRoles" | "invariants" | "aliases" | "report">;
+type ArchSections = Pick<RawArch, "nodes" | "entities" | "rules" | "aliases" | "report">;
+
+// The tool's own option keys travel in the same bag as the architecture
+// sections (the ESLint rule hands both). They are not sections, and are not
+// shown in the section dictionary.
+const TOOL_KEYS = new Set<string>(["config", "configs", "include", "exts", "similarity", "ignoreDirs", "ignores", "exportPath", "file", "report"]);
+
+// Old vocabulary is rejected BY NAME — the reader is shown the sections and
+// their meanings, never a guess at what an old key used to mean. `role` on a
+// node or in a `where` entry, `codeRole` as a filter key, and `$codeRole` as a
+// reference are all caught here, before any normalizer can silently ignore them.
+const walkVocabulary = (value: FieldValue): void => {
+	if (typeof value === "string") {
+		if (value.includes("$codeRole")) throw configError.legacyReference({ ref: "$codeRole" });
+		return;
+	}
+	if (Array.isArray(value)) {
+		for (const item of value) walkVocabulary(item);
+		return;
+	}
+	if (!isObj(value)) return;
+	for (const [key, item] of Object.entries(value)) {
+		if (key === "role") throw configError.legacyRoleKey();
+		if (key === "codeRole") throw configError.legacyFilterKey();
+		walkVocabulary(item);
+	}
+};
+
+const assertCurrentVocabulary = (raw: RawArch): void => {
+	for (const key of Object.keys(raw)) {
+		if (SCHEMA.top.includes(key) || TOOL_KEYS.has(key)) continue;
+		throw configError.unknownTopKey({ key });
+	}
+	walkVocabulary(raw as unknown as FieldValue);
+};
 
 const buildArchitecture = (raw: ArchSections | null | undefined): Arch => {
 	if (!isObj(raw)) throw configError.notAnObject();
 	const config: RawArch = raw;
+	assertCurrentVocabulary(config);
 	if (!nodesOf(config).length) throw configError.withoutNodes();
-	const codeRoles = config.codeRoles ? normalizeCodeRoles(config.codeRoles) : {};
+	const entities = config.entities ? normalizeEntities(config.entities) : {};
 	const tree = buildTree(config.nodes);
-	const invariants = pipe(config.invariants ?? [], map((i) => normalizeInvariant(i, new Set(Object.keys(codeRoles)))));
+	const rules = pipe(config.rules ?? [], map((i) => normalizeRule(i, new Set(Object.keys(entities)))));
 	const arch: Arch = {
 		nodes: tree,
-		codeRoles,
-		invariants,
+		entities,
+		rules,
 		aliases: normalizeAliases(config.aliases ?? {}),
 		// The config as written, for consumers that show it back (the overview).
 		raw: config,

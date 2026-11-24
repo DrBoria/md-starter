@@ -1,7 +1,7 @@
 "use strict";
 
 // THE finding contract — the ONE description of what a check produces and what
-// the producer callback looks like. Every checker (`nodes`, `invariants`, the
+// the producer callback looks like. Every checker (`nodes`, `rules`, the
 // pipeline) appends to the same list through the same callback; the report
 // reads the bags. A finding is an opaque bag of plain data — this module only
 // names its shape, never its wording.
@@ -15,7 +15,7 @@ type Finding = Record<string, FieldValue>;
 
 // What a checker states about one finding: its report (a sentence or a spec),
 // the line it sits on, optional evidence, and an optional dedupe key. The legacy
-// flat spelling (`message`/`fix`/`role` directly on the item) still reads, so a
+// flat spelling (`message`/`fix`/`entity` directly on the item) still reads, so a
 // producer that has not migrated to `report` keeps working.
 type FindingItem = {
 	key?: string | null;
@@ -24,7 +24,7 @@ type FindingItem = {
 	data?: FieldValue;
 	message?: string | null;
 	fix?: string | null;
-	role?: string | null;
+	entity?: string | null;
 };
 
 // The 5-position producer, declared as a tuple-rest so the arity is preserved

@@ -16,8 +16,8 @@ export const theme = {
 		textFaint: "#6b7788",
 		accent: "#6ea8fe",
 		structure: "#f0a35e",
-		codeRole: "#b48ef0",
-		invariant: "#56c8a8",
+		entity: "#b48ef0",
+		rule: "#56c8a8",
 		danger: "#ff6b6b",
 		ok: "#4ade80",
 		warn: "#fbbf24",
@@ -56,8 +56,8 @@ export const kindColors = (kinds: readonly string[] = []): Record<string, string
 
 const CATEGORY_COLORS: Record<string, string> = {
 	structure: theme.color.structure,
-	codeRole: theme.color.codeRole,
-	invariant: theme.color.invariant,
+	entity: theme.color.entity,
+	rule: theme.color.rule,
 };
 
 export const categoryColor = (category: string): string => CATEGORY_COLORS[category] ?? theme.color.accent;

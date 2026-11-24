@@ -14,7 +14,7 @@ type Violation = {
 	fix?: string | null;
 	ask?: string | null;
 	kind?: string;
-	role?: string | null;
+	entity?: string | null;
 	names?: string[];
 	where?: string | null;
 	owning?: string | null;

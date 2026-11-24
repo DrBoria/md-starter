@@ -1,31 +1,31 @@
 "use strict";
 
 // The findings screen's reads: the search (over EVERYTHING the report knows
-// about a finding), the category/invariant filter, and the URL selection with
+// about a finding), the category/rule filter, and the URL selection with
 // the per-place `n` index. Split from the screen so each is a named decision.
 
 import type { EnrichedFinding } from "../../../../entities/overview/finding";
 import type { ScreenParams } from "./contract";
 
 // The search reads EVERYTHING the report knows about a finding — message, fix,
-// plan, roles, rule conditions — not a hand-picked subset: a symbol must not be
+// plan, entities, rule conditions — not a hand-picked subset: a symbol must not be
 // "not found" while the finding about it is on screen.
 const haystacksOf = (findings: readonly EnrichedFinding[]): string[] => findings.map((f) => JSON.stringify(f).toLowerCase());
 
-// Does a finding pass the category and invariant filters?
-const passesFilter = (f: EnrichedFinding, invariantFilter: string | null, category: string): boolean => {
-	if (invariantFilter && f.invariant !== invariantFilter) return false;
+// Does a finding pass the category and rule filters?
+const passesFilter = (f: EnrichedFinding, ruleFilter: string | null, category: string): boolean => {
+	if (ruleFilter && f.rule !== ruleFilter) return false;
 	return category === "all" || f.category === category;
 };
 
 // The filtered list: the needle over the haystacks, plus the two filters.
-const filteredOf = (ask: { findings: readonly EnrichedFinding[]; haystacks: readonly string[]; needle: string; invariantFilter: string | null; category: string }): EnrichedFinding[] => {
-	const { findings, haystacks, needle, invariantFilter, category } = ask;
-	if (!needle) return findings.filter((f) => passesFilter(f, invariantFilter, category));
+const filteredOf = (ask: { findings: readonly EnrichedFinding[]; haystacks: readonly string[]; needle: string; ruleFilter: string | null; category: string }): EnrichedFinding[] => {
+	const { findings, haystacks, needle, ruleFilter, category } = ask;
+	if (!needle) return findings.filter((f) => passesFilter(f, ruleFilter, category));
 	const out: EnrichedFinding[] = [];
 	for (let i = 0; i < findings.length; i += 1) {
 		const f = findings[i];
-		if (passesFilter(f, invariantFilter, category) && haystacks[i].includes(needle)) out.push(f);
+		if (passesFilter(f, ruleFilter, category) && haystacks[i].includes(needle)) out.push(f);
 	}
 	return out;
 };

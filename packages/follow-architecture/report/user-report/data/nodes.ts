@@ -3,8 +3,8 @@
 // Node summaries for the overview: every declared folder/file node with its
 // resolved paths, allowed children, and the real files that land in it.
 //
-// A node is STRUCTURE only: a folder, and the children it allows. Its `role:`
-// children are what give a codeRole a home, so they are shown here.
+// A node is STRUCTURE only: a folder, and the children it allows. Its `entity:`
+// children are what give an entity a home, so they are shown here.
 
 import * as path from "node:path";
 import { deepestMatch } from "../../../entities/tree";
@@ -23,8 +23,8 @@ const rawList = (raw: Arch["raw"]["nodes"]): RawNode[] => keyedDefs(raw).filter(
 const childName = (c: RawChild): string => {
 	if (typeof c === "string") return c;
 	const base = c.node ? `→ ${c.node}` : c.name ?? JSON.stringify(c);
-	const roles = toList(c.role).filter((r): r is string => typeof r === "string");
-	return roles.length ? `${base} → ${roles.join(", ")}` : base;
+	const entities = toList(c.entity).filter((r): r is string => typeof r === "string");
+	return entities.length ? `${base} → ${entities.join(", ")}` : base;
 };
 
 // Files that land in a folder which failed its node's `required` children are
@@ -63,12 +63,12 @@ const nodeSummary = (n: ArchNode, raw: RawNode, owned: string[], repoRoot: strin
 	lineCount: owned.reduce((sum, rel) => sum + lineCount(path.join(repoRoot, rel)), 0),
 	exampleFile: owned[0] ?? null,
 	sample: owned[0] ? { file: owned[0], ...snippet(path.join(repoRoot, owned[0]), 1, { max: 12 }) } : null,
-	roles: [],
+	entities: [],
 });
 
-// Which code roles this node gives a home to: its own `role:` children.
-const rolesOfNode = (slug: string, arch: Arch): string[] =>
-	Object.keys(arch.nodes.roleHomes).filter((role) => arch.nodes.roleHomes[role].some((h) => h.node === slug));
+// Which code entities this node gives a home to: its own `entity:` children.
+const entitiesOfNode = (slug: string, arch: Arch): string[] =>
+	Object.keys(arch.nodes.entityHomes).filter((entity) => arch.nodes.entityHomes[entity].some((h) => h.node === slug));
 
 const buildNodes = (args: { arch: Arch; files: readonly string[]; repoRoot: string }): { nodes: NodeSummary[] } => {
 	const { arch, files, repoRoot } = args;
@@ -79,7 +79,7 @@ const buildNodes = (args: { arch: Arch; files: readonly string[]; repoRoot: stri
 		const raw = rawBySlug.get(n.slug) ?? { name: n.name };
 		const owned = (landings.get(n.slug) ?? []).sort();
 		const summary = nodeSummary(n, raw, owned, repoRoot);
-		summary.roles = rolesOfNode(n.slug, arch);
+		summary.entities = entitiesOfNode(n.slug, arch);
 		return summary;
 	});
 

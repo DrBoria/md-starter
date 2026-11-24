@@ -2,7 +2,7 @@
 
 // Class entities: members, decorators, base class, implemented interfaces and
 // constructor parameters. That is what makes an Angular component / Nest
-// injectable / TypeORM entity expressible as a code role at all — and equally a
+// injectable / TypeORM entity expressible as a code entity at all — and equally a
 // plain model. The engine knows nothing about what `@Component` means.
 
 import { type ClassDeclaration, type ClassExpression } from "ts-morph";

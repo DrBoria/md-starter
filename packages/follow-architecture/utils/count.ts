@@ -2,7 +2,7 @@
 
 // A COUNTED GROUP is one mechanism: items arrive with a key, and the answer is
 // how many carry each key, most frequent first. The overview groups findings by
-// category / invariant / node (`data/collect`); any consumer that counts a list
+// category / rule / node (`data/collect`); any consumer that counts a list
 // by a key asks the same question. The walk lives here once; what the key MEANS
 // is the caller's own.
 

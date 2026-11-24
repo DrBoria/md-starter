@@ -12,13 +12,13 @@ import type { FileContext } from "../../entities/context";
 import type { Violation } from "./violation";
 import type { RelationToken as SharedToken } from "../../entities/token";
 
-// A group of refusals that share one decision: same kind, same target role,
+// A group of refusals that share one decision: same kind, same target entity,
 // same what-was-done. The lines and pieces accumulate as edges join.
 type RelationGroup = {
 	kind: string;
 	targetNode: string;
-	allowedRoles: string[];
-	sameRoles: string[];
+	allowedEntities: string[];
+	sameEntities: string[];
 	via: string[];
 	route: string | null;
 	dest: string | null;
@@ -27,7 +27,7 @@ type RelationGroup = {
 	path: string | null;
 	pieces: Map<string, string | null>;
 	piece: string | null;
-	pieceRole: string | null;
+	pieceEntity: string | null;
 	silent: boolean;
 	filtered: boolean;
 	self: boolean;
@@ -40,49 +40,49 @@ type RelationGroup = {
 // partial). `scope` is a reader-side flag the producer never sets.
 type RelationToken = Required<Pick<SharedToken, "code" | "via">> & {
 	fact: QueryFilter | null;
-	subject: Pick<Required<NonNullable<SharedToken["subject"]>>, "pieces" | "roles" | "plural">;
+	subject: Pick<Required<NonNullable<SharedToken["subject"]>>, "pieces" | "entities" | "plural">;
 	why: Required<NonNullable<SharedToken["why"]>>;
 };
 
-// The owner role of a state-changing relation's target — the report names it.
-const ownerRoleOf = (g: RelationGroup, arch: Arch): string | null => {
+// The owner entity of a state-changing relation's target — the report names it.
+const ownerEntityOf = (g: RelationGroup, arch: Arch): string | null => {
 	if (!changesState(g.kind)) return null;
 	const owner = deepestMatch(String(g.path ?? ""), arch)?.node ?? null;
 
-	return (owner?.roles ?? []).filter(Boolean)[0] ?? null;
+	return (owner?.entities ?? []).filter(Boolean)[0] ?? null;
 };
 
-// The fact with the owner role attached — the report names it. A fact that is
+// The fact with the owner entity attached — the report names it. A fact that is
 // not a record carries nothing to attach to.
-const factWithOwner = (g: RelationGroup, ownerRole: string | null): QueryFilter | null => {
+const factWithOwner = (g: RelationGroup, ownerEntity: string | null): QueryFilter | null => {
 	if (!g.fact || typeof g.fact !== "object" || Array.isArray(g.fact)) return null;
 
-	return { ...g.fact, ownerRole };
+	return { ...g.fact, ownerEntity };
 };
 
-// Why the relation is refused: nothing allows it, some roles do, or nobody may.
+// Why the relation is refused: nothing allows it, some entities do, or nobody may.
 const whyCodeOf = (g: RelationGroup): string => {
 	if (g.silent) return "silent";
 
-	return g.allowedRoles.length ? "allowed" : "nobody";
+	return g.allowedEntities.length ? "allowed" : "nobody";
 };
 
-const tokenOf = (g: RelationGroup, arch: Arch, fileRoles: readonly string[]): RelationToken => {
+const tokenOf = (g: RelationGroup, arch: Arch, fileEntities: readonly string[]): RelationToken => {
 	const names = [...g.pieces.keys()];
-	const roles = [...new Set([...g.pieces.values()].filter((r): r is string => Boolean(r)))];
-	const ownerRole = ownerRoleOf(g, arch);
+	const entities = [...new Set([...g.pieces.values()].filter((r): r is string => Boolean(r)))];
+	const ownerEntity = ownerEntityOf(g, arch);
 
 	return {
 		code: "relation.forbidden",
-		fact: factWithOwner(g, ownerRole),
-		subject: { pieces: names, roles: names.length ? roles : [...fileRoles], plural: names.length > 1 },
+		fact: factWithOwner(g, ownerEntity),
+		subject: { pieces: names, entities: names.length ? entities : [...fileEntities], plural: names.length > 1 },
 		// The route the architecture DOES allow to the same code, if it names one.
 		via: g.via?.[0] ?? g.route ?? null,
 		why: {
 			code: whyCodeOf(g),
-			roles: g.allowedRoles,
+			entities: g.allowedEntities,
 			// The ones the rule limits to the SAME feature instance.
-			sameRoles: g.sameRoles,
+			sameEntities: g.sameEntities,
 			self: Boolean(g.self),
 			outward: Boolean(g.filtered),
 			targetNode: g.targetNode ?? null,
@@ -97,12 +97,12 @@ const tokenOf = (g: RelationGroup, arch: Arch, fileRoles: readonly string[]): Re
 const relationFix = (g: RelationGroup, token: RelationToken): { code: string; fix: string } => {
 	const target = `\`${g.path ?? g.targetNode}\``;
 	const kind = g.kind;
-	const roles = token.why.roles;
+	const entities = token.why.entities;
 	// The call itself is fine; the VALUE it was given is what the `except` refused.
 	if (token.why.outward) {
 		return { code: "rewrite", fix: `Keep this \`${kind}\` of ${target} and change what it is given: the rule's \`except\` refuses that value.` };
 	}
-	if (!roles.length) {
+	if (!entities.length) {
 		// Nothing declares who may do it — or nobody may: either way the line is the
 		// thing that goes, and saying so is the whole advice.
 		return {
@@ -110,17 +110,17 @@ const relationFix = (g: RelationGroup, token: RelationToken): { code: string; fi
 			fix: `Delete this \`${kind}\` of ${target}: no code in this architecture is allowed to reach \`${g.targetNode}\` that way, so the line cannot be made legal where it stands.`,
 		};
 	}
-	const who = roles.map((r) => `\`${r}\``).join(", ");
+	const who = entities.map((r) => `\`${r}\``).join(", ");
 
 	return {
 		code: "remove",
-		fix: `Delete this \`${kind}\` of ${target}, or do it from ${who} — that is the only code that may ${kind} it${token.why.sameRoles.length ? ", and only in the same feature instance" : ""}.`,
+		fix: `Delete this \`${kind}\` of ${target}, or do it from ${who} — that is the only code that may ${kind} it${token.why.sameEntities.length ? ", and only in the same feature instance" : ""}.`,
 	};
 };
 
 // One group → one verdict, carried on every line it covers.
 const describeGroup = (g: RelationGroup, ctx: FileContext, arch: Arch, violations: Violation[]): void => {
-	const token = tokenOf(g, arch, ctx.facts?.roles ?? []);
+	const token = tokenOf(g, arch, ctx.facts?.entities ?? []);
 	const text = relationMessage(token, { file: ctx.rel });
 	const lines = [...new Set(g.lines)].sort((a, b) => a - b);
 	// ONE repair per group, carried on every line it covers: a finding without

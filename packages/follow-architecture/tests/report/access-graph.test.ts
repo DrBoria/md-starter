@@ -5,7 +5,7 @@ import { describe, it, expect } from "vitest";
 import { buildAccessGraph } from "../../report/user-report/data/graph";
 
 // The access graph is folder → folder, in the config's own action names. It is
-// derived from `codeRole.actions.<kind>.where`, so nothing here knows what
+// derived from `entity.actions.<kind>.where`, so nothing here knows what
 // `import` or `call` mean — the YAML does.
 
 const node = (slug, path, fileCount = 1) => ({ slug, name: path.split("/").pop(), paths: [path], fileCount, parents: [] });
@@ -20,15 +20,15 @@ const nodes = [
 ];
 
 const where = (...entries) => ({ type: "x", where: entries.map((e) => ({ ...e })) });
-const roleWhere = (nodeSlug) => ({ type: "node", node: nodeSlug });
+const entityWhere = (nodeSlug) => ({ type: "node", node: nodeSlug });
 
-// Where a role lives is the TREE's business: a node child declares `role:`. The
+// Where an entity lives is the TREE's business: a node child declares `entity:`. The
 // fixtures state the homes once, in `homes`, and derive the same index the
-// engine builds — a role itself carries no location.
+// engine builds — an entity itself carries no location.
 const treeOf = (homes, nodeList) => ({
-	roleHomes: Object.fromEntries(
-		Object.entries(homes).map(([role, slugs]) => [
-			role,
+	entityHomes: Object.fromEntries(
+		Object.entries(homes).map(([entity, slugs]) => [
+			entity,
 			slugs.map((slug) => {
 				const path = nodeList.find((n) => n.slug === slug).paths[0];
 				return { template: /\.[A-Za-z0-9]+$/.test(path) ? path : `${path}/**`, node: slug };
@@ -39,16 +39,16 @@ const treeOf = (homes, nodeList) => ({
 
 const arch = {
 	nodes: treeOf({ storeModel: ["store", "root-store"], action: ["actions"] }, nodes),
-	codeRoles: {
+	entities: {
 		storeModel: {
 			actions: {
-				import: where({ type: "role", role: "storeModel" }, { type: "role", role: "action", same: true }, roleWhere("test")),
+				import: where({ type: "entity", entity: "storeModel" }, { type: "entity", entity: "action", same: true }, entityWhere("test")),
 			},
 		},
 		action: {
 			actions: {
-				call: where({ type: "role", role: "action" }, { type: "role", role: "storeModel" }),
-				mutate: where({ type: "role", role: "action" }),
+				call: where({ type: "entity", entity: "action" }, { type: "entity", entity: "storeModel" }),
+				mutate: where({ type: "entity", entity: "action" }),
 			},
 		},
 	},
@@ -58,13 +58,13 @@ describe("buildAccessGraph", () => {
 	const graph = buildAccessGraph({ arch, nodes, findings: [] });
 
 	it("lists the whole relation vocabulary, then any name the config invented", () => {
-		// A button per relation the engine can see: a kind no role mentions still
+		// A button per relation the engine can see: a kind no entity mentions still
 		// gets one, because "no rule" is a fact about the architecture (nobody may
 		// do it), not a gap in the picture.
 		expect(graph.kinds).toEqual(["import", "export", "declare", "call", "mutate", "assign", "read", "typeImport"]);
 	});
 
-	it("draws folder → folder arrows for role entries, pointing at the code that imports", () => {
+	it("draws folder → folder arrows for entity entries, pointing at the code that imports", () => {
 		const imports = graph.edges.filter((e) => e.kind === "import").map((e) => `${e.fromPath}->${e.toPath}`);
 		expect(imports).toContain("apps/backend/{kebab-case}/store.ts->apps/backend/{kebab-case}/actions");
 	});
@@ -95,7 +95,7 @@ describe("buildAccessGraph", () => {
 		const withGlob = buildAccessGraph({
 			arch: {
 				nodes: treeOf({ x: ["store"] }, nodes),
-				codeRoles: { x: { actions: { import: where({ type: "glob", glob: "src/**" }) } } },
+				entities: { x: { actions: { import: where({ type: "glob", glob: "src/**" }) } } },
 			},
 			nodes,
 			findings: [],
@@ -111,26 +111,26 @@ describe("buildAccessGraph", () => {
 		expect(g.violations[0]).toMatchObject({ kind: "import", from: "feature", to: "store", file: "a.ts" });
 	});
 
-	it("a role box is titled by its NAME even when the tree names no home", () => {
-		// `action` has a home; a role with none used to be titled "(no declared
-		// place)" — the reader could not tell WHICH role the box was. Now the name
+	it("an entity box is titled by its NAME even when the tree names no home", () => {
+		// `action` has a home; an entity with none used to be titled "(no declared
+		// place)" — the reader could not tell WHICH entity the box was. Now the name
 		// is the title and the absence of a home is a note on its own line.
 		const withHomeless = buildAccessGraph({
 			arch: {
 				nodes: treeOf({ storeModel: ["store"] }, nodes),
-				codeRoles: {
-					storeModel: { name: "store model", actions: { import: where({ type: "role", role: "helper" }) } },
+				entities: {
+					storeModel: { name: "store model", actions: { import: where({ type: "entity", entity: "helper" }) } },
 					helper: { name: "helper" },
 				},
 			},
 			nodes,
 			findings: [],
 		});
-		const helper = withHomeless.roleNodes.find((n) => n.slug === "helper");
+		const helper = withHomeless.entityNodes.find((n) => n.slug === "helper");
 		expect(helper.name).toBe("helper");
 		expect(helper.paths).toEqual([]);
 		expect(helper.note).toMatch(/no home/);
-		const store = withHomeless.roleNodes.find((n) => n.slug === "storeModel");
+		const store = withHomeless.entityNodes.find((n) => n.slug === "storeModel");
 		expect(store.note).toBeNull();
 		expect(store.paths.length).toBeGreaterThan(0);
 	});
@@ -141,12 +141,12 @@ describe("arrow direction and cycles", () => {
 	const nodes2 = [node("root", "apps/backend/store.ts"), node("store", "apps/backend/{kebab-case}/store.ts"), node("actions", "apps/backend/{kebab-case}/actions")];
 	const arch2 = {
 		nodes: treeOf({ store: ["store", "root"], actions: ["actions"] }, nodes2),
-		codeRoles: {
+		entities: {
 			store: {
 				// "a store may import a store" — textually both directions
-				actions: { import: where({ type: "role", role: "store" }) },
+				actions: { import: where({ type: "entity", entity: "store" }) },
 			},
-			actions: { actions: { import: where(roleWhere("store")) } },
+			actions: { actions: { import: where(entityWhere("store")) } },
 		},
 	};
 
@@ -163,8 +163,8 @@ describe("arrow direction and cycles", () => {
 		const nodes3 = [node("store", "apps/{kebab-case}/store.ts"), node("controller", "apps/{kebab-case}/controller.ts")];
 		const arch = {
 			nodes: treeOf({ store: ["store"], orchestrator: ["controller"] }, nodes3),
-			codeRoles: {
-				store: { actions: { call: where({ type: "role", role: "orchestrator" }) } },
+			entities: {
+				store: { actions: { call: where({ type: "entity", entity: "orchestrator" }) } },
 				orchestrator: {},
 			},
 		};
@@ -176,10 +176,10 @@ describe("arrow direction and cycles", () => {
 		expect(call.actor).toBe("controller");
 	});
 
-	it("attributes an edge to the role that owns the folder it leaves", () => {
+	it("attributes an edge to the entity that owns the folder it leaves", () => {
 		const g = buildAccessGraph({ arch: arch2, nodes: nodes2, findings: [] });
 		const fromActions = g.edges.find((e) => e.from === "actions");
-		expect(fromActions.fromRoles).toEqual(["actions"]);
+		expect(fromActions.fromEntities).toEqual(["actions"]);
 	});
 });
 
@@ -189,11 +189,11 @@ describe("one line per action", () => {
 		const b = { slug: "actions", name: "actions", paths: ["src/actions"], fileCount: 1, parents: [] };
 		const arch = {
 			nodes: treeOf({ store: ["store"], actions: ["actions"] }, [a, b]),
-			codeRoles: {
+			entities: {
 				store: {
 					actions: {
-						import: where({ type: "role", role: "actions" }),
-						mutate: where({ type: "role", role: "actions" }),
+						import: where({ type: "entity", entity: "actions" }),
+						mutate: where({ type: "entity", entity: "actions" }),
 					},
 				},
 				actions: {},
@@ -222,10 +222,10 @@ describe("`same: true` — the store that repeats and the store that does not", 
 	];
 	const arch = {
 		nodes: treeOf({ storeModel: ["store", "root-store"], action: ["actions"], orchestrator: ["controller"] }, nodes),
-		codeRoles: {
+		entities: {
 			storeModel: {
 				actions: {
-					import: where({ type: "role", role: "storeModel" }, { type: "role", role: "action", same: true }, { type: "role", role: "orchestrator", same: true }),
+					import: where({ type: "entity", entity: "storeModel" }, { type: "entity", entity: "action", same: true }, { type: "entity", entity: "orchestrator", same: true }),
 				},
 			},
 			action: {},
@@ -255,12 +255,12 @@ describe("`via: import` — how the code is reached", () => {
 	const nodes = [n("store", "src/{kebab-case}/store.ts"), n("actions", "src/{kebab-case}/actions"), n("controller", "src/{kebab-case}/controller.ts")];
 	const arch = {
 		nodes: treeOf({ storeModel: ["store"], action: ["actions"], orchestrator: ["controller"] }, nodes),
-		codeRoles: {
+		entities: {
 			storeModel: {
 				actions: {
 					call: {
 						// the action walks the tree, the controller holds the store from an import
-						where: [{ type: "role", role: "action", same: true }, { type: "role", role: "orchestrator", same: true, via: "import" }],
+						where: [{ type: "entity", entity: "action", same: true }, { type: "entity", entity: "orchestrator", same: true, via: "import" }],
 						scopeAccess: [{ scope: "function", segments: ["getRoot"] }],
 					},
 				},

@@ -10,12 +10,12 @@ import { buildArchitecture } from "../../main";
 import { similarNodes } from "../../nodes/similar";
 import { createTsProject } from "../../entities/ast";
 
-// Similarity is measured in ROLES, never in file names: two folders holding the
+// Similarity is measured in ENTITYS, never in file names: two folders holding the
 // same kind of code score the same whatever the files are called. A folder can
 // resemble TWO entities at once — then both are offered ("here or here"). And an
 // entity that explains only a corner of the folder is not offered at all: a
 // feature's `actions/` folder holds `action` and `orchestrator` code, which are
-// exactly the two roles a `commands` folder declares, so without that guard
+// exactly the two entities a `commands` folder declares, so without that guard
 // every feature offered "move it to `commands`".
 
 const STORE = `
@@ -30,7 +30,7 @@ const METHOD = `export const controller = { refresh(): void {} };`;
 const FN = `export function helper(): void {}`;
 
 const FILES = {
-	// a folder that is NOT at any declared path: 3 of the 4 roles of a feature
+	// a folder that is NOT at any declared path: 3 of the 4 entities of a feature
 	"src/logger/a.ts": STORE,
 	"src/logger/actions/first.ts": ACTION,
 	"src/logger/actions/second.ts": ACTION,
@@ -41,7 +41,7 @@ const FILES = {
 	"apps/backend/logging/actions/first.ts": ACTION,
 	"apps/backend/logging/b.ts": TYPE,
 	// store + type + controller + one more kind of code: the store home declares
-	// two roles and this folder holds four, so it explains only half of it
+	// two entities and this folder holds four, so it explains only half of it
 	"src/mixed/s.ts": STORE,
 	"src/mixed/t.ts": TYPE,
 	"src/mixed/c.ts": METHOD,
@@ -50,7 +50,7 @@ const FILES = {
 	"src/helpers/one.ts": `export const twice = (n: number): number => n * 2;`,
 };
 
-const ROLES = [
+const ENTITYS = [
 	{ slug: "storeModel", infer: [{ kind: { own: { is: { equals: "VariableDeclaration" } } } }] },
 	{ slug: "action", infer: [{ assignments: { any: { param: { equals: true } } } }] },
 	{ slug: "sharedTypes", infer: [{ kind: { own: { is: { equals: "TypeAliasDeclaration" } } } }] },
@@ -68,20 +68,20 @@ const NODES = {
 		parent: "backend",
 		children: [{ node: "feature-store" }, { node: "feature-actions" }, { node: "feature-type" }, { node: "feature-controller" }],
 	},
-	"feature-store": { slug: "feature-store", name: "store.ts", parent: "feature", role: "storeModel" },
-	"feature-actions": { slug: "feature-actions", name: "actions", parent: "feature", role: "action", children: ["{kebab-case}.ts"] },
-	"feature-type": { slug: "feature-type", name: "type.ts", parent: "feature", role: "sharedTypes" },
-	"feature-controller": { slug: "feature-controller", name: "controller.ts", parent: "feature", role: "orchestrator" },
+	"feature-store": { slug: "feature-store", name: "store.ts", parent: "feature", entity: "storeModel" },
+	"feature-actions": { slug: "feature-actions", name: "actions", parent: "feature", entity: "action", children: ["{kebab-case}.ts"] },
+	"feature-type": { slug: "feature-type", name: "type.ts", parent: "feature", entity: "sharedTypes" },
+	"feature-controller": { slug: "feature-controller", name: "controller.ts", parent: "feature", entity: "orchestrator" },
 	"packages-store": {
 		slug: "packages-store",
 		name: "packages/store",
 		children: [{ node: "packages-store-model" }, { node: "packages-store-type" }],
 	},
-	"packages-store-model": { slug: "packages-store-model", name: "store.ts", parent: "packages-store", role: "storeModel" },
-	"packages-store-type": { slug: "packages-store-type", name: "type.ts", parent: "packages-store", role: "sharedTypes" },
+	"packages-store-model": { slug: "packages-store-model", name: "store.ts", parent: "packages-store", entity: "storeModel" },
+	"packages-store-type": { slug: "packages-store-type", name: "type.ts", parent: "packages-store", entity: "sharedTypes" },
 };
 
-describe("similarity: a folder is judged by the ROLES its code has", () => {
+describe("similarity: a folder is judged by the ENTITYS its code has", () => {
 	let root;
 	let arch;
 	let ctx;
@@ -93,7 +93,7 @@ describe("similarity: a folder is judged by the ROLES its code has", () => {
 			fs.mkdirSync(path.dirname(abs), { recursive: true });
 			fs.writeFileSync(abs, text);
 		}
-		arch = buildArchitecture({ nodes: NODES, codeRoles: ROLES });
+		arch = buildArchitecture({ nodes: NODES, entities: ENTITYS });
 		arch.repoRoot = root;
 		const repoFiles = Object.keys(FILES);
 		ctx = { project: createTsProject({ repoRoot: root, files: repoFiles.map((f) => path.join(root, f)) }), repoRoot: root, repoFiles, cache: { files: new Map() } };
@@ -101,7 +101,7 @@ describe("similarity: a folder is judged by the ROLES its code has", () => {
 
 	afterAll(() => fs.rmSync(root, { recursive: true, force: true }));
 
-	it("scores by roles, not by names: files called a.ts/b.ts still look like a feature", () => {
+	it("scores by entities, not by names: files called a.ts/b.ts still look like a feature", () => {
 		const hits = similarNodes(arch, "src/logger", ctx, 0.6);
 		const feature = hits.find((h) => h.slug === "feature");
 
@@ -126,11 +126,11 @@ describe("similarity: a folder is judged by the ROLES its code has", () => {
 	it("does not offer an entity that explains only a corner of the folder", () => {
 		const hits = similarNodes(arch, "src/mixed", ctx, 0.6).map((h) => h.slug);
 
-		// 3 of the feature's 4 roles, but only 2 of the 4 roles this folder holds
+		// 3 of the feature's 4 entities, but only 2 of the 4 entities this folder holds
 		expect(hits).toEqual(["feature"]);
 	});
 
-	it("says nothing about a folder whose roles match no declared shape", () => {
+	it("says nothing about a folder whose entities match no declared shape", () => {
 		expect(similarNodes(arch, "src/helpers", ctx, 0.6)).toEqual([]);
 	});
 

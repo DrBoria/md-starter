@@ -5,8 +5,8 @@
 // builder and the browser canvas read the same shape. The payload is plain
 // JSON: `byNode` is a record, never a Map.
 //
-// The folder graph and the role graph share the edge core; the role graph's
-// boxes are roles (one per codeRole) rather than folders.
+// The folder graph and the entity graph share the edge core; the entity graph's
+// boxes are entities (one per entity) rather than folders.
 
 // One arrow. `kind` is the action name the config chose; `kinds` carries the
 // merged actions when several share a folder pair. `scope` is how the same code
@@ -21,11 +21,11 @@ type AccessEdge = {
 	toPath: string;
 	actor: string;
 	actorPath?: string;
-	actorRoles?: string[];
-	actorRole: string | null;
+	actorEntities?: string[];
+	actorEntity: string | null;
 	subject: string;
 	subjectPath?: string;
-	fromRoles?: string[];
+	fromEntities?: string[];
 	same: boolean;
 	via: string;
 	target: string;
@@ -36,25 +36,25 @@ type AccessEdge = {
 
 // A rule that names no folder (a glob or a filter): the edge exists but cannot
 // be drawn as a folder→folder arrow.
-type Unplaceable = { kind: string; targetRole: string; who: string };
+type Unplaceable = { kind: string; targetEntity: string; who: string };
 
-// A role named as an actor by a rule that cannot place it: the role's screen
+// An entity named as an actor by a rule that cannot place it: the entity's screen
 // answers "who may do it" instead of being empty.
-type Mention = { kind: string; targetRole: string; targetPaths: string[] };
+type Mention = { kind: string; targetEntity: string; targetPaths: string[] };
 
 // A finding that crossed a boundary, resolved to the two folders it touches.
 type GraphViolation = {
 	kind: string;
 	from: string;
 	to: string;
-	role: string;
+	entity: string;
 	file: string;
 	line: number;
 	title: string;
 };
 
-// One box of the role graph: a codeRole, with the places it may be met at.
-type RoleNode = {
+// One box of the entity graph: an entity, with the places it may be met at.
+type EntityNode = {
 	slug: string;
 	name: string;
 	paths: string[];
@@ -68,14 +68,14 @@ type Adjacency = { in: AccessEdge[]; out: AccessEdge[] };
 
 type AccessGraph = {
 	kinds: string[];
-	roles: string[];
+	entities: string[];
 	edges: AccessEdge[];
 	violations: GraphViolation[];
 	unplaceable: Unplaceable[];
 	mentions: Record<string, Mention[]>;
 	byNode: Record<string, Adjacency>;
-	roleNodes: RoleNode[];
-	roleEdges: AccessEdge[];
+	entityNodes: EntityNode[];
+	entityEdges: AccessEdge[];
 };
 
-export type { AccessEdge, Unplaceable, Mention, GraphViolation, RoleNode, Adjacency, AccessGraph };
+export type { AccessEdge, Unplaceable, Mention, GraphViolation, EntityNode, Adjacency, AccessGraph };

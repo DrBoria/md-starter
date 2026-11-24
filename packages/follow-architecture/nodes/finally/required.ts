@@ -21,14 +21,14 @@ const remember = (ctx: FileContext, folders: Set<string>, key: string): void => 
 // (or the folder itself) is not an offer.
 const outsideHome = (path: string | null, folder: string): path is string => Boolean(path) && path !== folder && !path.startsWith(`${folder}/`);
 
-// The homes the file's own roles would put its code in, outside this folder —
+// The homes the file's own entities would put its code in, outside this folder —
 // the destinations a "this folder is not described" finding can offer.
 const homesOutside = (ctx: FileContext, arch: Arch, folder: string): Map<string, string> => {
 	const byPath = new Map<string, string>();
 	for (const c of ctx.facts?.candidates ?? []) {
-		if (!c.role) continue;
-		const path = placeFor(arch, c.role, ctx.rel)?.path ?? null;
-		if (outsideHome(path, folder) && !byPath.has(path)) byPath.set(path, c.role);
+		if (!c.entity) continue;
+		const path = placeFor(arch, c.entity, ctx.rel)?.path ?? null;
+		if (outsideHome(path, folder) && !byPath.has(path)) byPath.set(path, c.entity);
 	}
 
 	return byPath;
@@ -45,7 +45,7 @@ const foreignFolder = (...args: [ctx: FileContext, owner: ArchNode, folder: stri
 	if (folders.has(key)) return;
 	remember(ctx, folders, key);
 	const byPath = homesOutside(ctx, arch, folder);
-	const where = byPath.size ? [...byPath.entries()].map(([path, role]) => `\`${path}\` (${role})`).join(" and ") : null;
+	const where = byPath.size ? [...byPath.entries()].map(([path, entity]) => `\`${path}\` (${entity})`).join(" and ") : null;
 	out.push(
 		findingFrom(
 			{

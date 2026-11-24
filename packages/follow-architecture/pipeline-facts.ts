@@ -35,8 +35,8 @@ const buildFileContext = (abs: string, arch: Arch, load: { sf: SourceFile; repoF
 		// The built architecture — scope entries (`{ node: slug }`) resolve
 		// against the tree, and filters may reference it too.
 		arch,
-		roles: [],
-		roleCtx: null,
+		entities: [],
+		entityCtx: null,
 		facts: null,
 		repoFiles: load.repoFiles,
 		// Shared across the run: lets node-level checks report once per folder
@@ -62,7 +62,7 @@ const classifyMembers = (members: readonly CssMember[] | undefined): void => {
 
 // The candidates with every facet reading attached: call depth (a FACT, so a
 // rule can refuse a chain nobody can follow), the framework and style readings
-// of the same AST (attached before classification, so a code role can be
+// of the same AST (attached before classification, so a code entity can be
 // defined on them exactly like on `kind` — both are optional namespaces, a
 // plain `.ts` file gets neither), and the CSS grammar reading of string members.
  
@@ -84,9 +84,9 @@ const withFacets = (candidates: Candidate[], run: { ctx: FileContext; sf: Source
 };
 
 // Load → candidates → facets → file facts. The file's facts are needed BEFORE
-// classification — a role may be recognised by what the file depends on
+// classification — an entity may be recognised by what the file depends on
 // (`file.imports`), not only by the candidate's own shape. The only fields that
-// need the classification are `candidates` and `roles`, so they are filled in
+// need the classification are `candidates` and `entities`, so they are filled in
 // afterwards; every candidate holds the same facts object, so `infer` sees
 // everything the file facts offer, not a hand-picked subset.
 const collectFacts = (...args: [abs: string, arch: Arch, project: Project, repoFiles: string[], dedupe: SeenStore]): { ctx: FileContext; candidates: Candidate[]; fileFacts: FileFacts } => {

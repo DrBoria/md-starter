@@ -2,7 +2,7 @@
 // Story → a ready-to-render view: the boxes the picture needs (a diagram of the
 // problem, not a thumbnail of the architecture), the arrows, and the marks.
 import { fileContents } from "./representation/fileContents";
-import { unknownRole } from "./representation/unknownRole";
+import { unknownEntity } from "./representation/unknownEntity";
 import { wrongAction } from "./representation/wrongAction";
 import { wrongPlacement } from "./representation/wrongPlacement";
 import type { Representation, Scene, Built, ProblemEdge, Mark, PlaceBox } from "./representation/contract";
@@ -10,7 +10,7 @@ import type { Story } from "../../../../entities/story";
 import type { EnrichedFinding } from "../../../../entities/overview/finding";
 import type { NodeSummary } from "../../../../entities/overview/summaries";
 
-const REPRESENTATIONS: Representation[] = [wrongAction, wrongPlacement, unknownRole, fileContents];
+const REPRESENTATIONS: Representation[] = [wrongAction, wrongPlacement, unknownEntity, fileContents];
 
 const decideRepresentation = (story: Story | null | undefined): Representation =>
 	REPRESENTATIONS.find((r) => r.handles(story ?? { type: "none", from: null, to: [] })) ?? fileContents;

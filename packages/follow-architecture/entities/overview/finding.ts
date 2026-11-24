@@ -19,7 +19,7 @@ import type { Violation } from "../../nodes/finally/violation";
 type PlanPlace = Place;
 type PlanRelation = Place & { kind: string; line: number | null };
 type Plan = {
-	role: string | null;
+	entity: string | null;
 	before: PlanPlace | null;
 	after: PlanPlace | null;
 	target: PlanPlace | null;
@@ -62,10 +62,10 @@ type EnrichedFinding = {
 	fixOptions: Repair[];
 	errorType: string;
 	ownerNode: string | null;
-	nodeRoles: string[];
+	nodeEntities: string[];
 	ownerPaths: string[];
-	role: string | null;
-	invariant: string | null;
+	entity: string | null;
+	ruleId: string | null;
 	violation: FindingViolation | null;
 	boundary: Boundary | null;
 	plan: Plan;

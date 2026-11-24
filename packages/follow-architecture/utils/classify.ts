@@ -2,11 +2,11 @@
 
 // A CLASSIFICATION is one mechanism: definitions are tried in DECLARED ORDER
 // against a subject, and the FIRST whose `infer` filter matches names it. A
-// code role classifies a piece of code (`code-roles/connector`), a file's own
-// facts (`code-roles/classify`), and the roles a folder's files hold
+// code entity classifies a piece of code (`code-entities/connector`), a file's own
+// facts (`code-entities/classify`), and the entities a folder's files hold
 // (`nodes/similar`) — all three ask the same question of the same filter
 // engine, so the walk lives here once. What the definitions ARE and what a
-// match MEANS is the caller's own; nothing here knows roles.
+// match MEANS is the caller's own; nothing here knows entities.
 
 import { matches } from "../entities/queries";
 import type { QueryFilter, QueryScope } from "../entities/architecture";
