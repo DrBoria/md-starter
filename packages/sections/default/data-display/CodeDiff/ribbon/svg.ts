@@ -69,13 +69,21 @@ export interface RibbonGroupArgs {
 }
 
 /** One ribbon's group: its connectors, in one shade. Captions live in their
- *  own TOP layer (see captionGroup) so no later ribbon paints over them. */
+ *  own TOP layer (see captionGroup) so no later ribbon paints over them. A
+ *  ribbon whose caption was DROPPED (a thin, crowded lane with no glyph band)
+ *  still names itself via a `<title>` tooltip — same entity, same data-ribbon
+ *  chain, only the painted caption is conditional on the slot height. */
 export const ribbonGroup = ({ ribbon, shape, tone, hot }: RibbonGroupArgs): SVGGElement => {
 	const fill = hot ? tone.hotOf(ribbon) : tone.fillOf(ribbon);
 	const group = document.createElementNS(NS, "g");
 	group.setAttribute("data-ribbon", shape.id);
 	group.setAttribute("data-hot", hot ? "true" : "false");
 	for (const connector of shape.connectors) group.append(pathOf(connector.path, fill));
+	if (shape.caption === null && shape.label !== null) {
+		const title = document.createElementNS(NS, "title");
+		title.textContent = shape.label;
+		group.append(title);
+	}
 	return group;
 };
 

@@ -85,13 +85,40 @@ const stepOfLine = (previous, line, hidden) => {
 	return 1;
 };
 
-const segmentPairs = (pairs, hidden: { left?: Set<number>; right?: Set<number> } = {}) => {
+// NORMALIZED row text — the ONE thing two rows are allowed to correspond on.
+// Trim + collapse every whitespace run so `let  x = 1;` and `let x = 1;` are the
+// same fact, while `let total = 0;` and `for (const x of xs) {` are not.
+const normRowText = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
+
+// The board's row-text knowledge, per column: column index → line → normalized
+// text. THE data the pairing/gluing law reads; the board never searches a row.
+type RowTexts = readonly Map<string, string>[];
+
+// The text a PAIR is about, or null when the two rows are NOT the same text (a
+// pair chosen by identity/type may still have different row text — it stays its
+// own single-row segment, never glued to a neighbour of another text).
+const pairText = (left: number | null, right: number | null, texts: RowTexts | undefined): string | null => {
+	if (texts === undefined) return null;
+	const lt = normRowText(texts[0]?.get(String(left)) ?? "");
+	const rt = normRowText(texts[1]?.get(String(right)) ?? "");
+	return lt !== "" && lt === rt ? lt : null;
+};
+
+// ── THE ONE PAIRING RULE (gluing) ──────────────────────────────────────────
+//
+// Two rows correspond IF AND ONLY IF their TEXT is the same (whitespace-
+// normalized). Adjacent corresponding rows glue into one segment; different-text
+// rows NEVER glue — not even when both happen to be adjacent on screen. When
+// `texts` is supplied the segment can therefore only contain rows that share ONE
+// text; a pair whose row texts differ forms its own single-row segment.
+const segmentPairs = (pairs, hidden: { left?: Set<number>; right?: Set<number> } = {}, texts?: RowTexts) => {
 	const ordered = (pairs ?? [])
-		.map((pair) => ({ left: lineNumberOf(pair?.left), right: lineNumberOf(pair?.right) }))
+		.map((pair) => ({ left: lineNumberOf(pair?.left), right: lineNumberOf(pair?.right), text: pairText(lineNumberOf(pair?.left), lineNumberOf(pair?.right), texts) }))
 		.filter((pair) => pair.left !== null && pair.right !== null)
 		.sort((a, b) => a.left - b.left || a.right - b.right);
 	const segments = [];
 	let current = null;
+	let currentText = null;
 	let lastLeft = null;
 	let lastRight = null;
 	for (const pair of ordered) {
@@ -99,12 +126,17 @@ const segmentPairs = (pairs, hidden: { left?: Set<number>; right?: Set<number> }
 		const rightStep = stepOfLine(lastRight, pair.right, hidden.right);
 		// Adjacent means a forward step of 0 or 1 on BOTH sides — counting the folded rows
 		// as no step. A negative step (the right side going backwards) is not adjacency.
-		const joins = current !== null && leftStep !== null && leftStep >= 0 && leftStep <= 1 && rightStep !== null && rightStep >= 0 && rightStep <= 1;
-		if (joins) {
+		const adjacent = current !== null && leftStep !== null && leftStep >= 0 && leftStep <= 1 && rightStep !== null && rightStep >= 0 && rightStep <= 1;
+		// THE TEXT GATE: only provided when the caller knows the row texts. Two
+		// neighbouring pairs glue only when they are the SAME text — a run of
+		// different-text rows is a series of one-row segments, never one rope.
+		const sameText = texts === undefined || (pair.text !== null && pair.text === currentText);
+		if (adjacent && sameText) {
 			current.left.push(pair.left);
 			current.right.push(pair.right);
 		} else {
 			current = { left: [pair.left], right: [pair.right] };
+			currentText = pair.text;
 			segments.push(current);
 		}
 		lastLeft = pair.left;
@@ -121,16 +153,35 @@ const segmentsToEnds = (segments) => [
 	{ column: "1", items: uniqueSortedLines(segments.flatMap((segment) => segment.right)) },
 ];
 
-// Zip two line lists positionally (the k-th occurrence on the left with the k-th
-// on the right) and turn those pairs into segments. Extra rows on either side
-// are NOT paired — they are one-sided members and get their own stubs.
-const zipSegments = (leftLines, rightLines, hidden: { left?: Set<number>; right?: Set<number> } = {}) => {
-	const left = uniqueSortedLines(leftLines ?? []);
-	const right = uniqueSortedLines(rightLines ?? []);
-	const count = Math.min(left.length, right.length);
-	const pairs = Array.from({ length: count }, (_, index) => ({ left: left[index], right: right[index] }));
+// Pair two LINE LISTS by TEXT IDENTITY: the k-th occurrence of a given text on
+// the left pairs with the k-th on the right. A row with no same-text twin on the
+// other side is NOT paired — position is never a pairing rule (the k-th left row
+// does NOT pair with the k-th right row when their text differs). Returns pairs
+// ready for `segmentPairs`, which glues adjacent SAME-TEXT pairs only.
+const pairLinesByText = (leftLines, rightLines, texts: RowTexts) => {
+	const group = (lines, column) => {
+		const byText = new Map();
+		for (const line of [...(lines ?? [])].map(Number).filter((value) => Number.isFinite(value)).sort((a, b) => a - b)) {
+			const text = normRowText(texts[column]?.get(String(line)) ?? "");
+			if (text === "") continue;
+			const list = byText.get(text) ?? [];
+			list.push(line);
+			byText.set(text, list);
+		}
 
-	return { segments: segmentPairs(pairs, hidden), left, right, paired: count };
+		return byText;
+	};
+	const leftGroups = group(leftLines, 0);
+	const rightGroups = group(rightLines, 1);
+	const pairs = [];
+	for (const [text, lefts] of leftGroups) {
+		const rights = rightGroups.get(text);
+		if (!rights) continue;
+		const count = Math.min(lefts.length, rights.length);
+		for (let at = 0; at < count; at += 1) pairs.push({ left: lefts[at], right: rights[at] });
+	}
+
+	return pairs;
 };
 
 // A one-sided member is a green STUB: one end, the other empty. The board draws
@@ -244,7 +295,7 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 		// carries its line and its 1-based column, so a lane names the same position the
 		// parser named. Nothing here searches a line for a word — one vocabulary, one
 		// answer, the same for every kind of node.
-		const lineTexts = [0, 1].map((column) => {
+		const lineTexts: RowTexts = [0, 1].map((column) => {
 			const map = new Map();
 			// A cell is either plain `text` or a word diff (`words`); both expose the text.
 			const textOfCell = (cell) => (cell == null ? "" : cell.words ? cell.words.map((word) => word.text).join("") : (cell.text ?? ""));
@@ -367,9 +418,10 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 			lanes.push(...stubsOf(kind, leftItems, rightItems, paired.length, word));
 
 			// The k-th occurrence on the left is the k-th on the right, and ADJACENT
-			// pairs glue into segments while a gap splits them. One lane, one label, many
-			// segments: unmatched rows between two matches are never spanned.
-			const segments = segmentPairs(paired.map(([left, right]) => ({ left: left.line, right: right.line })));
+			// SAME-TEXT pairs glue into segments while a gap (or another text) splits them.
+			// One lane, one label, many segments: unmatched rows between two matches are
+			// never spanned, and a row whose twin's text differs is never glued to it.
+			const segments = segmentPairs(paired.map(([left, right]) => ({ left: left.line, right: right.line })), {}, lineTexts);
 			if (segments.length > 0) lanes.push({
 				connectionId: `${group}:${kind}:1`,
 				// The caption is the piece, and its share ONLY when it differs: `call · 38%`,
@@ -406,7 +458,7 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 	// really occupies (the board renders a tab as 2 columns).
 	const TAB = 2;
 	const textOfCell = (cell) => (cell == null ? "" : cell.words ? cell.words.map((word) => word.text).join("") : (cell.text ?? ""));
-	const lineTexts = [0, 1].map((column) => {
+	const lineTexts: RowTexts = [0, 1].map((column) => {
 		const map = new Map();
 		for (const row of annotated.rows) {
 			const cell = row.cells?.[column] ?? (column === 0 ? row.left : row.right);
@@ -721,9 +773,12 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 				return { column: end.column, items: [...new Set([...end.items, ...extra])].sort((a, b) => Number(a) - Number(b)) };
 			});
 			// THE MATCHED CORRESPONDENCE AS SEGMENTS. The lane keeps ONE label; the
-			// ribbons are one per contiguous run, so a gap between two matched rows is
-			// never painted as matched.
-			lane.segments = zipSegments(matchedLines[0], matchedLines[1], hidden).segments;
+			// ribbons are one per contiguous SAME-TEXT run, so a gap between two matched
+			// rows — or a neighbour of a DIFFERENT text — is never painted as matched.
+			// LEFT pairs with RIGHT by TEXT identity, never by the k-th position: two
+			// variable declarations written on different rows are paired by their text.
+			const matchedPairs = pairLinesByText(matchedLines[0], matchedLines[1], lineTexts);
+			lane.segments = segmentPairs(matchedPairs, hidden, lineTexts);
 			// THE LANE'S OWN NUMBER: the share of what this lane shows. A lane of one name that
 			// matched is 100% and prints nothing — the category's share is not its business.
 			const leftBag = siteBag(0, lane.kind);
@@ -755,10 +810,35 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 		const wordLines = (sites) => [...new Set((sites ?? []).filter((word) => word.line != null).map((word) => String(word.line)))].sort((a, b) => Number(a) - Number(b));
 		const leftWords = wordLines(names.wordSites?.left);
 		const rightWords = wordLines(names.wordSites?.right);
+		// THE SHARED WORD RANGE, per side, as ONE CONTINUOUS range per row: from the
+		// first shared word's start to the last shared word's end. Two shared words
+		// with an unshared word between them (`create|Plain|Adapter`) are ONE range, so
+		// the ribbon runs continuously through the matched words — it never breaks.
+		const wordRangesOf = (sites) => {
+			const byLine = new Map();
+			for (const word of sites ?? []) {
+				if (word.line == null) continue;
+				const line = Number(word.line);
+				const from = word.column - 1;
+				const to = from + String(word.name).length;
+				const current = byLine.get(line);
+				byLine.set(line, current ? { from: Math.min(current.from, from), to: Math.max(current.to, to) } : { from, to });
+			}
+
+			return byLine;
+		};
+		const wordMarks = (sites, column) => [...wordRangesOf(sites)].map(([line, range]) => ({ column: String(column), line: String(line), from: range.from, to: range.to }));
 		if (names.words?.common?.length > 0 && leftWords.length > 0 && rightWords.length > 0) {
 			const words = Math.max(names.words.left.length, names.words.right.length);
 			const share = words === 0 ? 0 : names.words.common.length / words;
-			const zipped = zipSegments(leftWords, rightWords, hidden);
+			// The NAME rows correspond by NAME identity (a function name is ONE row), not
+			// by full-row text: `fetchUserById` and `loadUser` are DIFFERENT text but the
+			// SAME word `user`. So this lane pairs its name rows by k-th position (one row
+			// each side) — that IS word-identity — and the shared-word RANGES below carry
+			// the exact columns. The continuity lives in the range, never in a line zip.
+			const count = Math.min(leftWords.length, rightWords.length);
+			const pairs = Array.from({ length: count }, (_, index) => ({ left: leftWords[index], right: rightWords[index] }));
+			const segments = segmentPairs(pairs, hidden);
 			connections.push({
 				connectionId: "same:name-word",
 				// The names correspond word for word — no number. A partial one prints its
@@ -770,8 +850,11 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 					return share >= 1 ? text : `${text} · ${percentOf(share)}%`;
 				})(),
 				tone: "same",
-				segments: zipped.segments,
-				ends: segmentsToEnds(zipped.segments),
+				segments,
+				ends: segmentsToEnds(segments),
+				// The exact shared-word ranges, emitted HERE from the data's own word sites so
+				// the board underlines them instead of reconstructing ranges from marks.
+				marks: [...wordMarks(names.wordSites?.left, 0), ...wordMarks(names.wordSites?.right, 1)],
 			});
 		}
 
@@ -846,7 +929,9 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 				// ONE connection, its matched rows grouped into MAXIMAL CONTIGUOUS
 				// SEGMENTS per side. `segments` is the shape EVERY lane uses: a ribbon
 				// per segment, so an unmatched run between two returns is never painted.
-				const segments = segmentPairs(same.map((pair) => ({ left: pair.left, right: pair.right })), hidden);
+				// Gluing honours the text law: two returns on adjacent rows glue only when
+				// the rows share one text; a differing return is its own segment.
+				const segments = segmentPairs(same.map((pair) => ({ left: pair.left, right: pair.right })), hidden, lineTexts);
 				const ends = segmentsToEnds(segments);
 				if (segments.length > 0 && ends.every((end) => end.items.length > 0)) {
 					// The lane's number is the CORRESPONDENCE of the returns — the same shape is

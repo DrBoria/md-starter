@@ -254,6 +254,7 @@ describe("(e) captions commit after all ribbon paths", () => {
 		columns: cols,
 		columnBoxes: columns,
 		lookup: lookupOf({ "0": { "1": 0 }, "1": { "1": 0 } }),
+		rowBoxes: [box(0, 0, 100), box(0, 200, 300)],
 		rowHeight: ROW,
 		tone,
 		hotRibbon: null,

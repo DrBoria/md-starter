@@ -62,8 +62,9 @@ export const RIBBON = {
 	LabeledFloor: 14,
 	/** Any lane never shrinks below this. */
 	Floor: 3,
-	/** Cap on the pack stabilisation passes. */
-	MaxPackIterations: 8,
+	/** Absolute minimum a lane's band may shrink to when even the floors overflow
+	 *  the board band (shrinking is the only escape valve; never below 0). */
+	MinThickness: 2,
 	/** Corridor stub (px) a one-column group-hint lane reaches toward a neighbour. */
 	HintStub: 14,
 	/** Gap (px) from a lone column to its virtual opposite column. */

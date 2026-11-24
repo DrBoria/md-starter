@@ -1,7 +1,8 @@
 import type { Ribbon, MeasuredRibbon } from "./types.js";
+import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
 import { measureRibbon } from "./measure.js";
 import { positionRibbons } from "./hooks/position.js";
-import type { Positioned } from "./hooks/position.js";
+import type { Positioned, BoardBounds } from "./hooks/position.js";
 import { groupHintPath } from "./svg.js";
 import type { RibbonContext } from "./context.js";
 
@@ -38,6 +39,19 @@ const placedOf = (ribbons: readonly Ribbon[]): Map<string, string[]> => {
 	return placed;
 };
 
+/** The band the rendered rows occupy: the first row's top to the last row's
+ *  bottom. A fold row is a rendered row, so it counts — it holds screen space. */
+const boardBounds = (boxes: readonly Box[]): BoardBounds | undefined => {
+	if (boxes.length === 0) return undefined;
+	let top = Infinity;
+	let bottom = -Infinity;
+	for (const box of boxes) {
+		if (box.top < top) top = box.top;
+		if (box.bottom > bottom) bottom = box.bottom;
+	}
+	return { top, bottom };
+};
+
 /** Measure every ribbon, then allocate one corridor slot per lane. */
 const placeAll = (ctx: RibbonContext): Positioned[] => {
 	const placed = placedOf(ctx.ribbons);
@@ -46,9 +60,13 @@ const placeAll = (ctx: RibbonContext): Positioned[] => {
 		const shape = measureRibbon({ ribbon, columns: ctx.columnBoxes, lookup: ctx.lookup, rowHeight: ctx.rowHeight, placed });
 		if (shape !== null) natural.push({ ribbon, shape });
 	}
+	// THE BOARD'S ROW BOUNDS: the rendered ROWS' extents are the first/last visible
+	// row of the code — never the column pane (that is the whole scrollable area).
+	// Slots may not escape this band (a crowded corridor SHRINKS).
+	const bounds = boardBounds(ctx.rowBoxes);
 	// ONE LANE, ONE SLOT: crowded corridors pack a lane's plateau (and its
 	// caption) into a bounded band between rows; ends never leave their rows.
-	return positionRibbons(natural, (ribbon, shift, thickness) => measureRibbon({ ribbon, columns: ctx.columnBoxes, lookup: ctx.lookup, rowHeight: ctx.rowHeight, placed, shift, thickness }), ctx.rowHeight);
+	return positionRibbons(natural, (ribbon, shift, thickness) => measureRibbon({ ribbon, columns: ctx.columnBoxes, lookup: ctx.lookup, rowHeight: ctx.rowHeight, placed, shift, thickness }), ctx.rowHeight, bounds);
 };
 
 /** A hovered group header's member hints — corridor lanes, never over the

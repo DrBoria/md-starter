@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { measureRibbon } from "@md/sections/default/data-display/CodeDiff/ribbon/measure.js";
 import type { RibbonColumnBox } from "@md/sections/default/data-display/CodeDiff/ribbon/measure.js";
 import { sceneOf } from "@md/sections/default/data-display/CodeDiff/ribbon/scene.js";
+import { ribbonGroup } from "@md/sections/default/data-display/CodeDiff/ribbon/svg.js";
 import type { RibbonContext } from "@md/sections/default/data-display/CodeDiff/ribbon/context.js";
 import type { ToneApi } from "@md/sections/default/data-display/CodeDiff/ribbon/hooks/tone.js";
 import type { Column } from "@md/sections/default/data-display/CodeDiff/columns/types.js";
@@ -47,7 +48,7 @@ const color = { fill: "rgba(1,2,3,0.2)", hot: "rgba(1,2,3,0.4)" };
 const tone: ToneApi = { toneOf: () => "duplicate", colorOfKey: () => color, fillOf: () => color.fill, hotOf: () => color.hot };
 const cols: Column[] = [{ id: "0", rows: [{ id: "1", text: "a" }] }, { id: "1", rows: [{ id: "1", text: "a" }] }];
 const ctxOf = (over: Partial<RibbonContext>): RibbonContext => ({
-	ribbons: [chain], columns: cols, columnBoxes: columns, lookup: two, rowHeight: ROW, tone, hotRibbon: null, hotRows: new Set<string>(), ...over,
+	ribbons: [chain], columns: cols, columnBoxes: columns, lookup: two, rowBoxes: [box(0, 0, 100), box(0, 200, 300)], rowHeight: ROW, tone, hotRibbon: null, hotRows: new Set<string>(), ...over,
 });
 
 describe("the ribbon is ONE entity", () => {
@@ -115,5 +116,16 @@ describe("the ribbon is ONE entity", () => {
 			expect(cap.y).toBeGreaterThanOrEqual(road.top);
 			expect(cap.y).toBeLessThanOrEqual(road.bottom + 2);
 		}
+	});
+
+	it("a thin slot drops the caption but keeps the label as a <title> tooltip", () => {
+		// thickness 3 < CAPTION_MIN: no glyph band, so the lane is UNLABELED.
+		const labelled: Ribbon = { ...chain, label: "dup-name" };
+		const shape = measureRibbon({ ribbon: labelled, columns, lookup: two, rowHeight: ROW, thickness: 3 });
+		expect(shape?.caption).toBeNull();
+		expect(shape?.label).toBe("dup-name");
+		const group = ribbonGroup({ ribbon: labelled, shape: shape!, tone, hot: false });
+		expect(group.querySelector("title")?.textContent).toBe("dup-name");
+		expect(group.querySelectorAll("path").length).toBe(1);
 	});
 });

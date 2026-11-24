@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
 import type { RefObject } from "react";
-import { measureLayout, layoutLookup, readScrollTops, layoutColumn } from "@md/sections/default/data-display/CodeDiff/surface/measure.js";
+import { measureLayout, layoutLookup, readScrollTops, layoutColumn, layoutRowBoxes } from "@md/sections/default/data-display/CodeDiff/surface/measure.js";
 import { sceneOf } from "@md/sections/default/data-display/CodeDiff/ribbon/scene.js";
 import { commitScene } from "@md/sections/default/data-display/CodeDiff/ribbon/svg.js";
 import type { RibbonContext } from "@md/sections/default/data-display/CodeDiff/ribbon/context.js";
@@ -13,7 +13,7 @@ import type { ThemeInterface } from "@md/styles/types";
  * stacked, never partial. The live DOM is measured every paint, so a
  * reveal/fold can never leave a ribbon pointing at a stale (or empty) position.
  */
-export interface RibbonPaintArgs extends Omit<RibbonContext, "columnBoxes" | "lookup"> {
+export interface RibbonPaintArgs extends Omit<RibbonContext, "columnBoxes" | "lookup" | "rowBoxes"> {
 	readonly root: RefObject<HTMLDivElement | null>;
 	readonly layer: RefObject<SVGSVGElement | null>;
 	readonly theme: ThemeInterface;
@@ -32,7 +32,8 @@ export const useRibbonPaint = ({ root, layer, columns, ribbons, tone, theme, row
 		const element = root.current;
 		if (svg === null || element === null) return;
 		const layout = measureLayout(element, bandGap);
-		const ctx: RibbonContext = { ribbons, columns, columnBoxes: columns.map((c) => ({ id: c.id, box: layoutColumn(layout, c.id) })), lookup: layoutLookup(layout, readScrollTops(element)), rowHeight, tone, hotRibbon, hotRows };
+		const scrollTops = readScrollTops(element);
+		const ctx: RibbonContext = { ribbons, columns, columnBoxes: columns.map((c) => ({ id: c.id, box: layoutColumn(layout, c.id) })), lookup: layoutLookup(layout, scrollTops), rowBoxes: layoutRowBoxes(layout, scrollTops), rowHeight, tone, hotRibbon, hotRows };
 		const layers = commitScene({ svg, layers: { hints: hintLayer.current, ribbons: ribbonLayer.current, captions: captionLayer.current }, scene: sceneOf(ctx), ctx, theme });
 		hintLayer.current = layers.hints;
 		ribbonLayer.current = layers.ribbons;

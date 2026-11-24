@@ -19,3 +19,9 @@ export interface SurfaceLayout {
 export type AnchorLookup = (column: string, id: string) => Box | null;
 
 export const anchorKey = (column: string, id: string): string => `${column}::${id}`;
+
+/** The inverse of `anchorKey`: a key back into its column and row id. */
+export const anchorParts = (key: string): { column: string; id: string } => {
+	const separator = key.indexOf("::");
+	return separator < 0 ? { column: "", id: key } : { column: key.slice(0, separator), id: key.slice(separator + 2) };
+};

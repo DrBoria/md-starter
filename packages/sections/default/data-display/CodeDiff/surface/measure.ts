@@ -1,5 +1,5 @@
 import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
-import { anchorKey } from "./types.js";
+import { anchorKey, anchorParts } from "./types.js";
 import type { AnchorLookup, SurfaceLayout } from "./types.js";
 
 /**
@@ -51,6 +51,25 @@ export const layoutLookup = (layout: SurfaceLayout | null, scrollTops: ReadonlyM
 };
 
 export const layoutColumn = (layout: SurfaceLayout | null, column: string): Box | null => layout?.columns.get(column) ?? null;
+
+/** Every measured ROW box in screen coordinates (the pane's scroll applied) —
+ *  the band the rendered code occupies. This is the board's row bounds source:
+ *  a column's own box is the whole scrollable pane, not the visible rows. Rows
+ *  absent from the DOM are simply not in the layout, so they are not here.
+ *  A ZERO-HEIGHT anchor is a folded row's measurement point, not a visible row:
+ *  it is skipped so it can never extend the band (e.g. pull bounds.top above
+ *  the first visible row). */
+export const layoutRowBoxes = (layout: SurfaceLayout | null, scrollTops: ReadonlyMap<string, number>): Box[] => {
+	if (layout === null) return [];
+	const lookup = layoutLookup(layout, scrollTops);
+	const boxes: Box[] = [];
+	for (const key of layout.anchors.keys()) {
+		const { column, id } = anchorParts(key);
+		const box = lookup(column, id);
+		if (box !== null && box.bottom - box.top > 0.5) boxes.push(box);
+	}
+	return boxes;
+};
 
 /** A stable fingerprint of a layout: identical geometry → identical key. */
 export const layoutKey = (layout: SurfaceLayout): string =>

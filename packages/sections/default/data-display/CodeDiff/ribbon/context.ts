@@ -1,4 +1,5 @@
 import type { Column } from "@md/sections/default/data-display/CodeDiff/columns/types.js";
+import type { Box } from "@md/sections/default/data-display/CodeDiff/rows/types.js";
 import type { Ribbon } from "./types.js";
 import type { AnchorLookup } from "@md/sections/default/data-display/CodeDiff/surface/types.js";
 import type { RibbonColumnBox } from "./measure.js";
@@ -16,6 +17,9 @@ export interface RibbonContext {
 	readonly columns: readonly Column[];
 	readonly columnBoxes: readonly RibbonColumnBox[];
 	readonly lookup: AnchorLookup;
+	/** Every rendered ROW box (screen coordinates) — the board's true vertical
+	 *  band. NOT the column pane (that is the whole scrollable area). */
+	readonly rowBoxes: readonly Box[];
 	readonly rowHeight: number;
 	readonly tone: ToneApi;
 	/** The focused chain's ribbon id (hover or pick), or null. */

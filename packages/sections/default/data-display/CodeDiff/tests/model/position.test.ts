@@ -185,3 +185,154 @@ describe("(d) the plateau spans the middle 60% of the corridor", () => {
 		expect(longest).toBeGreaterThanOrEqual(width * 0.5);
 	});
 });
+
+describe("(e) a crowded corridor near the board top never escapes above/below the rows", () => {
+	// A caption lane (thickness 16) centred on the FIRST row (top 0, height 14)
+	// has a natural top of 6 - 8 = -2: it starts ABOVE the first row. Symmetric
+	// headroom would make that worse. The board bounds must HARD-CLAMP the span
+	// so no slot's top dips below the first row and none dips below the last.
+	const SMALL_ROW = 14;
+	const boardBox = (top: number, column: string): Box => ({ top, bottom: top + SMALL_ROW - 2, left: column === "0" ? 0 : 200, right: column === "0" ? 100 : 300 });
+	// Three rows visible; the lanes hug the FIRST row only.
+	const topLookup: AnchorLookup = (column, id) => (id === "1" ? boardBox(0, column) : null);
+	const nearTop = (id: string): Ribbon => ({ id, label: id, tone: "duplicate", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: ["1"] }] });
+	const bounds = { top: 0, bottom: 3 * SMALL_ROW };
+	const topMeasure = (ribbon: Ribbon, shift: number, thickness?: number) =>
+		measureRibbon({ ribbon, columns, lookup: topLookup, rowHeight: SMALL_ROW, shift, ...(thickness === undefined ? {} : { thickness }) });
+
+	it("with board bounds, no slot.top < firstRowTop and no slot.bottom > lastRowBottom", () => {
+		const ribbons = [nearTop("a"), nearTop("b")];
+		const natural = ribbons.map((ribbon) => ({ ribbon, shape: topMeasure(ribbon, 0)! }));
+		const placed = positionRibbons(natural, topMeasure, SMALL_ROW, bounds);
+		for (const p of placed) {
+			expect(p.slot.top).toBeGreaterThanOrEqual(bounds.top);
+			expect(p.slot.bottom).toBeLessThanOrEqual(bounds.bottom);
+		}
+	});
+
+	it("without bounds the first slot would dip above the first row (the bug being clamped)", () => {
+		const ribbons = [nearTop("solo")];
+		const natural = ribbons.map((ribbon) => ({ ribbon, shape: topMeasure(ribbon, 0)! }));
+		const unbounded = positionRibbons(natural, topMeasure, SMALL_ROW);
+		expect(unbounded[0]!.slot.top).toBeLessThan(bounds.top);
+	});
+});
+
+describe("(f) the board band is an invariant: 12 labeled lanes in a 148px band", () => {
+	// The measured u09 failure: 12 label lanes whose 14px floors + gaps
+	// (12*14 + 11*2 = 190) overflow a 148px board band. The old iteration could
+	// stall and push the tail BELOW `hi`; the output must satisfy the band by
+	// construction, regardless of iteration count.
+	const BROW = 14;
+	const TOP = 360;
+	const BOTTOM = 508;
+	const bounds = { top: TOP, bottom: BOTTOM };
+	const bbox = (top: number, column: string): Box => ({ top, bottom: top + BROW - 2, left: column === "0" ? 0 : 200, right: column === "0" ? 100 : 300 });
+	const bLookup: AnchorLookup = (column, id) => {
+		const n = Number(id);
+		return n >= 1 && n <= 6 ? bbox(TOP + (n - 1) * BROW, column) : null;
+	};
+	const labelled = (id: string, row: string): Ribbon => ({ id, label: id, tone: "duplicate", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: [row] }] });
+	const ribbons = Array.from({ length: 12 }, (_, i) => labelled(`u${i}`, String((i % 6) + 1)));
+	const bMeasure = (ribbon: Ribbon, shift: number, thickness?: number) =>
+		measureRibbon({ ribbon, columns, lookup: bLookup, rowHeight: BROW, shift, ...(thickness === undefined ? {} : { thickness }) });
+	const natural = ribbons.map((ribbon) => ({ ribbon, shape: bMeasure(ribbon, 0)! }));
+	const placed = positionRibbons(natural, bMeasure, BROW, bounds);
+
+	it("keeps every slot inside [lo, hi] (invariant, not iteration count)", () => {
+		for (const p of placed) {
+			expect(p.slot.top).toBeGreaterThanOrEqual(TOP);
+			expect(p.slot.bottom).toBeLessThanOrEqual(BOTTOM);
+		}
+	});
+
+	it("packs slots pairwise disjoint inside the band", () => {
+		for (let i = 0; i < placed.length; i += 1) {
+			for (let j = i + 1; j < placed.length; j += 1) {
+				expect(overlaps(placed[i]!.slot, placed[j]!.slot)).toBe(false);
+			}
+		}
+	});
+
+	it("keeps captions inside the band", () => {
+		for (const p of placed) {
+			const caption = p.shape.caption;
+			if (caption === null) continue;
+			expect(caption.y).toBeGreaterThanOrEqual(TOP);
+			expect(caption.y).toBeLessThanOrEqual(BOTTOM);
+		}
+	});
+
+	it("shrinks the lanes below their natural 16px band (shrinking is the only escape valve)", () => {
+		for (const p of placed) {
+			expect(p.slot.bottom - p.slot.top).toBeLessThan(LABEL_THICKNESS);
+		}
+	});
+});
+
+describe("(g) a crowded band degrades captions to thin unlabeled ribbons BY DATA", () => {
+	// 12 labeled lanes in a 148px band: only k = floor((148+2)/(14+2)) = 9 can
+	// hold a 14px glyph band, so at most 9 captions paint and the other 3 MUST
+	// render unlabeled (label kept, caption dropped). No overlap, none outside.
+	const GLYPH = 14;
+	const GAP = 2;
+	const BROW = 14;
+	const BOTTOM = 148;
+	const bounds = { top: 0, bottom: BOTTOM };
+	const cbox = (top: number, column: string): Box => ({ top, bottom: top + BROW - 2, left: column === "0" ? 0 : 200, right: column === "0" ? 100 : 300 });
+	// Rows occupy 30..112 so the symmetric headroom spills past the board on both
+	// sides → the clamped band is exactly [0, 148].
+	const cLookup: AnchorLookup = (column, id) => {
+		const n = Number(id);
+		return n >= 1 && n <= 6 ? cbox(30 + (n - 1) * BROW, column) : null;
+	};
+	const labelled = (id: string, row: string): Ribbon => ({ id, label: id, tone: "duplicate", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: [row] }] });
+	const ribbons = Array.from({ length: 12 }, (_, i) => labelled(`u${i}`, String((i % 6) + 1)));
+	const cMeasure = (ribbon: Ribbon, shift: number, thickness?: number) =>
+		measureRibbon({ ribbon, columns, lookup: cLookup, rowHeight: BROW, shift, ...(thickness === undefined ? {} : { thickness }) });
+	const natural = ribbons.map((ribbon) => ({ ribbon, shape: cMeasure(ribbon, 0)! }));
+	const placed = positionRibbons(natural, cMeasure, BROW, bounds);
+	const k = Math.floor((BOTTOM + GAP) / (GLYPH + GAP));
+
+	it("keeps every slot inside the band", () => {
+		for (const p of placed) {
+			expect(p.slot.top).toBeGreaterThanOrEqual(bounds.top);
+			expect(p.slot.bottom).toBeLessThanOrEqual(bounds.bottom);
+		}
+	});
+
+	it("paints AT MOST k captions; the mechanism actually engages (k < lanes)", () => {
+		expect(k).toBeLessThan(placed.length);
+		const painted = placed.filter((p) => p.shape.caption !== null);
+		expect(painted.length).toBeLessThanOrEqual(k);
+		expect(painted.length).toBe(k);
+	});
+
+	it("painted captions are pairwise non-overlapping (|Δy| ≥ glyph height)", () => {
+		const ys = placed.filter((p) => p.shape.caption !== null).map((p) => p.shape.caption!.y);
+		for (let i = 0; i < ys.length; i += 1) {
+			for (let j = i + 1; j < ys.length; j += 1) {
+				expect(Math.abs(ys[i]! - ys[j]!)).toBeGreaterThanOrEqual(GLYPH);
+			}
+		}
+	});
+
+	it("unlabeled lanes keep their label (only the painted caption is conditional)", () => {
+		const unlabeled = placed.filter((p) => p.shape.caption === null);
+		expect(unlabeled.length).toBe(placed.length - k);
+		for (const p of unlabeled) {
+			expect(p.shape.label).not.toBeNull();
+			expect(p.shape.label).toBe(p.ribbon.label);
+		}
+	});
+});
+
+describe("(h) a normal corridor keeps every labeled lane captioned (no regression)", () => {
+	const ribbons = [lane("a"), lane("b"), lane("c")];
+	const natural = ribbons.map((ribbon) => ({ ribbon, shape: measure(ribbon, 0)! }));
+	const placed = positionRibbons(natural, measure, ROW);
+
+	it("every labeled lane still paints its caption", () => {
+		for (const p of placed) expect(p.shape.caption).not.toBeNull();
+	});
+});

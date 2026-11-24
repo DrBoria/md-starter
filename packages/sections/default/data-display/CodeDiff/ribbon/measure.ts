@@ -20,6 +20,12 @@ const round = (v: number): number => Math.round(v * 10) / 10;
 /** Band thicknesses by lane kind (see `RIBBON` for why each value). Exported so
  *  the slot packer's headroom uses the SAME label band budget. */
 export const LABEL_THICKNESS = RIBBON.LabelThickness;
+/** The minimum slot height that can hold a readable caption: the 14px glyph
+ *  box. A lane whose allocated slot is thinner has NO room for text and
+ *  degrades to an UNLABELED thin ribbon (its label survives as a <title>
+ *  tooltip on the path group) — the SAME mechanism as an AST unlabeled ribbon.
+ *  Shares the packer's labeled floor (both 14px). */
+export const CAPTION_MIN = RIBBON.LabeledFloor;
 const RED_THICKNESS = RIBBON.RedThickness;
 const GAP_THICKNESS = RIBBON.GapThickness;
 const ADJACENT = RIBBON.Adjacent;
@@ -208,7 +214,11 @@ const captionOf = (ends: readonly MeasuredEnd[], ctx: PairContext, label: string
 	const input = waistInputOf(first, second, ctx);
 	if (input === null) return { caption: null, box: null };
 	const width = Math.max(0, round(input.bx - input.ax));
-	const fitted = label === null ? { text: "" } : fitCaption(label, width);
+	// A caption is a VIEW of the lane that needs a readable glyph band: emit it
+	// ONLY when the allocated slot can hold CAPTION_MIN. Otherwise the lane is
+	// UNLABELED (label still on the ribbon, painted as a <title> by svg.ts).
+	const readable = label !== null && ctx.thickness >= CAPTION_MIN;
+	const fitted: { text: string; title?: string } = label !== null && ctx.thickness >= CAPTION_MIN ? fitCaption(label, width) : { text: "" };
 	const make = (x: number, y: number): RibbonCaption => ({ x, y, maxWidth: width, text: fitted.text, ...(fitted.title === undefined ? {} : { title: fitted.title }) });
 	if (ends.length === 2) {
 		const waist = waistOf(input);
@@ -216,9 +226,11 @@ const captionOf = (ends: readonly MeasuredEnd[], ctx: PairContext, label: string
 		// into the neighbour's slot. The band top is nodeY - half; the 10px
 		// glyph box (ascent ~10, descent ~3) starts one px below it.
 		const top = round(waist.nodeY - waist.half);
-		return { caption: make(waist.midX, round(top + CAPTION_BASELINE)), box: { top, bottom: round(waist.nodeY + waist.half), left: round(input.ax), right: round(input.bx) } };
+		const box = { top, bottom: round(waist.nodeY + waist.half), left: round(input.ax), right: round(input.bx) };
+		return { caption: readable ? make(waist.midX, round(top + CAPTION_BASELINE)) : null, box };
 	}
-	return { caption: make(round((input.ax + input.bx) / 2), round(Math.min(first.box.top, second.box.top) + RIBBON.NCaptionOffset)), box: { top: Math.min(first.box.top, second.box.top), bottom: Math.max(first.box.bottom, second.box.bottom), left: round(input.ax), right: round(input.bx) } };
+	const box = { top: Math.min(first.box.top, second.box.top), bottom: Math.max(first.box.bottom, second.box.bottom), left: round(input.ax), right: round(input.bx) };
+	return { caption: readable ? make(round((input.ax + input.bx) / 2), round(Math.min(first.box.top, second.box.top) + RIBBON.NCaptionOffset)) : null, box };
 };
 
 /** Every connector of a measured ribbon, neighbouring end to neighbouring end. */
