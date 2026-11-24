@@ -1,9 +1,21 @@
 import styled from "styled-components";
+import type { DefaultTheme } from "styled-components";
 
-// Style blocks for the flat findings table in `FindingsScreen.tsx`. They read the
-// report's local `theme`, not the `@md` contract (the overview is a standalone
-// page; it migrates in a later phase). Fixed sizes left are the table's own
-// column rhythm — a 132px kind column, a 920px minimum width — not theme values.
+// Style blocks for the flat findings table in `FindingsScreen.tsx`. Every value
+// reads the nearest `@md` contract zone theme the report root installs — the
+// chrome inks via the zone's `colors.status` map (edge/dim/faint), surfaces via
+// `colors.*`, radius via `border.radius`, the code ink via `font.family.text`.
+// Fixed px left are the table's own column rhythm, not theme values.
+
+type Themed = { theme: DefaultTheme };
+const edge = (p: Themed): string =>
+	p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted;
+const dim = (p: Themed): string =>
+	p.theme.colors.status?.dim?.content ?? p.theme.colors.sectionContent;
+const faint = (p: Themed): string =>
+	p.theme.colors.status?.faint?.content ?? p.theme.colors.sectionContent;
+const accent = (p: Themed): string =>
+	p.theme.colors.status?.accent?.content ?? p.theme.colors.highlighted;
 
 // Horizontal scroll container so a wide table never breaks the panel.
 export const Table = styled.div`
@@ -17,7 +29,7 @@ export const Grid = styled.div`
 	gap: 8px;
 	align-items: baseline;
 	padding: 7px 4px;
-	border-bottom: 1px dashed ${(p) => p.theme.color.border};
+	border-bottom: ${(p) => p.theme.border.size} dashed ${edge};
 	font-size: 12.5px;
 	min-width: 920px;
 `;
@@ -28,11 +40,11 @@ export const Head = styled(Grid)`
 	font-size: 11px;
 	text-transform: uppercase;
 	letter-spacing: 0.6px;
-	color: ${(p) => p.theme.color.textFaint};
-	border-bottom: 1px solid ${(p) => p.theme.color.border};
+	color: ${faint};
+	border-bottom: ${(p) => p.theme.border.size} solid ${edge};
 	position: sticky;
 	top: 0;
-	background: ${(p) => p.theme.color.panel};
+	background: ${(p) => p.theme.colors.section};
 	z-index: 1;
 `;
 
@@ -59,44 +71,44 @@ export const Row = styled.div`
 `;
 
 // A toggle chip (kind filter, etc.); the active one is tinted with its colour.
-export const Chip = styled.button`
+export const Chip = styled.button<{ $active?: boolean; $color?: string }>`
 	font-size: 12px;
 	padding: 3px 9px;
 	border-radius: 999px;
 	cursor: pointer;
-	color: ${(p) => (p.$active ? p.theme.color.text : p.theme.color.textDim)};
-	background: ${(p) => (p.$active ? `${p.$color ?? p.theme.color.accent}33` : "transparent")};
-	border: 1px solid ${(p) => (p.$active ? p.$color ?? p.theme.color.accent : p.theme.color.border)};
-	&:hover { color: ${(p) => p.theme.color.text}; }
+	color: ${(p) => (p.$active ? p.theme.colors.sectionContent : dim(p))};
+	background: ${(p) => (p.$active ? `${p.$color ?? accent(p)}33` : "transparent")};
+	border: ${(p) => p.theme.border.size} solid ${(p) => (p.$active ? p.$color ?? accent(p) : edge(p))};
+	&:hover { color: ${(p) => p.theme.colors.sectionContent}; }
 `;
 
 // A fixed-width caption in front of a control so the toolbar rows line up.
 export const Label = styled.span`
 	font-size: 11.5px;
-	color: ${(p) => p.theme.color.textDim};
+	color: ${dim};
 	min-width: 74px;
 `;
 
 // A signal-floor range slider; its accent colour is the signal's colour.
-export const Slider = styled.input`
+export const Slider = styled.input<{ $color?: string }>`
 	width: 104px;
 	accent-color: ${(p) => p.$color};
 `;
 
 // The numeric readout beside a slider; dims when the floor is zero (no filter).
-export const Value = styled.span`
-	font-family: ${(p) => p.theme.font.mono};
+export const Value = styled.span<{ $on?: boolean; $color?: string }>`
+	font-family: ${(p) => p.theme.font.family.text};
 	font-size: 11.5px;
-	color: ${(p) => (p.$on ? p.$color : p.theme.color.textFaint)};
+	color: ${(p) => (p.$on ? p.$color : faint(p))};
 	min-width: 30px;
 `;
 
 // The sort dropdown.
 export const Select = styled.select`
-	background: ${(p) => p.theme.color.panelAlt};
-	color: ${(p) => p.theme.color.text};
-	border: 1px solid ${(p) => p.theme.color.border};
-	border-radius: ${(p) => p.theme.radius.sm};
+	background: ${(p) => p.theme.colors.overlay};
+	color: ${(p) => p.theme.colors.sectionContent};
+	border: ${(p) => p.theme.border.size} solid ${edge};
+	border-radius: ${(p) => p.theme.border.radius};
 	font-size: 12px;
 	padding: 3px 6px;
 `;
@@ -107,7 +119,7 @@ export const Reset = styled.button`
 	padding: 3px 10px;
 	border-radius: 999px;
 	cursor: pointer;
-	color: ${(p) => p.theme.color.textDim};
+	color: ${dim};
 	background: transparent;
-	border: 1px dashed ${(p) => p.theme.color.border};
+	border: ${(p) => p.theme.border.size} dashed ${edge};
 `;

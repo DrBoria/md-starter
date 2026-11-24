@@ -50,6 +50,7 @@
       "@md/components/toasts": ["./shared/toasts/index.tsx"],
       "@md/components/modals": ["./shared/modals/index.tsx"],
       "@md/components/textures": ["./textures/index.tsx"],
+      "@md/components/report-ui": ["./shared/report-ui/index.ts"],
       "@md/styles/*": [
         "../styles/*"
       ],

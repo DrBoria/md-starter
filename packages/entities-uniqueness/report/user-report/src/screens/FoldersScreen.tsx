@@ -1,11 +1,7 @@
 import React from "react";
-import { ThemeProvider } from "styled-components";
 import { FolderStructure } from "@md/sections/folder-structure";
-import { reportTheme } from "@md-code/report-shared/report-theme";
 import { theme } from "@md-code/report-shared/theme";
-import { Badge } from "../components/ui";
-import { PanelHead, Subtle, Title } from "../components/ui.styles";
-import { DecisionPanel } from "../components/DecisionPanel";
+import { Badge, DecisionPanel, PanelHead, Subtle, Title } from "@md/components/report-ui";
 import { Diff } from "../components/pair";
 import { buildHref } from "../utils/router";
 import { conf, loc } from "../utils/format";
@@ -74,19 +70,17 @@ export const FoldersScreen = ({ data, params }) => {
 	const pairsByFinding = new Map(data.pairs.map((p) => [p.findingId, p]));
 
 	return (
-		<ThemeProvider theme={reportTheme}>
-			<FolderStructure
-				root={data.folders}
-				findingsById={findingsById}
-				selectedFolder={params.folder}
-				selectedFinding={params.id}
-				countKinds={COUNT_KINDS}
-				hrefForFolder={(path) => buildHref("folders", { folder: path })}
-				hrefForFinding={(folder, id) => buildHref("folders", { folder, id })}
-				accentOf={(finding) => finding.color}
-				renderFinding={(finding) => <FindingRow finding={finding} />}
-				renderDetail={(finding) => <FindingDetail finding={finding} pair={pairsByFinding.get(finding.id)} signals={data.signals} />}
-			/>
-		</ThemeProvider>
+		<FolderStructure
+			root={data.folders}
+			findingsById={findingsById}
+			selectedFolder={params.folder}
+			selectedFinding={params.id}
+			countKinds={COUNT_KINDS}
+			hrefForFolder={(path) => buildHref("folders", { folder: path })}
+			hrefForFinding={(folder, id) => buildHref("folders", { folder, id })}
+			accentOf={(finding) => finding.color}
+			renderFinding={(finding) => <FindingRow finding={finding} />}
+			renderDetail={(finding) => <FindingDetail finding={finding} pair={pairsByFinding.get(finding.id)} signals={data.signals} />}
+		/>
 	);
 };

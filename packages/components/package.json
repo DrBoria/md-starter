@@ -239,6 +239,11 @@
       "types": "./dist/types/textures/index.d.ts",
       "import": "./dist/textures.js",
       "default": "./dist/textures.js"
+    },
+    "./report-ui": {
+      "types": "./dist/types/shared/report-ui/index.d.ts",
+      "import": "./dist/report-ui.js",
+      "default": "./dist/report-ui.js"
     }
   },
   "typesVersions": {
@@ -377,6 +382,9 @@
       ],
       "textures": [
         "./dist/types/textures/index.d.ts"
+      ],
+      "report-ui": [
+        "./dist/types/shared/report-ui/index.d.ts"
       ]
     }
   },

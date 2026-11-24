@@ -65,6 +65,7 @@
   },
   "devDependencies": {
     "@md-code/report-shared": "workspace:*",
+    "@md/components": "workspace:*",
     "@md/sections": "workspace:*",
     "@md/styles": "workspace:*",
     "@types/node": "^26.6.6",

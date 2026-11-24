@@ -86,39 +86,28 @@ export const UNIQUE = MARK_COLOR.diff;
 export const GUTTER = "52px";
 export const OVERLAY_MIN = "190px";
 
-// The page-wide reset and base typography: body colour and font come from the
-// local theme above, the rest is structure the browser needs (box-sizing, height
-// chain, selection and scrollbar colours) and is not a rhythm the theme owns.
+// The page-wide reset and base typography. It reads the report palette from
+// THIS module (not `p.theme`): the report apps now install the `@md` contract
+// zone theme as `DefaultTheme`, so `p.theme` no longer carries `color`/`space`.
+// The page reset stays a palette fact owned here — it is not a contract rhythm.
 export const GlobalStyle = createGlobalStyle`
 	*, *::before, *::after { box-sizing: border-box; }
 	html, body, #root { height: 100%; }
 	body {
 		margin: 0;
-		background: ${(p) => p.theme.color.bg};
-		color: ${(p) => p.theme.color.text};
-		font-family: ${(p) => p.theme.font.sans};
+		background: ${theme.color.bg};
+		color: ${theme.color.text};
+		font-family: ${theme.font.sans};
 		font-size: 14px;
 		line-height: 1.5;
 		-webkit-font-smoothing: antialiased;
 	}
-	a { color: ${(p) => p.theme.color.accent}; text-decoration: none; }
+	a { color: ${theme.color.accent}; text-decoration: none; }
 	a:hover { text-decoration: underline; }
-	code, pre { font-family: ${(p) => p.theme.font.mono}; }
+	code, pre { font-family: ${theme.font.mono}; }
 	::selection { background: rgba(110, 168, 254, 0.32); }
 	::-webkit-scrollbar { width: 10px; height: 10px; }
-	::-webkit-scrollbar-thumb { background: ${(p) => p.theme.color.borderStrong}; border-radius: 8px; }
+	::-webkit-scrollbar-thumb { background: ${theme.color.borderStrong}; border-radius: 8px; }
 	::-webkit-scrollbar-track { background: transparent; }
 	button { font-family: inherit; }
 `;
-
-// The report palette is the app's `DefaultTheme`: augments the styled-components
-// contract so `GlobalStyle` (and any component reading `p.theme`) sees the same
-// shape this module exports. The report apps install this exact `theme`.
-declare module "styled-components" {
-	export interface DefaultTheme {
-		color: (typeof theme)["color"];
-		font: (typeof theme)["font"];
-		radius: (typeof theme)["radius"];
-		space: (typeof theme)["space"];
-	}
-}

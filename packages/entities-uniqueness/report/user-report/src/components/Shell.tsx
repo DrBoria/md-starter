@@ -1,7 +1,15 @@
 import React from "react";
 import { buildHref } from "../utils/router";
-import { Badge } from "./ui";
-import { Frame, Head, Repo, Tabs, TabLink, Legend, Swatch } from "./Shell.styles";
+import {
+	Badge,
+	Frame,
+	Head,
+	Legend,
+	Repo,
+	Swatch,
+	TabLink,
+	Tabs,
+} from "@md/components/report-ui";
 import { dateOf } from "../utils/format";
 import { NAV } from "../navigation";
 import { theme, MARK_COLOR } from "@md-code/report-shared/theme";

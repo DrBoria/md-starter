@@ -1,9 +1,7 @@
 import { theme } from "@md-code/report-shared/theme";
 import React, { useMemo, useState } from "react";
-import { Badge, SearchBox, Empty } from "../components/ui";
-import { Panel, PanelHead, Subtle, Title } from "../components/ui.styles";
+import { Badge, Empty, Panel, PanelHead, SearchBox, SignalPills, Subtle, Title } from "@md/components/report-ui";
 import { Table, Grid, Head, Cell, Toolbar, Row, Chip, Label, Slider, Value, Select, Reset } from "./FindingsScreen.styles";
-import { SignalPills } from "../components/DecisionPanel";
 import { buildHref } from "../utils/router";
 import { KIND_LIST } from "../../../../constants";
 import { kindOf, SIGNALS } from "../../../errorTypes/vocabulary/labels";

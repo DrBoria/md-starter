@@ -16,7 +16,7 @@ import { theme } from "./theme";
 // | `colors.overlay`            | `color.panelAlt`            | `#171f2e`        |
 // | `colors.sectionContent`     | `color.text`                | `#e2e8f2`        |
 // | `colors.highlighted`        | `color.borderStrong`        | `#3a4a64` (the selected row / frame accent) |
-// | `border.radius`             | `radius.md`                 | `10px`           |
+// | `border.radius`             | `radius.sm`                 | `6px`          |
 // | `offsets.SECTION`           | `space(4)` / `space(3)` / `space(2)` | `16px` / `12px` / `8px` |
 // | `elements.sidebar.width`    | (new)                       | `260px` — the tree column floor |
 //
@@ -55,14 +55,21 @@ export const reportTheme: ThemeInterface = {
 			similar: { background: `${theme.color.warn}1f`, content: theme.color.warn },
 			part: { background: `${theme.color.part}1f`, content: theme.color.part },
 			trash: { background: `${theme.color.textDim}1f`, content: theme.color.textDim },
+			// semantic inks the shared generic vocabulary reads by key: the link/
+			// active accent, a warn line and the ok/fix mark
+			accent: { background: theme.color.accent, content: theme.color.accent },
+			warn: { background: theme.color.warn, content: theme.color.warn },
+			ok: { background: theme.color.ok, content: theme.color.ok },
 		},
 	},
-	border: { radius: theme.radius.md, size: "1px" },
+	border: { radius: theme.radius.sm, size: "1px" },
 	shadows: { ...baseTheme.shadows, section: "none" },
 	font: {
 		...baseTheme.font,
-		// the report page IS sans UI: both roles read its sans stack
-		family: { text: theme.font.sans, title: theme.font.sans },
+		// the report is a CODE-CENTRIC zone: its `text` role is monospace so the
+		// shared vocabulary's `font.family.text` (Mono, Chip, Value) keeps its
+		// mono pixels; titles stay on the sans stack.
+		family: { text: theme.font.mono, title: theme.font.sans },
 		weight: { ...baseTheme.font.weight, text: "400", title: "650" },
 		sizes: { small: "12px", regular: "12.5px", large: "15px" },
 	},

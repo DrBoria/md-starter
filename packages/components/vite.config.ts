@@ -63,6 +63,9 @@ const libEntries: Record<string, string> = {
 
   // non-component assets shipped as a module
   textures: 'textures/index.tsx',
+
+  // shared report vocabulary (panel/badge/stat/decision/frame)
+  'report-ui': 'shared/report-ui/index.ts',
 };
 
 const entry = Object.fromEntries(
