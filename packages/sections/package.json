@@ -46,6 +46,11 @@
       "types": "./dist/types/default/data-display/ConnectionsGraph/model/index.d.ts",
       "import": "./dist/connections-graph-model.js",
       "default": "./dist/connections-graph-model.js"
+    },
+    "./folder-structure": {
+      "types": "./dist/types/default/data-display/FolderStructure/index.d.ts",
+      "import": "./dist/folder-structure.js",
+      "default": "./dist/folder-structure.js"
     }
   },
   "typesVersions": {
@@ -73,6 +78,9 @@
       ],
       "connections-graph/model": [
         "./dist/types/default/data-display/ConnectionsGraph/model/index.d.ts"
+      ],
+      "folder-structure": [
+        "./dist/types/default/data-display/FolderStructure/index.d.ts"
       ]
     }
   },

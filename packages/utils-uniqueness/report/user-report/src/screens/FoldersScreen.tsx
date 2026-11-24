@@ -1,127 +1,92 @@
+import React from "react";
+import { ThemeProvider } from "styled-components";
+import { FolderStructure } from "@md/sections/folder-structure";
+import { reportTheme } from "../report-theme";
 import { theme } from "../theme";
-import React, { useState } from "react";
-import { Badge, SearchBox, Empty } from "../components/ui";
-import { Panel, PanelHead, Subtle, Title, Stack } from "../components/ui.styles";
-import { Layout, Node, NodeHead, Name, Counts, FindingLink } from "./FoldersScreen.styles";
+import { Badge } from "../components/ui";
+import { PanelHead, Subtle, Title } from "../components/ui.styles";
 import { DecisionPanel } from "../components/DecisionPanel";
 import { Diff } from "../components/pair";
 import { buildHref } from "../utils/router";
 import { conf, loc } from "../utils/format";
 
-// The report BY FOLDER.
+// The report BY FOLDER — a thin wrapper around `@md/sections/folder-structure`.
 //
-// A verdict is a fact about a folder before it is a fact about a file — the team
-// that owns `src/app/order` fixes what is in it. The tree carries the counts of
-// every kind of finding BELOW each folder, so a collapsed row already says how
-// much work is inside; opening a folder lists its findings, each with the diff
-// and the decision strip inside it.
+// Everything this screen USED to own (the two-pane layout, the filter, the
+// collapsible tree, the bounded findings list, the detail panel frame) is the
+// section's now. What stays here is this report's own vocabulary:
+//
+//   * the data — `data.folders` is already the tree the section wants;
+//   * the count badges — which kinds, and which `colors.status` tone paints them;
+//   * one finding row (its names, its confidence, its `path:line`);
+//   * the detail body — this report's diff preview / decision strip;
+//   * the router — `buildHref` and the pair deep link.
+//
+// The section draws the panels; the report palette is installed once, above it.
 
-const flatten = (node, out = []) => {
-	out.push(node);
-	for (const child of node.children) flatten(child, out);
+/** The count kinds the tree shows, in order, and the tone each is painted with. */
+const COUNT_KINDS = [
+	{ key: "duplicate", label: "dup", tone: "duplicate" },
+	{ key: "similar", label: "sim", tone: "similar" },
+	{ key: "part", label: "part", tone: "part" },
+	{ key: "trash", label: "trash", tone: "trash" },
+];
 
-	return out;
-};
+// One finding row in the open folder's list: what is compared, how sure, where.
+const FindingRow = ({ finding }) => (
+	<>
+		<strong>{finding.left?.name ?? "—"}</strong> {finding.right?.name ? `→ ${finding.right.name}` : ""}{" "}
+		<span style={{ opacity: 0.7 }}>{conf(finding.confidence)}</span>
+		<div style={{ opacity: 0.6, fontSize: 11.5, fontFamily: "'SFMono-Regular', Menlo, monospace" }}>{loc(finding.left)}</div>
+	</>
+);
 
-// The findings of a folder AND everything under it. A collapsed row already
-// counts the whole subtree, so its list must show the same subtree — otherwise a
-// folder that only holds subfolders (e.g. `src/backend/profiler`) lists nothing.
-const subtreeFindings = (node) => {
-	const out = [...node.findings];
-	for (const child of node.children) out.push(...subtreeFindings(child));
+// The focused finding, in full: its head, its verdict sentence, the diff (or the
+// decision strip when there is no pair to draw) and the fix.
+const FindingDetail = ({ finding, pair, signals }) => (
+	<>
+		<PanelHead>
+			<Title>
+				{finding.left?.name ?? "—"}
+				{finding.right?.name ? <Subtle> vs {finding.right.name}</Subtle> : null}
+			</Title>
+			<Badge color={finding.color}>{finding.label}</Badge>
+			<Badge color={theme.color.accent} nowrap>
+				{conf(finding.confidence)}
+			</Badge>
+			<a href={buildHref("pair", { id: finding.id })} style={{ fontSize: 12 }}>
+				open pair →
+			</a>
+		</PanelHead>
+		<div style={{ fontSize: 13, color: theme.color.textDim, marginBottom: 8 }}>{finding.message}</div>
+		{pair ? <Diff pair={pair} decision={finding.decision} signals={signals} /> : <DecisionPanel decision={finding.decision} fix={finding.fix} accent={finding.color} />}
+		{finding.fix ? (
+			<div style={{ marginTop: 10, fontSize: 13 }}>
+				<strong style={{ color: theme.color.ok }}>Fix.</strong> {finding.fix.text}
+			</div>
+		) : null}
+	</>
+);
 
-	return out;
-};
-
-/** The report organised by folder, with a collapsible tree and the findings of each. */
+/** The report organised by folder: the section's tree + this report's rows. */
 export const FoldersScreen = ({ data, params }) => {
-	const [filter, setFilter] = useState("");
-	const nodes = flatten(data.folders).filter((node) => node.counts.total > 0);
-	const visible = nodes.filter((node) => !filter || node.path.toLowerCase().includes(filter.toLowerCase()));
-	const selected = visible.find((node) => node.path === params.folder) ?? visible.find((n) => n.counts.total > 0) ?? null;
 	const findingsById = new Map(data.findings.map((f) => [f.id, f]));
 	const pairsByFinding = new Map(data.pairs.map((p) => [p.findingId, p]));
-	const selectedFindings = selected ? subtreeFindings(selected).map((id) => findingsById.get(id)).filter(Boolean) : [];
-	const focused = selectedFindings.find((f) => f.id === params.id) ?? selectedFindings[0] ?? null;
-	const pair = focused ? pairsByFinding.get(focused.id) : null;
 
 	return (
-		<Layout>
-			<Panel>
-				<PanelHead>
-					<Title>Folders</Title>
-					<Subtle>{nodes.length} folder(s)</Subtle>
-				</PanelHead>
-				<SearchBox value={filter} onChange={setFilter} placeholder="Filter folders…" />
-				<div style={{ marginTop: 10 }}>
-					{visible.length === 0 ? (
-						<Empty>No folders.</Empty>
-					) : (
-						visible.map((node) => (
-							<Node key={node.path} href={buildHref("folders", { folder: node.path })} $depth={node.depth} $active={selected && selected.path === node.path}>
-								<NodeHead>
-									<Name>{node.name}</Name>
-									<Counts>
-										{node.counts.duplicate ? <Badge color={theme.color.danger} nowrap>{node.counts.duplicate} dup</Badge> : null}
-										{node.counts.similar ? <Badge color={theme.color.warn} nowrap>{node.counts.similar} sim</Badge> : null}
-										{node.counts.part ? <Badge color={theme.color.part} nowrap>{node.counts.part} part</Badge> : null}
-										{node.counts.trash ? <Badge color={theme.color.textDim} nowrap>{node.counts.trash} trash</Badge> : null}
-										<Badge nowrap>{node.counts.total}</Badge>
-									</Counts>
-								</NodeHead>
-							</Node>
-						))
-					)}
-				</div>
-			</Panel>
-			<Stack>
-				{selected ? (
-					<>
-						<Panel>
-							<PanelHead>
-								<Title>{selected.path}</Title>
-								<Subtle>{selected.counts.total} finding(s) in this folder and below</Subtle>
-							</PanelHead>
-							<div style={{ maxHeight: 200, overflow: "auto" }}>
-								{selectedFindings.map((finding) => (
-									<FindingLink key={finding.id} href={buildHref("folders", { folder: selected.path, id: finding.id })} $active={focused && focused.id === finding.id} $color={finding.color}>
-										<strong>{finding.left?.name ?? "—"}</strong> {finding.right?.name ? `→ ${finding.right.name}` : ""} <span style={{ opacity: 0.7 }}>{conf(finding.confidence)}</span>
-										<div style={{ opacity: 0.6, fontSize: 11.5, fontFamily: "'SFMono-Regular', Menlo, monospace" }}>{loc(finding.left)}</div>
-									</FindingLink>
-								))}
-							</div>
-						</Panel>
-						{focused ? (
-							<Panel $accent={focused.color}>
-								<PanelHead>
-									<Title>
-										{focused.left?.name ?? "—"}
-										{focused.right?.name ? <Subtle> vs {focused.right.name}</Subtle> : null}
-									</Title>
-									<Badge color={focused.color}>{focused.label}</Badge>
-									<Badge color={theme.color.accent} nowrap>
-										{conf(focused.confidence)}
-									</Badge>
-									<a href={buildHref("pair", { id: focused.id })} style={{ fontSize: 12 }}>
-										open pair →
-									</a>
-								</PanelHead>
-								<div style={{ fontSize: 13, color: theme.color.textDim, marginBottom: 8 }}>{focused.message}</div>
-								{pair ? <Diff pair={pair} decision={focused.decision} signals={data.signals} /> : <DecisionPanel decision={focused.decision} fix={focused.fix} accent={focused.color} />}
-								{focused.fix ? (
-									<div style={{ marginTop: 10, fontSize: 13 }}>
-										<strong style={{ color: theme.color.ok }}>Fix.</strong> {focused.fix.text}
-									</div>
-								) : null}
-							</Panel>
-						) : null}
-					</>
-				) : (
-					<Panel>
-						<Empty>Pick a folder.</Empty>
-					</Panel>
-				)}
-			</Stack>
-		</Layout>
+		<ThemeProvider theme={reportTheme}>
+			<FolderStructure
+				root={data.folders}
+				findingsById={findingsById}
+				selectedFolder={params.folder}
+				selectedFinding={params.id}
+				countKinds={COUNT_KINDS}
+				hrefForFolder={(path) => buildHref("folders", { folder: path })}
+				hrefForFinding={(folder, id) => buildHref("folders", { folder, id })}
+				accentOf={(finding) => finding.color}
+				renderFinding={(finding) => <FindingRow finding={finding} />}
+				renderDetail={(finding) => <FindingDetail finding={finding} pair={pairsByFinding.get(finding.id)} signals={data.signals} />}
+			/>
+		</ThemeProvider>
 	);
 };

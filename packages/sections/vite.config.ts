@@ -24,6 +24,9 @@ const libEntries: Record<string, string> = {
   // (the layout algorithm + types, no React / styled / @md/styles runtime).
   'connections-graph': 'default/data-display/ConnectionsGraph/index.tsx',
   'connections-graph-model': 'default/data-display/ConnectionsGraph/model/index.ts',
+  // folder-structure: the by-folder report SECTION (nearest-theme, slots for
+  // every rule-specific piece) and its pure tree model in the same entry.
+  'folder-structure': 'default/data-display/FolderStructure/index.tsx',
 };
 
 const entry = Object.fromEntries(
