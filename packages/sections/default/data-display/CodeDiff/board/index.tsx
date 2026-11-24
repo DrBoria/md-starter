@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import type { BoardProps } from "./types.js";
 import { BoardProvider, useBoard } from "./provider.js";
@@ -37,7 +37,18 @@ const BoardInner = (): ReactElement => {
 	const groups = useRowGroups(columns);
 	const focus = useBoardFocus({ ribbons, columns, chain, groups, pickedRibbon: state.state.focusedRibbon });
 
-	const paint = useRibbonPaint({ root, layer, columns, ribbons, tone, theme, rowHeight: config.rowHeight, bandGap: config.bandGap, hotRibbon: focus.hotRibbon, hotRows: focus.hotRows, revision });
+	// The board grows to its painted extent (the grown packing band): the paint
+	// reports how far below/above the frame its ribbons and captions reach, and
+	// the frame's min-height follows. Growth is downward-only, so this only ever
+	// EXTENDS the board below the last row — never paints above the first.
+	const [paintedBottom, setPaintedBottom] = useState<number | null>(null);
+	const onExtent = useCallback((extent: { readonly bottom: number } | null): void => {
+		const next = extent === null ? null : extent.bottom;
+		setPaintedBottom((prev) => (prev === next || (prev !== null && next !== null && Math.abs(prev - next) < 0.5) ? prev : next));
+	}, []);
+	const frameMinHeight = config.boardHeight === undefined && paintedBottom !== null ? `${Math.ceil(paintedBottom)}px` : undefined;
+
+	const paint = useRibbonPaint({ root, layer, columns, ribbons, tone, theme, rowHeight: config.rowHeight, bandGap: config.bandGap, hotRibbon: focus.hotRibbon, hotRows: focus.hotRows, revision, onExtent });
 	useScrollRepaint(root, paint);
 	useSyncedScroll(root, props.sync ?? []);
 	const geometry = useRibbonGeometry({ ribbons, columns, layout, root: root.current, rowHeight: config.rowHeight });
@@ -52,7 +63,7 @@ const BoardInner = (): ReactElement => {
 					<Actions actions={props.actions ?? []} entity="row" placement="toolbar" params={{ selected: state.state.selected }} emit={emit} />
 				</Toolbar>
 			)}
-			<Frame ref={root} $template={templateOf(props)} $height={config.boardHeight} onPointerOver={pointer.onPointerOver} onPointerMove={pointer.onPointerOver} onPointerLeave={() => { focus.setHoverRow(null); focus.setHoverRibbon(null); }} onClick={pointer.onClick}>
+			<Frame ref={root} $template={templateOf(props)} $height={config.boardHeight} $minHeight={frameMinHeight} onPointerOver={pointer.onPointerOver} onPointerMove={pointer.onPointerOver} onPointerLeave={() => { focus.setHoverRow(null); focus.setHoverRibbon(null); }} onClick={pointer.onClick}>
 				<BoardColumns props={props} connected={focus.connected} highlights={focus.highlights} hotRibbon={focus.hotRibbon} geometry={geometry} layout={layout} onLayout={measure} />
 				<Surface
 					ref={layer}

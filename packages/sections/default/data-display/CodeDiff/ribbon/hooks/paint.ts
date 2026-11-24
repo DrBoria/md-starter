@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useRef } from "react";
 import type { RefObject } from "react";
 import { measureLayout, layoutLookup, readScrollTops, layoutColumn, layoutRowBoxes } from "@md/sections/default/data-display/CodeDiff/surface/measure.js";
 import { sceneOf } from "@md/sections/default/data-display/CodeDiff/ribbon/scene.js";
+import type { PaintedExtent } from "@md/sections/default/data-display/CodeDiff/ribbon/scene.js";
 import { commitScene } from "@md/sections/default/data-display/CodeDiff/ribbon/svg.js";
 import type { RibbonContext } from "@md/sections/default/data-display/CodeDiff/ribbon/context.js";
 import type { ThemeInterface } from "@md/styles/types";
@@ -20,9 +21,12 @@ export interface RibbonPaintArgs extends Omit<RibbonContext, "columnBoxes" | "lo
 	readonly bandGap: number;
 	/** Bumped whenever the content/size changes, so paint re-runs after a reveal. */
 	readonly revision: number;
+	/** Reports the painted extent after each commit so the board can size its
+	 *  frame to it (growth is data the surface consumes, not a paint escape). */
+	readonly onExtent?: ((extent: PaintedExtent | null) => void) | undefined;
 }
 
-export const useRibbonPaint = ({ root, layer, columns, ribbons, tone, theme, rowHeight, bandGap, hotRibbon, hotRows, revision }: RibbonPaintArgs): (() => void) => {
+export const useRibbonPaint = ({ root, layer, columns, ribbons, tone, theme, rowHeight, bandGap, hotRibbon, hotRows, revision, onExtent }: RibbonPaintArgs): (() => void) => {
 	const hintLayer = useRef<SVGGElement | null>(null);
 	const ribbonLayer = useRef<SVGGElement | null>(null);
 	const captionLayer = useRef<SVGGElement | null>(null);
@@ -34,11 +38,13 @@ export const useRibbonPaint = ({ root, layer, columns, ribbons, tone, theme, row
 		const layout = measureLayout(element, bandGap);
 		const scrollTops = readScrollTops(element);
 		const ctx: RibbonContext = { ribbons, columns, columnBoxes: columns.map((c) => ({ id: c.id, box: layoutColumn(layout, c.id) })), lookup: layoutLookup(layout, scrollTops), rowBoxes: layoutRowBoxes(layout, scrollTops), rowHeight, tone, hotRibbon, hotRows };
-		const layers = commitScene({ svg, layers: { hints: hintLayer.current, ribbons: ribbonLayer.current, captions: captionLayer.current }, scene: sceneOf(ctx), ctx, theme });
+		const scene = sceneOf(ctx);
+		const layers = commitScene({ svg, layers: { hints: hintLayer.current, ribbons: ribbonLayer.current, captions: captionLayer.current }, scene, ctx, theme });
 		hintLayer.current = layers.hints;
 		ribbonLayer.current = layers.ribbons;
 		captionLayer.current = layers.captions;
-	}, [root, layer, columns, ribbons, tone, theme, rowHeight, bandGap, hotRibbon, hotRows]);
+		onExtent?.(scene.extent);
+	}, [root, layer, columns, ribbons, tone, theme, rowHeight, bandGap, hotRibbon, hotRows, onExtent]);
 
 	// Paint after every commit (hover, pick, reveal) and whenever the layout
 	// revision bumps. Reading the live DOM inside paint makes this race-free.

@@ -15,7 +15,37 @@ import type { RibbonContext } from "./context.js";
 export interface Scene {
 	readonly measured: readonly Positioned[];
 	readonly hints: SVGElement[];
+	/** The board's PAINTED vertical extent in frame coordinates: the union of
+	 *  the rendered rows and every allocated lane slot (the grown packing band).
+	 *  `top` never rises above the first visible row; `bottom` grows below the
+	 *  last row when the labeled stack needs it. The surface sizes the board's
+	 *  frame to this, so nothing paints outside it. Null when nothing is drawn. */
+	readonly extent: PaintedExtent | null;
 }
+
+/** A vertical band in frame coordinates (0 = the board's top edge). */
+export interface PaintedExtent {
+	readonly top: number;
+	readonly bottom: number;
+}
+
+/** The painted extent: the row band UNION every lane's allocated slot (which
+ *  already contains its caption glyph band) and every caption baseline. Because
+ *  growth is downward-only, `top` is the first visible row, never above it. */
+const extentOf = (measured: readonly Positioned[], rowBoxes: readonly Box[]): PaintedExtent | null => {
+	let top = Infinity;
+	let bottom = -Infinity;
+	for (const box of rowBoxes) {
+		if (box.top < top) top = box.top;
+		if (box.bottom > bottom) bottom = box.bottom;
+	}
+	for (const lane of measured) {
+		if (lane.slot.top < top) top = lane.slot.top;
+		if (lane.slot.bottom > bottom) bottom = lane.slot.bottom;
+		if (lane.shape.caption !== null && lane.shape.caption.y > bottom) bottom = lane.shape.caption.y;
+	}
+	return Number.isFinite(top) && Number.isFinite(bottom) ? { top, bottom } : null;
+};
 
 /** The row keys a ribbon's ends name. */
 const chainKeys = (ribbon: Ribbon): Set<string> => {
@@ -81,5 +111,5 @@ export const sceneOf = (ctx: RibbonContext): Scene => {
 	const measured = placeAll(ctx);
 	const hotChain = ctx.hotRibbon === null ? null : (measured.find((m) => m.ribbon.id === ctx.hotRibbon) ?? null);
 	const hotKeys = hotChain === null ? new Set<string>() : chainKeys(hotChain.ribbon);
-	return { measured, hints: hintLanes(ctx, hotKeys) };
+	return { measured, hints: hintLanes(ctx, hotKeys), extent: extentOf(measured, ctx.rowBoxes) };
 };

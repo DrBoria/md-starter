@@ -175,15 +175,48 @@ const allocate = (lanes: readonly Lane[], ctx: AllocContext): void => {
 	const floors = sorted.map((lane) => floorOf(lane.natural.thickness));
 	const needed = stackOf(floors, GAP);
 	const headroom = Math.max(base, (needed - (spanBottom - spanTop)) / 2);
-	// HARD CLAMP: the packing band may grow by the headroom but NEVER above the
-	// first visible row or below the last. When the lanes' floors do not fit the
-	// clamped band, `pack` closes the GAP and drops captions to thin unlabeled
-	// ribbons — it never escapes the board. Captions ride slots, so they stay
-	// inside too.
+	// The packing band starts as the natural row span + headroom. A RED (labeled)
+	// lane is ALWAYS captioned: when the band cannot hold every labeled slot the
+	// band GROWS to contain the required stack — captions are never dropped.
+	//
+	// GROWTH IS DOWNWARD ONLY. With board bounds `lo` is pinned to the first
+	// visible row: nothing ever paints ABOVE the first row. When the labeled
+	// stack cannot fit the visible rows, `hi` grows BELOW the last row instead.
+	// The board consumes this painted extent and grows its frame/corridor to it
+	// (see the scene), so a caption below the last row is INSIDE the extended
+	// board — never outside the frame. Without bounds (free-floating scene) the
+	// natural band stays symmetric. This is the ONE mechanism; nothing degrades.
 	const expandTop = spanTop - headroom;
 	const expandBottom = spanBottom + headroom;
-	const lo = ctx.bounds === undefined ? expandTop : Math.max(expandTop, ctx.bounds.top);
-	const hi = ctx.bounds === undefined ? expandBottom : Math.min(expandBottom, ctx.bounds.bottom);
+	let lo: number;
+	let hi: number;
+	if (ctx.bounds === undefined) {
+		lo = expandTop;
+		hi = expandBottom;
+		const shortfall = needed - (hi - lo);
+		if (shortfall > 0) {
+			lo -= shortfall / 2;
+			hi += shortfall / 2;
+		}
+	} else {
+		// `lo` never rises above the first visible row.
+		lo = Math.max(expandTop, ctx.bounds.top);
+		hi = Math.min(expandBottom, ctx.bounds.bottom);
+		const shortfall = needed - (hi - lo);
+		if (shortfall > 0) {
+			const centre = (spanTop + spanBottom) / 2;
+			const centredLo = Math.max(ctx.bounds.top, centre - needed / 2);
+			if (centredLo + needed <= ctx.bounds.bottom) {
+				// The visible rows CAN hold the stack: centre it inside them.
+				lo = centredLo;
+				hi = centredLo + needed;
+			} else {
+				// The visible rows are too short: grow DOWNWARD only, never above.
+				lo = ctx.bounds.top;
+				hi = lo + needed;
+			}
+		}
+	}
 	const { tops, ts } = pack(sorted, Math.min(lo, hi), Math.max(lo, hi));
 	sorted.forEach((lane, i) => {
 		const thickness = ts[i] ?? lane.natural.thickness;

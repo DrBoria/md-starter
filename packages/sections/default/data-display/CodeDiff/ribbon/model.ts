@@ -38,6 +38,125 @@ export const cellText = (cell: MarkCell | null | undefined): string => {
 	return cell.text ?? "";
 };
 
+// ── THE ONE PAIRING LAW (gluing) ──────────────────────────────────────────
+//
+// The SINGLE place the gluing rule lives. A consumer feeds FACTS (which entities
+// correspond and where their ends sit); THIS owner decides how those facts group
+// into lanes. Two rows correspond IF AND ONLY IF their TEXT is the same
+// (whitespace-normalized); adjacent corresponding rows glue into one segment,
+// different-text rows NEVER glue — not even when both happen to be adjacent on
+// screen, nor when they share a category. Positional k-th↔k-th zipping is
+// forbidden as a pairing rule.
+
+/** Whitespace-normalized row text: the ONE thing two rows correspond on. */
+export const normRowText = (text: unknown): string => String(text ?? "").replace(/\s+/g, " ").trim();
+
+/** Row-text knowledge per column: index → line → normalized text. The data the
+ *  pairing/gluing law reads. */
+export type RowTexts = readonly ReadonlyMap<string, string>[];
+
+/** The normalized text a pair is about, or null when the two rows differ. */
+export const pairText = (left: number | null, right: number | null, texts: RowTexts | undefined): string | null => {
+	if (texts === undefined) return null;
+	const lt = normRowText(texts[0]?.get(String(left)) ?? "");
+	const rt = normRowText(texts[1]?.get(String(right)) ?? "");
+	return lt !== "" && lt === rt ? lt : null;
+};
+
+const lineNumberOf = (side: unknown): number | null => {
+	const raw = side !== null && typeof side === "object" ? (side as { line?: unknown }).line : side;
+	const value = Number(raw);
+	return Number.isFinite(value) ? value : null;
+};
+
+const uniqueSortedLines = (lines: readonly (number | string)[]): string[] =>
+	[...new Set(lines.filter((line) => line !== null && line !== undefined))].sort((a, b) => Number(a) - Number(b)).map(String);
+
+const stepOfLine = (previous: number | null, line: number, hidden?: ReadonlySet<number>): number | null => {
+	if (previous === null) return null;
+	const delta = line - previous;
+	if (delta < 0) return delta;
+	if (delta <= 1) return delta;
+	for (let at = previous + 1; at < line; at += 1) if (!hidden?.has(at)) return delta;
+	return 1;
+};
+
+export interface SegmentPair {
+	readonly left: number | string | { line?: number | string } | null;
+	readonly right: number | string | { line?: number | string } | null;
+}
+export interface Segment {
+	readonly left: readonly string[];
+	readonly right: readonly string[];
+}
+
+/** The ONE pairing rule, expressed as segments: adjacent SAME-TEXT pairs glue
+ *  into one segment; a text change (or a gap) starts a new segment. Blind to
+ *  what the rows mean — any array of pairs naming a line per side. */
+export const segmentPairs = (
+	pairs: readonly SegmentPair[],
+	hidden: { readonly left?: ReadonlySet<number>; readonly right?: ReadonlySet<number> } = {},
+	texts?: RowTexts,
+): Segment[] => {
+	const ordered = (pairs ?? [])
+		.map((pair) => ({ left: lineNumberOf(pair?.left), right: lineNumberOf(pair?.right), text: pairText(lineNumberOf(pair?.left), lineNumberOf(pair?.right), texts) }))
+		.filter((pair): pair is { left: number; right: number; text: string | null } => pair.left !== null && pair.right !== null)
+		.sort((a, b) => a.left - b.left || a.right - b.right);
+	const segments: { left: number[]; right: number[] }[] = [];
+	let current: { left: number[]; right: number[] } | null = null;
+	let currentText: string | null = null;
+	let lastLeft: number | null = null;
+	let lastRight: number | null = null;
+	for (const pair of ordered) {
+		const leftStep = stepOfLine(lastLeft, pair.left, hidden.left);
+		const rightStep = stepOfLine(lastRight, pair.right, hidden.right);
+		const adjacent = current !== null && leftStep !== null && leftStep >= 0 && leftStep <= 1 && rightStep !== null && rightStep >= 0 && rightStep <= 1;
+		const sameText = texts === undefined || (pair.text !== null && pair.text === currentText);
+		if (adjacent && sameText) {
+			current!.left.push(pair.left);
+			current!.right.push(pair.right);
+		} else {
+			current = { left: [pair.left], right: [pair.right] };
+			currentText = pair.text;
+			segments.push(current);
+		}
+		lastLeft = pair.left;
+		lastRight = pair.right;
+	}
+	return segments.map((segment) => ({ left: uniqueSortedLines(segment.left), right: uniqueSortedLines(segment.right) }));
+};
+
+/** Pair two LINE LISTS by TEXT IDENTITY: the k-th occurrence of a given text on
+ *  the left pairs with the k-th on the right. A row with no same-text twin is
+ *  never paired — position is never a pairing rule. Ready for `segmentPairs`. */
+export const pairLinesByText = (
+	leftLines: readonly (number | string)[] | undefined,
+	rightLines: readonly (number | string)[] | undefined,
+	texts: RowTexts,
+): { left: number; right: number }[] => {
+	const group = (lines: readonly (number | string)[] | undefined, column: 0 | 1): Map<string, number[]> => {
+		const byText = new Map<string, number[]>();
+		for (const line of [...(lines ?? [])].map(Number).filter((value) => Number.isFinite(value)).sort((a, b) => a - b)) {
+			const text = normRowText(texts[column]?.get(String(line)) ?? "");
+			if (text === "") continue;
+			const list = byText.get(text) ?? [];
+			list.push(line);
+			byText.set(text, list);
+		}
+		return byText;
+	};
+	const leftGroups = group(leftLines, 0);
+	const rightGroups = group(rightLines, 1);
+	const pairs: { left: number; right: number }[] = [];
+	for (const [text, lefts] of leftGroups) {
+		const rights = rightGroups.get(text);
+		if (!rights) continue;
+		const count = Math.min(lefts.length, rights.length);
+		for (let at = 0; at < count; at += 1) pairs.push({ left: lefts[at]!, right: rights[at]! });
+	}
+	return pairs;
+};
+
 export const rangeOf = (text: string, name: string): { from: number; to: number } | null => {
 	if (!name) return null;
 	const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -155,8 +274,89 @@ const laneMarks = (rows: readonly MarkRow[], columns: readonly string[], link: M
 	return { left, right, marks };
 };
 
-/** Resolve semantic links into ribbons with anchors + duplicates. */
-export const resolveLanes = (rows: readonly MarkRow[], columns: readonly string[], links: readonly MemberLink[]): Ribbon[] => {
+/** The board's row-text knowledge, derived from the rows themselves: column
+ *  index → line → normalized text. This is where `resolveLanes` reads the text
+ *  it glues on — a consumer never has to hand it a second text table. */
+export const rowTextsOf = (rows: readonly MarkRow[]): RowTexts => {
+	const byColumn = new Map<number, Map<string, string>>();
+	let width = 0;
+	const visit = (list: readonly MarkRow[]): void => {
+		for (const row of list) {
+			if (row.type === "fold") {
+				if (row.rows) visit(row.rows);
+				continue;
+			}
+			width = Math.max(width, row.cells.length);
+			row.cells.forEach((cell, index) => {
+				if (!cell || cell.no == null) return;
+				const map = byColumn.get(index) ?? new Map<string, string>();
+				map.set(String(cell.no), cellText(cell));
+				byColumn.set(index, map);
+			});
+		}
+	};
+	visit(rows);
+	const count = Math.max(2, width);
+	return Array.from({ length: count }, (_, index) => byColumn.get(index) ?? new Map<string, string>());
+};
+
+/** The normalized text a draft lane is about, or null when its two ends differ
+ *  (only a same-text pair may glue to a neighbour). */
+const draftText = (texts: RowTexts, columns: readonly string[], link: MemberLink, left: Located | null, right: Located | null): string | null => {
+	if (left === null || right === null) return null;
+	const lt = normRowText(texts[columnIndex(columns, link.leftColumn)]?.get(left.line) ?? "");
+	const rt = normRowText(texts[columnIndex(columns, link.rightColumn)]?.get(right.line) ?? "");
+	return lt !== "" && lt === rt ? lt : null;
+};
+
+interface Draft {
+	readonly link: MemberLink;
+	readonly left: Located | null;
+	readonly right: Located | null;
+	readonly ends: RibbonEnd[];
+	readonly anchors: RibbonTextAnchor[];
+	readonly tone: string;
+	readonly twoSided: boolean;
+	readonly leftLine: number | null;
+	readonly rightLine: number | null;
+	readonly text: string | null;
+}
+
+/** Two drafts glue into ONE lane ONLY when both are two-sided, share the SAME
+ *  normalized text, belong to the same category (label/tone) and sit on adjacent
+ *  rows on BOTH sides. Anything else is its own lane. */
+const canGlue = (previous: Draft, next: Draft): boolean => {
+	if (!previous.twoSided || !next.twoSided) return false;
+	if (previous.text === null || next.text !== previous.text) return false;
+	if ((previous.link.label ?? "") !== (next.link.label ?? "")) return false;
+	if (previous.tone !== next.tone) return false;
+	if (previous.link.leftColumn !== next.link.leftColumn || previous.link.rightColumn !== next.link.rightColumn) return false;
+	if (previous.leftLine === null || previous.rightLine === null || next.leftLine === null || next.rightLine === null) return false;
+	const leftStep = next.leftLine - previous.leftLine;
+	const rightStep = next.rightLine - previous.rightLine;
+	return leftStep >= 0 && leftStep <= 1 && rightStep >= 0 && rightStep <= 1;
+};
+
+/** Collapse the rows a glued run names, per column (in first-seen column order). */
+const mergeRunEnds = (run: readonly Draft[]): RibbonEnd[] => {
+	const byColumn = new Map<string, Set<string>>();
+	for (const draft of run) {
+		for (const end of draft.ends) {
+			if (end.gap !== undefined) continue;
+			const set = byColumn.get(end.column) ?? new Set<string>();
+			for (const id of end.rows) set.add(String(id));
+			byColumn.set(end.column, set);
+		}
+	}
+	return [...byColumn.entries()].map(([column, set]) => ({ column, rows: [...set].sort((a, b) => Number(a) - Number(b)) }));
+};
+
+/** Resolve semantic links into ribbons with anchors + duplicates, GLUING
+ *  adjacent same-text members of one category into a single lane. The lane's
+ *  granularity is the correspondence run: three names of DIFFERENT text are
+ *  three lanes, never one "variable declarations" rope. */
+export const resolveLanes = (rows: readonly MarkRow[], columns: readonly string[], links: readonly MemberLink[], textsArg?: RowTexts): Ribbon[] => {
+	const texts = textsArg ?? rowTextsOf(rows);
 	const lanes: { link: MemberLink; left: Located | null; right: Located | null; marks: KeyedMark[] }[] = [];
 	for (const link of links) {
 		const resolved = laneMarks(rows, columns, link);
@@ -166,20 +366,53 @@ export const resolveLanes = (rows: readonly MarkRow[], columns: readonly string[
 	// Where the two-sided members sit per column — a one-sided member's block
 	// on the opposite side is the run of rows its neighbours belong to.
 	const placedOf = (column: string): string[] => lanes.flatMap((l) => placedIn(l, column));
-	return lanes.map(({ link, left, right, marks }) => {
+
+	const drafts: Draft[] = lanes.map(({ link, left, right, marks }) => {
 		const ends: RibbonEnd[] = [];
 		if (left !== null) ends.push({ column: link.leftColumn, rows: [left.line] });
 		if (right !== null) ends.push({ column: link.rightColumn, rows: [right.line] });
 		const gapEnd = oneSidedGap({ rows, columns, link, left, right, placedOf });
 		if (gapEnd !== null) ends.push(gapEnd);
 		return {
-			id: link.connectionId,
-			...(link.label === undefined ? {} : { label: link.label }),
-			tone: link.tone ?? (left !== null && right !== null ? "duplicate" : "unique"),
+			link,
+			left,
+			right,
 			ends,
 			anchors: marks.map(({ column, line, from, to, duplicate }) => (duplicate === undefined ? { column, line, from, to } : { column, line, from, to, duplicate })),
+			tone: link.tone ?? (left !== null && right !== null ? "duplicate" : "unique"),
+			twoSided: left !== null && right !== null,
+			leftLine: left === null ? null : Number(left.line),
+			rightLine: right === null ? null : Number(right.line),
+			text: draftText(texts, columns, link, left, right),
 		};
 	});
+
+	const ribbons: Ribbon[] = [];
+	const flush = (run: Draft[]): void => {
+		if (run.length === 0) return;
+		const first = run[0]!;
+		const ends = run.length === 1 ? first.ends : mergeRunEnds(run);
+		const anchors = run.length === 1 ? first.anchors : run.flatMap((draft) => draft.anchors);
+		ribbons.push({
+			id: first.link.connectionId,
+			...(first.link.label === undefined ? {} : { label: first.link.label }),
+			tone: first.tone,
+			ends,
+			...(anchors.length === 0 ? {} : { anchors }),
+		});
+	};
+	let run: Draft[] = [];
+	for (const draft of drafts) {
+		const last = run[run.length - 1];
+		if (last !== undefined && canGlue(last, draft)) {
+			run.push(draft);
+			continue;
+		}
+		flush(run);
+		run = [draft];
+	}
+	flush(run);
+	return ribbons;
 };
 
 // Row-level grouping lives in its own file (group.ts), which callers import

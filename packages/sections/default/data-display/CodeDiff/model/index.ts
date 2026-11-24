@@ -7,7 +7,7 @@
 
 // Model helpers used by the uniqueness domains.
 export { diffLines, diffWords, ROW, DIFF, type Span, type LineRow, type LineCell, type Word, type DiffOptions, type RowType } from "@md/sections/default/data-display/CodeDiff/rows/diff.js";
-export { resolveLanes, locate, rangeOf, cellText, pairTwins, type MarkRow, type MarkCell, type MemberLink, type MemberLinkEnd, type Located, type KeyedMark } from "@md/sections/default/data-display/CodeDiff/ribbon/model.js";
+export { resolveLanes, locate, rangeOf, cellText, pairTwins, normRowText, pairText, pairLinesByText, segmentPairs, rowTextsOf, type RowTexts, type Segment, type SegmentPair, type MarkRow, type MarkCell, type MemberLink, type MemberLinkEnd, type Located, type KeyedMark } from "@md/sections/default/data-display/CodeDiff/ribbon/model.js";
 export { buildConnections, type RowLink, type BandCaption } from "@md/sections/default/data-display/CodeDiff/ribbon/group.js";
 
 // Feature types.

@@ -214,11 +214,14 @@ const captionOf = (ends: readonly MeasuredEnd[], ctx: PairContext, label: string
 	const input = waistInputOf(first, second, ctx);
 	if (input === null) return { caption: null, box: null };
 	const width = Math.max(0, round(input.bx - input.ax));
-	// A caption is a VIEW of the lane that needs a readable glyph band: emit it
-	// ONLY when the allocated slot can hold CAPTION_MIN. Otherwise the lane is
-	// UNLABELED (label still on the ribbon, painted as a <title> by svg.ts).
-	const readable = label !== null && ctx.thickness >= CAPTION_MIN;
-	const fitted: { text: string; title?: string } = label !== null && ctx.thickness >= CAPTION_MIN ? fitCaption(label, width) : { text: "" };
+	// A RED (or any labeled) lane is ALWAYS captioned: the packer grows the band
+	// to give every labeled lane a readable 14px slot, so a caption never has to
+	// be dropped. Only a label that is null BY DATA (an AST tree row, a one-sided
+	// stub with no caption) stays unlabeled — that is the data's choice, not a
+	// degradation. The glyph band may overflow the visible rows because the board
+	// grows to the corridor's painted extent (see the position hook).
+	const readable = label !== null;
+	const fitted: { text: string; title?: string } = readable ? fitCaption(label, width) : { text: "" };
 	const make = (x: number, y: number): RibbonCaption => ({ x, y, maxWidth: width, text: fitted.text, ...(fitted.title === undefined ? {} : { title: fitted.title }) });
 	if (ends.length === 2) {
 		const waist = waistOf(input);

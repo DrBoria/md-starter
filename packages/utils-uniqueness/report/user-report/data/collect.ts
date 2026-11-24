@@ -29,6 +29,9 @@ import { wordOf } from "./word";
 import { FLOW_KINDS, flowRarity, flowWord } from "../../../constants";
 import { declarationOf } from "../../matchers/signature/declaration";
 import { KIND, ROW, MAX_EXPANSIONS_PER_PAIR, EXPANSION_MIN_CONFIDENCE, STRUCTURAL_KINDS } from "../../../constants";
+// W2R — the ONE gluing law lives in the owner (code-diff / sections); this data
+// feed only emits facts. `segmentPairs` / `pairLinesByText` are its implementation.
+import { segmentPairs, pairLinesByText, type RowTexts } from "@md/sections/code-diff/model";
 
 // A filtered-out pair is informational: the decision panel explains why, and a
 // side-by-side of rows a filter has already dismissed would only inflate the
@@ -60,91 +63,11 @@ const annotateRows = (list) => annotate(list);
 // functions. Its input is any array of pairs naming a line on each side and its
 // output is always `[{ left:[lines], right:[lines] }]` with line NUMBERS as
 // strings — the address a ribbon end uses.
-const lineNumberOf = (side) => {
-	const raw = side !== null && typeof side === "object" ? side.line : side;
-	const value = Number(raw);
-
-	return Number.isFinite(value) ? value : null;
-};
-
+//
+// W2R — THE GLUING LAW LIVES IN THE OWNER (sections / code-diff), not here.
+// `segmentPairs`, `pairLinesByText` and `normRowText` are imported; this data feed
+// only produces FACTS. One implementation, consumed everywhere.
 const uniqueSortedLines = (lines) => [...new Set(lines.filter((line) => line !== null && line !== undefined))].sort((a, b) => Number(a) - Number(b)).map(String);
-
-// `pairs`: `[{ left:<line|{line}>, right:<line|{line}> }]`.
-//
-// `hidden` — per side, the set of source lines that are NOT shown on the board (the
-// rows folded behind a `fold` row). Adjacency is measured on the rows the READER SEES,
-// so a gap made only of hidden rows is a step of 1, not a divergence: the two matched
-// rows are next to each other on screen. A gap that contains a shown row still splits.
-const stepOfLine = (previous, line, hidden) => {
-	if (previous === null) return null;
-	const delta = line - previous;
-	if (delta < 0) return delta;
-	if (delta <= 1) return delta;
-	for (let at = previous + 1; at < line; at += 1) if (!hidden?.has(at)) return delta;
-
-	return 1;
-};
-
-// NORMALIZED row text — the ONE thing two rows are allowed to correspond on.
-// Trim + collapse every whitespace run so `let  x = 1;` and `let x = 1;` are the
-// same fact, while `let total = 0;` and `for (const x of xs) {` are not.
-const normRowText = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
-
-// The board's row-text knowledge, per column: column index → line → normalized
-// text. THE data the pairing/gluing law reads; the board never searches a row.
-type RowTexts = readonly Map<string, string>[];
-
-// The text a PAIR is about, or null when the two rows are NOT the same text (a
-// pair chosen by identity/type may still have different row text — it stays its
-// own single-row segment, never glued to a neighbour of another text).
-const pairText = (left: number | null, right: number | null, texts: RowTexts | undefined): string | null => {
-	if (texts === undefined) return null;
-	const lt = normRowText(texts[0]?.get(String(left)) ?? "");
-	const rt = normRowText(texts[1]?.get(String(right)) ?? "");
-	return lt !== "" && lt === rt ? lt : null;
-};
-
-// ── THE ONE PAIRING RULE (gluing) ──────────────────────────────────────────
-//
-// Two rows correspond IF AND ONLY IF their TEXT is the same (whitespace-
-// normalized). Adjacent corresponding rows glue into one segment; different-text
-// rows NEVER glue — not even when both happen to be adjacent on screen. When
-// `texts` is supplied the segment can therefore only contain rows that share ONE
-// text; a pair whose row texts differ forms its own single-row segment.
-const segmentPairs = (pairs, hidden: { left?: Set<number>; right?: Set<number> } = {}, texts?: RowTexts) => {
-	const ordered = (pairs ?? [])
-		.map((pair) => ({ left: lineNumberOf(pair?.left), right: lineNumberOf(pair?.right), text: pairText(lineNumberOf(pair?.left), lineNumberOf(pair?.right), texts) }))
-		.filter((pair) => pair.left !== null && pair.right !== null)
-		.sort((a, b) => a.left - b.left || a.right - b.right);
-	const segments = [];
-	let current = null;
-	let currentText = null;
-	let lastLeft = null;
-	let lastRight = null;
-	for (const pair of ordered) {
-		const leftStep = stepOfLine(lastLeft, pair.left, hidden.left);
-		const rightStep = stepOfLine(lastRight, pair.right, hidden.right);
-		// Adjacent means a forward step of 0 or 1 on BOTH sides — counting the folded rows
-		// as no step. A negative step (the right side going backwards) is not adjacency.
-		const adjacent = current !== null && leftStep !== null && leftStep >= 0 && leftStep <= 1 && rightStep !== null && rightStep >= 0 && rightStep <= 1;
-		// THE TEXT GATE: only provided when the caller knows the row texts. Two
-		// neighbouring pairs glue only when they are the SAME text — a run of
-		// different-text rows is a series of one-row segments, never one rope.
-		const sameText = texts === undefined || (pair.text !== null && pair.text === currentText);
-		if (adjacent && sameText) {
-			current.left.push(pair.left);
-			current.right.push(pair.right);
-		} else {
-			current = { left: [pair.left], right: [pair.right] };
-			currentText = pair.text;
-			segments.push(current);
-		}
-		lastLeft = pair.left;
-		lastRight = pair.right;
-	}
-
-	return segments.map((segment) => ({ left: uniqueSortedLines(segment.left), right: uniqueSortedLines(segment.right) }));
-};
 
 // The flat union every legacy reader still wants. Derived FROM the segments, so
 // the two can never disagree about which rows a lane covers.
@@ -152,37 +75,6 @@ const segmentsToEnds = (segments) => [
 	{ column: "0", items: uniqueSortedLines(segments.flatMap((segment) => segment.left)) },
 	{ column: "1", items: uniqueSortedLines(segments.flatMap((segment) => segment.right)) },
 ];
-
-// Pair two LINE LISTS by TEXT IDENTITY: the k-th occurrence of a given text on
-// the left pairs with the k-th on the right. A row with no same-text twin on the
-// other side is NOT paired — position is never a pairing rule (the k-th left row
-// does NOT pair with the k-th right row when their text differs). Returns pairs
-// ready for `segmentPairs`, which glues adjacent SAME-TEXT pairs only.
-const pairLinesByText = (leftLines, rightLines, texts: RowTexts) => {
-	const group = (lines, column) => {
-		const byText = new Map();
-		for (const line of [...(lines ?? [])].map(Number).filter((value) => Number.isFinite(value)).sort((a, b) => a - b)) {
-			const text = normRowText(texts[column]?.get(String(line)) ?? "");
-			if (text === "") continue;
-			const list = byText.get(text) ?? [];
-			list.push(line);
-			byText.set(text, list);
-		}
-
-		return byText;
-	};
-	const leftGroups = group(leftLines, 0);
-	const rightGroups = group(rightLines, 1);
-	const pairs = [];
-	for (const [text, lefts] of leftGroups) {
-		const rights = rightGroups.get(text);
-		if (!rights) continue;
-		const count = Math.min(lefts.length, rights.length);
-		for (let at = 0; at < count; at += 1) pairs.push({ left: lefts[at], right: rights[at] });
-	}
-
-	return pairs;
-};
 
 // A one-sided member is a green STUB: one end, the other empty. The board draws
 // it as a short ribbon ending mid-corridor (the legend's promise).
@@ -597,17 +489,9 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 		names.byColumnWords = [names.wordSites?.left ?? [], names.wordSites?.right ?? []];
 
 		// THE DECLARATION HEAD, per column: the row(s) the function's own signature is
-		// written on (its name, parameters, return type). A body lane must never absorb
-		// the head — gluing a body property to a return-type member on the head row drew
-		// a ribbon from the function declaration into the body. The head is a boundary.
-		const headLines = names.byColumn.map((sites) => {
-			const set = new Set();
-			for (const site of sites ?? []) {
-				if (site.head && site.head.line != null) set.add(Number(site.head.line));
-			}
-
-			return set;
-		});
+		// written on (its name, parameters, return type). W2R removed the head-as-wall
+		// hack: per-name lanes never span the head and the body because they name ONE
+		// name's own rows, and the owner's text law splits anything that differs.
 
 		// connectionId → column → ids of the places that declare a shared name.
 		// EVERY place the name is written is an id, not just the first one: a name used
@@ -690,59 +574,17 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 		};
 		// The same place the board paints it: the row that breaks the lane.
 		rowTones = names.byColumn.map(() => ({}));
-		// ONE PASS PER CATEGORY: `property assignments` on one row are the same block even
-		// when a `variable declarations` lane is written on that very row between them.
-		const byText = new Map();
-		for (const lane of named) {
-			const list = byText.get(lane.text) ?? [];
-			list.push(lane);
-			byText.set(lane.text, list);
-		}
-		const glued = [];
-		for (const lanes of byText.values()) {
-			const runs = [];
-			const orphans = orphansOf(lanes[0]?.kind);
-			for (const lane of lanes) {
-				const last = runs[runs.length - 1];
-				const joins =
-					last !== undefined &&
-					lane.ends.every((end, at) => {
-						const previous = last.ends[at];
-						if (previous === undefined) return false;
-						const from = Math.max(...previous.items.map(Number));
-						const to = Math.min(...end.items.map(Number));
-						// THE HEAD IS A WALL. A lane that would span the declaration head and the
-						// body (a return-type member on the head row glued to a body property) is
-						// two different subjects, never one block — refuse the merge outright.
-						const heads = headLines[Number(end.column)] ?? new Set();
-						const all = [...previous.items.map(Number), ...end.items.map(Number)];
-						if (all.some((line) => heads.has(line)) && all.some((line) => !heads.has(line))) return false;
-						if (to - from <= 1) return true;
-						// A gap is only a BREAK of the block when it contains a SHOWN row that nothing
-						// accounts for. A folded row is not shown, so it is not a divergence: two
-						// names separated only by folded rows are adjacent on screen. The rows that
-						// break the correspondence (`orphans`) are also accounted for.
-						const lines = orphans.get(Number(end.column)) ?? new Map();
-						const hiddenHere = hiddenLines[Number(end.column)] ?? new Set();
-						for (let line = from + 1; line < to; line += 1) {
-							if (hiddenHere.has(line)) continue;
-							if (!lines.has(line)) return false;
-						}
-
-						return true;
-					});
-				if (!joins) {
-					runs.push({ connectionId: lane.connectionId, kind: lane.kind, text: lane.text, names: new Set([lane.name]), ends: lane.ends.map((end) => ({ column: end.column, items: [...end.items] })) });
-					continue;
-				}
-				last.names.add(lane.name);
-				last.ends = last.ends.map((end, at) => ({
-					column: end.column,
-					items: [...new Set([...end.items, ...lane.ends[at].items])].sort((a, b) => Number(a) - Number(b)),
-				}));
-			}
-			glued.push(...runs);
-		}
+		// W2R — ONE LANE PER NAME. `const sign`, `const abs`, `const rounded` are THREE
+		// names, so they are THREE lanes, each with its own connectionId / label /
+		// ribbon(s) — never one "variable declarations" lane fusing them. The gluing
+		// LAW (identical TEXT only, never category adjacency) is the OWNER's.
+		const glued: any[] = named.map((lane) => ({
+			connectionId: lane.connectionId,
+			kind: lane.kind,
+			text: lane.text,
+			names: new Set([lane.name]),
+			ends: lane.ends.map((end) => ({ column: end.column, items: [...end.items] })),
+		}));
 		// THE BREAKS JOIN THE LANE THEY BELONG TO — the rows between its matches, painted
 		// `differs`, so the lane's percent can be checked on the board and not only trusted.
 		for (const lane of glued) {

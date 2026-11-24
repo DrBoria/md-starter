@@ -118,14 +118,16 @@ describe("the ribbon is ONE entity", () => {
 		}
 	});
 
-	it("a thin slot drops the caption but keeps the label as a <title> tooltip", () => {
-		// thickness 3 < CAPTION_MIN: no glyph band, so the lane is UNLABELED.
+	it("a labeled lane is ALWAYS captioned, even when measured thin (L2: no unlabeled red)", () => {
+		// OLD: a thin slot dropped the caption and kept the label as a <title>
+		// tooltip (the mandate-violating degradation). NEW: a labeled lane always
+		// paints its caption — only a label that is null BY DATA stays unlabeled,
+		// because the packer now grows the band instead of dropping captions.
 		const labelled: Ribbon = { ...chain, label: "dup-name" };
 		const shape = measureRibbon({ ribbon: labelled, columns, lookup: two, rowHeight: ROW, thickness: 3 });
-		expect(shape?.caption).toBeNull();
+		expect(shape?.caption).not.toBeNull();
 		expect(shape?.label).toBe("dup-name");
 		const group = ribbonGroup({ ribbon: labelled, shape: shape!, tone, hot: false });
-		expect(group.querySelector("title")?.textContent).toBe("dup-name");
 		expect(group.querySelectorAll("path").length).toBe(1);
 	});
 });

@@ -7,7 +7,7 @@ import type { BoardProps } from "./types.js";
  * component.
  */
 
-export const Frame = styled.div<{ $template: string; $height?: string | undefined }>`
+export const Frame = styled.div<{ $template: string; $height?: string | undefined; $minHeight?: string | undefined }>`
 	position: relative;
 	display: grid;
 	grid-template-columns: ${({ $template }) => $template};
@@ -16,6 +16,9 @@ export const Frame = styled.div<{ $template: string; $height?: string | undefine
 	width: 100%;
 	min-width: 0;
 	${({ $height }) => ($height === undefined ? "" : `height: ${$height};`)}
+	/* The board CONTAINS its painted extent: the frame never ends above a ribbon
+	   or caption (the grown packing band is data the surface consumes). */
+	${({ $minHeight }) => ($minHeight === undefined ? "" : `min-height: ${$minHeight};`)}
 	overflow: hidden;
 	font-family: ${({ theme }) => theme.font.family.text};
 	font-size: ${({ theme }) => theme.font.sizes.regular};

@@ -102,6 +102,45 @@ describe("board bounds come from the VISIBLE ROWS, not the column pane", () => {
 	});
 });
 
+describe("W2R-contain: the scene's painted extent CONTAINS a grown band (10 labeled lanes / 5 rows)", () => {
+	// The scene reports the board's painted extent (rows ∪ allocated slots). The
+	// surface sizes the frame to it, so a caption below the last row is INSIDE
+	// the grown board and nothing ever paints above the first row.
+	const FIVE = 5;
+	const BROW = 18;
+	const FIRST = 100;
+	const LAST_ROW_BOTTOM = FIRST + FIVE * BROW - 2;
+	const rows5 = Array.from({ length: FIVE }, (_, i) => ({ id: String(i + 1), text: `line ${i + 1}` }));
+	const cols5: Column[] = [{ id: "0", rows: rows5 }, { id: "1", rows: rows5 }];
+	const fbox = (n: number, column: string): Box => ({ top: FIRST + (n - 1) * BROW, bottom: FIRST + (n - 1) * BROW + BROW - 2, left: column === "0" ? 0 : 200, right: column === "0" ? 100 : 300 });
+	const fLookup: AnchorLookup = (column, id) => {
+		const n = Number(id);
+		if (column !== "0" && column !== "1") return null;
+		return n >= 1 && n <= FIVE ? fbox(n, column) : null;
+	};
+	const cells: RibbonColumnBox[] = [
+		{ id: "0", box: { top: 0, bottom: PANE_BOTTOM, left: 0, right: 100 } },
+		{ id: "1", box: { top: 0, bottom: PANE_BOTTOM, left: 200, right: 300 } },
+	];
+	const boxes: Box[] = [];
+	for (const column of ["0", "1"]) for (let n = 1; n <= FIVE; n += 1) boxes.push(fbox(n, column));
+	const many = Array.from({ length: 10 }, (_, i) => ({ id: `m${i}`, label: `m${i}`, tone: "duplicate", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: [String((i % FIVE) + 1)] }] }));
+	const scene = sceneOf({ ribbons: many, columns: cols5, columnBoxes: cells, lookup: fLookup, rowBoxes: boxes, rowHeight: BROW, tone, hotRibbon: null, hotRows: new Set<string>() });
+
+	it("extent.top never rises above the first row", () => {
+		expect(scene.extent).not.toBeNull();
+		expect(scene.extent!.top).toBeGreaterThanOrEqual(FIRST);
+		for (const p of scene.measured) expect(p.slot.top).toBeGreaterThanOrEqual(FIRST);
+	});
+
+	it("extent.bottom contains every caption and grows below the last row", () => {
+		const lastCaptionBottom = Math.max(...scene.measured.map((p) => p.shape.caption!.y + 3));
+		expect(scene.extent!.bottom).toBeGreaterThan(LAST_ROW_BOTTOM);
+		expect(scene.extent!.bottom).toBeGreaterThanOrEqual(lastCaptionBottom);
+		for (const p of scene.measured) expect(p.slot.bottom).toBeLessThanOrEqual(scene.extent!.bottom);
+	});
+});
+
 describe("a zero-height anchor above the first visible row never lowers the band", () => {
 	// A folded row renders a width:0;height:0 data-anchor: a measurement POINT, not
 	// a visible row. It must not extend the bounds, or a lane's caption slot is

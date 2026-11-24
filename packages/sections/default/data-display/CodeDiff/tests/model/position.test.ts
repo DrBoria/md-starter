@@ -11,6 +11,8 @@ import type { AnchorLookup } from "@md/sections/default/data-display/CodeDiff/su
 // bounded slot; both ends stay on their rows and the caption rides the plateau.
 
 const ROW = 18;
+/** Descent below a caption's baseline in its 14px glyph band. */
+const CAPTION_DESCENT = 3;
 const box = (top: number, left = 0, right = 100): Box => ({ top, bottom: top + ROW - 2, left, right });
 
 const columns: RibbonColumnBox[] = [
@@ -218,11 +220,10 @@ describe("(e) a crowded corridor near the board top never escapes above/below th
 	});
 });
 
-describe("(f) the board band is an invariant: 12 labeled lanes in a 148px band", () => {
-	// The measured u09 failure: 12 label lanes whose 14px floors + gaps
-	// (12*14 + 11*2 = 190) overflow a 148px board band. The old iteration could
-	// stall and push the tail BELOW `hi`; the output must satisfy the band by
-	// construction, regardless of iteration count.
+describe("(f) the board band GROWS to fit the labeled stack: 12 labeled lanes, 148px of rows", () => {
+	// W2R / L2 — REDUCTION of the old mandate-violating behaviour: the band used
+	// to HARD-CLAMP to the visible rows and drop captions (or shrink) to fit.
+	// Now a red (labeled) lane is ALWAYS captioned and the corridor GROWS.
 	const BROW = 14;
 	const TOP = 360;
 	const BOTTOM = 508;
@@ -239,14 +240,7 @@ describe("(f) the board band is an invariant: 12 labeled lanes in a 148px band",
 	const natural = ribbons.map((ribbon) => ({ ribbon, shape: bMeasure(ribbon, 0)! }));
 	const placed = positionRibbons(natural, bMeasure, BROW, bounds);
 
-	it("keeps every slot inside [lo, hi] (invariant, not iteration count)", () => {
-		for (const p of placed) {
-			expect(p.slot.top).toBeGreaterThanOrEqual(TOP);
-			expect(p.slot.bottom).toBeLessThanOrEqual(BOTTOM);
-		}
-	});
-
-	it("packs slots pairwise disjoint inside the band", () => {
+	it("packs slots pairwise disjoint", () => {
 		for (let i = 0; i < placed.length; i += 1) {
 			for (let j = i + 1; j < placed.length; j += 1) {
 				expect(overlaps(placed[i]!.slot, placed[j]!.slot)).toBe(false);
@@ -254,34 +248,36 @@ describe("(f) the board band is an invariant: 12 labeled lanes in a 148px band",
 		}
 	});
 
-	it("keeps captions inside the band", () => {
-		for (const p of placed) {
-			const caption = p.shape.caption;
-			if (caption === null) continue;
-			expect(caption.y).toBeGreaterThanOrEqual(TOP);
-			expect(caption.y).toBeLessThanOrEqual(BOTTOM);
-		}
+	it("captions EVERY labeled lane (no degradation)", () => {
+		for (const p of placed) expect(p.shape.caption).not.toBeNull();
 	});
 
-	it("shrinks the lanes below their natural 16px band (shrinking is the only escape valve)", () => {
-		for (const p of placed) {
-			expect(p.slot.bottom - p.slot.top).toBeLessThan(LABEL_THICKNESS);
-		}
+	it("gives every labeled slot the 14px glyph floor (never a thin unlabeled band)", () => {
+		for (const p of placed) expect(p.slot.bottom - p.slot.top).toBeGreaterThanOrEqual(14);
+	});
+
+	it("spills are CONTAINED by the grown board and never above the first row", () => {
+		// OLD: asserted only that some slot escaped the visible rows (above OR
+		// below), which was the bug. NEW: growth is downward-only — every slot
+		// stays at/below the first row, and the spill below the last row becomes
+		// the board's grown extent (the surface sizes the frame to it).
+		const tops = placed.map((p) => p.slot.top);
+		const bottoms = placed.map((p) => p.slot.bottom);
+		expect(Math.min(...tops)).toBeGreaterThanOrEqual(TOP);
+		expect(Math.max(...bottoms)).toBeGreaterThan(BOTTOM);
+		const extentBottom = Math.max(...bottoms);
+		for (const p of placed) expect(p.slot.bottom).toBeLessThanOrEqual(extentBottom);
 	});
 });
 
-describe("(g) a crowded band degrades captions to thin unlabeled ribbons BY DATA", () => {
-	// 12 labeled lanes in a 148px band: only k = floor((148+2)/(14+2)) = 9 can
-	// hold a 14px glyph band, so at most 9 captions paint and the other 3 MUST
-	// render unlabeled (label kept, caption dropped). No overlap, none outside.
-	const GLYPH = 14;
-	const GAP = 2;
+describe("(g) a crowded corridor captions EVERY red lane; the band grows to hold them", () => {
+	// W2R / L2 — REWRITE of the old "(g) degrades captions": that asserted the
+	// MANDATE-VIOLATING behaviour (red lanes unlabeled). The law is now the
+	// opposite: every red lane keeps its caption and the band grows to hold them.
 	const BROW = 14;
 	const BOTTOM = 148;
 	const bounds = { top: 0, bottom: BOTTOM };
 	const cbox = (top: number, column: string): Box => ({ top, bottom: top + BROW - 2, left: column === "0" ? 0 : 200, right: column === "0" ? 100 : 300 });
-	// Rows occupy 30..112 so the symmetric headroom spills past the board on both
-	// sides → the clamped band is exactly [0, 148].
 	const cLookup: AnchorLookup = (column, id) => {
 		const n = Number(id);
 		return n >= 1 && n <= 6 ? cbox(30 + (n - 1) * BROW, column) : null;
@@ -292,38 +288,70 @@ describe("(g) a crowded band degrades captions to thin unlabeled ribbons BY DATA
 		measureRibbon({ ribbon, columns, lookup: cLookup, rowHeight: BROW, shift, ...(thickness === undefined ? {} : { thickness }) });
 	const natural = ribbons.map((ribbon) => ({ ribbon, shape: cMeasure(ribbon, 0)! }));
 	const placed = positionRibbons(natural, cMeasure, BROW, bounds);
-	const k = Math.floor((BOTTOM + GAP) / (GLYPH + GAP));
 
-	it("keeps every slot inside the band", () => {
-		for (const p of placed) {
-			expect(p.slot.top).toBeGreaterThanOrEqual(bounds.top);
-			expect(p.slot.bottom).toBeLessThanOrEqual(bounds.bottom);
-		}
-	});
-
-	it("paints AT MOST k captions; the mechanism actually engages (k < lanes)", () => {
-		expect(k).toBeLessThan(placed.length);
-		const painted = placed.filter((p) => p.shape.caption !== null);
-		expect(painted.length).toBeLessThanOrEqual(k);
-		expect(painted.length).toBe(k);
+	it("captions every red lane — none is left unlabeled", () => {
+		for (const p of placed) expect(p.shape.caption).not.toBeNull();
 	});
 
 	it("painted captions are pairwise non-overlapping (|Δy| ≥ glyph height)", () => {
-		const ys = placed.filter((p) => p.shape.caption !== null).map((p) => p.shape.caption!.y);
+		const ys = placed.map((p) => p.shape.caption!.y);
 		for (let i = 0; i < ys.length; i += 1) {
 			for (let j = i + 1; j < ys.length; j += 1) {
-				expect(Math.abs(ys[i]! - ys[j]!)).toBeGreaterThanOrEqual(GLYPH);
+				expect(Math.abs(ys[i]! - ys[j]!)).toBeGreaterThanOrEqual(14);
 			}
 		}
 	});
 
-	it("unlabeled lanes keep their label (only the painted caption is conditional)", () => {
-		const unlabeled = placed.filter((p) => p.shape.caption === null);
-		expect(unlabeled.length).toBe(placed.length - k);
-		for (const p of unlabeled) {
-			expect(p.shape.label).not.toBeNull();
-			expect(p.shape.label).toBe(p.ribbon.label);
+	it("all slots sit inside the GROWN band (the union of the returned slots)", () => {
+		const bandTop = Math.min(...placed.map((p) => p.slot.top));
+		const bandBottom = Math.max(...placed.map((p) => p.slot.bottom));
+		for (const p of placed) {
+			expect(p.slot.top).toBeGreaterThanOrEqual(bandTop);
+			expect(p.slot.bottom).toBeLessThanOrEqual(bandBottom);
 		}
+		// Growth is downward-only: the band starts AT the first row (never above)
+		// and is taller than the 148px visible rows — it claimed the height the
+		// labeled stack needs below them.
+		expect(bandTop).toBeGreaterThanOrEqual(bounds.top);
+		expect(bandBottom - bandTop).toBeGreaterThan(BOTTOM - bounds.top);
+	});
+});
+
+describe("(i) W2R-contain: 10 labeled lanes over 5 rows (90px band) stay inside the grown board", () => {
+	// The packing band GROWS past the visible rows, but growth is downward-only
+	// and the board consumes the result: nothing paints above the first row and
+	// the painted extent (max slot bottom) contains every caption bottom.
+	const BROW = 18;
+	const FIRST = 120;
+	const ROWS = 5;
+	const LAST_ROW_BOTTOM = FIRST + ROWS * BROW - 2;
+	const bounds = { top: FIRST, bottom: LAST_ROW_BOTTOM };
+	const ibox = (top: number, column: string): Box => ({ top, bottom: top + BROW - 2, left: column === "0" ? 0 : 200, right: column === "0" ? 100 : 300 });
+	const iLookup: AnchorLookup = (column, id) => {
+		const n = Number(id);
+		return n >= 1 && n <= ROWS ? ibox(FIRST + (n - 1) * BROW, column) : null;
+	};
+	const labelled = (id: string, row: string): Ribbon => ({ id, label: id, tone: "duplicate", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: [row] }] });
+	const ribbons = Array.from({ length: 10 }, (_, i) => labelled(`n${i}`, String((i % ROWS) + 1)));
+	const iMeasure = (ribbon: Ribbon, shift: number, thickness?: number) =>
+		measureRibbon({ ribbon, columns, lookup: iLookup, rowHeight: BROW, shift, ...(thickness === undefined ? {} : { thickness }) });
+	const natural = ribbons.map((ribbon) => ({ ribbon, shape: iMeasure(ribbon, 0)! }));
+	const placed = positionRibbons(natural, iMeasure, BROW, bounds);
+
+	it("every caption and slot rides at or below the first row (nothing above the board)", () => {
+		for (const p of placed) {
+			expect(p.shape.caption).not.toBeNull();
+			expect(p.shape.caption!.y).toBeGreaterThanOrEqual(FIRST);
+			expect(p.slot.top).toBeGreaterThanOrEqual(FIRST);
+		}
+	});
+
+	it("the painted extent grows below the last row and CONTAINS every caption bottom", () => {
+		const extentBottom = Math.max(...placed.map((p) => p.slot.bottom));
+		const lastCaptionBottom = Math.max(...placed.map((p) => p.shape.caption!.y + CAPTION_DESCENT));
+		expect(extentBottom).toBeGreaterThan(LAST_ROW_BOTTOM);
+		expect(extentBottom).toBeGreaterThanOrEqual(lastCaptionBottom);
+		for (const p of placed) expect(p.slot.bottom).toBeLessThanOrEqual(extentBottom);
 	});
 });
 
