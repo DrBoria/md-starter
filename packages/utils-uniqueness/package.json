@@ -51,7 +51,7 @@
   },
   "scripts": {
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
-    "build": "pnpm clean && tsc -p tsconfig.json && pnpm prebuild:report",
+    "build": "npm run clean && tsc -p tsconfig.json && npm run prebuild:report",
     "prebuild:report": "node scripts/build-report-bundle.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "gen:catalog": "node dist/main.js",
@@ -59,7 +59,7 @@
     "report": "node dist/main.js --report",
     "test": "vitest run",
     "lint": "eslint .",
-    "prepublishOnly": "pnpm build && pnpm test"
+    "prepublishOnly": "npm run build && vitest run --no-file-parallelism"
   },
   "peerDependencies": {
     "eslint": ">=8.40.0"
