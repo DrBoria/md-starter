@@ -65,7 +65,7 @@ const classifyMembers = (members: readonly CssMember[] | undefined): void => {
 // of the same AST (attached before classification, so a code role can be
 // defined on them exactly like on `kind` — both are optional namespaces, a
 // plain `.ts` file gets neither), and the CSS grammar reading of string members.
-// eslint-disable-next-line md-code-utils/utils-uniqueness -- refactoring.md §6.utils.1: batch facet attachment for the pipeline vs one-file depth read with its own cache/fallback — do not merge (couples two error/notice paths)
+ 
 const withFacets = (candidates: Candidate[], run: { ctx: FileContext; sf: SourceFile; text: string; project: Project; arch: Arch; repoFiles: string[]; importMap: ReadonlyMap<string, string> }): Candidate[] => {
 	const { ctx, sf, text, project, arch, repoFiles, importMap } = run;
 	attachCallDepth(candidates, {

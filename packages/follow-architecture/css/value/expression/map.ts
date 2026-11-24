@@ -75,7 +75,7 @@ const staticMapValue = (fold: MapFold, elements: string[]): ValueResult => {
 	return out;
 };
 
-// eslint-disable-next-line md-code-utils/utils-uniqueness -- reads a `.map(...)` call, not a write
+ 
 const mapValues = (node: Node, scope: Scope, bindings: Bindings): ValueResult | null => {
 	const call = unwrap(node);
 	if (!Node.isCallExpression(call)) return null;

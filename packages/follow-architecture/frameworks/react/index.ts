@@ -153,7 +153,7 @@ const componentTag = (tag: string | null): string | null => (tag && /^[A-Z][\w$]
 // / `memo(Box)` — the tag is the wrapper, the renderable component is its first
 // identifier argument that names a piece in this file. One hop only; anything
 // else is the wrapper itself.
-// eslint-disable-next-line md-code-utils/utils-uniqueness -- a one-hop alias probe, not a name reader
+ 
 const aliasTargetOf = (sf: NonNullable<FacetContext["sf"]>, tag: string, names: ReadonlySet<string>): string | null => {
 	const initializer = sf.getVariableDeclarations().find((declaration) => declaration.getName() === tag)?.getInitializer();
 	if (!initializer || !Node.isCallExpression(initializer)) return null;

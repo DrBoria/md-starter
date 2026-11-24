@@ -40,7 +40,7 @@ const isLengthLeaf = (sub: { readonly [key: string]: FieldValue }): boolean =>
 
 // One filter key: composition is looked through, an operator is a demand on
 // the current value, a record names a deeper field.
-// eslint-disable-next-line md-code-utils/utils-uniqueness -- refactoring.md §6: walks a filter key into list demands vs records one css reading — different domains
+ 
 const keyFilters = (key: string, sub: FieldValue, prefix: string, out: ListFilter[]): void => {
 	if (COMPOSITION_OPS.has(key)) {
 		for (const f of toList(sub)) listFiltersOf(f, prefix, out);

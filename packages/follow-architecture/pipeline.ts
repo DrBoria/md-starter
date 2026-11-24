@@ -27,7 +27,7 @@ import type { SeenStore } from "./utils/seen";
 // Does any filter name the project-wide `codeRole` scope (as a field or a
 // `$codeRole.…` reference)? Only then is the project-wide classify pass worth
 // running — a config that never asks for it pays nothing.
-// eslint-disable-next-line md-code-utils/utils-uniqueness -- a filter walk for one key name
+ 
 const filterNamesCodeRole = (filter: QueryFilter): boolean => {
 	if (typeof filter === "string") return filter.includes("$codeRole");
 	if (Array.isArray(filter)) return filter.some(filterNamesCodeRole);

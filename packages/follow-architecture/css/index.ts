@@ -72,7 +72,7 @@ const objectSignature = (objects: readonly ObjectLiteral[]): string => objects.m
 // Resolve one template fact against an explicit object set (cached by that set)
 // and write the readings onto the fact's declarations — the fact an invariant's
 // filter reads. Idempotent: asking twice reuses the cached readings.
-// eslint-disable-next-line md-code-utils/utils-uniqueness -- writes resolution in place, not a report
+ 
 const materialiseResolution = (template: { declarations?: FieldValue }, objects: readonly ObjectLiteral[]): void => {
 	const entry = RESOLUTIONS.get(template);
 	if (!entry) return;

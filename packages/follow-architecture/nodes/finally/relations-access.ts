@@ -27,7 +27,7 @@ const ownFilesOf = (arch: Arch, roleSlug: string): string[] =>
 		.filter((t) => !/[*{]/.test(t));
 
 // One role's accessor rule, asked of the file's imports.
-// eslint-disable-next-line md-code-utils/utils-uniqueness -- refactoring.md §6: accessor-import violation vs css branch problem collection — different domains
+ 
 const checkRoleAccess = (ctx: FileContext, roleSlug: string, accessors: string[], violations: Violation[]): void => {
 	const arch = ctx.arch;
 	const ownFile = ownFilesOf(arch, roleSlug);

@@ -187,7 +187,7 @@ const candidateFinding = (c: Candidate, entry: QueryFilter, ask: EntryAsk & { sp
 // that answers for the file is a finding about the file; one that only answers
 // for a declaration is a finding about that declaration. No list of "which
 // facts exist where" is needed — the facts answer for themselves.
-// eslint-disable-next-line md-code-utils/utils-uniqueness -- refactoring.md §6: invariant infer-entry checking (matches + findings) vs css branch problem collection — different domains
+ 
 const checkEntry = (entry: QueryFilter, inv: Invariant, ctx: FileContext, run: { spoken: Set<string>; sink: Sink }): void => {
 	const facts = ctx.facts;
 	if (!facts) return;
@@ -222,7 +222,7 @@ const checkInfer = (inv: Invariant, ctx: FileContext, sink: Sink): void => {
 
 // Does this filter read a declaration's `resolution` fact? Then the lazy
 // resolution must be materialised before the filter is asked.
-// eslint-disable-next-line md-code-utils/utils-uniqueness -- a key walk over one filter, not the matcher
+ 
 const namesResolution = (filter: QueryFilter): boolean => {
 	if (isList(filter)) return filter.some(namesResolution);
 	if (!isObj(filter)) return false;
@@ -233,7 +233,7 @@ const namesResolution = (filter: QueryFilter): boolean => {
 // The code-role slugs a filter names — `{ codeRole: { <slug>: … } }` (the keys
 // of the `codeRole` object are slugs) or a `$codeRole.<slug>` reference. These
 // are the roles whose object literals resolution resolves against.
-// eslint-disable-next-line md-code-utils/utils-uniqueness -- collects slugs, does not parse a where entry
+ 
 const codeRoleSlugs = (filter: QueryFilter, out: Set<string>): void => {
 	if (typeof filter === "string") {
 		const match = /\$codeRole\.([\w-]+)/.exec(filter);

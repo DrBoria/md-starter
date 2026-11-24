@@ -57,7 +57,7 @@ const candidateAt = (classified: readonly Candidate[], name: string, line: numbe
 // Push a role's object literal when the declaration's initializer is one.
 // Exported default (`export default {…}`) is a declaration with the name
 // `default`, so both spellings read the same way.
-// eslint-disable-next-line md-code-utils/utils-uniqueness -- pushes an object into its role bucket, not a finally check
+ 
 const addObject = (entry: { objectsBySlug: Map<string, ObjectLiteral[]>; classified: readonly Candidate[]; name: string; line: number; node: ObjectLiteralExpression }): void => {
 	const role = candidateAt(entry.classified, entry.name, entry.line)?.role;
 	if (!role) return;
@@ -83,7 +83,7 @@ const collectObjects = (sf: SourceFile, classified: readonly Candidate[], object
 // by. The facets are attached exactly as the per-file pipeline attaches them,
 // so a role classifies the same way here and there.
 // A per-file classify walk; it is not the depth walk's `read`.
-// eslint-disable-next-line md-code-utils/utils-uniqueness -- distinct per-file classify
+ 
 const classifyFile = (sf: SourceFile, run: { arch: Arch; repoFiles: string[] }): Candidate[] => {
 	const repoRoot = run.arch.repoRoot ?? ".";
 	const rel = toRel(repoRoot, sf.getFilePath());
@@ -102,7 +102,7 @@ const classifyFile = (sf: SourceFile, run: { arch: Arch; repoFiles: string[] }):
 const PROJECT_INDEX = new WeakMap<Project, { count: number; index: ProjectRoleIndex }>();
 
 // Cached per project, like the scope cache, but a different index.
-// eslint-disable-next-line md-code-utils/utils-uniqueness -- distinct project index cache
+ 
 const projectRoleIndex = (project: Project, arch: Arch, repoFiles: string[]): ProjectRoleIndex => {
 	const files = project.getSourceFiles();
 	const cached = PROJECT_INDEX.get(project);

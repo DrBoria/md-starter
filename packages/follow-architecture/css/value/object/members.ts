@@ -53,7 +53,7 @@ const readerForLiteral = (node: Node, path: readonly string[]): LiteralReader =>
 
 // The object literal at the bottom of a path, or null. A visited set makes a
 // cyclic literal terminate.
-// eslint-disable-next-line md-code-utils/utils-uniqueness -- walks an object literal by property path; `returnTypeOf` resolves a call's declared type via the checker
+ 
 const objectLiteralAt = (node: Node | null | undefined, path: readonly string[], seen: Set<Node>): ObjectLiteralExpression | null => {
 	if (!node) return null;
 	const current = unwrap(node);

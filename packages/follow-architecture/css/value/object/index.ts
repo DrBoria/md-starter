@@ -40,7 +40,7 @@ const localPathRead = (node: Node): ValueResult | null => {
 // Dynamic indexing: `spec.zIndex[$zIndex]` has no static key, so EVERY member of
 // the indexed object is a possible reading. Enumerating them is the reading; a
 // static-string key is a plain path and is handled by `chainPath`.
-// eslint-disable-next-line md-code-utils/utils-uniqueness -- reads a member index, not a write
+ 
 const indexedPathRead = (node: Node, scope: Scope): ValueResult | null => {
 	if (!Node.isElementAccessExpression(node)) return null;
 	const argument = node.getArgumentExpression();
@@ -61,7 +61,7 @@ const runtimeBound = (identifier: Node): boolean =>
 
 // A local name whose initializer computes a value (`encodeURIComponent(x).replace(…)`)
 // is runtime data too: the resolver cannot fold a call, but it is not an error.
-// eslint-disable-next-line md-code-utils/utils-uniqueness -- a shape probe, not a mutability check
+ 
 const computedLocal = (identifier: Node): boolean => {
 	if (!Node.isIdentifier(identifier)) return false;
 	const initializer = initializerOf(identifier);

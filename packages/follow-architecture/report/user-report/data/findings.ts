@@ -171,7 +171,7 @@ const ownerFields = (ownerNode: ArchNode | null): { ownerNode: string | null; no
 
 // The span the finding named inside a value — the exact text the browser
 // highlights. Null when the finding named no span.
-// eslint-disable-next-line md-code-utils/utils-uniqueness -- reads a highlight bag, not a type assertion
+ 
 const highlightOf = (f: Finding): FindingHighlight | null => {
 	const highlight = fieldOf(f, "highlight");
 	if (!isObj(highlight)) return null;
