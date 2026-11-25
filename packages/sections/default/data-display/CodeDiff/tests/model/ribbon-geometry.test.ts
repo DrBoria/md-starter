@@ -260,6 +260,7 @@ describe("(e) captions commit after all ribbon paths", () => {
 		rowHeight: ROW,
 		tone,
 		hotRibbon: null,
+		hotBlock: null,
 		hotRows: new Set<string>(),
 		foldsOf: () => [],
 	};
@@ -267,12 +268,12 @@ describe("(e) captions commit after all ribbon paths", () => {
 	it("a separate caption layer is the LAST child of the SVG", () => {
 		const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
 		const scene: Scene = sceneOf(ctx);
-		const layers = commitScene({ svg, layers: { hints: null, ribbons: null, captions: null }, scene, ctx, theme: codeBoard });
+		const layers = commitScene({ svg, layers: { hints: null, blocks: null, captions: null }, scene, ctx, theme: codeBoard });
 		expect(svg.lastElementChild).toBe(layers.captions);
-		expect(layers.captions.contains(layers.ribbons)).toBe(false);
+		expect(layers.captions.contains(layers.blocks)).toBe(false);
 		expect(layers.captions.querySelectorAll("[data-caption]").length).toBe(1);
-		// The ribbons layer is between hints (first) and captions (last).
+		// The blocks layer is between hints (first) and captions (last).
 		const order = [...svg.children];
-		expect(order.indexOf(layers.ribbons)).toBeLessThan(order.indexOf(layers.captions));
+		expect(order.indexOf(layers.blocks)).toBeLessThan(order.indexOf(layers.captions));
 	});
 });

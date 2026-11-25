@@ -22,7 +22,24 @@ export interface Waist {
 	readonly midX: number;
 	readonly nodeY: number;
 	readonly half: number;
+	/** Half the plateau width (the flat run spans `midX − plateau … midX + plateau`). */
 	readonly plateau: number;
+	/** THE PLATEAU'S BOX IN GEOMETRY: left/right x and top/bottom band. These are
+	 *  the SAME rounded numbers `waistPath` draws, so a plateau rectangle and the
+	 *  path it replaces coincide pixel for pixel. */
+	readonly pL: number;
+	readonly pR: number;
+	readonly nTop: number;
+	readonly nBot: number;
+}
+
+/** The flat middle of a ribbon, as a closed rectangle: `x1..x2` across,
+ *  `top..bottom` down. The band's fill belongs to the BLOCK, not to a unit. */
+export interface PlateauBox {
+	readonly x1: number;
+	readonly x2: number;
+	readonly top: number;
+	readonly bottom: number;
 }
 
 /** Everything the waist needs: the two end boxes, their corridor edges, the
@@ -62,7 +79,18 @@ export const waistOf = ({ a, b, ax, bx, thickness, shift = 0, center, plateau }:
 	// against a natural centre, so all units of one block share ONE `nodeY`.
 	const nodeY = plateau !== undefined ? round(plateau) : round((center ?? (centreY(a) + centreY(b)) / 2) + shift);
 	const plateauHalf = round(Math.abs(bx - ax) * PLATEAU_HALF);
-	return { midX, nodeY, half, plateau: plateauHalf };
+	const pL = round(midX - plateauHalf);
+	const pR = round(midX + plateauHalf);
+	const nTop = round(nodeY - half);
+	const nBot = round(nodeY + half);
+	return { midX, nodeY, half, plateau: plateauHalf, pL, pR, nTop, nBot };
+};
+
+/** The x where the flat plateau begins (left) and ends (right), and its band.
+ *  Null when the plateau has no width or no height: nothing to fill. */
+export const plateauOf = (_input: WaistInput, waist: Waist): PlateauBox | null => {
+	const { pL: x1, pR: x2, nTop: top, nBot: bottom } = waist;
+	return x2 > x1 && bottom > top ? { x1, x2, top, bottom } : null;
 };
 
 /** THE RIBBON: one closed path. It starts at the LEFT edge of the left row,
@@ -70,13 +98,9 @@ export const waistOf = ({ a, b, ax, bx, thickness, shift = 0, center, plateau }:
  *  RIGHT edge, and returns — a single unbroken strip. The row coverage is the
  *  ribbon's own body, not a separate band. `al`/`br` are the outer column edges. */
 export const waistPath = ({ a, b, ax, bx, al, br }: WaistInput, waist: Waist): string => {
-	const { midX, nodeY, half, plateau } = waist;
-	const pL = round(midX - plateau);
-	const pR = round(midX + plateau);
+	const { pL, pR, nTop, nBot } = waist;
 	const runL = (pL - ax) * RIBBON.RunFraction;
 	const runR = (bx - pR) * RIBBON.RunFraction;
-	const nTop = round(nodeY - half);
-	const nBot = round(nodeY + half);
 	const leftEdge = round(al ?? ax);
 	const rightEdge = round(br ?? bx);
 	return [
@@ -94,6 +118,41 @@ export const waistPath = ({ a, b, ax, bx, al, br }: WaistInput, waist: Waist): s
 		`L ${pL} ${nBot}`,
 		`C ${round(pL - runL)} ${nBot} ${round(ax + runL)} ${round(a.bottom)} ${round(ax)} ${round(a.bottom)}`,
 		`L ${leftEdge} ${round(a.bottom)}`,
+		"Z",
+	].join(" ");
+};
+
+/**
+ * The unit's SLEEVES: the two approach runs plus its row coverage, WITHOUT the
+ * flat plateau band between `x1..x2`. Two disjoint closed sub-paths in one `d`
+ * (left sleeve, then right sleeve) use the SAME cubics as `waistPath`, cut at
+ * the plateau's borders — so the flat middle is never painted twice and no
+ * translucent fill ever stacks.
+ */
+export const sleevePath = ({ a, b, ax, bx, al, br }: WaistInput, waist: Waist, plateau: PlateauBox): string => {
+	const { pL, pR, nTop, nBot } = waist;
+	const runL = (pL - ax) * RIBBON.RunFraction;
+	const runR = (bx - pR) * RIBBON.RunFraction;
+	const leftEdge = round(al ?? ax);
+	const rightEdge = round(br ?? bx);
+	const { x1, x2 } = plateau;
+	return [
+		// left sleeve: outer edge → corridor edge → up to the plateau's left border → down → back
+		`M ${leftEdge} ${round(a.top)}`,
+		`L ${round(ax)} ${round(a.top)}`,
+		`C ${round(ax + runL)} ${round(a.top)} ${round(pL - runL)} ${nTop} ${x1} ${nTop}`,
+		`L ${x1} ${nBot}`,
+		`C ${round(pL - runL)} ${nBot} ${round(ax + runL)} ${round(a.bottom)} ${round(ax)} ${round(a.bottom)}`,
+		`L ${leftEdge} ${round(a.bottom)}`,
+		"Z",
+		// right sleeve: mirror of the same cubics, cut at the plateau's right border
+		`M ${round(bx)} ${round(b.top)}`,
+		`L ${rightEdge} ${round(b.top)}`,
+		`L ${rightEdge} ${round(b.bottom)}`,
+		`L ${round(bx)} ${round(b.bottom)}`,
+		`C ${round(bx - runR)} ${round(b.bottom)} ${round(pR + runR)} ${nBot} ${x2} ${nBot}`,
+		`L ${x2} ${nTop}`,
+		`C ${round(pR + runR)} ${nTop} ${round(bx - runR)} ${round(b.top)} ${round(bx)} ${round(b.top)}`,
 		"Z",
 	].join(" ");
 };

@@ -1,8 +1,8 @@
 import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
 import type { Ribbon, RibbonConnector, MeasuredRibbon, RibbonEnd, RibbonSwept, RibbonCaption, RibbonNatural } from "./types.js";
 import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
-import { waistOf, waistPath } from "./waist.js";
-import type { WaistInput } from "./waist.js";
+import { waistOf, waistPath, plateauOf, sleevePath } from "./waist.js";
+import type { WaistInput, Waist } from "./waist.js";
 import { gapYOf } from "./gap.js";
 import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
 
@@ -182,13 +182,22 @@ const waistInputOf = (left: MeasuredEnd, right: MeasuredEnd, ctx: PairContext): 
 	return { a: left.box, b: right.box, ax: le.corridor, bx: re.corridor, al: le.outer, br: re.outer, thickness: ctx.thickness, shift: ctx.shift, center: ctx.center, ...(ctx.plateau === undefined ? {} : { plateau: ctx.plateau }) };
 };
 
+/** The waist of a pair of ends: the shared input and the band it produces.
+ *  One computation per pair, so the connector path, the plateau and the
+ *  sleeves can never disagree about where the flat middle is. */
+const pairOf = (left: MeasuredEnd, right: MeasuredEnd, ctx: PairContext): { input: WaistInput; waist: Waist } | null => {
+	const input = waistInputOf(left, right, ctx);
+	return input === null ? null : { input, waist: waistOf(input) };
+};
+
 /** One connector between neighbouring ends: ONE unbroken strip covering both
  *  rows and the corridor between them (waist for a pair, straight strip for N). */
 const connectorOf = (left: MeasuredEnd, right: MeasuredEnd, ctx: PairContext, twoEnds: boolean): RibbonConnector | null => {
-	const input = waistInputOf(left, right, ctx);
-	if (input === null || left.box === null || right.box === null) return null;
+	const pair = pairOf(left, right, ctx);
+	if (pair === null || left.box === null || right.box === null) return null;
+	const { input } = pair;
 	if (twoEnds) {
-		const waist = waistOf(input);
+		const { waist } = pair;
 		return { from: left.column, to: right.column, path: waistPath(input, waist), height: round(waist.half * 2), cx: waist.midX, cy: waist.nodeY };
 	}
 	const { ax, bx } = input;
@@ -388,5 +397,10 @@ export const measureRibbon = ({ ribbon, columns, lookup, rowHeight, shift = 0, t
 	const natural = naturalOf(ends, t);
 	const ctx: PairContext = { columns: effColumns, shift, thickness: t, center: natural.center, ...(plateau === undefined ? {} : { plateau }) };
 	const { caption, box } = captionOf(ends, ctx, label);
-	return { id: ribbon.id, tone: ribbon.tone ?? "duplicate", label, connectors: connectorsOf(ends, ctx), caption, box, swept: sweptOf(ends, box), natural };
+	// A TWO-COLUMN connector splits its path into the BLOCK's plateau and the
+	// unit's own sleeves; N-end connectors (3+ columns) keep the full path.
+	const pair = ends.length === 2 && ends[0] !== undefined && ends[1] !== undefined ? pairOf(ends[0], ends[1], ctx) : null;
+	const band = pair === null ? null : plateauOf(pair.input, pair.waist);
+	const sleeves = pair === null || band === null ? null : sleevePath(pair.input, pair.waist, band);
+	return { id: ribbon.id, tone: ribbon.tone ?? "duplicate", label, connectors: connectorsOf(ends, ctx), caption, box, swept: sweptOf(ends, box), plateau: band, sleeves, natural };
 };

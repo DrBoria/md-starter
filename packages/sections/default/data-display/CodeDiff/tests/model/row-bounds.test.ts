@@ -67,6 +67,7 @@ const ctxWith = (cells: RibbonColumnBox[], boxes: readonly Box[] = rowBoxes, lan
 	rowHeight: ROW,
 	tone,
 	hotRibbon: null,
+	hotBlock: null,
 	hotRows: new Set<string>(),
 	foldsOf: () => [],
 });
@@ -130,7 +131,7 @@ describe("W1a-contain: the scene's painted extent NEVER exceeds the real rows (1
 	const boxes: Box[] = [];
 	for (const column of ["0", "1"]) for (let n = 1; n <= FIVE; n += 1) boxes.push(fbox(n, column));
 	const many = Array.from({ length: 10 }, (_, i) => ({ id: `m${i}`, label: `m${i}`, tone: "duplicate", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: [String((i % FIVE) + 1)] }] }));
-	const scene = sceneOf({ ribbons: many, columns: cols5, columnBoxes: cells, lookup: fLookup, rowBoxes: boxes, rowHeight: BROW, tone, hotRibbon: null, hotRows: new Set<string>(), foldsOf: () => [] });
+	const scene = sceneOf({ ribbons: many, columns: cols5, columnBoxes: cells, lookup: fLookup, rowBoxes: boxes, rowHeight: BROW, tone, hotRibbon: null, hotBlock: null, hotRows: new Set<string>(), foldsOf: () => [] });
 
 	it("extent.top never rises above the first row", () => {
 		expect(scene.extent).not.toBeNull();
@@ -171,7 +172,7 @@ describe("a zero-height anchor above the first visible row never lowers the band
 	}
 	const layout: SurfaceLayout = { columns: new Map(), anchors };
 	const visibleOnly: SurfaceLayout = { columns: new Map(), anchors: new Map([...anchors].filter(([key]) => !key.endsWith("::folded"))) };
-	const shiftedCtx = (boxes: readonly Box[]): RibbonContext => ({ ribbons, columns, columnBoxes: columnCells, lookup: shifted, rowBoxes: boxes, rowHeight: ROW, tone, hotRibbon: null, hotRows: new Set<string>(), foldsOf: () => [] });
+	const shiftedCtx = (boxes: readonly Box[]): RibbonContext => ({ ribbons, columns, columnBoxes: columnCells, lookup: shifted, rowBoxes: boxes, rowHeight: ROW, tone, hotRibbon: null, hotBlock: null, hotRows: new Set<string>(), foldsOf: () => [] });
 
 	it("layoutRowBoxes drops the zero-height anchor: bounds.top is the first real row", () => {
 		expect(Math.min(...[...anchors.values()].map((b) => b.top))).toBe(ANCHOR);

@@ -46,6 +46,41 @@ export interface ToneApi {
 	readonly hotOf: (ribbon: Ribbon) => string;
 }
 
+/** A CSS fill split into its channels and its alpha. */
+export interface AlphaSplit {
+	/** The fill WITHOUT alpha: `rgb(r, g, b)` (or the untouched input). */
+	readonly color: string;
+	readonly alpha: number;
+}
+
+const RGBA_RE = /^rgba?\(([^()]*)\)$/i;
+
+/**
+ * ── ONE ALPHA PER GROUP ────────────────────────────────────────────────────
+ *
+ * The theme hands a fill as ONE string (`rgba(...)`). A block paints its body
+ * and all of its sleeves inside ONE compositing group, so the alpha must move
+ * from the paint to the GROUP: shapes inside then render opaque (merging into
+ * one silhouette) and the alpha is applied once to that silhouette — a
+ * crossing never darkens. Pure string parsing: no DOM, no canvas, no second
+ * source of truth for the alpha (the theme already decided it).
+ */
+export const splitAlpha = (fill: string): AlphaSplit => {
+	const value = fill.trim();
+	if (value.toLowerCase() === "transparent") return { color: value, alpha: 0 };
+	const body = RGBA_RE.exec(value)?.[1];
+	if (body === undefined) return { color: fill, alpha: 1 };
+	const channels = body.split(",").map((part) => part.trim());
+	if (channels.length !== 3 && channels.length !== 4) return { color: fill, alpha: 1 };
+	if (channels.some((part) => part.length === 0)) return { color: fill, alpha: 1 };
+	const [red, green, blue, opacity] = channels;
+	if (red === undefined || green === undefined || blue === undefined) return { color: fill, alpha: 1 };
+	const alpha = opacity === undefined ? 1 : Number(opacity);
+	const numbers = [red, green, blue].map(Number);
+	if (numbers.some((channel) => !Number.isFinite(channel)) || !Number.isFinite(alpha)) return { color: fill, alpha: 1 };
+	return { color: `rgb(${red}, ${green}, ${blue})`, alpha };
+};
+
 /** A ribbon's rows' unanimous tone, or null when they disagree (or are silent). */
 const unanimousTone = (ribbon: Ribbon, rowTone: ReadonlyMap<string, string>): string | null => {
 	let seen: string | null = null;

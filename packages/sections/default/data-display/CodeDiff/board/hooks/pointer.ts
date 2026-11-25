@@ -23,6 +23,7 @@ export interface PointerArgs {
 	readonly setFocused: (id: string | null) => void;
 	readonly setHoverRow: (ref: RowRef | null) => void;
 	readonly setHoverRibbon: (id: string | null) => void;
+	readonly setHoverBlock: (id: string | null) => void;
 	readonly setHoverChar: (char: number | undefined) => void;
 }
 
@@ -34,7 +35,7 @@ const rowAt = (target: HTMLElement): RowRef | null => {
 	return { column: cell.dataset.column ?? "", row: row.dataset.item };
 };
 
-export const useBoardPointer = ({ emit, chain, focusedRibbon, setFocused, setHoverRow, setHoverRibbon, setHoverChar }: PointerArgs): PointerHandlers => ({
+export const useBoardPointer = ({ emit, chain, focusedRibbon, setFocused, setHoverRow, setHoverRibbon, setHoverBlock, setHoverChar }: PointerArgs): PointerHandlers => ({
 	onPointerOver: (event) => {
 		const target = htmlOf(event.target);
 		if (target === null || target.closest("svg") !== null) return;
@@ -48,6 +49,8 @@ export const useBoardPointer = ({ emit, chain, focusedRibbon, setFocused, setHov
 		setHoverChar(charAt(anchor instanceof HTMLElement ? anchor : target, event.clientX, event.clientY));
 		setHoverRow(ref);
 		setHoverRibbon(null);
+		// A row/word hover is never a block hover: the block stays standing.
+		setHoverBlock(null);
 	},
 	onClick: (event) => {
 		const target = htmlOf(event.target);
@@ -61,10 +64,29 @@ export const useBoardPointer = ({ emit, chain, focusedRibbon, setFocused, setHov
 	},
 });
 
+/** The first id of a space-separated member chain (a block body's members). */
+const firstMember = (members: string | null | undefined): string | undefined => members?.trim().split(/\s+/)[0] || undefined;
+
+/** Where a pointer landed: on ONE unit's sleeve, or on a whole block (its body
+ *  or its caption). THE LAW: only `block` may burn every member; `unit` lights
+ *  that ONE unit. */
+export type HoverSource = "unit" | "block";
+
+/** The hover source of an SVG target, or null outside the ribbon shapes. */
+export const hoverSourceOf = (target: Element): HoverSource | null => {
+	if (target.closest("[data-ribbon-members]") !== null || target.closest("[data-caption]") !== null) return "block";
+	if (target.closest("[data-ribbon]") !== null) return "unit";
+	return null;
+};
+
 /** The ribbon a pointer event is over: its SVG group carries data-ribbon; a
- *  caption in the top layer carries data-caption (it must light the same chain). */
+ *  caption in the top layer carries data-caption; a block BODY carries the ids
+ *  of its members and behaves as its FIRST member (the chain a hover on the
+ *  former top unit resolved to). */
 export const ribbonAt = (target: Element, ribbons: readonly Ribbon[]): Ribbon | null => {
 	const owner = target.closest("[data-ribbon]");
-	const id = owner?.getAttribute("data-ribbon") ?? target.closest("[data-caption]")?.getAttribute("data-caption");
+	const caption = target.closest("[data-caption]");
+	const block = target.closest("[data-ribbon-members]");
+	const id = owner?.getAttribute("data-ribbon") ?? caption?.getAttribute("data-caption") ?? firstMember(block?.getAttribute("data-ribbon-members"));
 	return id == null ? null : (ribbons.find((r) => r.id === id) ?? null);
 };

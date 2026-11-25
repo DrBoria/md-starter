@@ -1,28 +1,18 @@
-import type { Ribbon, MeasuredRibbon } from "./types.js";
+import type { MeasuredRibbon } from "./types.js";
 import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { ToneApi } from "./hooks/tone.js";
+import type { Positioned } from "./hooks/position.js";
 import type { ThemeInterface } from "@md/styles/types";
 import type { RibbonContext } from "./context.js";
 import type { Scene } from "./scene.js";
+import { blockGroups, paintedBlocks, paintGroups } from "./plateau.js";
+import { paintGroup, pathOf, SVG_NS } from "./paint.js";
 import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
 
 /**
- * The SVG writers of the backdrop: one group per ribbon (its ONE unbroken
- * path + caption) and corridor-only group hints. Pure DOM writes. A focused
- * chain is painted in ONE uniform hot shade. There are no separate row fills:
- * the ribbon itself covers its rows. Every colour and the caption font come
- * from the nearest `@md` contract theme.
+ * The backdrop layers: corridor-only hints and the COMMIT ORDER over the
+ * ribbon painters (`paint.ts` owns the colour groups: ONE group per colour, so
+ * crossing shapes never stack their alpha).
  */
-
-const NS = "http://www.w3.org/2000/svg";
-
-const pathOf = (d: string, fill: string): SVGPathElement => {
-	const path = document.createElementNS(NS, "path");
-	path.setAttribute("d", d);
-	path.setAttribute("fill", fill);
-	path.setAttribute("stroke", "none");
-	return path;
-};
 
 /**
  * One group-hint RIBBON: a hovered group HEADER lights its members with
@@ -61,32 +51,6 @@ export const groupHintPath = (ctx: RibbonContext, key: string): SVGElement | nul
 	return path;
 };
 
-export interface RibbonGroupArgs {
-	readonly ribbon: Ribbon;
-	readonly shape: MeasuredRibbon;
-	readonly tone: ToneApi;
-	readonly hot: boolean;
-}
-
-/** One ribbon's group: its connectors, in one shade. Captions live in their
- *  own TOP layer (see captionGroup) so no later ribbon paints over them. A
- *  ribbon whose caption was DROPPED (a thin, crowded lane with no glyph band)
- *  still names itself via a `<title>` tooltip — same entity, same data-ribbon
- *  chain, only the painted caption is conditional on the slot height. */
-export const ribbonGroup = ({ ribbon, shape, tone, hot }: RibbonGroupArgs): SVGGElement => {
-	const fill = hot ? tone.hotOf(ribbon) : tone.fillOf(ribbon);
-	const group = document.createElementNS(NS, "g");
-	group.setAttribute("data-ribbon", shape.id);
-	group.setAttribute("data-hot", hot ? "true" : "false");
-	for (const connector of shape.connectors) group.append(pathOf(connector.path, fill));
-	if (shape.caption === null && shape.label !== null) {
-		const title = document.createElementNS(NS, "title");
-		title.textContent = shape.label;
-		group.append(title);
-	}
-	return group;
-};
-
 export interface CaptionGroupArgs {
 	readonly shape: MeasuredRibbon;
 	readonly theme: ThemeInterface;
@@ -98,7 +62,7 @@ export interface CaptionGroupArgs {
 export const captionGroup = ({ shape, theme }: CaptionGroupArgs): SVGElement | null => {
 	if (shape.caption === null || shape.label === null) return null;
 	const caption = shape.caption;
-	const text = document.createElementNS(NS, "text");
+	const text = document.createElementNS(SVG_NS, "text");
 	text.setAttribute("x", String(caption.x));
 	text.setAttribute("y", String(caption.y));
 	text.setAttribute("text-anchor", "middle");
@@ -112,7 +76,7 @@ export const captionGroup = ({ shape, theme }: CaptionGroupArgs): SVGElement | n
 	text.setAttribute("data-caption", shape.id);
 	text.textContent = caption.text;
 	if (caption.title !== undefined) {
-		const title = document.createElementNS(NS, "title");
+		const title = document.createElementNS(SVG_NS, "title");
 		title.textContent = caption.title;
 		text.append(title);
 	}
@@ -122,27 +86,46 @@ export const captionGroup = ({ shape, theme }: CaptionGroupArgs): SVGElement | n
 /** Ensure a layer group exists inside the SVG, creating it once. */
 export const layerGroup = (svg: SVGSVGElement, current: SVGGElement | null): SVGGElement => {
 	if (current !== null) return current;
-	const group = document.createElementNS(NS, "g");
+	const group = document.createElementNS(SVG_NS, "g");
 	svg.append(group);
 	return group;
 };
 
+/** Paint order: hints → colour groups (bodies + sleeves) → captions. */
+export interface CommitLayers {
+	readonly hints: SVGGElement | null;
+	readonly blocks: SVGGElement | null;
+	readonly captions: SVGGElement | null;
+}
+
 export interface CommitArgs {
 	readonly svg: SVGSVGElement;
-	readonly layers: { hints: SVGGElement | null; ribbons: SVGGElement | null; captions: SVGGElement | null };
+	readonly layers: CommitLayers;
 	readonly scene: Scene;
 	readonly ctx: RibbonContext;
 	readonly theme: ThemeInterface;
 }
 
-/** Commit a whole scene to the SVG: corridor hints, then the ribbons, then the
- *  captions in a TOP layer — every caption paints after every ribbon path. */
-export const commitScene = ({ svg, layers, scene, ctx, theme }: CommitArgs): { hints: SVGGElement; ribbons: SVGGElement; captions: SVGGElement } => {
+/** Commit a whole scene: hints, then ONE group per COLOUR (the bodies and
+ *  sleeves of every block of that colour at its single alpha), then captions in
+ *  a TOP layer. */
+export const commitScene = ({ svg, layers, scene, ctx, theme }: CommitArgs): { hints: SVGGElement; blocks: SVGGElement; captions: SVGGElement } => {
 	const hints = layerGroup(svg, layers.hints);
 	hints.replaceChildren(...scene.hints);
-	const ribbons = layerGroup(svg, layers.ribbons);
-	ribbons.replaceChildren(...scene.measured.map(({ ribbon, shape }) => ribbonGroup({ ribbon, shape, tone: ctx.tone, hot: ctx.hotRibbon === ribbon.id })));
+	const byId = new Map(scene.measured.map((entry) => [entry.ribbon.id, entry]));
+	const unitsOf = (members: readonly string[]): Positioned[] =>
+		members.flatMap((id) => {
+			const unit = byId.get(id);
+			return unit === undefined ? [] : [unit];
+		});
+	const blocks = layerGroup(svg, layers.blocks);
+	// ONE unit hover lights ONE unit; only a hover on a block's body/caption
+	// lights the whole block (`hotBlock`). The hot unit is split into its own
+	// node so it can take the hot alpha without dragging its block along.
+	const hot = { hotRibbon: ctx.hotRibbon, hotBlock: ctx.hotBlock };
+	const paint = paintGroups(paintedBlocks(blockGroups(scene.measured, hot), hot), { tone: ctx.tone, ...hot });
+	blocks.replaceChildren(...paint.map((group) => paintGroup({ group, unitsOf, ...hot })));
 	const captions = layerGroup(svg, layers.captions);
 	captions.replaceChildren(...scene.measured.map(({ shape }) => captionGroup({ shape, theme })).filter((node): node is SVGElement => node !== null));
-	return { hints, ribbons, captions };
+	return { hints, blocks, captions };
 };

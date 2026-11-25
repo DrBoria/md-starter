@@ -14,10 +14,16 @@ import { connectedMapOf } from "@md-code/sections/default/data-display/CodeDiff/
 export interface BoardFocus {
 	readonly hoverRibbon: string | null;
 	readonly setHoverRibbon: (id: string | null) => void;
+	/** The first member of the block whose BODY/CAPTION is under the pointer:
+	 *  the ONLY hover that burns a whole block. */
+	readonly hoverBlock: string | null;
+	readonly setHoverBlock: (id: string | null) => void;
 	readonly hoverRow: RowRef | null;
 	readonly setHoverRow: (ref: RowRef | null) => void;
 	readonly setHoverChar: (char: number | undefined) => void;
 	readonly hotRibbon: string | null;
+	/** The block that burns whole; a picked chain never sets it. */
+	readonly hotBlock: string | null;
 	readonly hotRows: ReadonlySet<string>;
 	readonly connected: ConnectedMap;
 	readonly highlights: ReadonlyMap<string, ReadonlyMap<string, readonly TextRangeHighlight[]>>;
@@ -67,6 +73,7 @@ export interface BoardFocusArgs {
 
 export const useBoardFocus = ({ ribbons, columns, chain, groups, pickedRibbon }: BoardFocusArgs): BoardFocus => {
 	const [hoverRibbon, setHoverRibbon] = useState<string | null>(null);
+	const [hoverBlock, setHoverBlock] = useState<string | null>(null);
 	const [hoverRow, setHoverRow] = useState<RowRef | null>(null);
 	const [hoverChar, setHoverChar] = useState<number | undefined>(undefined);
 
@@ -75,6 +82,9 @@ export const useBoardFocus = ({ ribbons, columns, chain, groups, pickedRibbon }:
 	// Hover wins while it lasts; when the pointer leaves, the PICKED chain stays
 	// lit (click-to-focus keeps its chain glowing until another pick or unpick).
 	const hotRibbon = hoverChain?.ribbon.id ?? pickedRibbon;
+	// A PICK is ONE chain, so it never burns a block: only a pointer on a body
+	// or a caption does (`hoverBlock`).
+	const hotBlock = hoverBlock;
 	const hotRows = useMemo(() => groupRowsOf(hoverRow, groups, columns), [hoverRow, groups, columns]);
 	const connected = useMemo(() => {
 		const ends = focusedChain === null ? ribbons.flatMap((r) => r.ends) : focusedChain.ribbon.ends;
@@ -84,5 +94,5 @@ export const useBoardFocus = ({ ribbons, columns, chain, groups, pickedRibbon }:
 	// hot, but pointing at another word must not repaint the picked chain's text.
 	const highlights = useMemo(() => highlightsOf(hoverChain), [hoverChain]);
 
-	return { hoverRibbon, setHoverRibbon, hoverRow, setHoverRow, setHoverChar, hotRibbon, hotRows, connected, highlights };
+	return { hoverRibbon, setHoverRibbon, hoverBlock, setHoverBlock, hoverRow, setHoverRow, setHoverChar, hotRibbon, hotBlock, hotRows, connected, highlights };
 };

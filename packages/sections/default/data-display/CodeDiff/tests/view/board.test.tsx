@@ -84,6 +84,9 @@ describe("a ribbon is one uniform filled band", () => {
 		expect(lane).toBeTruthy();
 		const path = lane.querySelector("path");
 		expect(path?.getAttribute("stroke")).toBe("none");
-		expect(path?.getAttribute("fill")).toContain("rgba");
+		// THE LAW OF ONE ALPHA: the path carries the bare colour and the colour's
+		// paint group carries the alpha, so crossing paths never stack.
+		expect(path?.getAttribute("fill")).toBe("rgb(255, 107, 107)");
+		expect(Number(document.querySelector("[data-paint]")?.getAttribute("opacity"))).toBeCloseTo(0.16, 9);
 	});
 });

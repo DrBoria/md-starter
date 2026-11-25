@@ -13,7 +13,7 @@ import { useRibbonPaint } from "@md-code/sections/default/data-display/CodeDiff/
 import { useRibbonGeometry } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/geometry.js";
 import { useRowGroups } from "@md-code/sections/default/data-display/CodeDiff/rows/hooks/groups.js";
 import { useBoardFocus } from "./hooks/focus.js";
-import { useBoardPointer, ribbonAt } from "./hooks/pointer.js";
+import { useBoardPointer, ribbonAt, hoverSourceOf } from "./hooks/pointer.js";
 import { elementOf } from "@md-code/sections/default/data-display/CodeDiff/surface/dom.js";
 import { Actions } from "@md-code/sections/default/data-display/CodeDiff/components/Actions.js";
 import { Toolbar } from "@md-code/sections/default/data-display/CodeDiff/components/atoms.js";
@@ -43,12 +43,12 @@ const BoardInner = (): ReactElement => {
 	// columns own the only scroll; the ribbon layer is a fixed overlay repainted
 	// at the rows' live positions, so a scroll can never detach a ribbon from
 	// its rows and no phantom scroll range exists.
-	const paint = useRibbonPaint({ root, layer, columns, ribbons, tone, theme, rowHeight: config.rowHeight, bandGap: config.bandGap, hotRibbon: focus.hotRibbon, hotRows: focus.hotRows, revision });
+	const paint = useRibbonPaint({ root, layer, columns, ribbons, tone, theme, rowHeight: config.rowHeight, bandGap: config.bandGap, hotRibbon: focus.hotRibbon, hotBlock: focus.hotBlock, hotRows: focus.hotRows, revision });
 	useScrollRepaint(root, paint);
 	useSyncedScroll(root, props.sync ?? []);
 	const geometry = useRibbonGeometry({ ribbons, columns, layout, root: root.current, rowHeight: config.rowHeight });
 
-	const pointer = useBoardPointer({ emit, chain, focusedRibbon: state.state.focusedRibbon, setFocused: state.setFocused, setHoverRow: focus.setHoverRow, setHoverRibbon: focus.setHoverRibbon, setHoverChar: focus.setHoverChar });
+	const pointer = useBoardPointer({ emit, chain, focusedRibbon: state.state.focusedRibbon, setFocused: state.setFocused, setHoverRow: focus.setHoverRow, setHoverRibbon: focus.setHoverRibbon, setHoverBlock: focus.setHoverBlock, setHoverChar: focus.setHoverChar });
 	const toolbarActions = (props.actions ?? []).filter((a) => a.placement === "toolbar");
 
 	return (
@@ -58,12 +58,22 @@ const BoardInner = (): ReactElement => {
 					<Actions actions={props.actions ?? []} entity="row" placement="toolbar" params={{ selected: state.state.selected }} emit={emit} />
 				</Toolbar>
 			)}
-			<Frame ref={root} $template={templateOf(props)} $height={config.boardHeight} onPointerOver={pointer.onPointerOver} onPointerMove={pointer.onPointerOver} onPointerLeave={() => { focus.setHoverRow(null); focus.setHoverRibbon(null); }} onClick={pointer.onClick}>
+			<Frame ref={root} $template={templateOf(props)} $height={config.boardHeight} onPointerOver={pointer.onPointerOver} onPointerMove={pointer.onPointerOver} onPointerLeave={() => { focus.setHoverRow(null); focus.setHoverRibbon(null); focus.setHoverBlock(null); }} onClick={pointer.onClick}>
 				<BoardColumns props={props} connected={focus.connected} highlights={focus.highlights} hotRibbon={focus.hotRibbon} geometry={geometry} layout={layout} onLayout={measure} />
 				<Surface
 					ref={layer}
-					onPointerOver={(e) => { const el = elementOf(e.target); const r = el === null ? null : ribbonAt(el, ribbons); if (r !== null) { focus.setHoverRibbon(r.id); focus.setHoverRow(null); emit("ribbon:mouseEnter", { ribbon: r }); } }}
-					onPointerLeave={() => { focus.setHoverRibbon(null); emit("ribbon:mouseLeave", { ribbon: null }); }}
+					onPointerOver={(e) => {
+						const el = elementOf(e.target);
+						const r = el === null ? null : ribbonAt(el, ribbons);
+						if (el === null || r === null) return;
+						// Only a body/caption hover names a whole block; a sleeve hover
+						// lights that ONE unit (its twin on the other side).
+						focus.setHoverRibbon(r.id);
+						focus.setHoverBlock(hoverSourceOf(el) === "block" ? r.id : null);
+						focus.setHoverRow(null);
+						emit("ribbon:mouseEnter", { ribbon: r });
+					}}
+					onPointerLeave={() => { focus.setHoverRibbon(null); focus.setHoverBlock(null); emit("ribbon:mouseLeave", { ribbon: null }); }}
 					onClick={(e) => { const el = elementOf(e.target); const r = el === null ? null : ribbonAt(el, ribbons); if (r !== null) { e.stopPropagation(); if (!emit("ribbon:click", { ribbon: r }).defaultPrevented) state.setFocused(state.state.focusedRibbon === r.id ? null : r.id); } }}
 				/>
 			</Frame>

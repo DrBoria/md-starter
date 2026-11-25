@@ -61,3 +61,36 @@ describe("group hover: header lights members, member does not", () => {
 		expect(document.querySelectorAll("[data-group-hint]").length).toBe(0);
 	});
 });
+
+describe("one block of several units: a row hover never burns the block", () => {
+	// THE REPORTED BUG: hovering row 32 of a block spanning rows 32…52 burned
+	// every row of the block. THE LAW: a row/word hover lights ONE unit; only a
+	// hover on the block's BODY or CAPTION lights every member.
+	const block: Ribbon[] = [
+		{ id: "b1", tone: "duplicate", label: "hunk", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: ["1"] }] },
+		{ id: "b2", tone: "duplicate", label: "hunk", ends: [{ column: "0", rows: ["2"] }, { column: "1", rows: ["2"] }] },
+		{ id: "b3", tone: "duplicate", label: "hunk", ends: [{ column: "0", rows: ["3"] }, { column: "1", rows: ["3"] }] },
+	];
+	const board = (): void => {
+		render(renderBoard({ columns: [codeColumn("0", ["a", "b", "c"]), codeColumn("1", ["a", "b", "c"])], ribbons: block, config: { foldUnconnected: false } }));
+	};
+
+	it("folds the three units into ONE block body", () => {
+		board();
+		expect(document.querySelectorAll("[data-block-plateau]").length).toBe(1);
+	});
+
+	it("lights only the hovered row's unit", () => {
+		board();
+		fireEvent.pointerOver(document.querySelector('[data-column="0"] [data-item="2"]') as Element);
+		expect(hotIds()).toEqual(["b2"]);
+		expect(document.querySelectorAll("[data-unit-hot]").length).toBe(1);
+	});
+
+	it("lights every member only when the BODY is under the pointer", () => {
+		board();
+		fireEvent.pointerOver(document.querySelector("[data-block-plateau]") as Element);
+		expect(hotIds().sort()).toEqual(["b1", "b2", "b3"]);
+		expect(document.querySelectorAll("[data-unit-hot]").length).toBe(0);
+	});
+});

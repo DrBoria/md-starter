@@ -1,4 +1,5 @@
 import type { Box, RowId } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
+import type { PlateauBox } from "./waist.js";
 
 /**
  * ── RIBBON ─────────────────────────────────────────────────────────────────
@@ -116,6 +117,12 @@ export interface MeasuredRibbon extends Pick<Ribbon, "id"> {
 	readonly box: Box | null;
 	/** The full corridor sweep (waist + approaches), null when unmeasured. */
 	readonly swept: RibbonSwept | null;
+	/** The flat band of a two-column connector, null for N-end connectors (3+
+	 *  columns) and for a zero-size plateau. The BLOCK paints it ONCE. */
+	readonly plateau: PlateauBox | null;
+	/** The unit's SLEEVES — the approaches and row coverage WITHOUT the flat
+	 *  band. Null when there is no plateau (then the full path is painted). */
+	readonly sleeves: string | null;
 	/** The lane's natural vertical facts, before any slot is allocated. */
 	readonly natural: RibbonNatural;
 }

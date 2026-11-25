@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { measureRibbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure.js";
 import type { RibbonColumnBox } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure.js";
 import { sceneOf } from "@md-code/sections/default/data-display/CodeDiff/ribbon/scene.js";
-import { ribbonGroup } from "@md-code/sections/default/data-display/CodeDiff/ribbon/svg.js";
+import { ribbonGroup } from "@md-code/sections/default/data-display/CodeDiff/ribbon/paint.js";
 import type { RibbonContext } from "@md-code/sections/default/data-display/CodeDiff/ribbon/context.js";
 import type { ToneApi } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/tone.js";
 import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types.js";
@@ -48,7 +48,7 @@ const color = { fill: "rgba(1,2,3,0.2)", hot: "rgba(1,2,3,0.4)" };
 const tone: ToneApi = { toneOf: () => "duplicate", colorOfKey: () => color, fillOf: () => color.fill, hotOf: () => color.hot };
 const cols: Column[] = [{ id: "0", rows: [{ id: "1", text: "a" }] }, { id: "1", rows: [{ id: "1", text: "a" }] }];
 const ctxOf = (over: Partial<RibbonContext>): RibbonContext => ({
-	ribbons: [chain], columns: cols, columnBoxes: columns, lookup: two, rowBoxes: [box(0, 0, 100), box(0, 200, 300)], rowHeight: ROW, tone, hotRibbon: null, hotRows: new Set<string>(), foldsOf: () => [], ...over,
+	ribbons: [chain], columns: cols, columnBoxes: columns, lookup: two, rowBoxes: [box(0, 0, 100), box(0, 200, 300)], rowHeight: ROW, tone, hotRibbon: null, hotBlock: null, hotRows: new Set<string>(), foldsOf: () => [], ...over,
 });
 
 describe("the ribbon is ONE entity", () => {
@@ -127,7 +127,7 @@ describe("the ribbon is ONE entity", () => {
 		const shape = measureRibbon({ ribbon: labelled, columns, lookup: two, rowHeight: ROW, thickness: 3 });
 		expect(shape?.caption).not.toBeNull();
 		expect(shape?.label).toBe("dup-name");
-		const group = ribbonGroup({ ribbon: labelled, shape: shape!, tone, hot: false });
+		const group = ribbonGroup({ shape: shape!, fill: "rgb(1, 2, 3)", hot: false });
 		expect(group.querySelectorAll("path").length).toBe(1);
 	});
 });
