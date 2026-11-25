@@ -1,168 +1,183 @@
 import { describe, expect, it } from "vitest";
-import { groupAdjacent, groupRuns, CROWDED_CAP_ROWS } from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping.js";
-import type { GroupingLane } from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping.js";
+import { groupBlocks, wallBounds } from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping.js";
+import type { GroupingContext, GroupingFold, GroupingLane, RowInterval } from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping.js";
 import type { RibbonNatural } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
 
-// ── GROUPING ALGORITHM A ───────────────────────────────────────────────────
+// ── ONE GROUPING LAW ───────────────────────────────────────────────────────
 //
-// The grouping step decides WHICH cramped lanes share one caption block. Its
-// law is the OWNER'S: the grouping key is the FULL caption text INCLUDING any
-// percent suffix plus the tone, so "label · 50%", "label · 80%" and the 100%
-// "label" are THREE keys and never merge. Adjacent same-key lanes merge into one
-// block; when the corridor is crowded a block is capped to a couple of rows and
-// a longer run splits into one-caption sub-blocks. Everything fits → a block
-// keeps its full member span.
+// A block = (wall, key). A wall is a maximal run of REAL row intervals (all
+// units, both columns, one vertical axis) whose neighbours leave fewer than
+// RIBBON.WallGapRows uncovered rows between them; a fold hiding `count` rows
+// adds `count - 1` uncovered rows beyond the one row its button takes. The key
+// is the FULL caption (percent suffix included) + tone; an unlabeled unit never
+// groups. No windows, no reordering, no cap.
 
 const H = 14;
+/** A row box ends this many px above the next row's top (the inter-line gap). */
+const ROW_INSET = 2;
 
-/** A natural covering the given ROW indices on one column (row boxes 14px pitch). */
+/** A natural covering the given ROW indices on one column (14px pitch). */
 const natural = (rows: readonly number[], column = "0"): RibbonNatural => {
 	const top = Math.min(...rows) * H;
-	const bottom = Math.max(...rows) * H + H - 2;
+	const bottom = Math.max(...rows) * H + H - ROW_INSET;
 	const span = { column, top, bottom };
 	return { center: (top + bottom) / 2, hug: (top + bottom) / 2, top, bottom, thickness: H, spans: [span] };
 };
 
-const lane = (at: number, rows: readonly number[]): GroupingLane => ({ at, natural: natural(rows) });
+const lane = (at: number, rows: readonly number[], column = "0"): GroupingLane => ({ at, natural: natural(rows, column) });
 
-/** keyOf over an index → key table; missing = unlabeled (null). */
-const keyOf = (keys: readonly (string | null)[]) => (at: number) => keys[at] ?? null;
+const intervalsOf = (lanes: readonly GroupingLane[]): RowInterval[] =>
+	lanes.flatMap((entry) => entry.natural.spans.map((span) => ({ top: span.top, bottom: span.bottom, column: span.column, at: entry.at })));
 
-describe("groupRuns: the percent suffix is part of the key", () => {
-	const keys = ["label · 50%\u0000duplicate", "label · 80%\u0000duplicate", "label\u0000duplicate"];
-	const lanes = [lane(0, [0]), lane(1, [1]), lane(2, [2])];
-
-	it("never merges different percent suffixes (and the 100% label) into one block", () => {
-		const blocks = groupRuns(lanes, { keyOf: keyOf(keys), rowHeight: H });
-		expect(blocks.length).toBe(3);
-		for (const block of blocks) expect(block.lanes.length).toBe(1);
-	});
-
-	it("merges lanes with an IDENTICAL full label + tone into ONE block", () => {
-		const same = [lane(0, [0]), lane(1, [1])];
-		const blocks = groupRuns(same, { keyOf: keyOf(["label · 50%\u0000duplicate", "label · 50%\u0000duplicate"]), rowHeight: H });
-		expect(blocks.length).toBe(1);
-		expect(blocks[0]?.lanes.length).toBe(2);
-	});
+const ctxOf = (lanes: readonly GroupingLane[], keys: readonly (string | null)[], folds: Readonly<Record<string, readonly GroupingFold[]>> = {}): GroupingContext => ({
+	keyOf: (at) => keys[at] ?? null,
+	rowHeight: H,
+	intervals: intervalsOf(lanes),
+	foldsOf: (column) => folds[column] ?? [],
 });
 
-describe("groupRuns: alternating labels group into one block per contiguous key run", () => {
-	// rows 0–1 = "alpha", rows 2–3 = "beta": two contiguous runs.
-	const keys = ["alpha\u0000duplicate", "alpha\u0000duplicate", "beta\u0000duplicate", "beta\u0000duplicate"];
-	const lanes = [lane(0, [0]), lane(1, [1]), lane(2, [2]), lane(3, [3])];
-
-	it("produces one block per key, each with its members", () => {
-		const blocks = groupRuns(lanes, { keyOf: keyOf(keys), rowHeight: H });
-		expect(blocks.length).toBe(2);
-		expect(blocks.map((block) => block.lanes.length)).toEqual([2, 2]);
-		const firstKeys = new Set(blocks[0]?.lanes.map((entry) => keyOf(keys)(entry.at)));
-		expect(firstKeys).toEqual(new Set(["alpha\u0000duplicate"]));
-	});
-
-	it("does not merge same-key lanes whose rows are NOT adjacent", () => {
-		// alpha at row 0 and row 2 (a "beta" row between them).
-		const spread = [lane(0, [0]), lane(1, [2])];
-		const spreadKeys = keyOf(["alpha\u0000duplicate", "alpha\u0000duplicate"]);
-		// "off" (historical adjacent-only) keeps them apart …
-		expect(groupAdjacent(spread, { keyOf: spreadKeys, rowHeight: H }).length).toBe(2);
-		// … but "runs" REORDERS then merges same-key lanes regardless of the gap
-		// between them — this is the whole point of Algorithm A.
-		const blocks = groupRuns(spread, { keyOf: spreadKeys, rowHeight: H });
-		expect(blocks.length).toBe(1);
-		expect(blocks[0]?.lanes.length).toBe(2);
-	});
-});
-
-describe("groupRuns: REAL alternation — name,type,name,type per row fuses per key", () => {
-	const NAME = "property\u0000duplicate";
-	const TYPE = "property type\u0000duplicate";
-	// 6 rows, each emitting a name lane and a type lane (12 lanes, alternating).
-	const build = () => {
+describe("groupBlocks: alternating name/type fuses per key, never per row", () => {
+	// 6 rows, each emitting a name unit and a type unit: 12 units, alternating.
+	const build = (): { lanes: GroupingLane[]; keys: string[] } => {
 		const lanes: GroupingLane[] = [];
 		const keys: string[] = [];
 		for (let row = 0; row < 6; row += 1) {
-			lanes.push(lane(lanes.length, [row])); // name
-			keys[keys.length] = NAME;
-			lanes.push(lane(lanes.length, [row])); // type
-			keys[keys.length] = TYPE;
+			lanes.push(lane(lanes.length, [row], "0"));
+			keys.push("name\u0000duplicate");
+			lanes.push(lane(lanes.length, [row], "1"));
+			keys.push("type\u0000duplicate");
 		}
 		return { lanes, keys };
 	};
 
-	it("uncrowded: collapses 12 alternating lanes into exactly TWO blocks (one per key)", () => {
+	it("groups 12 alternating units into exactly TWO blocks of 6", () => {
 		const { lanes, keys } = build();
-		// A generous visible band: both full-height blocks fit.
-		const blocks = groupRuns(lanes, { keyOf: keyOf(keys), rowHeight: H, bounds: { top: 0, bottom: 300 } });
+		const blocks = groupBlocks(lanes, ctxOf(lanes, keys));
 		expect(blocks.length).toBe(2);
-		expect(blocks.map((block) => block.lanes.length).sort()).toEqual([6, 6]);
-	});
-
-	it("crowded: every block spans ≤ CROWDED_CAP_ROWS rows; caption count == block count, NOT lane count", () => {
-		const { lanes, keys } = build();
-		// A tight band cannot hold two full-height plateaus → the cap splits them.
-		const blocks = groupRuns(lanes, { keyOf: keyOf(keys), rowHeight: H, bounds: { top: 0, bottom: 3 * H } });
-		expect(blocks.length).toBeGreaterThan(2);
-		expect(blocks.length).toBeLessThan(lanes.length); // far fewer captions than 12 lanes
-		for (const block of blocks) expect(block.natural.bottom - block.natural.top).toBeLessThanOrEqual(CROWDED_CAP_ROWS * H + 1e-6);
+		expect(blocks.map((block) => block.lanes.length)).toEqual([6, 6]);
+		for (const block of blocks) expect(new Set(block.lanes.map((entry) => keys[entry.at]))).toEqual(new Set([keys[block.lanes[0]!.at]]));
 	});
 });
 
-describe("groupRuns: the mst-like 20-name + 10-type alternation yields ≤ 6 captions", () => {
-	it("fuses per key within windows instead of one caption per lane", () => {
-		const NAME = "property\u0000duplicate";
-		const TYPE = "property type\u0000duplicate";
+describe("groupBlocks: the 20-name + 10-type pattern yields TWO blocks", () => {
+	it("never splits one wall into arbitrary windows (the old 6-block bug)", () => {
 		const lanes: GroupingLane[] = [];
 		const keys: string[] = [];
 		for (let row = 0; row < 20; row += 1) {
-			lanes.push(lane(lanes.length, [row])); // name on every row
-			keys[keys.length] = NAME;
+			lanes.push(lane(lanes.length, [row], "0"));
+			keys.push("property\u0000duplicate");
 			if (row < 10) {
-				lanes.push(lane(lanes.length, [row])); // type on the first 10
-				keys[keys.length] = TYPE;
+				lanes.push(lane(lanes.length, [row], "1"));
+				keys.push("property type\u0000duplicate");
 			}
 		}
 		expect(lanes.length).toBe(30);
-		const blocks = groupRuns(lanes, { keyOf: keyOf(keys), rowHeight: H, bounds: { top: 0, bottom: 500 } });
-		expect(blocks.length).toBeLessThanOrEqual(6);
-		expect(blocks.length).toBeLessThan(lanes.length);
+		const blocks = groupBlocks(lanes, ctxOf(lanes, keys));
+		expect(blocks.length).toBe(2);
+		expect(blocks.map((block) => block.lanes.length)).toEqual([20, 10]);
 	});
 });
 
-describe("groupRuns: a crowded corridor caps a block at 2–3 rows and splits longer runs", () => {
-	const keys = Array.from({ length: 6 }, () => "alpha\u0000duplicate");
-	const lanes = [lane(0, [0]), lane(1, [1]), lane(2, [2]), lane(3, [3]), lane(4, [4]), lane(5, [5])];
-	// Only three rows fit the visible band → crowded → cap applies.
-	const ctx = { keyOf: keyOf(keys), rowHeight: H, bounds: { top: 0, bottom: 3 * H } };
-
-	it("splits the single 6-row same-key run into several sub-blocks", () => {
-		const blocks = groupRuns(lanes, ctx);
-		expect(blocks.length).toBeGreaterThan(1);
-		for (const block of blocks) {
-			// Each sub-block spans at most the crowded cap and never exceeds it.
-			expect(block.natural.bottom - block.natural.top).toBeLessThanOrEqual(CROWDED_CAP_ROWS * H + (H - 2));
-			expect(block.natural.bottom - block.natural.top).toBeLessThanOrEqual(CROWDED_CAP_ROWS * H);
-		}
-	});
-});
-
-describe("groupRuns: when everything fits a block keeps its FULL member span", () => {
-	const keys = Array.from({ length: 5 }, () => "alpha\u0000duplicate");
-	const lanes = [lane(0, [0]), lane(1, [1]), lane(2, [2]), lane(3, [3]), lane(4, [4])];
-
-	it("keeps one block spanning every member row (no split)", () => {
-		const blocks = groupRuns(lanes, { keyOf: keyOf(keys), rowHeight: H });
+describe("groupBlocks: twin stubs over the same rows share ONE plateau", () => {
+	it("merges 16 identical units spanning the same 6 rows into one block", () => {
+		const lanes = Array.from({ length: 16 }, (_, i) => lane(i, [2, 3, 4, 5, 6, 7], i % 2 === 0 ? "0" : "1"));
+		const keys = Array.from({ length: 16 }, () => "value\u0000duplicate");
+		const blocks = groupBlocks(lanes, ctxOf(lanes, keys));
 		expect(blocks.length).toBe(1);
-		expect(blocks[0]?.lanes.length).toBe(5);
+		expect(blocks[0]?.lanes.length).toBe(16);
 	});
 });
 
-describe("off vs runs: only Algorithm A caps a crowded run", () => {
-	const keys = Array.from({ length: 6 }, () => "alpha\u0000duplicate");
-	const lanes = [lane(0, [0]), lane(1, [1]), lane(2, [2]), lane(3, [3]), lane(4, [4]), lane(5, [5])];
-	const ctx = { keyOf: keyOf(keys), rowHeight: H, bounds: { top: 0, bottom: 3 * H } };
+describe("groupBlocks: uncovered rows decide the wall", () => {
+	it("keeps 4 intervals on rows 5,6,8,9 (row 7 uncovered) in ONE wall", () => {
+		const lanes = [5, 6, 8, 9].map((row, at) => lane(at, [row]));
+		const keys = lanes.map(() => "alpha\u0000duplicate");
+		const blocks = groupBlocks(lanes, ctxOf(lanes, keys));
+		expect(blocks.length).toBe(1);
+		expect(blocks[0]?.lanes.length).toBe(4);
+	});
 
-	it("off keeps the historical single giant block; runs splits it", () => {
-		expect(groupAdjacent(lanes, ctx).length).toBe(1);
-		expect(groupRuns(lanes, ctx).length).toBeGreaterThan(1);
+	it("splits rows 5–9 from rows 12–16 (rows 10,11 uncovered) into TWO walls", () => {
+		const lanes = [lane(0, [5, 6, 7, 8, 9]), lane(1, [12, 13, 14, 15, 16])];
+		const keys = ["alpha\u0000duplicate", "alpha\u0000duplicate"];
+		const blocks = groupBlocks(lanes, ctxOf(lanes, keys));
+		expect(blocks.length).toBe(2);
+		expect(blocks.map((block) => block.lanes.length)).toEqual([1, 1]);
+	});
+});
+
+describe("groupBlocks: the key is label + tone, and null never groups", () => {
+	it("keeps different percent suffixes apart", () => {
+		const lanes = [lane(0, [0]), lane(1, [1])];
+		const blocks = groupBlocks(lanes, ctxOf(lanes, ["label · 50%\u0000duplicate", "label · 80%\u0000duplicate"]));
+		expect(blocks.length).toBe(2);
+	});
+
+	it("keeps different tones apart", () => {
+		const lanes = [lane(0, [0]), lane(1, [1])];
+		const blocks = groupBlocks(lanes, ctxOf(lanes, ["label\u0000duplicate", "label\u0000unique"]));
+		expect(blocks.length).toBe(2);
+	});
+
+	it("gives every unlabeled unit a block of its own", () => {
+		const lanes = [lane(0, [0]), lane(1, [1]), lane(2, [2])];
+		const blocks = groupBlocks(lanes, ctxOf(lanes, [null, null, null]));
+		expect(blocks.length).toBe(3);
+		for (const block of blocks) expect(block.lanes.length).toBe(1);
+	});
+});
+
+describe("groupBlocks: a fold counts the rows it hides", () => {
+	// Rows 5 and 7: ONE uncovered row (row 6) — below the wall gap on its own.
+	const lanes = [lane(0, [5]), lane(1, [7])];
+	const keys = ["alpha\u0000duplicate", "alpha\u0000duplicate"];
+	const fold = (count: number): GroupingFold => ({ top: 5 * H + H - ROW_INSET, bottom: 7 * H, count });
+
+	it("a fold hiding ONE row does not break the wall", () => {
+		const blocks = groupBlocks(lanes, ctxOf(lanes, keys, { "0": [fold(1)] }));
+		expect(blocks.length).toBe(1);
+		expect(blocks[0]?.lanes.length).toBe(2);
+	});
+
+	it("a fold hiding TWO rows adds an uncovered row and breaks the wall", () => {
+		const blocks = groupBlocks(lanes, ctxOf(lanes, keys, { "0": [fold(2)] }));
+		expect(blocks.length).toBe(2);
+	});
+});
+
+describe("groupBlocks: blocks are ordered by the top of their topmost unit", () => {
+	it("sorts by top, then by the unit's input index", () => {
+		const lanes = [lane(0, [10]), lane(1, [0]), lane(2, [5])];
+		const keys = ["late\u0000duplicate", "early\u0000duplicate", "middle\u0000duplicate"];
+		const blocks = groupBlocks(lanes, ctxOf(lanes, keys));
+		expect(blocks.map((block) => block.lanes[0]!.at)).toEqual([1, 2, 0]);
+	});
+
+	it("keeps input order for blocks that start on the same row", () => {
+		const lanes = [lane(0, [3]), lane(1, [3], "1")];
+		const keys = ["first\u0000duplicate", "second\u0000duplicate"];
+		const blocks = groupBlocks(lanes, ctxOf(lanes, keys));
+		expect(blocks.map((block) => block.lanes[0]!.at)).toEqual([0, 1]);
+	});
+});
+
+describe("wallBounds: one entry per wall, and every block names its wall", () => {
+	it("returns the real [top, bottom] of each wall (rows 5–9 and 12–16)", () => {
+		const lanes = [lane(0, [5, 6, 7, 8, 9]), lane(1, [12, 13, 14, 15, 16])];
+		const keys = ["alpha\u0000duplicate", "alpha\u0000duplicate"];
+		const ctx = ctxOf(lanes, keys);
+		expect(wallBounds(ctx)).toEqual([
+			{ top: 5 * H, bottom: 9 * H + H - ROW_INSET },
+			{ top: 12 * H, bottom: 16 * H + H - ROW_INSET },
+		]);
+		// The blocks come back in first-row order, so their wall indices follow.
+		expect(groupBlocks(lanes, ctx).map((block) => block.wall)).toEqual([0, 1]);
+	});
+
+	it("puts every block of one wall on the same wall index", () => {
+		const lanes = [lane(0, [5], "0"), lane(1, [6], "1"), lane(2, [12], "0")];
+		const keys = ["alpha\u0000duplicate", "beta\u0000duplicate", "alpha\u0000duplicate"];
+		const blocks = groupBlocks(lanes, ctxOf(lanes, keys));
+		expect(blocks.map((block) => block.wall)).toEqual([0, 0, 1]);
 	});
 });

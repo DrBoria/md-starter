@@ -74,7 +74,7 @@ interface MeasuredEnd {
 }
 
 /** The knobs every pair measurement shares: the measure args' geometry half. */
-type PairContext = Pick<MeasureArgs, "columns"> & { readonly shift: number; readonly thickness: number; readonly center: number };
+type PairContext = Pick<MeasureArgs, "columns"> & { readonly shift: number; readonly thickness: number; readonly center: number; readonly plateau?: number };
 
 /** Gather measured ids into contiguous blocks by visual adjacency. */
 const blocksOf = (boxes: readonly { id: string | number; box: Box }[]): MeasuredBlock[] => {
@@ -179,7 +179,7 @@ const waistInputOf = (left: MeasuredEnd, right: MeasuredEnd, ctx: PairContext): 
 	if (left.box === null || right.box === null) return null;
 	const le = endEdges(left, ctx, "left");
 	const re = endEdges(right, ctx, "right");
-	return { a: left.box, b: right.box, ax: le.corridor, bx: re.corridor, al: le.outer, br: re.outer, thickness: ctx.thickness, shift: ctx.shift, center: ctx.center };
+	return { a: left.box, b: right.box, ax: le.corridor, bx: re.corridor, al: le.outer, br: re.outer, thickness: ctx.thickness, shift: ctx.shift, center: ctx.center, ...(ctx.plateau === undefined ? {} : { plateau: ctx.plateau }) };
 };
 
 /** One connector between neighbouring ends: ONE unbroken strip covering both
@@ -264,6 +264,10 @@ export interface MeasureArgs {
 	readonly rowHeight: number;
 	/** Moves the two-column waist to its allocated slot; ends stay put. */
 	readonly shift?: number;
+	/** THE LAW OF ONE FLAT PLATEAU: an ABSOLUTE screen Y for the flat middle.
+	 *  It wins over `shift` (which stays for ungrouped units and old callers),
+	 *  so every unit of one block gets the SAME `nodeY` and `half` — one band. */
+	readonly plateau?: number;
 	/** The allocated band thickness when the slot packer shrank it; the
 	 *  natural thickness (label / red / gap) when omitted. */
 	readonly thickness?: number;
@@ -366,7 +370,7 @@ const naturalOf = (ends: readonly MeasuredEnd[], thickness: number): RibbonNatur
  * draw ONE unbroken strip across them; a single end gets a synthetic thin gap
  * end on the opposite column and is measured by the SAME waist pipeline.
  */
-export const measureRibbon = ({ ribbon, columns, lookup, rowHeight, shift = 0, thickness, placed }: MeasureArgs): MeasuredRibbon | null => {
+export const measureRibbon = ({ ribbon, columns, lookup, rowHeight, shift = 0, thickness, plateau, placed }: MeasureArgs): MeasuredRibbon | null => {
 	const measured = measureEnds(ribbon, columns, lookup);
 	const first = measured[0];
 	if (first === undefined) return null;
@@ -382,7 +386,7 @@ export const measureRibbon = ({ ribbon, columns, lookup, rowHeight, shift = 0, t
 		effColumns = synthesized.columns;
 	}
 	const natural = naturalOf(ends, t);
-	const ctx: PairContext = { columns: effColumns, shift, thickness: t, center: natural.center };
+	const ctx: PairContext = { columns: effColumns, shift, thickness: t, center: natural.center, ...(plateau === undefined ? {} : { plateau }) };
 	const { caption, box } = captionOf(ends, ctx, label);
 	return { id: ribbon.id, tone: ribbon.tone ?? "duplicate", label, connectors: connectorsOf(ends, ctx), caption, box, swept: sweptOf(ends, box), natural };
 };

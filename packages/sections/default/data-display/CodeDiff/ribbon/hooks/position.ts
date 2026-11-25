@@ -1,9 +1,10 @@
 import type { Ribbon, MeasuredRibbon, RibbonNatural } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
 import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
+import type { FoldBox } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
 import { LABEL_THICKNESS } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure.js";
 import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
-import { groupAdjacent, groupRuns } from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping.js";
-import type { GroupingBlock, GroupingKeyOf, GroupingMode } from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping.js";
+import { groupBlocks, wallBounds } from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping.js";
+import type { GroupingBlock, GroupingContext, GroupingKeyOf, RowInterval, WallBounds } from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping.js";
 
 /**
  * ── ONE LANE, ONE SLOT (BOUNDED PACKING) ──────────────────────────────────
@@ -23,8 +24,13 @@ import type { GroupingBlock, GroupingKeyOf, GroupingMode } from "@md-code/sectio
  *      degrades to a THIN unlabeled ribbon (FLOOR 3, gap may close, never below
  *      0) — the same unlabeled-ribbon mechanism as elsewhere. Only the thin
  *      lanes shrink; readable slots never do. Nothing is displaced off-board;
- *   4. `shift = slotCentre - naturalCentre` moves only the flat middle: both
- *      ends stay on their boxes and a gap end's tip stays at its gap Y.
+ *   4. `shift = slotCentre - naturalCentre` records a lane's factual
+ *      displacement for consumers, while the GEOMETRY is driven by the
+ *      ABSOLUTE slot centre: every unit of one block is measured with
+ *      `plateau = slotCentre`, so the block is ONE flat band (never a fan);
+ *   5. blocks of one wall divide that wall's vertical extent into equal bands
+ *      in block order (top of the topmost unit first), so coinciding blocks
+ *      never fight for one slot.
  */
 
 /** A corridor slot: the vertical extent a lane's plateau claims (a Box without x). */
@@ -111,13 +117,16 @@ const place = (desired: readonly number[], ts: readonly number[], gap: number, l
  *  cannot give every lane one, the packer degrades BY DATA (no per-tab branch):
  *  the first `k` LABELED lanes in hug order (the ones the reader meets first)
  *  keep a readable 14px slot; every other lane becomes a THIN unlabeled ribbon
- *  (FLOOR, gap may close). `k = floor((band + GAP) / (LABELED_FLOOR + GAP))` is
- *  exactly how many labeled slots fit with a GAP between them. When the stack
- *  overflows, ONE fit law shrinks every slot proportionally to its natural
- *  thickness — a captioned slot never below the readable floor, thin lanes
- *  absorb the rest (fitBand). The band itself NEVER grows. Every slot stays
- *  inside `[lo, hi]` by construction (place) — nothing leaves the board,
- *  nothing overlaps. */
+ *  (FLOOR, gap may close). The caption budget is counted against BOTH possible
+ *  futures of the gap, because the gap choice comes AFTER it: `kWithGap` fits
+ *  the floors with a GAP between every pair, `kNoGap` fits them with the gap
+ *  closed, and `k` takes the larger of the two — A GAP IS A LUXURY, A CAPTION
+ *  IS NOT. Counting only the gapped budget would degrade a caption the band
+ *  could still hold once the gap closes. When the stack overflows, ONE fit law
+ *  shrinks every slot proportionally to its natural thickness — a captioned
+ *  slot never below the readable floor, thin lanes absorb the rest (fitBand).
+ *  The band itself NEVER grows. Every slot stays inside `[lo, hi]` by
+ *  construction (place) — nothing leaves the board, nothing overlaps. */
 const pack = (lanes: readonly Lane[], lo: number, hi: number): { tops: number[]; ts: number[]; caption: Set<number> } => {
 	const band = Math.max(0, hi - lo);
 	const n = lanes.length;
@@ -126,10 +135,15 @@ const pack = (lanes: readonly Lane[], lo: number, hi: number): { tops: number[];
 	const labeled: number[] = [];
 	for (let i = 0; i < n; i += 1) if ((lanes[i]?.natural.thickness ?? 0) >= LABELED_FLOOR) labeled.push(i);
 	// 2. How many readable caption slots fit AFTER reserving the thin lanes'
-	//    floors? k floors + (n−k) thin floors + gaps must fit the band — the
-	//    budget is computed with the thin lanes included, never ignored.
+	//    floors? k floors + (n−k) thin floors must fit the band — the budget is
+	//    computed with the thin lanes included, never ignored. It is counted
+	//    against BOTH gap futures, because step 5 may close the gap afterwards:
+	//    a gap is a luxury, a caption is not, so the LARGER budget wins.
 	const thinCount = n - labeled.length;
-	const k = Math.min(labeled.length, Math.max(0, Math.floor((band + GAP - thinCount * FLOOR) / (LABELED_FLOOR + GAP))));
+	const thinFloors = thinCount * FLOOR;
+	const kWithGap = Math.floor((band + GAP - thinFloors) / (LABELED_FLOOR + GAP));
+	const kNoGap = Math.floor((band - thinFloors) / LABELED_FLOOR);
+	const k = Math.min(labeled.length, Math.max(0, kWithGap, kNoGap));
 	// 3. The first k labeled lanes in hug order keep a caption; every other
 	//    lane (labeled overflow included) degrades to a THIN unlabeled ribbon.
 	//    Deterministic, data-driven, the same rule every tab.
@@ -171,15 +185,43 @@ const pack = (lanes: readonly Lane[], lo: number, hi: number): { tops: number[];
 
 interface AllocContext {
 	readonly measured: readonly { ribbon: Ribbon; shape: MeasuredRibbon }[];
-	readonly measure: (ribbon: Ribbon, shift: number, thickness: number) => MeasuredRibbon | null;
+	readonly measure: (ribbon: Ribbon, shift: number, thickness: number, plateau?: number) => MeasuredRibbon | null;
 	readonly rowHeight: number;
-	readonly bounds?: BoardBounds;
-	/** Which grouping strategy decides the blocks ("runs" | "off"). */
-	readonly grouping: GroupingMode;
-	/** The FULL grouping key of a lane (label + percent + tone), null = unlabeled. */
+	readonly bounds: BoardBounds | undefined;
+	/** Fold buttons per column in screen coordinates — hidden rows stay uncovered. */
+	readonly foldsOf: (column: string) => readonly FoldBox[];
+	/** The FULL grouping key of a lane (label + tone), null = unlabeled. */
 	readonly keyOf: GroupingKeyOf;
 	readonly out: Positioned[];
 }
+
+/** The real row intervals of every lane of one corridor, in screen coordinates. */
+const intervalsOf = (lanes: readonly Lane[]): RowInterval[] => {
+	const intervals: RowInterval[] = [];
+	for (const lane of lanes) for (const span of lane.natural.spans) intervals.push({ top: span.top, bottom: span.bottom, column: span.column, at: lane.at });
+	return intervals;
+};
+
+/** THE WALL LAW: the blocks of one wall divide that wall's vertical extent into
+ *  `n` equal bands, in block order (the order `groupBlocks` hands over: by the
+ *  top of the topmost unit). Coinciding blocks therefore never fight for one
+ *  slot — they march down the wall instead. A block with no wall (no real row)
+ *  keeps its own natural centre. */
+const wallIdeals = (bundles: readonly GroupingBlock[], walls: readonly WallBounds[]): RibbonNatural[] => {
+	const members = new Map<number, number[]>();
+	bundles.forEach((bundle, at) => members.set(bundle.wall, [...(members.get(bundle.wall) ?? []), at]));
+	const ideal = bundles.map((bundle) => bundle.natural);
+	for (const [wall, indices] of members) {
+		const bounds = walls[wall];
+		if (bounds === undefined) continue;
+		const band = (bounds.bottom - bounds.top) / indices.length;
+		indices.forEach((at, order) => {
+			const bundle = bundles[at];
+			if (bundle !== undefined) ideal[at] = { ...bundle.natural, center: bounds.top + (order + 0.5) * band };
+		});
+	}
+	return ideal;
+};
 
 /** Pack one corridor and re-measure each lane at its allocated slot. */
 const allocate = (lanes: readonly Lane[], ctx: AllocContext): void => {
@@ -187,10 +229,12 @@ const allocate = (lanes: readonly Lane[], ctx: AllocContext): void => {
 	// Order by the block a lane hugs (a gap lane hugs its block so it packs next
 	// to that block's lane); ties fall back to its own centre and span.
 	const sorted = [...lanes].sort((a, b) => a.natural.hug - b.natural.hug || a.natural.center - b.natural.center || a.natural.top - b.natural.top || a.natural.bottom - b.natural.bottom);
-	// GROUPING runs BEFORE packing: Algorithm A windows/orders/caps the lanes
-	// into blocks (one plateau, one caption each); "off" keeps the historical
-	// adjacent-only bundling for regression comparison.
-	const bundles: GroupingBlock[] = ctx.grouping === "off" ? groupAdjacent(sorted, ctx) : groupRuns(sorted, ctx);
+	// GROUPING runs BEFORE packing: walls and keys decide the blocks (one plateau,
+	// one caption each); the blocks come back in painting order.
+	const grouping: GroupingContext = { keyOf: ctx.keyOf, rowHeight: ctx.rowHeight, intervals: intervalsOf(sorted), foldsOf: ctx.foldsOf };
+	const bundles: GroupingBlock[] = groupBlocks(sorted, grouping);
+	// Blocks of one wall share the wall's vertical extent evenly, top-down.
+	const ideal = wallIdeals(bundles, wallBounds(grouping));
 
 	const spanTop = Math.min(...bundles.map((bundle) => bundle.natural.top));
 	const spanBottom = Math.max(...bundles.map((bundle) => bundle.natural.bottom));
@@ -212,7 +256,7 @@ const allocate = (lanes: readonly Lane[], ctx: AllocContext): void => {
 	// bundle. A shared plateau is drawn by each lane's own path, but they all sit
 	// on ONE slot; only a bundle the packer gave a caption slot paints one, and
 	// only its first member carries the text.
-	const pseudo: Lane[] = bundles.map((bundle, at) => ({ at, natural: bundle.natural }));
+	const pseudo: Lane[] = bundles.map((bundle, at) => ({ at, natural: ideal[at] ?? bundle.natural }));
 	const { tops, ts, caption } = pack(pseudo, Math.min(lo, hi), Math.max(lo, hi));
 	bundles.forEach((bundle, i) => {
 		const thickness = ts[i] ?? bundle.natural.thickness;
@@ -220,10 +264,14 @@ const allocate = (lanes: readonly Lane[], ctx: AllocContext): void => {
 		const slot: Slot = { top, bottom: top + thickness };
 		const slotCentre = top + thickness / 2;
 		bundle.lanes.forEach((lane, member) => {
-			const shift = slotCentre - lane.natural.center;
 			const entry = ctx.measured[lane.at];
 			if (entry === undefined) return;
-			const settled = shift === 0 && thickness === lane.natural.thickness ? entry.shape : (ctx.measure(entry.ribbon, shift, thickness) ?? entry.shape);
+			const shift = slotCentre - lane.natural.center;
+			// ONE FLAT PLATEAU: every member is measured at the ABSOLUTE slot centre,
+			// so all of them share one `nodeY` and one `half` — a single band, never a
+			// fan. `shift` stays the lane's factual displacement for consumers.
+			const unchanged = thickness === lane.natural.thickness && slotCentre === lane.natural.center;
+			const settled = unchanged ? entry.shape : (ctx.measure(entry.ribbon, 0, thickness, slotCentre) ?? entry.shape);
 			// ONE CAPTION PER CAPTIONED BLOCK: the packer's caption set decides
 			// readability; a degraded (thin) block paints no text at all.
 			const keep = caption.has(i) && member === 0;
@@ -234,16 +282,19 @@ const allocate = (lanes: readonly Lane[], ctx: AllocContext): void => {
 };
 
 /**
- * Allocate one corridor slot per lane. `measure(ribbon, shift, thickness)`
- * re-measures a lane at its packed band; ends never move. Lanes keep their
- * input identity (and index).
+ * Allocate one corridor slot per lane. `measure(ribbon, shift, thickness,
+ * plateau)` re-measures a lane at its packed band: `plateau` is the ABSOLUTE
+ * centre of the block's flat band, so every member of a block shares one
+ * `nodeY` and one `half`. Ends never move. Lanes keep their input identity (and
+ * index). `foldsOf` reports a column's fold buttons in screen coordinates so
+ * hidden rows count as uncovered rows between walls.
  */
 export const positionRibbons = (
 	measured: readonly { ribbon: Ribbon; shape: MeasuredRibbon }[],
-	measure: (ribbon: Ribbon, shift: number, thickness: number) => MeasuredRibbon | null,
+	measure: (ribbon: Ribbon, shift: number, thickness: number, plateau?: number) => MeasuredRibbon | null,
 	rowHeight: number,
-	bounds?: BoardBounds,
-	grouping: GroupingMode = "runs",
+	bounds: BoardBounds | undefined,
+	foldsOf: (column: string) => readonly FoldBox[],
 ): Positioned[] => {
 	const corridors = new Map<string, Lane[]>();
 	measured.forEach((entry, at) => {
@@ -261,7 +312,7 @@ export const positionRibbons = (
 		const label = entry?.ribbon.label ?? null;
 		return label === null ? null : `${label}\u0000${entry!.shape.tone}`;
 	};
-	const ctx: AllocContext = { measured, measure, rowHeight, grouping, keyOf, ...(bounds === undefined ? {} : { bounds }), out };
+	const ctx: AllocContext = { measured, measure, rowHeight, bounds, foldsOf, keyOf, out };
 	for (const lanes of corridors.values()) allocate(lanes, ctx);
 	return out;
 };

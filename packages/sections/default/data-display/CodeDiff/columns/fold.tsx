@@ -20,7 +20,7 @@ export interface ColumnFoldProps {
 export const ColumnFold = ({ slot, columnId }: ColumnFoldProps): ReactElement => {
 	const { config, state, emit, chrome } = useBoard();
 	return (
-		<Fold type="button" $rowHeight={config.rowHeight} $edge={chrome.edge} $faint={chrome.faint} data-fold onClick={() => { state.setRevealed(true); emit("row:show", { rows: slot.ids.map((id: RowId) => ({ column: columnId, row: id })) }); }}>
+		<Fold type="button" $rowHeight={config.rowHeight} $edge={chrome.edge} $faint={chrome.faint} data-fold data-fold-count={slot.count} onClick={() => { state.setRevealed(true); emit("row:show", { rows: slot.ids.map((id: RowId) => ({ column: columnId, row: id })) }); }}>
 			{slot.ids.map((id) => (
 				<span key={String(id)} data-anchor={String(id)} style={{ position: "absolute", width: 0, height: 0, overflow: "hidden" }} />
 			))}

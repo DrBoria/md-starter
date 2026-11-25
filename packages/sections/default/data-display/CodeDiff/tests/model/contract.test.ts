@@ -48,7 +48,7 @@ const color = { fill: "rgba(1,2,3,0.2)", hot: "rgba(1,2,3,0.4)" };
 const tone: ToneApi = { toneOf: () => "duplicate", colorOfKey: () => color, fillOf: () => color.fill, hotOf: () => color.hot };
 const cols: Column[] = [{ id: "0", rows: [{ id: "1", text: "a" }] }, { id: "1", rows: [{ id: "1", text: "a" }] }];
 const ctxOf = (over: Partial<RibbonContext>): RibbonContext => ({
-	ribbons: [chain], columns: cols, columnBoxes: columns, lookup: two, rowBoxes: [box(0, 0, 100), box(0, 200, 300)], rowHeight: ROW, tone, hotRibbon: null, hotRows: new Set<string>(), ...over,
+	ribbons: [chain], columns: cols, columnBoxes: columns, lookup: two, rowBoxes: [box(0, 0, 100), box(0, 200, 300)], rowHeight: ROW, tone, hotRibbon: null, hotRows: new Set<string>(), foldsOf: () => [], ...over,
 });
 
 describe("the ribbon is ONE entity", () => {

@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
 import type { RefObject } from "react";
-import { measureLayout, layoutLookup, readScrollTops, layoutColumn, layoutRowBoxes } from "@md-code/sections/default/data-display/CodeDiff/surface/measure.js";
+import { measureLayout, layoutLookup, readScrollTops, layoutColumn, layoutRowBoxes, layoutFolds } from "@md-code/sections/default/data-display/CodeDiff/surface/measure.js";
 import { sceneOf } from "@md-code/sections/default/data-display/CodeDiff/ribbon/scene.js";
 import type { PaintedExtent } from "@md-code/sections/default/data-display/CodeDiff/ribbon/scene.js";
 import { commitScene } from "@md-code/sections/default/data-display/CodeDiff/ribbon/svg.js";
@@ -14,7 +14,7 @@ import type { ThemeInterface } from "@md/styles/types";
  * stacked, never partial. The live DOM is measured every paint, so a
  * reveal/fold can never leave a ribbon pointing at a stale (or empty) position.
  */
-export interface RibbonPaintArgs extends Omit<RibbonContext, "columnBoxes" | "lookup" | "rowBoxes"> {
+export interface RibbonPaintArgs extends Omit<RibbonContext, "columnBoxes" | "lookup" | "rowBoxes" | "foldsOf"> {
 	readonly root: RefObject<HTMLDivElement | null>;
 	readonly layer: RefObject<SVGSVGElement | null>;
 	readonly theme: ThemeInterface;
@@ -26,7 +26,7 @@ export interface RibbonPaintArgs extends Omit<RibbonContext, "columnBoxes" | "lo
 	readonly onExtent?: ((extent: PaintedExtent | null) => void) | undefined;
 }
 
-export const useRibbonPaint = ({ root, layer, columns, ribbons, tone, theme, rowHeight, bandGap, hotRibbon, hotRows, revision, onExtent, grouping }: RibbonPaintArgs): (() => void) => {
+export const useRibbonPaint = ({ root, layer, columns, ribbons, tone, theme, rowHeight, bandGap, hotRibbon, hotRows, revision, onExtent }: RibbonPaintArgs): (() => void) => {
 	const hintLayer = useRef<SVGGElement | null>(null);
 	const ribbonLayer = useRef<SVGGElement | null>(null);
 	const captionLayer = useRef<SVGGElement | null>(null);
@@ -41,14 +41,14 @@ export const useRibbonPaint = ({ root, layer, columns, ribbons, tone, theme, row
 		// The backdrop itself never scrolls — one scroll (the code columns')
 		// moves the rows and the repaint moves the ribbons by the same offset.
 		const scrollTops = readScrollTops(element);
-		const ctx: RibbonContext = { ribbons, columns, columnBoxes: columns.map((c) => ({ id: c.id, box: layoutColumn(layout, c.id) })), lookup: layoutLookup(layout, scrollTops), rowBoxes: layoutRowBoxes(layout, scrollTops), rowHeight, tone, hotRibbon, hotRows, grouping };
+		const ctx: RibbonContext = { ribbons, columns, columnBoxes: columns.map((c) => ({ id: c.id, box: layoutColumn(layout, c.id) })), lookup: layoutLookup(layout, scrollTops), rowBoxes: layoutRowBoxes(layout, scrollTops), foldsOf: layoutFolds(layout, scrollTops), rowHeight, tone, hotRibbon, hotRows };
 		const scene = sceneOf(ctx);
 		const layers = commitScene({ svg, layers: { hints: hintLayer.current, ribbons: ribbonLayer.current, captions: captionLayer.current }, scene, ctx, theme });
 		hintLayer.current = layers.hints;
 		ribbonLayer.current = layers.ribbons;
 		captionLayer.current = layers.captions;
 		onExtent?.(scene.extent);
-	}, [root, layer, columns, ribbons, tone, theme, rowHeight, bandGap, hotRibbon, hotRows, onExtent, grouping]);
+	}, [root, layer, columns, ribbons, tone, theme, rowHeight, bandGap, hotRibbon, hotRows, onExtent]);
 
 	// Paint after every commit (hover, pick, reveal) and whenever the layout
 	// revision bumps. Reading the live DOM inside paint makes this race-free.

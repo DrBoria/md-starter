@@ -1,6 +1,6 @@
 import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
 import { anchorKey, anchorParts } from "./types.js";
-import type { AnchorLookup, SurfaceLayout } from "./types.js";
+import type { AnchorLookup, FoldBox, SurfaceLayout } from "./types.js";
 
 /**
  * The pure measurement of the backdrop: every `[data-anchor]` inside every
@@ -16,6 +16,7 @@ export const measureLayout = (root: HTMLElement, gap: number): SurfaceLayout => 
 	const frame = root.getBoundingClientRect();
 	const columns = new Map<string, Box>();
 	const anchors = new Map<string, Box>();
+	const folds = new Map<string, readonly FoldBox[]>();
 	for (const column of root.querySelectorAll("[data-column]")) {
 		const id = column.getAttribute("data-column") ?? "";
 		const cell = column.getBoundingClientRect();
@@ -29,8 +30,17 @@ export const measureLayout = (root: HTMLElement, gap: number): SurfaceLayout => 
 			const box: Box = { top: rect.top - cell.top + scrolled + gap, bottom: rect.bottom - cell.top + scrolled - gap, left: rect.left - frame.left, right: rect.right - frame.left };
 			anchors.set(anchorKey(id, anchor), union(anchors.get(anchorKey(id, anchor)), box));
 		}
+		// Fold buttons: ONE row of screen space whatever they hide, so grouping
+		// reads `count` to know how many rows are really left uncovered.
+		const foldBoxes: FoldBox[] = [];
+		for (const element of column.querySelectorAll("[data-fold]")) {
+			const rect = element.getBoundingClientRect();
+			const count = Number(element.getAttribute("data-fold-count")) || 1;
+			foldBoxes.push({ top: rect.top - cell.top + scrolled, bottom: rect.bottom - cell.top + scrolled, left: rect.left - frame.left, right: rect.right - frame.left, count });
+		}
+		folds.set(id, foldBoxes);
 	}
-	return { columns, anchors };
+	return { columns, anchors, folds };
 };
 
 export const readScrollTops = (root: HTMLElement): Map<string, number> => {
@@ -51,6 +61,21 @@ export const layoutLookup = (layout: SurfaceLayout | null, scrollTops: ReadonlyM
 };
 
 export const layoutColumn = (layout: SurfaceLayout | null, column: string): Box | null => layout?.columns.get(column) ?? null;
+
+/** Every fold button of a column in SCREEN coordinates (content minus that
+ *  column's scroll). Memoised per column: grouping walks the same corridor
+ *  once per wall, not once per interval pair. */
+export const layoutFolds = (layout: SurfaceLayout | null, scrollTops: ReadonlyMap<string, number>): ((column: string) => readonly FoldBox[]) => {
+	const cache = new Map<string, readonly FoldBox[]>();
+	return (column) => {
+		const cached = cache.get(column);
+		if (cached !== undefined) return cached;
+		const offset = scrollTops.get(column) ?? 0;
+		const boxes = (layout?.folds?.get(column) ?? []).map((box) => ({ ...box, top: box.top - offset, bottom: box.bottom - offset }));
+		cache.set(column, boxes);
+		return boxes;
+	};
+};
 
 /** Every measured ROW box in screen coordinates (the pane's scroll applied) —
  *  the band the rendered code occupies. This is the board's row bounds source:

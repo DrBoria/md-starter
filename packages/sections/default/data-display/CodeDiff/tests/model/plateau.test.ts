@@ -30,15 +30,14 @@ const lane = (id: string, row: string, over: Partial<Ribbon> = {}): Ribbon => ({
 	...over,
 });
 
-const measure = (ribbon: Ribbon, shift: number, thickness?: number) =>
-	measureRibbon({ ribbon, columns, lookup, rowHeight: ROW, shift, ...(thickness === undefined ? {} : { thickness }) });
+const measure = (ribbon: Ribbon, shift: number, thickness?: number, plateau?: number) =>
+	measureRibbon({ ribbon, columns, lookup, rowHeight: ROW, shift, ...(thickness === undefined ? {} : { thickness }), ...(plateau === undefined ? {} : { plateau }) });
 
 const placedOf = (ribbons: readonly Ribbon[]) =>
-	// "off" = the historical adjacent-only bundling. These cases assert the
-	// PLATEAU GEOMETRY contract (one plateau per block, hug its rows, never
-	// bridge a gap). Algorithm A ("runs") is exercised in grouping.test.ts; here
-	// we pin the geometry law against the mode whose merge rule is row-adjacency.
-	positionRibbons(ribbons.map((ribbon) => ({ ribbon, shape: measure(ribbon, 0)! })), measure, ROW, undefined, "off");
+	// ONE grouping law: walls and keys decide the blocks (no modes, no folds
+	// here), so these cases assert the PLATEAU GEOMETRY contract (one plateau
+	// per block, hug its rows, never bridge a wall).
+	positionRibbons(ribbons.map((ribbon) => ({ ribbon, shape: measure(ribbon, 0)! })), measure, ROW, undefined, () => []);
 
 describe("(c) three adjacent lanes with the same caption share ONE plateau + ONE caption", () => {
 	const ribbons = [lane("a", "1"), lane("b", "2"), lane("c", "3")];
@@ -77,16 +76,16 @@ describe("(c) three adjacent lanes with the same caption share ONE plateau + ONE
 	});
 });
 
-describe("different captions never merge", () => {
+describe("a different caption between two same-caption lanes does not split the block", () => {
 	const ribbons = [lane("a", "1", { label: "return" }), lane("b", "2", { label: "throw" }), lane("c", "3", { label: "return" })];
 	const placed = placedOf(ribbons);
 
-	it("gives the different-caption lane its own plateau and caption", () => {
-		// a and c share 'return' only if adjacent; b ('throw') between them breaks
-		// the run, so a/b/c are pairwise distinct plateaus with all captions.
-		expect(placed.filter((p) => p.shape.caption !== null).length).toBe(3);
-		const tops = new Set(placed.map((p) => p.slot.top));
-		expect(tops.size).toBe(3);
+	it("groups by (wall, key) — 'return' shares one plateau, 'throw' keeps its own", () => {
+		// ONE grouping law: the key is the caption, not row adjacency. a and c are
+		// twins inside one wall even with b between them; b is a block of its own.
+		expect(placed.filter((p) => p.shape.caption !== null).length).toBe(2);
+		expect(placed[0]!.slot.top).toBe(placed[2]!.slot.top);
+		expect(placed[1]!.slot.top).not.toBe(placed[0]!.slot.top);
 	});
 });
 
@@ -113,9 +112,9 @@ const tallLookup: AnchorLookup = (column, id) => {
 	const n = Number(id);
 	return Number.isInteger(n) && n >= 1 && n <= 8 ? tallBox(n - 1, column) : null;
 };
-const tallMeasure = (ribbon: Ribbon, shift: number, thickness?: number) =>
-	measureRibbon({ ribbon, columns, lookup: tallLookup, rowHeight: ROW, shift, ...(thickness === undefined ? {} : { thickness }) });
-const tallPlaced = (ribbons: readonly Ribbon[]) => positionRibbons(ribbons.map((ribbon) => ({ ribbon, shape: tallMeasure(ribbon, 0)! })), tallMeasure, ROW, undefined, "off");
+const tallMeasure = (ribbon: Ribbon, shift: number, thickness?: number, plateau?: number) =>
+	measureRibbon({ ribbon, columns, lookup: tallLookup, rowHeight: ROW, shift, ...(thickness === undefined ? {} : { thickness }), ...(plateau === undefined ? {} : { plateau }) });
+const tallPlaced = (ribbons: readonly Ribbon[]) => positionRibbons(ribbons.map((ribbon) => ({ ribbon, shape: tallMeasure(ribbon, 0)! })), tallMeasure, ROW, undefined, () => []);
 
 describe("(Z2) a shared plateau is exactly as tall as its member rows", () => {
 	const ribbons = [lane("a", "1"), lane("b", "2")];
@@ -137,27 +136,33 @@ describe("(Z2) a shared plateau is exactly as tall as its member rows", () => {
 	});
 });
 
-describe("(Z2) a gap row between lanes keeps them in separate bundles", () => {
-	// Rows 1 and 3: row 2 sits between them. They must NOT share a plateau.
-	const ribbons = [lane("a", "1"), lane("b", "3")];
-	const placed = tallPlaced(ribbons);
+describe("(Z2) ONE uncovered row does not split a wall; TWO do", () => {
+	// The wall law: fewer than RIBBON.WallGapRows (2) uncovered rows keep lanes
+	// in one wall, so they may share a plateau.
+	it("rows 1 and 3 (one uncovered row) share one plateau and one caption", () => {
+		const placed = tallPlaced([lane("a", "1"), lane("b", "3")]);
+		expect(placed[0]!.slot.top).toBe(placed[1]!.slot.top);
+		expect(placed.filter((p) => p.shape.caption !== null).length).toBe(1);
+	});
 
-	it("gives the two lanes two distinct plateaus with two captions", () => {
+	it("rows 1 and 4 (two uncovered rows) get two distinct plateaus", () => {
+		const placed = tallPlaced([lane("a", "1"), lane("b", "4")]);
 		expect(placed[0]!.slot.top).not.toBe(placed[1]!.slot.top);
 		expect(placed.filter((p) => p.shape.caption !== null).length).toBe(2);
 	});
 });
 
-describe("(Z2) lanes adjacent on one side only do not share a plateau", () => {
-	// Column 0 rows 1↔2 are adjacent; column 1 rows 1↔6 are six rows apart.
-	// A shared plateau must be adjacent on BOTH sides, so these stay separate.
+describe("(Z2) the wall follows a unit's FIRST interval, not its widest column", () => {
+	// Column 0 rows 1↔2 are adjacent; column 1 rows 1↔6 are six rows apart. The
+	// wall is one shared vertical axis, so b starts in the same wall as a: both
+	// share ONE plateau, measured from their REAL rows.
 	const a: Ribbon = { id: "a", tone: "duplicate", label: "return", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: ["1"] }] };
 	const b: Ribbon = { id: "b", tone: "duplicate", label: "return", ends: [{ column: "0", rows: ["2"] }, { column: "1", rows: ["6"] }] };
 	const placed = tallPlaced([a, b]);
 
-	it("does not bridge a gap on one side", () => {
-		expect(placed[0]!.slot.top).not.toBe(placed[1]!.slot.top);
-		expect(placed.filter((p) => p.shape.caption !== null).length).toBe(2);
+	it("shares one plateau and paints one caption", () => {
+		expect(placed[0]!.slot.top).toBe(placed[1]!.slot.top);
+		expect(placed.filter((p) => p.shape.caption !== null).length).toBe(1);
 	});
 });
 
@@ -172,9 +177,9 @@ describe("(Z2) a synthetic gap tip does not inflate the plateau", () => {
 		const n = Number(id);
 		return Number.isInteger(n) && n >= 1 && n <= 8 ? tallBox(n - 1, column) : null;
 	};
-	const measureWith = (ribbon: Ribbon, shift: number, thickness?: number) =>
-		measureRibbon({ ribbon, columns, lookup: blockLookup, rowHeight: ROW, shift, placed: new Map<string, readonly string[]>([["1", ["1", "2", "3", "4", "5", "6", "7", "8"]]]), ...(thickness === undefined ? {} : { thickness }) });
-	const placed = positionRibbons([laneOne, laneTwo].map((ribbon) => ({ ribbon, shape: measureWith(ribbon, 0)! })), measureWith, ROW, undefined, "off");
+	const measureWith = (ribbon: Ribbon, shift: number, thickness?: number, plateau?: number) =>
+		measureRibbon({ ribbon, columns, lookup: blockLookup, rowHeight: ROW, shift, placed: new Map<string, readonly string[]>([["1", ["1", "2", "3", "4", "5", "6", "7", "8"]]]), ...(thickness === undefined ? {} : { thickness }), ...(plateau === undefined ? {} : { plateau }) });
+	const placed = positionRibbons([laneOne, laneTwo].map((ribbon) => ({ ribbon, shape: measureWith(ribbon, 0)! })), measureWith, ROW, undefined, () => []);
 
 	it("heights the plateau from the real rows, not the gap tips", () => {
 		const height = placed[0]!.slot.bottom - placed[0]!.slot.top;

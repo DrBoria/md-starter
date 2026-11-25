@@ -43,19 +43,26 @@ export interface WaistInput {
 	/** The lane's plateau centre when it is NOT the ends' midpoint (a gap
 	 *  lane's centre is its gap Y). The packer shifts relative to THIS. */
 	readonly center?: number;
+	/** THE LAW OF ONE FLAT PLATEAU: an ABSOLUTE screen Y for the flat middle.
+	 *  When set it wins over `shift`, so every unit of one block is measured at
+	 *  the SAME centre and `round()` can never fan the block apart. */
+	readonly plateau?: number;
 }
 
 const centreY = (box: Box): number => (box.top + box.bottom) / 2;
 
 /** Where the flat middle sits and how tall it is. The natural centre is the
  *  midpoint of the two ends (or the lane's own `center`); `shift` moves it to
- *  its allocated slot. */
-export const waistOf = ({ a, b, ax, bx, thickness, shift = 0, center }: WaistInput): Waist => {
+ *  its allocated slot, while an absolute `plateau` REPLACES both — that is how
+ *  every unit of one block lands on exactly one flat band. */
+export const waistOf = ({ a, b, ax, bx, thickness, shift = 0, center, plateau }: WaistInput): Waist => {
 	const midX = round((ax + bx) / 2);
 	const half = round(thickness / 2);
-	const nodeY = round((center ?? (centreY(a) + centreY(b)) / 2) + shift);
-	const plateau = round(Math.abs(bx - ax) * PLATEAU_HALF);
-	return { midX, nodeY, half, plateau };
+	// `plateau` is already an absolute screen coordinate: it needs no arithmetic
+	// against a natural centre, so all units of one block share ONE `nodeY`.
+	const nodeY = plateau !== undefined ? round(plateau) : round((center ?? (centreY(a) + centreY(b)) / 2) + shift);
+	const plateauHalf = round(Math.abs(bx - ax) * PLATEAU_HALF);
+	return { midX, nodeY, half, plateau: plateauHalf };
 };
 
 /** THE RIBBON: one closed path. It starts at the LEFT edge of the left row,

@@ -64,8 +64,8 @@ export interface RibbonSwept {
 }
 
 /** A lane's vertical extent on ONE column, counting only its REAL rows (a
- *  synthetic gap tip is not a row). Two lanes share a plateau only when these
- *  spans are adjacent on EVERY shared column. */
+ *  synthetic gap tip is not a row). These are the intervals the grouping law
+ *  walks to cut a corridor into walls. */
 export interface RibbonSpan {
 	readonly column: string;
 	readonly top: number;
@@ -90,7 +90,7 @@ export interface RibbonNatural {
 	/** The band thickness (label / red / gap). */
 	readonly thickness: number;
 	/** The lane's REAL rows per column (synthetic gap tips excluded). This is
-	 *  what grouping reads: a shared plateau may only hug real, adjacent rows. */
+	 *  what grouping reads: a shared plateau only covers real, visible rows. */
 	readonly spans: readonly RibbonSpan[];
 }
 

@@ -43,7 +43,7 @@ const BoardInner = (): ReactElement => {
 	// columns own the only scroll; the ribbon layer is a fixed overlay repainted
 	// at the rows' live positions, so a scroll can never detach a ribbon from
 	// its rows and no phantom scroll range exists.
-	const paint = useRibbonPaint({ root, layer, columns, ribbons, tone, theme, rowHeight: config.rowHeight, bandGap: config.bandGap, hotRibbon: focus.hotRibbon, hotRows: focus.hotRows, revision, grouping: config.grouping });
+	const paint = useRibbonPaint({ root, layer, columns, ribbons, tone, theme, rowHeight: config.rowHeight, bandGap: config.bandGap, hotRibbon: focus.hotRibbon, hotRows: focus.hotRows, revision });
 	useScrollRepaint(root, paint);
 	useSyncedScroll(root, props.sync ?? []);
 	const geometry = useRibbonGeometry({ ribbons, columns, layout, root: root.current, rowHeight: config.rowHeight });

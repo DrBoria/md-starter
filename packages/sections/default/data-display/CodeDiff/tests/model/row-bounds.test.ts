@@ -58,8 +58,8 @@ const ribbons = Array.from({ length: 6 }, (_, i) => crowded(`c${i}`));
 const colour = { fill: "rgba(1,2,3,0.2)", hot: "rgba(1,2,3,0.4)" };
 const tone: ToneApi = { toneOf: () => "duplicate", colorOfKey: () => colour, fillOf: () => colour.fill, hotOf: () => colour.hot };
 
-const ctxWith = (cells: RibbonColumnBox[], boxes: readonly Box[] = rowBoxes): RibbonContext => ({
-	ribbons,
+const ctxWith = (cells: RibbonColumnBox[], boxes: readonly Box[] = rowBoxes, lanes: readonly Ribbon[] = ribbons): RibbonContext => ({
+	ribbons: lanes,
 	columns,
 	columnBoxes: cells,
 	lookup,
@@ -68,6 +68,7 @@ const ctxWith = (cells: RibbonColumnBox[], boxes: readonly Box[] = rowBoxes): Ri
 	tone,
 	hotRibbon: null,
 	hotRows: new Set<string>(),
+	foldsOf: () => [],
 });
 
 describe("board bounds come from the VISIBLE ROWS, not the column pane", () => {
@@ -96,8 +97,11 @@ describe("board bounds come from the VISIBLE ROWS, not the column pane", () => {
 	});
 
 	it("using the column pane as bounds (the old input) would leak slots below the last row", () => {
+		// The leak needs a stack that OVERFLOWS its wall: 12 blocks cannot hold 14px
+		// caption slots inside 8 rows, so a taller bound lets them paint below the rows.
+		const lanes = Array.from({ length: 12 }, (_, i) => crowded(`p${i}`));
 		const paneBoxes = columnCells.flatMap((c) => (c.box === null ? [] : [c.box]));
-		const leaky = sceneOf(ctxWith(columnCells, paneBoxes));
+		const leaky = sceneOf(ctxWith(columnCells, paneBoxes, lanes));
 		expect(Math.max(...leaky.measured.map((p) => p.slot.bottom))).toBeGreaterThan(lastRowBottom);
 	});
 });
@@ -126,7 +130,7 @@ describe("W1a-contain: the scene's painted extent NEVER exceeds the real rows (1
 	const boxes: Box[] = [];
 	for (const column of ["0", "1"]) for (let n = 1; n <= FIVE; n += 1) boxes.push(fbox(n, column));
 	const many = Array.from({ length: 10 }, (_, i) => ({ id: `m${i}`, label: `m${i}`, tone: "duplicate", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: [String((i % FIVE) + 1)] }] }));
-	const scene = sceneOf({ ribbons: many, columns: cols5, columnBoxes: cells, lookup: fLookup, rowBoxes: boxes, rowHeight: BROW, tone, hotRibbon: null, hotRows: new Set<string>() });
+	const scene = sceneOf({ ribbons: many, columns: cols5, columnBoxes: cells, lookup: fLookup, rowBoxes: boxes, rowHeight: BROW, tone, hotRibbon: null, hotRows: new Set<string>(), foldsOf: () => [] });
 
 	it("extent.top never rises above the first row", () => {
 		expect(scene.extent).not.toBeNull();
@@ -167,7 +171,7 @@ describe("a zero-height anchor above the first visible row never lowers the band
 	}
 	const layout: SurfaceLayout = { columns: new Map(), anchors };
 	const visibleOnly: SurfaceLayout = { columns: new Map(), anchors: new Map([...anchors].filter(([key]) => !key.endsWith("::folded"))) };
-	const shiftedCtx = (boxes: readonly Box[]): RibbonContext => ({ ribbons, columns, columnBoxes: columnCells, lookup: shifted, rowBoxes: boxes, rowHeight: ROW, tone, hotRibbon: null, hotRows: new Set<string>() });
+	const shiftedCtx = (boxes: readonly Box[]): RibbonContext => ({ ribbons, columns, columnBoxes: columnCells, lookup: shifted, rowBoxes: boxes, rowHeight: ROW, tone, hotRibbon: null, hotRows: new Set<string>(), foldsOf: () => [] });
 
 	it("layoutRowBoxes drops the zero-height anchor: bounds.top is the first real row", () => {
 		expect(Math.min(...[...anchors.values()].map((b) => b.top))).toBe(ANCHOR);

@@ -37,8 +37,8 @@ const lookupOf = (positions: Record<string, Record<string, number>>): AnchorLook
 	return row === undefined ? null : box(row * ROW, column === "0" ? 0 : 200, column === "0" ? 100 : 300);
 };
 
-const measure = (ribbon: Ribbon, lookup: AnchorLookup, shift = 0, thickness?: number) =>
-	measureRibbon({ ribbon, columns, lookup, rowHeight: ROW, shift, ...(thickness === undefined ? {} : { thickness }) });
+const measure = (ribbon: Ribbon, lookup: AnchorLookup, shift = 0, thickness?: number, plateau?: number) =>
+	measureRibbon({ ribbon, columns, lookup, rowHeight: ROW, shift, ...(thickness === undefined ? {} : { thickness }), ...(plateau === undefined ? {} : { plateau }) });
 
 /** Split an SVG path into (x,y) coordinate pairs (per command piece). */
 const pointsOf = (path: string): { x: number; y: number }[] =>
@@ -75,7 +75,7 @@ describe("(a) one-ended ribbon is measured by the SAME pipeline", () => {
 		expect(shape).not.toBeNull();
 		expect(shape?.box).not.toBeNull();
 		expect(shape?.swept).not.toBeNull();
-		const placed = positionRibbons([{ ribbon, shape: shape! }], (r, shift, thickness) => measure(r, lookup, shift, thickness), ROW);
+		const placed = positionRibbons([{ ribbon, shape: shape! }], (r, shift, thickness, plateau) => measure(r, lookup, shift, thickness, plateau), ROW, undefined, () => []);
 		expect(placed.length).toBe(1);
 		expect(placed[0]?.shape.box).not.toBeNull();
 		// A slot was allocated for it — it spans a real vertical band.
@@ -166,7 +166,7 @@ describe("(d) slot allocation packs disjoint plateau bands", () => {
 
 	it("the reserved swept slots are pairwise disjoint", () => {
 		const natural = ribbons.map((ribbon) => ({ ribbon, shape: measure(ribbon, lookup)! }));
-		const placed = positionRibbons(natural, (ribbon, shift, thickness) => measure(ribbon, lookup, shift, thickness), ROW);
+		const placed = positionRibbons(natural, (ribbon, shift, thickness, plateau) => measure(ribbon, lookup, shift, thickness, plateau), ROW, undefined, () => []);
 		const slots = placed.map((p) => p.slot);
 		for (let i = 0; i < slots.length; i += 1) {
 			for (let j = i + 1; j < slots.length; j += 1) {
@@ -175,9 +175,11 @@ describe("(d) slot allocation packs disjoint plateau bands", () => {
 				expect(a.top < b.bottom && b.top < a.bottom).toBe(false);
 			}
 		}
-		// These lanes' natural plateaus are already disjoint, so a correct packer
-		// leaves them exactly where their rows put them (no needless shift).
-		expect(placed.every((p) => p.shift === 0)).toBe(true);
+		// These lanes share ONE wall (their rows are adjacent), so the wall law
+		// spreads their blocks evenly down it instead of leaving them stacked at
+		// their own rows: the order is strictly top-down.
+		const centres = placed.map((p) => (p.slot.top + p.slot.bottom) / 2);
+		for (let i = 1; i < centres.length; i += 1) expect(centres[i]!).toBeGreaterThan(centres[i - 1]!);
 	});
 });
 
@@ -259,6 +261,7 @@ describe("(e) captions commit after all ribbon paths", () => {
 		tone,
 		hotRibbon: null,
 		hotRows: new Set<string>(),
+		foldsOf: () => [],
 	};
 
 	it("a separate caption layer is the LAST child of the SVG", () => {

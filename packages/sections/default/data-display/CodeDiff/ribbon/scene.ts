@@ -96,7 +96,15 @@ const placeAll = (ctx: RibbonContext): Positioned[] => {
 	const bounds = boardBounds(ctx.rowBoxes);
 	// ONE LANE, ONE SLOT: crowded corridors pack a lane's plateau (and its
 	// caption) into a bounded band between rows; ends never leave their rows.
-	return positionRibbons(natural, (ribbon, shift, thickness) => measureRibbon({ ribbon, columns: ctx.columnBoxes, lookup: ctx.lookup, rowHeight: ctx.rowHeight, placed, shift, thickness }), ctx.rowHeight, bounds, ctx.grouping);
+	// A block's members all receive the SAME absolute plateau (its slot centre).
+	return positionRibbons(
+		natural,
+		(ribbon, shift, thickness, plateau) =>
+			measureRibbon({ ribbon, columns: ctx.columnBoxes, lookup: ctx.lookup, rowHeight: ctx.rowHeight, placed, shift, thickness, ...(plateau === undefined ? {} : { plateau }) }),
+		ctx.rowHeight,
+		bounds,
+		ctx.foldsOf,
+	);
 };
 
 /** A hovered group header's member hints — corridor lanes, never over the
