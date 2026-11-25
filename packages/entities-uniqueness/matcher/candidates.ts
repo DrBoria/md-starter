@@ -14,8 +14,7 @@
 
 import { DEFAULT_TUNING } from "../tuning";
 import { sameSymbol } from "../filter/same-symbol";
-
-const nameSet = (props, ignored) => new Set((props || []).map((p) => p.name).filter((n) => n && !ignored.has(n)));
+import { entityNameSet, ignoredOf } from "./properties";
 
 const round = (n) => Math.round(n * 1000) / 1000;
 
@@ -40,7 +39,7 @@ const isSubset = (small, big) => {
 
 const findCandidates = (entities, opts: any = {}) => {
 	const T = { ...DEFAULT_TUNING.candidates, ...((opts.tuning || {}).candidates || {}) };
-	const ignored = new Set(opts.ignoredMembers || []);
+	const ignored = ignoredOf(opts.ignoredMembers);
 	const out = [];
 	for (let i = 0; i < entities.length; i += 1) {
 		for (let j = i + 1; j < entities.length; j += 1) {
@@ -50,8 +49,8 @@ const findCandidates = (entities, opts: any = {}) => {
 			// The facts path bypasses the filter registry, so the same-declaration
 			// guard lives here too: one type under two names is usage, not a candidate.
 			if (sameSymbol(a, b)) continue;
-			const A = nameSet(a.properties, ignored);
-			const B = nameSet(b.properties, ignored);
+			const A = entityNameSet(a, ignored);
+			const B = entityNameSet(b, ignored);
 			const m = rawMetrics(A, B);
 			// subset: one shape fully contained in the other (strictly smaller side
 			// must still carry at least subsetMinFields names to count as a shape).

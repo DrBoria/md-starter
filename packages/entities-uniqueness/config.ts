@@ -260,14 +260,25 @@ const loadRuleOptions = async (dir, explicitFile = null) => {
 
 const loadCatalog = (config) => {
 	const file = path.isAbsolute(config.exportPath) ? config.exportPath : path.join(config.root, config.exportPath);
+	// Process-level memo keyed by path + mtime + size: the ESLint rule loads the
+	// catalog on every linted file, and JSON.parse of a large catalog per file was
+	// the whole per-save overhead. A rewrite changes mtime/size, invalidating it.
 	try {
+		const stat = fs.statSync(file);
+		const hit = catalogCache.get(file);
+		if (hit && hit.mtimeMs === stat.mtimeMs && hit.size === stat.size) return hit.value;
 		const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
+		const value = parsed && Array.isArray(parsed.entities) ? parsed : null;
+		catalogCache.set(file, { mtimeMs: stat.mtimeMs, size: stat.size, value });
 
-		return parsed && Array.isArray(parsed.entities) ? parsed : null;
+		return value;
 	} catch {
 		return null;
 	}
 };
+
+// `path → { mtimeMs, size, value }` — see loadCatalog.
+const catalogCache = new Map();
 
 export {
 	RULE_NAME,

@@ -297,13 +297,25 @@ const loadRuleOptions = async (dir, explicitFile = null) => {
 };
 
 const loadJson = (file) => {
+	// Process-level memo keyed by path + mtime + size: the ESLint rule loads the
+	// catalog on EVERY linted file, and JSON.parse of a large catalog per file
+	// dominated the per-save cost. A rewritten catalog (refreshCatalog) changes
+	// mtime/size, so the stale entry is never served.
 	try {
-		return JSON.parse(fs.readFileSync(file, "utf8"));
+		const stat = fs.statSync(file);
+		const hit = jsonCache.get(file);
+		if (hit && hit.mtimeMs === stat.mtimeMs && hit.size === stat.size) return hit.value;
+		const value = JSON.parse(fs.readFileSync(file, "utf8"));
+		jsonCache.set(file, { mtimeMs: stat.mtimeMs, size: stat.size, value });
+		return value;
 	} catch {
-			notice(render(CODE.ConfigUnreadable, { path: file }));
+		notice(render(CODE.ConfigUnreadable, { path: file }));
 		return null;
 	}
 };
+
+// `path → { mtimeMs, size, value }` — see loadJson.
+const jsonCache = new Map();
 
 // Both the registry and the catalog are "an explicit file, else a default path
 // resolved against the repo root, else nothing". One loader, two callers — the

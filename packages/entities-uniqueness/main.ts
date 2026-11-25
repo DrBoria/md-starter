@@ -14,6 +14,7 @@ import { walk, relPosix, writeJson } from "./utils";
 import { parseAndExtract, setTsConfig } from "./normalizer";
 import { normalizeEntities } from "./frameworks/entrypoint";
 import { matchSignals } from "./matcher";
+import { createHeritageContext } from "./matcher/heritage";
 import { findCandidates } from "./matcher/candidates";
 import { clusterMatches } from "./matcher/cluster";
 import { resolveTuning } from "./tuning";
@@ -195,7 +196,9 @@ const extractEntities = (files, config, texts?) => {
 // reference folder).
 const matchPairs = (entities, config) => {
 	const matches = [];
-	const opts = { ignoredMembers: config.ignoredMembers, tuning: config.tuning, entities };
+	// The heritage index and every entity's transitive closure are pair-independent:
+	// build them ONCE for the whole run instead of per pair (was O(n³)).
+	const opts = { ignoredMembers: config.ignoredMembers, tuning: config.tuning, entities, heritageContext: createHeritageContext(entities) };
 	for (let i = 0; i < entities.length; i += 1) {
 		for (let j = i + 1; j < entities.length; j += 1) {
 			const a = entities[i];
@@ -222,7 +225,8 @@ const matchPairs = (entities, config) => {
 // live file's entities).
 const matchEntityAgainst = (entity, others, config) => {
 	const matches = [];
-	const opts = { ignoredMembers: config.ignoredMembers, tuning: config.tuning, entities: [entity, ...others] };
+	const all = [entity, ...others];
+	const opts = { ignoredMembers: config.ignoredMembers, tuning: config.tuning, entities: all, heritageContext: createHeritageContext(all) };
 	for (const b of others) {
 		if (b.sourceFile === entity.sourceFile && b.name === entity.name) continue;
 		const signals = matchSignals(entity, b, opts);

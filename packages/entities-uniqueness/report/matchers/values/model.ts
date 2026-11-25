@@ -28,9 +28,10 @@ const setRows = (setA, setB) => {
 
 // Pair two objects' entries: shared keys by name; when (almost) no key is
 // shared and the arity agrees, positionally — the matcher's renamed-copy rule.
-// Position is a correspondence only when BOTH objects carry at least one REAL
-// value leaf (see matcher/values.ts): a pair of ref-only trees must not be
-// zipped positionally.
+// Position is a correspondence ONLY for a RENAMED COPY: the values themselves
+// must be identical (a renamed copy keeps every value). Two objects whose
+// positional values DIFFER (settings vs dashboard) are not a correspondence at
+// all — their leaves stand alone as unique (green), never red "value · 50%".
 const hasRealValueLeaf = (node) => {
 	if (node == null || typeof node !== "object") return false;
 	if (node.kind === "primitive" || node.kind === "opaque") return true;
@@ -38,6 +39,27 @@ const hasRealValueLeaf = (node) => {
 	if (node.kind === "object") return Object.values(node.entries || {}).some(hasRealValueLeaf);
 
 	return false;
+};
+
+// The multiset of real leaf value texts of a tree (order-free): a renamed copy
+// has the SAME multiset; different content does not.
+const valueBag = (node, bag = new Map()) => {
+	if (node == null || typeof node !== "object") return bag;
+	if (node.kind === "primitive" || node.kind === "opaque") {
+		const t = node.kind === "primitive" ? String(node.value) : String(node.text);
+		bag.set(t, (bag.get(t) ?? 0) + 1);
+		return bag;
+	}
+	if (node.kind === "array") (node.items || []).forEach((x) => valueBag(x, bag));
+	if (node.kind === "object") Object.values(node.entries || {}).forEach((x) => valueBag(x, bag));
+	return bag;
+};
+const sameValues = (a, b) => {
+	const A = valueBag(a);
+	const B = valueBag(b);
+	if (A.size !== B.size) return false;
+	for (const [t, n] of A) if (B.get(t) !== n) return false;
+	return true;
 };
 
 const entryPairs = (a, b, ignored: Set<string>) => {
@@ -48,7 +70,7 @@ const entryPairs = (a, b, ignored: Set<string>) => {
 	const keysA = Object.keys(A).filter((k) => !ignored.has(k));
 	const keysB = Object.keys(B).filter((k) => !ignored.has(k));
 	const shared = keysA.filter((k) => Object.prototype.hasOwnProperty.call(B, k));
-	if (keysA.length === keysB.length && keysA.length > 0 && shared.length * 2 < keysA.length && hasRealValueLeaf(a) && hasRealValueLeaf(b)) return keysA.map((k, i) => [k, keysB[i], A[k], B[keysB[i]]]);
+	if (keysA.length === keysB.length && keysA.length > 0 && shared.length * 2 < keysA.length && hasRealValueLeaf(a) && hasRealValueLeaf(b) && sameValues(a, b)) return keysA.map((k, i) => [k, keysB[i], A[k], B[keysB[i]]]);
 	const keys = [...new Set([...keysA, ...keysB])];
 
 	return keys.map((k) => [k, k, A[k] ?? null, B[k] ?? null]);
@@ -96,6 +118,15 @@ const pairLeaves = (a, b, prefix, rightPrefix, out, ignored: Set<string>) => {
 	if (leaf(a) || leaf(b) || a == null || b == null) {
 		const left = textOf(a);
 		const right = textOf(b);
+		// A VALUE correspondence is red ONLY when the two value TEXTS are identical.
+		// Same key with a different value (title:"Dashboard" vs title:"Settings") is
+		// TWO DIFFERENT VALUES, not a 50% copy — each stands alone as unique (green).
+		if (left != null && right != null && left !== right) {
+			if (left != null) pushSideLeaves("left", a, prefix, out, ignored);
+			if (right != null) pushSideLeaves("right", b, rightPrefix, out, ignored);
+
+			return out;
+		}
 		out.push({ name: prefix, leftPath: prefix, rightPath: rightPrefix, left: left == null ? null : { text: left }, right: right == null ? null : { text: right }, shared: left != null && right != null, same: left != null && left === right });
 
 		return out;

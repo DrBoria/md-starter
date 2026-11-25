@@ -71,6 +71,32 @@ const countAgreement = (left, right) => {
 
 const sumOf = (pieces) => pieces.reduce((sum, piece) => sum + piece, 0);
 
+// A candidate's structural sites depend only on its own tree, never on the pair
+// it is scored in. `matchStructure` used to re-walk both trees for every pair
+// (O(n²) walks); the sites and the per-kind counts are memoised per tree object.
+const sitesCache = new WeakMap();
+const countsCache = new WeakMap();
+const sitesCached = (tree) => {
+	if (!tree) return new Map();
+	let value = sitesCache.get(tree);
+	if (!value) {
+		value = sitesOf(tree);
+		sitesCache.set(tree, value);
+	}
+
+	return value;
+};
+const countsCached = (tree) => {
+	if (!tree) return new Map();
+	let value = countsCache.get(tree);
+	if (!value) {
+		value = countsOf(tree);
+		countsCache.set(tree, value);
+	}
+
+	return value;
+};
+
 // WEIGHTED COVERAGE. Every structural fact is counted exactly once: a matched
 // fact fills the numerator, an unmatched fact only lengthens the larger side's
 // denominator. There is no separate "contra" set — the uncovered remainder of the
@@ -81,8 +107,8 @@ const sumOf = (pieces) => pieces.reduce((sum, piece) => sum + piece, 0);
 const matchStructure = (candidate, canon, opts: any = {}) => {
 	const reliability: any = opts.reliability ?? {};
 	const limits: any = opts.limits ?? {};
-	const leftSites = sitesOf(candidate.tree);
-	const rightSites = sitesOf(canon.tree);
+	const leftSites = sitesCached(candidate.tree);
+	const rightSites = sitesCached(canon.tree);
 	const sizeOf = (sites) => new Map([...sites.entries()].map(([kind, list]) => [kind, list.length]));
 	const left = sizeOf(leftSites);
 	const right = sizeOf(rightSites);
@@ -172,4 +198,4 @@ const matchStructure = (candidate, canon, opts: any = {}) => {
 	};
 };
 
-export { matchStructure, countsOf, countAgreement, sitesOf };
+export { matchStructure, countsOf, countAgreement, sitesOf, sitesCached, countsCached };

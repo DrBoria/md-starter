@@ -10,7 +10,51 @@ import { GENERIC_TYPES } from "../normalizer/index.js";
 import { DEFAULT_TUNING } from "../tuning";
 import { typesAgree } from "./type-key";
 
-const nameSet = (props, ignored) => new Set((props || []).map((p) => p.name).filter((n) => n && !ignored.has(n)));
+// ── Per-entity views: built ONCE per (entity, ignored-set) ──────────────────
+//
+// The name set, the name→type map and the brand set depend only on the entity
+// and the ignored-member list, never on the pair. A full scan compared every
+// pair, so these were rebuilt O(n²) times; a WeakMap keyed by the entity (with
+// the ignored set stored beside the view so a different ignore list invalidates
+// it) makes them O(n).
+type EntityView = {
+	ignored: Set<string>;
+	names: Set<string>;
+	typeMap: Map<string, string>;
+	brands: Set<string>;
+	/** Count of named properties BEFORE ignores — the tiny-shape discount uses it. */
+	total: number;
+};
+
+const ignoredSets = new WeakMap<readonly string[], Set<string>>();
+const ignoredOf = (list): Set<string> => {
+	if (!Array.isArray(list)) return new Set<string>();
+	let set = ignoredSets.get(list);
+	if (!set) {
+		set = new Set<string>(list);
+		ignoredSets.set(list, set);
+	}
+
+	return set;
+};
+
+const views = new WeakMap<object, EntityView>();
+const viewOf = (entity, ignored: Set<string>): EntityView => {
+	const prev = views.get(entity);
+	if (prev && prev.ignored === ignored) return prev;
+	const props: any[] = entity.properties || [];
+	const names = new Set<string>(props.map((p) => p.name).filter((n): n is string => Boolean(n) && !ignored.has(n)));
+	const typeMap = new Map<string, string>(props.map((p) => [p.name, p.type]));
+	const brands = new Set<string>(props.filter((p) => p && (p.type === "true" || p.type === "false")).map((p) => p.name));
+	const view: EntityView = { ignored, names, typeMap, brands, total: props.filter((p) => p && p.name).length };
+	views.set(entity, view);
+
+	return view;
+};
+
+/** A memoised, ignored-filtered name set for one entity — shared with the
+ *  candidates pass so both compute the same set once. */
+const entityNameSet = (entity, ignored) => viewOf(entity, ignored).names;
 
 const jaccard = (a, b) => {
 	if (a.size === 0 && b.size === 0) return 1;
@@ -32,16 +76,14 @@ const overlap = (a, b) => {
 	return inter / min;
 };
 
-// How many shared properties also agree on canonical type.
-const typeAgreement = (a, b) => {
-	const amap = new Map((a || []).map((p) => [p.name, p.type]));
-	const bmap = new Map((b || []).map((p) => [p.name, p.type]));
+// How many shared properties also agree on canonical type (memoised views).
+const typeAgreement = (A: EntityView, B: EntityView) => {
 	let shared = 0;
 	let agree = 0;
-	for (const [name, type] of amap) {
-		if (bmap.has(name)) {
+	for (const [name, type] of A.typeMap) {
+		if (B.typeMap.has(name)) {
 			shared += 1;
-			if (typesAgree(type, bmap.get(name))) agree += 1;
+			if (typesAgree(type, B.typeMap.get(name))) agree += 1;
 		}
 	}
 
@@ -50,35 +92,30 @@ const typeAgreement = (a, b) => {
 
 // Brand/discriminant properties: a boolean-literal-typed field (`x: true`)
 // exists to make a type *nominally* distinct — it is identity, not data. When
-// two entities carry DIFFERENT brand sets (one has a brand the other lacks, or
-// they carry different brands), they are intentionally distinct nominal types,
-// so the overlap of their remaining data fields is a poor "duplicate" proxy.
-// Returns false only when both sides carry the exact same set of brands (which
-// may be empty).
-const brandSet = (props) => new Set((props || []).filter((p) => p && (p.type === "true" || p.type === "false")).map((p) => p.name));
-
-const brandsDiffer = (a, b) => {
-	const A = brandSet(a.properties);
-	const B = brandSet(b.properties);
-	if (A.size === 0 && B.size === 0) return false;
-	if (A.size === 0 || B.size === 0) return true;
-	for (const x of A) if (!B.has(x)) return true;
-	for (const x of B) if (!A.has(x)) return true;
+// two entities carry DIFFERENT brand sets, they are intentionally distinct
+// nominal types, so the overlap of their remaining data fields is a poor
+// "duplicate" proxy. Returns false only when both sides carry the exact same
+// set of brands (which may be empty).
+const brandsDiffer = (A: EntityView, B: EntityView) => {
+	const ba = A.brands;
+	const bb = B.brands;
+	if (ba.size === 0 && bb.size === 0) return false;
+	if (ba.size === 0 || bb.size === 0) return true;
+	for (const x of ba) if (!bb.has(x)) return true;
+	for (const x of bb) if (!ba.has(x)) return true;
 
 	return false;
 };
 
 // Fraction of shared property names whose canonical type is a generic
 // placeholder (no verified type). Returns 0 when there are no shared names.
-const genericShare = (a, b) => {
-	const amap = new Map<string, any>((a || []).map((p) => [p.name, p.type]));
-	const bmap = new Map<string, any>((b || []).map((p) => [p.name, p.type]));
+const genericShare = (A: EntityView, B: EntityView) => {
 	let shared = 0;
 	let generic = 0;
-	for (const [name, type] of amap) {
-		if (bmap.has(name)) {
+	for (const [name, type] of A.typeMap) {
+		if (B.typeMap.has(name)) {
 			shared += 1;
-			if (GENERIC_TYPES.has(type) || GENERIC_TYPES.has(bmap.get(name))) generic += 1;
+			if (GENERIC_TYPES.has(type) || GENERIC_TYPES.has(B.typeMap.get(name))) generic += 1;
 		}
 	}
 
@@ -86,10 +123,12 @@ const genericShare = (a, b) => {
 };
 
 const score = (a, b, opts: any = {}) => {
-	const ignored = new Set(opts.ignoredMembers || []);
+	const ignored = ignoredOf(opts.ignoredMembers);
 	const T = { ...DEFAULT_TUNING.properties, ...(opts.tuning || {}) };
-	const A = nameSet(a.properties, ignored);
-	const B = nameSet(b.properties, ignored);
+	const va = viewOf(a, ignored);
+	const vb = viewOf(b, ignored);
+	const A = va.names;
+	const B = vb.names;
 	const hasEvidence = A.size > 0 || B.size > 0;
 	// No evidence when neither entity declares any (non-ignored) properties — the
 	// signal cannot discriminate the pair, so it scores 0 (not a neutral 1.0) and the
@@ -99,8 +138,8 @@ const score = (a, b, opts: any = {}) => {
 	}
 	const j = jaccard(A, B);
 	const o = overlap(A, B);
-	const t = typeAgreement(a.properties, b.properties);
-	const g = genericShare(a.properties, b.properties);
+	const t = typeAgreement(va, vb);
+	const g = genericShare(va, vb);
 	// Name overlap is discounted proportionally to the fraction of shared names
 	// whose canonical types disagree, so the score stays a continuous scale.
 	const nameOverlap = T.jaccardWeight * j + T.overlapWeight * o;
@@ -131,8 +170,8 @@ const score = (a, b, opts: any = {}) => {
 	// genuine three-field shape that ignores one member keeps full strength,
 	// and on the absence of methods so a real two-field CLASS (whose behavior
 	// gives it identity beyond its data shape) is not penalized.
-	const aTotal = (a.properties || []).filter((p) => p && p.name).length;
-	const bTotal = (b.properties || []).filter((p) => p && p.name).length;
+	const aTotal = va.total;
+	const bTotal = vb.total;
 	const aMethods = (a.methods || []).length;
 	const bMethods = (b.methods || []).length;
 	if (aTotal <= T.tinyShapeMaxFields && bTotal <= T.tinyShapeMaxFields && aMethods === 0 && bMethods === 0 && value > 0) value *= T.tinyShapeDiscount;
@@ -140,11 +179,12 @@ const score = (a, b, opts: any = {}) => {
 	// discriminant properties (boolean-literal fields like `__range: true`),
 	// they are intentionally distinct nominal types, so shared data fields are
 	// weak duplicate evidence — pull the score down (see brandsDiffer).
-	if (brandsDiffer(a, b) && value > 0) value *= 1 - T.brandDiscount;
+	const differ = brandsDiffer(va, vb);
+	if (differ && value > 0) value *= 1 - T.brandDiscount;
 
-	return { score: value, hasEvidence, evidence: { jaccard: round(j), overlap: round(o), typeAgreement: round(t), genericShare: round(g), aCount: A.size, bCount: B.size, inter, union, aTotal, bTotal, brandsDiffer: brandsDiffer(a, b) } };
+	return { score: value, hasEvidence, evidence: { jaccard: round(j), overlap: round(o), typeAgreement: round(t), genericShare: round(g), aCount: A.size, bCount: B.size, inter, union, aTotal, bTotal, brandsDiffer: differ } };
 };
 
 const round = (n) => Math.round(n * 1000) / 1000;
 
-export {  score  };
+export {  score, entityNameSet, ignoredOf  };

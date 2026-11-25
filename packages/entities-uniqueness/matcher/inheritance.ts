@@ -39,9 +39,11 @@ const jaccard = (a, b) => {
 };
 
 const score = (a, b, opts: any = {}) => {
-	// With the project's entities, compare the TRANSITIVE heritage closure;
-	// without it, the direct sets (the pair-only call still works).
-	const effective = opts.entities ? effectiveHeritage(a, b, opts.entities) : null;
+	// With the project's entities (or a prebuilt heritage context), compare the
+	// TRANSITIVE heritage closure; without it, the direct sets (the pair-only
+	// call still works).
+	const source = opts.heritageContext ?? opts.entities ?? null;
+	const effective = source ? effectiveHeritage(a, b, source) : null;
 	const A = effective ? effective.A : heritageSet(a);
 	const B = effective ? effective.B : heritageSet(b);
 	const shared = [...A].filter((x) => B.has(x));

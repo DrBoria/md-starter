@@ -46,12 +46,11 @@ const nameRangesOf = (pair, conn) => {
 	// whose every word corresponds paints as ONE range over the whole name.
 	const sharedWords = new Set((names.words?.common ?? []).map((word) => String(word).toLowerCase()));
 	const [, kind, ...rest] = String(conn.connectionId ?? "").split(":");
-	// A lane is named after ONE of its names (`same:prop:actions`), but it stands for the
-	// whole row it joins — the caption says "property assignments". Narrowing the marks
-	// to the name in the id left `totalActions` and `cursor` marked on the row and owned
-	// by no lane, so pointing at them lit nothing. The KIND is what makes a mark belong
-	// to the lane; the id's last word is only the name the lane happens to be called by.
-	const only = kind === "name-word" ? rest.join(":") || null : null;
+	// A lane named after ONE name (`same:param:min`, `same:prop:actions`) marks ONLY
+	// that name's ranges — hovering `min` must light the `min` lane, not whichever
+	// param lane happens to be first. A lane with NO name in its id (a whole-row
+	// category lane) marks every name of its kind on the rows it joins.
+	const only = rest.join(":") || null;
 	const out = [];
 
 	// THE TEXT OF A ROW, by column and line: what follows a name is what tells two

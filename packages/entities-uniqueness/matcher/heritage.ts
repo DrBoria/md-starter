@@ -53,17 +53,54 @@ const closureOf = (entity, index, seen = new Set()) => {
 	return out;
 };
 
+/** A per-run heritage context: the name index built ONCE, plus a memoised
+ *  transitive closure per entity. Building the index and re-walking the closure
+ *  for every PAIR was the O(n³) hot spot — the closure of an entity does not
+ *  depend on the pair it is scored in, so it is computed once and reused. */
+const createHeritageContext = (entities) => {
+	const index = byNameIndex(entities);
+	const closures = new Map();
+	const closure = (entity) => {
+		let out = closures.get(entity);
+		if (!out) {
+			out = closureOf(entity, index);
+			closures.set(entity, out);
+		}
+
+		return out;
+	};
+
+	return { index, closure };
+};
+
+/** Legacy callers pass an entities array; a per-array WeakMap keeps their
+ *  context alive for the run without the caller having to thread it through. */
+const contextCache = new WeakMap();
+const contextFor = (entities) => {
+	if (!Array.isArray(entities)) return null;
+	let ctx = contextCache.get(entities);
+	if (!ctx) {
+		ctx = createHeritageContext(entities);
+		contextCache.set(entities, ctx);
+	}
+
+	return ctx;
+};
+
 /** Effective heritage sets of a pair: each side's transitive bases PLUS its
  *  own name when the other side descends from it (a parent and its child share
- *  the parent). Two unrelated entities never gain evidence from their names. */
-const effectiveHeritage = (a, b, entities) => {
-	const index = byNameIndex(entities);
-	const A = closureOf(a, index);
-	const B = closureOf(b, index);
+ *  the parent). Two unrelated entities never gain evidence from their names.
+ *
+ *  `ctxOrEntities` is either a `createHeritageContext` result (preferred — the
+ *  index and closures are built once) or a raw entities array (legacy path). */
+const effectiveHeritage = (a, b, ctxOrEntities) => {
+	const ctx = ctxOrEntities && typeof ctxOrEntities.closure === "function" ? ctxOrEntities : contextFor(ctxOrEntities);
+	const A = new Set(ctx ? ctx.closure(a) : closureOf(a, new Map()));
+	const B = new Set(ctx ? ctx.closure(b) : closureOf(b, new Map()));
 	if (a?.name && B.has(a.name)) A.add(a.name);
 	if (b?.name && A.has(b.name)) B.add(b.name);
 
 	return { A, B };
 };
 
-export { directHeritage, effectiveHeritage, byNameIndex, closureOf };
+export { directHeritage, effectiveHeritage, byNameIndex, closureOf, createHeritageContext };

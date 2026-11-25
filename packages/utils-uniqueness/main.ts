@@ -206,6 +206,10 @@ const matchPairs = (appUtils, canonUtils, config) => {
 		for (const canon of canonUtils) {
 			if (canon.path === app.path && (sameNesting(app.name, canon.name) || overlaps(app, canon))) continue;
 			if (!canSeeCanon(app.path, canon.path, config.utilsFolder, config.compareAll)) continue;
+			// A body more than SIZE_RATIO× longer than the other cannot be its copy
+			// (the same invariant `findParts`/`matchAppPairs` already rely on). Catalog
+			// utils loaded from disk carry no `nodes`, so the check passes them through.
+			if (!appPairSizeComparable(app, canon)) continue;
 			if (log.enabled()) log.stage("matcher:before", { app: { name: app.name, path: app.path }, canon: { name: canon.name, path: canon.path } });
 			const signals = matchSignals(app, canon, { reliability: config.weights?.evidence, limits: config.limits });
 			if (log.enabled()) log.stage("matcher:after", { app: { name: app.name, path: app.path }, canon: { name: canon.name, path: canon.path }, signals });

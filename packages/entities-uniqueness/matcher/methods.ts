@@ -7,8 +7,22 @@
 
 import { DEFAULT_TUNING } from "../tuning";
 import { correspondMethods, pairedWeight, pairMethods } from "./method-pairs";
+import { ignoredOf } from "./properties";
 
 const nameSet = (methods, ignored): Set<string> => new Set((methods || []).map((m) => m.name).filter((n) => n && n !== "new" && n !== "call" && !ignored.has(n)));
+
+// The method-name set depends only on the entity and the ignore list, never on
+// the pair — memoised per entity so a full scan builds it O(n) times, not O(n²).
+type MethodView = { ignored: Set<string>; names: Set<string> };
+const views = new WeakMap<object, MethodView>();
+const viewOf = (entity, ignored): MethodView => {
+	const prev = views.get(entity);
+	if (prev && prev.ignored === ignored) return prev;
+	const view = { ignored, names: nameSet(entity.methods, ignored) };
+	views.set(entity, view);
+
+	return view;
+};
 
 const jaccard = (a, b) => {
 	if (a.size === 0 && b.size === 0) return 1;
@@ -34,9 +48,9 @@ const round = (n) => Math.round(n * 1000) / 1000;
 
 const score = (a, b, opts: any = {}) => {
 	const T = { ...DEFAULT_TUNING.methods, ...(opts.tuning || {}) };
-	const ignored = new Set(opts.ignoredMembers || []);
-	const A = nameSet(a.methods, ignored);
-	const B = nameSet(b.methods, ignored);
+	const ignored = ignoredOf(opts.ignoredMembers);
+	const A = viewOf(a, ignored).names;
+	const B = viewOf(b, ignored).names;
 	const hasEvidence = A.size > 0 || B.size > 0;
 	// No evidence when neither entity declares any methods — scores 0 (not a neutral
 	// 1.0) and the decision-maker redistributes the weight.
