@@ -7,8 +7,9 @@
 import React from "react";
 import styled from "styled-components";
 import { Badge, Subtle } from "../../components/ui";
-import { CodePanel } from "../../components/code-preview/CodePanel";
-import { AccessGraph } from "../../components/AccessGraph";
+import { CodeView } from "@md-code/components/code-view";
+import { highlight } from "../../highlight";
+import { GraphView } from "../../components/GraphView";
 import { categoryColor } from "../../theme";
 import { navigate } from "../../utils/router";
 import type { NodeSummary, EntitySummary } from "../../../../../entities/overview/summaries";
@@ -142,7 +143,7 @@ const LocalGraphSection = (ask: LocalGraphAsk): React.JSX.Element => {
 							</KindButton>
 						))}
 					</FilterBar>
-					<AccessGraph nodes={localNodes} edges={shownEdges} kindColors={colors} focus={node.slug} height={220} />
+									<GraphView scene={{ nodes: localNodes, edges: shownEdges, kindColors: colors, focus: node.slug, height: 220 }} />
 				</>
 			) : (
 				<Subtle>no action names this folder — nothing is imported or used in it, and it imports or uses nothing.</Subtle>
@@ -177,7 +178,7 @@ const SampleSection = ({ node }: { node: NodeSummary }): React.JSX.Element | nul
 	return (
 		<Section>
 			<Label>what it looks like</Label>
-			<CodePanel title={node.sample.file} code={node.sample.lines.join("\n")} max="150px" />
+			<CodeView highlight={highlight} title={node.sample.file} code={node.sample.lines.join("\n")} max="150px" />
 		</Section>
 	);
 };

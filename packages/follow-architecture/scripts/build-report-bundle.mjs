@@ -8,19 +8,25 @@
 //
 // The runtime (`report/user-report/build/bundle.ts`) reads the asset first and
 // only falls back to an on-the-fly compile in a dev workspace. Keep this config
-// in sync with that fallback. This package pulls no `@md-code/sections/code-diff`
-// board, so it needs no React alias map: React resolves from its own
-// `node_modules`.
+// in sync with that fallback: the alias map is what guarantees a single React —
+// the shared `@md-code/sections` / `@md-code/components` dists carry their own
+// `react` and `styled-components` resolution, and a second copy would break the
+// hooks the report and the sections share.
 
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { buildSync } from "esbuild";
 
+const require = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url));
 const pkgRoot = path.resolve(here, "..");
 const entry = path.join(pkgRoot, "report", "user-report", "src", "main.tsx");
 const outfile = path.join(pkgRoot, "dist", "report", "user-report", "build", "bundle.prebuilt.js");
+
+// A package DIRECTORY, so that `react/jsx-runtime` still resolves inside it.
+const root = (name) => path.dirname(require.resolve(`${name}/package.json`));
 
 fs.mkdirSync(path.dirname(outfile), { recursive: true });
 
@@ -35,6 +41,11 @@ buildSync({
 	jsx: "automatic",
 	loader: { ".js": "jsx", ".jsx": "jsx", ".ts": "ts", ".tsx": "tsx" },
 	define: { "process.env.NODE_ENV": '"production"' },
+	alias: {
+		react: root("react"),
+		"react-dom": root("react-dom"),
+		"styled-components": root("styled-components"),
+	},
 	minify: true,
 	logLevel: "info",
 });

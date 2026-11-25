@@ -7,7 +7,7 @@
 
 import type { ReactElement, ReactNode } from "react";
 import { COL, textFlow } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
-import type { GraphNode, Box, Loop } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
+import type { GraphNode, Box, BoxTone, Loop } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
 import type { NodeColors } from "./theme.js";
 
 // Monospace advances ~0.6em per character; clip rather than overflow the box.
@@ -19,12 +19,15 @@ const fit = (text: string | null | undefined, size = 10.5, reserved = 0): string
 	return `${s.slice(0, room - 1)}…`;
 };
 
-// The box's palette: the active wash, or the resting pair.
-const toneOf = (colors: NodeColors, active: boolean): { fill: string; stroke: string } =>
-	active ? { fill: colors.activeFill, stroke: colors.activeStroke } : { fill: colors.fill, stroke: colors.stroke };
+// The box's palette: a caller-chosen verdict paint wins, then the active wash,
+// then the resting pair.
+const toneOf = (colors: NodeColors, active: boolean, tone?: BoxTone): { fill: string; stroke: string } =>
+	tone ? { fill: tone.fill, stroke: tone.stroke } : active ? { fill: colors.activeFill, stroke: colors.activeStroke } : { fill: colors.fill, stroke: colors.stroke };
 
-// The rectangle's border: an active box thick, a dashed (empty) box dashed.
-const borderOf = (active: boolean, dashed: boolean | undefined): { width: number; dash: string | undefined } => {
+// The rectangle's border: a caller's outline override wins, then an active box
+// thick, a dashed (empty) box dashed.
+const borderOf = (active: boolean, dashed: boolean | undefined, tone?: BoxTone): { width: number; dash: string | undefined } => {
+	if (tone && (tone.borderWidth != null || tone.borderDash != null)) return { width: tone.borderWidth ?? 1, dash: tone.borderDash };
 	if (dashed) return { width: active ? 2 : 1, dash: "5 4" };
 	return { width: active ? 2 : 1, dash: undefined };
 };
@@ -39,7 +42,7 @@ type NodeBoxProps = {
 	loops?: Loop[];
 	onClick?: () => void;
 	onMore?: (id: string) => void;
-	renderExtra?: (node: GraphNode) => ReactNode;
+	renderExtra?: (node: GraphNode, box: Box) => ReactNode;
 };
 
 const NodeBox = ({ box, node, active, colors, fontFamily, onClick, onMore, dashed, loops = [], renderExtra }: NodeBoxProps): ReactElement => {
@@ -51,8 +54,8 @@ const NodeBox = ({ box, node, active, colors, fontFamily, onClick, onMore, dashe
 	// so the block is centred: equal space above and below.
 	const dy = Math.max(0, Math.round((box.h - flow.height) / 2));
 	const ty = (offset: number): number => box.y + offset + dy;
-	const tone = toneOf(colors, active);
-	const border = borderOf(active, dashed);
+	const tone = toneOf(colors, active, node.tone);
+	const border = borderOf(active, dashed, node.tone);
 	const reserved = node.count ? 26 : 0;
 
 	return (
@@ -102,7 +105,7 @@ const NodeBox = ({ box, node, active, colors, fontFamily, onClick, onMore, dashe
 					{l.who.length ? ` · ${l.who.join(", ")}` : ""}
 				</text>
 			))}
-			{renderExtra ? renderExtra(node) : null}
+			{renderExtra ? renderExtra(node, box) : null}
 		</g>
 	);
 };

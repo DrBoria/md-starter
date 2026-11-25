@@ -7,11 +7,13 @@
  */
 import { lcsOps } from "./lcs.js";
 import type { Op } from "./lcs.js";
+import { DIFF, ROW, WORD_TOKEN_RE } from "../constants.js";
+import type { RowType } from "../constants.js";
 
-export const ROW = { Equal: "equal", Change: "change", Add: "add", Remove: "remove", Fold: "fold" } as const;
-export type RowType = (typeof ROW)[keyof typeof ROW];
-export const DIFF = { Context: 3, MaxWordTokens: 400 } as const;
-export const WORD_TOKEN_RE = /[\w$]+|\s+|[^\w$\s]/g;
+// The row vocabulary and the diff limits have ONE home (`../constants.ts`); they
+// are re-exported so this module's own importers keep reading them from here.
+export { DIFF, ROW, WORD_TOKEN_RE };
+export type { RowType };
 
 export interface Word {
 	readonly text: string;

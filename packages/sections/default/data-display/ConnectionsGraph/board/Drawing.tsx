@@ -33,7 +33,7 @@ export interface DrawingScene {
 	vertices: { colorOf: (kind: string) => string; broken: string; colors: Readonly<Record<string, string>>; via: string; panel: string };
 	setHover: (e: GraphEdge | null) => void;
 	setPlacesFor: (id: string | null) => void;
-	renderNodeExtra?: (node: GraphNode) => ReactNode;
+	renderNodeExtra?: (node: GraphNode, box: Box) => ReactNode;
 }
 
 const Drawing = ({ scene }: { scene: DrawingScene }): ReactElement => {

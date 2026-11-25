@@ -1,33 +1,114 @@
 import { createGlobalStyle } from "styled-components";
+import { baseTheme } from "@md/styles/themes";
 
 // The ONE theme object. Its shape is DERIVED here (`AppTheme`) and declared as
 // styled-components' `DefaultTheme` below, so every styled template reads
 // `p.theme.color.…` / `p.theme.space(…)` with the real types — no component
 // re-declares the palette, and a key added here is typed everywhere at once.
+//
+// The object is TWO layers:
+//
+//   * the `@md` CONTRACT (`colors`, `border`, `offsets`, `elements`, `font.family`,
+//     … from `baseTheme`) — the zone theme the shared sections/molecules read
+//     (`@md-code/components` code view, `@md-code/sections` connections graph,
+//     the report-ui atoms). A shared component never sees this file's legacy keys;
+//     it sees the contract fields mapped below from the SAME palette.
+//   * the report's LEGACY keys (`color`, `radius`, `space`, `font.mono/sans`) —
+//     kept because the screens' own styled blocks read them. They are the app's
+//     private vocabulary, not part of the design-system contract.
+//
+// The contract mapping is the report APPLICATION's data (its palette's name for
+// the contract's zones), exactly like `@md-code/report-shared/report-theme` in
+// the three uniqueness reports. It is duplicated here because this package is
+// published on its own and must not depend on the private `report-shared`.
+const palette = {
+	bg: "#0b0e14",
+	panel: "#121722",
+	panelAlt: "#161d2b",
+	border: "#222c3c",
+	borderStrong: "#31415a",
+	text: "#d7dee8",
+	textDim: "#95a1b3",
+	textFaint: "#6b7788",
+	accent: "#6ea8fe",
+	structure: "#f0a35e",
+	entity: "#b48ef0",
+	rule: "#56c8a8",
+	danger: "#ff6b6b",
+	ok: "#4ade80",
+	warn: "#fbbf24",
+};
+
+const radius = { sm: "6px", md: "10px", lg: "14px" };
+const space = (n: number): string => `${n * 4}px`;
+const MONO = "'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace";
+const SANS = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+
 export const theme = {
-	color: {
-		bg: "#0b0e14",
-		panel: "#121722",
-		panelAlt: "#161d2b",
-		border: "#222c3c",
-		borderStrong: "#31415a",
-		text: "#d7dee8",
-		textDim: "#95a1b3",
-		textFaint: "#6b7788",
-		accent: "#6ea8fe",
-		structure: "#f0a35e",
-		entity: "#b48ef0",
-		rule: "#56c8a8",
-		danger: "#ff6b6b",
-		ok: "#4ade80",
-		warn: "#fbbf24",
-	},
+	...baseTheme,
+	theme: "report",
+	color: palette,
 	font: {
-		mono: "'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace",
-		sans: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+		...baseTheme.font,
+		// legacy role keys, still read by the screens' own styled blocks
+		mono: MONO,
+		sans: SANS,
+		// the contract's roles: the report is a code-centric zone, so its `text`
+		// role IS monospace for the shared vocabulary (Mono, CodeView, graph)
+		family: { text: MONO, title: SANS },
+		weight: { text: "400", title: "650" },
+		transform: { text: "none", title: "none" },
+		sizes: { small: "12px", regular: "12.5px", large: "15px" },
+		spacing: "0",
 	},
-	radius: { sm: "6px", md: "10px", lg: "14px" },
-	space: (n: number): string => `${n * 4}px`,
+	radius,
+	space,
+	colors: {
+		...baseTheme.colors,
+		section: palette.panel,
+		sectionContent: palette.text,
+		overlay: palette.panelAlt,
+		highlighted: palette.accent,
+		highlightedContent: palette.text,
+		status: {
+			// zone chrome: the hairline / the two caption inks
+			edge: { background: palette.border, content: palette.border },
+			dim: { background: palette.textDim, content: palette.textDim },
+			faint: { background: palette.textFaint, content: palette.textFaint },
+			// shared-vocabulary inks read by key (accent links, ok/warn marks)
+			accent: { background: palette.accent, content: palette.accent },
+			ok: { background: palette.ok, content: palette.ok },
+			warn: { background: palette.warn, content: palette.warn },
+			// graph vocabulary: a broken arrow, the "via" reach, the "same instance"
+			error: { background: palette.danger, content: "#ff5c5c" },
+			unique: { background: palette.rule, content: palette.rule },
+			changed: { background: palette.structure, content: palette.structure },
+			// the code view's ✓ / ✗ framing
+			bad: { background: "rgba(255,107,107,0.10)", content: "#ff9a9a" },
+			good: { background: "rgba(74,222,128,0.09)", content: "#8ce6a8" },
+		},
+	},
+	border: { radius: radius.sm, size: "1px" },
+	shadows: { ...baseTheme.shadows, section: "none" },
+	offsets: {
+		page: space(4),
+		section: space(4),
+		betweenElements: space(3),
+		elementContent: space(2),
+	},
+	effects: {
+		...baseTheme.effects,
+		interaction: {
+			...baseTheme.effects.interaction,
+			hover: `background: ${palette.panelAlt}; text-decoration: none;`,
+			focus: `border-color: ${palette.borderStrong};`,
+		},
+	},
+	elements: {
+		...baseTheme.elements,
+		// the tree column floor (the old FoldersScreen styles value)
+		sidebar: { width: "260px" },
+	},
 };
 
 // The theme's own shape, derived from the ONE object above. Redeclaring each
@@ -38,12 +119,8 @@ export const theme = {
 export type AppTheme = typeof theme;
 
 declare module "styled-components" {
-	export interface DefaultTheme {
-		color: AppTheme["color"];
-		font: AppTheme["font"];
-		radius: AppTheme["radius"];
-		space: AppTheme["space"];
-	}
+	// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+	export interface DefaultTheme extends AppTheme {}
 }
 
 // One colour per ACTION KIND, assigned by the order the config declares them

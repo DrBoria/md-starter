@@ -6,7 +6,7 @@
 
 import React from "react";
 import { Badge, Panel, PanelHead, SearchBox, Subtle, Title } from "../../components/ui";
-import { AccessGraph } from "../../components/AccessGraph";
+import { GraphView } from "../../components/GraphView";
 import { nodeLabel, plural, matchesText } from "../../utils/format";
 import { EntityRow, Scroll, Bar, KindButton } from "./styles";
 import type { EntitySummary } from "../../../../../entities/overview/summaries";
@@ -134,7 +134,7 @@ const GraphPane = (ask: GraphPaneAsk): React.JSX.Element => {
 			</PanelHead>
 			{entity && !entityEdges.length ? <NoEdgesNote entity={entity} mentions={mentions} colors={colors} /> : null}
 			<KindBar kinds={kinds} kind={kind} counts={counts} total={entityEdges.length} colors={colors} onKind={onKind} />
-			<AccessGraph nodes={entityGraphNodes} edges={edges} kindColors={colors} focus={focus} onFocus={onFocus} showAll={showAll} height={280} growOnWide />
+			<GraphView scene={{ nodes: entityGraphNodes, edges, kindColors: colors, focus, onFocus, showAll, height: 280, growOnWide: true }} />
 			<Subtle style={{ display: "block", marginTop: 8 }}>
 				{"an arrow points from the code that is imported or used INTO the code that imports or uses it: “left ──import──▶ right” = right imports left — hover for the exact sentence"}
 			</Subtle>

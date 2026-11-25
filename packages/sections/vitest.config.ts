@@ -7,6 +7,8 @@ const rootDir = fileURLToPath(new URL('.', import.meta.url));
 // The section tests travel with their section:
 //   CodeDiff/tests/model/**       — pure logic (diff, connections, marks, geometry).
 //   CodeDiff/tests/view/**        — the React board + controller, in jsdom.
+//   ConnectionsGraph/tests/model/** — the graph layout (lanes, labels, readability).
+//   ConnectionsGraph/tests/view/**  — the graph section, in jsdom.
 //   FolderStructure/tests/model/** — the by-folder tree helpers (pure).
 //   FolderStructure/tests/view/**  — the folder section, in jsdom.
 export default defineConfig({
@@ -18,6 +20,7 @@ export default defineConfig({
   test: {
     include: [
       'default/data-display/CodeDiff/tests/**/*.test.{ts,tsx}',
+      'default/data-display/ConnectionsGraph/tests/**/*.test.{ts,tsx}',
       'default/data-display/FolderStructure/tests/**/*.test.{ts,tsx}',
     ],
     environment: 'node',

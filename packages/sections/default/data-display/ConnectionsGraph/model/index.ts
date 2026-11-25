@@ -17,3 +17,4 @@ export { edgeLines, pillSize } from "./layout/edge-lines.js";
 export { COL, LINE, textFlow, type TextFlow } from "./layout/text-flow.js";
 export { loopKindsOf, type Loop } from "./loops.js";
 export type { GraphNode, GraphEdge, EdgeKind, Box, Point, Link } from "./layout/types.js";
+export type { BoxTone } from "./layout/types.js";

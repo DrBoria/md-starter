@@ -24,6 +24,22 @@ export interface GraphNode {
 	dashed?: boolean;
 	/** Declared parents: used only to place isolated boxes (no edge touches them). */
 	parents?: string[];
+	/**
+	 * A consumer-chosen paint for this box (a verdict): it replaces the resting
+	 * and active wash with the caller's own pair. `borderWidth`/`borderDash`
+	 * override the default rectangle outline, so a "wrong"/"right" mark can read
+	 * as a dashed, thicker frame. Resolved in the consumer — the drawing never
+	 * invents a colour.
+	 */
+	tone?: BoxTone;
+}
+
+/** The caller's paint for one box: fill, stroke and an optional outline override. */
+export interface BoxTone {
+	fill: string;
+	stroke: string;
+	borderWidth?: number;
+	borderDash?: string;
 }
 
 /** One arrow the layout routes and the canvas draws. */
@@ -34,6 +50,10 @@ export interface GraphEdge {
 	kind: string;
 	/** Optional caption (also the self-loop's `who` label). */
 	label?: string;
+	/** A human name for the `from` end in the hover line (defaults to `from`). */
+	fromLabel?: string;
+	/** A human name for the `to` end in the hover line (defaults to `to`). */
+	toLabel?: string;
 	/** A finding arrow: drawn highlighted and dashed. */
 	broken?: boolean;
 	/** Both ends are the same instance (a "same" note in the hover line). */

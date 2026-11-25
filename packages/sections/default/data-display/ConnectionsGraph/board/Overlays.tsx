@@ -12,15 +12,16 @@ import type { GraphChrome } from "./theme.js";
 type HoverLineProps = { edge: GraphEdge; colorOf: (kind: string) => string; chrome: GraphChrome; renderDetail?: (edge: GraphEdge) => ReactNode };
 
 // The hovered edge's statement: its kind(s), then from → to, and a same-instance
-// note. A consumer's richer detail is injected via `renderDetail`.
+// note. A consumer's richer detail is injected via `renderDetail`; the endpoints
+// show their `fromLabel`/`toLabel` when the consumer names them.
 const HoverLine = ({ edge, colorOf, chrome, renderDetail }: HoverLineProps): ReactElement => (
 	<Line data-hover>
 		{renderDetail ? renderDetail(edge) : null}
 		<span style={{ color: colorOf(edge.kind) }}>{(edge.kinds ?? [edge.kind]).join(" · ")}</span>
 		<span style={{ color: chrome.dim }}> · </span>
-		{edge.from}
+		{edge.fromLabel ?? edge.from}
 		<span style={{ color: chrome.dim }}> ──▶ </span>
-		{edge.to}
+		{edge.toLabel ?? edge.to}
 		{edge.same ? <span style={{ color: chrome.same }}> · same instance</span> : null}
 	</Line>
 );

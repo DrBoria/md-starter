@@ -96,6 +96,10 @@ const writeCached = (bundle: string, stamp: readonly string[]): void => {
 
 const compile = (): string => {
 	const esbuild: typeof esbuildModule = nodeRequire("esbuild");
+	// A package DIRECTORY, so `react/jsx-runtime` still resolves inside it. The
+	// shared `@md-code/sections` / `@md-code/components` dists resolve their own
+	// React; the alias keeps ONE copy (mirrors scripts/build-report-bundle.mjs).
+	const root = (name: string): string => path.dirname(nodeRequire.resolve(`${name}/package.json`));
 	const result = esbuild.buildSync({
 		entryPoints: [ENTRY],
 		bundle: true,
@@ -106,6 +110,11 @@ const compile = (): string => {
 		jsx: "automatic",
 		loader: { ".js": "jsx", ".jsx": "jsx", ".ts": "ts", ".tsx": "tsx" },
 		define: { "process.env.NODE_ENV": '"production"' },
+		alias: {
+			react: root("react"),
+			"react-dom": root("react-dom"),
+			"styled-components": root("styled-components"),
+		},
 		minify: true,
 		logLevel: "silent",
 	});

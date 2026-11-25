@@ -16,7 +16,7 @@ const decideRepresentation = (story: Story | null | undefined): Representation =
 	REPRESENTATIONS.find((r) => r.handles(story ?? { type: "none", from: null, to: [] })) ?? fileContents;
 
 // A box the picture may override: its places, its name, or the word in it.
-type ViewNode = NodeSummary & { places?: string[]; action?: string };
+export type ViewNode = NodeSummary & { places?: string[]; action?: string };
 
 // The boxes the picture ASKED for, with the overrides it stated. `extra` boxes
 // are places the architecture tree has no node for (a file inside a folder).

@@ -6,7 +6,7 @@
 
 import React from "react";
 import styled from "styled-components";
-import { AccessGraph } from "../AccessGraph";
+import { GraphView } from "../GraphView";
 import { BeforeAfter } from "../BeforeAfter";
 import { Badge, Panel, PanelHead, Subtle, Title } from "../ui";
 import { categoryColor } from "../../theme";
@@ -114,15 +114,17 @@ const Picture = ({ view, current, graphKinds }: { view: ProblemView; current: En
 	if (!view.nodes.length) return <Subtle>{view.caption}</Subtle>;
 	return (
 		<>
-			<AccessGraph
-				nodes={view.nodes}
-				edges={view.edges}
-				marks={view.marks}
-				keep={view.keep}
-				kindColors={{ ...graphKinds, ...repairColors }}
-				focus={current.ownerNode ?? null}
-				height={view.nodes.length > 2 ? 420 : 240}
-				growOnWide
+			<GraphView
+				scene={{
+					nodes: view.nodes,
+					edges: view.edges,
+					marks: view.marks,
+					keep: view.keep,
+					kindColors: { ...graphKinds, ...repairColors },
+					focus: current.ownerNode ?? null,
+					height: view.nodes.length > 2 ? 420 : 240,
+					growOnWide: true,
+				}}
 			/>
 			<Subtle style={{ display: "block", marginTop: 8, color: "#ff8a8a" }}>{view.caption}</Subtle>
 		</>

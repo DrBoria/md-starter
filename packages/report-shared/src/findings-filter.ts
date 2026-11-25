@@ -1,6 +1,10 @@
 // The findings-table filter as ONE pure predicate, so the screen is a layout
 // and the narrowing rules are unit-testable without React.
 //
+// ONE home for all three reports (utils/entities/component uniqueness): the
+// dial model — a kind chip, a text query and one signal floor — is the same
+// verdict language in every one of them, so a fix here is a fix everywhere.
+//
 // Two facts the first version got wrong, kept fixed here:
 //   * `decision.signals` is an ARRAY of rows ({ key, score, … }) built by the
 //     report's explain() — indexing it by string key always yielded undefined,

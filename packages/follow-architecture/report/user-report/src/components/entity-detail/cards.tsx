@@ -6,7 +6,8 @@
 
 import React from "react";
 import { Badge, Subtle } from "../ui";
-import { CodePanel } from "../code-preview/CodePanel";
+import { CodeView } from "@md-code/components/code-view";
+import { highlight } from "../../highlight";
 import { inferToYaml } from "../../generate/infer";
 import { describeQuery } from "../../utils/describe";
 import { groupBy } from "../../../../../utils/group";
@@ -37,7 +38,7 @@ const InferCard = ({ entity }: { entity: EntitySummary }): React.JSX.Element => 
 	return (
 		<Section $wide>
 			<Label>detected by (ts-morph facts)</Label>
-			<CodePanel title="architecture.yaml" lang="yaml" code={inferToYaml(entity.infer)} max="190px" />
+			<CodeView highlight={highlight} title="architecture.yaml" lang="yaml" code={inferToYaml(entity.infer)} max="190px" />
 			<div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
 				{conditions.map((c, i) => (
 					<Badge key={i} color="#b48ef0">
@@ -55,7 +56,7 @@ const ExampleCard = ({ example }: { example: EntityExample | null }): React.JSX.
 	return (
 		<Section $wide>
 			<Label>real example — matched lines tinted</Label>
-			<CodePanel tone="good" title={`${example.name} — ${example.file}:${example.line}`} code={codeOf(example)} max="230px" matched={example.matched ?? null} />
+			<CodeView highlight={highlight} tone="good" title={`${example.name} — ${example.file}:${example.line}`} code={codeOf(example)} max="230px" matched={example.matched ?? null} />
 		</Section>
 	);
 };

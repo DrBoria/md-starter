@@ -8,7 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { useTheme } from "styled-components";
 import { buildGraph, visibleIds, loopKindsOf } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
-import type { EdgeKind, GraphEdge, GraphNode } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
+import type { EdgeKind, GraphEdge, GraphNode, Box } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
 import { Canvas, Overlay, OverlayHead, PlacesHost, ZoomBar, ZoomBtn, Pct } from "./styles.js";
 import { Drawing } from "./Drawing.js";
 import type { DrawingScene } from "./Drawing.js";
@@ -46,12 +46,12 @@ export interface ConnectionsGraphProps {
 	growOnWide?: boolean;
 	/** Node ids to keep visible even without an edge. */
 	keep?: string[];
-	/** Injected inside a box group — a consumer's verdict glyph / extra marks (SVG). */
-	renderNodeExtra?: (node: GraphNode) => ReactNode;
+	/** Injected inside a box group — a consumer's verdict glyph / extra marks (SVG). Receives the placed box too, so a glyph can anchor to a corner. */
+	renderNodeExtra?: (node: GraphNode, box: Box) => ReactNode;
 	/** Injected into the hover line — a consumer's richer edge detail (HTML). */
 	renderEdgeDetail?: (edge: GraphEdge) => ReactNode;
-	/** Injected when a box's overflow control is clicked — a consumer's panel. */
-	renderPlaces?: (node: GraphNode) => ReactNode;
+	/** Injected when a box's overflow control is clicked — a consumer's panel. `close` dismisses it. */
+	renderPlaces?: (node: GraphNode, close: () => void) => ReactNode;
 }
 
 /**
@@ -131,7 +131,7 @@ export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => 
 			</ZoomBtn>
 		</ZoomBar>
 	);
-	const placesPanel = renderPlaces && placesNode ? <PlacesHost $bg={chrome.panel} $edge={chrome.edge}>{renderPlaces(placesNode)}</PlacesHost> : null;
+	const placesPanel = renderPlaces && placesNode ? <PlacesHost $bg={chrome.panel} $edge={chrome.edge}>{renderPlaces(placesNode, () => setPlacesFor(null))}</PlacesHost> : null;
 
 	return (
 		<div style={{ display: "grid", gap: 10 }}>

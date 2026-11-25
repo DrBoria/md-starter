@@ -6,7 +6,7 @@ import { buildHref } from "../utils/router";
 import { KIND_LIST } from "../../../../constants";
 import { kindOf, SIGNALS } from "../../../errorTypes/vocabulary/labels";
 import { conf, loc } from "../utils/format";
-import { passesFilters } from "../utils/filters";
+import { passesFilters } from "@md-code/report-shared/findings-filter";
 
 // Every finding, flat — the one screen where the reader narrows 3 000 rows down
 // to the handful worth opening.
