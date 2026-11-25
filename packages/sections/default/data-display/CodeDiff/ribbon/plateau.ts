@@ -118,20 +118,21 @@ export const blockPlateaus = (measured: readonly Positioned[], ctx: BlockPlateau
 };
 
 /** ── THE HOT UNIT CANNOT SHARE ITS COLOUR GROUP ─────────────────────────────
- *  Alpha is a per-COLOUR fact, so the hot unit of a standing block is split
- *  into its OWN node (hot channel) while the rest and the shared body stay
- *  standing. A block of ONE unit IS that unit: it burns whole. */
+ *  Alpha is a per-COLOUR fact, so the hot unit of a standing block splits into
+ *  its OWN node (hot channel) while the rest and the shared body stay standing.
+ *  A block of ONE unit IS that unit: it burns whole. THE LANE: the split node
+ *  keeps the body it does NOT paint, so the painter burns that ONE unit right
+ *  THROUGH it (one row, centred): it never breaks at a plane it does not own. */
 export const paintedBlocks = (blocks: readonly BlockGroup[], ctx: BlockPlateauContext): BlockGroup[] => {
 	const out: BlockGroup[] = [];
 	for (const block of blocks) {
-		const alone = block.members.length === 1;
 		const hotUnit = ctx.hotRibbon !== null && block.members.includes(ctx.hotRibbon) ? ctx.hotRibbon : null;
-		if (hotUnit === null || block.hot || alone) {
+		if (hotUnit === null || block.hot || block.members.length === 1) {
 			out.push(block);
 			continue;
 		}
 		out.push({ ...block, painted: block.members.filter((id) => id !== hotUnit) });
-		out.push({ tone: block.tone, hot: false, plateau: null, members: [hotUnit], painted: [hotUnit], unitHot: true });
+		out.push({ ...block, hot: false, members: [hotUnit], painted: [hotUnit], unitHot: true });
 	}
 	return out;
 };

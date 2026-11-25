@@ -94,3 +94,61 @@ describe("one block of several units: a row hover never burns the block", () => 
 		expect(document.querySelectorAll("[data-unit-hot]").length).toBe(0);
 	});
 });
+
+describe("one block of several units: the lane and the word marks", () => {
+	// A row/word hover lights ONE unit AND burns its lane through the shared
+	// body; a BODY hover burns the block and lights NO word (the pointer is in
+	// the corridor, not on the code).
+	const block: Ribbon[] = [
+		{ id: "b1", tone: "duplicate", label: "hunk", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: ["1"] }] },
+		{
+			id: "b2",
+			tone: "duplicate",
+			label: "hunk",
+			ends: [{ column: "0", rows: ["2"] }, { column: "1", rows: ["2"] }],
+			anchors: [{ column: "0", line: "2", from: 0, to: 1, duplicate: { column: "1", line: "2", from: 0, to: 1 } }],
+		},
+		{ id: "b3", tone: "duplicate", label: "hunk", ends: [{ column: "0", rows: ["3"] }, { column: "1", rows: ["3"] }] },
+	];
+	const board = (): void => {
+		render(renderBoard({ columns: [codeColumn("0", ["a", "b", "c"]), codeColumn("1", ["a", "b", "c"])], ribbons: block, config: { foldUnconnected: false } }));
+	};
+
+	/** Every span the board OUTLINES (a strong word mark). */
+	const outlined = (): Element[] =>
+		[...document.querySelectorAll("span")].filter((span) => {
+			const style = getComputedStyle(span).outlineStyle;
+			return style !== "" && style !== "none";
+		});
+
+	it("(a) a row hover lights ONE unit and draws its lane through the body", () => {
+		board();
+		fireEvent.pointerOver(document.querySelector('[data-column="0"] [data-item="2"]') as Element);
+		expect(hotIds()).toEqual(["b2"]);
+		expect(document.querySelectorAll("[data-unit-lane]").length).toBe(1);
+		expect(outlined().length).toBe(2);
+	});
+
+	it("(b) a BODY hover burns every member and outlines NO word", () => {
+		board();
+		fireEvent.pointerOver(document.querySelector("[data-block-plateau]") as Element);
+		expect(hotIds().sort()).toEqual(["b1", "b2", "b3"]);
+		expect(outlined().length).toBe(0);
+	});
+
+	it("(c) a WORD hover outlines exactly that word and its twin, and lights ONE unit", () => {
+		board();
+		const line = document.querySelector('[data-column="0"] [data-item="2"] [data-anchor]') as Element;
+		const text = document.createTreeWalker(line, NodeFilter.SHOW_TEXT).nextNode();
+		expect(text).not.toBeNull();
+		if (text === null) return;
+		// jsdom has no caret API: state the caret the browser would report, so the
+		// board's own "which character is under the pointer" path runs for real.
+		Object.assign(document, { caretPositionFromPoint: (): { offsetNode: Node; offset: number } => ({ offsetNode: text, offset: 0 }) });
+		fireEvent.pointerOver(text.parentElement as Element, { clientX: 0, clientY: 0 });
+		expect(hotIds()).toEqual(["b2"]);
+		expect(document.querySelectorAll("[data-unit-lane]").length).toBe(1);
+		const words = outlined().map((span) => span.textContent ?? "");
+		expect(words).toEqual(["b", "b"]);
+	});
+});

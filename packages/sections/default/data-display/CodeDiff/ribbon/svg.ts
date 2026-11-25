@@ -121,10 +121,11 @@ export const commitScene = ({ svg, layers, scene, ctx, theme }: CommitArgs): { h
 	const blocks = layerGroup(svg, layers.blocks);
 	// ONE unit hover lights ONE unit; only a hover on a block's body/caption
 	// lights the whole block (`hotBlock`). The hot unit is split into its own
-	// node so it can take the hot alpha without dragging its block along.
+	// node so it can take the hot alpha without dragging its block along — and
+	// it keeps a lane of ONE row through the shared body it no longer owns.
 	const hot = { hotRibbon: ctx.hotRibbon, hotBlock: ctx.hotBlock };
 	const paint = paintGroups(paintedBlocks(blockGroups(scene.measured, hot), hot), { tone: ctx.tone, ...hot });
-	blocks.replaceChildren(...paint.map((group) => paintGroup({ group, unitsOf, ...hot })));
+	blocks.replaceChildren(...paint.map((group) => paintGroup({ group, unitsOf, ...hot, rowHeight: ctx.rowHeight })));
 	const captions = layerGroup(svg, layers.captions);
 	captions.replaceChildren(...scene.measured.map(({ shape }) => captionGroup({ shape, theme })).filter((node): node is SVGElement => node !== null));
 	return { hints, blocks, captions };

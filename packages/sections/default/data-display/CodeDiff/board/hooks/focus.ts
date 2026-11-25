@@ -92,7 +92,10 @@ export const useBoardFocus = ({ ribbons, columns, chain, groups, pickedRibbon }:
 	}, [columns, ribbons, focusedChain]);
 	// Text marks follow the HOVERED chain only — a picked chain keeps its ribbon
 	// hot, but pointing at another word must not repaint the picked chain's text.
-	const highlights = useMemo(() => highlightsOf(hoverChain), [hoverChain]);
+	// A pointer on a block's BODY/CAPTION names the BLOCK, not a row: it lights
+	// no word (the pointer is in the corridor, not on the code).
+	const highlightsChain = hoverBlock !== null ? null : hoverChain;
+	const highlights = useMemo(() => highlightsOf(highlightsChain), [highlightsChain]);
 
 	return { hoverRibbon, setHoverRibbon, hoverBlock, setHoverBlock, hoverRow, setHoverRow, setHoverChar, hotRibbon, hotBlock, hotRows, connected, highlights };
 };

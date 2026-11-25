@@ -153,10 +153,10 @@ describe("a unit hover lights ONE unit, not its block", () => {
 	const HOT_ID = "x3";
 	const { svg } = committing(6, HOT_ID, null);
 
-	it("splits the colour into a standing group and a ONE-sleeve hot one", () => {
+	it("splits the colour into a standing group and a ONE-unit hot one (lane + sleeve)", () => {
 		const groups = [...svg.querySelectorAll("[data-paint]")];
 		expect(groups.map(alphaOf).sort((a, b) => a - b)).toEqual([FILL_ALPHA, HOT_ALPHA]);
-		expect(groups.find((group) => alphaOf(group) === HOT_ALPHA)?.querySelectorAll("path").length).toBe(1);
+		expect(groups.find((group) => alphaOf(group) === HOT_ALPHA)?.querySelectorAll("path").length).toBe(2);
 	});
 
 	it("marks ONLY the hot unit and leaves the block body standing", () => {

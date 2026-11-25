@@ -156,13 +156,13 @@ describe("two blocks of one colour compose in ONE paint group", () => {
 describe("a unit hover splits ONE unit into its own paint group", () => {
 	const svg = committing(sameColour(), "a2", null);
 
-	it("keeps the hot unit ALONE and both blocks standing", () => {
+	it("keeps the hot unit ALONE (its lane + its sleeve) and both blocks standing", () => {
 		expect(paints(svg).map(alphaOf).sort((a, b) => a - b)).toEqual([DUP_ALPHA, DUP_HOT_ALPHA]);
 		const hot = paints(svg).find((group) => alphaOf(group) === DUP_HOT_ALPHA);
 		expect(hot).toBeDefined();
 		if (hot === undefined) return;
 		expect(blocksIn(hot).map((block) => [block.getAttribute("data-block"), block.getAttribute("data-block-hot"), block.getAttribute("data-unit-hot")])).toEqual([["a2", "false", "true"]]);
-		expect(hot.querySelectorAll("path").length).toBe(1);
+		expect(hot.querySelectorAll("path").length).toBe(2);
 		const standing = paints(svg).find((group) => alphaOf(group) === DUP_ALPHA);
 		expect(standing).toBeDefined();
 		if (standing === undefined) return;

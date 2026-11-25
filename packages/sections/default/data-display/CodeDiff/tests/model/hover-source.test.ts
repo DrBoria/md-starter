@@ -114,10 +114,11 @@ describe("a unit hover lights ONLY that unit", () => {
 		expect(svg.querySelector('[data-unit-hot]')?.getAttribute("data-block")).toBe(UNIT_HOVER_ID);
 	});
 
-	it("keeps the hot paint group to that ONE sleeve", () => {
+	it("keeps the hot paint group to that ONE unit: its lane and its sleeve", () => {
 		const hot = [...svg.querySelectorAll("[data-paint]")].find((group) => alphaOf(group) === HOT_ALPHA);
 		expect(hot).toBeDefined();
-		expect(hot?.querySelectorAll("path").length).toBe(1);
+		expect(hot?.querySelectorAll("path").length).toBe(2);
+		expect(hot?.querySelectorAll("[data-unit-lane]").length).toBe(1);
 	});
 
 	it("keeps the other five members standing", () => {
@@ -140,6 +141,7 @@ describe("a body/caption hover lights the WHOLE block", () => {
 
 	it("splits nothing out of a hot block", () => {
 		expect(svg.querySelectorAll("[data-unit-hot]").length).toBe(0);
+		expect(svg.querySelectorAll("[data-unit-lane]").length).toBe(0);
 		expect(svg.querySelectorAll("[data-block]").length).toBe(1);
 	});
 });

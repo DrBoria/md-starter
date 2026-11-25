@@ -66,10 +66,16 @@ const BoardInner = (): ReactElement => {
 						const el = elementOf(e.target);
 						const r = el === null ? null : ribbonAt(el, ribbons);
 						if (el === null || r === null) return;
-						// Only a body/caption hover names a whole block; a sleeve hover
-						// lights that ONE unit (its twin on the other side).
-						focus.setHoverRibbon(r.id);
-						focus.setHoverBlock(hoverSourceOf(el) === "block" ? r.id : null);
+						// THE LAW: a body/caption names a WHOLE block (the block channel); a
+						// sleeve names that ONE unit (the unit channel). The channels never
+						// mix, so a block hover can never resolve to "its first member".
+						if (hoverSourceOf(el) === "block") {
+							focus.setHoverBlock(r.id);
+							focus.setHoverRibbon(null);
+						} else {
+							focus.setHoverRibbon(r.id);
+							focus.setHoverBlock(null);
+						}
 						focus.setHoverRow(null);
 						emit("ribbon:mouseEnter", { ribbon: r });
 					}}
