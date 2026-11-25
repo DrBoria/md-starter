@@ -1,0 +1,21 @@
+{
+  "pkg": "utils-uniqueness",
+  "phase": "after",
+  "generatedAt": "2026-11-24T23:50:01.066Z",
+  "rows": [
+    {
+      "files": 200,
+      "wallMs": 2860,
+      "peakRssMB": 396,
+      "findings": 0,
+      "saveMs": 2.5
+    },
+    {
+      "files": 800,
+      "wallMs": 6593,
+      "peakRssMB": 632,
+      "findings": 0,
+      "saveMs": 2.1
+    }
+  ]
+}

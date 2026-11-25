@@ -334,7 +334,21 @@ const loadRuleOptions = async (dir, explicitFile = null) => {
 const jsonCache = new Map();
 
 const loadJson = (absPath, label) => {
-	if (jsonCache.has(absPath)) return jsonCache.get(absPath).value;
+	// Process-level memo keyed by path + mtime + size. The ESLint rule loads the
+	// catalog on every linted file; re-reading/re-parsing it per file dominated the
+	// per-save cost. A rewrite (refreshCatalog) changes mtime/size, so a stale
+	// entry is never served.
+	let stat = null;
+	try {
+		stat = fs.statSync(absPath);
+	} catch {
+		stat = null;
+	}
+	const hit = jsonCache.get(absPath);
+	// A previous FAILURE is kept while the file is still absent (warn once, not
+	// once per linted file); a success is reused only while mtime+size match.
+	if (hit && !hit.loaded && !stat) return hit.value;
+	if (hit && hit.loaded && stat && hit.mtimeMs === stat.mtimeMs && hit.size === stat.size) return hit.value;
 
 	let entry = { loaded: false, value: null, warned: false };
 	try {
@@ -357,7 +371,7 @@ const loadJson = (absPath, label) => {
 		}
 	}
 
-	jsonCache.set(absPath, entry);
+	jsonCache.set(absPath, { ...entry, mtimeMs: stat ? stat.mtimeMs : null, size: stat ? stat.size : null });
 	return entry.value;
 };
 

@@ -24,6 +24,32 @@ const nodeCount = (tree) => {
 	return own + (tree.children || []).reduce((sum, child) => sum + nodeCount(child), 0);
 };
 
+// A component's flattened node list and node count depend only on its own tree,
+// never on the pair it is aligned against. `bestChain`/`alignTrees` re-flattened
+// both trees for every pair (O(n²) walks); memoised per tree object.
+const chainCache = new WeakMap();
+const countCache = new WeakMap();
+const chainListCached = (node) => {
+	if (!node) return [];
+	let value = chainCache.get(node);
+	if (!value) {
+		value = chainList(node);
+		chainCache.set(node, value);
+	}
+
+	return value;
+};
+const nodeCountCached = (tree) => {
+	if (!tree) return 0;
+	let value = countCache.get(tree);
+	if (value === undefined) {
+		value = nodeCount(tree);
+		countCache.set(tree, value);
+	}
+
+	return value;
+};
+
 const pairsOf = (css) => new Set(Object.entries(css || {}).map(([prop, value]) => `${prop}:${value}`));
 
 const overlap = (a, b) => [...a].filter((pair) => b.has(pair)).length;
@@ -84,8 +110,8 @@ const chainList = (node) => {
 };
 
 const bestChain = (a, b) => {
-	const xs = chainList(a);
-	const ys = chainList(b);
+	const xs = chainListCached(a);
+	const ys = chainListCached(b);
 	const refSize = Math.max(xs.length, ys.length);
 	if (xs.length === 0 || ys.length === 0) return { score: 0, quality: 0, chainSize: 0, refSize, pairs: [] };
 	const dp = xs.map(() => new Array(ys.length).fill(0));
@@ -155,8 +181,8 @@ const cssStats = (pairs) => {
 const MIN_ALIGN_SIM = 0.5;
 
 const alignTrees = (a, b) => {
-	const xs = chainList(a);
-	const ys = chainList(b);
+	const xs = chainListCached(a);
+	const ys = chainListCached(b);
 	const refSize = Math.max(xs.length, ys.length);
 	if (xs.length === 0 || ys.length === 0) return { score: 0, quality: 0, matched: 0, refSize, pairs: [] };
 	const n = xs.length;
@@ -320,4 +346,4 @@ const matchStructure = (candidate, canon) => {
 	return { score, applicable, evidence: { mode, ...(detail || {}) } };
 };
 
-export {  matchStructure, bestChain, alignTrees, chainList, nodeSimilarity  };
+export {  matchStructure, bestChain, alignTrees, chainList, nodeSimilarity, chainListCached, nodeCountCached  };

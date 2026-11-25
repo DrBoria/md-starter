@@ -89,8 +89,8 @@ const withFacets = (candidates: Candidate[], run: { ctx: FileContext; sf: Source
 // need the classification are `candidates` and `entities`, so they are filled in
 // afterwards; every candidate holds the same facts object, so `infer` sees
 // everything the file facts offer, not a hand-picked subset.
-const collectFacts = (...args: [abs: string, arch: Arch, project: Project, repoFiles: string[], dedupe: SeenStore]): { ctx: FileContext; candidates: Candidate[]; fileFacts: FileFacts } => {
-	const [abs, arch, project, repoFiles, dedupe] = args;
+const collectFacts = (...args: [abs: string, arch: Arch, project: Project, repoFiles: string[], dedupe: SeenStore, usage?: boolean]): { ctx: FileContext; candidates: Candidate[]; fileFacts: FileFacts } => {
+	const [abs, arch, project, repoFiles, dedupe, usage = true] = args;
 	const text = fs.readFileSync(abs, "utf8");
 	const sf = loadSourceFile(project, abs, text);
 	const ctx = buildFileContext(abs, arch, { sf, repoFiles, dedupe });
@@ -98,7 +98,7 @@ const collectFacts = (...args: [abs: string, arch: Arch, project: Project, repoF
 	// `repoRoot` lets the type-resolved facts (`assignments[].type`,
 	// `parameters[].typeFile`) be repo-relative, which is what
 	// `location: { node: … }` matches against.
-	const candidates = withFacets(collectCandidates(sf, importMap, ctx.rel, ctx.repoRoot ?? "."), { ctx, sf, text, project, arch, repoFiles, importMap });
+		const candidates = withFacets(collectCandidates(sf, importMap, ctx.rel, ctx.repoRoot ?? ".", { usage }), { ctx, sf, text, project, arch, repoFiles, importMap });
 	const fileFacts = collectFileFacts(sf, { rel: ctx.rel, repoFiles, aliases: ctx.aliases, repoRoot: ctx.repoRoot ?? ".", candidates: [] });
 	for (const c of candidates) c.file = fileFacts;
 

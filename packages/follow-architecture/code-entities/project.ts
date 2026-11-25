@@ -89,7 +89,7 @@ const classifyFile = (sf: SourceFile, run: { arch: Arch; repoFiles: string[] }):
 	const rel = toRel(repoRoot, sf.getFilePath());
 	const text = sf.getFullText();
 	const importMap = importNameModules(sf, repoRoot, run.arch.aliases ?? {}, run.repoFiles);
-	const candidates = collectCandidates(sf, importMap, rel, repoRoot);
+	const candidates = collectCandidates(sf, importMap, rel, repoRoot, { usage: false });
 	attachFrameworkFacts(candidates, { rel, sf, text, repoRoot, importMap });
 	attachToCandidates(candidates, { sf });
 	const fileFacts = collectFileFacts(sf, { rel, repoFiles: run.repoFiles, aliases: run.arch.aliases ?? {}, repoRoot, candidates: [] });
@@ -113,7 +113,7 @@ const projectEntityIndex = (project: Project, arch: Arch, repoFiles: string[]): 
 		const classified = classifyFile(sf, { arch, repoFiles });
 		for (const candidate of classified) {
 			if (!candidate.entity) continue;
-			index.bySlug.set(candidate.entity, [...(index.bySlug.get(candidate.entity) ?? []), candidate]);
+			pushGroup(index.bySlug, candidate.entity, candidate);
 		}
 		collectObjects(sf, classified, index.objectsBySlug);
 	}

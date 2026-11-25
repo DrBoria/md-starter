@@ -40,13 +40,13 @@ type ImportMap = ReadonlyMap<string, string>;
 // Where one candidate's facts are collected: the facet's own per-file view
 // (parsed file + place), with the file and anchor present, plus the import map
 // the call/read facts resolve modules through.
-type CandidateCtx = Required<Pick<FacetContext, "sf" | "rel" | "repoRoot">> & { importMap: ImportMap };
+type CandidateCtx = Required<Pick<FacetContext, "sf" | "rel" | "repoRoot">> & { importMap: ImportMap; usage: boolean };
 
 // ts-morph beyond the tree: who USES the name, and who implements the shape.
 // Asked only for published names — a local binding's reach is its own file. The
 // paths a use lives in are repo-relative, so a rule can ask WHERE it is used.
-const usageOf = (node: LooseNode, sf: SourceFile, repoRoot: string): { references: Candidate["references"]; implementations: Candidate["implementations"] } =>
-	usageFact(node, sf, { exported: isExported(node), relOf: (p) => repoRelative(p, repoRoot) ?? p });
+const usageOf = (node: LooseNode, sf: SourceFile, repoRoot: string, usage: boolean): { references: Candidate["references"]; implementations: Candidate["implementations"] } =>
+	usage ? usageFact(node, sf, { exported: isExported(node), relOf: (p) => repoRelative(p, repoRoot) ?? p }) : { references: null, implementations: null };
 
 // The name a candidate carries: a function-like node answers its own (an arrow
 // takes its binding's name); anything else is its declaration's name.
@@ -59,7 +59,7 @@ const candidateName = (node: LooseNode, isFn: boolean): string | null => {
 // Raw facts about a single candidate node. `rel` is the repo-relative file path
 // — carried on the fact so location-aware operators (e.g. `location`) can match
 // the candidate's position against node declarations.
-const collectCandidateFacts = (node: LooseNode, { sf, importMap, rel, repoRoot }: CandidateCtx): Candidate => {
+const collectCandidateFacts = (node: LooseNode, { sf, importMap, rel, repoRoot, usage }: CandidateCtx): Candidate => {
 	const isFn = isFunctionNode(node);
 	const enclosing = nearestFunction(node);
 
@@ -88,7 +88,7 @@ const collectCandidateFacts = (node: LooseNode, { sf, importMap, rel, repoRoot }
 		mutable: isMutable(node),
 		// ts-morph beyond the tree: who USES the name, who IMPLEMENTS the shape.
 		// Not `kind`: these are answers from the checker, not the node's shape.
-		...usageOf(node, sf, repoRoot),
+		...usageOf(node, sf, repoRoot, usage),
 	};
 };
 
@@ -106,8 +106,8 @@ const isCandidateNode = (n: Node): boolean => {
 // everything else answers the generic candidate questions.
 const declarationCandidate = (n: Node, ctx: CandidateCtx): Candidate => {
 	if (Node.isClassDeclaration(n) || Node.isClassExpression(n)) return classFact(n, collectCandidateFacts(n, ctx));
-	if (isEnumNode(n)) return { ...enumFact(n, ctx.rel ?? ""), ...usageOf(n, ctx.sf, ctx.repoRoot) };
-	if (isTypeNode(n)) return { ...typeFact(n, ctx.rel ?? ""), ...usageOf(n, ctx.sf, ctx.repoRoot) };
+	if (isEnumNode(n)) return { ...enumFact(n, ctx.rel ?? ""), ...usageOf(n, ctx.sf, ctx.repoRoot, ctx.usage) };
+	if (isTypeNode(n)) return { ...typeFact(n, ctx.rel ?? ""), ...usageOf(n, ctx.sf, ctx.repoRoot, ctx.usage) };
 	const facts = collectCandidateFacts(n, ctx);
 	// An export assignment has no name node; the file's default export is
 	// what a reader (and an import map) calls it.
@@ -125,8 +125,9 @@ const declarationCandidate = (n: Node, ctx: CandidateCtx): Candidate => {
 // may sit outside an action. Those are the same questions `location`, `lines`
 // and `kind` already answer for code, so nothing new is invented for it: it is
 // collected as a candidate and the YAML gives it an entity like anything else.
-const collectCandidates = (sf: SourceFile, importMap: ImportMap, rel: string | null, repoRoot: string): Candidate[] => {
-	const ctx: CandidateCtx = { sf, importMap, rel, repoRoot };
+const collectCandidates = (...args: [sf: SourceFile, importMap: ImportMap, rel: string | null, repoRoot: string, opts?: { usage?: boolean }]): Candidate[] => {
+	const [sf, importMap, rel, repoRoot, opts] = args;
+	const ctx: CandidateCtx = { sf, importMap, rel, repoRoot, usage: opts?.usage !== false };
 	const declarations = sf
 		.getDescendants()
 		.filter(isCandidateNode)

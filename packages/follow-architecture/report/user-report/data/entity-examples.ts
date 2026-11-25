@@ -33,7 +33,7 @@ const classifiedFile = (rel: string, ask: { arch: Arch; repoRoot: string; repoFi
 	try {
 		const sf = loadSourceFile(project, abs, readText(abs));
 		const importMap = importNameModules(sf, repoRoot, arch.aliases ?? {}, repoFiles);
-		const candidates = collectCandidates(sf, importMap, rel, repoRoot);
+		const candidates = collectCandidates(sf, importMap, rel, repoRoot, { usage: false });
 		attachFrameworkFacts(candidates, { rel, sf, text: readText(abs), repoRoot });
 		attachCssFacts(candidates, { sf });
 		const fileFacts = collectFileFacts(sf, { rel, repoFiles, aliases: arch.aliases ?? {}, repoRoot, candidates: [] });

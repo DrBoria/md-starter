@@ -112,7 +112,7 @@ const candidatesIn = (rel: string, ctx: DepthWalk): Candidate[] => {
 		const text = fs.readFileSync(abs, "utf8");
 		const sf = loadSourceFile(ctx.project, abs, text);
 		const importMap = importNameModules(sf, ctx.repoRoot, ctx.aliases ?? {}, ctx.repoFiles);
-		const candidates = collectCandidates(sf, importMap, rel, ctx.repoRoot);
+		const candidates = collectCandidates(sf, importMap, rel, ctx.repoRoot, { usage: false });
 		// The facets read the same file the walk does, so a rendered component is a
 		// link here exactly as it is in the rules. The import map is handed over
 		// so a tag imported from another module names that module.

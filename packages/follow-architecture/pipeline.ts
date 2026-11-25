@@ -41,6 +41,30 @@ const ruleNamesCodeEntity = (inv: Rule): boolean =>
 
 const namesCodeEntity = (invs: readonly Rule[]): boolean => invs.some(ruleNamesCodeEntity);
 
+// Does the config ever READ the checker facts (`references`, `implementations`)?
+// Answering either is a project-wide type-checker call per exported name — the
+// heaviest fact a scan produces — so the pipeline only asks for them when some
+// filter can actually use them. A conservative scan of the serialized policy:
+// when the key appears anywhere, it computes (never silently drops a fact a rule
+// depends on).
+const configMentions = (arch: Arch, fact: string): boolean => {
+	try {
+		return JSON.stringify({ rules: arch.rules, entities: arch.entities }).includes(`"${fact}"`);
+	} catch {
+		return true;
+	}
+};
+
+const usageNeeded = new WeakMap<object, boolean>();
+const needsUsage = (arch: Arch): boolean => {
+	const cached = usageNeeded.get(arch);
+	if (cached !== undefined) return cached;
+	const need = configMentions(arch, "references") || configMentions(arch, "implementations");
+	usageNeeded.set(arch, need);
+
+	return need;
+};
+
 // The lazy `entity` scope: entity slug → the project-wide classified pieces.
 // Defined as a getter so the whole-project scan runs only when a filter reads
 // it, and memoised in the closure so it runs once per file.
@@ -56,8 +80,7 @@ const defineCodeEntity = (facts: object, build: () => Record<string, Candidate[]
 const checkFile = (...args: [abs: string, arch: Arch, project: Project, repoFiles: string[], dedupe: SeenStore]): Finding[] => {
 	const [abs, arch, project, repoFiles, dedupe] = args;
 	// 1. LOAD → FACTS: candidates once, facets attached, the file's fact set.
-	const { ctx, candidates, fileFacts } = collectFacts(abs, arch, project, repoFiles, dedupe);
-
+		const { ctx, candidates, fileFacts } = collectFacts(abs, arch, project, repoFiles, dedupe, needsUsage(arch));
 	// 2. ENTITYS: classify, then fill the two fields that need the classification.
 	const { present, entityCtx, candidates: withEntities } = classifyEntities(candidates, arch.entities ?? {}, arch, fileFacts);
 	ctx.entities = present;
