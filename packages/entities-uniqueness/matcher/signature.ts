@@ -22,14 +22,34 @@ const sigKey = (m) => {
 	return `(${types.join(",")}):${m.returnType || "void"}`;
 };
 
+/**
+ * The per-position signature facts the score is built from: one entry per
+ * parameter POSITION (present on each side? do the types agree?) plus the
+ * return-type verdict. `shapesAgree` is this function's AND; the report reads
+ * the same facts instead of re-comparing types in its own link builder.
+ */
+const signatureFacts = (a, b) => {
+	const ta = a.paramTypes ?? a.params ?? [];
+	const tb = b.paramTypes ?? b.params ?? [];
+	const width = Math.max(ta.length, tb.length);
+	const params = [];
+	for (let index = 0; index < width; index += 1) {
+		const left = index < ta.length ? ta[index] : null;
+		const right = index < tb.length ? tb[index] : null;
+		params.push({ index, left, right, leftPresent: left !== null, rightPresent: right !== null, same: left !== null && right !== null && typesAgree(left, right) });
+	}
+
+	return { params, returnType: { same: typesAgree(a.returnType || "void", b.returnType || "void") } };
+};
+
 /** Do two methods agree on parameter types (position-wise) and return type? */
 const shapesAgree = (a, b) => {
 	const ta = a.paramTypes ?? a.params ?? [];
 	const tb = b.paramTypes ?? b.params ?? [];
 	if (ta.length !== tb.length) return false;
-	for (let i = 0; i < ta.length; i += 1) if (!typesAgree(ta[i], tb[i])) return false;
+	const facts = signatureFacts(a, b);
 
-	return typesAgree(a.returnType || "void", b.returnType || "void");
+	return facts.params.every((fact) => fact.same) && facts.returnType.same;
 };
 
 // With a single shared method the ratio is binary (0 or 1) and reads as a
@@ -64,4 +84,4 @@ const score = (a, b, opts: any = {}) => {
 	return { score: value, hasEvidence: true, evidence: { shared, matching: match, singleMethod: shared === 1 } };
 };
 
-export { score, sigKey, shapesAgree };
+export { score, sigKey, shapesAgree, signatureFacts };

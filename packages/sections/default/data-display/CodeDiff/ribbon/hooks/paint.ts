@@ -26,7 +26,7 @@ export interface RibbonPaintArgs extends Omit<RibbonContext, "columnBoxes" | "lo
 	readonly onExtent?: ((extent: PaintedExtent | null) => void) | undefined;
 }
 
-export const useRibbonPaint = ({ root, layer, columns, ribbons, tone, theme, rowHeight, bandGap, hotRibbon, hotRows, revision, onExtent }: RibbonPaintArgs): (() => void) => {
+export const useRibbonPaint = ({ root, layer, columns, ribbons, tone, theme, rowHeight, bandGap, hotRibbon, hotRows, revision, onExtent, grouping }: RibbonPaintArgs): (() => void) => {
 	const hintLayer = useRef<SVGGElement | null>(null);
 	const ribbonLayer = useRef<SVGGElement | null>(null);
 	const captionLayer = useRef<SVGGElement | null>(null);
@@ -36,15 +36,19 @@ export const useRibbonPaint = ({ root, layer, columns, ribbons, tone, theme, row
 		const element = root.current;
 		if (svg === null || element === null) return;
 		const layout = measureLayout(element, bandGap);
+		// SCREEN coordinates: every scroll repaint re-reads the live scrollTops,
+		// so a ribbon's ends are measured exactly where its rows are RIGHT NOW.
+		// The backdrop itself never scrolls — one scroll (the code columns')
+		// moves the rows and the repaint moves the ribbons by the same offset.
 		const scrollTops = readScrollTops(element);
-		const ctx: RibbonContext = { ribbons, columns, columnBoxes: columns.map((c) => ({ id: c.id, box: layoutColumn(layout, c.id) })), lookup: layoutLookup(layout, scrollTops), rowBoxes: layoutRowBoxes(layout, scrollTops), rowHeight, tone, hotRibbon, hotRows };
+		const ctx: RibbonContext = { ribbons, columns, columnBoxes: columns.map((c) => ({ id: c.id, box: layoutColumn(layout, c.id) })), lookup: layoutLookup(layout, scrollTops), rowBoxes: layoutRowBoxes(layout, scrollTops), rowHeight, tone, hotRibbon, hotRows, grouping };
 		const scene = sceneOf(ctx);
 		const layers = commitScene({ svg, layers: { hints: hintLayer.current, ribbons: ribbonLayer.current, captions: captionLayer.current }, scene, ctx, theme });
 		hintLayer.current = layers.hints;
 		ribbonLayer.current = layers.ribbons;
 		captionLayer.current = layers.captions;
 		onExtent?.(scene.extent);
-	}, [root, layer, columns, ribbons, tone, theme, rowHeight, bandGap, hotRibbon, hotRows, onExtent]);
+	}, [root, layer, columns, ribbons, tone, theme, rowHeight, bandGap, hotRibbon, hotRows, onExtent, grouping]);
 
 	// Paint after every commit (hover, pick, reveal) and whenever the layout
 	// revision bumps. Reading the live DOM inside paint makes this race-free.

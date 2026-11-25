@@ -48,8 +48,11 @@ export const RIBBON = {
 	CaptionFontSize: 10,
 	/** Caption baseline inside its slot (a 10px glyph box is ~14px tall). */
 	CaptionBaseline: 11,
-	/** Vertical offset (px) of the N-end connector caption below the topmost row. */
-	NCaptionOffset: 10,
+	/** Descent (px) below the caption baseline in that ~14px glyph box. Together
+	 *  with `CaptionBaseline` it centres the glyph box in its slot: the baseline
+	 *  sits `(ascent − descent) / 2` below the slot's centre, so a caption is
+	 *  centred in a TALL shared plateau instead of hugging its top edge. */
+	CaptionDescent: 3,
 	/** The waist plateau spans the middle 60% of the corridor (half = 30%). */
 	PlateauHalf: 0.3,
 	/** Fraction of each corridor edge zone a cubic approach run occupies. */

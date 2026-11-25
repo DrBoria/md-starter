@@ -22,11 +22,11 @@
 // Entities compares all pairs SYMMETRICALLY ({a, b}), unlike utils' app/canonical
 // asymmetry. The two sides are just A and B; there is no "canonical folder".
 
-import { kindOf } from "./vocabulary/labels";
+import { kindOf, severityBadge } from "./vocabulary/labels";
 import { render, kindOfCode } from "./codes";
 import { explain } from "./explain";
 import { effectiveMembers } from "../matchers/effective";
-import { CODE, KIND, SIDE, TIER } from "../../constants";
+import { CODE, KIND, SIDE, TIER, severityOf } from "../../constants";
 import * as asks from "../asks";
 
 // An entity place: the report only needs where it is and what it is called.
@@ -44,6 +44,10 @@ const pct = (value) => (Number.isFinite(value) ? `${Math.round(value * 100)}%` :
 const finding = ({ id, code, params, left, right = null, fix, decision = null, evidence = {}, dropped = null, members = null, suffix = "" }) => {
 	const kind = kindOfCode(code) ?? KIND.Similar;
 	const meta = kindOf(kind);
+	// KIND names WHAT the finding is; SEVERITY (a separate axis) is the small
+	// badge beside it.
+	const severity = severityOf(kind);
+	const badge = severityBadge(severity);
 
 	return {
 		id,
@@ -52,6 +56,9 @@ const finding = ({ id, code, params, left, right = null, fix, decision = null, e
 		kind,
 		label: meta.label,
 		color: meta.color,
+		severity,
+		severityLabel: badge.label,
+		severityColor: badge.color,
 		left,
 		right,
 		confidence: decision ? decision.confidence : null,

@@ -45,29 +45,39 @@ const signalOf = (key) => SIGNALS.find((s) => s.key === key) ?? SIGNALS[0];
 
 const signalColor = (key) => signalOf(key).color;
 
-// What each KIND of finding IS, and the ESLint SEVERITY badge it wears. The
-// label is the severity word (Error red / Warning yellow) on every screen; the
-// KIND stays the internal grouping identity. The colour comes from the shared
-// report theme tokens: danger = red (#ff6b6b), warn = yellow (#fbbf24).
+// What each KIND of finding IS. The label keeps the KIND's own name (duplicate,
+// similar, part, …) — it never becomes a severity word. KIND and SEVERITY are two
+// axes: the KIND chip names what the finding is; a small SEVERITY badge sits
+// beside it (see SEVERITY_BADGE). The colour is the KIND's own colour.
 const KINDS = {
-	[KIND.Duplicate]: { label: "Error", color: "#ff6b6b", action: "use the canonical" },
-	[KIND.Similar]: { label: "Warning", color: "#fbbf24", action: "consider the canonical" },
-	[KIND.Part]: { label: "Error", color: "#ff6b6b", action: "reuse the canonical" },
-	[KIND.Missing]: { label: "Warning", color: "#fbbf24", action: "extract one shared util" },
-	[KIND.Cluster]: { label: "Error", color: "#ff6b6b", action: "extract to utils" },
-	[KIND.Trash]: { label: "Warning", color: "#fbbf24", action: "inline at the call site" },
+	[KIND.Duplicate]: { label: "Duplicate", color: "#6ea8fe", action: "use the canonical" },
+	[KIND.Similar]: { label: "Similar", color: "#f0a35e", action: "consider the canonical" },
+	[KIND.Part]: { label: "Partial duplicate", color: "#b48ef0", action: "reuse the canonical" },
+	[KIND.Missing]: { label: "Missing util", color: "#56c8a8", action: "extract one shared util" },
+	[KIND.Cluster]: { label: "Cross-file cluster", color: "#e879a0", action: "extract to utils" },
+	[KIND.Trash]: { label: "Trash one-liner", color: "#9aa7ff", action: "inline at the call site" },
 	[KIND.Dropped]: { label: "Filtered out", color: "#6b7788", action: "none — a filter explained it away" },
 	unreadable: { label: "Not read", color: "#6b7788", action: "nothing — the file was skipped" },
 };
 
+// SEVERITY is the separate axis (how loud). It is a small badge next to the KIND
+// word, never a replacement for it. Only the ESLint console prints the raw
+// severity word; the page uses these short badges.
+const SEVERITY_BADGE = Object.freeze({
+	error: { label: "Error", color: "#ff6b6b" },
+	warn: { label: "Warn", color: "#fbbf24" },
+	off: { label: "", color: "#6b7788" },
+});
+
+const severityBadge = (severity) => SEVERITY_BADGE[severity] ?? SEVERITY_BADGE.off;
+
 const kindOf = (key) => KINDS[key] ?? KINDS[KIND.Similar];
 
-// The same kinds as a COUNTABLE list (a tile says "Errors: 130"). The two
-// severity-bearing tiles lead with the severity word; the rest stay descriptive
-// so the reader still knows WHY a warning fired.
+// The same kinds as a COUNTABLE list — every tile keeps the KIND's own name so
+// the summary counts findings by WHAT they are, not by how loud they are.
 const KIND_TILES = Object.freeze([
-	{ key: KIND.Duplicate, label: "Errors" },
-	{ key: KIND.Similar, label: "Warnings" },
+	{ key: KIND.Duplicate, label: "Duplicates" },
+	{ key: KIND.Similar, label: "Similar" },
 	{ key: KIND.Part, label: "Partial duplicates" },
 	{ key: KIND.Missing, label: "Missing utils" },
 	{ key: KIND.Cluster, label: "Cross-file copies" },
@@ -81,4 +91,4 @@ const TIER_LABEL = {
 	none: "Below every threshold",
 };
 
-export {  SIGNALS, SIGNAL_KEYS, signalOf, signalColor, KINDS, kindOf, KIND_TILES, TIER_LABEL  };
+export {  SIGNALS, SIGNAL_KEYS, signalOf, signalColor, KINDS, kindOf, SEVERITY_BADGE, severityBadge, KIND_TILES, TIER_LABEL  };

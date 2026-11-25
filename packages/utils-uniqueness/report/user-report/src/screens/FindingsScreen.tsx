@@ -40,7 +40,8 @@ const representativeOf = (finding) => finding.left ?? (Array.isArray(finding.mem
 
 // The confidence a row prints: a cluster's own number is its WEAKEST link.
 const rowConfidence = (finding) => finding.clusterConfidence ?? finding.confidence;
-
+const viewable = (finding) => Boolean(finding.hasPair || finding.pairId || finding.members?.length || finding.left || finding.right);
+const diffLabel = (finding) => (finding.pairId ? "open cluster pair →" : finding.hasPair ? "open diff →" : "open details →");
 /** Every finding in one filterable, sortable table — kind, names, signals, diff link. */
 export const FindingsScreen = ({ data }) => {
 	const [kind, setKind] = useState("all");
@@ -160,9 +161,10 @@ export const FindingsScreen = ({ data }) => {
 					pageRows.map((finding) => (
 						<Grid key={finding.id}>
 							<Cell>
-								<Badge color={finding.color} nowrap>
-									{finding.label}
-								</Badge>
+								<div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 4 }}>
+									<Badge color={finding.color} nowrap>{finding.label}</Badge>
+									{finding.severityLabel ? <Badge color={finding.severityColor} nowrap>{finding.severityLabel}</Badge> : null}
+								</div>
 							</Cell>
 							<Cell>
 								<strong>{representativeOf(finding)?.name ?? "—"}</strong>
@@ -181,8 +183,8 @@ export const FindingsScreen = ({ data }) => {
 								</div>
 							</Cell>
 							<Cell>
-								{finding.pairId || finding.hasPair || finding.code ? (
-									<a href={buildHref("pair", { id: finding.pairId ?? finding.id })}>{finding.pairId ? "open cluster pair →" : finding.code ? "open body →" : "open diff →"}</a>
+								{viewable(finding) ? (
+									<a href={buildHref("pair", { id: finding.pairId ?? finding.id })}>{diffLabel(finding)}</a>
 								) : (
 									<span style={{ color: theme.color.textFaint }}>—</span>
 								)}

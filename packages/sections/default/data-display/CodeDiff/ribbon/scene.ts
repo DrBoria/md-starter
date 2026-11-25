@@ -16,10 +16,10 @@ export interface Scene {
 	readonly measured: readonly Positioned[];
 	readonly hints: SVGElement[];
 	/** The board's PAINTED vertical extent in frame coordinates: the union of
-	 *  the rendered rows and every allocated lane slot (the grown packing band).
-	 *  `top` never rises above the first visible row; `bottom` grows below the
-	 *  last row when the labeled stack needs it. The surface sizes the board's
-	 *  frame to this, so nothing paints outside it. Null when nothing is drawn. */
+	 *  the rendered rows and every allocated lane slot. Slots are packed INSIDE
+	 *  the row band (the band never grows), so the extent never exceeds the
+	 *  code's own content — a synced scroll cannot detach ribbons from rows.
+	 *  Null when nothing is drawn. */
 	readonly extent: PaintedExtent | null;
 }
 
@@ -30,8 +30,8 @@ export interface PaintedExtent {
 }
 
 /** The painted extent: the row band UNION every lane's allocated slot (which
- *  already contains its caption glyph band) and every caption baseline. Because
- *  growth is downward-only, `top` is the first visible row, never above it. */
+ *  already contains its caption glyph band) and every caption baseline. Slots
+ *  live inside the row band, so this never exceeds the rows' own extent. */
 const extentOf = (measured: readonly Positioned[], rowBoxes: readonly Box[]): PaintedExtent | null => {
 	let top = Infinity;
 	let bottom = -Infinity;
@@ -96,7 +96,7 @@ const placeAll = (ctx: RibbonContext): Positioned[] => {
 	const bounds = boardBounds(ctx.rowBoxes);
 	// ONE LANE, ONE SLOT: crowded corridors pack a lane's plateau (and its
 	// caption) into a bounded band between rows; ends never leave their rows.
-	return positionRibbons(natural, (ribbon, shift, thickness) => measureRibbon({ ribbon, columns: ctx.columnBoxes, lookup: ctx.lookup, rowHeight: ctx.rowHeight, placed, shift, thickness }), ctx.rowHeight, bounds);
+	return positionRibbons(natural, (ribbon, shift, thickness) => measureRibbon({ ribbon, columns: ctx.columnBoxes, lookup: ctx.lookup, rowHeight: ctx.rowHeight, placed, shift, thickness }), ctx.rowHeight, bounds, ctx.grouping);
 };
 
 /** A hovered group header's member hints — corridor lanes, never over the

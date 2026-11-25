@@ -21,6 +21,7 @@ export default defineConfig({
         debounce: resolve(rootDir, 'debounce.ts'),
         withPagination: resolve(rootDir, 'withPagination.ts'),
         evidence: resolve(rootDir, 'evidence/index.ts'),
+        similarity: resolve(rootDir, 'similarity/index.ts'),
       },
       formats: ['es'],
       fileName: (_format, entryName) => `${entryName}.js`,

@@ -9,23 +9,20 @@ import { wireSync } from "@md-code/sections/default/data-display/CodeDiff/surfac
  * them; this hook only owns the lifecycle).
  */
 
-/** Repaint callback on any pane scroll, coalesced to one per frame. */
+/** Repaint callback on any pane scroll. The repaint reads the LIVE DOM (the
+ *  panes' scrollTop) and commits the backdrop synchronously — no rAF gate, so a
+ *  scroll can never leave a ribbon pointing at a stale row position. Browsers
+ *  already pace scroll events to the frame cadence, so this is the same work
+ *  per frame as the old rAF coalescing, minus the risk that a throttled
+ *  (background/embedded) frame callback freezes the ribbons in place. */
 export const useScrollRepaint = (root: RefObject<HTMLDivElement | null>, repaint: () => void): void => {
 	useLayoutEffect(() => {
 		const element = root.current;
 		if (!element) return undefined;
-		let frame = 0;
-		const onScroll = (): void => {
-			if (frame !== 0) return;
-			frame = requestAnimationFrame(() => {
-				frame = 0;
-				repaint();
-			});
-		};
+		const onScroll = (): void => repaint();
 		element.addEventListener("scroll", onScroll, { passive: true, capture: true });
 		return () => {
 			element.removeEventListener("scroll", onScroll, { capture: true });
-			if (frame !== 0) cancelAnimationFrame(frame);
 		};
 	}, [root, repaint]);
 };

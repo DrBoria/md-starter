@@ -90,13 +90,12 @@ export const ribbonGroup = ({ ribbon, shape, tone, hot }: RibbonGroupArgs): SVGG
 export interface CaptionGroupArgs {
 	readonly shape: MeasuredRibbon;
 	readonly theme: ThemeInterface;
-	readonly hot: boolean;
 }
 
 /** A ribbon's caption: a top-layer text with a clamped, possibly truncated
  *  label. The full label is a <title> child when truncated (hover tooltip).
  *  `data-caption` keeps hover-chain resolution working from the caption. */
-export const captionGroup = ({ shape, theme, hot }: CaptionGroupArgs): SVGElement | null => {
+export const captionGroup = ({ shape, theme }: CaptionGroupArgs): SVGElement | null => {
 	if (shape.caption === null || shape.label === null) return null;
 	const caption = shape.caption;
 	const text = document.createElementNS(NS, "text");
@@ -105,7 +104,11 @@ export const captionGroup = ({ shape, theme, hot }: CaptionGroupArgs): SVGElemen
 	text.setAttribute("text-anchor", "middle");
 	text.setAttribute("font-size", String(RIBBON.CaptionFontSize));
 	text.setAttribute("font-family", theme.font.family.text);
-	text.setAttribute("fill", hot ? theme.colors.sectionContent : (theme.colors.status?.dim?.content ?? theme.colors.sectionContent));
+	// A caption rides its plateau OVER the band fill, so it uses the READABLE
+	// board ink (`sectionContent`), never the softer `status.dim` ink: dim glyphs
+	// over the pale wash were unreadable. The chain's intensity is carried by the
+	// band fill, not by the text, so the same ink serves hot and standing states.
+	text.setAttribute("fill", theme.colors.sectionContent);
 	text.setAttribute("data-caption", shape.id);
 	text.textContent = caption.text;
 	if (caption.title !== undefined) {
@@ -140,6 +143,6 @@ export const commitScene = ({ svg, layers, scene, ctx, theme }: CommitArgs): { h
 	const ribbons = layerGroup(svg, layers.ribbons);
 	ribbons.replaceChildren(...scene.measured.map(({ ribbon, shape }) => ribbonGroup({ ribbon, shape, tone: ctx.tone, hot: ctx.hotRibbon === ribbon.id })));
 	const captions = layerGroup(svg, layers.captions);
-	captions.replaceChildren(...scene.measured.map(({ shape }) => captionGroup({ shape, theme, hot: ctx.hotRibbon === shape.id })).filter((node): node is SVGElement => node !== null));
+	captions.replaceChildren(...scene.measured.map(({ shape }) => captionGroup({ shape, theme })).filter((node): node is SVGElement => node !== null));
 	return { hints, ribbons, captions };
 };

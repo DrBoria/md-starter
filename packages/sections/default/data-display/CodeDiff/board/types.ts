@@ -46,6 +46,11 @@ export interface BoardConfig {
 	/** Draw a selection checkbox on every row (the merge "stage" workflow).
 	 *  Default false — comparison boards select nothing. */
 	readonly selectable?: boolean;
+	/** How cramped corridor lanes group into caption blocks. "runs" (default)
+	 *  is Algorithm A (windowed key grouping with crowded blocks capped and
+	 *  split into one-caption sub-blocks); "off" keeps the historical
+	 *  adjacent-only bundling for regression comparison. */
+	readonly grouping?: "runs" | "off";
 }
 
 /** A custom row renderer plugin. */

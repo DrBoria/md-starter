@@ -34,6 +34,10 @@ const SORTS = [
 // pager (shared report-ui) is how the reader walks the rest.
 const PAGE_SIZE = 100;
 
+// Every finding offers a way in: a pair, a cluster pair, or a members/sides view.
+const viewable = (finding) => Boolean(finding.hasPair || finding.pairId || finding.members?.length || finding.left || finding.right);
+const diffLabel = (finding) => (finding.pairId ? "open cluster pair →" : finding.hasPair ? "open diff →" : "open details →");
+
 /** Every finding in one filterable, sortable table — kind, names, signals, diff link. */
 export const FindingsScreen = ({ data }) => {
 	const [kind, setKind] = useState("all");
@@ -153,9 +157,10 @@ export const FindingsScreen = ({ data }) => {
 					pageRows.map((finding) => (
 						<Grid key={finding.id}>
 							<Cell>
-								<Badge color={finding.color} nowrap>
-									{finding.label}
-								</Badge>
+								<div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 4 }}>
+									<Badge color={finding.color} nowrap>{finding.label}</Badge>
+									{finding.severityLabel ? <Badge color={finding.severityColor} nowrap>{finding.severityLabel}</Badge> : null}
+								</div>
 							</Cell>
 							<Cell>
 								<strong>{finding.left?.name ?? "—"}</strong>
@@ -174,8 +179,8 @@ export const FindingsScreen = ({ data }) => {
 								</div>
 							</Cell>
 							<Cell>
-								{finding.hasPair ? (
-									<a href={buildHref("pair", { id: finding.id })}>open diff →</a>
+								{viewable(finding) ? (
+									<a href={buildHref("pair", { id: finding.pairId ?? finding.id })}>{diffLabel(finding)}</a>
 								) : (
 									<span style={{ color: theme.color.textFaint }}>—</span>
 								)}

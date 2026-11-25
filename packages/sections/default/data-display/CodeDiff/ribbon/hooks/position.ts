@@ -2,6 +2,8 @@ import type { Ribbon, MeasuredRibbon, RibbonNatural } from "@md-code/sections/de
 import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
 import { LABEL_THICKNESS } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure.js";
 import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
+import { groupAdjacent, groupRuns } from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping.js";
+import type { GroupingBlock, GroupingKeyOf, GroupingMode } from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping.js";
 
 /**
  * ── ONE LANE, ONE SLOT (BOUNDED PACKING) ──────────────────────────────────
@@ -59,8 +61,6 @@ const slotOf = (natural: RibbonNatural): Slot => ({ top: natural.center - natura
 
 const stackOf = (ts: readonly number[], gap: number): number => ts.reduce((sum, t) => sum + t, 0) + gap * Math.max(0, ts.length - 1);
 
-const floorOf = (t: number): number => (t >= LABELED_FLOOR ? LABELED_FLOOR : FLOOR);
-
 /** Last-resort fit: shrink thicknesses so their sum EXACTLY fills the room left
  *  after `gap`, keeping a `MIN_THICKNESS` minimum when affordable, never < 0. */
 const fitBand = (ts: readonly number[], band: number, gap: number): number[] => {
@@ -112,45 +112,61 @@ const place = (desired: readonly number[], ts: readonly number[], gap: number, l
  *  the first `k` LABELED lanes in hug order (the ones the reader meets first)
  *  keep a readable 14px slot; every other lane becomes a THIN unlabeled ribbon
  *  (FLOOR, gap may close). `k = floor((band + GAP) / (LABELED_FLOOR + GAP))` is
- *  exactly how many labeled slots fit with a GAP between them. The pinned slots
- *  never shrink; only the thin lanes absorb any overflow (fitBand). Every slot
- *  stays inside `[lo, hi]` by construction (place) — nothing leaves the board,
+ *  exactly how many labeled slots fit with a GAP between them. When the stack
+ *  overflows, ONE fit law shrinks every slot proportionally to its natural
+ *  thickness — a captioned slot never below the readable floor, thin lanes
+ *  absorb the rest (fitBand). The band itself NEVER grows. Every slot stays
+ *  inside `[lo, hi]` by construction (place) — nothing leaves the board,
  *  nothing overlaps. */
-const pack = (lanes: readonly Lane[], lo: number, hi: number): { tops: number[]; ts: number[] } => {
+const pack = (lanes: readonly Lane[], lo: number, hi: number): { tops: number[]; ts: number[]; caption: Set<number> } => {
 	const band = Math.max(0, hi - lo);
 	const n = lanes.length;
-	if (n === 0) return { tops: [], ts: [] };
-	// 1. How many readable caption slots fit in the band?
-	const k = Math.min(n, Math.max(0, Math.floor((band + GAP) / (LABELED_FLOOR + GAP))));
-	// 2. WHICH lanes keep their caption: labeled lanes (natural thickness is a
-	//    label band) highest in hug order. Deterministic, data-driven, same rule
-	//    every tab — an unlabeled lane never claims a caption slot.
-	const caption = new Set<number>();
-	for (let i = 0; i < n && caption.size < k; i += 1) {
-		if ((lanes[i]?.natural.thickness ?? 0) >= LABELED_FLOOR) caption.add(i);
-	}
-	// 3. Target thickness: a bundle keeps its FULL span height (one wide block,
-	//    3 returns → 3 rows); a single labeled lane keeps a readable 14px slot;
-	//    an unlabeled lane is thin.
+	if (n === 0) return { tops: [], ts: [], caption: new Set<number>() };
+	// 1. WHICH lanes are labeled BY DATA (a label band, not a thin red lane).
+	const labeled: number[] = [];
+	for (let i = 0; i < n; i += 1) if ((lanes[i]?.natural.thickness ?? 0) >= LABELED_FLOOR) labeled.push(i);
+	// 2. How many readable caption slots fit AFTER reserving the thin lanes'
+	//    floors? k floors + (n−k) thin floors + gaps must fit the band — the
+	//    budget is computed with the thin lanes included, never ignored.
+	const thinCount = n - labeled.length;
+	const k = Math.min(labeled.length, Math.max(0, Math.floor((band + GAP - thinCount * FLOOR) / (LABELED_FLOOR + GAP))));
+	// 3. The first k labeled lanes in hug order keep a caption; every other
+	//    lane (labeled overflow included) degrades to a THIN unlabeled ribbon.
+	//    Deterministic, data-driven, the same rule every tab.
+	const caption = new Set<number>(labeled.slice(0, k));
+	// 4. Target thickness: a captioned bundle keeps its FULL span height (one
+	//    wide block, 3 returns → 3 rows); every other lane is thin.
 	const ts: number[] = lanes.map((lane, i) => (caption.has(i) ? Math.max(LABELED_FLOOR, lane.natural.thickness) : FLOOR));
-	// 4. Keep the GAP while the whole stack fits; otherwise close it.
+	// 5. Keep the GAP while the whole stack fits; otherwise close it.
 	const gap = stackOf(ts, GAP) <= band ? GAP : 0;
-	// 5. If the thin lanes still overflow the room left after the pinned
-	//    captions, shrink ONLY the thin lanes (readable slots never shrink).
+	// 6. ONE FIT LAW: the whole stack must fit the band. Captioned slots shrink
+	//    proportionally to their span ABOVE the readable floor (k was chosen so
+	//    k floors + thin floors + gaps fit); thin lanes absorb whatever is left
+	//    and may close to 0. The band itself NEVER grows.
 	if (stackOf(ts, gap) > band) {
-		const thin: number[] = [];
-		for (let i = 0; i < n; i += 1) if (!caption.has(i)) thin.push(i);
-		const reserve = ts.reduce((sum, t, i) => (caption.has(i) ? sum + t : sum), 0) + gap * Math.max(0, n - 1);
-		const room = Math.max(0, band - reserve);
-		const fitted = fitBand(thin.map((i) => ts[i] ?? FLOOR), room, 0);
-		thin.forEach((i, j) => {
-			ts[i] = fitted[j] ?? 0;
+		const capIdx = [...caption];
+		const thinIdx: number[] = [];
+		for (let i = 0; i < n; i += 1) if (!caption.has(i)) thinIdx.push(i);
+		const gapTotal = gap * Math.max(0, n - 1);
+		const capBase = capIdx.length * LABELED_FLOOR;
+		const room = Math.max(0, band - gapTotal - capBase);
+		const weights = capIdx.map((i) => Math.max(0, (ts[i] ?? 0) - LABELED_FLOOR));
+		const wsum = weights.reduce((sum, w) => sum + w, 0);
+		capIdx.forEach((i, j) => {
+			ts[i] = LABELED_FLOOR + (wsum > 0 ? (room * (weights[j] ?? 0)) / wsum : 0);
 		});
+		if (stackOf(ts, gap) > band) {
+			const thinRoom = Math.max(0, band - gapTotal - capIdx.reduce((sum, i) => sum + (ts[i] ?? 0), 0));
+			const fitted = fitBand(thinIdx.map((i) => ts[i] ?? FLOOR), thinRoom, 0);
+			thinIdx.forEach((i, j) => {
+				ts[i] = fitted[j] ?? 0;
+			});
+		}
 	}
-	// 6. Place inside `[lo, hi]` by construction (not by iteration luck).
+	// 7. Place inside `[lo, hi]` by construction (not by iteration luck).
 	const desired = lanes.map((lane, i) => lane.natural.center - (ts[i] ?? 0) / 2);
 	const tops = place(desired, ts, gap, lo, hi);
-	return { tops, ts };
+	return { tops, ts, caption };
 };
 
 interface AllocContext {
@@ -158,58 +174,12 @@ interface AllocContext {
 	readonly measure: (ribbon: Ribbon, shift: number, thickness: number) => MeasuredRibbon | null;
 	readonly rowHeight: number;
 	readonly bounds?: BoardBounds;
+	/** Which grouping strategy decides the blocks ("runs" | "off"). */
+	readonly grouping: GroupingMode;
+	/** The FULL grouping key of a lane (label + percent + tone), null = unlabeled. */
+	readonly keyOf: GroupingKeyOf;
 	readonly out: Positioned[];
 }
-
-/**
- * ── ONE PLATEAU PER BLOCK ──────────────────────────────────────────────────
- *
- * Adjacent lanes that share the SAME caption (label) and tone must not print
- * two plateaus (and two captions) on top of each other: they are ONE block. They
- * keep their own chains (ids, ends, connectors — the pairing law is untouched),
- * but they SHARE one plateau — one slot, one caption — because their rows are
- * adjacent and their caption is the same. Different captions never merge.
- */
-interface LaneBundle {
-	readonly lanes: readonly Lane[];
-	readonly natural: RibbonNatural;
-}
-
-const unionNatural = (a: RibbonNatural, b: RibbonNatural): RibbonNatural => {
-	const top = Math.min(a.top, b.top);
-	const bottom = Math.max(a.bottom, b.bottom);
-	// A shared plateau is as TALL as the rows it spans (3 returns → 3 rows),
-	// never thinner than one label band. This is the "one wide block" law.
-	return { center: (top + bottom) / 2, hug: Math.min(a.hug, b.hug), top, bottom, thickness: Math.max(bottom - top, LABEL_THICKNESS) };
-};
-
-/** Whether two vertically sorted lanes are adjacent enough to share a plateau. */
-const plateauAdjacent = (previous: RibbonNatural, next: RibbonNatural, rowHeight: number): boolean => next.top - previous.bottom <= rowHeight;
-
-/** Fold adjacent same-caption same-tone lanes into shared-plateau bundles. A
- *  lane with no caption never groups (an unlabeled lane is its own thin lane). */
-const bundleLanes = (sorted: readonly Lane[], ctx: AllocContext): LaneBundle[] => {
-	const bundles: { lanes: Lane[]; natural: RibbonNatural }[] = [];
-	const captionOf = (lane: Lane): { label: string | null; tone: string } => ({
-		label: ctx.measured[lane.at]?.ribbon.label ?? null,
-		tone: ctx.measured[lane.at]?.shape.tone ?? "duplicate",
-	});
-	for (const lane of sorted) {
-		const last = bundles[bundles.length - 1];
-		const own = captionOf(lane);
-		if (last !== undefined && own.label !== null) {
-			const first = captionOf(last.lanes[0]!);
-			const tail = last.lanes[last.lanes.length - 1]!;
-			if (first.label === own.label && first.tone === own.tone && plateauAdjacent(tail.natural, lane.natural, ctx.rowHeight)) {
-				last.lanes.push(lane);
-				last.natural = unionNatural(last.natural, lane.natural);
-				continue;
-			}
-		}
-		bundles.push({ lanes: [lane], natural: lane.natural });
-	}
-	return bundles;
-};
 
 /** Pack one corridor and re-measure each lane at its allocated slot. */
 const allocate = (lanes: readonly Lane[], ctx: AllocContext): void => {
@@ -217,64 +187,33 @@ const allocate = (lanes: readonly Lane[], ctx: AllocContext): void => {
 	// Order by the block a lane hugs (a gap lane hugs its block so it packs next
 	// to that block's lane); ties fall back to its own centre and span.
 	const sorted = [...lanes].sort((a, b) => a.natural.hug - b.natural.hug || a.natural.center - b.natural.center || a.natural.top - b.natural.top || a.natural.bottom - b.natural.bottom);
-	const bundles = bundleLanes(sorted, ctx);
+	// GROUPING runs BEFORE packing: Algorithm A windows/orders/caps the lanes
+	// into blocks (one plateau, one caption each); "off" keeps the historical
+	// adjacent-only bundling for regression comparison.
+	const bundles: GroupingBlock[] = ctx.grouping === "off" ? groupAdjacent(sorted, ctx) : groupRuns(sorted, ctx);
+
 	const spanTop = Math.min(...bundles.map((bundle) => bundle.natural.top));
 	const spanBottom = Math.max(...bundles.map((bundle) => bundle.natural.bottom));
-	// Base headroom is one row height, but never less than a label band (a
-	// caption glyph must fit its slot). When the lanes' FLOORS genuinely need
-	// more vertical room than span + 2*headroom, expand symmetrically: lanes are
-	// never displaced off-board and never overlap.
+	// THE BAND IS THE REAL ROWS — IT NEVER GROWS. Headroom is one row height
+	// (never less than a label band) added AROUND the natural span, then CLAMPED
+	// to the board's row bounds. When the block stack cannot fit, `pack` shrinks
+	// slots proportionally (readable floors kept) — the ONE fit law. Nothing
+	// paints above the first row or below the last, so the painted extent never
+	// exceeds the code's own content and a synced scroll can never detach the
+	// ribbons from their rows.
 	const base = Math.max(ctx.rowHeight, LABEL_THICKNESS);
-	const floors = bundles.map((bundle) => Math.max(floorOf(bundle.natural.thickness), bundle.natural.thickness));
-	const needed = stackOf(floors, GAP);
-	const headroom = Math.max(base, (needed - (spanBottom - spanTop)) / 2);
-	// The packing band starts as the natural row span + headroom. A RED (labeled)
-	// lane is ALWAYS captioned: when the band cannot hold every labeled slot the
-	// band GROWS to contain the required stack — captions are never dropped.
-	//
-	// GROWTH IS DOWNWARD ONLY. With board bounds `lo` is pinned to the first
-	// visible row: nothing ever paints ABOVE the first row. When the labeled
-	// stack cannot fit the visible rows, `hi` grows BELOW the last row instead.
-	// The board consumes this painted extent and grows its frame/corridor to it
-	// (see the scene), so a caption below the last row is INSIDE the extended
-	// board — never outside the frame. Without bounds (free-floating scene) the
-	// natural band stays symmetric. This is the ONE mechanism; nothing degrades.
-	const expandTop = spanTop - headroom;
-	const expandBottom = spanBottom + headroom;
-	let lo: number;
-	let hi: number;
-	if (ctx.bounds === undefined) {
-		lo = expandTop;
-		hi = expandBottom;
-		const shortfall = needed - (hi - lo);
-		if (shortfall > 0) {
-			lo -= shortfall / 2;
-			hi += shortfall / 2;
-		}
-	} else {
-		// `lo` never rises above the first visible row.
-		lo = Math.max(expandTop, ctx.bounds.top);
-		hi = Math.min(expandBottom, ctx.bounds.bottom);
-		const shortfall = needed - (hi - lo);
-		if (shortfall > 0) {
-			const centre = (spanTop + spanBottom) / 2;
-			const centredLo = Math.max(ctx.bounds.top, centre - needed / 2);
-			if (centredLo + needed <= ctx.bounds.bottom) {
-				// The visible rows CAN hold the stack: centre it inside them.
-				lo = centredLo;
-				hi = centredLo + needed;
-			} else {
-				// The visible rows are too short: grow DOWNWARD only, never above.
-				lo = ctx.bounds.top;
-				hi = lo + needed;
-			}
-		}
+	let lo = spanTop - base;
+	let hi = spanBottom + base;
+	if (ctx.bounds !== undefined) {
+		lo = Math.max(lo, ctx.bounds.top);
+		hi = Math.min(hi, ctx.bounds.bottom);
 	}
 	// Pack the BUNDLES (one slot each), then hand that slot to every lane of the
 	// bundle. A shared plateau is drawn by each lane's own path, but they all sit
-	// on ONE slot and only the first member carries the caption.
+	// on ONE slot; only a bundle the packer gave a caption slot paints one, and
+	// only its first member carries the text.
 	const pseudo: Lane[] = bundles.map((bundle, at) => ({ at, natural: bundle.natural }));
-	const { tops, ts } = pack(pseudo, Math.min(lo, hi), Math.max(lo, hi));
+	const { tops, ts, caption } = pack(pseudo, Math.min(lo, hi), Math.max(lo, hi));
 	bundles.forEach((bundle, i) => {
 		const thickness = ts[i] ?? bundle.natural.thickness;
 		const top = tops[i] ?? bundle.natural.center - thickness / 2;
@@ -285,8 +224,10 @@ const allocate = (lanes: readonly Lane[], ctx: AllocContext): void => {
 			const entry = ctx.measured[lane.at];
 			if (entry === undefined) return;
 			const settled = shift === 0 && thickness === lane.natural.thickness ? entry.shape : (ctx.measure(entry.ribbon, shift, thickness) ?? entry.shape);
-			// ONE CAPTION PER BLOCK: only the first lane of a shared plateau paints it.
-			const shape = member === 0 || settled.caption === null ? settled : { ...settled, caption: null };
+			// ONE CAPTION PER CAPTIONED BLOCK: the packer's caption set decides
+			// readability; a degraded (thin) block paints no text at all.
+			const keep = caption.has(i) && member === 0;
+			const shape = keep || settled.caption === null ? settled : { ...settled, caption: null };
 			ctx.out[lane.at] = { ribbon: entry.ribbon, shape, shift, slot };
 		});
 	});
@@ -302,6 +243,7 @@ export const positionRibbons = (
 	measure: (ribbon: Ribbon, shift: number, thickness: number) => MeasuredRibbon | null,
 	rowHeight: number,
 	bounds?: BoardBounds,
+	grouping: GroupingMode = "runs",
 ): Positioned[] => {
 	const corridors = new Map<string, Lane[]>();
 	measured.forEach((entry, at) => {
@@ -313,7 +255,13 @@ export const positionRibbons = (
 		corridors.set(key, list);
 	});
 	const out: Positioned[] = measured.map((entry) => ({ ribbon: entry.ribbon, shape: entry.shape, shift: 0, slot: slotOf(entry.shape.natural) }));
-	const ctx: AllocContext = { measured, measure, rowHeight, ...(bounds === undefined ? {} : { bounds }), out };
+	// THE GROUPING KEY: the FULL caption text (percent suffix included) + tone.
+	const keyOf: GroupingKeyOf = (at) => {
+		const entry = measured[at];
+		const label = entry?.ribbon.label ?? null;
+		return label === null ? null : `${label}\u0000${entry!.shape.tone}`;
+	};
+	const ctx: AllocContext = { measured, measure, rowHeight, grouping, keyOf, ...(bounds === undefined ? {} : { bounds }), out };
 	for (const lanes of corridors.values()) allocate(lanes, ctx);
 	return out;
 };

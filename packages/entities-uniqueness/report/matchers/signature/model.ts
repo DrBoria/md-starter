@@ -7,7 +7,7 @@
 // separate Name group). One row per corresponding method, `same` when the
 // canonical shape key matches.
 
-import { score, sigKey, shapesAgree } from "../../../matcher/signature";
+import { score, sigKey, shapesAgree, signatureFacts } from "../../../matcher/signature";
 import { correspondMethods } from "../../../matcher/method-pairs";
 import { score as nameScore, tokenize } from "../../../matcher/name";
 import { ignoredOf } from "../effective";
@@ -32,11 +32,17 @@ const build = (left, right, opts = {}) => {
 		const b = B.get(p.right);
 		const ka = sigKey(a);
 		const kb = sigKey(b);
+		// The matcher's OWN per-position verdicts — the report places ribbons for
+		// exactly these facts instead of re-comparing types itself.
+		const facts = signatureFacts(a, b);
 
 		return {
 			name: p.left,
 			left: { key: ka, params: a.params ?? [], paramTypes: a.paramTypes ?? [], returnType: a.returnType ?? "", ...(a.line ? { line: a.line } : {}) },
 			right: { key: kb, params: b.params ?? [], paramTypes: b.paramTypes ?? [], returnType: b.returnType ?? "", ...(b.line ? { line: b.line } : {}) },
+			// Per-parameter-position agreement + the return verdict, one fact each.
+			paramFacts: facts.params,
+			returnSame: facts.returnType.same,
 			same: shapesAgree(a, b),
 			sim: p.sim,
 			...(p.exact ? {} : { renamed: p.right }),

@@ -20,6 +20,7 @@
 import { diffLines, resolveLanes, locate, rangeOf } from "@md-code/sections/code-diff/model";
 import { compareCss } from "../../../../matcher/css-matching";
 import { pairTheme } from "@md-code/report-shared/pair-theme";
+import { stringSimilarity } from "@md-code/utils/similarity/type-similarity";
 
 // The ink a focused mark is underlined in: red = duplicate, green = unique.
 const INK = { same: pairTheme.band.same, differs: pairTheme.band.diff };
@@ -426,7 +427,10 @@ const buildStylesBoard = (pair, leftSnap, rightSnap, rows, paths) => {
 			const propInk = INK[propTone];
 			const lText = row.left === null ? `${row.prop}: —` : `${row.prop}: ${row.left}`;
 			const rText = row.right === null ? `${row.prop}: —` : `${row.prop}: ${row.right}`;
-			const mText = row.same ? row.prop : shared ? `${row.prop} · 50%` : row.prop;
+			// The mid caption carries the COMPUTED value similarity — the generic
+			// piece rule, never a fixed 50% for "both sides present".
+			const valueDegree = shared ? stringSimilarity(row.left, row.right) : 1;
+			const mText = row.same ? row.prop : shared ? `${row.prop} · ${Math.round(valueDegree * 100)}%` : row.prop;
 			// A property is indented one level under its header so the tree reads
 			// at a glance; its OWN lane carries the comparison, no block wash.
 			styleRowsLeft.push({ id: lid, text: lText, line: nodePair.left.line ?? undefined, indent: nodeDepth + 1, marks: [rangeOf(lText, row.prop)].filter(Boolean) });

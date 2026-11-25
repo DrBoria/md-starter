@@ -57,6 +57,21 @@
       "types": "./dist/types/evidence/index.d.ts",
       "import": "./dist/evidence.js",
       "default": "./dist/evidence.js"
+    },
+    "./evidence/display": {
+      "types": "./dist/types/evidence/display.d.ts",
+      "import": "./dist/evidence.js",
+      "default": "./dist/evidence.js"
+    },
+    "./similarity": {
+      "types": "./dist/types/similarity/index.d.ts",
+      "import": "./dist/similarity.js",
+      "default": "./dist/similarity.js"
+    },
+    "./similarity/type-similarity": {
+      "types": "./dist/types/similarity/type-similarity.d.ts",
+      "import": "./dist/similarity.js",
+      "default": "./dist/similarity.js"
     }
   },
   "typesVersions": {
@@ -84,6 +99,15 @@
       ],
       "evidence": [
         "./dist/types/evidence/index.d.ts"
+      ],
+      "evidence/display": [
+        "./dist/types/evidence/display.d.ts"
+      ],
+      "similarity": [
+        "./dist/types/similarity/index.d.ts"
+      ],
+      "similarity/type-similarity": [
+        "./dist/types/similarity/type-similarity.d.ts"
       ]
     }
   },

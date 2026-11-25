@@ -7,31 +7,10 @@
 // per-side path, so a renamed right side anchors on its own rows.
 
 import { wordOf } from "./word";
+import { findKeyColon } from "@md-code/report-shared/fact-links";
+import { pieceWord } from "@md-code/utils/evidence/display";
+import { stringSimilarity } from "@md-code/utils/similarity/type-similarity";
 import { sourceText } from "../../matchers/values/leaf-paths";
-
-const escapeRe = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-// The key token of an object entry in a source line: quoted or bare, followed
-// by its colon. A bare occurrence must not be a fragment of a longer word.
-const keyPattern = (key) => new RegExp(`(?:"${escapeRe(key)}"|'${escapeRe(key)}'|(?<![\\w$])${escapeRe(key)}(?![\\w$]))\\s*:`);
-
-// Find an object entry's key at or after the cursor; return the position JUST
-// AFTER its colon — the value lives there, not at the key itself.
-const findKeyColon = (key, lines, cursor) => {
-	const pattern = keyPattern(key);
-	for (let i = cursor.line; i < lines.length; i += 1) {
-		const line = lines[i];
-		const from = i === cursor.line ? cursor.col : 0;
-		const match = pattern.exec(line.slice(from));
-		if (match) {
-			const colon = match.index + match[0].lastIndexOf(":");
-
-			return { line: i, col: from + colon + 1 };
-		}
-	}
-
-	return null;
-};
 
 // Find a value's text at or after the cursor. A value repeated on one line
 // (`["a", "a"]`) advances the column, not the line.
@@ -138,8 +117,11 @@ const valuesLinks = (model, leftSpan, rightSpan) => {
 		const right = anchorOf("right", row, rightLines);
 		if (!left && !right) continue;
 		const shared = row.shared === true;
-		const degree = row.same ? 1 : 0.5;
-		const label = shared ? (degree >= 1 ? word : `${word} · ${Math.round(degree * 100)}%`) : word;
+		// A value's degree is the graduated similarity of the two written texts,
+		// not a fixed 0.5 for "paired but different". Identical text naturally
+		// scores 1 and prints the bare word.
+		const degree = shared ? stringSimilarity(row.left?.text, row.right?.text) : 1;
+		const label = shared ? pieceWord(word, degree, 1) : word;
 		// A one-sided leaf keeps ONLY its own end: the absent side must not
 		// borrow the present end's anchor (that would locate a false twin and
 		// hide the inter-line continuation). resolveLanes adds the gap end.

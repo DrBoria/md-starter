@@ -34,7 +34,11 @@ const measure = (ribbon: Ribbon, shift: number, thickness?: number) =>
 	measureRibbon({ ribbon, columns, lookup, rowHeight: ROW, shift, ...(thickness === undefined ? {} : { thickness }) });
 
 const placedOf = (ribbons: readonly Ribbon[]) =>
-	positionRibbons(ribbons.map((ribbon) => ({ ribbon, shape: measure(ribbon, 0)! })), measure, ROW);
+	// "off" = the historical adjacent-only bundling. These cases assert the
+	// PLATEAU GEOMETRY contract (one plateau per block, hug its rows, never
+	// bridge a gap). Algorithm A ("runs") is exercised in grouping.test.ts; here
+	// we pin the geometry law against the mode whose merge rule is row-adjacency.
+	positionRibbons(ribbons.map((ribbon) => ({ ribbon, shape: measure(ribbon, 0)! })), measure, ROW, undefined, "off");
 
 describe("(c) three adjacent lanes with the same caption share ONE plateau + ONE caption", () => {
 	const ribbons = [lane("a", "1"), lane("b", "2"), lane("c", "3")];
@@ -50,6 +54,18 @@ describe("(c) three adjacent lanes with the same caption share ONE plateau + ONE
 
 	it("paints exactly ONE caption for the block", () => {
 		expect(placed.filter((p) => p.shape.caption !== null).length).toBe(1);
+	});
+
+	it("centres the ONE caption in the shared plateau, not at its top edge", () => {
+		const caption = placed.find((p) => p.shape.caption !== null)?.shape.caption;
+		const slot = placed[0]!.slot;
+		expect(caption).toBeTruthy();
+		const centre = (slot.top + slot.bottom) / 2;
+		// The glyph box is centred on the shared slot (baseline ≈ centre + (ascent−descent)/2).
+		expect(Math.abs(caption!.y - centre)).toBeLessThanOrEqual(6);
+		// The old bug put the baseline at slot.top + 11 — for a 3-row plateau that
+		// hugged the top edge over the sleeves. It must now sit well below that.
+		expect(caption!.y).toBeGreaterThan(slot.top + 11);
 	});
 
 	it("keeps every chain's ends and id unchanged (per-chain connectors)", () => {
@@ -83,3 +99,86 @@ describe("same caption but non-adjacent lanes stay separate plateaus", () => {
 		expect(placed.filter((p) => p.shape.caption !== null).length).toBe(2);
 	});
 });
+
+// ── THE PLATEAU HUGS ITS ROWS ──────────────────────────────────────────────
+//
+// A shared plateau is exactly as tall as the rows it covers. It must never grow
+// a headroom band of its own (the packing band adds headroom OUTSIDE it), and
+// two lanes may only share it when their rows are truly adjacent — no skipped
+// row, and no gap on either side.
+
+/** Full-height row boxes: the union of two adjacent rows is exactly 2×ROW. */
+const tallBox = (index: number, column: string): Box => ({ top: index * ROW, bottom: index * ROW + ROW, left: column === "0" ? 0 : 200, right: column === "0" ? 100 : 300 });
+const tallLookup: AnchorLookup = (column, id) => {
+	const n = Number(id);
+	return Number.isInteger(n) && n >= 1 && n <= 8 ? tallBox(n - 1, column) : null;
+};
+const tallMeasure = (ribbon: Ribbon, shift: number, thickness?: number) =>
+	measureRibbon({ ribbon, columns, lookup: tallLookup, rowHeight: ROW, shift, ...(thickness === undefined ? {} : { thickness }) });
+const tallPlaced = (ribbons: readonly Ribbon[]) => positionRibbons(ribbons.map((ribbon) => ({ ribbon, shape: tallMeasure(ribbon, 0)! })), tallMeasure, ROW, undefined, "off");
+
+describe("(Z2) a shared plateau is exactly as tall as its member rows", () => {
+	const ribbons = [lane("a", "1"), lane("b", "2")];
+	const placed = tallPlaced(ribbons);
+	const height = placed[0]!.slot.bottom - placed[0]!.slot.top;
+
+	it("a 2-row group's plateau height is 2×rowHeight (±1), never more", () => {
+		expect(placed[0]!.slot.top).toBe(placed[1]!.slot.top);
+		expect(placed[0]!.slot.bottom).toBe(placed[1]!.slot.bottom);
+		expect(Math.abs(height - 2 * ROW)).toBeLessThanOrEqual(1);
+		expect(height).toBeLessThanOrEqual(2 * ROW + 1);
+	});
+
+	it("paints ONE caption, centred in the plateau", () => {
+		const captions = placed.filter((p) => p.shape.caption !== null);
+		expect(captions.length).toBe(1);
+		const centre = (placed[0]!.slot.top + placed[0]!.slot.bottom) / 2;
+		expect(Math.abs(captions[0]!.shape.caption!.y - centre)).toBeLessThanOrEqual(6);
+	});
+});
+
+describe("(Z2) a gap row between lanes keeps them in separate bundles", () => {
+	// Rows 1 and 3: row 2 sits between them. They must NOT share a plateau.
+	const ribbons = [lane("a", "1"), lane("b", "3")];
+	const placed = tallPlaced(ribbons);
+
+	it("gives the two lanes two distinct plateaus with two captions", () => {
+		expect(placed[0]!.slot.top).not.toBe(placed[1]!.slot.top);
+		expect(placed.filter((p) => p.shape.caption !== null).length).toBe(2);
+	});
+});
+
+describe("(Z2) lanes adjacent on one side only do not share a plateau", () => {
+	// Column 0 rows 1↔2 are adjacent; column 1 rows 1↔6 are six rows apart.
+	// A shared plateau must be adjacent on BOTH sides, so these stay separate.
+	const a: Ribbon = { id: "a", tone: "duplicate", label: "return", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: ["1"] }] };
+	const b: Ribbon = { id: "b", tone: "duplicate", label: "return", ends: [{ column: "0", rows: ["2"] }, { column: "1", rows: ["6"] }] };
+	const placed = tallPlaced([a, b]);
+
+	it("does not bridge a gap on one side", () => {
+		expect(placed[0]!.slot.top).not.toBe(placed[1]!.slot.top);
+		expect(placed.filter((p) => p.shape.caption !== null).length).toBe(2);
+	});
+});
+
+describe("(Z2) a synthetic gap tip does not inflate the plateau", () => {
+	// A ONE-SIDED lane's synthetic gap end can sit far from its real row (it hugs
+	// the opposite block). The shared plateau must be measured from the REAL
+	// rows only, so two adjacent one-sided lanes give a 2-row-tall plateau.
+	const laneOne: Ribbon = { id: "one", tone: "unique", label: "property", ends: [{ column: "0", rows: ["1"] }] };
+	const laneTwo: Ribbon = { id: "two", tone: "unique", label: "property", ends: [{ column: "0", rows: ["2"] }] };
+	// Column 1 has a far block (rows 1..8) the gap tips hug.
+	const blockLookup: AnchorLookup = (column, id) => {
+		const n = Number(id);
+		return Number.isInteger(n) && n >= 1 && n <= 8 ? tallBox(n - 1, column) : null;
+	};
+	const measureWith = (ribbon: Ribbon, shift: number, thickness?: number) =>
+		measureRibbon({ ribbon, columns, lookup: blockLookup, rowHeight: ROW, shift, placed: new Map<string, readonly string[]>([["1", ["1", "2", "3", "4", "5", "6", "7", "8"]]]), ...(thickness === undefined ? {} : { thickness }) });
+	const placed = positionRibbons([laneOne, laneTwo].map((ribbon) => ({ ribbon, shape: measureWith(ribbon, 0)! })), measureWith, ROW, undefined, "off");
+
+	it("heights the plateau from the real rows, not the gap tips", () => {
+		const height = placed[0]!.slot.bottom - placed[0]!.slot.top;
+		expect(Math.abs(height - 2 * ROW)).toBeLessThanOrEqual(1);
+	});
+});
+

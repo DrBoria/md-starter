@@ -25,19 +25,27 @@ const axesOf = (group: SyncGroup): ("scrollTop" | "scrollLeft")[] => {
 const wireAxis = (panes: readonly HTMLElement[], axis: "scrollTop" | "scrollLeft"): (() => void) => {
 	let busy = false;
 	const offs: (() => void)[] = [];
+	let timer: ReturnType<typeof setTimeout> | null = null;
 	for (const pane of panes) {
 		const handler = (): void => {
 			if (busy) return;
 			busy = true;
 			for (const other of panes) if (other !== pane) other[axis] = pane[axis];
-			requestAnimationFrame(() => {
+			// Reset AFTER the echo events settle. setTimeout(0), not rAF: a
+			// throttled/embedded frame callback would leave the latch stuck and
+			// break sync after the first scroll.
+			timer = setTimeout(() => {
 				busy = false;
-			});
+				timer = null;
+			}, 0);
 		};
 		pane.addEventListener("scroll", handler);
 		offs.push(() => pane.removeEventListener("scroll", handler));
 	}
-	return () => offs.forEach((off) => off());
+	return () => {
+		offs.forEach((off) => off());
+		if (timer !== null) clearTimeout(timer);
+	};
 };
 
 /** Wire every group; returns the single undo of all of them. */

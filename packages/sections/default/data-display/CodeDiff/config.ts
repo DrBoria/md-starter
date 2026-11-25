@@ -19,6 +19,7 @@ export const DEFAULT_CONFIG: ResolvedConfig = {
 	foldUnconnected: true,
 	ribbonHeight: 1,
 	selectable: false,
+	grouping: "runs",
 	foldLabel: (count) => `⋯ ${count} line${count === 1 ? "" : "s"} hidden — click to show`,
 };
 

@@ -10,6 +10,7 @@ import { INK, langOf, tokensOf } from "@md-code/report-shared/syntax";
 import { GROUP_WEIGHT, saturate, percentOf } from "../../../../../evidence";
 import { pairTheme } from "@md-code/report-shared/pair-theme";
 import { buildContractTheme } from "./contract-theme";
+import { segmentMarksOf } from "../../../data/lane-marks";
 
 // ── THE PAIR, DRAWN BY @md-code/sections code-diff ────────────────────────────
 //
@@ -181,19 +182,6 @@ const correspondencesOf = (pair, key = "connections") => {
 
 	for (const conn of pair?.[key] ?? []) {
 		const marks = conn.marks ?? [];
-		// EVERY LANE PAIRS ITS CONSTRUCTS THE SAME WAY: the range a lane holds on the left
-		// and the range it holds on the right are the same construct, so each is the
-		// other's twin. This is not a structure-only rule — a return expression, a type
-		// and a construct all correspond range to range.
-		const left = marks.filter((mark) => mark.column === "0");
-		const right = marks.filter((mark) => mark.column === "1");
-		for (let index = 0; index < Math.min(left.length, right.length); index += 1) {
-			const a = left[index];
-			const b = right[index];
-			if (a === undefined || b === undefined) continue;
-			a.twin = { column: b.column, line: b.line, from: b.from, to: b.to };
-			b.twin = { column: a.column, line: a.line, from: a.from, to: a.to };
-		}
 		// A lane carries the RANGES it is about, so the board can underline the exact
 		// occurrence instead of washing the row. The signature lanes name rows and shared
 		// names; the ranges of those names come with the pair (`names.sites`), one per
@@ -210,6 +198,14 @@ const correspondencesOf = (pair, key = "connections") => {
 		// names that green status `differs`.
 		const tone = conn.tone === "diff" ? "differs" : "same";
 		if (segments !== null) {
+			// ONE RIBBON, ONLY ITS OWN RANGES. A segment covers its own rows, so its ribbon
+			// must carry ONLY the ranges written on those rows — and its twins WITHIN that
+			// segment. Copying the lane's whole flat mark list onto every ribbon let a hover
+			// on one row light the ranges of every other row in the bundle (the "hover
+			// lights the whole bundle" bug). `segmentMarksOf` filters per segment and pairs
+			// the segment's own left[k]↔right[k], so the shared plateau stays one wide block
+			// while each row's chain is exact.
+			const perSegment = segmentMarksOf(laneMarks, segments);
 			segments.forEach((segment, index) => {
 				// ONE LANE, ONE LABEL. Every ribbon of the lane carries the SAME label text,
 				// so no segment after the first is an anonymous thin ribbon.
@@ -220,10 +216,22 @@ const correspondencesOf = (pair, key = "connections") => {
 					{ column: "0", items: segment.left ?? [] },
 					{ column: "1", items: segment.right ?? [] },
 				].filter((end) => end.items.length > 0);
-				connections.push({ id, tone, label: conn.label, ends, marks: laneMarks });
+				connections.push({ id, tone, label: conn.label, ends, marks: perSegment[index] ?? [] });
 				for (const end of ends) for (const item of end.items) chosen.add(`${end.column}\u0000${item}`);
 			});
 			continue;
+		}
+		// ONE LANE, ONE RIBBON: the flat mark list IS this lane, so each range on the
+		// left pairs with the range on its right. This is not a structure-only rule — a
+		// return expression, a type and a construct all correspond range to range.
+		const left = marks.filter((mark) => mark.column === "0");
+		const right = marks.filter((mark) => mark.column === "1");
+		for (let index = 0; index < Math.min(left.length, right.length); index += 1) {
+			const a = left[index];
+			const b = right[index];
+			if (a === undefined || b === undefined) continue;
+			a.twin = { column: b.column, line: b.line, from: b.from, to: b.to };
+			b.twin = { column: a.column, line: a.line, from: a.from, to: a.to };
 		}
 		connections.push({
 			id: conn.connectionId,

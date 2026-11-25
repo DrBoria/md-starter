@@ -4,6 +4,7 @@ import type { Ribbon } from "./types.js";
 import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
 import type { RibbonColumnBox } from "./measure.js";
 import type { ToneApi } from "./hooks/tone.js";
+import type { GroupingMode } from "./grouping.js";
 
 /**
  * THE one description of a painted backdrop: what is drawn (ribbons over
@@ -26,4 +27,6 @@ export interface RibbonContext {
 	readonly hotRibbon: string | null;
 	/** Row keys lit by a hovered group header (column::id). */
 	readonly hotRows: ReadonlySet<string>;
+	/** Which grouping strategy the slot packer uses (default "runs"). */
+	readonly grouping?: GroupingMode;
 }

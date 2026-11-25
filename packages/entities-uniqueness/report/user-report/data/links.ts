@@ -21,42 +21,49 @@
 
 import { wordOf } from "./word";
 import { valuesLinks } from "./values";
-import { typesAgree } from "../../../matcher/type-key";
+import { factLinks, findKeyColon } from "@md-code/report-shared/fact-links";
+import type { FactSpec, SourceSpan } from "@md-code/report-shared/fact-links";
+import { pieceWord } from "@md-code/utils/evidence/display";
+import { stringSimilarity, typeSimilarity } from "@md-code/utils/similarity/type-similarity";
 
-// THE COLOR MODEL: a correspondence is a DUPLICATE — red, with the percent it
-// is a duplicate at. No percent = 100%. Green is reserved for a member that
-// exists on ONE side only (100% unique), drawn as a stub lane.
-const pctLabel = (word, degree) => (degree >= 1 ? word : `${word} · ${Math.round(degree * 100)}%`);
+// THE COLOR MODEL: a correspondence is a DUPLICATE — red, at the DEGREE the two
+// written facts actually overlap. 100% prints the bare word; a partial fact
+// prints its percent. The caption is generic TEXT — the law lives in
+// `pieceWord`, not in a table of fact kinds.
+const pctLabel = (word, degree) => pieceWord(word, degree, 1);
 
-// One link per member of a model. Shared members are red at their degree;
-// one-sided members are green stubs (the absent side's name simply does not
-// locate, so resolveLanes keeps one end). `line` is the declaration line the
-// parser reported (the view's anchor hint).
-const memberLinks = (model, kind, word, keyOf, degreeOf) => {
+// The facts a PROPERTY row pairs on. The name is one fact (identical by
+// construction once a row is shared), the type another (`same` = the decision's
+// semantic type agreement). Two facts = two ribbons on two ranges; a shared name
+// with a differing type paints 100% on the name and 50% on the TYPE text.
+const propertyFacts = (member): FactSpec[] => {
+	// A NAME is a fact like any other: its degree is the similarity of the two
+	// written names (an identical name naturally scores 1, a rename scores its
+	// overlap) — never a hardcoded 1 for the kind.
+	const nameDegree = member.shared ? stringSimilarity(member.left?.name ?? member.name, member.right?.name ?? member.name) : 1;
+	const facts: FactSpec[] = [{ fact: "property-name", anchor: "name", label: wordOf("properties", 1), degree: nameDegree, shared: member.shared }];
+	// The type is only a compared fact when BOTH sides declare the member; a
+	// one-sided property is already a unique stub on its name. Its degree is the
+	// graduated similarity of the two written types, not a fixed 0.5.
+	if (member.shared) facts.push({ fact: "property-type", anchor: "type", label: wordOf("property types", 1), degree: typeSimilarity(member.left?.type ?? "", member.right?.type ?? ""), shared: true });
+
+	return facts;
+};
+
+// One link per PROPERTY FACT, each anchored on the exact range the decision
+// compared: the name identifier and the written type after its colon.
+const propertyLinks = (model, spans: { left?: SourceSpan | null; right?: SourceSpan | null } = {}) => {
 	if (!model || !model.rows) return [];
 	const links = [];
 	for (const member of model.rows) {
 		const leftName = member.left?.name ?? member.name;
 		const rightName = member.right?.name ?? member.name;
 		if (!leftName || !rightName) continue;
-		const shared = member.shared === true;
-		links.push({
-			connectionId: `same:${kind}:${member.name}`,
-			label: shared ? pctLabel(word, degreeOf(member)) : word,
-			tone: shared ? "same" : "differs",
-			leftColumn: "0",
-			rightColumn: "1",
-			left: { name: leftName, key: keyOf && member.left ? keyOf(member.left) : leftName, ...(member.left?.line ? { line: member.left.line } : {}) },
-			right: { name: rightName, key: keyOf && member.right ? keyOf(member.right) : rightName, ...(member.right?.line ? { line: member.right.line } : {}) },
-		});
+		links.push(...factLinks({ name: member.name, left: member.left, right: member.right }, propertyFacts(member), spans));
 	}
 
 	return links;
 };
-
-// A property pairs on two facts: its name and its type. Name shared + type
-// shared = 100%; name shared + type differs = 50% — a partial duplicate, red.
-const propertyLinks = (model) => memberLinks(model, "property", wordOf("properties", 1), (p) => `${p?.name ?? ""}:${p?.type ?? ""}`, (m) => (m.same ? 1 : 0.5));
 
 // Methods: highlight the method NAME on its declaration line. A near-miss
 // rename (`fetchTicket` ↔ `fetchTirket`) is a partial duplicate at its edit
@@ -103,43 +110,108 @@ const returnTypeName = (returnType) => {
 	return match[match.length - 1];
 };
 
-const signaturePart = (m) => {
-	if (!m) return null;
-	const params = m.params ?? [];
-	if (params.length > 0) return params[0];
+const spanStart = (span): number => Number(span?.startLine ?? 1);
 
-	return returnTypeName(m.returnType);
+// The written TYPE range of one parameter: after the parameter's `:` on the
+// declaration line (or the next few lines of a wrapped signature). Located with
+// the shared colon locator, never by re-parsing the source here.
+const paramTypeRange = (paramName, typeText, line, span) => {
+	if (line == null || !span?.lines) return null;
+	const rel = Number(line) - spanStart(span);
+	if (!Number.isFinite(rel) || rel < 0 || rel >= span.lines.length) return null;
+	const at = findKeyColon(String(paramName ?? ""), span.lines, { line: rel, col: 0 });
+	if (!at) return null;
+	const text = span.lines[at.line] ?? "";
+	let from = at.col;
+	while (/\s/.test(text[from] ?? "")) from += 1;
+	const canonical = String(typeText ?? "").trim();
+	if (canonical) {
+		const hit = text.indexOf(canonical, from);
+		if (hit >= 0) return { line: spanStart(span) + at.line, from: hit, to: hit + canonical.length };
+	}
+	let to = from;
+	while (to < text.length && !/[,)]/.test(text[to] ?? "")) to += 1;
+
+	return to > from ? { line: spanStart(span) + at.line, from, to } : null;
 };
 
-// A signature's degree: the fraction of its shape facts (each parameter type
-// position + the return type) that agree. All agree = 100% (no percent shown).
-const signatureDegree = (row) => {
-	if (row.same) return 1;
-	const ta = row.left?.paramTypes ?? row.left?.params ?? [];
-	const tb = row.right?.paramTypes ?? row.right?.params ?? [];
-	const total = Math.max(ta.length, tb.length) + 1;
-	let hit = typesAgree(row.left?.returnType ?? "void", row.right?.returnType ?? "void") ? 1 : 0;
-	for (let i = 0; i < Math.min(ta.length, tb.length); i += 1) if (typesAgree(ta[i], tb[i])) hit += 1;
+// One parameter POSITION's end: the type range when written, otherwise the
+// parameter name (an inferred type still has a written anchor).
+const paramEnd = (side, fact) => {
+	if (!side) return null;
+	const paramName = String(side.params?.[fact.index] ?? "");
+	const typeText = String(side.paramTypes?.[fact.index] ?? "");
+	const range = paramTypeRange(paramName, typeText, side.line, side.span);
+	const name = range ? typeText || paramName : paramName;
+	if (!name) return null;
 
-	return hit / total;
+	return { name, key: `${side.key ?? "signature"}#param:${fact.index + 1}`, ...(range ? { line: range.line, from: range.from, to: range.to } : side.line != null ? { line: side.line } : {}) };
 };
 
-const signatureLinks = (model) => {
+// The RETURN TYPE end: the written text after the closing `)` when present,
+// otherwise the type's base identifier as a word anchor.
+const returnEnd = (side) => {
+	if (!side) return null;
+	const typeText = String(side.returnType ?? "");
+	const line = side.line;
+	if (line != null && typeText && typeText !== "void") {
+		const rel = Number(line) - spanStart(side.span);
+		if (side.span?.lines && rel >= 0 && rel < side.span.lines.length) {
+			const text = side.span.lines[rel] ?? "";
+			const close = text.lastIndexOf(")");
+			const at = text.indexOf(typeText, close >= 0 ? close : 0);
+			if (at >= 0) return { name: typeText, key: `${side.key ?? "signature"}#return`, line: spanStart(side.span) + rel, from: at, to: at + typeText.length };
+		}
+	}
+	const name = returnTypeName(typeText);
+	if (!name) return null;
+
+	return { name, key: `${side.key ?? "signature"}#return`, ...(line != null ? { line } : {}) };
+};
+
+// SIGNATURE = one ribbon PER PARAMETER POSITION (the matcher's own agreement
+// for that position, anchored on that parameter's type range both sides) plus
+// one ribbon for the return type. Each scored fact is its own ribbon, so a
+// 100% first parameter never carries the second parameter's percent.
+const signatureLinks = (model, spans: { left?: SourceSpan | null; right?: SourceSpan | null } = {}) => {
 	if (!model || !model.rows) return [];
 	const links = [];
 	for (const row of model.rows) {
-		const leftPart = signaturePart(row.left);
-		const rightPart = signaturePart(row.right);
-		if (!leftPart || !rightPart) continue;
-		links.push({
-			connectionId: `same:signature:${row.name}`,
-			label: pctLabel(wordOf("signatures", 1), signatureDegree(row)),
-			tone: "same",
-			leftColumn: "0",
-			rightColumn: "1",
-			left: { name: leftPart, key: row.left?.key ?? row.name, ...(row.left?.line ? { line: row.left.line } : {}) },
-			right: { name: rightPart, key: row.right?.key ?? row.name, ...(row.right?.line ? { line: row.right.line } : {}) },
-		});
+		const left = row.left ? { ...row.left, span: spans.left } : null;
+		const right = row.right ? { ...row.right, span: spans.right } : null;
+		const paramWord = wordOf("parameter types", 1);
+		for (const fact of row.paramFacts ?? []) {
+			if (!fact.leftPresent && !fact.rightPresent) continue;
+			const leftEnd = fact.leftPresent ? paramEnd(left, fact) : null;
+			const rightEnd = fact.rightPresent ? paramEnd(right, fact) : null;
+			if (!leftEnd && !rightEnd) continue;
+			const both = leftEnd !== null && rightEnd !== null;
+			const degree = fact.same ? 1 : typeSimilarity(fact.left ?? "", fact.right ?? "");
+			links.push({
+				connectionId: `same:signature:${row.name}:param:${fact.index + 1}`,
+				label: both ? pctLabel(paramWord, degree) : paramWord,
+				tone: both ? "same" : "differs",
+				leftColumn: "0",
+				rightColumn: "1",
+				left: leftEnd,
+				right: rightEnd,
+			});
+		}
+		const leftReturn = returnEnd(left);
+		const rightReturn = returnEnd(right);
+		if (leftReturn || rightReturn) {
+			const both = leftReturn !== null && rightReturn !== null;
+			const degree = row.returnSame ? 1 : typeSimilarity(left?.returnType ?? "", right?.returnType ?? "");
+			links.push({
+				connectionId: `same:signature:${row.name}:return`,
+				label: both ? pctLabel(wordOf("return types", 1), degree) : wordOf("return types", 1),
+				tone: both ? "same" : "differs",
+				leftColumn: "0",
+				rightColumn: "1",
+				left: leftReturn,
+				right: rightReturn,
+			});
+		}
 	}
 	// The entity names themselves (the declaration heads) — part of the signature.
 	if (model.name && model.name.hasEvidence) {
@@ -198,11 +270,13 @@ const inheritanceLinks = (model, leftEntity, rightEntity) => {
 };
 
 // All links per signal, keyed by the SIGNAL the tab selects. Values links need
-// the raw source spans to resolve each leaf's declaration line.
-const linksBySignal = (analysis, leftEntity, rightEntity, spans: { left?: any; right?: any } = {}) => ({
-	properties: propertyLinks(analysis.properties),
+// the raw source spans to resolve each leaf's declaration line; properties and
+// the per-position signature ribbons need them to anchor each fact on its exact
+// written range.
+const linksBySignal = (analysis, leftEntity, rightEntity, spans: { left?: SourceSpan | null; right?: SourceSpan | null } = {}) => ({
+	properties: propertyLinks(analysis.properties, spans),
 	methods: methodLinks(analysis.methods),
-	signature: signatureLinks(analysis.signature),
+	signature: signatureLinks(analysis.signature, spans),
 	values: valuesLinks(analysis.values, spans.left, spans.right),
 	inheritance: inheritanceLinks(analysis.inheritance, leftEntity, rightEntity),
 });

@@ -17,6 +17,10 @@ import { conf, loc, shortPath } from "../utils/format";
 // One page of the list at a time; the pager walks the rest (no hard cap).
 const PAGE_SIZE = 100;
 
+// EVERY finding is openable: a real pair, a cluster's representative pair
+// (`pairId`), or a detail view built from its members / two sides.
+const viewable = (finding) => Boolean(finding.hasPair || finding.pairId || finding.members?.length || finding.left || finding.right || finding.body);
+
 /** One pair at full size: a filterable list of findings beside the current diff. */
 export const PairScreen = ({ data, params }) => {
 	const [filter, setFilter] = useState("");
@@ -30,15 +34,16 @@ export const PairScreen = ({ data, params }) => {
 		return map;
 	}, [data.groups]);
 
-	// Findings with a two-column diff, plus a trash one-liner's own body. The
-	// per-cluster pair views stay reachable by link but do not flood the list.
-	const ordered = findings.filter((f) => (f.hasPair && !f.clusterPair) || f.code);
+	// EVERY finding is listed (it must be openable). A cluster row has no pair of
+	// its own — it opens its representative↔member pair; its per-member pair views
+	// stay reachable by link but do not flood the list.
+	const ordered = findings.filter((f) => viewable(f) && !f.clusterPair);
 	const visible = ordered.filter((f) => !filter || f.id.toLowerCase().includes(filter.toLowerCase()) || (f.left?.name ?? "").includes(filter) || (f.right?.name ?? "").includes(filter));
-	// A cluster row (id `cluster:…`) has no pair of its own — it opens its first
-	// representative↔member pair. A clusterPair id opens that member directly.
+	// A cluster row (id `cluster:…`) opens its first representative↔member pair; a
+	// dropped / member-only finding opens its own detail view.
 	const selected = findings.find((f) => f.id === params.id) ?? null;
 	const redirected = selected && !selected.hasPair && selected.pairId ? findings.find((f) => f.id === selected.pairId) ?? null : null;
-	const current = (selected && selected.hasPair ? selected : null) ?? redirected ?? ordered[0] ?? null;
+	const current = selected ? (selected.hasPair ? selected : redirected ?? selected) : ordered[0] ?? null;
 	const index = current ? visible.findIndex((f) => f.id === current.id) : -1;
 	const prev = index > 0 ? visible[index - 1] : null;
 	const next = index >= 0 && index < visible.length - 1 ? visible[index + 1] : null;
@@ -63,7 +68,7 @@ export const PairScreen = ({ data, params }) => {
 		<Layout>
 			<Panel>
 				<PanelHead>
-					<Title>Findings with a diff ({ordered.length})</Title>
+					<Title>Findings ({ordered.length})</Title>
 				</PanelHead>
 				<SearchBox value={filter} onChange={setFilter} placeholder="Filter by name or id…" />
 				<List>
@@ -94,9 +99,14 @@ export const PairScreen = ({ data, params }) => {
 						<Panel $accent={current.color ?? theme.color.accent}>
 							<PanelHead>
 								<Title>
-									{current.left?.name ?? "—"} <Subtle>vs</Subtle> {current.right?.name ?? "—"}
+									{current.left?.name ?? "—"} <Subtle>vs</Subtle> {current.right?.name ?? (current.members?.length ? `↔ ${current.members.length} members` : "—")}
 								</Title>
 								<Badge color={current.color ?? theme.color.accent}>{current.label ?? current.kind}</Badge>
+								{current.severityLabel ? (
+									<Badge color={current.severityColor} nowrap>
+										{current.severityLabel}
+									</Badge>
+								) : null}
 								<Badge color={theme.color.accent} nowrap>
 									{conf(current.confidence)}
 								</Badge>
@@ -135,12 +145,22 @@ export const PairScreen = ({ data, params }) => {
 							) : null}
 							{pairsByFinding.get(current.id) ? (
 								<Diff pair={pairsByFinding.get(current.id)} decision={current.decision} signals={data.signals} />
-							) : current.code ? (
+							) : current.body ? (
 								// A trash one-liner has no second side to diff. The board cannot draw a
 								// one-column ribbon, so the function body itself is the evidence here.
-								<pre style={{ margin: 0, padding: "8px 10px", background: theme.color.panelAlt, border: `1px solid ${theme.color.border}`, borderRadius: theme.radius.sm, overflow: "auto", fontSize: 12.5, fontFamily: theme.font.mono }}>{current.code}</pre>
+								<pre style={{ margin: 0, padding: "8px 10px", background: theme.color.panelAlt, border: `1px solid ${theme.color.border}`, borderRadius: theme.radius.sm, overflow: "auto", fontSize: 12.5, fontFamily: theme.font.mono }}>{current.body}</pre>
 							) : (
-								<Empty>No diff for this finding.</Empty>
+								<div style={{ padding: "8px 10px", background: theme.color.panelAlt, border: `1px solid ${theme.color.border}`, borderRadius: theme.radius.sm, fontSize: 12.5, color: theme.color.textDim }}>
+									{current.dropped ? (
+										<>
+											Filtered out by <strong>{current.dropped.filter ?? "filter"}</strong>: {current.dropped.reason ?? "a filter explained it away"}. The two sides are shown above.
+										</>
+									) : current.members?.length ? (
+										<>{current.members.length} member(s) — listed below.</>
+									) : (
+										<>This finding has no side-by-side diff.</>
+									)}
+								</div>
 							)}
 						</Panel>
 						{current.members?.length ? (

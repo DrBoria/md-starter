@@ -33,8 +33,10 @@ const ADJACENT = RIBBON.Adjacent;
 const GAP_HALF = RIBBON.GapHalf;
 /** Approximate monospace advance used to fit a caption to the corridor. */
 const CHAR_W = RIBBON.CharWidth;
-/** Caption baseline inside its own slot (see `RIBBON.CaptionBaseline`). */
-const CAPTION_BASELINE = RIBBON.CaptionBaseline;
+/** Caption glyph ascent inside its own slot (see `RIBBON.CaptionBaseline`). */
+const CAPTION_ASCENT = RIBBON.CaptionBaseline;
+/** Caption glyph descent (see `RIBBON.CaptionDescent`). */
+const CAPTION_DESCENT = RIBBON.CaptionDescent;
 /** The band thickness of one lane, before any slot packing shrinks it. */
 const thicknessOf = (label: string | null, gapEnded: boolean, rowHeight: number): number => {
 	// A LABELED gap lane still carries a caption: its slot must fit the glyph
@@ -223,17 +225,23 @@ const captionOf = (ends: readonly MeasuredEnd[], ctx: PairContext, label: string
 	const readable = label !== null;
 	const fitted: { text: string; title?: string } = readable ? fitCaption(label, width) : { text: "" };
 	const make = (x: number, y: number): RibbonCaption => ({ x, y, maxWidth: width, text: fitted.text, ...(fitted.title === undefined ? {} : { title: fitted.title }) });
+	/** The baseline that vertically centres the caption in `box`: the glyph box's
+	 *  centre is the slot centre, and the baseline sits `(ascent − descent) / 2`
+	 *  below it. For a 16px slot that is the old top+11 baseline; for a TALL shared
+	 *  plateau it keeps the text in the middle, not at the top edge. */
+	const centredY = (box: Box): number => round((box.top + box.bottom) / 2 + (CAPTION_ASCENT - CAPTION_DESCENT) / 2);
 	if (ends.length === 2) {
 		const waist = waistOf(input);
-		// Slot-relative baseline: the caption rides INSIDE its own band, never
-		// into the neighbour's slot. The band top is nodeY - half; the 10px
-		// glyph box (ascent ~10, descent ~3) starts one px below it.
+		// CENTRED IN THE SLOT: the caption's glyph box is centred on the band's
+		// midline, so a TALL shared plateau (a bundle spanning several rows) reads
+		// from its middle, not from its top edge. The band is the waist's own band;
+		// its centre is `waist.nodeY`.
 		const top = round(waist.nodeY - waist.half);
 		const box = { top, bottom: round(waist.nodeY + waist.half), left: round(input.ax), right: round(input.bx) };
-		return { caption: readable ? make(waist.midX, round(top + CAPTION_BASELINE)) : null, box };
+		return { caption: readable ? make(waist.midX, centredY(box)) : null, box };
 	}
 	const box = { top: Math.min(first.box.top, second.box.top), bottom: Math.max(first.box.bottom, second.box.bottom), left: round(input.ax), right: round(input.bx) };
-	return { caption: readable ? make(round((input.ax + input.bx) / 2), round(Math.min(first.box.top, second.box.top) + RIBBON.NCaptionOffset)) : null, box };
+	return { caption: readable ? make(round((input.ax + input.bx) / 2), centredY(box)) : null, box };
 };
 
 /** Every connector of a measured ribbon, neighbouring end to neighbouring end. */
@@ -328,7 +336,9 @@ const synthesizeGapEnd = (lone: MeasuredEnd, columns: readonly RibbonColumnBox[]
 const centreY = (box: Box): number => (box.top + box.bottom) / 2;
 
 /** The lane's natural vertical facts: its centre (the gap Y for a gap lane,
- *  else the midpoint of its outer ends), its end span, and its band thickness. */
+ *  else the midpoint of its outer ends), its end span, and its band thickness.
+ *  `spans` keeps the REAL rows per column (a synthetic gap tip is excluded) so
+ *  grouping and the shared plateau only ever read boxes a reader can see. */
 const naturalOf = (ends: readonly MeasuredEnd[], thickness: number): RibbonNatural => {
 	const boxes = ends.map((e) => e.box).filter((b): b is Box => b !== null);
 	const top = round(Math.min(...boxes.map((b) => b.top)));
@@ -344,8 +354,12 @@ const naturalOf = (ends: readonly MeasuredEnd[], thickness: number): RibbonNatur
 	// A gap lane packs next to the block it hugs (its `hug` midpoint), while its
 	// plateau centre stays at the gap Y. Ordinary lanes hug themselves.
 	const hug = ends.find((e) => e.hug !== undefined)?.hug ?? center;
-	return { center, top, bottom, thickness, hug };
+	const spans = ends
+		.filter((e): e is MeasuredEnd & { box: Box } => !e.gap && e.box !== null)
+		.map((e) => ({ column: e.column, top: round(e.box.top), bottom: round(e.box.bottom) }));
+	return { center, top, bottom, thickness, hug, spans };
 };
+
 
 /**
  * Measure one ribbon. Returns null when NO end is on screen. Two or more ends

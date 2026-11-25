@@ -125,6 +125,10 @@ const build = (leftCandidate, rightCandidate) => {
 		rightPresent: facts.returnType.rightPresent,
 		present: facts.returnType.present,
 		same: facts.returnType.same,
+		// The matcher's DEEP coefficient (1 exact, 0.5 weak `any`/`unknown`, 0
+		// different). The return-type ribbon prints exactly this degree — never a
+		// hardcoded 1 borrowed from the shared/unique kind.
+		degree: facts.returnType.cmp,
 	};
 
 	return { left, right, params, names, returnValues, returnType };

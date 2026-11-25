@@ -102,10 +102,11 @@ describe("board bounds come from the VISIBLE ROWS, not the column pane", () => {
 	});
 });
 
-describe("W2R-contain: the scene's painted extent CONTAINS a grown band (10 labeled lanes / 5 rows)", () => {
-	// The scene reports the board's painted extent (rows ∪ allocated slots). The
-	// surface sizes the frame to it, so a caption below the last row is INSIDE
-	// the grown board and nothing ever paints above the first row.
+describe("W1a-contain: the scene's painted extent NEVER exceeds the real rows (10 labeled lanes / 5 rows)", () => {
+	// The band is the rows' own extent and never grows: the one fit law keeps
+	// the first k captions readable and degrades the overflow to thin lanes.
+	// The painted extent therefore never exceeds the code's own content — a
+	// synced scroll can never detach a ribbon from its rows.
 	const FIVE = 5;
 	const BROW = 18;
 	const FIRST = 100;
@@ -133,11 +134,15 @@ describe("W2R-contain: the scene's painted extent CONTAINS a grown band (10 labe
 		for (const p of scene.measured) expect(p.slot.top).toBeGreaterThanOrEqual(FIRST);
 	});
 
-	it("extent.bottom contains every caption and grows below the last row", () => {
-		const lastCaptionBottom = Math.max(...scene.measured.map((p) => p.shape.caption!.y + 3));
-		expect(scene.extent!.bottom).toBeGreaterThan(LAST_ROW_BOTTOM);
-		expect(scene.extent!.bottom).toBeGreaterThanOrEqual(lastCaptionBottom);
-		for (const p of scene.measured) expect(p.slot.bottom).toBeLessThanOrEqual(scene.extent!.bottom);
+	it("extent.bottom NEVER exceeds the last row; every caption rides inside the rows", () => {
+		expect(scene.extent!.bottom).toBeLessThanOrEqual(LAST_ROW_BOTTOM);
+		for (const p of scene.measured) {
+			expect(p.slot.bottom).toBeLessThanOrEqual(LAST_ROW_BOTTOM);
+			if (p.shape.caption !== null) expect(p.shape.caption.y + 3).toBeLessThanOrEqual(LAST_ROW_BOTTOM);
+		}
+		const captioned = scene.measured.filter((p) => p.shape.caption !== null);
+		expect(captioned.length).toBeGreaterThan(0);
+		expect(captioned.length).toBeLessThan(scene.measured.length);
 	});
 });
 

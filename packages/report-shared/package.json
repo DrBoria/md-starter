@@ -11,10 +11,12 @@
     "./pair-theme": "./src/pair/theme.ts",
     "./syntax": "./src/syntax.ts",
     "./tones": "./src/tones.ts",
-    "./findings-filter": "./src/findings-filter.ts"
+    "./findings-filter": "./src/findings-filter.ts",
+    "./fact-links": "./fact-links.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test tests/*.test.ts"
   },
   "dependencies": {
     "@md/styles": "workspace:*"

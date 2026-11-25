@@ -13,9 +13,12 @@ const build = (left, right, signal) => {
 		for (const row of detail.rows ?? []) {
 			rows.push({
 				tag: detail.tag,
+				// The property NAME and each side's VALUE are separate facts: the
+				// board draws a name ribbon and a value ribbon on their own ranges.
+				prop: row.prop,
 				name: row.prop,
-				left: row.left === null ? null : { name: `${row.prop}: ${row.left}` },
-				right: row.right === null ? null : { name: `${row.prop}: ${row.right}` },
+				left: row.left === null ? null : { name: `${row.prop}: ${row.left}`, value: row.left },
+				right: row.right === null ? null : { name: `${row.prop}: ${row.right}`, value: row.right },
 				shared: row.left !== null && row.right !== null,
 				same: row.same,
 			});

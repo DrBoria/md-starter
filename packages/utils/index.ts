@@ -1,4 +1,11 @@
 export * from './evidence/index.js';
+export {
+    normalizeTypeString,
+    typeTokens,
+    tokenDice,
+    typeSimilarity,
+    stringSimilarity,
+} from './similarity/index.js';
 export { getDateFromNow } from './date/index.js';
 export { debounce } from './debounce.js';
 export { withPagination } from './withPagination.js';

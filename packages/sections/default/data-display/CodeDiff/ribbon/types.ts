@@ -63,6 +63,15 @@ export interface RibbonSwept {
 	readonly bottom: number;
 }
 
+/** A lane's vertical extent on ONE column, counting only its REAL rows (a
+ *  synthetic gap tip is not a row). Two lanes share a plateau only when these
+ *  spans are adjacent on EVERY shared column. */
+export interface RibbonSpan {
+	readonly column: string;
+	readonly top: number;
+	readonly bottom: number;
+}
+
 /** A lane's natural vertical facts, INDEPENDENT of any allocation: where its
  *  plateau wants to sit (`center`), the span its two ends cover, and how thick
  *  its band is (a label needs room, a red lane is thin, a gap stub hairline). */
@@ -80,7 +89,11 @@ export interface RibbonNatural {
 	readonly bottom: number;
 	/** The band thickness (label / red / gap). */
 	readonly thickness: number;
+	/** The lane's REAL rows per column (synthetic gap tips excluded). This is
+	 *  what grouping reads: a shared plateau may only hug real, adjacent rows. */
+	readonly spans: readonly RibbonSpan[];
 }
+
 
 /** A caption: its anchor, the corridor it must stay inside, and the fitted
  *  text. `title` carries the full label when `text` is truncated. */
