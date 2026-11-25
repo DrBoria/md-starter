@@ -25,7 +25,7 @@ interface CollectOptions {
 	candidates?: Candidate[];
 }
 
-const collectFileFacts = (sf: SourceFile, options: CollectOptions): FileFacts => {
+const buildFileFacts = (sf: SourceFile, options: CollectOptions): FileFacts => {
 	const { rel, repoFiles, aliases, repoRoot, candidates } = options;
 	// The import map is rebuilt here because reads are a FILE fact, not a
 	// per-candidate one: a read is a property of the file's surface.
@@ -50,6 +50,27 @@ const collectFileFacts = (sf: SourceFile, options: CollectOptions): FileFacts =>
 		candidates: candidates ?? [],
 		entities: [...new Set((candidates ?? []).map((c) => c.entity).filter((r): r is string => Boolean(r)))],
 	};
+};
+
+// The facts of a file are the same every time it is read in a run: the source is
+// parsed once, `repoFiles`/`aliases`/`repoRoot` describe the SAME repo. A run
+// reads a file's facts in several places (the linted file's pipeline and the
+// project-wide index, for instance), so they are computed once per SourceFile
+// and handed out as a shallow copy — a consumer may attach `entities` to the
+// file's fact object without touching the cached one. Guarded by the file's
+// current text: an overwritten SourceFile has different facts.
+const FILE_FACTS = new WeakMap<SourceFile, { text: string; facts: FileFacts }>();
+const collectFileFacts = (sf: SourceFile, options: CollectOptions): FileFacts => {
+	// A caller that hands real `candidates` derives `entities` from them, so that
+	// result is its own and is not cached.
+	if (options.candidates?.length) return buildFileFacts(sf, options);
+	const text = sf.getFullText();
+	const cached = FILE_FACTS.get(sf);
+	if (cached && cached.text === text) return { ...cached.facts };
+	const facts = buildFileFacts(sf, options);
+	FILE_FACTS.set(sf, { text, facts });
+
+	return { ...facts };
 };
 
 export { collectFileFacts };

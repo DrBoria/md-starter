@@ -18,7 +18,7 @@
 //                 relations those actions form are produced in entities/kinds.js.
 
 import { Node, type SourceFile } from "ts-morph";
-import { SK, isFunctionNode, isClassNode, linesOf, isExported, isMutable } from "./tree";
+import { SK, isFunctionNode, isClassNode, linesOf, isExported, isMutable, fileDescendants } from "./tree";
 import { createTsProject, loadSourceFile, importNameModules, collectFileFacts, repoRelative } from "./file";
 import { callsFact } from "./calls";
 import { returnsFact, parametersFact, nameOf, nearestFunction } from "./functions";
@@ -104,16 +104,39 @@ const isCandidateNode = (n: Node): boolean => {
 
 // One declaration's facts: a class/type/enum adds only what its syntax has;
 // everything else answers the generic candidate questions.
-const declarationCandidate = (n: Node, ctx: CandidateCtx): Candidate => {
-	if (Node.isClassDeclaration(n) || Node.isClassExpression(n)) return classFact(n, collectCandidateFacts(n, ctx));
-	if (isEnumNode(n)) return { ...enumFact(n, ctx.rel ?? ""), ...usageOf(n, ctx.sf, ctx.repoRoot, ctx.usage) };
-	if (isTypeNode(n)) return { ...typeFact(n, ctx.rel ?? ""), ...usageOf(n, ctx.sf, ctx.repoRoot, ctx.usage) };
-	const facts = collectCandidateFacts(n, ctx);
-	// An export assignment has no name node; the file's default export is
-	// what a reader (and an import map) calls it.
-	if (n.getKind() === SK.ExportAssignment && !facts.name) facts.name = "default";
+//
+// The facts WITHOUT the checker's `references`/`implementations` are the same
+// every time a file is walked, and a run walks the same file in several places
+// (the linted file's pipeline, the project-wide entity index, the depth walk).
+// So they are computed once per node and shared; the usage answer — the
+// expensive, project-wide one — is layered only where a caller actually asks
+// for it.
+const BASE_CANDIDATE = new WeakMap<Node, Candidate>();
 
-	return facts;
+const declarationCandidate = (n: Node, ctx: CandidateCtx): Candidate => {
+	let base = BASE_CANDIDATE.get(n);
+	if (!base) {
+		// The facts WITHOUT the checker's `references`/`implementations`: those are
+		// the same every time a file is walked, and a run walks the same file in
+		// several places (the linted file's pipeline, the project-wide entity index,
+		// the depth walk). Usage is layered below only where a caller asks for it.
+		const bare: CandidateCtx = { ...ctx, usage: false };
+		const rel = ctx.rel ?? "";
+		if (Node.isClassDeclaration(n) || Node.isClassExpression(n)) base = classFact(n, collectCandidateFacts(n, bare));
+		else if (isEnumNode(n)) base = { ...enumFact(n, rel), ...usageOf(n, ctx.sf, ctx.repoRoot, false) };
+		else if (isTypeNode(n)) base = { ...typeFact(n, rel), ...usageOf(n, ctx.sf, ctx.repoRoot, false) };
+		else base = collectCandidateFacts(n, bare);
+		// An export assignment has no name node; the file's default export is
+		// what a reader (and an import map) calls it.
+		if (n.getKind() === SK.ExportAssignment && !base.name) base.name = "default";
+		BASE_CANDIDATE.set(n, base);
+	}
+	// A fresh top-level object per call: the pipeline and the facets attach fields
+	// (`framework`, `css`, `chain`, `file`) to the candidate they were handed, so
+	// two consumers must never share the mutable shell — only its facts are one.
+	if (!ctx.usage) return { ...base };
+
+	return { ...base, ...usageOf(n, ctx.sf, ctx.repoRoot, true) };
 };
 
 // Every classification candidate in the file (function-like nodes, variable
@@ -128,12 +151,13 @@ const declarationCandidate = (n: Node, ctx: CandidateCtx): Candidate => {
 const collectCandidates = (...args: [sf: SourceFile, importMap: ImportMap, rel: string | null, repoRoot: string, opts?: { usage?: boolean }]): Candidate[] => {
 	const [sf, importMap, rel, repoRoot, opts] = args;
 	const ctx: CandidateCtx = { sf, importMap, rel, repoRoot, usage: opts?.usage !== false };
-	const declarations = sf
-		.getDescendants()
+	const declarations = fileDescendants(sf)
 		.filter(isCandidateNode)
 		.map((n) => declarationCandidate(n, ctx));
 
-	return [...declarations, ...commentsOf(sf, rel)].sort((a, b) => (a.lines?.[0] ?? 0) - (b.lines?.[0] ?? 0));
+	const comments = commentsOf(sf, rel);
+
+	return [...declarations, ...comments].sort((a, b) => (a.lines?.[0] ?? 0) - (b.lines?.[0] ?? 0));
 };
 
 export { createTsProject, loadSourceFile, importNameModules, collectFileFacts, collectCandidates };

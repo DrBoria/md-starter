@@ -66,7 +66,11 @@ const entitiesOfFile = (rel: string, ctx: SimilarScan): string[] =>
 			const abs = path.join(ctx.repoRoot, file);
 			const sf = loadSourceFile(ctx.project, abs, fs.readFileSync(abs, "utf8"));
 			const importMap = importNameModules(sf, ctx.repoRoot, ctx.aliases ?? {}, ctx.repoFiles);
-			const candidates = collectCandidates(sf, importMap, file, ctx.repoRoot);
+			// Which entity a piece IS is a classification question; the checker's
+			// project-wide `references` answer is not read here, so it is not asked
+			// for — this pass runs over a whole folder and would otherwise pay the
+			// heaviest fact for every file in it.
+			const candidates = collectCandidates(sf, importMap, file, ctx.repoRoot, { usage: false });
 
 			return classifyEntities(candidates, ctx.arch?.entities ?? {}, ctx.arch).present;
 		},
