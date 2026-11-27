@@ -1,6 +1,6 @@
 "use strict";
 
-import { KIND, SIDE, TIER } from "../../../constants";
+import { KIND, SIDE, TIER } from "@md-code/utils-uniqueness/constants.js";
 
 // Grouping utilities BY SIMILARITY — the page's main axis.
 //
@@ -45,8 +45,13 @@ const buildGroups = (findings) => {
 			groups.set(key, {
 				id: key,
 				kind: finding.kind,
-				name: finding.kind === KIND.Missing ? finding.id.split(":").slice(1).join(":").split("#")[0] : `${finding.right?.name ?? "—"}`,
-				canonical: finding.right ? { name: finding.right.name, path: finding.right.path, line: finding.right.line } : null,
+				name:
+					finding.kind === KIND.Missing
+						? finding.id.split(":").slice(1).join(":").split("#")[0]
+						: `${finding.right?.name ?? "—"}`,
+				canonical: finding.right
+					? { name: finding.right.name, path: finding.right.path, line: finding.right.line }
+					: null,
 				members: [],
 				findingIds: [],
 			});
@@ -91,7 +96,9 @@ const buildGroups = (findings) => {
 		};
 	});
 
-	return list.sort((a, b) => (b.maxConfidence ?? 0) - (a.maxConfidence ?? 0) || b.count - a.count || a.name.localeCompare(b.name));
+	return list.sort(
+		(a, b) => (b.maxConfidence ?? 0) - (a.maxConfidence ?? 0) || b.count - a.count || a.name.localeCompare(b.name),
+	);
 };
 
-export {  buildGroups, groupKey  };
+export { buildGroups, groupKey };

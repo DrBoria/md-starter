@@ -10,7 +10,11 @@
  */
 import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types.js";
 import type { Row, RowId } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { Ribbon, RibbonEnd, RibbonTextAnchor } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
+import type {
+	Ribbon,
+	RibbonEnd,
+	RibbonTextAnchor,
+} from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
 
 export interface LegacyItem {
 	readonly id: RowId;
@@ -38,7 +42,9 @@ export interface LegacyEnd extends Partial<RibbonEnd> {
 export interface LegacyConnection extends Omit<Ribbon, "ends" | "anchors"> {
 	readonly ends: readonly LegacyEnd[];
 	/** Legacy `marks` (with `twin`) or new-shape `anchors` (with `duplicate`). */
-	readonly marks?: readonly (RibbonTextAnchor & { twin?: { column: string; line: string; from: number; to: number } })[];
+	readonly marks?: readonly (RibbonTextAnchor & {
+		twin?: { column: string; line: string; from: number; to: number };
+	})[];
 	readonly anchors?: readonly RibbonTextAnchor[];
 }
 export interface LegacyBlock {
@@ -65,8 +71,10 @@ export const adaptLegacyBoard = (board: LegacyBoard): AdaptedBoard => {
 	// the whole group on hover (the new Row.group behaviour).
 	const groupOf = new Map<string, { group: string; header: boolean }>();
 	for (const block of board.blocks ?? []) {
-		for (const end of block.parent) for (const id of end.items) groupOf.set(`${end.column}::${String(id)}`, { group: block.id, header: true });
-		for (const end of block.members ?? []) for (const id of end.items) groupOf.set(`${end.column}::${String(id)}`, { group: block.id, header: false });
+		for (const end of block.parent)
+			for (const id of end.items) groupOf.set(`${end.column}::${String(id)}`, { group: block.id, header: true });
+		for (const end of block.members ?? [])
+			for (const id of end.items) groupOf.set(`${end.column}::${String(id)}`, { group: block.id, header: false });
 	}
 
 	const columns: Column[] = board.columns.map((column) => ({
@@ -98,13 +106,32 @@ export const adaptLegacyBoard = (board: LegacyBoard): AdaptedBoard => {
 	const ribbons: Ribbon[] = (board.connections ?? []).map((connection) => {
 		// Accept BOTH shapes: legacy `ends.items` and new `ends.rows` (resolveLanes
 		// already emits the new shape, so a domain that uses it passes through intact).
-		const ends: RibbonEnd[] = (connection.ends ?? []).map((end) => ({ column: end.column, rows: end.rows ?? end.items ?? [], ...(end.gap === undefined ? {} : { gap: end.gap }) }));
-		const source: readonly (RibbonTextAnchor & { twin?: { column: string; line: string; from: number; to: number } })[] = connection.anchors ?? connection.marks ?? [];
+		const ends: RibbonEnd[] = (connection.ends ?? []).map((end) => ({
+			column: end.column,
+			rows: end.rows ?? end.items ?? [],
+			...(end.gap === undefined ? {} : { gap: end.gap }),
+		}));
+		const source: readonly (RibbonTextAnchor & {
+			twin?: { column: string; line: string; from: number; to: number };
+		})[] = connection.anchors ?? connection.marks ?? [];
 		const anchors: RibbonTextAnchor[] = source.map((mark) => {
 			const dup = mark.duplicate ?? mark.twin;
-			return { column: mark.column, line: mark.line, from: mark.from, to: mark.to, ...(mark.ink === undefined ? {} : { ink: mark.ink }), ...(dup === undefined ? {} : { duplicate: dup }) };
+			return {
+				column: mark.column,
+				line: mark.line,
+				from: mark.from,
+				to: mark.to,
+				...(mark.ink === undefined ? {} : { ink: mark.ink }),
+				...(dup === undefined ? {} : { duplicate: dup }),
+			};
 		});
-		return { id: connection.id, ...(connection.tone === undefined ? {} : { tone: connection.tone }), ...(connection.label === undefined ? {} : { label: connection.label }), ends, ...(anchors.length === 0 ? {} : { anchors }) };
+		return {
+			id: connection.id,
+			...(connection.tone === undefined ? {} : { tone: connection.tone }),
+			...(connection.label === undefined ? {} : { label: connection.label }),
+			ends,
+			...(anchors.length === 0 ? {} : { anchors }),
+		};
 	});
 
 	return { columns, ribbons };

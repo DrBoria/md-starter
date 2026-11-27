@@ -58,7 +58,10 @@ const DEFAULT_TUNING = {
 
 	// values matcher: a value tree smaller than this many nodes is not
 	// discriminating evidence (a lone `{}` or scalar is not a "same values" fact).
-	values: { minTreeNodes: 3 },
+	// `runDecay` is how much of a matched leaf a REPEAT of the same form keeps: the
+	// k-th identical adjacent leaf is worth `runDecay^k` of the first, so a pile of
+	// repeated leaves is one habit rather than that many independent values.
+	values: { minTreeNodes: 3, runDecay: 0.5 },
 
 	// clusterer
 	cluster: { linkFloor: 0.7 },

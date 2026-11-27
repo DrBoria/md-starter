@@ -15,10 +15,10 @@
 //
 // A new kind of finding is one entry here — not a sentence in five files.
 
-import { PHRASES, fill } from "../vocabulary/phrases";
-import { MESSAGES } from "../vocabulary/messages";
-import { kindOf } from "../vocabulary/labels";
-import { CODE, KIND } from "../../../constants";
+import { PHRASES, fill } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/phrases.js";
+import { MESSAGES } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/messages.js";
+import { kindOf } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/labels.js";
+import { CODE, KIND } from "@md-code/utils-uniqueness/constants.js";
 
 // `kind` is the finding class the code belongs to (it decides the colour and the
 // grouping in both reports). `sentence` turns parameters into the one wording.
@@ -48,6 +48,9 @@ const CODES = {
 	[CODE.OptionInvalid]: { kind: null, sentence: (p) => fill(MESSAGES.optionInvalid, p) },
 	[CODE.UnknownArgument]: { kind: null, sentence: (p) => fill(MESSAGES.unknownArgument, p) },
 	[CODE.NoScanRoots]: { kind: null, sentence: () => MESSAGES.noScanRoots },
+	[CODE.RootsMissing]: { kind: null, sentence: (p) => fill(MESSAGES.rootsMissing, p) },
+	[CODE.NoFilesFound]: { kind: null, sentence: (p) => fill(MESSAGES.noFilesFound, p) },
+	[CODE.RepoRootConflict]: { kind: null, sentence: (p) => fill(MESSAGES.repoRootConflict, p) },
 	[CODE.CatalogStale]: { kind: null, sentence: (p) => fill(MESSAGES.catalogStale, p) },
 	[CODE.ConfigUnreadable]: { kind: null, sentence: (p) => fill(MESSAGES.configUnreadable, p) },
 	[CODE.ParseFailed]: { kind: null, sentence: (p) => fill(MESSAGES.parseFailed, p) },
@@ -55,6 +58,8 @@ const CODES = {
 	[CODE.NoticeDetail]: { kind: null, sentence: (p) => fill(MESSAGES.noticeDetail, p) },
 	[CODE.CatalogWriteFailed]: { kind: null, sentence: (p) => fill(MESSAGES.catalogWriteFailed, p) },
 	[CODE.CatalogBudget]: { kind: null, sentence: () => MESSAGES.catalogBudget },
+	[CODE.IndexWriteFailed]: { kind: null, sentence: (p) => fill(MESSAGES.indexWriteFailed, p) },
+	[CODE.IndexCompactionDeferred]: { kind: null, sentence: (p) => fill(MESSAGES.indexCompactionDeferred, p) },
 	[CODE.LibRegistryUnavailable]: { kind: null, sentence: (p) => fill(MESSAGES.libRegistryUnavailable, p) },
 	[CODE.LibRegistryBudget]: { kind: null, sentence: () => MESSAGES.libRegistryBudget },
 	[CODE.Crash]: { kind: null, sentence: (p) => fill(MESSAGES.crash, p) },
@@ -74,4 +79,4 @@ const kindOfCode = (code) => CODES[code]?.kind ?? null;
 // The finding class for a code, with the shared label/colour of that class.
 const metaOfCode = (code) => kindOf(kindOfCode(code) ?? KIND.Similar);
 
-export {  CODES, render, kindOfCode, metaOfCode  };
+export { CODES, render, kindOfCode, metaOfCode };

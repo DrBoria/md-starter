@@ -1,68 +1,152 @@
-# Utils — pure helpers and the single React hook
+# Utils — a catalogue of independent primitives
 
-> Small, framework-free helpers (date arithmetic, deep merge, text transforms,
-> debounce, pagination) plus one React hook (`useIsMobile`). All utilities are
-> consumed through subpath exports, so a consumer only pays for what it imports.
+`@md-code/utils` is a small lodash: every function here is a **generic primitive**
+that would work unchanged in any other project. A folder is one kind of work
+(numbers, evidence, lists, text, …), its subpath is the way to import it, and no
+folder needs its neighbours — importing `@md-code/utils/math` never pulls the
+`evidence` code, and nothing here imports React, another `@md/*` package or a
+`node:` module outside `./node`.
 
-The repo-root `architecture.yaml` treats `packages/utils` as an engine-free
-library: nothing in it may import another `@md/*` package or a UI library, and
-only the hooks subpath may touch React.
+**What does not live here: any policy.** No thresholds, no weights, no decay
+defaults, no dictionaries of a product's words, no notion of a "finding", a
+"duplicate" or a "rule". Those are decisions of the consumer, made declaratively
+in the consumer's own module on top of these primitives — `@md-code/utils`
+answers "how much of `matched` out of `total`", the consumer answers "and is 0.8
+enough to call it a match".
+
+```
+packages/utils
+├── index.ts            legacy single entry (kept for existing imports)
+├── math/               clamp01 saturate ratio atLeast
+├── evidence/           Observation, combine, weigh, runIndices, runDiscount, runPieces, effectiveMass
+├── format/             percent, shareLabel
+├── collection/         countBy, uniqueSorted, page (+ withPagination)
+├── text/               splitWords, titleCase, offsetAfterKey, case helpers
+├── function/           debounce
+├── date/               getDateFromNow
+├── mapping/            mergeDeep, isObject
+├── similarity/         typeSimilarity, stringSimilarity (+ their pieces)
+├── algos/              hash32, inverted index, containment join, union-find, pair table, staged bound
+└── node/               filesystem walking, JSON lines, index cache, logger
+```
 
 ---
 
-## 1. Public surface
+## math — `@md-code/utils/math`
 
-| Subpath | Exports | React? | Notes |
-| --- | --- | --- | --- |
-| `@md-code/utils` | barrel of everything below | ⚠️ re-exports `useIsMobile` | Safe: tree-shaken, see §4 |
-| `@md-code/utils/date` | `getDateFromNow` | no | Pure ms arithmetic — no `moment` |
-| `@md-code/utils/mapping` | `mergeDeep`, `isObject` | no | Pure |
-| `@md-code/utils/mapping/mergeDeep` | `mergeDeep` (direct module) | no | For the narrowest possible import |
-| `@md-code/utils/text` | `lowerCaseFirstLetter`, `toKebabCase`, `toPlural`, `toReadablePascalCase`, `transformPathToReadableFormat`, `transformToReadableFormat`, `upperCaseFirstLetter` | no | Pure string helpers |
-| `@md-code/utils/debounce` | `debounce` | no | Pure timer wrapper |
-| `@md-code/utils/withPagination` | `withPagination` | no | Pure |
-| `@md-code/utils/hooks` | `useIsMobile` | **yes** (`react`) | The only React entry point |
+| Function | Meaning |
+| --- | --- |
+| `clamp01(value: number): number` | `value` forced into `[0, 1]`. |
+| `saturate(count: number, weight: number): number` | `1 - (1 - clamp01(weight)) ** max(0, count)` — many small pieces add up, never past 1. |
+| `ratio(matched: number, total: number): number` | `matched / total` clamped to `[0, 1]`; `0` when `total <= 0`. |
+| `atLeast(value: number, min: number): boolean` | `value >= min`, read as a gate. |
 
-**Rule of thumb:** if you do not need `useIsMobile`, import a subpath. If you do,
-prefer `@md-code/utils/hooks` so the React dependency is explicit at the call site.
+## evidence — `@md-code/utils/evidence`
+
+The arithmetic of observed items. **No default decay lives here**: every call
+takes the decay from the caller.
 
 ```ts
-import { debounce } from '@md-code/utils/debounce';
-import { mergeDeep } from '@md-code/utils/mapping';
-import { getDateFromNow } from '@md-code/utils/date';
-import { useIsMobile } from '@md-code/utils/hooks'; // the only React import
+type Observation = number | { position: number; form: string | null };
 ```
 
-## 2. Dependencies
+| Function | Meaning |
+| --- | --- |
+| `combine(values: readonly number[]): number` | Independent pieces as one: `1 - Π(1 - v)`. |
+| `weigh(value: number, weight: number, groups: number): number` | `value` shared by `weight` groups. |
+| `runIndices(observations: readonly Observation[]): readonly number[]` | Position of each item inside a run of items with the same `form`. |
+| `runDiscount(index: number, decay: number): number` | `decay ** max(0, index)` — what the k-th repeat keeps. |
+| `runPieces(observations, weight: number, decay: number): number[]` | One piece per observed item, repeats discounted. |
+| `effectiveMass(observations, decay: number): number` | Σ of the discounts: how much distinct evidence a list is worth. |
 
-- `dependencies`: none — the package ships no runtime dependency.
-- `peerDependencies`: `react: ">=18 <20"` (required only by `./hooks`).
-  `styled-components` is intentionally **not** a peer: no source file imports
-  it. Consumers installing `@md-code/utils` for pure helpers need only React when
-  they use the hook.
-- `sideEffects: false` — every module is side-effect free; bundlers may drop
-  unused subpaths and unused barrel re-exports.
+## format — `@md-code/utils/format`
 
-## 3. Build
+| Function | Meaning |
+| --- | --- |
+| `percent(value: number, rule?: PercentRule): string` | A `[0, 1]` share as whole percent (`0.8666` → `"87"`). `PercentRule = { cap?: number; decimalsFrom?: number }` caps the shown value and switches to one decimal from a threshold. |
+| `shareLabel(word: string, share: number, asPercent: (share: number) => string): string` | `word` alone at a full share, else `` `${word} · ${asPercent(share)}%` ``. |
 
-`vite build` (Rolldown) emits one ESM entry per subpath with `treeshake: true`,
-externalising `react`, `react-dom`, `styled-components` and `@md/*`.
-`tsc -p tsconfig.build.json` emits the matching `.d.ts` tree under `dist/types`.
-Both commands are verified with exit code 0.
+## collection — `@md-code/utils/collection`
 
-## 4. Tree-shaking guarantee
+| Function | Meaning |
+| --- | --- |
+| `countBy<T, K extends keyof T & string>(items: readonly T[], key: K): CountedValue<T[K]>[]` | `{ value, count }` per distinct key value, in first-seen order. |
+| `uniqueSorted<T>(items: readonly T[], compare: (a: T, b: T) => number): T[]` | Removes repeats, sorts with the given order. Filtering belongs to the caller. |
+| `page<T>(items: readonly T[], perPage: number, pageIndex: number): T[]` | One page, counted from 0. |
+| `withPagination` | The former name of `page`. |
 
-Bundling with Vite 8 / Rolldown (the repo's production bundler) against the
-built `dist`, the barrel `@md-code/utils` does **not** leak React when only a pure
-helper is imported:
+## text — `@md-code/utils/text`
 
-| Import | Bundle size (unminified ESM) | `react` / `useState` / `useEffect` in output |
-| --- | --- | --- |
-| `import { debounce } from '@md-code/utils'` | 253 B | **none** |
-| `import { mergeDeep } from '@md-code/utils/mapping'` | 444 B | **none** |
-| `import { getDateFromNow } from '@md-code/utils/date'` | 2 059 B | **none** (`moment` absent) |
-| `import { useIsMobile } from '@md-code/utils/hooks'` | 56 871 B | React present (expected) |
+| Function | Meaning |
+| --- | --- |
+| `splitWords(input: string, rule?: WordsRule): string[]` | A written name as its words: `"userProfile"` → `["user", "Profile"]`. `WordsRule = { camel?: boolean; separator?: RegExp }`. |
+| `titleCase(input: string, rule?: WordsRule): string` | The same words, capitalised and joined: `"user_profile"` → `"User Profile"`. |
+| `offsetAfterKey(key: string, line: string): number | null` | Where the value of `key` starts in `line` (index past the colon), `null` when the line has no such key. |
+| `toKebabCase`, `toPlural`, `toReadablePascalCase`, `lowerCaseFirstLetter`, `upperCaseFirstLetter` | Small case helpers. |
 
-The barrel stays as-is: `sideEffects: false` + ESM + Rolldown `treeshake: true`
-shakes the `./hooks` module graph out of any pure-only import, so no split of
-the barrel is needed and no consumer has to change an import.
+## function, date, mapping — `@md-code/utils/function`, `/date`, `/mapping`
+
+| Function | Meaning |
+| --- | --- |
+| `debounce<A extends unknown[]>(target: (...a: A) => void, delay: number)` | A burst of calls runs `target` once, with the last arguments, `delay` ms after the burst ends. |
+| `getDateFromNow(date: Date): string` | A relative time (`"5 minutes ago"`) computed with plain arithmetic. |
+| `mergeDeep<T>(...objects: Record<string, unknown>[]): T`, `isObject(value: unknown): boolean` | Recursive object merge and its predicate. |
+
+## similarity — `@md-code/utils/similarity`
+
+| Function | Meaning |
+| --- | --- |
+| `typeSimilarity(left: unknown, right: unknown): number` | How much two type strings share, word order ignored. |
+| `stringSimilarity(left: unknown, right: unknown): number` | The same for two plain text values. |
+| `normalizeTypeString`, `typeTokens`, `tokenDice` | The pieces they are built on. |
+
+## algos — `@md-code/utils/algos`
+
+Domain-blind machinery for a blocking step: `hash32(text)`, `createInvertedIndex()`,
+`containmentJoin(sets, options)`, `createUnionFind(size)`, `createPairTable(groups)`,
+`createStagedBound(config)`. No thresholds, no scoring, no probabilistic sketch.
+
+## node — `@md-code/utils/node`
+
+The only entries that may import `node:*`: `walk`, `findRepoRoot`,
+`DEFAULT_EXTS`, `DEFAULT_IGNORE_DIRS`, `DEFAULT_ROOT_MARKERS`, `writeJson`,
+`openIndex` (plus `./node/file-index`, `./node/index-cache`, `./node/files`,
+`./node/json`, `./node/logger` for one module at a time). `./logger` is a
+top-level alias of `./node/logger` for the common case of a step that only writes
+the run log.
+
+---
+
+## Subpaths and the legacy barrel
+
+Every folder is imported by its own subpath, so a consumer pays for what it uses:
+
+```ts
+import { ratio } from "@md-code/utils/math";
+import { effectiveMass } from "@md-code/utils/evidence";
+import { percent } from "@md-code/utils/format";
+import { uniqueSorted } from "@md-code/utils/collection";
+import { debounce } from "@md-code/utils/function"; // or "@md-code/utils/debounce"
+```
+
+`@md-code/utils` (the root) is the **legacy** entry: it still carries the names the
+first published version exported (`getDateFromNow`, `mergeDeep`, `isObject`,
+`debounce`, `page`, `withPagination`, the five text case helpers, the similarity
+functions). New code imports a folder. The `./debounce` and `./withPagination`
+subpaths are the original ones and stay as aliases of `./function/debounce` and
+`./collection/page`.
+
+Two React-flavoured exports left this package:
+
+- `useIsMobile` lives with the component that uses it
+  (`@md-code/components/molecules/Carousel/useIsMobile.ts`); the package has no
+  React peer dependency and no `./hooks` subpath.
+- `transformToReadableFormat` / `transformPathToReadableFormat` named routes the way
+  one particular admin reads them — which trailing segments are actions
+  (`create`, `edit`, `view`) and that `[id]` is dropped. That is application
+  policy, so both now live in the application that needs them
+  (`apps/_template-keystone/admin/sections/common/utils/readable-label.ts`),
+  written on top of `splitWords` / `titleCase`. The generic word primitives stayed.
+
+Every example above uses product words only to show a shape; none of them is
+known to this package.

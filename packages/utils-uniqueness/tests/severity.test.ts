@@ -69,7 +69,9 @@ describe("severity fixture — real ESLint run", () => {
 
 	it("equal thresholds make every finding an error (never all-warn)", () => {
 		const results = runEslint(["app/error.ts", "app/warn.ts"], ["--config", "eslint.config.equal.mjs"]);
-		const all = results.flatMap((r) => r.messages).filter((m) => m.ruleId && m.ruleId.startsWith("md-code/utils-uniqueness"));
+		const all = results
+			.flatMap((r) => r.messages)
+			.filter((m) => m.ruleId && m.ruleId.startsWith("md-code/utils-uniqueness"));
 		expect(all.length).toBeGreaterThan(0);
 		expect(all.every((m) => m.severity === 2)).toBe(true);
 		// The loose rewrite now clears the single cut as an ERROR, not a warning.

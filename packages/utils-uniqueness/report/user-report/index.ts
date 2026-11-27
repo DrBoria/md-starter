@@ -26,4 +26,4 @@ const writeOverview = (data, outPath) => {
 	return { path: abs, bytes: fs.statSync(abs).size };
 };
 
-export {  collectOverviewData, renderOverview, writeOverview  };
+export { collectOverviewData, renderOverview, writeOverview };

@@ -9,7 +9,12 @@ import { Line } from "./styles.js";
 import type { GraphEdge } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
 import type { GraphChrome } from "./theme.js";
 
-type HoverLineProps = { edge: GraphEdge; colorOf: (kind: string) => string; chrome: GraphChrome; renderDetail?: (edge: GraphEdge) => ReactNode };
+type HoverLineProps = {
+	edge: GraphEdge;
+	colorOf: (kind: string) => string;
+	chrome: GraphChrome;
+	renderDetail?: (edge: GraphEdge) => ReactNode;
+};
 
 // The hovered edge's statement: its kind(s), then from → to, and a same-instance
 // note. A consumer's richer detail is injected via `renderDetail`; the endpoints
@@ -32,7 +37,8 @@ type StatusLineProps = { nodeCount: number; edgeCount: number; selfCount: number
 const StatusLine = ({ nodeCount, edgeCount, selfCount, chrome }: StatusLineProps): ReactElement => (
 	<Line data-status style={{ color: chrome.dim }}>
 		{nodeCount} nodes · {edgeCount} edges
-		{selfCount ? ` · ${selfCount} self-relation${selfCount === 1 ? "" : "s"} (↻ on the box)` : ""} — click a box for its boundary
+		{selfCount ? ` · ${selfCount} self-relation${selfCount === 1 ? "" : "s"} (↻ on the box)` : ""} — click a box for its
+		boundary
 	</Line>
 );
 

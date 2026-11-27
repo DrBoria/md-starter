@@ -2,9 +2,9 @@ import React from "react";
 import { FolderStructure } from "@md-code/sections/folder-structure";
 import { theme } from "@md-code/report-shared/theme";
 import { Badge, DecisionPanel, PanelHead, Subtle, Title } from "@md-code/components/report-ui";
-import { Diff } from "../components/pair";
-import { buildHref } from "../utils/router";
-import { conf, loc } from "../utils/format";
+import { Diff } from "@md-code/utils-uniqueness/report/user-report/src/components/pair/index.js";
+import { buildHref } from "@md-code/utils-uniqueness/report/user-report/src/utils/router.js";
+import { conf, loc } from "@md-code/utils-uniqueness/report/user-report/src/utils/format.js";
 
 // The report BY FOLDER — a thin wrapper around `@md-code/sections/folder-structure`.
 //
@@ -33,7 +33,9 @@ const FindingRow = ({ finding }) => (
 	<>
 		<strong>{finding.left?.name ?? "—"}</strong> {finding.right?.name ? `→ ${finding.right.name}` : ""}{" "}
 		<span style={{ opacity: 0.7 }}>{conf(finding.confidence)}</span>
-		<div style={{ opacity: 0.6, fontSize: 11.5, fontFamily: "'SFMono-Regular', Menlo, monospace" }}>{loc(finding.left)}</div>
+		<div style={{ opacity: 0.6, fontSize: 11.5, fontFamily: "'SFMono-Regular', Menlo, monospace" }}>
+			{loc(finding.left)}
+		</div>
 	</>
 );
 
@@ -46,7 +48,7 @@ const FindingDetail = ({ finding, pair, signals }) => (
 				{finding.left?.name ?? "—"}
 				{finding.right?.name ? <Subtle> vs {finding.right.name}</Subtle> : null}
 			</Title>
-			<Badge color={finding.color}>{finding.label}</Badge>
+			{finding.label ? <Badge color={finding.color}>{finding.label}</Badge> : null}
 			<Badge color={theme.color.accent} nowrap>
 				{conf(finding.confidence)}
 			</Badge>
@@ -55,7 +57,11 @@ const FindingDetail = ({ finding, pair, signals }) => (
 			</a>
 		</PanelHead>
 		<div style={{ fontSize: 13, color: theme.color.textDim, marginBottom: 8 }}>{finding.message}</div>
-		{pair ? <Diff pair={pair} decision={finding.decision} signals={signals} /> : <DecisionPanel decision={finding.decision} fix={finding.fix} accent={finding.color} />}
+		{pair ? (
+			<Diff pair={pair} decision={finding.decision} signals={signals} />
+		) : (
+			<DecisionPanel decision={finding.decision} fix={finding.fix} accent={finding.color} />
+		)}
 		{finding.fix ? (
 			<div style={{ marginTop: 10, fontSize: 13 }}>
 				<strong style={{ color: theme.color.ok }}>Fix.</strong> {finding.fix.text}
@@ -80,7 +86,9 @@ export const FoldersScreen = ({ data, params }) => {
 			hrefForFinding={(folder, id) => buildHref("folders", { folder, id })}
 			accentOf={(finding) => finding.color}
 			renderFinding={(finding) => <FindingRow finding={finding} />}
-			renderDetail={(finding) => <FindingDetail finding={finding} pair={pairsByFinding.get(finding.id)} signals={data.signals} />}
+			renderDetail={(finding) => (
+				<FindingDetail finding={finding} pair={pairsByFinding.get(finding.id)} signals={data.signals} />
+			)}
 		/>
 	);
 };

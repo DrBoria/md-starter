@@ -1,0 +1,7 @@
+import { css } from "styled-components";
+
+import type { TFullWidth } from "@md/styles/types";
+
+export const withFullWidth = css<TFullWidth>`
+	${({ $fullWidth }) => ($fullWidth ? "width: 100%" : "")}
+`;

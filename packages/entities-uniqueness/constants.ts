@@ -20,7 +20,13 @@ const SIGNAL = Object.freeze({
 	Inheritance: "inheritance",
 });
 
-const SIGNAL_ORDER = Object.freeze([SIGNAL.Properties, SIGNAL.Methods, SIGNAL.Signature, SIGNAL.Values, SIGNAL.Inheritance]);
+const SIGNAL_ORDER = Object.freeze([
+	SIGNAL.Properties,
+	SIGNAL.Methods,
+	SIGNAL.Signature,
+	SIGNAL.Values,
+	SIGNAL.Inheritance,
+]);
 
 // ═══ 2. Severity tiers (two severities, three cuts) ═════════════════════════
 // The TIER IS the ESLint severity word for the two severity-bearing cuts; the
@@ -56,7 +62,15 @@ const KIND = Object.freeze({
 	Dropped: "dropped",
 });
 
-const KIND_LIST = Object.freeze([KIND.Duplicate, KIND.Extract, KIND.Similar, KIND.Cluster, KIND.Inclusion, KIND.Alias, KIND.Dropped]);
+const KIND_LIST = Object.freeze([
+	KIND.Duplicate,
+	KIND.Extract,
+	KIND.Similar,
+	KIND.Cluster,
+	KIND.Inclusion,
+	KIND.Alias,
+	KIND.Dropped,
+]);
 
 // ═══ 3b. Severity of each finding KIND ══════════════════════════════════════
 // A KIND says WHAT the finding is; SEVERITY says HOW LOUD. duplicate and extract
@@ -74,6 +88,33 @@ const KIND_SEVERITY = Object.freeze({
 
 /** The ESLint severity ("error" / "warn" / "off") of a finding kind. */
 const severityOf = (kind) => KIND_SEVERITY[kind] ?? TIER.Warn;
+
+// ═══ 3c. One pair, one verdict ══════════════════════════════════════════════
+// Owner's rule: a PAIR gets exactly ONE verdict, and the per-kind totals
+// therefore never count a pair twice. The ladder is extract > duplicate >
+// similar: a pair that is an extraction fact is an EXTRACT (it says what to
+// pull out; a bare "duplicate" does not say how to fix it), and only a pair
+// with no extraction fact can stay a duplicate or a weakly-similar match.
+const VERDICT_PRIORITY = Object.freeze([TIER.Extract, TIER.Error, TIER.Warn]);
+
+/** Position of a tier in the verdict ladder (-1 when it is not a verdict). */
+const verdictRank = (tier) => VERDICT_PRIORITY.indexOf(tier);
+
+// ═══ 3d. Severity of a VERDICT tier ════════════════════════════════════════
+// The one map both the ESLint rule and the CLI read, derived from
+// KIND_SEVERITY so "extract is an error" is stated exactly once: an extract
+// verdict is a TYPE ERROR in the CLI report too (it counts as an error, fails
+// `--check` and is rendered as an error), so the tool never disagrees with
+// itself about how loud a verdict is.
+const TIER_SEVERITY = Object.freeze({
+	[TIER.Error]: KIND_SEVERITY[KIND.Duplicate],
+	[TIER.Extract]: KIND_SEVERITY[KIND.Extract],
+	[TIER.Warn]: KIND_SEVERITY[KIND.Similar],
+	alias: KIND_SEVERITY[KIND.Alias],
+});
+
+/** The ESLint severity ("error" / "warn" / "off") of a verdict tier. */
+const severityOfTier = (tier) => TIER_SEVERITY[tier] ?? TIER.Warn;
 
 // ═══ 4. Sentence codes — the only source of any verdict/message ═════════════
 const CODE = Object.freeze({
@@ -159,6 +200,10 @@ export {
 	KIND_LIST,
 	KIND_SEVERITY,
 	severityOf,
+	VERDICT_PRIORITY,
+	verdictRank,
+	TIER_SEVERITY,
+	severityOfTier,
 	CODE,
 	WARN_PREFIX,
 	SIDE,

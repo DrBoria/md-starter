@@ -39,7 +39,9 @@ describe("infer — `$` in a candidate filter names the CANDIDATE's own facts", 
 		// Discriminating case: the FILE has no `parameters`, so if `$` resolved to
 		// the file the length op would fail on `undefined`. The finding can only
 		// appear if `$` read the candidate's own `parameters`.
-		expect(run({ id: "x", infer: [sameLength()] }, ctxOf("pkg/x.ts", { candidates: [fn({ parameters: [] })] }))).toHaveLength(1);
+		expect(
+			run({ id: "x", infer: [sameLength()] }, ctxOf("pkg/x.ts", { candidates: [fn({ parameters: [] })] })),
+		).toHaveLength(1);
 	});
 
 	it("compares the candidate's real length (2 == 2 fires)", () => {
@@ -57,7 +59,11 @@ describe("infer — `$` in a candidate filter names the CANDIDATE's own facts", 
 
 	it("reports only the candidate that matches, by name", () => {
 		const a = fn({ name: "a", parameters: [{ name: "x" }] });
-		const b = fn({ name: "b", kind: { own: { is: "ClassDeclaration" }, descendants: [] }, parameters: [{ name: "y" }] });
+		const b = fn({
+			name: "b",
+			kind: { own: { is: "ClassDeclaration" }, descendants: [] },
+			parameters: [{ name: "y" }],
+		});
 		const filter = { kind: { own: { is: { equals: "FunctionDeclaration" } } }, ...sameLength() };
 		const out = run({ id: "x", infer: [filter] }, ctxOf("pkg/x.ts", { candidates: [a, b] }));
 
@@ -82,6 +88,11 @@ describe("infer — `$` in a candidate filter names the CANDIDATE's own facts", 
 		// candidate branch is never reached and the count stays 1.
 		const candidate = fn({ lines: [9, 9] });
 
-		expect(run({ id: "x", infer: [{ lines: { length: { gt: 0 } } }] }, ctxOf("pkg/x.ts", { lines: [1, 2, 3], candidates: [candidate] }))).toHaveLength(1);
+		expect(
+			run(
+				{ id: "x", infer: [{ lines: { length: { gt: 0 } } }] },
+				ctxOf("pkg/x.ts", { lines: [1, 2, 3], candidates: [candidate] }),
+			),
+		).toHaveLength(1);
 	});
 });

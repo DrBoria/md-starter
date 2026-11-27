@@ -5,16 +5,36 @@
 // The ARITHMETIC is generic (`@md-code/utils/evidence`): how observations
 // accumulate into mass and how a run of identical adjacent observations decays.
 // What is domain-specific HERE is WHICH observations a component comparison
-// produces: the DOM nodes that aligned, in document order, typed by their tag
-// pair.
+// produces — the DOM nodes that aligned, in document order, typed by their tag
+// pair — and HOW FAST a repeat of the same matched form stops counting.
 //
 // The law this feeds: one or two repeating matched DOM nodes can never make a
 // duplicate (or even a similar finding) — however perfectly they correspond.
 
-import { effectiveMass, hasEnoughEvidence } from "@md-code/utils/evidence";
+import { effectiveMass as massOf } from "@md-code/utils/evidence";
 import type { Observation } from "@md-code/utils/evidence";
+import { percent, shareLabel } from "@md-code/utils/format";
+import { atLeast, ratio } from "@md-code/utils/math";
+import { GATE_LIMITS } from "./constants";
 
-export { effectiveMass, hasEnoughEvidence };
+/** The evidence MASS of a set of observations under this domain's run decay. */
+const effectiveMass = (observations: readonly Observation[]): number => massOf(observations, GATE_LIMITS.RUN_DECAY);
+
+/** Did the accumulated mass clear a gate? */
+const hasEnoughEvidence = (mass: number, min: number): boolean => atLeast(mass, min);
+
+// The share the way a LABEL prints it: a share that is only rounded up never
+// reads as a full match.
+const labelPercent = (share: number): string => percent(share, { cap: 99.9, decimalsFrom: 99 });
+
+// One matched piece's caption: the bare word on a full match, else `word · 62%`.
+const pieceWord = (word: string, matched: number, total: number): string =>
+	shareLabel(word, ratio(matched, total), labelPercent);
+
+// A word at a share the caller already computed.
+const pctLabel = (word: string, share: number): string => pieceWord(word, share, 1);
+
+export { effectiveMass, hasEnoughEvidence, pieceWord, pctLabel };
 export type { Observation };
 
 /** What `matchStructure` reported: the aligned node pairs (tree mode) or a count. */
@@ -47,7 +67,8 @@ const structureObservations = (evidence: StructureEvidence | null | undefined): 
 };
 
 /** The evidence MASS a component pair accumulated from its aligned DOM nodes. */
-const structureMass = (evidence: StructureEvidence | null | undefined): number => effectiveMass(structureObservations(evidence));
+const structureMass = (evidence: StructureEvidence | null | undefined): number =>
+	effectiveMass(structureObservations(evidence));
 
 /** Did `matchStructure` report any node data at all (so the mass is measurable)? */
 const structureMeasured = (evidence: StructureEvidence | null | undefined): boolean =>

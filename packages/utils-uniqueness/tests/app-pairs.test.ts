@@ -96,9 +96,7 @@ describe("clusterAppPairs — pure clustering of mutual copies", () => {
 	});
 
 	it("does NOT cluster pairs below the confidence floor", () => {
-		const clusters = clusterAppPairs([
-			pair(cand("app/a.ts", "a"), cand("app/b.ts", "b"), 0.5),
-		]);
+		const clusters = clusterAppPairs([pair(cand("app/a.ts", "a"), cand("app/b.ts", "b"), 0.5)]);
 
 		expect(clusters).toHaveLength(0);
 	});
@@ -118,9 +116,7 @@ describe("clusterAppPairs — pure clustering of mutual copies", () => {
 		// is never clustered even if a (hypothetical) high confidence were fed.
 		const big = { ...cand("app/big.ts", "big"), nodes: 100 };
 		const small = { ...cand("app/small.ts", "small"), nodes: 2 };
-		const clusters = clusterAppPairs([
-			{ app: small, peer: big, decision: { confidence: 0.98, tier: "error" } },
-		]);
+		const clusters = clusterAppPairs([{ app: small, peer: big, decision: { confidence: 0.98, tier: "error" } }]);
 
 		// clusterAppPairs itself clusters by the given confidence; the size gate
 		// lives in matchAppPairs (the O(n²) loop). Assert the contract there.
@@ -146,9 +142,7 @@ describe("clusterAppPairs — copy policy (AST + params)", () => {
 
 	it("does NOT cluster a high-confidence pair whose AST structure diverges", () => {
 		// confidence is high but the subtrees are only 50% shared — not a copy.
-		const clusters = clusterAppPairs([
-			copyPair(cand("app/a.ts", "a"), cand("app/b.ts", "b"), 0.95, 0.5, 1),
-		]);
+		const clusters = clusterAppPairs([copyPair(cand("app/a.ts", "a"), cand("app/b.ts", "b"), 0.95, 0.5, 1)]);
 
 		expect(clusters).toHaveLength(0);
 	});
@@ -197,29 +191,29 @@ describe("clusterAppPairs — copy policy (AST + params)", () => {
 
 describe("buildUtilsReport — app↔app mode (integration)", () => {
 	// The integration test parses the fixture corpus through the full O(n²)
-	// pipeline; under CPU load it can exceed the 5s default. An explicit timeout
-	// is used because the local bunfig.toml timeout is not applied by the runner.
+	// pipeline; this is a full-report integration run and under CPU load it can
+	// take well over 15s (observed 19-22s), so the explicit timeout is 60s. It is
+	// set here because the local bunfig.toml timeout is not applied by the runner.
 	it("with the flag, surfaces the cross-file twin as a worth-moving cluster", async () => {
 		const comp = await run(true);
 
 		expect(comp.appClusters).toBeTruthy();
 		expect(comp.appClusters.length).toBeGreaterThanOrEqual(1);
-		const cluster = comp.appClusters.find((c: any) =>
-			c.members.some((m: any) => m.name === "summarizeAllergies") &&
-			c.members.some((m: any) => m.name === "summarizeReviews"),
+		const cluster = comp.appClusters.find(
+			(c: any) =>
+				c.members.some((m: any) => m.name === "summarizeAllergies") &&
+				c.members.some((m: any) => m.name === "summarizeReviews"),
 		);
 		expect(cluster).toBeTruthy();
-	}, 15000);
+	}, 60000);
 
 	it("with the flag, does NOT pull the unrelated one-liners into a cluster", async () => {
 		const comp = await run(true);
-		const clustered = new Set(
-			(comp.appClusters || []).flatMap((c: any) => c.members.map((m: any) => m.name)),
-		);
+		const clustered = new Set((comp.appClusters || []).flatMap((c: any) => c.members.map((m: any) => m.name)));
 
 		expect(clustered.has("countAllergies")).toBe(false);
 		expect(clustered.has("sortReviews")).toBe(false);
-	}, 15000);
+	}, 60000);
 
 	it("without the flag, reports no app↔app clusters", async () => {
 		const comp = await run(false);

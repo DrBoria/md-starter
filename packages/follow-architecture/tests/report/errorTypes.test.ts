@@ -28,7 +28,12 @@ const RELATION = {
 	token: {
 		fact: { kind: "call", action: "run", module: "apps/backend/x/actions/a.ts" },
 		subject: { pieces: ["helper"], entities: ["constants"], plural: false },
-		why: { code: "allowed", entities: ["orchestrator", "testCode", "constants"], sameEntities: ["orchestrator"], targetNode: "action" },
+		why: {
+			code: "allowed",
+			entities: ["orchestrator", "testCode", "constants"],
+			sameEntities: ["orchestrator"],
+			targetNode: "action",
+		},
 		via: "registerCommand(…)",
 	},
 };
@@ -37,14 +42,38 @@ const RELATION = {
 // ONLY source of a destination — never the list of who may do it.
 const places = {
 	pathOf: (s) => `path/${s}`,
-			entities: () => ["constants", "pureFunction", "action", "testCode"],
+	entities: () => ["constants", "pureFunction", "action", "testCode"],
 	entitiesAtPath: () => ["constants"],
-	homeTemplates: (entity) => ({ constants: ["apps/backend/constants.ts"], pureFunction: ["apps/backend/{kebab-case}/lib/{kebab-case}.ts"], action: ["apps/backend/{kebab-case}/actions/{kebab-case}.ts"], testCode: ["apps/backend/test/{kebab-case}.test.ts"] })[entity] ?? [],
+	homeTemplates: (entity) =>
+		({
+			constants: ["apps/backend/constants.ts"],
+			pureFunction: ["apps/backend/{kebab-case}/lib/{kebab-case}.ts"],
+			action: ["apps/backend/{kebab-case}/actions/{kebab-case}.ts"],
+			testCode: ["apps/backend/test/{kebab-case}.test.ts"],
+		})[entity] ?? [],
 	homeFor: (entity) =>
 		({
-			constants: { entity, path: "apps/backend/constants.ts", folder: false, concrete: true, node: "backend-constants" },
-			pureFunction: { entity, path: "apps/backend/x/lib/run.ts", folder: false, concrete: true, node: "backend-feature-lib" },
-			action: { entity, path: "apps/backend/x/actions", folder: true, concrete: false, node: "backend-feature-actions" },
+			constants: {
+				entity,
+				path: "apps/backend/constants.ts",
+				folder: false,
+				concrete: true,
+				node: "backend-constants",
+			},
+			pureFunction: {
+				entity,
+				path: "apps/backend/x/lib/run.ts",
+				folder: false,
+				concrete: true,
+				node: "backend-feature-lib",
+			},
+			action: {
+				entity,
+				path: "apps/backend/x/actions",
+				folder: true,
+				concrete: false,
+				node: "backend-feature-actions",
+			},
 			testCode: { entity, path: "apps/backend/test", folder: true, concrete: true, node: "backend-test" },
 		})[entity] ?? null,
 };
@@ -107,8 +136,19 @@ describe("errorTypes: one repair shape, and a repair never edits the rule", () =
 	it("a placement finding offers objects whose `to` is the story's destinations", () => {
 		for (const story of [
 			{ type: "wrongPlacement", shape: "move", from: "backend-feature", to: ["packages-utils"] },
-			{ type: "wrongPlacement", shape: "split", from: "backend-feature", to: ["packages-utils", "backend-feature-actions"] },
-			{ type: "wrongPlacement", shape: "move", from: "backend-feature", to: ["packages-utils"], rule: "one-entity-per-file" },
+			{
+				type: "wrongPlacement",
+				shape: "split",
+				from: "backend-feature",
+				to: ["packages-utils", "backend-feature-actions"],
+			},
+			{
+				type: "wrongPlacement",
+				shape: "move",
+				from: "backend-feature",
+				to: ["packages-utils"],
+				rule: "one-entity-per-file",
+			},
 		]) {
 			const opts = wrongPlacement.fixes(story, CTX);
 			expect(opts.length).toBeGreaterThan(0);
@@ -151,7 +191,17 @@ describe("errorTypes: one repair shape, and a repair never edits the rule", () =
 	});
 
 	it("a structure code offers code repairs only", () => {
-		const facts = { basename: "stray.ts", seen: " A `feature` folder holds: `store.ts`.", dest: "packages/utils", duplicate: "a/b.ts", homeHere: ["x"], entities: ["pureFunction"], held: ["pureFunction"], named: "store.ts", asDir: false };
+		const facts = {
+			basename: "stray.ts",
+			seen: " A `feature` folder holds: `store.ts`.",
+			dest: "packages/utils",
+			duplicate: "a/b.ts",
+			homeHere: ["x"],
+			entities: ["pureFunction"],
+			held: ["pureFunction"],
+			named: "store.ts",
+			asDir: false,
+		};
 		for (const id of Object.keys(structure.CODES)) {
 			const { fix } = structure.render(id, facts);
 			if (fix) expect(EDITS_THE_RULE.test(fix)).toBe(false);

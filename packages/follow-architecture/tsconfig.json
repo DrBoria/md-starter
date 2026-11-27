@@ -12,6 +12,10 @@
 		"declaration": true,
 		"outDir": "dist",
 		"rootDir": ".",
+		"baseUrl": ".",
+		"paths": {
+			"@md-code/follow-architecture/*": ["./*"]
+		},
 		"skipLibCheck": true,
 		"forceConsistentCasingInFileNames": true,
 		"types": ["node"],
@@ -30,12 +34,5 @@
 		"scripts/**/*.ts",
 		"utils/**/*.ts"
 	],
-	"exclude": [
-		"node_modules",
-		"dist",
-		"tests",
-		"reports",
-		"report/user-report/src",
-		"vitest.config.ts"
-	]
+	"exclude": ["node_modules", "dist", "tests", "reports", "report/user-report/src", "vitest.config.ts"]
 }

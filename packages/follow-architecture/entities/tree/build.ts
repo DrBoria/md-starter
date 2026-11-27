@@ -2,11 +2,20 @@
 
 // Nodes → path variants (one per parent) + the entity homes they imply.
 
-import { nodePrefixRe, compileChild, entitiesOf } from "../../nodes/children";
-import { SCHEMA } from "../schema";
-import { keyedDefs } from "../../utils/keyed";
-import * as configError from "../../report/configErrors";
-import type { ArchChild, ArchNode, ArchNodes, ArchVariant, ArchClaim, RawNode, RawNodes, EntityHome } from "../architecture";
+import { nodePrefixRe, compileChild, entitiesOf } from "@md-code/follow-architecture/nodes/children.js";
+import { SCHEMA } from "@md-code/follow-architecture/entities/schema.js";
+import { keyedDefs } from "@md-code/follow-architecture/utils/keyed.js";
+import * as configError from "@md-code/follow-architecture/report/configErrors.js";
+import type {
+	ArchChild,
+	ArchNode,
+	ArchNodes,
+	ArchVariant,
+	ArchClaim,
+	RawNode,
+	RawNodes,
+	EntityHome,
+} from "@md-code/follow-architecture/entities/architecture.js";
 
 // A regex that never matches — the placeholder `re` of a node before its path is
 // resolved. Overwritten in the same pass that computes the real one.
@@ -55,9 +64,11 @@ const make = (n: RawNode): ArchNode => {
 
 // The list-or-map walk is the shared `keyedDefs` core; a node def is what the
 // tree validates afterwards.
-const listOf = (nodes: RawNodes | null | undefined): RawNode[] => keyedDefs(nodes).filter((n): n is RawNode => n != null);
+const listOf = (nodes: RawNodes | null | undefined): RawNode[] =>
+	keyedDefs(nodes).filter((n): n is RawNode => n != null);
 
-const indexBySlug = (all: ArchNode[]): Record<string, ArchNode> => Object.fromEntries(all.map((n): [string, ArchNode] => [n.slug, n]));
+const indexBySlug = (all: ArchNode[]): Record<string, ArchNode> =>
+	Object.fromEntries(all.map((n): [string, ArchNode] => [n.slug, n]));
 
 const validateParents = (all: ArchNode[], bySlug: Record<string, ArchNode>): void => {
 	for (const n of all) {
@@ -123,21 +134,37 @@ const assignPrimary = (all: ArchNode[]): void => {
 };
 
 // The entity homes: a node that declares `entity:` IS that code.
-const addHome = (entityHomes: Record<string, EntityHome[]>, entity: string, template: string, nodeSlug: string | null): void => {
+const addHome = (
+	entityHomes: Record<string, EntityHome[]>,
+	entity: string,
+	template: string,
+	nodeSlug: string | null,
+): void => {
 	const list = (entityHomes[entity] ??= []);
 	if (!list.some((h) => h.template === template)) list.push({ template, node: nodeSlug });
 };
 
 const ownHomeTemplate = (v: ArchVariant): string => (v.isFile ? v.path : `${v.path === "." ? "" : `${v.path}/`}**`);
 
-const variantBasePath = (v: ArchVariant, child: ArchChild): string => (v.path === "." ? child.name ?? "" : `${v.path}/${child.name}`);
+const variantBasePath = (v: ArchVariant, child: ArchChild): string =>
+	v.path === "." ? (child.name ?? "") : `${v.path}/${child.name}`;
 
-const childBases = (n: ArchNode, child: ArchChild, bySlug: Record<string, ArchNode>): { path: string; node: string | null }[] => {
-	if (child.nodeSlug) return (bySlug[child.nodeSlug]?.variants ?? []).map((v) => ({ path: v.path, node: child.nodeSlug }));
+const childBases = (
+	n: ArchNode,
+	child: ArchChild,
+	bySlug: Record<string, ArchNode>,
+): { path: string; node: string | null }[] => {
+	if (child.nodeSlug)
+		return (bySlug[child.nodeSlug]?.variants ?? []).map((v) => ({ path: v.path, node: child.nodeSlug }));
 	return n.variants.map((v) => ({ path: variantBasePath(v, child), node: n.slug }));
 };
 
-const addChildHomes = (entityHomes: Record<string, EntityHome[]>, n: ArchNode, child: ArchChild, bySlug: Record<string, ArchNode>): void => {
+const addChildHomes = (
+	entityHomes: Record<string, EntityHome[]>,
+	n: ArchNode,
+	child: ArchChild,
+	bySlug: Record<string, ArchNode>,
+): void => {
 	for (const base of childBases(n, child, bySlug)) {
 		// A folder child owns everything below it; a file child only itself.
 		const template = child.folder ? `${base.path}/**` : base.path;
@@ -149,7 +176,8 @@ const buildEntityHomes = (all: ArchNode[], bySlug: Record<string, ArchNode>): Re
 	const entityHomes: Record<string, EntityHome[]> = {};
 	for (const n of all) {
 		if (!n.entities?.length) continue;
-		for (const v of n.variants) for (const entity of n.entities) addHome(entityHomes, entity, ownHomeTemplate(v), n.slug);
+		for (const v of n.variants)
+			for (const entity of n.entities) addHome(entityHomes, entity, ownHomeTemplate(v), n.slug);
 	}
 	for (const n of all) {
 		for (const child of n.children) {
@@ -178,7 +206,7 @@ const findFuzzyRoot = (n: ArchNode, bySlug: Record<string, ArchNode>): ArchNode 
 	const seen = new Set<string>();
 	while (cur && !seen.has(cur.slug)) {
 		seen.add(cur.slug);
-		const parent: ArchNode | null = cur.parents[0] ? bySlug[cur.parents[0]] ?? null : null;
+		const parent: ArchNode | null = cur.parents[0] ? (bySlug[cur.parents[0]] ?? null) : null;
 		if (/\{[^}]+\}/.test(cur.name) && parent && !/\{[^}]+\}/.test(parent.name)) return cur;
 		cur = parent;
 	}
@@ -207,7 +235,12 @@ const applyClaims = (all: ArchNode[], bySlug: Record<string, ArchNode>): void =>
 		if (!values.length) continue;
 		const index = fuzzyRoot.name.split("/").findIndex((seg) => /^\{[^}]+\}$/.test(seg));
 		if (index < 0) continue;
-		applyClaimsToSharers(all, fuzzyRoot, index, values.map((value) => ({ index, value })));
+		applyClaimsToSharers(
+			all,
+			fuzzyRoot,
+			index,
+			values.map((value) => ({ index, value })),
+		);
 	}
 };
 

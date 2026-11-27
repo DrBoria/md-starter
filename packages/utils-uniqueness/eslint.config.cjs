@@ -1,14 +1,20 @@
-// The tool's own self-scan. Its engine is linted against the REPO-ROOT
-// `architecture.yaml`, so the `utils-uniqueness` node declares where its
-// contracts, barrels and report UI may live. The shared config is required by
-// path (not the `@md/eslint` package name) so resolution never depends on how
-// pnpm hoists workspace links. This package has no `architecture.yaml` of its
-// own, so the rule's findRepoRoot walks up to the root file and nothing shadows
-// it.
-const architectureConfig = require("../eslint/architecture.js");
-// No base/next config in this package supplies a parser, so the engine's TS
-// syntax needs one before the architecture rule can run on it.
-const tsParser = require("@typescript-eslint/parser");
+// The package's ORDINARY rule set. `base.js` is the repo's standard rules
+// (eslint:recommended + both typescript-eslint recommended sets, security,
+// `any`/`as unknown`/suppression bans); it is required by path, not by the
+// `@md/eslint` package name, so resolution never depends on how pnpm hoists
+// workspace links.
+//
+// The three uniqueness products ARE wired here (below): that is what makes them
+// work in an editor, where no whole-workspace pass runs. They stay cheap per
+// package because each rule builds its catalogue ONCE per process (from the
+// shared file index when it is warm) and writes it to a package-private path —
+// the repo-wide `reports/*-catalog.json` artifacts still come from the one
+// full-repo products pass. The architecture rule is NOT wired here: it builds a
+// repo-wide ts-morph state per process, i.e. one full scan per package.
+const baseConfig = require("../eslint/base.js");
+const productsConfig = require("../eslint/products.js");
+// The parser comes from `../eslint/products.js` (the last fragment): this
+// package has no `@typescript-eslint/parser` of its own to resolve.
 
 // `tests/**` is ignored ENTIRELY, matching the follow-architecture engine's own
 // `eslint.config.mjs` (FA precedent). The `tests/duplicates/` and
@@ -17,9 +23,23 @@ const tsParser = require("@typescript-eslint/parser");
 // `*.test.ts` files load the CJS `dist/` through `createRequire`, like FA's. The
 // tests RUN via vitest; they are not package source, so they are not linted.
 module.exports = [
-  {
-    ignores: ["dist/**", "node_modules/**", "reports/**", "tests/**"],
-  },
-  { files: ["**/*.ts", "**/*.tsx"], languageOptions: { parser: tsParser } },
-  ...architectureConfig,
+	{
+		// `package-metadata.d.ts` is the type stub that keeps `package.json` out of the tsconfig program.
+		ignores: ["dist/**", "node_modules/**", "reports/**", "tests/**", "package-metadata.d.ts"],
+	},
+	...baseConfig,
+	{
+		// Type information comes from BOTH projects: `tsconfig.json` is the build
+		// project and `tsconfig.eslint.json` adds what the build excludes (the
+		// `report/user-report/src` UI, `entities/`, `vitest.config.ts`), so no
+		// linted file is "not included by any tsconfig".
+		files: ["**/*.ts", "**/*.tsx"],
+		languageOptions: {
+			parserOptions: {
+				project: ["./tsconfig.json", "./tsconfig.eslint.json"],
+				tsconfigRootDir: __dirname,
+			},
+		},
+	},
+	...productsConfig,
 ];

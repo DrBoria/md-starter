@@ -11,7 +11,10 @@ describe("diffLines", () => {
 	});
 
 	it("detects a changed line as one change row (not delete+add)", () => {
-		const { rows, counts } = diffLines({ startLine: 1, lines: ["const x = 1;"] }, { startLine: 1, lines: ["const x = 2;"] });
+		const { rows, counts } = diffLines(
+			{ startLine: 1, lines: ["const x = 1;"] },
+			{ startLine: 1, lines: ["const x = 2;"] },
+		);
 		expect(counts.change).toBe(1);
 		expect(rows[0]?.type).toBe("change");
 	});
@@ -35,6 +38,11 @@ describe("diffWords", () => {
 		const [a, b] = diffWords("const x = 1;", "const x = 2;");
 		expect(a.some((w) => w.changed && w.text.includes("1"))).toBe(true);
 		expect(b.some((w) => w.changed && w.text.includes("2"))).toBe(true);
-		expect(a.filter((w) => !w.changed).map((w) => w.text).join("")).toContain("const x =");
+		expect(
+			a
+				.filter((w) => !w.changed)
+				.map((w) => w.text)
+				.join(""),
+		).toContain("const x =");
 	});
 });

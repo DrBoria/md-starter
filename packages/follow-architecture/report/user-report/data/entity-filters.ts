@@ -14,10 +14,10 @@
 // demands on a value, not roads to a deeper list, so they are never walked.
 // The operator vocabulary is the engine's own (`KNOWN_OPS`), never a copy.
 
-import { fieldOf, isList, isObj, toList, type FieldValue } from "../../../utils/field";
-import { innerFilterOf, KNOWN_OPS, COMPOSITION_OPS } from "../../../entities/queries";
-import { admitsWhenNoneReject } from "../../../utils/gate";
-import type { Candidate } from "../../../entities/facts";
+import { fieldOf, isList, isObj, toList, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import { innerFilterOf, KNOWN_OPS, COMPOSITION_OPS } from "@md-code/follow-architecture/entities/queries.js";
+import { admitsWhenNoneReject } from "@md-code/follow-architecture/utils/gate.js";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
 
 // One list demand the infer names: its field path, the filter on its items,
 // and whether it is a `length`-alone LEAF (marks the whole list, only when no
@@ -40,7 +40,7 @@ const isLengthLeaf = (sub: { readonly [key: string]: FieldValue }): boolean =>
 
 // One filter key: composition is looked through, an operator is a demand on
 // the current value, a record names a deeper field.
- 
+
 const keyFilters = (key: string, sub: FieldValue, prefix: string, out: ListFilter[]): void => {
 	if (COMPOSITION_OPS.has(key)) {
 		for (const f of toList(sub)) listFiltersOf(f, prefix, out);

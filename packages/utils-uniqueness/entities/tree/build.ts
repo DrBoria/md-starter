@@ -12,7 +12,7 @@
 
 import { unwrap, siteOf, labelSiteOf } from "./node";
 import { SHAPES } from "./shapes";
-import { TREE_KIND as K } from "../../constants";
+import { TREE_KIND as K } from "@md-code/utils-uniqueness/constants.js";
 
 const UNKNOWN = (node) => ({ kind: K.Expr, label: node.getKindName() || K.Expr, children: [] });
 
@@ -48,4 +48,4 @@ const toPlainTree = (node) => {
 	return out;
 };
 
-export {  toPlainTree  };
+export { toPlainTree };

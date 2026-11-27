@@ -58,7 +58,11 @@ describe("a write into state the architecture does not let this code change", ()
 			{ slug: "store", name: "store.ts", parent: "src", entity: "storeModel" },
 		],
 		entities: [
-			{ slug: "storeModel", infer: [{ calls: { any: { action: { equals: "model" } } } }], actions: { declare: { where: ["**/*.ts"] }, export: { where: ["**/*.ts"] } } },
+			{
+				slug: "storeModel",
+				infer: [{ calls: { any: { action: { equals: "model" } } } }],
+				actions: { declare: { where: ["**/*.ts"] }, export: { where: ["**/*.ts"] } },
+			},
 			{
 				// An action: a function that writes into a store.
 				slug: "action",
@@ -120,7 +124,10 @@ describe("a helper outside its home", () => {
 			entities: [
 				{
 					slug: "pureFunction",
-					infer: [{ kind: { own: { is: { equals: "ArrowFunction" } } } }, { returns: { any: { exprKind: { isSet: true } } } }],
+					infer: [
+						{ kind: { own: { is: { equals: "ArrowFunction" } } } },
+						{ returns: { any: { exprKind: { isSet: true } } } },
+					],
 				},
 			],
 		};
@@ -150,7 +157,10 @@ describe("an entity whose home is a TEMPLATE of a non-feature entity", () => {
 			entities: [
 				{
 					slug: "viewModel",
-					infer: [{ kind: { own: { is: { equals: "ArrowFunction" } } } }, { returns: { any: { exprKind: { isSet: true } } } }],
+					infer: [
+						{ kind: { own: { is: { equals: "ArrowFunction" } } } },
+						{ returns: { any: { exprKind: { isSet: true } } } },
+					],
 				},
 			],
 		};

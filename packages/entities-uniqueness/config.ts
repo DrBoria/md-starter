@@ -4,6 +4,8 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { pathToFileURL } from "node:url";
 import { minimatch } from "minimatch";
+import { findRepoRoot as findRepoRootShared } from "@md-code/utils/node/files";
+import { canonicalRoot } from "@md-code/utils/node/index-cache";
 
 import { THRESHOLD_KEY_MEANINGS } from "./constants";
 
@@ -21,18 +23,11 @@ const DEFAULT_ROOT_MARKERS = [".git"];
 const RULE_NAME = "md-code/entities-uniqueness";
 const RULE_SHORT = "md-code";
 
-const findRepoRoot = (startDir, markers = DEFAULT_ROOT_MARKERS) => {
-	const markerSet = new Set(markers);
-	let dir = path.resolve(startDir);
-	for (;;) {
-		if (fs.existsSync(path.join(dir, "package.json")) && fs.readdirSync(dir).some((name) => markerSet.has(name))) {
-			return dir;
-		}
-		const parent = path.dirname(dir);
-		if (parent === dir) return null;
-		dir = parent;
-	}
-};
+// The algorithm is shared (@md-code/utils/node/files); what stays here is this
+// product's rule: a bare marker dir is not the root unless it also holds a
+// package.json.
+const findRepoRoot = (startDir, markers = DEFAULT_ROOT_MARKERS) =>
+	findRepoRootShared(startDir, markers, { requirePackageJson: true });
 
 const normalizeFolders = (folders) =>
 	(folders || []).map((f) => {
@@ -52,22 +47,37 @@ const list = (v) => (Array.isArray(v) ? v.map(String) : typeof v === "string" &&
 const assertThresholdKeys = (thresholds) => {
 	if (thresholds === undefined || thresholds === null) return;
 	if (typeof thresholds !== "object" || Array.isArray(thresholds)) {
-		throw new Error("[entities-uniqueness] `thresholds` must be an object like { error: 0.85, extract: 0.5, warn: 0.35 }");
+		throw new Error(
+			"[entities-uniqueness] `thresholds` must be an object like { error: 0.85, extract: 0.5, warn: 0.35 }",
+		);
 	}
-	const unknown = Object.keys(thresholds).filter((key) => !Object.prototype.hasOwnProperty.call(THRESHOLD_KEY_MEANINGS, key));
+	const unknown = Object.keys(thresholds).filter(
+		(key) => !Object.prototype.hasOwnProperty.call(THRESHOLD_KEY_MEANINGS, key),
+	);
 	if (unknown.length === 0) return;
 	const available = Object.entries(THRESHOLD_KEY_MEANINGS)
 		.map(([key, meaning]) => `  ${key}: ${meaning}`)
 		.join("\n");
 	throw new Error(
-		`[entities-uniqueness] unknown thresholds key(s): ${unknown.join(", ")}.\n` + `Available thresholds keys:\n${available}`,
+		`[entities-uniqueness] unknown thresholds key(s): ${unknown.join(", ")}.\n` +
+			`Available thresholds keys:\n${available}`,
 	);
 };
 
-const normalizeOptions = (opts) => {
+// `anchorFile` is the file this run is ABOUT: the linted file for the rule, the
+// config file for the CLI. The canon root is discovered from it, never from
+// process.cwd() — in the editor the cwd is wherever the ESLint server happened to
+// be started, which is not the project the reported file belongs to.
+const normalizeOptions = (opts, anchorFile = null) => {
 	const o = opts && typeof opts === "object" ? opts : {};
 	const rootMarkers = o.rootMarkers || DEFAULT_ROOT_MARKERS;
-	const root = o.root || findRepoRoot(process.cwd(), rootMarkers);
+	const anchor = anchorFile ? findRepoRoot(path.dirname(path.resolve(anchorFile)), rootMarkers) : null;
+	// A consumer project need not be a git checkout: the marker walk can find
+	// nothing, and a rule that then resolves `path.relative(null, …)` dies on the
+	// first file. cwd is the last resort — in a project it IS the root.
+	// Canonicalised: the shared index is keyed by the root, and `/home/…` and
+	// `/var/home/…` are two spellings of one repo (index-cache, canonicalRoot).
+	const root = canonicalRoot(o.root || anchor || findRepoRoot(process.cwd(), rootMarkers) || process.cwd());
 	assertThresholdKeys(o.thresholds);
 
 	return {
@@ -81,6 +91,10 @@ const normalizeOptions = (opts) => {
 		// shared by every rule in the family; `catalogPath` is accepted as the
 		// other spelling of the same option.
 		exportPath: o.exportPath || o.catalogPath || "reports/entities-catalog.json",
+		// The interactive HTML page, written by the rule only when a run asks for
+		// one (`pnpm lint:overview`). `null` — the plain `pnpm lint` case — means
+		// no page, and the report layer is never even loaded.
+		overviewPath: typeof o.overviewPath === "string" && o.overviewPath.length > 0 ? o.overviewPath : null,
 		weights: o.weights && typeof o.weights === "object" ? o.weights : null,
 		thresholds: o.thresholds && typeof o.thresholds === "object" ? o.thresholds : null,
 		// Central tuning (weights, thresholds, matcher discounts, cluster floor,
@@ -97,7 +111,9 @@ const normalizeOptions = (opts) => {
 		exts: list(o.exts).length ? list(o.exts) : DEFAULT_EXTS,
 		ignoreDirs: o.ignoreDirs ? [...new Set([...DEFAULT_IGNORE_DIRS, ...list(o.ignoreDirs)])] : DEFAULT_IGNORE_DIRS,
 		rootMarkers,
+		index: o.indexPath === undefined ? null : o.indexPath,
 		cache: o.cache !== false,
+		warmIndex: o.warmIndex !== false,
 	};
 };
 
@@ -149,7 +165,9 @@ const isIgnored = (relPath, include, exclude) => {
 	return false;
 };
 
-const isRuleKey = (key) => typeof key === "string" && (key === RULE_NAME || key === RULE_SHORT || key === "entities-uniqueness" || key.endsWith("/entities-uniqueness"));
+const isRuleKey = (key) =>
+	typeof key === "string" &&
+	(key === RULE_NAME || key === RULE_SHORT || key === "entities-uniqueness" || key.endsWith("/entities-uniqueness"));
 
 const ruleValue = (rules) => {
 	for (const [key, v] of Object.entries(rules || {})) {

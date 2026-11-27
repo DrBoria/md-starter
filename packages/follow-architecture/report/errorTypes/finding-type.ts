@@ -12,9 +12,9 @@
 // A type module renders a destination, it never picks one — the decision maker
 // decides WHERE the code belongs, once, for every type.
 
-import type { DecisionCtx, Places } from "../../entities/overview/decision";
-import type { Story } from "../../entities/story";
-import type { StatedRepair } from "../../entities/repair";
+import type { DecisionCtx, Places } from "@md-code/follow-architecture/entities/overview/decision.js";
+import type { Story } from "@md-code/follow-architecture/entities/story.js";
+import type { StatedRepair } from "@md-code/follow-architecture/entities/repair.js";
 
 type FindingType = {
 	id: string;

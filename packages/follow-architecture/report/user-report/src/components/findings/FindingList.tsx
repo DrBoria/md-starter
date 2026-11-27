@@ -1,10 +1,17 @@
 import React from "react";
 import styled from "styled-components";
-import { Badge, Panel, PanelHead, SearchBox, Subtle, Title } from "../ui";
-import { categoryColor } from "../../theme";
-import type { OverviewData } from "../../../../../entities/overview/data";
-import type { EnrichedFinding } from "../../../../../entities/overview/finding";
-import type { Row } from "../../screens/findings-reads";
+import {
+	Badge,
+	Panel,
+	PanelHead,
+	SearchBox,
+	Subtle,
+	Title,
+} from "@md-code/follow-architecture/report/user-report/src/components/ui.js";
+import { categoryColor } from "@md-code/follow-architecture/report/user-report/src/theme.js";
+import type { OverviewData } from "@md-code/follow-architecture/entities/overview/data.js";
+import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding.js";
+import type { Row } from "@md-code/follow-architecture/report/user-report/src/screens/findings-reads.js";
 
 const Log = styled.div`
 	overflow: auto;
@@ -32,7 +39,9 @@ const Entry = styled.button<{ $active?: boolean }>`
 	background: ${(p) => (p.$active ? "rgba(110,168,254,0.12)" : "transparent")};
 	color: ${(p) => p.theme.color.text};
 	cursor: pointer;
-	&:hover { background: ${(p) => (p.$active ? "rgba(110,168,254,0.16)" : "rgba(255,255,255,0.04)")}; }
+	&:hover {
+		background: ${(p) => (p.$active ? "rgba(110,168,254,0.16)" : "rgba(255,255,255,0.04)")};
+	}
 `;
 
 const Line = styled.div`
@@ -46,14 +55,34 @@ const Line = styled.div`
 `;
 
 // Memoised: the list re-renders on every keystroke, and only `active` changes.
-const FindingRow = React.memo(function FindingRow({ f, at, active, onOpen }: { f: EnrichedFinding; at: number; active: boolean; onOpen: (f: EnrichedFinding, at: number) => void }): React.JSX.Element {
+const FindingRow = React.memo(function FindingRow({
+	f,
+	at,
+	active,
+	onOpen,
+}: {
+	f: EnrichedFinding;
+	at: number;
+	active: boolean;
+	onOpen: (f: EnrichedFinding, at: number) => void;
+}): React.JSX.Element {
 	return (
 		<Entry $active={active} onClick={() => onOpen(f, at)}>
 			<div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "nowrap", lineHeight: "18px" }}>
 				<Badge color={categoryColor(f.category)} style={{ flexShrink: 0, whiteSpace: "nowrap", lineHeight: "14px" }}>
 					{f.category}
 				</Badge>
-				<span style={{ flex: "1 1 auto", minWidth: 0, fontSize: 12.5, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+				<span
+					style={{
+						flex: "1 1 auto",
+						minWidth: 0,
+						fontSize: 12.5,
+						fontWeight: 600,
+						overflow: "hidden",
+						textOverflow: "ellipsis",
+						whiteSpace: "nowrap",
+					}}
+				>
 					{f.title}
 				</span>
 			</div>
@@ -113,11 +142,20 @@ export const FindingList = ({
 				</Badge>
 			) : (
 				<>
-					<Badge color={category === "all" ? "#6ea8fe" : undefined} onClick={() => onCategory("all")} style={{ cursor: "pointer" }}>
+					<Badge
+						color={category === "all" ? "#6ea8fe" : undefined}
+						onClick={() => onCategory("all")}
+						style={{ cursor: "pointer" }}
+					>
 						all {data.findings.length}
 					</Badge>
 					{data.groups.byCategory.map((c) => (
-						<Badge key={c.key} color={category === c.key ? categoryColor(c.key) : undefined} onClick={() => onCategory(c.key)} style={{ cursor: "pointer" }}>
+						<Badge
+							key={c.key}
+							color={category === c.key ? categoryColor(c.key) : undefined}
+							onClick={() => onCategory(c.key)}
+							style={{ cursor: "pointer" }}
+						>
 							{c.key} {c.count}
 						</Badge>
 					))}
@@ -126,7 +164,13 @@ export const FindingList = ({
 		</div>
 		<Log data-testid="findings-list" style={{ marginTop: 10, maxHeight: viewport }}>
 			{rows.map(({ f, i, at }) => (
-				<FindingRow key={`${i}:${f.file}:${f.line}:${at}`} f={f} at={at} active={i === selectedIndex} onOpen={openFinding} />
+				<FindingRow
+					key={`${i}:${f.file}:${f.line}:${at}`}
+					f={f}
+					at={at}
+					active={i === selectedIndex}
+					onOpen={openFinding}
+				/>
 			))}
 			{!rows.length ? <Subtle>nothing matches this filter</Subtle> : null}
 		</Log>

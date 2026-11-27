@@ -11,11 +11,11 @@
 // Nothing here is stored on the entity: an entity knows what code IS, never which
 // folder it is in. Anything that needs a location asks the tree.
 
-import { folderOwner, instanceAt, ancestorsAreReal } from "../tree/match";
+import { folderOwner, instanceAt, ancestorsAreReal } from "@md-code/follow-architecture/entities/tree/match.js";
 import { fillTemplate, matchesWhere } from "./where";
 import { dirOf } from "./place";
-import { rankedOffers } from "../../utils/rank";
-import type { Arch, EntityHome } from "../architecture";
+import { rankedOffers } from "@md-code/follow-architecture/utils/rank.js";
+import type { Arch, EntityHome } from "@md-code/follow-architecture/entities/architecture.js";
 
 // Every path the tree gives this entity, in the order the config declares them.
 const homesOf = (arch: Arch, entity: string): EntityHome[] => arch.nodes.entityHomes[entity] ?? [];
@@ -45,7 +45,9 @@ const sharedPrefix = (template: string, rel: string | null): number => {
 
 // The directory a home names: a file child contributes its parent folder.
 const homeDir = (template: string): string[] => {
-	const segs = String(template).split("/").filter((s) => s !== "**");
+	const segs = String(template)
+		.split("/")
+		.filter((s) => s !== "**");
 	return /\.[A-Za-z0-9]+$/.test(segs[segs.length - 1] ?? "") ? segs.slice(0, -1) : segs;
 };
 
@@ -65,12 +67,17 @@ const sameBranch = (home: string[], dir: string[]): boolean => {
 // Whether this home is in the file's branch. A home that names ONE FILE only
 // answers for files of exactly that folder; a FOLDER home may sit in a general
 // branch (`packages/utils`) that still applies.
-const branchFor = (fileHome: boolean, home: string[], dir: string[]): boolean => (fileHome ? home.length === dir.length && sameBranch(home, dir) : sameBranch(home, dir));
+const branchFor = (fileHome: boolean, home: string[], dir: string[]): boolean =>
+	fileHome ? home.length === dir.length && sameBranch(home, dir) : sameBranch(home, dir);
 
 type Scored = { entry: EntityHome; i: number; keep: boolean; branch: boolean; score: number };
 const scoreEntry = (entry: EntityHome, i: number, dir: string[], rel: string): Scored => {
 	const home = homeDir(entry.template);
-	const last = String(entry.template).split("/").filter((seg) => seg !== "**").pop() ?? "";
+	const last =
+		String(entry.template)
+			.split("/")
+			.filter((seg) => seg !== "**")
+			.pop() ?? "";
 	const fileHome = /\.[A-Za-z0-9]+$/.test(last);
 	const branch = branchFor(fileHome, home, dir);
 	return { entry, i, keep: branch || !fileHome, branch, score: sharedPrefix(entry.template, rel) };
@@ -85,10 +92,22 @@ const destinationsIn = (arch: Arch, entity: string, rel: string): Destination[] 
 	if (!entries.length) return [];
 	// An entity with ONE declared place has no branch question to answer.
 	if (entries.length === 1 && !/\*\*\s*$/.test(entries[0].template)) {
-		return [{ slug: entries[0].node, path: fillTemplate(entries[0].template, rel), folder: false, template: entries[0].template }];
+		return [
+			{
+				slug: entries[0].node,
+				path: fillTemplate(entries[0].template, rel),
+				folder: false,
+				template: entries[0].template,
+			},
+		];
 	}
 	const dir = fileDir(rel);
-	const destinationOfEntry = (entry: EntityHome): Destination => ({ slug: entry.node, path: fillTemplate(entry.template, rel), folder: /\*\*\s*$/.test(entry.template), template: entry.template });
+	const destinationOfEntry = (entry: EntityHome): Destination => ({
+		slug: entry.node,
+		path: fillTemplate(entry.template, rel),
+		folder: /\*\*\s*$/.test(entry.template),
+		template: entry.template,
+	});
 	const kept = rankedOffers(
 		entries.map((entry, i) => ({ entry, i })),
 		({ entry, i }) => {
@@ -112,7 +131,7 @@ const ownsDest = (arch: Arch, hit: { slug: string }, dest: Destination): boolean
 	return hit.slug === dest.slug || (parent != null && hit.slug === parent);
 };
 
-const hostFolder = (dest: Destination): string => (dest.folder ? dest.path ?? "" : dirOf(dest.path ?? ""));
+const hostFolder = (dest: Destination): string => (dest.folder ? (dest.path ?? "") : dirOf(dest.path ?? ""));
 
 const nodeOk = (arch: Arch, dest: Destination): boolean => {
 	const destNode = arch.nodes.bySlug[dest.slug ?? ""];
@@ -141,7 +160,11 @@ const placeFor = (arch: Arch, entity: string, rel: string): Place | null => {
 	if (homes.length !== 1) {
 		const nearest = destinationsIn(arch, entity, rel)[0];
 		if (!nearest?.template) return null;
-		const last = nearest.template.split("/").filter((seg) => seg !== "**").pop() ?? "";
+		const last =
+			nearest.template
+				.split("/")
+				.filter((seg) => seg !== "**")
+				.pop() ?? "";
 		const folder = /\*\*\s*$/.test(nearest.template) || !/\.[A-Za-z0-9]+$/.test(last);
 
 		return { path: nearest.template.replace(/\/\*\*$/, ""), concrete: false, folder };
@@ -155,7 +178,9 @@ const placeFor = (arch: Arch, entity: string, rel: string): Place | null => {
 // Does this file sit inside one of the entity's homes, asked THROUGH the tree?
 const entityFitsAt = (arch: Arch, entity: string, rel: string | null | undefined): boolean => {
 	if (!rel) return false;
-	return (arch.nodes.entityHomes[entity] ?? []).some((h) => matchesWhere({ type: "template", template: h.template }, rel, arch, null, null));
+	return (arch.nodes.entityHomes[entity] ?? []).some((h) =>
+		matchesWhere({ type: "template", template: h.template }, rel, arch, null, null),
+	);
 };
 
 // The entities whose declared home covers this path — MOST SPECIFIC FIRST.
@@ -173,11 +198,21 @@ const entitiesAtPath = (arch: Arch, path: string | null | undefined): string[] =
 };
 
 // Where an entity's code belongs FOR THIS FILE, as the BOX and the PATH together.
-const homeForEntity = (arch: Arch, entity: string, rel: string): { entity: string; path: string; folder: boolean; concrete: boolean; node: string | null } | null => {
+const homeForEntity = (
+	arch: Arch,
+	entity: string,
+	rel: string,
+): { entity: string; path: string; folder: boolean; concrete: boolean; node: string | null } | null => {
 	const place = placeFor(arch, entity, rel);
 	if (!place?.path) return null;
 	const folder = place.folder ? place.path : dirOf(place.path);
-	return { entity, path: place.path, folder: place.folder, concrete: Boolean(place.concrete), node: folderOwner(arch, folder)?.slug ?? null };
+	return {
+		entity,
+		path: place.path,
+		folder: place.folder,
+		concrete: Boolean(place.concrete),
+		node: folderOwner(arch, folder)?.slug ?? null,
+	};
 };
 
 export { homesOf, sharedPrefix, destinationsIn, destinationOf, placeFor, entityFitsAt, entitiesAtPath, homeForEntity };

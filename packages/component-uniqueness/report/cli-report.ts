@@ -8,7 +8,7 @@
 import { describeComp } from "./errorTypes";
 import { TIER_LABEL, signalOf } from "./vocabulary/labels";
 import { describe as describeMatchers } from "./matchers";
-import { KIND, TONE, TIER, severityOf } from "../constants";
+import { KIND, TONE, TIER, severityOf } from "@md-code/component-uniqueness/constants.js";
 
 const loc = (p) => (p?.line ? `\`${p.path}:${p.line}\`` : `\`${p?.path ?? "—"}\``);
 
@@ -43,7 +43,9 @@ const matcherBlocks = (candidates, finding) => {
 // lines, the repair.
 const findingBlock = (f, candidates = new Map()) => {
 	const lines = [`- **${f.left?.name ?? "—"}** — ${f.message}`];
-	const scores = (f.decision?.signals ?? []).filter((signal) => signal.applied).map((signal) => `${signal.label} ${Math.round(signal.score * 100)}%`);
+	const scores = (f.decision?.signals ?? [])
+		.filter((signal) => signal.applied)
+		.map((signal) => `${signal.label} ${Math.round(signal.score * 100)}%`);
 	if (scores.length > 0) lines.push(`  scores  ${scores.join("  ·  ")}`);
 	for (const why of f.decision?.why ?? []) if (why.tone === TONE.Veto) lines.push(`  ! ${why.text}`);
 	lines.push(...matcherBlocks(candidates, f));
@@ -54,7 +56,9 @@ const findingBlock = (f, candidates = new Map()) => {
 
 // The whole console entry for one finding, as a single string.
 const findingText = (f, candidates = new Map()) => {
-	const top = f.decision ? f.decision.signals.reduce((best, s) => (s.contribution > best.contribution ? s : best), f.decision.signals[0]) : null;
+	const top = f.decision
+		? f.decision.signals.reduce((best, s) => (s.contribution > best.contribution ? s : best), f.decision.signals[0])
+		: null;
 	const head = [
 		`\`${f.id}\``,
 		`${f.left?.name ?? "—"}  ${loc(f.left)}  →  ${f.right?.name ?? "—"}  ${loc(f.right)}`,
@@ -67,15 +71,21 @@ const findingText = (f, candidates = new Map()) => {
 
 const renderHeader = (comp, findings) => {
 	const count = (kind) => findings.filter((f) => f.kind === kind).length;
-	const missingMembers = findings.filter((f) => f.kind === KIND.Missing).reduce((n, f) => n + (f.members?.length ?? 0), 0);
+	const missingMembers = findings
+		.filter((f) => f.kind === KIND.Missing)
+		.reduce((n, f) => n + (f.members?.length ?? 0), 0);
 	const lines = [];
 	lines.push("# Component duplicates (component-level funnel)");
 	lines.push("");
-	lines.push(`Scanned ${comp.files} app file(s), ${comp.appCount} app component(s) against ${comp.canonCount} canonical component(s).`);
+	lines.push(
+		`Scanned ${comp.files} app file(s), ${comp.appCount} app component(s) against ${comp.canonCount} canonical component(s).`,
+	);
 	lines.push("");
 	const parts = [
 		`Found ${count(KIND.Duplicate)} duplicate component(s) and ${count(KIND.Similar)} similar component(s)`,
-		missingMembers > 0 ? `, plus ${missingMembers} component(s) grouped under ${count(KIND.Missing)} potentially missing component(s)` : "",
+		missingMembers > 0
+			? `, plus ${missingMembers} component(s) grouped under ${count(KIND.Missing)} potentially missing component(s)`
+			: "",
 		count(KIND.RawHtml) > 0 ? `, plus ${count(KIND.RawHtml)} raw-html element(s)` : "",
 		count(KIND.Part) > 0 ? `, plus ${count(KIND.Part)} copied part(s)` : "",
 	];
@@ -96,7 +106,9 @@ const verdictRows = (rows) =>
 		`${f.right?.name ?? "—"}`,
 		loc(f.right),
 		`${f.confidence != null ? f.confidence.toFixed(2) : "—"}`,
-		f.decision ? `${f.decision.signals.reduce((top, s) => (s.contribution > top.contribution ? s : top), f.decision.signals[0]).label}` : "—",
+		f.decision
+			? `${f.decision.signals.reduce((top, s) => (s.contribution > top.contribution ? s : top), f.decision.signals[0]).label}`
+			: "—",
 		f.fix?.text ?? "",
 	]);
 
@@ -109,7 +121,12 @@ const renderTier = (tier, findings, candidates) => {
 	const lines = [];
 	lines.push(`## ${TIER_LABEL[severityOf(tier)]} (${rows.length})`);
 	lines.push("");
-	lines.push(...table(["Id", "Local component", "Location", "Canonical", "Canonical location", "Confidence", "Top signal", "Fix"], verdictRows(rows)));
+	lines.push(
+		...table(
+			["Id", "Local component", "Location", "Canonical", "Canonical location", "Confidence", "Top signal", "Fix"],
+			verdictRows(rows),
+		),
+	);
 	lines.push("### Why each one matched");
 	lines.push("");
 	for (const f of rows) {
@@ -124,14 +141,21 @@ const renderMissing = (findings) => {
 	const groups = findings.filter((f) => f.kind === KIND.Missing);
 	if (groups.length === 0) return [];
 	const lines = [`## Potentially missing component (${groups.length})`, ""];
-	lines.push("Several distinct components all matched the same canonical. The codebase is missing a shared component that would unify them — not that any single one is a duplicate.");
+	lines.push(
+		"Several distinct components all matched the same canonical. The codebase is missing a shared component that would unify them — not that any single one is a duplicate.",
+	);
 	lines.push("");
 	for (const f of groups) {
 		lines.push(`### ${f.left?.name ?? f.right?.name ?? "—"}`);
 		lines.push("");
 		lines.push(f.message);
 		lines.push("");
-		lines.push(...table(["Component", "Location", "Confidence"], (f.members ?? []).map((m) => [m.name, loc(m), m.confidence != null ? m.confidence.toFixed(2) : "—"])));
+		lines.push(
+			...table(
+				["Component", "Location", "Confidence"],
+				(f.members ?? []).map((m) => [m.name, loc(m), m.confidence != null ? m.confidence.toFixed(2) : "—"]),
+			),
+		);
 		lines.push(`**Fix** — ${f.fix?.text ?? ""}`);
 		lines.push("");
 	}
@@ -147,7 +171,13 @@ const renderRawHtml = (findings) => {
 		"",
 		...table(
 			["Element", "Location", "Replace with", "From", "Why"],
-			rows.map((f) => [`${f.left?.name ?? "—"}`, loc(f.left), `\`${f.right?.name ?? "—"}\``, `\`${f.right?.path ?? "—"}\``, f.evidence?.reason ?? f.message]),
+			rows.map((f) => [
+				`${f.left?.name ?? "—"}`,
+				loc(f.left),
+				`\`${f.right?.name ?? "—"}\``,
+				`\`${f.right?.path ?? "—"}\``,
+				f.evidence?.reason ?? f.message,
+			]),
 		),
 	];
 };
@@ -160,7 +190,13 @@ const renderParts = (findings) => {
 		"",
 		...table(
 			["Part", "Location", "Replace with", "From", "Why"],
-			rows.map((f) => [`${f.left?.name ?? "—"}`, loc(f.left), `\`${f.right?.name ?? "—"}\``, `\`${f.right?.path ?? "—"}\``, f.evidence?.reason ?? f.message]),
+			rows.map((f) => [
+				`${f.left?.name ?? "—"}`,
+				loc(f.left),
+				`\`${f.right?.name ?? "—"}\``,
+				`\`${f.right?.path ?? "—"}\``,
+				f.evidence?.reason ?? f.message,
+			]),
 		),
 	];
 };
@@ -173,7 +209,13 @@ const renderFiltered = (findings) => {
 		"",
 		...table(
 			["Local component", "Location", "Canonical", "Filter", "Why dropped"],
-			dropped.map((f) => [`${f.left?.name ?? "—"}`, loc(f.left), `\`${f.right?.name ?? "—"}\``, `\`${f.dropped?.filter ?? "—"}\``, f.dropped?.reason ?? ""]),
+			dropped.map((f) => [
+				`${f.left?.name ?? "—"}`,
+				loc(f.left),
+				`\`${f.right?.name ?? "—"}\``,
+				`\`${f.dropped?.filter ?? "—"}\``,
+				f.dropped?.reason ?? "",
+			]),
 		),
 	];
 };
@@ -198,4 +240,4 @@ const renderComponentReport = (comp, verbose = false) => {
 // Kept for the page's Detail panel: the same per-finding block the report prints.
 const renderComponentOverviewReport = (comp) => renderComponentReport(comp, false);
 
-export {  findingText, findingBlock, renderComponentReport, renderComponentOverviewReport, renderTier, TIER_LABEL  };
+export { findingText, findingBlock, renderComponentReport, renderComponentOverviewReport, renderTier, TIER_LABEL };

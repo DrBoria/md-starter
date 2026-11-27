@@ -36,7 +36,8 @@ const PAINT_KEY_SEPARATOR = "@";
 export interface BlockGroup {
 	readonly tone: string;
 	readonly hot: boolean;
-	/** The flat body shared by the block; null for a full-path (N-end) block. */
+	/** The flat body THIS node paints; null for a full-path (N-end) block and for
+	 *  a node whose body belongs to ANOTHER node (the split hot unit's). */
 	readonly plateau: PlateauBox | null;
 	readonly members: readonly string[];
 	/** The members whose sleeves THIS node paints; absent = every member. */
@@ -74,18 +75,33 @@ interface Accumulator {
 const same = (a: number, b: number): boolean => Math.abs(a - b) <= SAME;
 
 const samePlateau = (a: PlateauBox | null, b: PlateauBox | null): boolean =>
-	a === null || b === null ? a === b : same(a.x1, b.x1) && same(a.x2, b.x2) && same(a.top, b.top) && same(a.bottom, b.bottom);
+	a === null || b === null
+		? a === b
+		: same(a.x1, b.x1) && same(a.x2, b.x2) && same(a.top, b.top) && same(a.bottom, b.bottom);
 
 /** The accumulator a unit belongs to, creating one when no block matches yet. */
-const blockOf = (units: readonly Accumulator[], slotTop: number, slotBottom: number, plateau: PlateauBox | null, tone: string): Accumulator | null => {
+const blockOf = (
+	units: readonly Accumulator[],
+	slotTop: number,
+	slotBottom: number,
+	plateau: PlateauBox | null,
+	tone: string,
+): Accumulator | null => {
 	for (const unit of units) {
-		if (same(unit.slotTop, slotTop) && same(unit.slotBottom, slotBottom) && unit.tone === tone && samePlateau(unit.plateau, plateau)) return unit;
+		if (
+			same(unit.slotTop, slotTop) &&
+			same(unit.slotBottom, slotBottom) &&
+			unit.tone === tone &&
+			samePlateau(unit.plateau, plateau)
+		)
+			return unit;
 	}
 	return null;
 };
 
 /** The one hotness rule: a hover burns a block only from its BODY/CAPTION. */
-export const blockIsHot = (members: readonly string[], hotBlock: string | null): boolean => hotBlock !== null && members.includes(hotBlock);
+export const blockIsHot = (members: readonly string[], hotBlock: string | null): boolean =>
+	hotBlock !== null && members.includes(hotBlock);
 
 /** Every painted block in the scene, in first-member order. */
 export const blockGroups = (measured: readonly Positioned[], ctx: BlockPlateauContext): BlockGroup[] => {
@@ -96,7 +112,13 @@ export const blockGroups = (measured: readonly Positioned[], ctx: BlockPlateauCo
 			found.members.push(ribbon.id);
 			continue;
 		}
-		blocks.push({ slotTop: slot.top, slotBottom: slot.bottom, plateau: shape.plateau, tone: shape.tone, members: [ribbon.id] });
+		blocks.push({
+			slotTop: slot.top,
+			slotBottom: slot.bottom,
+			plateau: shape.plateau,
+			tone: shape.tone,
+			members: [ribbon.id],
+		});
 	}
 	return blocks.map((block) => ({
 		tone: block.tone,
@@ -112,17 +134,31 @@ export const blockPlateaus = (measured: readonly Positioned[], ctx: BlockPlateau
 	const out: BlockPlateau[] = [];
 	for (const block of blockGroups(measured, ctx)) {
 		if (block.plateau === null) continue;
-		out.push({ x1: block.plateau.x1, x2: block.plateau.x2, top: block.plateau.top, bottom: block.plateau.bottom, tone: block.tone, hot: block.hot, members: block.members });
+		out.push({
+			x1: block.plateau.x1,
+			x2: block.plateau.x2,
+			top: block.plateau.top,
+			bottom: block.plateau.bottom,
+			tone: block.tone,
+			hot: block.hot,
+			members: block.members,
+		});
 	}
 	return out;
 };
 
-/** ── THE HOT UNIT CANNOT SHARE ITS COLOUR GROUP ─────────────────────────────
+/** ── THE HOT CHAIN BURNS WHOLE ─────────────────────────────────────────────
  *  Alpha is a per-COLOUR fact, so the hot unit of a standing block splits into
- *  its OWN node (hot channel) while the rest and the shared body stay standing.
- *  A block of ONE unit IS that unit: it burns whole. THE LANE: the split node
- *  keeps the body it does NOT paint, so the painter burns that ONE unit right
- *  THROUGH it (one row, centred): it never breaks at a plane it does not own. */
+ *  its OWN node (hot channel) while the rest of its block stays standing. A
+ *  block of ONE unit IS that unit: it burns whole.
+ *
+ *  THE WHOLE CONNECTION, not a piece of it: the split node takes the body TOO
+ *  (the flat band every member of a block shares is the waist/plateau the unit
+ *  runs through), so the hovered row burns its own row on BOTH sides, its
+ *  connectors, its waist and its plateau — one unbroken chain in ONE tone. The
+ *  standing node then paints no body at all: a body is painted ONCE, and it is
+ *  the hot node's. (A one-row `lane` through the standing body was a stub: it
+ *  lit one row of a band the unit owns entirely.) */
 export const paintedBlocks = (blocks: readonly BlockGroup[], ctx: BlockPlateauContext): BlockGroup[] => {
 	const out: BlockGroup[] = [];
 	for (const block of blocks) {
@@ -131,7 +167,7 @@ export const paintedBlocks = (blocks: readonly BlockGroup[], ctx: BlockPlateauCo
 			out.push(block);
 			continue;
 		}
-		out.push({ ...block, painted: block.members.filter((id) => id !== hotUnit) });
+		out.push({ ...block, painted: block.members.filter((id) => id !== hotUnit), plateau: null });
 		out.push({ ...block, hot: false, members: [hotUnit], painted: [hotUnit], unitHot: true });
 	}
 	return out;
@@ -139,7 +175,9 @@ export const paintedBlocks = (blocks: readonly BlockGroup[], ctx: BlockPlateauCo
 
 /** A block hover burns every member; a unit hover burns that ONE unit. */
 export const paintedHot = (block: BlockGroup, hotRibbon: string | null, hotBlock: string | null): boolean =>
-	block.unitHot === true || blockIsHot(block.members, hotBlock) || (block.members.length === 1 && block.members[0] === hotRibbon);
+	block.unitHot === true ||
+	blockIsHot(block.members, hotBlock) ||
+	(block.members.length === 1 && block.members[0] === hotRibbon);
 
 /**
  * ── ONE COLOUR, ONE COMPOSITING GROUP ──────────────────────────────────────
@@ -161,6 +199,8 @@ export const paintedHot = (block: BlockGroup, hotRibbon: string | null, hotBlock
 export interface PaintGroup {
 	readonly color: string;
 	readonly alpha: number;
+	/** Some node of the group paints a HOT chain (the hover channel). */
+	readonly hot: boolean;
 	readonly blocks: readonly BlockGroup[];
 }
 
@@ -187,13 +227,39 @@ const paintOf = (block: BlockGroup, ctx: PaintContext): AlphaSplit => {
 /** Blocks folded by their `(color, alpha)` key, first-in first-out. Blocks of
  *  one colour and alpha share a group; a hot one always gets its own. */
 export const paintGroups = (blocks: readonly BlockGroup[], ctx: PaintContext): PaintGroup[] => {
-	const byKey = new Map<string, { color: string; alpha: number; blocks: BlockGroup[] }>();
+	const byKey = new Map<string, { color: string; alpha: number; hot: boolean; blocks: BlockGroup[] }>();
 	for (const block of blocks) {
 		const { color, alpha } = paintOf(block, ctx);
 		const key = paintKey(color, alpha);
 		const found = byKey.get(key);
-		if (found === undefined) byKey.set(key, { color, alpha, blocks: [block] });
-		else found.blocks.push(block);
+		const hot = paintedHot(block, ctx.hotRibbon, ctx.hotBlock);
+		if (found === undefined) byKey.set(key, { color, alpha, hot, blocks: [block] });
+		else {
+			found.blocks.push(block);
+			found.hot = found.hot || hot;
+		}
 	}
 	return [...byKey.values()];
+};
+
+/** ── ONE COLOUR, ONE ALPHA AT ANY PIXEL ────────────────────────────────────
+ *  A colour's hot group and its standing group MEET: every sleeve of a
+ *  corridor fans out over the same edge zone, so a hot chain's fans lie over
+ *  the standing fans of the same colour (two blocks of one corridor, or the
+ *  split unit over its own block's members). Two alphas of one colour over one
+ *  pixel composite into a THIRD tone — neither the hover tone nor the standing
+ *  one — which is exactly the "glow splits into shades" defect.
+ *
+ *  So a colour paints ONE silhouette at any point: the group named here is the
+ *  one that survives where they meet (the HOT one, the thing the pointer is
+ *  about), and every other group of that colour is painted with it CUT OUT
+ *  (`svg.ts` masks it with the winner's shape). A colour with a single group
+ *  needs no cut — `groups` of one colour never exceed the fill/hot pair.
+ */
+export const cutGroups = (groups: readonly PaintGroup[]): Map<string, number> => {
+	const out = new Map<string, number>();
+	groups.forEach((group, at) => {
+		if (group.hot) out.set(group.color, at);
+	});
+	return out;
 };

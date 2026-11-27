@@ -17,7 +17,8 @@ const MESSAGES = Object.freeze({
 	unknownArgument: "unknown argument: {arg} (see --help)",
 
 	// ── Preconditions ───────────────────────────────────────────────────────
-	noScanRoots: "no scan roots: pass --roots <dir1>:<dir2> or set roots in the rule options (eslint.config.js / md-code-entities-uniqueness.config.js)",
+	noScanRoots:
+		"no scan roots: pass --roots <dir1>:<dir2> or set roots in the rule options (eslint.config.js / md-code-entities-uniqueness.config.js)",
 
 	// ── Files the run could not read ────────────────────────────────────────
 	configUnreadable: "could not read {path}",
@@ -31,4 +32,4 @@ const MESSAGES = Object.freeze({
 	crash: "entities-uniqueness: the run failed for a reason that is not in the code\n{detail}",
 });
 
-export {  MESSAGES  };
+export { MESSAGES };

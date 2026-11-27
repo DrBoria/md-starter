@@ -13,8 +13,8 @@
 // differently depending on WHICH check noticed it. A finding now names the
 // demand it makes (`ask`) and the sentence follows from the kind.
 
-import type { StatedRepair } from "../entities/repair";
-import type { ReportObject } from "../entities/architecture";
+import type { StatedRepair } from "@md-code/follow-architecture/entities/repair.js";
+import type { ReportObject } from "@md-code/follow-architecture/entities/architecture.js";
 
 const q = (text: string): string => `\`${text}\``;
 
@@ -24,13 +24,32 @@ const names = (list: readonly string[]): string => list.map(q).join(", ");
 // The repair — the ONE shape a finding offers (`entities/repair`). A sentence
 // alone is not a repair: it cannot be drawn. Every producer builds ONE of these,
 // and the text is the last field of it — never the other way round.
-const repair = (spec: { code?: string | null; ask?: string | null; fix?: string | null }, place: { to?: string[]; from?: string | null; path?: string | null } = {}): StatedRepair | null =>
-	spec.fix ? { code: spec.code ?? spec.ask ?? "rules", to: place.to ?? [], from: place.from ?? null, path: place.path ?? null, text: spec.fix } : null;
+const repair = (
+	spec: { code?: string | null; ask?: string | null; fix?: string | null },
+	place: { to?: string[]; from?: string | null; path?: string | null } = {},
+): StatedRepair | null =>
+	spec.fix
+		? {
+				code: spec.code ?? spec.ask ?? "rules",
+				to: place.to ?? [],
+				from: place.from ?? null,
+				path: place.path ?? null,
+				text: spec.fix,
+			}
+		: null;
 
 // The move demand: a destination named → a move; none → a deletion (the picture
 // draws THAT instead of a move with no target). The node travels with the
 // sentence, so "Move … to X" and the arrow to X are one value.
-type MoveAsk = { what: string; to?: string | null; why?: string | null; plural?: boolean; name?: string | null; node?: string | null; path?: string | null };
+type MoveAsk = {
+	what: string;
+	to?: string | null;
+	why?: string | null;
+	plural?: boolean;
+	name?: string | null;
+	node?: string | null;
+	path?: string | null;
+};
 // The move demand is a report spec with its sentence fields present — derived
 // from the ONE report model so the vocabularies cannot drift.
 type MoveDemand = Required<Pick<ReportObject, "ask" | "message" | "fix" | "to" | "path">>;
@@ -42,7 +61,9 @@ const moveMessage = (what: string, to: string | null, why: string | null, plural
 };
 
 const moveFix = (what: string, to: string | null, name: string | null): string =>
-	to ? `Move ${name ?? what} to ${to}.` : `Delete ${name ?? what}: this architecture holds no place for that kind of code, so there is nowhere to move it to.`;
+	to
+		? `Move ${name ?? what} to ${to}.`
+		: `Delete ${name ?? what}: this architecture holds no place for that kind of code, so there is nowhere to move it to.`;
 
 const moveBoxes = (to: string | null, node: string | null): string[] => (to && node ? [node] : []);
 
@@ -57,7 +78,11 @@ const move = (args: MoveAsk): MoveDemand => {
 	};
 };
 
-const remove = (args: { what: string; what_is?: string | null; why?: string | null }): { ask: string; to: string[]; message: string; fix: string } => ({
+const remove = (args: {
+	what: string;
+	what_is?: string | null;
+	why?: string | null;
+}): { ask: string; to: string[]; message: string; fix: string } => ({
 	ask: "remove",
 	to: [],
 	message: `${args.what}${args.what_is ? ` ${args.what_is}` : ""}, but ${args.why}.`,

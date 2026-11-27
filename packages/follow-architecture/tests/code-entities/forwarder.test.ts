@@ -15,14 +15,28 @@ const ARCH = JSON.stringify({
 		// The entity's home is `src/helpers`, so a forwarder in `src/` is a misfit
 		// and its top-level report fires.
 		src: { slug: "src", name: "src", children: ["**/*.ts", "helpers"] },
-		helpers: { slug: "helpers",
-		entity: "forwarder", name: "helpers", parent: "src", children: ["**/*.ts"] },
+		helpers: { slug: "helpers", entity: "forwarder", name: "helpers", parent: "src", children: ["**/*.ts"] },
 	},
 	entities: [
 		{
 			slug: "forwarder",
 			infer: [
-				{ kind: { own: { is: { in: ["FunctionDeclaration", "FunctionExpression", "ArrowFunction", "MethodDeclaration", "GetAccessor", "SetAccessor"] } } } },
+				{
+					kind: {
+						own: {
+							is: {
+								in: [
+									"FunctionDeclaration",
+									"FunctionExpression",
+									"ArrowFunction",
+									"MethodDeclaration",
+									"GetAccessor",
+									"SetAccessor",
+								],
+							},
+						},
+					},
+				},
 				// ONE line = one expression: the body is the call itself.
 				{ lines: { length: { lte: 1 } } },
 				// ONE call, to a plain function (not a member of something).
@@ -41,7 +55,10 @@ beforeAll(() => {
 	fs.writeFileSync(path.join(root, "architecture.json"), ARCH);
 	fs.mkdirSync(path.join(root, "src"), { recursive: true });
 	// A true forwarder: body is exactly the forwarded call.
-	fs.writeFileSync(path.join(root, "src", "forward.ts"), "const target = (x, y) => x + y;\nexport const forward = (x, y) => target(x, y);\n");
+	fs.writeFileSync(
+		path.join(root, "src", "forward.ts"),
+		"const target = (x, y) => x + y;\nexport const forward = (x, y) => target(x, y);\n",
+	);
 	// A false positive to avoid: a single descendant call that forwards all
 	// params, but the body is a block of several statements (many lines).
 	fs.writeFileSync(
@@ -81,7 +98,13 @@ const run = (argv) => {
 
 describe("forwarder entity inference", () => {
 	it("flags a function whose body is a single forwarded call", () => {
-		const { printed, code } = run(["--config", path.join(root, "architecture.json"), "--check", "--files", "src/forward.ts"]);
+		const { printed, code } = run([
+			"--config",
+			path.join(root, "architecture.json"),
+			"--check",
+			"--files",
+			"src/forward.ts",
+		]);
 		expect(code).toBe(1);
 		expect(printed).toContain("thin forwarder: forward");
 	});

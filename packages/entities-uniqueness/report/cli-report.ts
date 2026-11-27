@@ -14,7 +14,7 @@
 import { describeComp } from "./errorTypes";
 import { TIER_LABEL, signalOf } from "./errorTypes/vocabulary/labels";
 import { describe as describeMatchers } from "./matchers";
-import { KIND, TIER, TONE } from "../constants";
+import { KIND, TIER, TONE } from "@md-code/entities-uniqueness/constants.js";
 import { takeNotices } from "./notices";
 
 const table = (headers, rows) => {
@@ -54,7 +54,10 @@ const verdictRows = (rows) =>
 		`${f.right?.name ?? "—"}`,
 		loc(f.right),
 		`${f.confidence != null ? f.confidence.toFixed(2) : "—"}`,
-		f.decision ? f.decision.signals.reduce((top, s) => (s.contribution > top.contribution ? s : top), f.decision.signals[0]).label : "—",
+		f.decision
+			? f.decision.signals.reduce((top, s) => (s.contribution > top.contribution ? s : top), f.decision.signals[0])
+					.label
+			: "—",
 		f.fix?.text ?? "",
 	]);
 
@@ -80,7 +83,9 @@ const matcherBlocks = (candidates, finding, opts) => {
 // lines, the repair. Both the markdown report and the HTML page print this.
 const findingBlock = (f, candidates = new Map(), opts = {}) => {
 	const lines = [`- **${f.left?.name ?? "—"}** — ${f.message}`];
-	const scores = (f.decision?.signals ?? []).filter((signal) => signal.applied).map((signal) => `${signal.label} ${Math.round(signal.score * 100)}%`);
+	const scores = (f.decision?.signals ?? [])
+		.filter((signal) => signal.applied)
+		.map((signal) => `${signal.label} ${Math.round(signal.score * 100)}%`);
 	if (scores.length > 0) lines.push(`  scores  ${scores.join("  ·  ")}`);
 	for (const why of f.decision?.why ?? []) if (why.tone === TONE.Veto) lines.push(`  ! ${why.text}`);
 	lines.push(...matcherBlocks(candidates, f, opts));
@@ -93,7 +98,9 @@ const findingBlock = (f, candidates = new Map(), opts = {}) => {
 // with their locations, the confidence and the signal that decided it. This is
 // the whole console entry for one finding, as a single string.
 const findingText = (f, candidates = new Map(), opts = {}) => {
-	const top = f.decision ? f.decision.signals.reduce((best, s) => (s.contribution > best.contribution ? s : best), f.decision.signals[0]) : null;
+	const top = f.decision
+		? f.decision.signals.reduce((best, s) => (s.contribution > best.contribution ? s : best), f.decision.signals[0])
+		: null;
 	const head = [
 		`\`${f.id}\``,
 		`${f.left?.name ?? "—"}  ${loc(f.left)}  →  ${f.right?.name ?? "—"}  ${loc(f.right)}`,
@@ -110,7 +117,12 @@ const renderTier = (tier, findings, candidates, opts) => {
 	const lines = [];
 	lines.push(`## ${TIER_LABEL[tier]} (${rows.length})`);
 	lines.push("");
-	lines.push(...table(["Id", "Entity A", "Location", "Entity B", "Location", "Confidence", "Top signal", "Fix"], verdictRows(rows)));
+	lines.push(
+		...table(
+			["Id", "Entity A", "Location", "Entity B", "Location", "Confidence", "Top signal", "Fix"],
+			verdictRows(rows),
+		),
+	);
 	lines.push("### Why each one matched");
 	lines.push("");
 	for (const f of rows) lines.push(...findingBlock(f, candidates, opts));
@@ -128,7 +140,12 @@ const renderClusters = (findings) => {
 		lines.push("");
 		lines.push(f.message);
 		lines.push("");
-		lines.push(...table(["Entity", "Location", "Kind"], (f.members ?? []).map((m) => [m.name, loc(m), m.kind ?? "—"])));
+		lines.push(
+			...table(
+				["Entity", "Location", "Kind"],
+				(f.members ?? []).map((m) => [m.name, loc(m), m.kind ?? "—"]),
+			),
+		);
 		lines.push(`**Fix** — ${f.fix?.text ?? ""}`);
 		lines.push("");
 	}
@@ -144,7 +161,12 @@ const renderFiltered = (findings) => {
 		"",
 		...table(
 			["Entity A", "Entity B", "Filter", "Why dropped"],
-			dropped.map((f) => [f.left?.name ?? "—", f.right?.name ?? "—", `\`${f.dropped?.filter ?? "—"}\``, f.dropped?.reason ?? ""]),
+			dropped.map((f) => [
+				f.left?.name ?? "—",
+				f.right?.name ?? "—",
+				`\`${f.dropped?.filter ?? "—"}\``,
+				f.dropped?.reason ?? "",
+			]),
 		),
 	];
 };
@@ -196,7 +218,9 @@ const renderTrees = (trees) => {
 		lines.push(`## Shared-entity candidates (${trees.extracts.length})`);
 		lines.push("");
 		for (const x of top) {
-			lines.push(`- **${x.left.name}** \`${x.left.sourceFile}:${x.left.line}\` ↔ **${x.right.name}** \`${x.right.sourceFile}:${x.right.line}\` (${x.score ?? 0})`);
+			lines.push(
+				`- **${x.left.name}** \`${x.left.sourceFile}:${x.left.line}\` ↔ **${x.right.name}** \`${x.right.sourceFile}:${x.right.line}\` (${x.score ?? 0})`,
+			);
 			lines.push(`  - shared: ${x.shared.join(", ") || "–"} — ${x.suggest}`);
 		}
 		if (trees.extracts.length > top.length) {
@@ -231,7 +255,15 @@ const renderCatalog = (entities) => {
 			["Entity", "Location", "Kind", "Framework", "Exported", "Properties", "Methods"],
 			[...entities]
 				.sort((a, b) => a.name.localeCompare(b.name) || a.sourceFile.localeCompare(b.sourceFile))
-				.map((e) => [e.name, `\`${e.sourceFile}:${e.line}\``, e.kind, e.framework || "–", e.exported ? "yes" : "no", e.properties.length, e.methods.length]),
+				.map((e) => [
+					e.name,
+					`\`${e.sourceFile}:${e.line}\``,
+					e.kind,
+					e.framework || "–",
+					e.exported ? "yes" : "no",
+					e.properties.length,
+					e.methods.length,
+				]),
 		),
 	];
 
@@ -272,4 +304,4 @@ const renderEntityReport = (comp, verbose = false, notices = takeNotices()) => {
 	return lines.join("\n");
 };
 
-export {  renderEntityReport, renderTier, renderNotices, findingBlock, findingText  };
+export { renderEntityReport, renderTier, renderNotices, findingBlock, findingText };

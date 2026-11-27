@@ -13,7 +13,8 @@
 import { SyntaxKind } from "ts-morph";
 import { canonicalMemberType } from "./types";
 
-const call = (node, method, ...args) => (node && typeof node[method] === "function" ? node[method](...args) : undefined);
+const call = (node, method, ...args) =>
+	node && typeof node[method] === "function" ? node[method](...args) : undefined;
 
 /** The variable a call expression is bound to (`const X = ...`), or null. */
 const boundName = (node) => {
@@ -53,7 +54,11 @@ const chainTop = (node) => {
 		if (parent.getKind() === SyntaxKind.PropertyAccessExpression) {
 			const name = call(parent, "getName");
 			const grand = call(parent, "getParent");
-			if ((name === "props" || name === "views" || name === "actions") && grand && grand.getKind() === SyntaxKind.CallExpression) {
+			if (
+				(name === "props" || name === "views" || name === "actions") &&
+				grand &&
+				grand.getKind() === SyntaxKind.CallExpression
+			) {
 				top = grand;
 				parent = call(top, "getParent");
 				continue;

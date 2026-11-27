@@ -1,6 +1,16 @@
 import React from "react";
 
-const LabOrderPanel = ({ test, onReview, results, onOrder }: { test: string; onReview: () => void; results: { label: string; value: string }[]; onOrder: () => void }) => {
+const LabOrderPanel = ({
+	test,
+	onReview,
+	results,
+	onOrder,
+}: {
+	test: string;
+	onReview: () => void;
+	results: { label: string; value: string }[];
+	onOrder: () => void;
+}) => {
 	return (
 		<section className="flex flex-col rounded-lg border border-gray-200 bg-white">
 			<header className="flex items-center justify-between border-b border-gray-100 px-4 py-3">

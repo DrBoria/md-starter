@@ -2,6 +2,7 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { writeJson } from "@md-code/utils/node/json";
 
 const walk = (dir, exts, ignoreDirs) => {
 	const extSet = new Set(exts);
@@ -12,8 +13,12 @@ const walk = (dir, exts, ignoreDirs) => {
 	} catch {
 		return [];
 	}
-	const files = entries.filter((e) => e.isFile() && extSet.has(path.extname(e.name))).map((e) => path.join(dir, e.name));
-	const dirs = entries.filter((e) => e.isDirectory() && !ignoreSet.has(e.name) && !e.name.startsWith(".")).map((e) => walk(path.join(dir, e.name), exts, ignoreDirs));
+	const files = entries
+		.filter((e) => e.isFile() && extSet.has(path.extname(e.name)))
+		.map((e) => path.join(dir, e.name));
+	const dirs = entries
+		.filter((e) => e.isDirectory() && !ignoreSet.has(e.name) && !e.name.startsWith("."))
+		.map((e) => walk(path.join(dir, e.name), exts, ignoreDirs));
 
 	return [...files, ...dirs.flat()];
 };
@@ -33,9 +38,4 @@ const dedupeBy = (items, keyOf) => {
 	return out;
 };
 
-const writeJson = (outPath, data) => {
-	fs.mkdirSync(path.dirname(outPath), { recursive: true });
-	fs.writeFileSync(outPath, JSON.stringify(data, null, 2) + "\n", "utf8");
-};
-
-export {  walk, relPosix, dedupeBy, writeJson  };
+export { walk, relPosix, dedupeBy, writeJson };

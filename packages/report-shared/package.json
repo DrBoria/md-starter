@@ -1,33 +1,39 @@
 {
-  "name": "@md-code/report-shared",
-  "version": "0.0.0",
-  "private": true,
-  "description": "Shared palette, pair theme, code-diff tone constants and the findings-table filter for the utils/entities/component uniqueness HTML reports. One canonical owner per shared fact; the three report apps import it instead of keeping byte-identical copies.",
-  "license": "Apache-2.0",
-  "main": "src/theme.ts",
-  "exports": {
-    "./theme": "./src/theme.ts",
-    "./report-theme": "./src/report-theme.ts",
-    "./pair-theme": "./src/pair/theme.ts",
-    "./syntax": "./src/syntax.ts",
-    "./tones": "./src/tones.ts",
-    "./findings-filter": "./src/findings-filter.ts",
-    "./fact-links": "./fact-links.ts"
-  },
-  "scripts": {
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --test tests/*.test.ts"
-  },
-  "dependencies": {
-    "@md/styles": "workspace:*"
-  },
-  "devDependencies": {
-    "@types/node": "^26.6.6",
-    "@types/prismjs": "^1.26.6",
-    "@types/react": "^19.3.0",
-    "prismjs": "^1.30.0",
-    "react": "^19.3.1",
-    "styled-components": "^6.6.0",
-    "typescript": "^5.6.3"
-  }
+	"name": "@md-code/report-shared",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Shared palette, pair theme, code-diff tone constants and the findings-table filter for the utils/entities/component uniqueness HTML reports. One canonical owner per shared fact; the three report apps import it instead of keeping byte-identical copies.",
+	"license": "Apache-2.0",
+	"main": "src/theme.ts",
+	"exports": {
+		"./theme": "./src/theme.ts",
+		"./report-theme": "./src/report-theme.ts",
+		"./pair-theme": "./src/pair/theme.ts",
+		"./syntax": "./src/syntax.ts",
+		"./tones": "./src/tones.ts",
+		"./findings-filter": "./src/findings-filter.ts",
+		"./findings-screen": "./src/findings-screen.ts",
+		"./report-router": "./src/report-router.ts",
+		"./report-format": "./src/report-format.ts",
+		"./screens/findings": "./src/screens/findings.ts",
+		"./screens/groups": "./src/screens/groups.ts",
+		"./screens/summary": "./src/screens/summary.ts"
+	},
+	"scripts": {
+		"format": "prettier --write \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
+		"format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
+		"typecheck": "tsc -p tsconfig.json --noEmit"
+	},
+	"dependencies": {
+		"@md/styles": "workspace:*"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.6",
+		"@types/prismjs": "^1.26.6",
+		"@types/react": "^19.3.0",
+		"prismjs": "^1.30.0",
+		"react": "^19.3.1",
+		"styled-components": "^6.6.0",
+		"typescript": "^5.6.3"
+	}
 }

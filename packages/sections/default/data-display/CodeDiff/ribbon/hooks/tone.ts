@@ -97,7 +97,11 @@ const unanimousTone = (ribbon: Ribbon, rowTone: ReadonlyMap<string, string>): st
 
 /** Resolve a data tone key against the contract: the zone's status pair, or its
  *  chrome ribbon when the theme declares no such key (the historic fallback). */
-const toneColorOf = (theme: ThemeInterface, tones: Readonly<Record<string, ThemeStatusKeys>>, key: string): ToneColor => {
+const toneColorOf = (
+	theme: ThemeInterface,
+	tones: Readonly<Record<string, ThemeStatusKeys>>,
+	key: string,
+): ToneColor => {
 	const statusKey = tones[key] ?? key;
 	const pair = theme.colors.status?.[statusKey];
 	const fallbackFill = theme.colors.status?.ribbon?.background ?? "transparent";
@@ -119,7 +123,9 @@ export const useRibbonTone = (
 ): ToneApi => {
 	const rowTone = useMemo(() => {
 		const map = new Map<string, string>();
-		for (const column of columns) for (const row of column.rows ?? []) if (row.tone !== undefined) map.set(`${column.id}::${String(row.id)}`, row.tone);
+		for (const column of columns)
+			for (const row of column.rows ?? [])
+				if (row.tone !== undefined) map.set(`${column.id}::${String(row.id)}`, row.tone);
 		return map;
 	}, [columns]);
 
@@ -134,4 +140,3 @@ export const useRibbonTone = (
 		};
 	}, [ribbons, rowTone, theme, tones]);
 };
-

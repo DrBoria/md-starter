@@ -14,7 +14,11 @@ import { settleMeasure } from "@md-code/sections/default/data-display/CodeDiff/s
 
 export type SurfaceMeasure = LayoutState;
 
-export const useSurfaceMeasure = (root: RefObject<HTMLDivElement | null>, gap: number, settleKey: string): SurfaceMeasure => {
+export const useSurfaceMeasure = (
+	root: RefObject<HTMLDivElement | null>,
+	gap: number,
+	settleKey: string,
+): SurfaceMeasure => {
 	const state = useLayoutState(root, gap);
 
 	useDomObserver({ root, selector: "[data-column]", onChange: state.measure });

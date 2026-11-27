@@ -2,7 +2,13 @@ import { createRequire } from "node:module";
 import { describe, expect, it, beforeAll } from "vitest";
 
 const require = createRequire(import.meta.url);
-import { createTsProject, loadSourceFile, collectFileFacts, collectCandidates, importNameModules } from "../../entities/ast";
+import {
+	createTsProject,
+	loadSourceFile,
+	collectFileFacts,
+	collectCandidates,
+	importNameModules,
+} from "../../entities/ast";
 
 let project;
 
@@ -63,7 +69,11 @@ describe("ast — candidate facts", () => {
 	});
 
 	it("counts calls with origin, action and resolved module", () => {
-		const { facts } = factsFor("import { helper } from './helper';\nconst run = () => { helper(); store.doX(); const x = 1; return x; };\n", "a/x.ts", ["a/x.ts", "a/helper.ts"]);
+		const { facts } = factsFor(
+			"import { helper } from './helper';\nconst run = () => { helper(); store.doX(); const x = 1; return x; };\n",
+			"a/x.ts",
+			["a/x.ts", "a/helper.ts"],
+		);
 		const c = fn(facts, "run");
 		expect(c.calls).toHaveLength(2);
 		const bare = c.calls.find((x) => x.action === "helper");
@@ -78,8 +88,12 @@ describe("ast — candidate facts", () => {
 	// source formatting must not leak into the value: an origin read as
 	// "t\n\t.model" made every multi-line `t.model(…)` miss its entity.
 	it("origin does not depend on how the chain is laid out", () => {
-		const oneLine = factsFor("const store = t.model('X', {});\n").facts.candidates.find((c) => c.kind.own.is === "VariableDeclaration");
-		const wrapped = factsFor("const store = t\n\t.model('X', {})\n\t.volatile(() => ({}));\n").facts.candidates.find((c) => c.kind.own.is === "VariableDeclaration");
+		const oneLine = factsFor("const store = t.model('X', {});\n").facts.candidates.find(
+			(c) => c.kind.own.is === "VariableDeclaration",
+		);
+		const wrapped = factsFor("const store = t\n\t.model('X', {})\n\t.volatile(() => ({}));\n").facts.candidates.find(
+			(c) => c.kind.own.is === "VariableDeclaration",
+		);
 		expect(wrapped.kind.initializer.origin).toBe("t.model");
 		expect(wrapped.kind.initializer.origin).toBe(oneLine.kind.initializer.origin);
 	});
@@ -125,7 +139,11 @@ describe("ast — body shape", () => {
 		const { facts } = factsFor(
 			"function empty() {}\nconst expr = () => 1;\nconst block = () => { a(); b(); };\ndeclare function noBody(): void;\n",
 		);
-		expect(fn(facts, "empty").kind.descendants.map((d) => d.is).filter((is) => !is.endsWith("Keyword"))).toEqual(["Block"]);
+		expect(
+			fn(facts, "empty")
+				.kind.descendants.map((d) => d.is)
+				.filter((is) => !is.endsWith("Keyword")),
+		).toEqual(["Block"]);
 		expect(fn(facts, "empty").calls).toEqual([]);
 		expect(fn(facts, "expr").calls).toEqual([]);
 		expect(fn(facts, "block").calls).toHaveLength(2);
@@ -191,7 +209,9 @@ describe("ast — returns facts", () => {
 	});
 
 	it("returns.origin: a new-expression chain and a property-access chain", () => {
-		const { facts } = factsFor("const a = () => new Store({}).create();\nfunction b() { return a.b.c(); }\nconst d = () => arr[0].run();\n");
+		const { facts } = factsFor(
+			"const a = () => new Store({}).create();\nfunction b() { return a.b.c(); }\nconst d = () => arr[0].run();\n",
+		);
 		expect(fn(facts, "a").returns.find((r) => r.kind === "ExpressionBody").origin).toBe("new Store");
 		expect(fn(facts, "b").returns[0].origin).toBe("a.b.c");
 		expect(fn(facts, "d").returns.find((r) => r.kind === "ExpressionBody").origin).toBe("arr[0]");
@@ -236,7 +256,9 @@ describe("ast — module scope variables (candidates with piece: null)", () => {
 	it("records the initializer origin (constructor for `new X`, kind otherwise)", () => {
 		const { facts } = factsFor("const cache = new Map();\nconst set = new Set();\nconst obj = { a: 1 };\n");
 		const byName = Object.fromEntries(
-			facts.candidates.filter((c) => c.location.piece === null && c.kind.own.is === "VariableDeclaration").map((v) => [v.name, v]),
+			facts.candidates
+				.filter((c) => c.location.piece === null && c.kind.own.is === "VariableDeclaration")
+				.map((v) => [v.name, v]),
 		);
 		expect(byName.cache.kind.initializer.origin).toBe("new Map");
 		expect(byName.set.kind.initializer.origin).toBe("new Set");
@@ -247,9 +269,13 @@ describe("ast — module scope variables (candidates with piece: null)", () => {
 		// The tag is what makes the value: an animation (`keyframes`) is not a style
 		// block (`styled.div`, `styled(Image)`) and neither is a helper fragment
 		// (`css`). The origin is read through the same walk as a call chain.
-		const { facts } = factsFor("const move = keyframes`\n from { x: 0 }\n`;\nconst Paper = styled.div`\n color: red;\n`;\nconst Card = styled(Image)`\n color: red;\n`;\n");
+		const { facts } = factsFor(
+			"const move = keyframes`\n from { x: 0 }\n`;\nconst Paper = styled.div`\n color: red;\n`;\nconst Card = styled(Image)`\n color: red;\n`;\n",
+		);
 		const byName = Object.fromEntries(
-			facts.candidates.filter((c) => c.location.piece === null && c.kind.own.is === "VariableDeclaration").map((v) => [v.name, v]),
+			facts.candidates
+				.filter((c) => c.location.piece === null && c.kind.own.is === "VariableDeclaration")
+				.map((v) => [v.name, v]),
 		);
 		expect(byName.move.kind.initializer.is).toBe("TaggedTemplateExpression");
 		expect(byName.move.kind.initializer.origin).toBe("keyframes");
@@ -367,7 +393,13 @@ describe("ast.collectFileFacts — before classification", () => {
 	// without them — that is what makes one collector enough for both readers.
 	it("is complete with no candidates, and gets its candidates later", () => {
 		const sf = loadSourceFile(project, "a/x.ts", "import * as vscode from 'vscode';\nexport const go = () => 1;\n");
-		const early = collectFileFacts(sf, { rel: "a/x.ts", repoFiles: ["a/x.ts"], aliases: {}, repoRoot: ".", candidates: [] });
+		const early = collectFileFacts(sf, {
+			rel: "a/x.ts",
+			repoFiles: ["a/x.ts"],
+			aliases: {},
+			repoRoot: ".",
+			candidates: [],
+		});
 		expect(early.candidates).toEqual([]);
 		expect(early.entities).toEqual([]);
 		// Everything an entity may want to filter on is already there.
@@ -383,25 +415,62 @@ describe("ast — one fact per question", () => {
 	// already answered by an action (`call`, `assign`, `declare`, `export`) has no
 	// second field. Pinned so the old duplicates cannot creep back.
 	// `file` and `entity` are attached by the pipeline (classification), not here.
-	const CANDIDATE_FACTS = ["assignments", "branches", "calls", "exported", "implementations", "kind", "lines", "location", "mutable", "name", "parameters", "references", "returns"];
+	const CANDIDATE_FACTS = [
+		"assignments",
+		"branches",
+		"calls",
+		"exported",
+		"implementations",
+		"kind",
+		"lines",
+		"location",
+		"mutable",
+		"name",
+		"parameters",
+		"references",
+		"returns",
+	];
+
+	// A declaration carries one thing a comment cannot: where its node sits in the
+	// text. A record keeps no syntax, so `at`/`len` are how the checks find the
+	// declaration again on the project that holds the whole repo.
+	const DECLARATION_FACTS = [...CANDIDATE_FACTS, "at", "len"].sort();
 
 	it("a candidate is location + lines + parameters + actions, and nothing else", () => {
 		const { facts } = factsFor("export const run = (state: { x: number }) => { state.x = 1; return 1; };\n");
 		const c = fn(facts, "run");
 
-		expect(Object.keys(c).sort()).toEqual(CANDIDATE_FACTS);
+		expect(Object.keys(c).sort()).toEqual(DECLARATION_FACTS);
+		expect(typeof c.at).toBe("number");
+		expect(c.len).toBeGreaterThan(0);
 		// `line` and `lines` are one thing: the array says where it starts.
 		expect(c.lines[0]).toBe(1);
 		// `parentName`, `calledBy`, `modifiers`, `declarationToken`, `bodyStatements`,
 		// `mutatedParams`, `callModules`, `writes`, `mutations` are gone: each was a
 		// second spelling of `piece`, a `call`, an `export`, a `declare` or a write.
-		for (const gone of ["line", "path", "piece", "descendants", "parentName", "calledBy", "modifiers", "declarationToken", "bodyStatements", "mutatedParams", "callModules", "writes", "mutations"]) {
+		for (const gone of [
+			"line",
+			"path",
+			"piece",
+			"descendants",
+			"parentName",
+			"calledBy",
+			"modifiers",
+			"declarationToken",
+			"bodyStatements",
+			"mutatedParams",
+			"callModules",
+			"writes",
+			"mutations",
+		]) {
 			expect(c).not.toHaveProperty(gone);
 		}
 	});
 
 	it("a comment is a candidate: place, lines, kind and its text", () => {
-		const { facts } = factsFor("/** @param {number} a why a */\nexport function run(a: number) {\n\t/* inside */\n\treturn 1;\n}\n");
+		const { facts } = factsFor(
+			"/** @param {number} a why a */\nexport function run(a: number) {\n\t/* inside */\n\treturn 1;\n}\n",
+		);
 		const comments = facts.candidates.filter((c) => c.text != null);
 
 		// The three forms the language has, each with the lines it covers — a
@@ -417,7 +486,9 @@ describe("ast — one fact per question", () => {
 		expect(comments.map((c) => c.location.piece)).toEqual([null, "run"]);
 		// The INSIDE of a doc block is the parser's own subtree — the tags are nodes
 		// like any other, told apart by `is`, so no rule needs a list of tag names.
-		expect(comments[0].kind.descendants.map((d) => [d.is, d.name]).filter(([is]) => is === "JSDocParameterTag")).toEqual([["JSDocParameterTag", "a"]]);
+		expect(
+			comments[0].kind.descendants.map((d) => [d.is, d.name]).filter(([is]) => is === "JSDocParameterTag"),
+		).toEqual([["JSDocParameterTag", "a"]]);
 		// A plain block comment is a node with nothing inside it — an empty subtree,
 		// not a missing one.
 		expect(comments[1].kind.descendants).toEqual([]);
@@ -456,7 +527,13 @@ describe("ast — one fact per question", () => {
 		// Only what cannot be read off the list: the path, its segments, the
 		// name's extensions and words, and the neighbours (each a place).
 		expect(Object.keys(facts.location).sort()).toEqual([
-			"exts", "fileName", "files", "path", "segments", "siblings", "words",
+			"exts",
+			"fileName",
+			"files",
+			"path",
+			"segments",
+			"siblings",
+			"words",
 		]);
 		expect(facts.location.path).toBe("a/x.ts");
 		expect(facts.location.segments).toEqual(["a", "x.ts"]);

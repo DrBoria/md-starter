@@ -7,7 +7,9 @@
 import type { GraphNode, GraphEdge } from "./types";
 
 // The declared tree depth of every node (parents that are drawn count).
-export const computeDepths = (nodes: readonly GraphNode[]): { depth: Map<string, number>; byId: Map<string, GraphNode> } => {
+export const computeDepths = (
+	nodes: readonly GraphNode[],
+): { depth: Map<string, number>; byId: Map<string, GraphNode> } => {
 	const byId = new Map(nodes.map((n) => [n.id, n]));
 	const depth = new Map<string, number>();
 	const visiting = new Set<string>();
@@ -45,7 +47,7 @@ const ranksFromEdges = (nodes: readonly GraphNode[], edges: readonly GraphEdge[]
 		if (visiting.has(id)) return 0;
 		visiting.add(id);
 		const preds = incoming.get(id) ?? [];
-		const value = preds.length ? Math.max(...preds.map(resolve)) + 1 : depth.get(id) ?? 0;
+		const value = preds.length ? Math.max(...preds.map(resolve)) + 1 : (depth.get(id) ?? 0);
 		visiting.delete(id);
 		rank.set(id, value);
 		return value;
@@ -74,7 +76,7 @@ const orderColumn = (list: GraphNode[], neighbours: Map<string, string[]>): void
 	const indexOf = new Map(list.map((n, i) => [n.id, i]));
 	const bary = (n: GraphNode): number => {
 		const rows = (neighbours.get(n.id) ?? []).map((p) => indexOf.get(p)).filter((v): v is number => v != null);
-		return rows.length ? rows.reduce((s, v) => s + v, 0) / rows.length : indexOf.get(n.id) ?? 0;
+		return rows.length ? rows.reduce((s, v) => s + v, 0) / rows.length : (indexOf.get(n.id) ?? 0);
 	};
 	list.sort((a, b) => bary(a) - bary(b));
 };
@@ -89,7 +91,10 @@ const orderColumns = (columns: Map<number, GraphNode[]>, edges: readonly GraphEd
 };
 
 // The columns of boxes, ranked by the edges and ordered by barycenter.
-export const columnsOf = (nodes: readonly GraphNode[], edges: readonly GraphEdge[]): { columns: Map<number, GraphNode[]>; rank: Map<string, number> } => {
+export const columnsOf = (
+	nodes: readonly GraphNode[],
+	edges: readonly GraphEdge[],
+): { columns: Map<number, GraphNode[]>; rank: Map<string, number> } => {
 	const rank = ranksFromEdges(nodes, edges);
 	const columns = new Map<number, GraphNode[]>();
 	for (const n of nodes) {

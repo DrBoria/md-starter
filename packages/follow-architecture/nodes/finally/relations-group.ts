@@ -4,13 +4,13 @@
 // else: the sentence (`relationMessage`), the repair, and one violation per
 // line the group covers.
 
-import { deepestMatch } from "../../entities/tree";
-import { changesState } from "../../entities/kinds";
-import { relationMessage } from "../../report/errorTypes/vocabulary/phrases";
-import type { Arch, QueryFilter } from "../../entities/architecture";
-import type { FileContext } from "../../entities/context";
+import { deepestMatch } from "@md-code/follow-architecture/entities/tree/index.js";
+import { changesState } from "@md-code/follow-architecture/entities/kinds.js";
+import { relationMessage } from "@md-code/follow-architecture/report/errorTypes/vocabulary/phrases.js";
+import type { Arch, QueryFilter } from "@md-code/follow-architecture/entities/architecture.js";
+import type { FileContext } from "@md-code/follow-architecture/entities/context.js";
 import type { Violation } from "./violation";
-import type { RelationToken as SharedToken } from "../../entities/token";
+import type { RelationToken as SharedToken } from "@md-code/follow-architecture/entities/token.js";
 
 // A group of refusals that share one decision: same kind, same target entity,
 // same what-was-done. The lines and pieces accumulate as edges join.
@@ -100,7 +100,10 @@ const relationFix = (g: RelationGroup, token: RelationToken): { code: string; fi
 	const entities = token.why.entities;
 	// The call itself is fine; the VALUE it was given is what the `except` refused.
 	if (token.why.outward) {
-		return { code: "rewrite", fix: `Keep this \`${kind}\` of ${target} and change what it is given: the rule's \`except\` refuses that value.` };
+		return {
+			code: "rewrite",
+			fix: `Keep this \`${kind}\` of ${target} and change what it is given: the rule's \`except\` refuses that value.`,
+		};
 	}
 	if (!entities.length) {
 		// Nothing declares who may do it — or nobody may: either way the line is the
@@ -141,7 +144,12 @@ const describeGroup = (g: RelationGroup, ctx: FileContext, arch: Arch, violation
 	}
 };
 
-const describeGroups = (groups: ReadonlyMap<string, RelationGroup>, ctx: FileContext, arch: Arch, violations: Violation[]): void => {
+const describeGroups = (
+	groups: ReadonlyMap<string, RelationGroup>,
+	ctx: FileContext,
+	arch: Arch,
+	violations: Violation[],
+): void => {
 	for (const g of groups.values()) describeGroup(g, ctx, arch, violations);
 };
 

@@ -6,17 +6,27 @@
 // is the same one the picture draws, so a repair with three destinations is
 // three arrows in the graph and three lines in the text — computed once.
 
-import { WRONG_ACTION } from "../vocabulary/ids";
-import { nounOf } from "../vocabulary/verbs";
-import { changesState } from "../../../entities/kinds";
-import { relationMessage, factText, subjectText, whyText } from "../vocabulary/phrases";
-import { fieldOf, toList } from "../../../utils/field";
-import { stringField, stringListField, booleanField, numberField } from "../../../utils/read-field";
-import { answerWhenAllPass } from "../../../utils/qualified";
-import type { WrongActionStory, StoryTarget } from "../../../entities/story";
-import type { RelationToken } from "../../../entities/token";
-import type { DecisionCtx, Places } from "../../../entities/overview/decision";
-import type { StatedRepair } from "../../../entities/repair";
+import { WRONG_ACTION } from "@md-code/follow-architecture/report/errorTypes/vocabulary/ids.js";
+import { nounOf } from "@md-code/follow-architecture/report/errorTypes/vocabulary/verbs.js";
+import { changesState } from "@md-code/follow-architecture/entities/kinds.js";
+import {
+	relationMessage,
+	factText,
+	subjectText,
+	whyText,
+} from "@md-code/follow-architecture/report/errorTypes/vocabulary/phrases.js";
+import { fieldOf, toList } from "@md-code/follow-architecture/utils/field.js";
+import {
+	stringField,
+	stringListField,
+	booleanField,
+	numberField,
+} from "@md-code/follow-architecture/utils/read-field.js";
+import { answerWhenAllPass } from "@md-code/follow-architecture/utils/qualified.js";
+import type { WrongActionStory, StoryTarget } from "@md-code/follow-architecture/entities/story.js";
+import type { RelationToken } from "@md-code/follow-architecture/entities/token.js";
+import type { DecisionCtx, Places } from "@md-code/follow-architecture/entities/overview/decision.js";
+import type { StatedRepair } from "@md-code/follow-architecture/entities/repair.js";
 
 // The target a refused relation names: the exact path when the engine saw one,
 // else the box's own path. `exact` says whether the path is a file or a pattern.
@@ -110,7 +120,12 @@ const fixes = (story: WrongActionStory, ctx: { file: string }): StatedRepair[] =
 	} else if (touched) {
 		// `from` is what a removal POINTS AT: the box whose code goes away. The
 		// picture marks it, so a sentence with "Remove" is never drawn as nothing.
-		out.push({ code: "remove", text: `Remove the ${noun} of \`${touched}\` from \`${ctx.file}\` — this relation is not allowed here.`, to: [], from: story.from });
+		out.push({
+			code: "remove",
+			text: `Remove the ${noun} of \`${touched}\` from \`${ctx.file}\` — this relation is not allowed here.`,
+			to: [],
+			from: story.from,
+		});
 	}
 
 	return out;
@@ -121,7 +136,9 @@ const fixes = (story: WrongActionStory, ctx: { file: string }): StatedRepair[] =
 const tokenStory = (token: RelationToken, targetPath: string | null | undefined): WrongActionStory => {
 	const fact = token.fact;
 	const why = token.why;
-	const paths = [targetPath ?? fieldOf(fact, "resolved") ?? fieldOf(fact, "module")].filter((p): p is string => typeof p === "string");
+	const paths = [targetPath ?? fieldOf(fact, "resolved") ?? fieldOf(fact, "module")].filter(
+		(p): p is string => typeof p === "string",
+	);
 	return {
 		type: WRONG_ACTION,
 		kind: stringField(fact, "kind") || null,
@@ -136,7 +153,10 @@ const tokenStory = (token: RelationToken, targetPath: string | null | undefined)
 
 // A tool that prints a finding WITHOUT a tree (the CLI, a linter message) still
 // gets the same words: the token is enough to say what happened and what to do.
-const describeToken = (token: RelationToken, ctx: { file?: string; targetPath?: string | null } = {}): { message: string; subject: string; what: string; why: string; fixes: StatedRepair[] } => {
+const describeToken = (
+	token: RelationToken,
+	ctx: { file?: string; targetPath?: string | null } = {},
+): { message: string; subject: string; what: string; why: string; fixes: StatedRepair[] } => {
 	const story = tokenStory(token, ctx.targetPath);
 	return {
 		message: relationMessage(token, { file: ctx.file }),

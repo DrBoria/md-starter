@@ -18,11 +18,11 @@
 // Components compare an app (local) component against a canonical one. The left
 // side is the app component, the right side the canonical it should reuse.
 
-import { kindOf, severityBadge } from "../vocabulary/labels";
-import { render, kindOfCode } from "../codes";
-import { explain } from "../explain";
-import { CODE, KIND, SIDE, severityOf } from "../../constants";
-import * as asks from "../asks";
+import { kindOf, severityBadge } from "@md-code/component-uniqueness/report/vocabulary/labels.js";
+import { render, kindOfCode } from "@md-code/component-uniqueness/report/codes/index.js";
+import { explain } from "@md-code/component-uniqueness/report/explain.js";
+import { CODE, KIND, SIDE, severityOf } from "@md-code/component-uniqueness/constants.js";
+import * as asks from "@md-code/component-uniqueness/report/asks.js";
 
 // A component place: the report only needs where it is and what it is called.
 const place = (comp) => ({
@@ -35,7 +35,19 @@ const place = (comp) => ({
 const conf = (value) => (Number.isFinite(value) ? value.toFixed(2) : "n/a");
 const pct = (value) => (Number.isFinite(value) ? `${Math.round(value * 100)}%` : "n/a");
 
-const finding = ({ id, code, params, left, right = null, fix, decision = null, evidence = {}, dropped = null, members = null, suffix = "" }) => {
+const finding = ({
+	id,
+	code,
+	params,
+	left,
+	right = null,
+	fix,
+	decision = null,
+	evidence = {},
+	dropped = null,
+	members = null,
+	suffix = "",
+}) => {
 	const kind = kindOfCode(code) ?? KIND.Similar;
 	const meta = kindOf(kind);
 	// KIND names WHAT the finding is; SEVERITY (a separate axis) is the small
@@ -146,7 +158,12 @@ const rawHtmlFinding = (row) => {
 
 const partFinding = (row) => {
 	const primary = row.suggestions[0];
-	const right = { name: primary.component, path: primary.path, line: primary.line ?? null, endLine: primary.endLine ?? null };
+	const right = {
+		name: primary.component,
+		path: primary.path,
+		line: primary.line ?? null,
+		endLine: primary.endLine ?? null,
+	};
 	const left = { name: `${row.owner} › <${row.tag}>`, path: row.path, line: row.line, endLine: row.endLine };
 	const decision = row.engine ? explain(row.engine) : null;
 
@@ -174,4 +191,4 @@ const describeComp = (comp) => {
 	return findings;
 };
 
-export {  describeComp, pairFinding, droppedFinding, missingFinding, rawHtmlFinding, partFinding  };
+export { describeComp, pairFinding, droppedFinding, missingFinding, rawHtmlFinding, partFinding };

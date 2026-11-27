@@ -127,6 +127,13 @@ packages/utils-uniqueness/reports/
 packages/entities-uniqueness/reports/
 packages/component-uniqueness/reports/
 
+# Lint-generated artifacts at the repo root: the four overview HTMLs and the
+# three self-maintained catalogs. Written by `pnpm lint` / `pnpm lint:overview`
+# (the products pass), never edited by hand; the tracked files in reports/ stay
+# tracked.
+/reports/*-overview.html
+/reports/*-catalog.json
+
 # Report build SOURCES are tracked (the generic build/ ignore above is for Android/gradle outputs)
 !packages/*/report/user-report/build/
 !packages/*/report/user-report/build/**

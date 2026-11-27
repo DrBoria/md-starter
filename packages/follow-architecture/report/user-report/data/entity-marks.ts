@@ -4,20 +4,22 @@
 // caught, and why. Template-relative CSS lines are shifted by the template's
 // own start line, because the facet numbers them inside the template text.
 
-import { fieldOf, isList, isObj, toList, type FieldValue } from "../../../utils/field";
-import { stringField, numberField } from "../../../utils/read-field";
-import { speakOnce } from "../../../utils/speak";
-import { hitOf } from "../../../entities/queries";
+import { fieldOf, isList, isObj, toList, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import { stringField, numberField } from "@md-code/follow-architecture/utils/read-field.js";
+import { speakOnce } from "@md-code/follow-architecture/utils/speak.js";
+import { hitOf } from "@md-code/follow-architecture/entities/queries.js";
 import { listFiltersOf, deepestFilters, valueAt, type CssHit } from "./entity-filters";
-import type { Candidate } from "../../../entities/facts";
-import type { MatchedRange } from "../../../entities/overview/summaries";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
+import type { MatchedRange } from "@md-code/follow-architecture/entities/overview/summaries.js";
 
 // A range pusher that speaks each (from, to, why) once.
 type Push = (from: number, to: number, why: string) => void;
-const rangePush = (out: MatchedRange[], seen: Set<string>): Push => (from, to, why) => {
-	if (from < 0 || to < from) return;
-	if (speakOnce(seen, `${from}:${to}:${why}`)) out.push({ from, to, why });
-};
+const rangePush =
+	(out: MatchedRange[], seen: Set<string>): Push =>
+	(from, to, why) => {
+		if (from < 0 || to < from) return;
+		if (speakOnce(seen, `${from}:${to}:${why}`)) out.push({ from, to, why });
+	};
 
 // A declaration's line: template-relative when it sits in a template,
 // file-relative when it is a class on an attribute.

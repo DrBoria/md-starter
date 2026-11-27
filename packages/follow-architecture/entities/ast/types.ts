@@ -10,9 +10,10 @@ import { SK } from "./tree";
 import { declarationFact } from "./declaration";
 import type { Node } from "ts-morph";
 import type { LooseNode } from "./loose";
-import type { Candidate, AnyMember } from "../facts";
+import type { Candidate, AnyMember } from "@md-code/follow-architecture/entities/facts.js";
 
-const isTypeNode = (n: Node): boolean => n.getKind() === SK.InterfaceDeclaration || n.getKind() === SK.TypeAliasDeclaration;
+const isTypeNode = (n: Node): boolean =>
+	n.getKind() === SK.InterfaceDeclaration || n.getKind() === SK.TypeAliasDeclaration;
 
 // The members of a shape: a property (`PropertySignature`), a method
 // (`MethodSignature`), an index (`IndexSignature`), a call or a `new` signature.
@@ -36,7 +37,9 @@ const membersOf = (node: LooseNode, depth = 0): AnyMember[] => {
 
 	return members.map((m) => {
 		const name = typeof m.getName === "function" ? (m.getName() ?? null) : null;
-		const typeNode = (typeof m.getReturnTypeNode === "function" ? m.getReturnTypeNode() : null) ?? (typeof m.getTypeNode === "function" ? m.getTypeNode() : null);
+		const typeNode =
+			(typeof m.getReturnTypeNode === "function" ? m.getReturnTypeNode() : null) ??
+			(typeof m.getTypeNode === "function" ? m.getTypeNode() : null);
 		const nested = depth < MAX_MEMBER_DEPTH && isInlineShape(typeNode);
 
 		return {

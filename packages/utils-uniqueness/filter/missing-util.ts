@@ -1,12 +1,12 @@
 "use strict";
 
-import { TIER, DEFAULT_MIN_CLUSTER, MIN_PAIR_FLOOR, CANON_CONF_FLOOR } from "../constants";
+import { TIER, DEFAULT_MIN_CLUSTER, MIN_PAIR_FLOOR, CANON_CONF_FLOOR } from "@md-code/utils-uniqueness/constants.js";
 
-import { pascalWords } from "../normalize/words";
-import { matchStructure } from "../matcher/structure";
-import { matchAst } from "../matcher/tree";
-import { matchControlFlow } from "../matcher/control-flow";
-import { signatureOf } from "../normalize/subtree";
+import { pascalWords } from "@md-code/utils-uniqueness/normalize/words.js";
+import { matchStructure } from "@md-code/utils-uniqueness/matcher/structure.js";
+import { matchAst } from "@md-code/utils-uniqueness/matcher/tree.js";
+import { matchControlFlow } from "@md-code/utils-uniqueness/matcher/control-flow.js";
+import { signatureOf } from "@md-code/utils-uniqueness/normalize/subtree.js";
 
 // Two functions are "mutually similar" (and thus evidence of a missing shared
 // util) only when the composite of the body-shape signals is high. Structure
@@ -32,7 +32,11 @@ import { signatureOf } from "../normalize/subtree";
 // different template operations do NOT qualify.
 const collapseLiterals = (node) => {
 	if (!node) return node;
-	return { ...node, label: node.kind === "lit" ? "lit" : node.label, children: (node.children || []).map(collapseLiterals) };
+	return {
+		...node,
+		label: node.kind === "lit" ? "lit" : node.label,
+		children: (node.children || []).map(collapseLiterals),
+	};
 };
 const hasLiteral = (node) => !!node && (node.kind === "lit" || (node.children || []).some(hasLiteral));
 const differsOnlyInLiterals = (a, b) => {
@@ -40,7 +44,10 @@ const differsOnlyInLiterals = (a, b) => {
 	if (!hasLiteral(a.tree) || !hasLiteral(b.tree)) return false;
 	// signatureOf is position-free (kind + label + child signatures), so two files
 	// at different lines still compare equal when only the literals differ.
-	return signatureOf(collapseLiterals(a.tree)) === signatureOf(collapseLiterals(b.tree)) && signatureOf(a.tree) !== signatureOf(b.tree);
+	return (
+		signatureOf(collapseLiterals(a.tree)) === signatureOf(collapseLiterals(b.tree)) &&
+		signatureOf(a.tree) !== signatureOf(b.tree)
+	);
 };
 
 // Composite of the three body-shape signals. Both candidates carry a normalized
@@ -107,12 +114,20 @@ const canonResemblesMembers = (canon, apps, floor) => {
 const resolveClusterMembers = (group) => {
 	const strong = group.filter((m) => m.decision.confidence >= CANON_CONF_FLOOR);
 	const apps = [...new Map(strong.map((m) => [m.app.name, m.app])).values()];
-	if (apps.length >= 2 && pairwiseAllAbove(apps, MIN_PAIR_FLOOR) && canonResemblesMembers(strong[0].canon, apps, MIN_PAIR_FLOOR)) {
+	if (
+		apps.length >= 2 &&
+		pairwiseAllAbove(apps, MIN_PAIR_FLOOR) &&
+		canonResemblesMembers(strong[0].canon, apps, MIN_PAIR_FLOOR)
+	) {
 		return strong;
 	}
 	const dups = strong.filter((m) => m.decision.tier === TIER.Error);
 	const dupApps = [...new Map(dups.map((m) => [m.app.name, m.app])).values()];
-	if (dups.length >= 2 && pairwiseAllAbove(dupApps, MIN_PAIR_FLOOR) && canonResemblesMembers(dups[0].canon, dupApps, MIN_PAIR_FLOOR)) {
+	if (
+		dups.length >= 2 &&
+		pairwiseAllAbove(dupApps, MIN_PAIR_FLOOR) &&
+		canonResemblesMembers(dups[0].canon, dupApps, MIN_PAIR_FLOOR)
+	) {
 		return dups;
 	}
 	return null;
@@ -153,4 +168,4 @@ const findMissingUtils = (matches, { minCluster = DEFAULT_MIN_CLUSTER } = {}) =>
 	return { clusters, remaining };
 };
 
-export {  findMissingUtils, pairSimilarity  };
+export { findMissingUtils, pairSimilarity };

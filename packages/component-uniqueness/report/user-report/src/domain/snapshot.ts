@@ -18,7 +18,7 @@
 // code-diff draws every ribbon, band and mark — no geometry is computed here.
 
 import { diffLines, resolveLanes, locate, rangeOf } from "@md-code/sections/code-diff/model";
-import { compareCss } from "../../../../matcher/css-matching";
+import { compareCss } from "@md-code/component-uniqueness/matcher/css-matching.js";
 import { pairTheme } from "@md-code/report-shared/pair-theme";
 import { stringSimilarity } from "@md-code/utils/similarity/type-similarity";
 
@@ -74,8 +74,25 @@ const codeColumnOf = (rows, side, id, path, marksByLine) => ({
 
 // Tag affinity, mirroring normalize/dom.ts: exact = 1, synonyms = 1, two generic
 // containers = 0.75, otherwise 0.
-const GENERIC = new Set(["div", "span", "section", "header", "footer", "article", "aside", "nav", "main", "fieldset", "form"]);
-const SYNONYMS = new Map([["b", "strong"], ["strong", "b"], ["i", "em"], ["em", "i"]]);
+const GENERIC = new Set([
+	"div",
+	"span",
+	"section",
+	"header",
+	"footer",
+	"article",
+	"aside",
+	"nav",
+	"main",
+	"fieldset",
+	"form",
+]);
+const SYNONYMS = new Map([
+	["b", "strong"],
+	["strong", "b"],
+	["i", "em"],
+	["em", "i"],
+]);
 const tagAffinity = (a, b) => {
 	const ta = String(a || "").toLowerCase();
 	const tb = String(b || "").toLowerCase();
@@ -90,7 +107,23 @@ const tagAffinity = (a, b) => {
 // pairs any two interactive nodes (input ↔ button is the SAME kind of thing — a
 // control the user operates), so the board must pair them too or a real
 // duplicate (EmailInput ↔ NavToggle) shows an empty screen.
-const INTERACTIVE = new Set(["a", "area", "audio", "button", "details", "embed", "iframe", "input", "label", "optgroup", "option", "select", "summary", "textarea", "video"]);
+const INTERACTIVE = new Set([
+	"a",
+	"area",
+	"audio",
+	"button",
+	"details",
+	"embed",
+	"iframe",
+	"input",
+	"label",
+	"optgroup",
+	"option",
+	"select",
+	"summary",
+	"textarea",
+	"video",
+]);
 const interactiveTag = (tag) => INTERACTIVE.has(String(tag || "").toLowerCase());
 
 // The tags are "the same" (no % shown) when equal or synonyms.
@@ -213,7 +246,14 @@ const snapshotColumnOf = (rows, id, mirrored, parentIds) => ({
 	// unconnected rows. In the show-all state nothing is hidden in ANY column.
 	items: rows.map((row) => {
 		const tagRange = rangeOf(row.text, row.tag);
-		return { id: row.id, text: row.text, line: row.line ?? undefined, indent: row.depth ?? 0, blockParent: parentIds?.has(row.id) === true, marks: tagRange ? [tagRange] : [] };
+		return {
+			id: row.id,
+			text: row.text,
+			line: row.line ?? undefined,
+			indent: row.depth ?? 0,
+			blockParent: parentIds?.has(row.id) === true,
+			marks: tagRange ? [tagRange] : [],
+		};
 	}),
 });
 
@@ -235,7 +275,13 @@ const matchColumnOf = (pairs, signal, parentIds) => ({
 
 		// The % (when < 100) conveys how closely they agree; the lane's own
 		// colour says duplicate. No row wash — the mark + ribbon carry it.
-		return { id: `m${index}`, text, line: pair.left.line ?? undefined, blockParent: parentIds?.has(`m${index}`) === true, marks: mark ? [mark] : [] };
+		return {
+			id: `m${index}`,
+			text,
+			line: pair.left.line ?? undefined,
+			blockParent: parentIds?.has(`m${index}`) === true,
+			marks: mark ? [mark] : [],
+		};
 	}),
 });
 
@@ -273,7 +319,10 @@ const connectionsOf = (pairs, rows, signal) => {
 		if (leftSnap) marks.push({ column: "1", line: pair.left.id, ...leftSnap, ink });
 		ends.push({ column: "2", items: [`m${index}`] });
 		const midLabel = signal === "a11y" ? pair.left.role || pair.left.name || pair.left.tag : pair.left.tag;
-		const midText = sameTag(pair.left.tag, pair.right.tag) || (signal === "a11y" && pair.sim >= 1) ? String(midLabel ?? "") : `${midLabel} · ${Math.round(pair.sim * 100)}%`;
+		const midText =
+			sameTag(pair.left.tag, pair.right.tag) || (signal === "a11y" && pair.sim >= 1)
+				? String(midLabel ?? "")
+				: `${midLabel} · ${Math.round(pair.sim * 100)}%`;
 		const midMark = rangeOf(midText, String(midLabel ?? ""));
 		if (midMark) marks.push({ column: "2", line: `m${index}`, ...midMark, ink });
 		ends.push({ column: "3", items: [pair.right.id] });
@@ -391,28 +440,72 @@ const buildStylesBoard = (pair, leftSnap, rightSnap, rows, paths) => {
 		const rightHeader = `sh${index}r`;
 		const leftText = cmp.total === 0 ? `${nodeLabel} · no styles` : nodeLabel;
 		const rightText = cmp.total === 0 ? `${nodePair.right.tag} · no styles` : nodePair.right.tag;
-		const midText = cmp.total === 0 ? `${nodeLabel} · no styles` : cmp.same === cmp.total ? nodeLabel : `${nodeLabel} · ${Math.round((cmp.same / cmp.total) * 100)}%`;
+		const midText =
+			cmp.total === 0
+				? `${nodeLabel} · no styles`
+				: cmp.same === cmp.total
+					? nodeLabel
+					: `${nodeLabel} · ${Math.round((cmp.same / cmp.total) * 100)}%`;
 		// The header is the PARENT of its block, indented to the node's own depth in the
 		// tree so a footer's styles sit under the footer, nested inside its container;
 		// the property rows below are its members, one level deeper. The group reads as
 		// a tree before any hover, and it is clear which element each style belongs to.
 		const nodeDepth = nodePair.left.depth ?? 0;
-		styleRowsLeft.push({ id: leftHeader, text: leftText, line: nodePair.left.line ?? undefined, indent: nodeDepth, blockParent: true, marks: [rangeOf(leftText, nodeLabel)].filter(Boolean) });
-		styleRowsRight.push({ id: rightHeader, text: rightText, line: nodePair.right.line ?? undefined, indent: nodeDepth, blockParent: true, marks: [rangeOf(rightText, nodePair.right.tag)].filter(Boolean) });
-		matchItems.push({ id: `sm${index}`, text: midText, line: nodePair.left.line ?? undefined, indent: nodeDepth, blockParent: true, marks: [rangeOf(midText, nodeLabel)].filter(Boolean) });
+		styleRowsLeft.push({
+			id: leftHeader,
+			text: leftText,
+			line: nodePair.left.line ?? undefined,
+			indent: nodeDepth,
+			blockParent: true,
+			marks: [rangeOf(leftText, nodeLabel)].filter(Boolean),
+		});
+		styleRowsRight.push({
+			id: rightHeader,
+			text: rightText,
+			line: nodePair.right.line ?? undefined,
+			indent: nodeDepth,
+			blockParent: true,
+			marks: [rangeOf(rightText, nodePair.right.tag)].filter(Boolean),
+		});
+		matchItems.push({
+			id: `sm${index}`,
+			text: midText,
+			line: nodePair.left.line ?? undefined,
+			indent: nodeDepth,
+			blockParent: true,
+			marks: [rangeOf(midText, nodeLabel)].filter(Boolean),
+		});
 
 		// THE HEADER LANE names ONLY the header rows (and the code words below) —
 		// never the property rows. Property rows belong to their OWN narrow lane;
 		// listing them here made the geometry merge adjacent rows into one wide
 		// band drawn OVER the property lanes.
-		const ends = [{ column: "1", items: [leftHeader] }, { column: "2", items: [`sm${index}`] }, { column: "3", items: [rightHeader] }];
+		const ends = [
+			{ column: "1", items: [leftHeader] },
+			{ column: "2", items: [`sm${index}`] },
+			{ column: "3", items: [rightHeader] },
+		];
 		const marks = [];
 		const leftSnapMark = rangeOf(leftText, nodeLabel);
 		const rightSnapMark = rangeOf(rightText, nodePair.right.tag);
 		const midMark = rangeOf(midText, nodeLabel);
-		if (leftSnapMark) marks.push({ column: "1", line: leftHeader, ...leftSnapMark, ink: INK[nodeTone], ...(rightSnapMark ? { twin: { column: "3", line: rightHeader, ...rightSnapMark, ink: INK[nodeTone] } } : {}) });
+		if (leftSnapMark)
+			marks.push({
+				column: "1",
+				line: leftHeader,
+				...leftSnapMark,
+				ink: INK[nodeTone],
+				...(rightSnapMark ? { twin: { column: "3", line: rightHeader, ...rightSnapMark, ink: INK[nodeTone] } } : {}),
+			});
 		if (midMark) marks.push({ column: "2", line: `sm${index}`, ...midMark, ink: INK[nodeTone] });
-		if (rightSnapMark) marks.push({ column: "3", line: rightHeader, ...rightSnapMark, ink: INK[nodeTone], ...(leftSnapMark ? { twin: { column: "1", line: leftHeader, ...leftSnapMark, ink: INK[nodeTone] } } : {}) });
+		if (rightSnapMark)
+			marks.push({
+				column: "3",
+				line: rightHeader,
+				...rightSnapMark,
+				ink: INK[nodeTone],
+				...(leftSnapMark ? { twin: { column: "1", line: leftHeader, ...leftSnapMark, ink: INK[nodeTone] } } : {}),
+			});
 
 		cmp.rows.forEach((row, p) => {
 			const lid = `sp${index}l${p}`;
@@ -433,9 +526,27 @@ const buildStylesBoard = (pair, leftSnap, rightSnap, rows, paths) => {
 			const mText = row.same ? row.prop : shared ? `${row.prop} · ${Math.round(valueDegree * 100)}%` : row.prop;
 			// A property is indented one level under its header so the tree reads
 			// at a glance; its OWN lane carries the comparison, no block wash.
-			styleRowsLeft.push({ id: lid, text: lText, line: nodePair.left.line ?? undefined, indent: nodeDepth + 1, marks: [rangeOf(lText, row.prop)].filter(Boolean) });
-			styleRowsRight.push({ id: rid, text: rText, line: nodePair.right.line ?? undefined, indent: nodeDepth + 1, marks: [rangeOf(rText, row.prop)].filter(Boolean) });
-			matchItems.push({ id: mid, text: mText, line: nodePair.left.line ?? undefined, indent: nodeDepth + 1, marks: [rangeOf(mText, row.prop)].filter(Boolean) });
+			styleRowsLeft.push({
+				id: lid,
+				text: lText,
+				line: nodePair.left.line ?? undefined,
+				indent: nodeDepth + 1,
+				marks: [rangeOf(lText, row.prop)].filter(Boolean),
+			});
+			styleRowsRight.push({
+				id: rid,
+				text: rText,
+				line: nodePair.right.line ?? undefined,
+				indent: nodeDepth + 1,
+				marks: [rangeOf(rText, row.prop)].filter(Boolean),
+			});
+			matchItems.push({
+				id: mid,
+				text: mText,
+				line: nodePair.left.line ?? undefined,
+				indent: nodeDepth + 1,
+				marks: [rangeOf(mText, row.prop)].filter(Boolean),
+			});
 			// Each property is its own lane so its ribbon never breaks: the property
 			// word on the left twins with the same word on the right, and the center
 			// word is a lit piece of the same path.
@@ -443,9 +554,23 @@ const buildStylesBoard = (pair, leftSnap, rightSnap, rows, paths) => {
 			const rMark = rangeOf(rText, row.prop);
 			const mMark = rangeOf(mText, row.prop);
 			const pMarks = [];
-			if (lMark) pMarks.push({ column: "1", line: lid, ...lMark, ink: propInk, ...(rMark ? { twin: { column: "3", line: rid, ...rMark, ink: propInk } } : {}) });
+			if (lMark)
+				pMarks.push({
+					column: "1",
+					line: lid,
+					...lMark,
+					ink: propInk,
+					...(rMark ? { twin: { column: "3", line: rid, ...rMark, ink: propInk } } : {}),
+				});
 			if (mMark) pMarks.push({ column: "2", line: mid, ...mMark, ink: propInk });
-			if (rMark) pMarks.push({ column: "3", line: rid, ...rMark, ink: propInk, ...(lMark ? { twin: { column: "1", line: lid, ...lMark, ink: propInk } } : {}) });
+			if (rMark)
+				pMarks.push({
+					column: "3",
+					line: rid,
+					...rMark,
+					ink: propInk,
+					...(lMark ? { twin: { column: "1", line: lid, ...lMark, ink: propInk } } : {}),
+				});
 			// A one-sided property keeps ONLY its own snapshot end (+ the match row):
 			// the absent side's `—` row is not part of the lane, so the ribbon draws
 			// one body and the inter-line continuation, never a false twin.
@@ -459,13 +584,27 @@ const buildStylesBoard = (pair, leftSnap, rightSnap, rows, paths) => {
 		const rightCode = codeMark(rows, 1, nodePair.right);
 		if (leftCode) {
 			ends.unshift({ column: "0", items: [leftCode.line] });
-			marks.push({ column: "0", ...leftCode, ink: INK[nodeTone], ...(rightCode ? { twin: { column: "4", line: rightCode.line, from: rightCode.from, to: rightCode.to, ink: INK[nodeTone] } } : {}) });
+			marks.push({
+				column: "0",
+				...leftCode,
+				ink: INK[nodeTone],
+				...(rightCode
+					? { twin: { column: "4", line: rightCode.line, from: rightCode.from, to: rightCode.to, ink: INK[nodeTone] } }
+					: {}),
+			});
 			const key = "0\u0000" + leftCode.line;
 			marksByLine.set(key, [...(marksByLine.get(key) ?? []), { from: leftCode.from, to: leftCode.to }]);
 		}
 		if (rightCode) {
 			ends.push({ column: "4", items: [rightCode.line] });
-			marks.push({ column: "4", ...rightCode, ink: INK[nodeTone], ...(leftCode ? { twin: { column: "0", line: leftCode.line, from: leftCode.from, to: leftCode.to, ink: INK[nodeTone] } } : {}) });
+			marks.push({
+				column: "4",
+				...rightCode,
+				ink: INK[nodeTone],
+				...(leftCode
+					? { twin: { column: "0", line: leftCode.line, from: leftCode.from, to: leftCode.to, ink: INK[nodeTone] } }
+					: {}),
+			});
 			const key = "4\u0000" + rightCode.line;
 			marksByLine.set(key, [...(marksByLine.get(key) ?? []), { from: rightCode.from, to: rightCode.to }]);
 		}

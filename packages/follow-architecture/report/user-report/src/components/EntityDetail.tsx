@@ -5,11 +5,24 @@
 
 import React from "react";
 import { Dashboard } from "./entity-detail/styles";
-import { outgoingOf, fillOf, InferCard, ExampleCard, OutgoingCard, ActionsCard, ReportCard } from "./entity-detail/cards";
-import type { EntitySummary, NodeSummary } from "../../../../entities/overview/summaries";
-import type { AccessGraph } from "../../../../entities/overview/graph";
+import {
+	outgoingOf,
+	fillOf,
+	InferCard,
+	ExampleCard,
+	OutgoingCard,
+	ActionsCard,
+	ReportCard,
+} from "./entity-detail/cards";
+import type { EntitySummary, NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import type { AccessGraph } from "@md-code/follow-architecture/entities/overview/graph.js";
 
-type EntityDetailProps = { entity: EntitySummary; nodes?: NodeSummary[]; graph?: AccessGraph | null; showInfer?: boolean };
+type EntityDetailProps = {
+	entity: EntitySummary;
+	nodes?: NodeSummary[];
+	graph?: AccessGraph | null;
+	showInfer?: boolean;
+};
 
 // A report template read literally looks like a broken message. Filled with
 // the example this entity actually has, it is the sentence the rule prints.
@@ -64,7 +77,15 @@ export const EntityDetail = ({ entity, graph = null, showInfer = true }: EntityD
 
 // The cards that depend on what the entity declares: its reach, its actions, its
 // report. Each appears only when the entity has the thing it answers.
-const EntityCards = ({ entity, outgoing, fill }: { entity: EntitySummary; outgoing: ReturnType<typeof outgoingOf>; fill: (text: string | null | undefined) => string }): React.JSX.Element => (
+const EntityCards = ({
+	entity,
+	outgoing,
+	fill,
+}: {
+	entity: EntitySummary;
+	outgoing: ReturnType<typeof outgoingOf>;
+	fill: (text: string | null | undefined) => string;
+}): React.JSX.Element => (
 	<>
 		{outgoing.length ? <OutgoingCard entity={entity} outgoing={outgoing} /> : null}
 		{entity.actions?.length ? <ActionsCard entity={entity} /> : null}

@@ -1,0 +1,10 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"noEmit": true,
+		"declaration": false,
+		"types": ["node"]
+	},
+	"include": ["report/user-report/src/**/*", "entities/**/*", "vitest.config.ts"],
+	"exclude": ["node_modules", "dist", "reports"]
+}

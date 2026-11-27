@@ -8,7 +8,8 @@
 export const elementOf = (target: EventTarget | null): Element | null => (target instanceof Element ? target : null);
 
 /** The event target as an HTMLElement, or null when it is not one. */
-export const htmlOf = (target: EventTarget | null): HTMLElement | null => (target instanceof HTMLElement ? target : null);
+export const htmlOf = (target: EventTarget | null): HTMLElement | null =>
+	target instanceof HTMLElement ? target : null;
 
 /** A ResizeObserver entry's target as an HTMLElement (it always is one). */
 export const observedHtml = (target: Element): HTMLElement | null => (target instanceof HTMLElement ? target : null);

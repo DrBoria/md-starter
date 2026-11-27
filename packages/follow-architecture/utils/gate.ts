@@ -8,7 +8,9 @@
 // verdict, admit only when all pass — so it lives here once. What counts as a
 // rejection is the caller's own policy; nothing here knows CSS or the AST.
 
-const admitsWhenNoneReject = <Subject>(subject: Subject, rejects: readonly ((subject: Subject) => boolean)[]): boolean =>
-	!rejects.some((reject) => reject(subject));
+const admitsWhenNoneReject = <Subject>(
+	subject: Subject,
+	rejects: readonly ((subject: Subject) => boolean)[],
+): boolean => !rejects.some((reject) => reject(subject));
 
 export { admitsWhenNoneReject };

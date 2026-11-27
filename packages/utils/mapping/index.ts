@@ -1,1 +1,1 @@
-export { mergeDeep, isObject } from './mergeDeep.js';
+export { mergeDeep, isObject } from "./mergeDeep.js";

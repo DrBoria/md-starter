@@ -1,5 +1,12 @@
-const baseConfig = require("@md/eslint/base");
-const architectureConfig = require("@md/eslint/architecture");
+// The shared configs are required by path (not the `@md/eslint` package name)
+// so resolution never depends on how pnpm hoists workspace links, and so the
+// devDependency on `@md/eslint` does not close the turbo build graph into a
+// cycle (`@md/eslint` -> `follow-architecture` -> `styles`).
+const baseConfig = require("../eslint/base.js");
+// The architecture rule is NOT wired here: it builds one repo-wide state, so it
+// runs once, over the whole workspace, from
+// `packages/follow-architecture/eslint.products.config.mjs` (root `lint` /
+// `lint:overview`). Wiring it per package meant one full scan per package.
 
 module.exports = [
   ...baseConfig,
@@ -11,5 +18,4 @@ module.exports = [
   {
     ignores: ["**/TestingErrors/**"],
   },
-  ...architectureConfig,
 ];

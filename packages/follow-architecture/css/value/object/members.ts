@@ -9,8 +9,8 @@
 import { Node, type ObjectLiteralExpression } from "ts-morph";
 import { chainPath, initializerOf, keyOf, rootIdentifierOf, unwrap } from "./node";
 import { valueTextOf } from "./path";
-import type { Scope, ObjectLiteral } from "../scope";
-import type { ObjectReading } from "../pieces";
+import type { Scope, ObjectLiteral } from "@md-code/follow-architecture/css/value/scope.js";
+import type { ObjectReading } from "@md-code/follow-architecture/css/value/pieces.js";
 
 const atLeaf = (node: Node): ObjectLiteralExpression | null => (Node.isObjectLiteralExpression(node) ? node : null);
 
@@ -19,7 +19,8 @@ const atLeaf = (node: Node): ObjectLiteralExpression | null => (Node.isObjectLit
 const withinLiteral = (node: Node, path: readonly string[], seen: Set<Node>): ObjectLiteralExpression | null => {
 	if (!Node.isObjectLiteralExpression(node)) return null;
 	for (const property of node.getProperties()) {
-		if (Node.isPropertyAssignment(property) && keyOf(property.getName()) === path[0]) return objectLiteralAt(property.getInitializer(), path.slice(1), seen);
+		if (Node.isPropertyAssignment(property) && keyOf(property.getName()) === path[0])
+			return objectLiteralAt(property.getInitializer(), path.slice(1), seen);
 		if (Node.isSpreadAssignment(property)) {
 			const found = objectLiteralAt(property.getExpression(), path, seen);
 			if (found) return found;
@@ -29,7 +30,8 @@ const withinLiteral = (node: Node, path: readonly string[], seen: Set<Node>): Ob
 	return null;
 };
 
-const viaName = (node: Node, path: readonly string[], seen: Set<Node>): ObjectLiteralExpression | null => objectLiteralAt(initializerOf(node), path, seen);
+const viaName = (node: Node, path: readonly string[], seen: Set<Node>): ObjectLiteralExpression | null =>
+	objectLiteralAt(initializerOf(node), path, seen);
 
 const viaChain = (node: Node, path: readonly string[], seen: Set<Node>): ObjectLiteralExpression | null => {
 	const rest = chainPath(node);
@@ -53,8 +55,12 @@ const readerForLiteral = (node: Node, path: readonly string[]): LiteralReader =>
 
 // The object literal at the bottom of a path, or null. A visited set makes a
 // cyclic literal terminate.
- 
-const objectLiteralAt = (node: Node | null | undefined, path: readonly string[], seen: Set<Node>): ObjectLiteralExpression | null => {
+
+const objectLiteralAt = (
+	node: Node | null | undefined,
+	path: readonly string[],
+	seen: Set<Node>,
+): ObjectLiteralExpression | null => {
 	if (!node) return null;
 	const current = unwrap(node);
 	if (seen.has(current)) return null;

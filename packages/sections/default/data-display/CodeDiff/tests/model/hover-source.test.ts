@@ -39,7 +39,8 @@ const columns: RibbonColumnBox[] = [
 	{ id: "1", box: { top: 0, bottom: 1000, left: CORRIDOR_RIGHT, right: 300 } },
 ];
 
-const columnBoxOf = (column: string): Box => columns.find((entry) => entry.id === column)?.box ?? { top: 0, bottom: 0, left: 0, right: 0 };
+const columnBoxOf = (column: string): Box =>
+	columns.find((entry) => entry.id === column)?.box ?? { top: 0, bottom: 0, left: 0, right: 0 };
 
 /** Row `n` (1-based) sits at `(n − 1) * ROW`; every column spans its own box. */
 const rowBox = (row: number, column: string): Box => {
@@ -66,8 +67,16 @@ const unit = (i: number): Ribbon => ({
 const ribbons = Array.from({ length: UNITS }, (_, i) => unit(i));
 
 const colour = { fill: FILL, hot: HOT };
-const tone: ToneApi = { toneOf: () => "duplicate", colorOfKey: () => colour, fillOf: () => colour.fill, hotOf: () => colour.hot };
-const ctxColumns: Column[] = columns.map((column) => ({ id: column.id, rows: column.id === "0" ? ribbons.map((_, i) => ({ id: String(i + 1), text: `row ${i + 1}` })) : [] }));
+const tone: ToneApi = {
+	toneOf: () => "duplicate",
+	colorOfKey: () => colour,
+	fillOf: () => colour.fill,
+	hotOf: () => colour.hot,
+};
+const ctxColumns: Column[] = columns.map((column) => ({
+	id: column.id,
+	rows: column.id === "0" ? ribbons.map((_, i) => ({ id: String(i + 1), text: `row ${i + 1}` })) : [],
+}));
 
 /** Commit ONE block of six units under the given hover facts. */
 const committing = (hotRibbon: string | null, hotBlock: string | null): SVGSVGElement => {
@@ -85,11 +94,18 @@ const committing = (hotRibbon: string | null, hotBlock: string | null): SVGSVGEl
 		foldsOf: () => [],
 	};
 	const svg = document.createElementNS(SVG_NS, "svg");
-	commitScene({ svg, layers: { hints: null, blocks: null, captions: null }, scene: sceneOf(ctx), ctx, theme: codeBoard });
+	commitScene({
+		svg,
+		layers: { hints: null, blocks: null, captions: null },
+		scene: sceneOf(ctx),
+		ctx,
+		theme: codeBoard,
+	});
 	return svg;
 };
 
-const hotIds = (svg: SVGSVGElement): string[] => [...svg.querySelectorAll('[data-ribbon][data-hot="true"]')].map((group) => group.getAttribute("data-ribbon") ?? "");
+const hotIds = (svg: SVGSVGElement): string[] =>
+	[...svg.querySelectorAll('[data-ribbon][data-hot="true"]')].map((group) => group.getAttribute("data-ribbon") ?? "");
 
 /** The alpha a node declares for its whole subtree. */
 const alphaOf = (node: Element | null): number => Number(node?.getAttribute("opacity") ?? 1);
@@ -104,21 +120,21 @@ describe("a unit hover lights ONLY that unit", () => {
 		expect(hotIds(svg)).toEqual([UNIT_HOVER_ID]);
 	});
 
-	it("leaves the block body in the standing paint group", () => {
+	it("burns the block body with the unit — the chain is whole, not a stub", () => {
 		expect(svg.querySelectorAll("[data-block-plateau]").length).toBe(1);
-		expect(paintAlphaOf(svg.querySelector("[data-block-plateau]"))).toBeCloseTo(FILL_ALPHA, 9);
+		expect(paintAlphaOf(svg.querySelector("[data-block-plateau]"))).toBeCloseTo(HOT_ALPHA, 9);
 	});
 
 	it("splits exactly one unit into its own node", () => {
 		expect(svg.querySelectorAll("[data-unit-hot]").length).toBe(1);
-		expect(svg.querySelector('[data-unit-hot]')?.getAttribute("data-block")).toBe(UNIT_HOVER_ID);
+		expect(svg.querySelector("[data-unit-hot]")?.getAttribute("data-block")).toBe(UNIT_HOVER_ID);
 	});
 
-	it("keeps the hot paint group to that ONE unit: its lane and its sleeve", () => {
+	it("keeps the hot paint group to that ONE unit: its body and its sleeve", () => {
 		const hot = [...svg.querySelectorAll("[data-paint]")].find((group) => alphaOf(group) === HOT_ALPHA);
 		expect(hot).toBeDefined();
 		expect(hot?.querySelectorAll("path").length).toBe(2);
-		expect(hot?.querySelectorAll("[data-unit-lane]").length).toBe(1);
+		expect(hot?.querySelectorAll("[data-ribbon]").length).toBe(1);
 	});
 
 	it("keeps the other five members standing", () => {
@@ -141,7 +157,6 @@ describe("a body/caption hover lights the WHOLE block", () => {
 
 	it("splits nothing out of a hot block", () => {
 		expect(svg.querySelectorAll("[data-unit-hot]").length).toBe(0);
-		expect(svg.querySelectorAll("[data-unit-lane]").length).toBe(0);
 		expect(svg.querySelectorAll("[data-block]").length).toBe(1);
 	});
 });

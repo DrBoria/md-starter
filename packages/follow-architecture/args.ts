@@ -19,11 +19,17 @@ type Args = {
 	overview: string | null;
 	check: boolean;
 	cwd: string | null | undefined;
+	// `--index <path|off>`: where the shared repo index lives, or `off` for a run
+	// that neither reads nor writes one. Absent = the shared default.
+	index: string | undefined;
+	// `--usage <checker|index>`: who answers `references` — the type checker
+	// (default, exact) or the occurrence index (cheap, approximate).
+	usage: string | undefined;
 	help: boolean;
 };
 
 // The keys a `--flag VALUE` option writes into.
-type ValueKey = "config" | "ignore" | "ignoreDir" | "ext" | "files" | "out" | "cwd";
+type ValueKey = "config" | "ignore" | "ignoreDir" | "ext" | "files" | "out" | "cwd" | "index" | "usage";
 
 // Every option that takes a following value, mapped to the field it fills.
 const VALUE_FLAGS: Record<string, ValueKey> = {
@@ -34,6 +40,8 @@ const VALUE_FLAGS: Record<string, ValueKey> = {
 	"--files": "files",
 	"--out": "out",
 	"--cwd": "cwd",
+	"--index": "index",
+	"--usage": "usage",
 };
 
 // Apply one `--flag VALUE` option, consuming the value at `i + 1`. A list option
@@ -70,7 +78,20 @@ const applyOverview = (args: Args, argv: string[], i: number): number => {
 };
 
 const parseArgs = (argv: string[]): Args => {
-	const args: Args = { config: "architecture.yaml", ignore: [], ignoreDir: [], ext: [], files: [], out: null, overview: null, check: false, cwd: null, help: false };
+	const args: Args = {
+		config: "architecture.yaml",
+		ignore: [],
+		ignoreDir: [],
+		ext: [],
+		files: [],
+		out: null,
+		overview: null,
+		check: false,
+		cwd: null,
+		index: undefined,
+		usage: undefined,
+		help: false,
+	};
 	for (let i = 0; i < argv.length; i += 1) {
 		const a = argv[i];
 		const key = VALUE_FLAGS[a];
@@ -93,3 +114,4 @@ const parseArgs = (argv: string[]): Args => {
 };
 
 export { parseArgs };
+export type { Args };

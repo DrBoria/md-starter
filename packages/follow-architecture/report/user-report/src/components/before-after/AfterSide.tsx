@@ -5,9 +5,9 @@
 // nested ternary.
 
 import React from "react";
-import { nodeLabel } from "../../utils/format";
+import { nodeLabel } from "@md-code/follow-architecture/report/user-report/src/utils/format.js";
 import { Card, CardTitle, Node, Path } from "./styles";
-import type { Plan } from "../../../../../entities/overview/finding";
+import type { Plan } from "@md-code/follow-architecture/entities/overview/finding.js";
 
 // The code belongs here: the destination's label and its first path.
 const AfterCard = ({ after }: { after: NonNullable<Plan["after"]> }): React.JSX.Element => (

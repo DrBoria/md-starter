@@ -68,7 +68,8 @@ export const nameEvidence = (pair) => {
 //
 // A name belongs to its declaration. `result` in `{ text: result }` is a value,
 // and if it counts as a name there, it counts on a line that introduces nothing.
-const sitesOn = (sites, no, common) => (no == null || !common.length ? [] : sites.filter((site) => site.line === no && common.includes(site.name)));
+const sitesOn = (sites, no, common) =>
+	no == null || !common.length ? [] : sites.filter((site) => site.line === no && common.includes(site.name));
 
 // `var-decl` and `prop` are different things to a reader: a variable name is a
 // stronger duplicate signal than an object key. The label says which one, so
@@ -98,8 +99,7 @@ export const lensFor = (mode, rows, pair, expanded = false) => {
 		// shows the code and leaves the marks alone. The same applies when the two
 		// sides do not start on the same kind of line — a function head against an
 		// anonymous arrow has no name to compare, and folding hid everything.
-		const declared =
-			declaration?.kind === "declaration" && Boolean(rows[0]?.left) && Boolean(rows[0]?.right);
+		const declared = declaration?.kind === "declaration" && Boolean(rows[0]?.left) && Boolean(rows[0]?.right);
 		// One window for BOTH sides — otherwise the left folds 20 lines and the
 		// right 11, and the two columns show unrelated rows.
 		const end = declared ? declaration.end : rows.length - 1;
@@ -159,7 +159,8 @@ export const lensFor = (mode, rows, pair, expanded = false) => {
 		fragments: false,
 		same: (row) => astOf(row, "left") !== "" && astOf(row, "left") === astOf(row, "right"),
 		verdict: () => "same",
-		group: (side, index) => `${astNode(rows[index], side)}|${rows[index]?.marks?.ast === "differs" ? "break" : "match"}`,
+		group: (side, index) =>
+			`${astNode(rows[index], side)}|${rows[index]?.marks?.ast === "differs" ? "break" : "match"}`,
 	};
 };
 
@@ -206,7 +207,14 @@ export const itemsFor = (rows, side, lens) => {
 			fold.count += 1;
 			if (row.left && row.right) fold.comparable += 1;
 		} else {
-			fold = { kind: "fold", key: `f${index}`, from: index, to: index, count: 1, comparable: row.left && row.right ? 1 : 0 };
+			fold = {
+				kind: "fold",
+				key: `f${index}`,
+				from: index,
+				to: index,
+				count: 1,
+				comparable: row.left && row.right ? 1 : 0,
+			};
 		}
 	});
 	close();

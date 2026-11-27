@@ -66,19 +66,45 @@ const NODES = {
 		slug: "feature",
 		name: "{kebab-case}",
 		parent: "backend",
-		children: [{ node: "feature-store" }, { node: "feature-actions" }, { node: "feature-type" }, { node: "feature-controller" }],
+		children: [
+			{ node: "feature-store" },
+			{ node: "feature-actions" },
+			{ node: "feature-type" },
+			{ node: "feature-controller" },
+		],
 	},
 	"feature-store": { slug: "feature-store", name: "store.ts", parent: "feature", entity: "storeModel" },
-	"feature-actions": { slug: "feature-actions", name: "actions", parent: "feature", entity: "action", children: ["{kebab-case}.ts"] },
+	"feature-actions": {
+		slug: "feature-actions",
+		name: "actions",
+		parent: "feature",
+		entity: "action",
+		children: ["{kebab-case}.ts"],
+	},
 	"feature-type": { slug: "feature-type", name: "type.ts", parent: "feature", entity: "sharedTypes" },
-	"feature-controller": { slug: "feature-controller", name: "controller.ts", parent: "feature", entity: "orchestrator" },
+	"feature-controller": {
+		slug: "feature-controller",
+		name: "controller.ts",
+		parent: "feature",
+		entity: "orchestrator",
+	},
 	"packages-store": {
 		slug: "packages-store",
 		name: "packages/store",
 		children: [{ node: "packages-store-model" }, { node: "packages-store-type" }],
 	},
-	"packages-store-model": { slug: "packages-store-model", name: "store.ts", parent: "packages-store", entity: "storeModel" },
-	"packages-store-type": { slug: "packages-store-type", name: "type.ts", parent: "packages-store", entity: "sharedTypes" },
+	"packages-store-model": {
+		slug: "packages-store-model",
+		name: "store.ts",
+		parent: "packages-store",
+		entity: "storeModel",
+	},
+	"packages-store-type": {
+		slug: "packages-store-type",
+		name: "type.ts",
+		parent: "packages-store",
+		entity: "sharedTypes",
+	},
 };
 
 describe("similarity: a folder is judged by the ENTITYS its code has", () => {
@@ -96,7 +122,12 @@ describe("similarity: a folder is judged by the ENTITYS its code has", () => {
 		arch = buildArchitecture({ nodes: NODES, entities: ENTITYS });
 		arch.repoRoot = root;
 		const repoFiles = Object.keys(FILES);
-		ctx = { project: createTsProject({ repoRoot: root, files: repoFiles.map((f) => path.join(root, f)) }), repoRoot: root, repoFiles, cache: { files: new Map() } };
+		ctx = {
+			project: createTsProject({ repoRoot: root, files: repoFiles.map((f) => path.join(root, f)) }),
+			repoRoot: root,
+			repoFiles,
+			cache: { files: new Map() },
+		};
 	});
 
 	afterAll(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -114,7 +145,10 @@ describe("similarity: a folder is judged by the ENTITYS its code has", () => {
 		const hits = similarNodes(arch, "src/logger", ctx, 0.6);
 
 		// best score first: the thin store home is 2 of 2, the feature 3 of 4
-		expect(hits.map((h) => `${h.path} (${h.hit}/${h.total})`)).toEqual(["packages/store (2/2)", "apps/backend/{kebab-case} (3/4)"]);
+		expect(hits.map((h) => `${h.path} (${h.hit}/${h.total})`)).toEqual([
+			"packages/store (2/2)",
+			"apps/backend/{kebab-case} (3/4)",
+		]);
 	});
 
 	it("offers nothing for a folder the architecture already declares", () => {

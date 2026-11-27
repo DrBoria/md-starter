@@ -12,4 +12,4 @@ const getFrameworkMatcher = (framework) => {
 	return REGISTRY[key] || react;
 };
 
-export {  getFrameworkMatcher  };
+export { getFrameworkMatcher };

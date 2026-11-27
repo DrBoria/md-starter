@@ -8,11 +8,11 @@
 // declaration, not a CSS property.
 
 import type { Root } from "postcss";
-import { cssTree } from "../../value/check";
-import { admitsWhenNoneReject } from "../../../utils/gate";
-import { readOrFallback } from "../../../utils/try-read";
-import { readWhen } from "../../../utils/read-when";
-import { byId } from "../language";
+import { cssTree } from "@md-code/follow-architecture/css/value/check.js";
+import { admitsWhenNoneReject } from "@md-code/follow-architecture/utils/gate.js";
+import { readOrFallback } from "@md-code/follow-architecture/utils/try-read.js";
+import { readWhen } from "@md-code/follow-architecture/utils/read-when.js";
+import { byId } from "@md-code/follow-architecture/css/syntax/language.js";
 
 // A property is CSS when the grammar knows it: a custom property (`--x`), or a
 // name (vendor prefix and hack stripped by the parser) in css-tree's dictionary.
@@ -60,7 +60,8 @@ const noStructure = ({ declarations, rules }: DocumentShape): boolean => !declar
 const hasBadSelector = ({ badSelector }: DocumentShape): boolean => badSelector > 0;
 const noKnownProperty = ({ declarations, known }: DocumentShape): boolean => declarations > 0 && known === 0;
 
-const isStylesheetShape = (shape: DocumentShape): boolean => admitsWhenNoneReject(shape, [noStructure, hasBadSelector, noKnownProperty]);
+const isStylesheetShape = (shape: DocumentShape): boolean =>
+	admitsWhenNoneReject(shape, [noStructure, hasBadSelector, noKnownProperty]);
 
 // One document's parse: the shared guarded read (a text the parser rejects is
 // simply not CSS — silence, because a SQL template reaching here is normal).
@@ -77,7 +78,12 @@ const parseOrNull = (text: string): Root | null => {
 const isStylesheet = (text: string): boolean => {
 	const root = parseOrNull(text);
 
-	return readWhen(root, (parsed) => parsed !== null, (parsed) => isStylesheetShape(shapeOf(parsed)), false);
+	return readWhen(
+		root,
+		(parsed) => parsed !== null,
+		(parsed) => isStylesheetShape(shapeOf(parsed)),
+		false,
+	);
 };
 
 export { isStylesheet };

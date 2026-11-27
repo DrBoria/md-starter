@@ -2,11 +2,11 @@
 
 // A file that matches a declared child's query but sits outside it.
 
-import { matches } from "../../entities/queries";
-import { nodePrefixRe } from "../children";
-import { fillTemplate } from "../../entities/location";
-import type { ArchNode } from "../../entities/architecture";
-import type { FileContext } from "../../entities/context";
+import { matches } from "@md-code/follow-architecture/entities/queries.js";
+import { nodePrefixRe } from "@md-code/follow-architecture/nodes/children.js";
+import { fillTemplate } from "@md-code/follow-architecture/entities/location.js";
+import type { ArchNode } from "@md-code/follow-architecture/entities/architecture.js";
+import type { FileContext } from "@md-code/follow-architecture/entities/context.js";
 import type { Violation } from "./violation";
 
 const checkChildQueries = (ctx: FileContext, node: ArchNode, violations: Violation[]): void => {
@@ -17,7 +17,10 @@ const checkChildQueries = (ctx: FileContext, node: ArchNode, violations: Violati
 		const { re } = nodePrefixRe(childPath ?? "");
 		if (re.test(ctx.rel)) continue; // already in the right place
 		const where = fillTemplate(childPath, ctx.rel);
-		violations.push({ line: 1, text: `this file matches the query of node \`${child.slug ?? child.name}\` and belong in \`${where}\`` });
+		violations.push({
+			line: 1,
+			text: `this file matches the query of node \`${child.slug ?? child.name}\` and belong in \`${where}\``,
+		});
 	}
 };
 

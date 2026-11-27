@@ -149,7 +149,11 @@ const pairOf = (data: any, a: string, b: string) =>
 
 describe("ignoredProperties end-to-end: the overview shows only what was compared", () => {
 	it("userSchema ↔ accountSchema shares id/name/email but the overview shows none of them", () => {
-		const config = main.buildConfig(pluginDir, { options: { ignoredProperties: ["id", "name", "email"] } }, { roots: ["tests/duplicates"], requireExported: false, verbose: false });
+		const config = main.buildConfig(
+			pluginDir,
+			{ options: { ignoredProperties: ["id", "name", "email"] } },
+			{ roots: ["tests/duplicates"], requireExported: false, verbose: false },
+		);
 		const result = main.run(config);
 		const comp = { ...result, ignoredMembers: config.ignoredMembers, tuning: config.tuning };
 		const data = collectOverviewData({ comp, repoRoot: pluginDir, config, catalogPath: null });

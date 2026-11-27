@@ -16,7 +16,10 @@ const lcsTable = (a: readonly string[], b: readonly string[]): Uint16Array => {
 	const table = new Uint16Array(rows * cols);
 	for (let i = 1; i < rows; i += 1) {
 		for (let j = 1; j < cols; j += 1) {
-			table[i * cols + j] = a[i - 1] === b[j - 1] ? (table[(i - 1) * cols + (j - 1)] ?? 0) + 1 : Math.max(table[(i - 1) * cols + j] ?? 0, table[i * cols + (j - 1)] ?? 0);
+			table[i * cols + j] =
+				a[i - 1] === b[j - 1]
+					? (table[(i - 1) * cols + (j - 1)] ?? 0) + 1
+					: Math.max(table[(i - 1) * cols + j] ?? 0, table[i * cols + (j - 1)] ?? 0);
 		}
 	}
 	return table;

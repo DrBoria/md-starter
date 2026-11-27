@@ -1,48 +1,66 @@
-import type { FormEvent } from 'react';
-import React, { useCallback, useState } from 'react';
+import type { FormEvent } from "react";
+import React, { useCallback, useState } from "react";
 
-import { Input } from '@md-code/components/input';
+import { Input } from "@md-code/components/input";
 
-import type { TWithBasicElementOffsets, TFullWidth } from '@md/styles';
+import type { TWithBasicElementOffsets, TFullWidth } from "@md/styles";
 
-import { Container, SearchIcon, CrossIcon, ButtonWrapper } from './styles.js';
+import { Container, SearchIcon, CrossIcon, ButtonWrapper } from "./styles.js";
 
 export type TSearchInputProps = React.InputHTMLAttributes<HTMLInputElement> & {
-  name: string;
-  id?: string;
-  value?: string;
-  onChangeValue: (value?: string) => void;
+	name: string;
+	id?: string;
+	value?: string;
+	onChangeValue: (value?: string) => void;
 } & TWithBasicElementOffsets &
-  TFullWidth;
+	TFullWidth;
 
-const SearchInput = ({ id, name, value, onChangeValue, $offsetBottom, $offsetRight, $fullWidth, ...props }: TSearchInputProps) => {
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const handleChange = useCallback(
-    (event: FormEvent<HTMLInputElement>) => {
-      const newValue = event.currentTarget.value;
-      onChangeValue(newValue);
-    },
-    [onChangeValue]
-  );
+const SearchInput = ({
+	id,
+	name,
+	value,
+	onChangeValue,
+	$offsetBottom,
+	$offsetRight,
+	$fullWidth,
+	...props
+}: TSearchInputProps) => {
+	const [isSearchOpen, setIsSearchOpen] = useState(false);
+	const handleChange = useCallback(
+		(event: FormEvent<HTMLInputElement>) => {
+			const newValue = event.currentTarget.value;
+			onChangeValue(newValue);
+		},
+		[onChangeValue],
+	);
 
-  const handleOpenSearchInput = () => {
-    setIsSearchOpen(!isSearchOpen);
-    if (isSearchOpen) {
-      onChangeValue();
-    }
-  };
+	const handleOpenSearchInput = () => {
+		setIsSearchOpen(!isSearchOpen);
+		if (isSearchOpen) {
+			onChangeValue();
+		}
+	};
 
-  return (
-    <Container $isOpen={isSearchOpen} $offsetBottom={$offsetBottom} $offsetRight={$offsetRight}>
-      {isSearchOpen && (
-        <Input placeholder='Search for an order' id={id} name={name} autoFocus value={value} onChange={handleChange} $fullWidth={$fullWidth} {...props} />
-      )}
-      <ButtonWrapper onClick={handleOpenSearchInput} tone="active">
-        <SearchIcon />
-        <CrossIcon />
-      </ButtonWrapper>
-    </Container>
-  );
+	return (
+		<Container $isOpen={isSearchOpen} $offsetBottom={$offsetBottom} $offsetRight={$offsetRight}>
+			{isSearchOpen && (
+				<Input
+					placeholder="Search for an order"
+					id={id}
+					name={name}
+					autoFocus
+					value={value}
+					onChange={handleChange}
+					$fullWidth={$fullWidth}
+					{...props}
+				/>
+			)}
+			<ButtonWrapper onClick={handleOpenSearchInput} tone="active">
+				<SearchIcon />
+				<CrossIcon />
+			</ButtonWrapper>
+		</Container>
+	);
 };
 
 export { SearchInput };

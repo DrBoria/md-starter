@@ -4,7 +4,7 @@ import React from "react";
 import { ThemeProvider } from "styled-components";
 import { Board as CodeDiff } from "@md-code/sections/code-diff/board";
 import { adaptLegacyBoard } from "@md-code/sections/code-diff/model";
-import { buildContractTheme } from "../../domain/contract-theme";
+import { buildContractTheme } from "@md-code/component-uniqueness/report/user-report/src/domain/contract-theme.js";
 import { tokenizerFor } from "@md-code/report-shared/syntax";
 
 // ── THE BOARD ──────────────────────────────────────────────────────────────
@@ -28,7 +28,9 @@ export const PairBoard = ({ board, corridor, reveal, onReveal, snapshot = false 
 		if (snapshot && col && col.id !== "0" && col.id !== "4") return plainTokenizer(text);
 		return tokenizerFor(col?.path)(text);
 	};
-	const corridors = snapshot ? columns.map((_, index) => (index < columns.length - 1 ? 70 : undefined)) : [corridor, undefined];
+	const corridors = snapshot
+		? columns.map((_, index) => (index < columns.length - 1 ? 70 : undefined))
+		: [corridor, undefined];
 	const sync = snapshot
 		? [
 				{ columns: ["1", "3"], axis: "xy" },

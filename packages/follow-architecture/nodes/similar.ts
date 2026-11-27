@@ -17,19 +17,24 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { notice } from "../report/notices";
+import { notice } from "@md-code/follow-architecture/report/notices.js";
 
-import { DEFAULT_SIMILARITY, compilePattern } from "../utils/pattern";
-import { loadSourceFile, importNameModules, collectCandidates } from "../entities/ast";
-import { classifyEntities } from "../code-entities/classify";
-import { segmentsOf } from "../entities/location";
-import { readOrFallback } from "../utils/try-read";
-import { reasonOf } from "../utils/reason";
-import { distinctFlat } from "../utils/distinct";
-import { rankedOffers } from "../utils/rank";
+import { DEFAULT_SIMILARITY, compilePattern } from "@md-code/follow-architecture/utils/pattern.js";
+import {
+	loadSourceFile,
+	importNameModules,
+	collectCandidates,
+} from "@md-code/follow-architecture/entities/ast/index.js";
+import { classifyEntities } from "@md-code/follow-architecture/code-entities/classify.js";
+import { projectEntitiesByFile } from "@md-code/follow-architecture/code-entities/project.js";
+import { segmentsOf } from "@md-code/follow-architecture/entities/location.js";
+import { readOrFallback } from "@md-code/follow-architecture/utils/try-read.js";
+import { reasonOf } from "@md-code/follow-architecture/utils/reason.js";
+import { distinctFlat } from "@md-code/follow-architecture/utils/distinct.js";
+import { rankedOffers } from "@md-code/follow-architecture/utils/rank.js";
 import { entitiesOfChild } from "./child-entities";
-import type { Arch, ArchNode } from "../entities/architecture";
-import type { ScanContext } from "../entities/context";
+import type { Arch, ArchNode } from "@md-code/follow-architecture/entities/architecture.js";
+import type { ScanContext } from "@md-code/follow-architecture/entities/context.js";
 
 // The entities an entity is MADE OF — one criterion per entity, not per file.
 // The distinct-collect walk is the shared `distinctFlat` core; the child's
@@ -83,8 +88,16 @@ const entitiesOfFile = (rel: string, ctx: SimilarScan): string[] =>
 const entitiesInFolder = (ctx: SimilarScan, folder: string): Set<string> => {
 	const entities = new Set<string>();
 	const cache: SimilarCache = (ctx.cache ??= { files: new Map<string, string[]>() });
+	// The project-wide index already classified every file of this folder — reading
+	// its answer costs a map lookup instead of a second parse of the whole folder.
+	// A run whose index is not built yet (the first file's checks) parses, exactly
+	// as before.
+	const classified = projectEntitiesByFile();
 	for (const rel of filesIn(folder, ctx.repoFiles)) {
-		if (!cache.files.has(rel)) cache.files.set(rel, entitiesOfFile(rel, ctx));
+		if (!cache.files.has(rel)) {
+			const known = classified?.get(rel);
+			cache.files.set(rel, known ? [...known] : entitiesOfFile(rel, ctx));
+		}
 		for (const entity of cache.files.get(rel) ?? []) entities.add(entity);
 	}
 
@@ -104,7 +117,8 @@ const isOwnPath = (node: ArchNode, folder: string): boolean =>
 // the entity homes (`placeFor`), and offering it a sibling entity made of the same
 // entities only says "move an action out of `actions/`", which is not its problem:
 // its problem is that a piece inside it fits no declared entity.
-const isDeclaredPath = (arch: Arch, folder: string): boolean => (arch.nodes.all ?? []).some((n) => isOwnPath(n, folder));
+const isDeclaredPath = (arch: Arch, folder: string): boolean =>
+	(arch.nodes.all ?? []).some((n) => isOwnPath(n, folder));
 
 // One lookalike: the entity, its path, and how much of its shape the folder holds.
 type Lookalike = { slug: string; path: string | null; score: number; hit: number; total: number; entities: string[] };
@@ -140,7 +154,11 @@ const offerOf = (node: ArchNode, hit: string[], total: number): Lookalike => ({
 	entities: hit,
 });
 
-const lookalikeOf = (node: ArchNode, folder: string, match: { arch: Arch; present: ReadonlySet<string>; threshold: number }): Lookalike | null => {
+const lookalikeOf = (
+	node: ArchNode,
+	folder: string,
+	match: { arch: Arch; present: ReadonlySet<string>; threshold: number },
+): Lookalike | null => {
 	const criteria = criteriaOf(match.arch, node);
 	const hit = isOwnPath(node, folder) ? null : resembles(criteria, match.present, match.threshold);
 	return hit ? offerOf(node, hit, criteria.length) : null;
@@ -159,7 +177,12 @@ const folderEntities = (arch: Arch, folder: string, ctx: SimilarScan | null | un
 // The declared entities this folder resembles, best first. `score` is the share
 // of the entity's entities the folder already holds. The score-keep-rank walk is
 // the shared `rankedOffers` core.
-const similarNodes = (arch: Arch, folder: string, ctx: SimilarScan | null | undefined, threshold: number = arch.similarity ?? DEFAULT_SIMILARITY): Lookalike[] => {
+const similarNodes = (
+	arch: Arch,
+	folder: string,
+	ctx: SimilarScan | null | undefined,
+	threshold: number = arch.similarity ?? DEFAULT_SIMILARITY,
+): Lookalike[] => {
 	const present = folderEntities(arch, folder, ctx);
 	if (!present) return [];
 	const match = { arch, present, threshold };

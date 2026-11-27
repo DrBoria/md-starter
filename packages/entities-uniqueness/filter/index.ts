@@ -41,4 +41,4 @@ const applyFilters = (matches, { tuning }: any = {}) => {
 	return { kept, dropped };
 };
 
-export {  applyFilters, REGISTRY  };
+export { applyFilters, REGISTRY };

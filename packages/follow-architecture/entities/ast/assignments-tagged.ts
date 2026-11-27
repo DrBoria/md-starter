@@ -9,12 +9,19 @@
 import { Node, type SourceFile, type TypeChecker, type CallExpression, type Signature } from "ts-morph";
 import { startLine, inThisPiece } from "./tree";
 import { importModuleOf } from "./properties";
-import { declaredFileOfNode, declaredFileOf, declaredFileOfType, declaredFileOfExpr, inRepo, type DeclInfo } from "./file";
-import { notice } from "../../report/notices";
-import { VIA } from "../kinds";
+import {
+	declaredFileOfNode,
+	declaredFileOf,
+	declaredFileOfType,
+	declaredFileOfExpr,
+	inRepo,
+	type DeclInfo,
+} from "./file";
+import { notice } from "@md-code/follow-architecture/report/notices.js";
+import { VIA } from "@md-code/follow-architecture/entities/kinds.js";
 import { rootNodeOf, callRootOf, type ImportMap } from "./assignments-nodes";
 import type { LooseNode } from "./loose";
-import type { AssignmentFact } from "../facts";
+import type { AssignmentFact } from "@md-code/follow-architecture/entities/facts.js";
 
 // Everything the tagged-write pass needs beyond the node itself.
 type TaggedCtx = { node: Node; checker: TypeChecker; importMap: ImportMap; repoRoot: string };
@@ -132,7 +139,11 @@ const resolveReceiver = (d: Node, checker: TypeChecker): { receiver: Node; via: 
 // callee is imported or itself declared in the repo.
 const validRoot = (rootNode: Node | null, callRoot: CallExpression | null, ctx: TaggedCtx): boolean => {
 	if (rootNode) return declaredInRepo(rootNode, ctx.checker, ctx.repoRoot);
-	if (callRoot) return Boolean(importModuleOf(callRoot.getExpression(), ctx.importMap)) || declaredInRepo(callRoot.getExpression(), ctx.checker, ctx.repoRoot);
+	if (callRoot)
+		return (
+			Boolean(importModuleOf(callRoot.getExpression(), ctx.importMap)) ||
+			declaredInRepo(callRoot.getExpression(), ctx.checker, ctx.repoRoot)
+		);
 
 	return false;
 };
@@ -150,9 +161,18 @@ const rootContext = (receiver: Node, ctx: TaggedCtx): RootContext | null => {
 
 // The repo file that declares the written value's TYPE, reading the nearest
 // declared type first (`state.cache` vs `state.host` land in different files).
-const writeDeclFile = (info: { rootNode: Node | null; receiver: Node; root: string | null; param: LooseNode | null }, ctx: TaggedCtx): string | null => {
-	const rootDecl = info.param ? declaredFileOf(info.param, ctx.checker, ctx.repoRoot) : declaredFileOfExpr(info.rootNode, ctx.checker, ctx.repoRoot);
-	const nearDecl = info.receiver.getText() === info.root ? null : (declaredFileOfProp(info.receiver, ctx.checker, ctx.repoRoot) ?? declaredFileOfExpr(info.receiver, ctx.checker, ctx.repoRoot));
+const writeDeclFile = (
+	info: { rootNode: Node | null; receiver: Node; root: string | null; param: LooseNode | null },
+	ctx: TaggedCtx,
+): string | null => {
+	const rootDecl = info.param
+		? declaredFileOf(info.param, ctx.checker, ctx.repoRoot)
+		: declaredFileOfExpr(info.rootNode, ctx.checker, ctx.repoRoot);
+	const nearDecl =
+		info.receiver.getText() === info.root
+			? null
+			: (declaredFileOfProp(info.receiver, ctx.checker, ctx.repoRoot) ??
+				declaredFileOfExpr(info.receiver, ctx.checker, ctx.repoRoot));
 	const decl = nearDecl?.file && inRepo(nearDecl.file, ctx.repoRoot) ? nearDecl : rootDecl;
 
 	return decl?.file && inRepo(decl.file, ctx.repoRoot) ? decl.file : null;
@@ -168,9 +188,16 @@ const methodNameOf = (d: Node, via: string): string | null => {
 
 // The written name and method for a tagged write: `store.x` where the root is an
 // alias of a call is rewritten to the call (`getRootStore().x`).
-const taggedTarget = (d: Node, info: { receiver: Node; via: string; root: string | null; aliasText: string | null; initCall: CallExpression | null }): AssignmentFact => {
-	const written = info.via === VIA.ASSIGN && Node.isBinaryExpression(d) ? d.getLeft().getText() : info.receiver.getText();
-	const target = info.aliasText && info.root && info.initCall ? written.replace(new RegExp(`^${info.root}\\b`), info.aliasText) : written;
+const taggedTarget = (
+	d: Node,
+	info: { receiver: Node; via: string; root: string | null; aliasText: string | null; initCall: CallExpression | null },
+): AssignmentFact => {
+	const written =
+		info.via === VIA.ASSIGN && Node.isBinaryExpression(d) ? d.getLeft().getText() : info.receiver.getText();
+	const target =
+		info.aliasText && info.root && info.initCall
+			? written.replace(new RegExp(`^${info.root}\\b`), info.aliasText)
+			: written;
 
 	return { line: startLine(d), target, method: methodNameOf(d, info.via), via: info.via };
 };
@@ -190,7 +217,14 @@ const taggedWriteOf = (d: Node, ctx: TaggedCtx): AssignmentFact | null => {
 	const type = writeDeclFile({ rootNode, receiver: rec.receiver, root, param }, ctx);
 	const performed = rec.via === VIA.ASSIGN || Boolean(param);
 
-	return { ...taggedTarget(d, { receiver: rec.receiver, via: rec.via, root, aliasText, initCall }), value: root, performed, type, module: fromCall ?? fromInit ?? undefined, param: Boolean(param) };
+	return {
+		...taggedTarget(d, { receiver: rec.receiver, via: rec.via, root, aliasText, initCall }),
+		value: root,
+		performed,
+		type,
+		module: fromCall ?? fromInit ?? undefined,
+		param: Boolean(param),
+	};
 };
 
 // Writes into a value the function does not own — assignment into the value or

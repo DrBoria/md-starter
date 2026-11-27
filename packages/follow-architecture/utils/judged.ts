@@ -7,7 +7,10 @@
 // asks the same question. The walk is the same — judge, keep the answered —
 // so it lives here once. What a verdict IS is the caller's own.
 
-const judgedItems = <Item, Verdict>(items: readonly Item[], judge: (item: Item) => Verdict | null): { item: Item; verdict: Verdict }[] => {
+const judgedItems = <Item, Verdict>(
+	items: readonly Item[],
+	judge: (item: Item) => Verdict | null,
+): { item: Item; verdict: Verdict }[] => {
 	const out: { item: Item; verdict: Verdict }[] = [];
 	for (const item of items) {
 		const verdict = judge(item);

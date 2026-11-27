@@ -1,6 +1,13 @@
 "use strict";
 
-import { MARK, ROW, SIGNAL, SIGNAL_ORDER, CODE_KEYWORDS, CODE_BRANCH_WORDS } from "../../../constants";
+import {
+	MARK,
+	ROW,
+	SIGNAL,
+	SIGNAL_ORDER,
+	CODE_KEYWORDS,
+	CODE_BRANCH_WORDS,
+} from "@md-code/utils-uniqueness/constants.js";
 
 // WHY A ROW IS "SIMILAR" — the four groups, marked ON THE CODE.
 //
@@ -45,8 +52,10 @@ const constructs = (text) => {
 	const set = new Set();
 	const stripped = strip(text);
 	for (const word of words(stripped)) if (CODE_KEYWORDS.has(word)) set.add(word);
-	for (const match of stripped.matchAll(/([A-Za-z_$][\w$]*)\s*\(/g)) set.add(`call:${CODE_KEYWORDS.has(match[1]) ? match[1] : "$"}`);
-	for (const match of stripped.matchAll(/(\?\.|=>|===|!==|==|!=|<=|>=|\+\+|--|\+=|-=|\?\?|\|\||&&|\?)/g)) set.add(match[1]);
+	for (const match of stripped.matchAll(/([A-Za-z_$][\w$]*)\s*\(/g))
+		set.add(`call:${CODE_KEYWORDS.has(match[1]) ? match[1] : "$"}`);
+	for (const match of stripped.matchAll(/(\?\.|=>|===|!==|==|!=|<=|>=|\+\+|--|\+=|-=|\?\?|\|\||&&|\?)/g))
+		set.add(match[1]);
 
 	return set;
 };
@@ -78,7 +87,7 @@ const signatureOf = (text) => {
 	return null;
 };
 
-const textOf = (side) => (side?.words ? side.words.map((w) => w.text).join("") : side?.text ?? "");
+const textOf = (side) => (side?.words ? side.words.map((w) => w.text).join("") : (side?.text ?? ""));
 
 const mark = (state) => (state ? state : null);
 
@@ -113,7 +122,8 @@ const markRow = (row, index) => {
 
 	const leftConstructs = constructs(left);
 	const rightConstructs = constructs(right);
-	if (leftConstructs.size > 0 || rightConstructs.size > 0) marks[SIGNAL.Structure] = sameSet(leftConstructs, rightConstructs) ? MARK.Same : MARK.Differs;
+	if (leftConstructs.size > 0 || rightConstructs.size > 0)
+		marks[SIGNAL.Structure] = sameSet(leftConstructs, rightConstructs) ? MARK.Same : MARK.Differs;
 
 	const leftAst = generalize(left).replace(/\s+/g, " ").trim();
 	const rightAst = generalize(right).replace(/\s+/g, " ").trim();
@@ -121,7 +131,8 @@ const markRow = (row, index) => {
 
 	const leftFlow = branches(left);
 	const rightFlow = branches(right);
-	if (leftFlow.length > 0 || rightFlow.length > 0) marks[SIGNAL.ControlFlow] = leftFlow.join(",") === rightFlow.join(",") ? MARK.Same : MARK.Differs;
+	if (leftFlow.length > 0 || rightFlow.length > 0)
+		marks[SIGNAL.ControlFlow] = leftFlow.join(",") === rightFlow.join(",") ? MARK.Same : MARK.Differs;
 
 	void both;
 
@@ -196,7 +207,10 @@ const annotOf = (row) => {
 	return {
 		structure: { left: [...constructs(leftText)], right: [...constructs(rightText)] },
 		flow: { left: branches(leftText), right: branches(rightText) },
-		ast: { left: generalize(leftText).replace(/\s+/g, " ").trim(), right: generalize(rightText).replace(/\s+/g, " ").trim() },
+		ast: {
+			left: generalize(leftText).replace(/\s+/g, " ").trim(),
+			right: generalize(rightText).replace(/\s+/g, " ").trim(),
+		},
 		// The declaration head: parameter list and return type. `null` on a row
 		// that is not a declaration, so the Signature view shows nothing there.
 		signature: { left: signatureOf(leftText), right: signatureOf(rightText) },
@@ -264,4 +278,4 @@ const annotate = (rows) => {
 	return { rows: annotated, counts };
 };
 
-export {  annotate, markRow, signatureOf, constructs, generalize, branches, SIGNAL_KEYS  };
+export { annotate, markRow, signatureOf, constructs, generalize, branches, SIGNAL_KEYS };

@@ -151,7 +151,13 @@ describe("return expression highlight data", () => {
 	if (value > max) return max;
 	return value;
 }`);
-		const pair = pairOf({ leftFile: left, rightFile: right, leftName: "boundNumber", rightName: "clampValue", line: 1 });
+		const pair = pairOf({
+			leftFile: left,
+			rightFile: right,
+			leftName: "boundNumber",
+			rightName: "clampValue",
+			line: 1,
+		});
 		const values = pair.analysis.signature.returnValues;
 		expect(values.pairs.length).toBe(3);
 		for (const entry of values.pairs) {

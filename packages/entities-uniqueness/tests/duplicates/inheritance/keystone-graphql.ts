@@ -2,7 +2,12 @@
 // composed extensions, and reuse of a generated Keystone type.
 import { config, g } from "@keystone-6/core";
 
-type Context = { db: { User: { count(): Promise<number> }; Post: { count(w: unknown): Promise<number>; updateOne(a: unknown): Promise<unknown> } } };
+type Context = {
+	db: {
+		User: { count(): Promise<number> };
+		Post: { count(w: unknown): Promise<number>; updateOne(a: unknown): Promise<unknown> };
+	};
+};
 
 const userExtensions = g.extend((base) => ({
 	query: {

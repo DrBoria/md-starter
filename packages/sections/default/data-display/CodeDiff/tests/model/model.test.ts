@@ -1,13 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { diffLines } from "@md-code/sections/default/data-display/CodeDiff/rows/diff.js";
-import { resolveLanes, locate, rangeOf, pairTwins } from "@md-code/sections/default/data-display/CodeDiff/ribbon/model.js";
+import {
+	resolveLanes,
+	locate,
+	rangeOf,
+	pairTwins,
+} from "@md-code/sections/default/data-display/CodeDiff/ribbon/model.js";
 import { buildConnections } from "@md-code/sections/default/data-display/CodeDiff/ribbon/group.js";
 import type { KeyedMark, MemberLink, MarkRow } from "@md-code/sections/default/data-display/CodeDiff/ribbon/model.js";
 
 // The model says WHICH members correspond; the view finds WHERE and pairs the
 // duplicate ranges. These lock the entities/utils-style behaviour.
 
-const rowsOf = (a: string[], b: string[]): MarkRow[] => diffLines({ startLine: 1, lines: a }, { startLine: 1, lines: b }).rows as MarkRow[];
+const rowsOf = (a: string[], b: string[]): MarkRow[] =>
+	diffLines({ startLine: 1, lines: a }, { startLine: 1, lines: b }).rows as MarkRow[];
 
 const link = (name: string, extra: Partial<MemberLink> = {}): MemberLink => ({
 	connectionId: `same:property:${name}`,
@@ -89,28 +95,50 @@ describe("W2R (a) owner glues identical adjacent facts, never different text", (
 		const rows = rowsOf([...lines], [...lines]);
 		return { rows, sides: ["0", "1"] };
 	};
-	const pair = (name: string, line: number, connectionId: string): MemberLink => ({ connectionId, leftColumn: "0", rightColumn: "1", left: { name, line }, right: { name, line } });
+	const pair = (name: string, line: number, connectionId: string): MemberLink => ({
+		connectionId,
+		leftColumn: "0",
+		rightColumn: "1",
+		left: { name, line },
+		right: { name, line },
+	});
 
 	it("glues adjacent identical-text pairs into ONE lane (metadata block)", () => {
 		const line = "  alternates: { canonical: true,";
 		const { rows, sides } = facts([line, line]);
-		const ribbons = resolveLanes(rows, sides, [pair("alternates", 1, "same:value:alt:1"), pair("alternates", 2, "same:value:alt:2")]);
+		const ribbons = resolveLanes(rows, sides, [
+			pair("alternates", 1, "same:value:alt:1"),
+			pair("alternates", 2, "same:value:alt:2"),
+		]);
 		expect(ribbons.length).toBe(1);
 		expect(ribbons[0]?.ends.find((e) => e.column === "0")?.rows).toEqual(["1", "2"]);
 	});
 
 	it("never glues different-text adjacent pairs (title Dashboard vs Settings)", () => {
 		const { rows, sides } = facts(['  title: "Dashboard",', '  title: "Settings",']);
-		const ribbons = resolveLanes(rows, sides, [pair("title", 1, "same:value:title:1"), pair("title", 2, "same:value:title:2")]);
+		const ribbons = resolveLanes(rows, sides, [
+			pair("title", 1, "same:value:title:1"),
+			pair("title", 2, "same:value:title:2"),
+		]);
 		expect(ribbons.length).toBe(2);
 	});
 });
 
 describe("W2R (b) three names of different text are three lanes with distinct ids", () => {
 	it("sign / abs / rounded are three chains, never one 'variable declarations' rope", () => {
-		const lines = ["  const sign = (n: number) => (n < 0 ? -1 : 1);", "  const abs = (n: number) => (n < 0 ? -n : n);", "  const rounded = (n: number) => Math.round(n);"];
+		const lines = [
+			"  const sign = (n: number) => (n < 0 ? -1 : 1);",
+			"  const abs = (n: number) => (n < 0 ? -n : n);",
+			"  const rounded = (n: number) => Math.round(n);",
+		];
 		const rows = rowsOf([...lines], [...lines]);
-		const links: MemberLink[] = ["sign", "abs", "rounded"].map((name, index) => ({ connectionId: `same:var:${name}`, leftColumn: "0", rightColumn: "1", left: { name, line: index + 1 }, right: { name, line: index + 1 } }));
+		const links: MemberLink[] = ["sign", "abs", "rounded"].map((name, index) => ({
+			connectionId: `same:var:${name}`,
+			leftColumn: "0",
+			rightColumn: "1",
+			left: { name, line: index + 1 },
+			right: { name, line: index + 1 },
+		}));
 		const ribbons = resolveLanes(rows, ["0", "1"], links);
 		expect(ribbons.length).toBe(3);
 		expect(new Set(ribbons.map((r) => r.id)).size).toBe(3);

@@ -61,11 +61,21 @@ describe("renamed copies with identical values are duplicates", () => {
 	});
 
 	it("the full pipeline flags the renamed copy", () => {
-		const config = main.buildConfig(pluginDir, null, { roots: ["tests/duplicates/values"], thresholds: null, weights: null, verbose: false, out: null, requireExported: false, include: null });
+		const config = main.buildConfig(pluginDir, null, {
+			roots: ["tests/duplicates/values"],
+			thresholds: null,
+			weights: null,
+			verbose: false,
+			out: null,
+			requireExported: false,
+			include: null,
+		});
 		const result = main.run(config);
 		const pair = result.matches.find((m) => [m.a.name, m.b.name].sort().join("|") === "DAY_PALETTE|THEME_LIGHT");
 		expect(pair).toBeTruthy();
-		expect(pair.tier).toBe("error");
+		// One pair, one verdict: the identical values make the pair an extraction
+		// fact, and extract outranks duplicate (at the same error tier).
+		expect(pair.tier).toBe("extract");
 	});
 });
 

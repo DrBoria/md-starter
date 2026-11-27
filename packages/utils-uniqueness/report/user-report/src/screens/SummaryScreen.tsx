@@ -1,11 +1,11 @@
 import React from "react";
 import { Badge, Empty, Panel, PanelHead, Stat, Stats, Subtle, Title } from "@md-code/components/report-ui";
 import { Grid, Line, Grow } from "./SummaryScreen.styles";
-import { buildHref } from "../utils/router";
-import { KIND } from "../../../../constants";
-import { kindOf, KIND_TILES } from "../../../errorTypes/vocabulary/labels";
+import { buildHref } from "@md-code/utils-uniqueness/report/user-report/src/utils/router.js";
+import { KIND } from "@md-code/utils-uniqueness/constants.js";
+import { kindOf, KIND_TILES } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/labels.js";
 import { theme } from "@md-code/report-shared/theme";
-import { conf, shortPath } from "../utils/format";
+import { conf, shortPath } from "@md-code/utils-uniqueness/report/user-report/src/utils/format.js";
 
 // What the run found, in one screen: the counts, the shape of the problem (which
 // kinds of finding dominate) and the biggest similarity groups. A reader who
@@ -47,7 +47,8 @@ export const SummaryScreen = ({ data }) => {
 						</Line>
 					))}
 					<div style={{ marginTop: 12, fontSize: 12.5, color: theme.color.textDim }}>
-						Compared {meta.appCount} app util(s) against {meta.canonCount} canonical util(s) in {meta.filesScanned} file(s).
+						Compared {meta.appCount} app util(s) against {meta.canonCount} canonical util(s) in {meta.filesScanned}{" "}
+						file(s).
 						{meta.catalogPath ? ` Catalog: ${meta.catalogPath}.` : " No catalog — only live pairs were compared."}
 					</div>
 				</Panel>
@@ -86,13 +87,19 @@ export const SummaryScreen = ({ data }) => {
 						<Line key={signal.key}>
 							<span style={{ color: signal.color, fontWeight: 600, minWidth: 96 }}>{signal.label}</span>
 							<Grow style={{ color: theme.color.textDim }}>{signal.what}</Grow>
-							<Badge nowrap>{data.decisions?.weights?.[signal.key] != null ? `${Math.round(data.decisions.weights[signal.key] * 100)}%` : "—"}</Badge>
+							<Badge nowrap>
+								{data.decisions?.weights?.[signal.key] != null
+									? `${Math.round(data.decisions.weights[signal.key] * 100)}%`
+									: "—"}
+							</Badge>
 						</Line>
 					))}
 					<div style={{ marginTop: 12, fontSize: 12.5, color: theme.color.textDim }}>
-						A pair becomes a <strong style={{ color: theme.color.danger }}>duplicate</strong> at {conf(data.decisions?.thresholds?.duplicate)} and a{" "}
-						<strong style={{ color: theme.color.warn }}>similar</strong> at {conf(data.decisions?.thresholds?.similar)} — unless a gate vetoes it (small body, mismatched return kind,
-						different AST). Every gate that fired is named under the diff.
+						A pair becomes a <strong style={{ color: theme.color.danger }}>duplicate</strong> at{" "}
+						{conf(data.decisions?.thresholds?.duplicate)} and a{" "}
+						<strong style={{ color: theme.color.warn }}>similar</strong> at {conf(data.decisions?.thresholds?.similar)}{" "}
+						— unless a gate vetoes it (small body, mismatched return kind, different AST). Every gate that fired is
+						named under the diff.
 					</div>
 				</Panel>
 			</Grid>

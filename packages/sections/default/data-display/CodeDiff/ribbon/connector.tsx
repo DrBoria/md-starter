@@ -24,7 +24,13 @@ export interface RibbonConnectorProps {
 export const RibbonConnector = ({ connector, originX = 0, children }: RibbonConnectorProps): ReactElement => {
 	const { chrome } = useBoard();
 	return (
-		<Holder $x={connector.cx - originX} $y={connector.cy} $zBadge={chrome.zBadge} $center={CENTER_TRANSFORM} data-connector-actions={`${connector.from}->${connector.to}`}>
+		<Holder
+			$x={connector.cx - originX}
+			$y={connector.cy}
+			$zBadge={chrome.zBadge}
+			$center={CENTER_TRANSFORM}
+			data-connector-actions={`${connector.from}->${connector.to}`}
+		>
 			{children}
 		</Holder>
 	);

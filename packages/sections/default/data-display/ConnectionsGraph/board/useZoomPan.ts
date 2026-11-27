@@ -63,7 +63,14 @@ type ZoomPan = {
 type Drag = { x: number; y: number; vx: number; vy: number; moved: boolean };
 
 // Screen pixels → graph units: a drag of half the panel moves half the view.
-const panDelta = (ask: { d: Drag; clientX: number; clientY: number; rect: DOMRect; viewW: number; viewH: number }): { dx: number; dy: number } => {
+const panDelta = (ask: {
+	d: Drag;
+	clientX: number;
+	clientY: number;
+	rect: DOMRect;
+	viewW: number;
+	viewH: number;
+}): { dx: number; dy: number } => {
 	const { d, clientX, clientY, rect, viewW, viewH } = ask;
 	return { dx: ((clientX - d.x) / rect.width) * viewW, dy: ((clientY - d.y) / rect.height) * viewH };
 };
@@ -75,7 +82,12 @@ const useDragPan = (ask: {
 	svgEl: SVGSVGElement | null;
 	clampPan: (v: View, w: number, h: number) => View;
 	setZoom: (fn: (v: View) => View) => void;
-}): { panning: boolean; onPointerDown: (e: ReactPointerEvent<SVGSVGElement>) => void; onPointerMove: (e: ReactPointerEvent<SVGSVGElement>) => void; onPointerUp: () => void } => {
+}): {
+	panning: boolean;
+	onPointerDown: (e: ReactPointerEvent<SVGSVGElement>) => void;
+	onPointerMove: (e: ReactPointerEvent<SVGSVGElement>) => void;
+	onPointerUp: () => void;
+} => {
 	const { zoom, fit, svgEl, clampPan, setZoom } = ask;
 	const drag = useRef<Drag | null>(null);
 	const [panning, setPanning] = useState(false);
@@ -130,8 +142,14 @@ const useZoomPan = (ask: { fullW: number; fullH: number; relayoutKey: string }):
 	// that effect run on every render and reset the zoom immediately after each
 	// interaction — the +/- buttons and the wheel would look dead. (B3 fix.)
 	const fit = useMemo(() => fitOf(box, fullW, fullH), [box, fullW, fullH]);
-	const clampPan = useCallback((view: View, viewW: number, viewH: number): View => clampOf({ view, viewW, viewH, fullW, fullH }), [fullW, fullH]);
-	const centred = useCallback((s: number): View => clampPan({ s, x: (fullW - fit.w / s) / 2, y: (fullH - fit.h / s) / 2 }, fit.w / s, fit.h / s), [clampPan, fit, fullW, fullH]);
+	const clampPan = useCallback(
+		(view: View, viewW: number, viewH: number): View => clampOf({ view, viewW, viewH, fullW, fullH }),
+		[fullW, fullH],
+	);
+	const centred = useCallback(
+		(s: number): View => clampPan({ s, x: (fullW - fit.w / s) / 2, y: (fullH - fit.h / s) / 2 }, fit.w / s, fit.h / s),
+		[clampPan, fit, fullW, fullH],
+	);
 
 	// A re-laid-out graph is a different drawing: the view starts again at "fits".
 	useEffect(() => setZoom(centred(1)), [centred, relayoutKey]);

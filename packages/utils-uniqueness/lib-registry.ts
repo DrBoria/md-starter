@@ -33,11 +33,10 @@ import { warn } from "./report/output";
 import { MAX_LIBS, MAX_EXPORTS_PER_LIB, BUDGET_MS, CODE } from "./constants";
 import { render } from "./report/errorTypes/codes";
 
-
-
 const hash = (s) => crypto.createHash("md5").update(s).digest("hex");
 
-const cachePathFor = (root) => path.join(os.tmpdir(), ".md-code-cache", `lib-registry-${hash(path.resolve(root))}.json`);
+const cachePathFor = (root) =>
+	path.join(os.tmpdir(), ".md-code-cache", `lib-registry-${hash(path.resolve(root))}.json`);
 
 const readCache = (cachePath) => {
 	try {
@@ -66,7 +65,8 @@ const resolveTypesEntry = (pkgDir, pkg, name, root) => {
 			const d: any = dot;
 			if (typeof d.types === "string") candidates.push(d.types);
 			for (const cond of ["require", "import", "default"]) if (typeof d[cond] === "string") candidates.push(d[cond]);
-			for (const v of Object.values(d) as any[]) if (v && typeof v === "object" && typeof v.types === "string") candidates.push(v.types);
+			for (const v of Object.values(d) as any[])
+				if (v && typeof v === "object" && typeof v.types === "string") candidates.push(v.types);
 		}
 		for (const c of candidates) {
 			const p = path.join(pkgDir, c);
@@ -100,7 +100,12 @@ const resolveTypesEntry = (pkgDir, pkg, name, root) => {
 // Classify a declaration node for the inventory.
 const classify = (ts, d) => {
 	const k = d.getKind();
-	if (k === ts.SyntaxKind.FunctionDeclaration || k === ts.SyntaxKind.FunctionExpression || k === ts.SyntaxKind.ArrowFunction) return "function";
+	if (
+		k === ts.SyntaxKind.FunctionDeclaration ||
+		k === ts.SyntaxKind.FunctionExpression ||
+		k === ts.SyntaxKind.ArrowFunction
+	)
+		return "function";
 	if (k === ts.SyntaxKind.ClassDeclaration) return "class";
 	if (k === ts.SyntaxKind.InterfaceDeclaration || k === ts.SyntaxKind.TypeAliasDeclaration) return "type";
 	if (k === ts.SyntaxKind.EnumDeclaration) return "enum";
@@ -161,16 +166,17 @@ const buildForLib = (ts, project, libName, { path: dtsPath, typesDir }) => {
 	}
 	// `export = <interface|namespace>` style (lodash, express): the public
 	// API is the container's members (LoDashStatic → sortBy, debounce, …).
-	for (const list of decls.values()) for (const d of list || []) {
-		if (!isContainer(ts, d)) continue;
-		const members = typeof d.getMembers === "function" ? d.getMembers() : [];
-		for (const m of members) {
-			const name = typeof m.getName === "function" ? m.getName() : "";
-			push(name, m);
+	for (const list of decls.values())
+		for (const d of list || []) {
+			if (!isContainer(ts, d)) continue;
+			const members = typeof d.getMembers === "function" ? d.getMembers() : [];
+			for (const m of members) {
+				const name = typeof m.getName === "function" ? m.getName() : "";
+				push(name, m);
+				if (items.length >= MAX_EXPORTS_PER_LIB) break;
+			}
 			if (items.length >= MAX_EXPORTS_PER_LIB) break;
 		}
-		if (items.length >= MAX_EXPORTS_PER_LIB) break;
-	}
 	// Per-file @types layout (lodash): the entry is a stub and every export
 	// is its own sibling .d.ts file next to a `common/` sub-namespace. Only
 	// used when the container carried no visible members.
@@ -236,7 +242,10 @@ const buildLibRegistry = (root) => {
 	if (deps.size === 0) return empty;
 
 	const cached = readCache(cachePath);
-	const libs = cached && cached.stamps && JSON.stringify(cached.stamps) === JSON.stringify(stamps) && cached.libs ? cached.libs : {};
+	const libs =
+		cached && cached.stamps && JSON.stringify(cached.stamps) === JSON.stringify(stamps) && cached.libs
+			? cached.libs
+			: {};
 	if (deps.size === Object.keys(libs).length) return new Map(Object.entries(libs));
 
 	const started = Date.now();
@@ -325,4 +334,4 @@ const suggestFromLib = (candidateName, libRegistry, fileImports = new Set(), max
 	return out.slice(0, max);
 };
 
-export {  buildLibRegistry, fileImportSpecifiers, suggestFromLib  };
+export { buildLibRegistry, fileImportSpecifiers, suggestFromLib };

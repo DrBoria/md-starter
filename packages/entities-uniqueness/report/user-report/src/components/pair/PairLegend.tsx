@@ -1,8 +1,8 @@
 "use strict";
 
 import React from "react";
-import { signalOf } from "../../../../errorTypes/vocabulary/labels";
-import { percentOf } from "../../../../../evidence";
+import { signalOf } from "@md-code/entities-uniqueness/report/errorTypes/vocabulary/labels.js";
+import { percentOf } from "@md-code/entities-uniqueness/evidence.js";
 import { pairTheme } from "@md-code/report-shared/pair-theme";
 import { Legend, Dot } from "./PairLegend.styles";
 
@@ -16,12 +16,13 @@ const percent = (value) => `${Math.round((value ?? 0) * 100)}%`;
 export const PairLegend = ({ mode, pair, decision }) => {
 	const group = signalOf(mode);
 	const signal = (decision?.signals ?? []).find((item) => item.key === mode) ?? null;
-	const name = mode === "signature" ? pair.analysis?.signature?.name ?? null : null;
+	const name = mode === "signature" ? (pair.analysis?.signature?.name ?? null) : null;
 
 	return (
 		<Legend>
 			<span>
-				<Dot $c={pairTheme.band.same} /> red = correspondence · no % = 100% duplicate · with % = a partial duplicate at that percent
+				<Dot $c={pairTheme.band.same} /> red = correspondence · no % = 100% duplicate · with % = a partial duplicate at
+				that percent
 			</span>
 			<span>
 				<Dot $c={pairTheme.band.diff} /> green = a member on one side only (100% unique) — same arc into an empty line
@@ -35,7 +36,12 @@ export const PairLegend = ({ mode, pair, decision }) => {
 				</span>
 			) : null}
 			{signal ? (
-				<span style={{ marginLeft: "auto", color: pairTheme.chrome.faint }} title={signal.fastPath ? (decision?.reason ?? "decided by a structural fact, not the weighted blend") : undefined}>
+				<span
+					style={{ marginLeft: "auto", color: pairTheme.chrome.faint }}
+					title={
+						signal.fastPath ? (decision?.reason ?? "decided by a structural fact, not the weighted blend") : undefined
+					}
+				>
 					{signal.fastPath
 						? `${group.label} ${percentOf(signal.score)}% — decides the verdict (${Math.round((signal.contribution ?? 1) * 100)}%)`
 						: `${group.label} ${percentOf(signal.score)}% × ${signal.weight.toFixed(2)} = ${(signal.score * signal.weight).toFixed(2)}`}

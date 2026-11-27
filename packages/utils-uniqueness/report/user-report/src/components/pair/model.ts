@@ -12,13 +12,14 @@
 // only, a cell the matcher says nothing about — is not a correspondence: it is
 // printed, but not tinted and not joined by a band. That is the whole rule.
 
-export const textOf = (side) =>
-	side?.words ? side.words.map((word) => word.text).join("") : (side?.text ?? "");
+export const textOf = (side) => (side?.words ? side.words.map((word) => word.text).join("") : (side?.text ?? ""));
 
 export const rowsOf = (pair) => (pair?.rows ?? []).filter((row) => row.type !== "fold");
 
 const labelOf = (text) => {
-	const flat = String(text ?? "").trim().replace(/\s+/g, " ");
+	const flat = String(text ?? "")
+		.trim()
+		.replace(/\s+/g, " ");
 
 	if (flat === "") return "(blank)";
 
@@ -32,7 +33,9 @@ export const buildRuns = (rows, signal, lens) => {
 	rows.forEach((row, index) => {
 		// A lens may state the correspondence itself — the signature lens does,
 		// because its unit is the declaration, not one line's verdict.
-		const same = lens?.same ? lens.same(row, index) : Boolean(row.left) && Boolean(row.right) && row.marks?.[signal] === "same";
+		const same = lens?.same
+			? lens.same(row, index)
+			: Boolean(row.left) && Boolean(row.right) && row.marks?.[signal] === "same";
 		// Two lines are the same block only if the matcher reads them the same way.
 		const group = lens?.group ? lens.group("left", index) : "all";
 		const continues = current && current.group === group;

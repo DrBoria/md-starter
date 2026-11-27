@@ -1,6 +1,6 @@
 "use strict";
 
-import { render } from "../playgrounds/framework.js";
+import { render } from "@md-code/component-uniqueness/playgrounds/framework.js";
 import { isLayoutProp } from "./style.js";
 
 const HTML_TAGS = new Set([
@@ -124,7 +124,23 @@ const HTML_TAGS = new Set([
 	"math",
 ]);
 
-const INTERACTIVE_TAGS = new Set(["a", "area", "audio", "button", "details", "embed", "iframe", "input", "label", "optgroup", "option", "select", "summary", "textarea", "video"]);
+const INTERACTIVE_TAGS = new Set([
+	"a",
+	"area",
+	"audio",
+	"button",
+	"details",
+	"embed",
+	"iframe",
+	"input",
+	"label",
+	"optgroup",
+	"option",
+	"select",
+	"summary",
+	"textarea",
+	"video",
+]);
 const NON_SEMANTIC_TAGS = new Set(["div", "span"]);
 const SEMANTIC_CONTAINER_TAGS = new Set(["section", "header", "footer", "article", "aside", "nav"]);
 const GENERIC_CONTAINER_TAGS = new Set([...NON_SEMANTIC_TAGS, ...SEMANTIC_CONTAINER_TAGS]);
@@ -156,7 +172,6 @@ const styleObjectToCssText = (obj) => {
 	}
 	return parts.join("; ");
 };
-
 
 const layoutOnly = (node) => ({
 	tag: node.tag,

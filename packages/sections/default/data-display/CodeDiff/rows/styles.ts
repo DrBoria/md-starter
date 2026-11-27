@@ -12,16 +12,26 @@ import { ROW_METRICS } from "@md-code/sections/default/data-display/CodeDiff/con
 export const Entry = styled.div<{ $selected?: boolean }>`
 	width: 100%;
 	position: relative;
+
 	/* Rows carry NO background wash: the comparison is shown by ribbons and
 	   word marks only. A tinted rectangle behind half the code is noise. */
-	${({ $selected, theme }) => ($selected === true ? `box-shadow: inset ${ROW_METRICS.SelectionBarWidth}px 0 0 ${theme.colors.sectionContent};` : "")}
+	${({ $selected, theme }) =>
+		$selected === true
+			? `box-shadow: inset ${ROW_METRICS.SelectionBarWidth}px 0 0 ${theme.colors.sectionContent};`
+			: ""}
 `;
 
 /** The code line: mono text sized by the board's row height. */
-export const Line = styled.div<{ $rubber: boolean; $rowHeight: number; $mirrored: boolean; $indent: number; $tabSize: number }>`
+export const Line = styled.div<{
+	$rubber: boolean;
+	$rowHeight: number;
+	$mirrored: boolean;
+	$indent: number;
+	$tabSize: number;
+}>`
 	display: flex;
 	width: 100%;
-	min-width: ${({ $rubber }) => ($rubber ? "0" : "max-content")};
+	${({ $rubber }) => `min-width: ${$rubber ? "0" : "max-content"};`}
 	overflow: ${({ $rubber }) => ($rubber ? "hidden" : "visible")};
 	white-space: pre;
 	tab-size: ${({ $tabSize }) => $tabSize};
@@ -32,10 +42,16 @@ export const Line = styled.div<{ $rubber: boolean; $rowHeight: number; $mirrored
 `;
 
 /** The number gutter: sticky so it stays visible on horizontal scroll. */
-export const Plate = styled.span<{ $mirrored: boolean; $plate: number; $faint: string; $edge: string; $zPlate: number }>`
+export const Plate = styled.span<{
+	$mirrored: boolean;
+	$plate: number;
+	$faint: string;
+	$edge: string;
+	$zPlate: number;
+}>`
 	position: sticky;
-	left: ${({ $mirrored }) => ($mirrored ? "auto" : 0)};
-	right: ${({ $mirrored }) => ($mirrored ? 0 : "auto")};
+	${({ $mirrored }) => `left: ${$mirrored ? "auto" : 0};`}
+	${({ $mirrored }) => `right: ${$mirrored ? 0 : "auto"};`}
 	flex: 0 0 ${({ $plate }) => $plate}px;
 	padding: 0 ${({ theme }) => theme.offsets.elementContent};
 	text-align: right;
@@ -88,7 +104,8 @@ export const CounterBadge = styled.span<{ $pad: number; $edge: string; $zBadge: 
 
 /** The explanation note under a row, indented to clear the number gutter. */
 export const Explanation = styled.div<{ $ink: string; $lineHeight: number; $plate: number }>`
-	padding: 0 ${({ theme }) => theme.offsets.elementContent} ${({ theme }) => theme.offsets.betweenElements} calc(${({ $plate }) => $plate}px + ${({ theme }) => theme.offsets.elementContent});
+	padding: 0 ${({ theme }) => theme.offsets.elementContent} ${({ theme }) => theme.offsets.betweenElements}
+		calc(${({ $plate }) => $plate}px + ${({ theme }) => theme.offsets.elementContent});
 	font-style: italic;
 	font-size: ${({ theme }) => theme.font.sizes.small};
 	line-height: ${({ $lineHeight }) => $lineHeight}px;
@@ -101,14 +118,23 @@ export const Explanation = styled.div<{ $ink: string; $lineHeight: number; $plat
 /* The selection checkbox: a small square on the left of the plate (the merge
    "stage" cue). Clicking it toggles the row in the controller's selection; it
    carries data-action so the board never also reads it as a row click. */
-export const SelectBox = styled.button<{ $on?: boolean; $size: number; $fontSize: number; $lineHeight: number; $edge: string; $zBadge: number; $checkInk: string }>`
+export const SelectBox = styled.button<{
+	$on?: boolean;
+	$size: number;
+	$fontSize: number;
+	$lineHeight: number;
+	$edge: string;
+	$zBadge: number;
+	$checkInk: string;
+}>`
 	position: absolute;
 	top: ${({ theme }) => theme.offsets.betweenElements};
 	left: ${({ theme }) => theme.offsets.betweenElements};
 	width: ${({ $size }) => $size}px;
 	height: ${({ $size }) => $size}px;
 	padding: 0;
-	border: ${({ theme }) => theme.border.size} solid ${({ $on, $edge, theme }) => ($on === true ? theme.colors.sectionContent : $edge)};
+	border: ${({ theme }) => theme.border.size} solid
+		${({ $on, $edge, theme }) => ($on === true ? theme.colors.sectionContent : $edge)};
 	border-radius: ${({ theme }) => theme.border.radius};
 	background: ${({ $on, theme }) => ($on === true ? theme.colors.sectionContent : "transparent")};
 	color: ${({ $checkInk }) => $checkInk};
@@ -123,10 +149,11 @@ export const SelectBox = styled.button<{ $on?: boolean; $size: number; $fontSize
 export const Above = styled.div<{ $mirrored: boolean; $zAbove: number }>`
 	position: absolute;
 	top: 0;
+
 	/* The action lives in the NUMBER GUTTER of its own row — it never covers
 	   code, neither its own line nor the neighbour's. */
-	left: ${({ $mirrored, theme }) => ($mirrored ? "auto" : theme.offsets.betweenElements)};
-	right: ${({ $mirrored, theme }) => ($mirrored ? theme.offsets.betweenElements : "auto")};
+	${({ $mirrored, theme }) => `left: ${$mirrored ? "auto" : theme.offsets.betweenElements};`}
+	${({ $mirrored, theme }) => `right: ${$mirrored ? theme.offsets.betweenElements : "auto"};`}
 	z-index: ${({ $zAbove }) => $zAbove};
 	display: inline-flex;
 	gap: ${({ theme }) => theme.offsets.betweenElements};
@@ -154,4 +181,3 @@ export const Paint = styled.span<{ $strong?: boolean; $paint?: string }>`
 	text-shadow: ${({ theme }) => theme.shadows.content};
 	${({ $strong, theme }) => ($strong === true ? `outline: ${theme.border.size} solid currentColor;` : "")}
 `;
-

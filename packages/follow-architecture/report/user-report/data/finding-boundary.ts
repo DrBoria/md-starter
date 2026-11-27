@@ -4,11 +4,15 @@
 // NOT recomputed here — it is the engine's own verdict (`token.why.entities`), the
 // same array the sentence and the repairs print. One evaluation, three readers.
 
-import type { ArchNode } from "../../../entities/architecture";
-import type { NodeSummary } from "../../../entities/overview/summaries";
-import type { Boundary } from "../../../entities/overview/finding";
+import type { ArchNode } from "@md-code/follow-architecture/entities/architecture.js";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import type { Boundary } from "@md-code/follow-architecture/entities/overview/finding.js";
 
-const boundaryDetail = (args: { ownerNode: ArchNode | null; targetNode: NodeSummary | null; entities: readonly string[] }): Boundary | null => {
+const boundaryDetail = (args: {
+	ownerNode: ArchNode | null;
+	targetNode: NodeSummary | null;
+	entities: readonly string[];
+}): Boundary | null => {
 	const { ownerNode, targetNode, entities } = args;
 	if (!targetNode) return null;
 	const where = targetNode.paths.join(" | ");

@@ -52,9 +52,27 @@ const buildFinding = ({ leftFile, leftColumn }: { leftFile: string; leftColumn: 
 	left: { path: rel(leftFile), name: "fileRoleOf#anon@2", line: 2, column: leftColumn },
 });
 
-const buildReport = ({ leftFile, rightFile, rightName, leftColumn }: { leftFile: string; rightFile: string; rightName: string; leftColumn: number }) => {
+const buildReport = ({
+	leftFile,
+	rightFile,
+	rightName,
+	leftColumn,
+}: {
+	leftFile: string;
+	rightFile: string;
+	rightName: string;
+	leftColumn: number;
+}) => {
 	const rightCandidate = candidatesOf(rightFile).find((candidate: any) => candidate.name === rightName);
-	const finding = { ...buildFinding({ leftFile, leftColumn }), right: { path: rightCandidate.path, name: rightCandidate.name, line: rightCandidate.line, column: rightCandidate.column } };
+	const finding = {
+		...buildFinding({ leftFile, leftColumn }),
+		right: {
+			path: rightCandidate.path,
+			name: rightCandidate.name,
+			line: rightCandidate.line,
+			column: rightCandidate.column,
+		},
+	};
 	const data = collectOverviewData({
 		comp: { findings: [finding], appUtils: candidatesOf(leftFile), canonUtils: [rightCandidate] },
 		repoRoot: os.tmpdir(),
@@ -90,7 +108,9 @@ describe("candidate identity — same-line anonymous arrows", () => {
 		expect(pair.analysis.signature.returnType.right).toBe("boolean");
 		// The decision's recorded evidence and the analysis agree, reconstructed the
 		// same way the report prints it — no `string` leaking from the other arrow.
-		expect(`${pair.analysis.signature.returnType.left}, ${pair.analysis.signature.returnType.right}`).toBe("boolean, boolean");
+		expect(`${pair.analysis.signature.returnType.left}, ${pair.analysis.signature.returnType.right}`).toBe(
+			"boolean, boolean",
+		);
 		// A matched return type is a red lane, not two green stubs.
 		const lane = pair.connections.find((connection: any) => connection.connectionId === "same:return-type");
 		expect(lane).toBeTruthy();

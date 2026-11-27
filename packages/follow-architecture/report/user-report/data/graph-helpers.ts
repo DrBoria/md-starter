@@ -4,11 +4,11 @@
 // may live in, and the "same instance" question for a repeating node. Split
 // from the builder so each file stays small and the decisions are named.
 
-import { segmentsOf } from "../../../entities/location";
-import { admitsWhenNoneReject } from "../../../utils/gate";
-import { FACT_KINDS } from "../../../entities/kinds";
-import type { Arch, Entities } from "../../../entities/architecture";
-import type { NodeSummary } from "../../../entities/overview/summaries";
+import { segmentsOf } from "@md-code/follow-architecture/entities/location.js";
+import { admitsWhenNoneReject } from "@md-code/follow-architecture/utils/gate.js";
+import { FACT_KINDS } from "@md-code/follow-architecture/entities/kinds.js";
+import type { Arch, Entities } from "@md-code/follow-architecture/entities/architecture.js";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
 
 // Two node templates address the same instance when their DIRECTORY segments
 // agree position by position: literals must be equal, a placeholder on both
@@ -58,7 +58,12 @@ const homesOf = (slug: string, arch: Arch, bySlug: Map<string, NodeSummary>): No
 
 // Which entities live in a folder — so an arrow can be attributed to the entity that
 // OWNS the source side, not only to the entity it points at.
-const entitiesAtNode = (entities: Entities, arch: Arch, nodes: readonly NodeSummary[], bySlug: Map<string, NodeSummary>): Map<string, string[]> => {
+const entitiesAtNode = (
+	entities: Entities,
+	arch: Arch,
+	nodes: readonly NodeSummary[],
+	bySlug: Map<string, NodeSummary>,
+): Map<string, string[]> => {
 	const map = new Map<string, string[]>(nodes.map((n) => [n.slug, []]));
 	for (const slug of Object.keys(entities)) {
 		for (const node of homesOf(slug, arch, bySlug)) map.get(node.slug)?.push(slug);

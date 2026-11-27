@@ -9,18 +9,18 @@
 // self-contained: openable from disk, no server, no network, no sidecar files.
 
 import * as path from "node:path";
-import * as pkg from "../../../package.json";
-import { DEFAULT_WEIGHTS, DEFAULT_THRESHOLDS } from "../../../decision-maker";
+import * as pkg from "@md-code/entities-uniqueness/package.json";
+import { DEFAULT_WEIGHTS, DEFAULT_THRESHOLDS } from "@md-code/entities-uniqueness/decision-maker.js";
 
-import { describeComp } from "../../errorTypes";
-import { findingText } from "../../cli-report";
-import { SIGNALS } from "../../errorTypes/vocabulary/labels";
+import { describeComp } from "@md-code/entities-uniqueness/report/errorTypes/index.js";
+import { findingText } from "@md-code/entities-uniqueness/report/cli-report.js";
+import { SIGNALS } from "@md-code/entities-uniqueness/report/errorTypes/vocabulary/labels.js";
 import { buildGroups } from "./groups";
 import { buildFolders } from "./folders";
 import * as source from "./source";
-import { analyze } from "../../matchers";
+import { analyze } from "@md-code/entities-uniqueness/report/matchers/index.js";
 import { linksBySignal } from "./links";
-import { KIND } from "../../../constants";
+import { KIND } from "@md-code/entities-uniqueness/constants.js";
 
 // A filtered-out pair is informational: the decision panel explains why, and a
 // side-by-side of rows a filter has already dismissed would only inflate the page.
@@ -35,7 +35,15 @@ const spanForPlace = (repoRoot, item) => {
 	if (!item || !item.path) return null;
 	const span = source.spanOf(abs(repoRoot, item.path), item.line, item.endLine ?? item.line);
 
-	return { name: item.name ?? null, path: item.path, line: item.line ?? span.startLine, startLine: span.startLine, endLine: span.endLine, lines: span.lines.map((l) => l.text), missing: span.missing };
+	return {
+		name: item.name ?? null,
+		path: item.path,
+		line: item.line ?? span.startLine,
+		startLine: span.startLine,
+		endLine: span.endLine,
+		lines: span.lines.map((l) => l.text),
+		missing: span.missing,
+	};
 };
 
 const buildPair = ({ finding, repoRoot, candidates, opts }) => {
@@ -73,7 +81,10 @@ const countBy = (findings, key) => {
 const collectOverviewData = ({ comp, repoRoot, config = {}, catalogPath = null, notices = [], generatedAt }: any) => {
 	const findings = comp.findings ?? describeComp(comp);
 	const candidates = new Map((comp.entities ?? []).map((entity) => [`${entity.sourceFile}#${entity.name}`, entity]));
-	const opts = { ignoredMembers: comp.ignoredMembers ?? config.ignoredMembers ?? [], tuning: comp.tuning ?? config.tuning ?? {} };
+	const opts = {
+		ignoredMembers: comp.ignoredMembers ?? config.ignoredMembers ?? [],
+		tuning: comp.tuning ?? config.tuning ?? {},
+	};
 
 	const pairs = [];
 	const pairsById = new Map();
@@ -132,4 +143,4 @@ const collectOverviewData = ({ comp, repoRoot, config = {}, catalogPath = null, 
 	};
 };
 
-export {  collectOverviewData, spanForPlace  };
+export { collectOverviewData, spanForPlace };

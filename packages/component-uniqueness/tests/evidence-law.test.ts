@@ -41,8 +41,12 @@ interface Decision {
 	mass: number;
 }
 
-const { matchSignals } = require("../dist/matcher/index.js") as {
-	matchSignals: (app: Candidate, canon: Candidate, ctx: { canonNames: string[]; frameworkMatcher: unknown }) => Signals;
+const { matchSignalsReference } = require("../dist/matcher/index.js") as {
+	matchSignalsReference: (
+		app: Candidate,
+		canon: Candidate,
+		ctx: { canonNames: string[]; frameworkMatcher: unknown },
+	) => Signals;
 };
 const { getFrameworkMatcher } = require("../dist/matcher/framework/index.js") as {
 	getFrameworkMatcher: (framework: string) => unknown;
@@ -73,7 +77,7 @@ const candidate = (name: string, tree: DomNode): Candidate => ({
 const judge = (appTree: DomNode, canonTree: DomNode): Decision => {
 	const app = candidate("App", appTree);
 	const canon = candidate("Canon", canonTree);
-	const signals = matchSignals(app, canon, { canonNames: ["Canon"], frameworkMatcher });
+	const signals = matchSignalsReference(app, canon, { canonNames: ["Canon"], frameworkMatcher });
 
 	return decide(app, canon, { signals, weights: {}, thresholds: { error: 0.4, warn: 0.2 } });
 };

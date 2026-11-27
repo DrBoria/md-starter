@@ -14,12 +14,14 @@ describe("unique — scalar lists", () => {
 	it("a single entry is unique", () => expect(matches([{ x: 1 }], u("x"), {})).toBe(true));
 	it("distinct scalars are unique", () => expect(matches([{ x: 1 }, { x: 2 }], u("x"), {})).toBe(true));
 	it("equal scalars are not unique", () => expect(matches([{ x: 1 }, { x: 1 }], u("x"), {})).toBe(false));
-	it("compares strictly: 1 and \"1\" are distinct", () => expect(matches([{ x: 1 }, { x: "1" }], u("x"), {})).toBe(true));
-	it("0, false, null and \"\" are four distinct values", () => expect(matches([{ x: 0 }, { x: false }, { x: null }, { x: "" }], u("x"), {})).toBe(true));
+	it('compares strictly: 1 and "1" are distinct', () => expect(matches([{ x: 1 }, { x: "1" }], u("x"), {})).toBe(true));
+	it('0, false, null and "" are four distinct values', () =>
+		expect(matches([{ x: 0 }, { x: false }, { x: null }, { x: "" }], u("x"), {})).toBe(true));
 	it("null and undefined are distinct", () => expect(matches([{ x: null }, {}], u("x"), {})).toBe(true));
 	it("two missing values (undefined) are a duplicate", () => expect(matches([{}, {}], u("x"), {})).toBe(false));
 	it("SameValueZero: 0 and -0 collide", () => expect(matches([{ x: 0 }, { x: -0 }], u("x"), {})).toBe(false));
-	it("SameValueZero: NaN collides with itself", () => expect(matches([{ x: NaN }, { x: NaN }], u("x"), {})).toBe(false));
+	it("SameValueZero: NaN collides with itself", () =>
+		expect(matches([{ x: NaN }, { x: NaN }], u("x"), {})).toBe(false));
 });
 
 describe("unique — field paths (scalars)", () => {

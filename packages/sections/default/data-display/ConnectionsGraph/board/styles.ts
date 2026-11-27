@@ -30,7 +30,7 @@ export const GraphSvg = styled.svg<{ $full?: boolean; $height: string }>`
 	width: 100%;
 	max-width: 100%;
 	touch-action: none;
-	height: ${({ $full, $height }) => ($full ? "100%" : $height)};
+	${({ $full, $height }) => `height: ${$full ? "100%" : $height};`}
 `;
 
 // The floating zoom bar, top-right of the canvas.
@@ -60,8 +60,14 @@ export const ZoomBtn = styled.button`
 	color: ${({ theme }) => theme.colors.sectionContent};
 	font: inherit;
 	cursor: pointer;
-	&:hover { ${({ theme }) => theme.effects.interaction.hover} }
-	&:disabled { ${({ theme }) => theme.effects.interaction.disabled} }
+
+	&:hover {
+		${({ theme }) => theme.effects.interaction.hover}
+	}
+
+	&:disabled {
+		${({ theme }) => theme.effects.interaction.disabled}
+	}
 `;
 
 // The percentage is a button too (click = fit again), so it sizes to its text.

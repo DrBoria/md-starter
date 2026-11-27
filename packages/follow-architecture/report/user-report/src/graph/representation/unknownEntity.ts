@@ -1,10 +1,10 @@
 // Nothing declares this kind of code here: one box, crossed out. The drawing
 // is the SHARED "no entity" mark — the same verdict the file-contents picture
 // gives code no rule describes.
-import { ids } from "../ids";
-import { nameOf } from "../naming";
+import { ids } from "@md-code/follow-architecture/report/user-report/src/graph/ids.js";
+import { nameOf } from "@md-code/follow-architecture/report/user-report/src/graph/naming.js";
 import type { Representation, Scene, Built } from "./contract";
-import type { UnknownEntityStory } from "../../../../../entities/story";
+import type { UnknownEntityStory } from "@md-code/follow-architecture/entities/story.js";
 
 const isUnknownEntity = (story: Scene["story"]): story is UnknownEntityStory =>
 	story.type === ids.UNKNOWN_ENTITY && Boolean(story.from);

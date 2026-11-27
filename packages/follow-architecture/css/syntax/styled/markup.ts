@@ -10,14 +10,14 @@
 // it would invent facts.
 
 import { Node, type SourceFile, type JsxAttribute } from "ts-morph";
-import { SK } from "../../../entities/ast/tree";
-import { literalTextOf } from "../../../entities/ast/variables";
-import type { Candidate } from "../../../entities/facts";
-import { classAttributes } from "../../../frameworks";
-import { resolveReference } from "../../../utils/resolve";
-import { dispatchOn } from "../../../utils/dispatch";
-import { hostOf } from "../../../utils/host";
-import { classFacts } from "../tailwind/tailwind";
+import { SK } from "@md-code/follow-architecture/entities/ast/tree.js";
+import { literalTextOf } from "@md-code/follow-architecture/entities/ast/variables.js";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
+import { classAttributes } from "@md-code/follow-architecture/frameworks/index.js";
+import { resolveReference } from "@md-code/follow-architecture/utils/resolve.js";
+import { dispatchOn } from "@md-code/follow-architecture/utils/dispatch.js";
+import { hostOf } from "@md-code/follow-architecture/utils/host.js";
+import { classFacts } from "@md-code/follow-architecture/css/syntax/tailwind/tailwind.js";
 
 // A class list may be WRITTEN ONCE and named: `const cls = "flex p-4"` then
 // `className={cls}`. That is still a static declaration list — the binding's
@@ -30,7 +30,8 @@ const staticStringOf = (candidates: readonly Candidate[], expr: Node | undefined
 
 	return resolveReference(
 		expr.getText(),
-		(name) => candidates.find((c) => c.name === name && c.kind?.own?.is === "VariableDeclaration" && !c.location?.nested),
+		(name) =>
+			candidates.find((c) => c.name === name && c.kind?.own?.is === "VariableDeclaration" && !c.location?.nested),
 		(binding) => {
 			if (binding.mutable) return null;
 			const value = binding.kind?.initializer?.value;
@@ -50,10 +51,18 @@ const classLiteralOf = (candidates: readonly Candidate[], attribute: JsxAttribut
 	const readers = new Map<number, (node: Node) => string | null>([
 		[SK.StringLiteral, literalTextOf],
 		[SK.NoSubstitutionTemplateLiteral, literalTextOf],
-		[SK.JsxExpression, (node) => (Node.isJsxExpression(node) ? staticStringOf(candidates, node.getExpression()) : null)],
+		[
+			SK.JsxExpression,
+			(node) => (Node.isJsxExpression(node) ? staticStringOf(candidates, node.getExpression()) : null),
+		],
 	]);
 
-	return dispatchOn<Node, number, string | null>(attribute.getInitializer(), (node) => node.getKind(), readers, () => null);
+	return dispatchOn<Node, number, string | null>(
+		attribute.getInitializer(),
+		(node) => node.getKind(),
+		readers,
+		() => null,
+	);
 };
 
 // Attach one class list to the piece that declares it. The attribute's own line

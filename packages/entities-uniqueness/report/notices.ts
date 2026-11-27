@@ -7,7 +7,7 @@
 // the end of the run.
 
 import { render } from "./errorTypes/codes";
-import { CODE } from "../constants";
+import { CODE } from "@md-code/entities-uniqueness/constants.js";
 
 const NOTICES = [];
 
@@ -40,4 +40,4 @@ const resetNotices = () => {
 	NOTICES.length = 0;
 };
 
-export {  notice, noticed, takeNotices, peekNotices, resetNotices  };
+export { notice, noticed, takeNotices, peekNotices, resetNotices };

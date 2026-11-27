@@ -3,7 +3,7 @@
 // Name and variable helpers for the rule gates: the capture variables a
 // file contributes to reports.
 
-import { dirOf } from "../entities/location";
+import { dirOf } from "@md-code/follow-architecture/entities/location.js";
 
 // What a capture variable is built from: the file's own facts (its `location`),
 // the file path, and the bare file name.

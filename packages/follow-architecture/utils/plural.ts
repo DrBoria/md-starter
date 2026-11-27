@@ -5,6 +5,6 @@
 // count asks the same question. The irregular plural is the caller's own; the
 // regular one adds `s`.
 
-const plural = (n: number, one: string, many?: string): string => `${n} ${n === 1 ? one : many ?? `${one}s`}`;
+const plural = (n: number, one: string, many?: string): string => `${n} ${n === 1 ? one : (many ?? `${one}s`)}`;
 
 export { plural };

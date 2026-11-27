@@ -63,13 +63,25 @@ const segmentsOf = (l: Link): [Point, Point][] => l.points.slice(0, -1).map((pt,
 // A GATE is one mechanism: a subject is admitted when NONE of the rejection
 // verdicts fires. Inlined here (generic, no dependency) so the label search is
 // self-contained and the model entry stays pure.
-const admitsWhenNoneReject = <Subject>(subject: Subject, rejects: readonly ((subject: Subject) => boolean)[]): boolean =>
-	!rejects.some((reject) => reject(subject));
+const admitsWhenNoneReject = <Subject>(
+	subject: Subject,
+	rejects: readonly ((subject: Subject) => boolean)[],
+): boolean => !rejects.some((reject) => reject(subject));
 
 // A spot is legal when it is inside the canvas, off every box, off every other
 // arrow, and off its OWN line (the label belongs above or below, never struck
 // through).
-type SpotAsk = { cx: number; top: number; pill: number; tall: number; width: number; height: number; others: [Point, Point][]; self: [Point, Point][]; grid: Occupancy };
+type SpotAsk = {
+	cx: number;
+	top: number;
+	pill: number;
+	tall: number;
+	width: number;
+	height: number;
+	others: [Point, Point][];
+	self: [Point, Point][];
+	grid: Occupancy;
+};
 const spotFree = (ask: SpotAsk): boolean => {
 	const { cx, top, pill, tall, width, height, others, self, grid } = ask;
 	const rect: Box = { x: cx - pill / 2, y: top, w: pill, h: tall };
@@ -86,7 +98,9 @@ const spotFree = (ask: SpotAsk): boolean => {
 // The candidate y-rows: the arrow's own horizontal runs, else its mid-height.
 const runsOf = (l: Link): number[] => {
 	const ys = l.points.map((pt) => pt[1]);
-	const runs = l.points.filter((pt, i) => i < l.points.length - 1 && Math.abs(l.points[i + 1][1] - pt[1]) < 0.5).map((pt) => pt[1]);
+	const runs = l.points
+		.filter((pt, i) => i < l.points.length - 1 && Math.abs(l.points[i + 1][1] - pt[1]) < 0.5)
+		.map((pt) => pt[1]);
 	return runs.length ? runs : [(Math.min(...ys) + Math.max(...ys)) / 2];
 };
 

@@ -13,7 +13,7 @@ import { kindFact } from "./tree";
 import { modifiersOf, decoratorsOf } from "./modifiers";
 import { assertionOf, isDisposable } from "./variables";
 import type { LooseNode } from "./loose";
-import type { KindFact, Initializer } from "../facts";
+import type { KindFact, Initializer } from "@md-code/follow-architecture/entities/facts.js";
 
 // `initializer` — the variable's initializer, when the node has one: `as const`
 // and `satisfies X` are written on the VALUE, and only a variable has one.
@@ -27,6 +27,12 @@ const kindOf = (node: LooseNode, initializer: Initializer | null = null): KindFa
 
 // The `kind` of something with no node of its own (a comment is trivia): the
 // same four fields, empty, so every candidate answers the same questions.
-const spelled = (kind: string): Pick<KindFact, "own" | "modifiers" | "decorators" | "assertion" | "disposable"> => ({ own: { is: kind }, modifiers: [], decorators: [], assertion: null, disposable: false });
+const spelled = (kind: string): Pick<KindFact, "own" | "modifiers" | "decorators" | "assertion" | "disposable"> => ({
+	own: { is: kind },
+	modifiers: [],
+	decorators: [],
+	assertion: null,
+	disposable: false,
+});
 
 export { kindOf, spelled };

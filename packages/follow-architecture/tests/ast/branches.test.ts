@@ -2,7 +2,13 @@ import { createRequire } from "node:module";
 import { describe, expect, it, beforeAll } from "vitest";
 
 const require = createRequire(import.meta.url);
-import { createTsProject, loadSourceFile, collectFileFacts, collectCandidates, importNameModules } from "../../entities/ast";
+import {
+	createTsProject,
+	loadSourceFile,
+	collectFileFacts,
+	collectCandidates,
+	importNameModules,
+} from "../../entities/ast";
 
 let project;
 
@@ -42,16 +48,24 @@ describe("branches — the control flow a piece runs itself", () => {
 	});
 
 	it("try/catch, throw, continue and await are branches too", () => {
-		const { facts } = factsFor("export async function f(x) {\n\ttry {\n\t\tfor (const y of x) {\n\t\t\tif (!y) continue;\n\t\t\tawait y;\n\t\t}\n\t} catch (e) {\n\t\tthrow e;\n\t}\n}\n");
+		const { facts } = factsFor(
+			"export async function f(x) {\n\ttry {\n\t\tfor (const y of x) {\n\t\t\tif (!y) continue;\n\t\t\tawait y;\n\t\t}\n\t} catch (e) {\n\t\tthrow e;\n\t}\n}\n",
+		);
 		const kinds = fnOf(facts, "f").branches.map((b) => b.is);
 
-		expect(kinds).toEqual(expect.arrayContaining(["TryStatement", "CatchClause", "ThrowStatement", "ContinueStatement", "AwaitExpression"]));
+		expect(kinds).toEqual(
+			expect.arrayContaining(["TryStatement", "CatchClause", "ThrowStatement", "ContinueStatement", "AwaitExpression"]),
+		);
 	});
 });
 
 describe("calls — `with` is what the call is given", () => {
 	it("an object literal is listed through its spread: `{ ...s }` hands the state over", () => {
-		const { facts } = factsFor("import type { State } from '../b/state';\nexport function g(s: State) {\n\treturn use({ ...s });\n}\n", "a/x.ts", { "b/state.ts": "export interface State { a: number }\n" });
+		const { facts } = factsFor(
+			"import type { State } from '../b/state';\nexport function g(s: State) {\n\treturn use({ ...s });\n}\n",
+			"a/x.ts",
+			{ "b/state.ts": "export interface State { a: number }\n" },
+		);
 		const call = fnOf(facts, "g").calls.find((c) => c.action === "use");
 
 		expect(call.arguments).toHaveLength(1);
@@ -68,7 +82,11 @@ describe("calls — `with` is what the call is given", () => {
 
 describe("heritage — a dependency with no import statement", () => {
 	it("`interface X extends Y` is a type import of Y's module", () => {
-		const { facts } = factsFor("import type { Base } from '../b/base';\nexport interface X extends Base { a: number }\n", "a/x.ts", { "b/base.ts": "export interface Base { b: number }\n" });
+		const { facts } = factsFor(
+			"import type { Base } from '../b/base';\nexport interface X extends Base { a: number }\n",
+			"a/x.ts",
+			{ "b/base.ts": "export interface Base { b: number }\n" },
+		);
 		const heritage = facts.imports.filter((i) => i.form === "heritage");
 
 		expect(heritage).toHaveLength(1);
@@ -83,13 +101,18 @@ describe("heritage — a dependency with no import statement", () => {
 
 describe("type resolution — the owner survives composition", () => {
 	it("a generic parameter is resolved through its constraint", () => {
-		const { facts } = factsFor("import type { State } from '../b/state';\nexport function g<T extends State>(s: T) {}\n", "a/x.ts", { "b/state.ts": "export interface State { a: number }\n" });
+		const { facts } = factsFor(
+			"import type { State } from '../b/state';\nexport function g<T extends State>(s: T) {}\n",
+			"a/x.ts",
+			{ "b/state.ts": "export interface State { a: number }\n" },
+		);
 		expect(fnOf(facts, "g").parameters[0].typeFile).toBe("b/state.ts");
 	});
 
 	it("`A & B`, `readonly A` and `A[]` keep the owner of the part that names a file", () => {
 		const more = { "b/state.ts": "export interface State { a: number }\n" };
-		const code = "import type { State } from '../b/state';\nexport function g(a: State & { b: number }, b: readonly State[], c: State[]) {}\n";
+		const code =
+			"import type { State } from '../b/state';\nexport function g(a: State & { b: number }, b: readonly State[], c: State[]) {}\n";
 		const { facts } = factsFor(code, "a/x.ts", more);
 		const files = fnOf(facts, "g").parameters.map((p) => p.typeFile);
 

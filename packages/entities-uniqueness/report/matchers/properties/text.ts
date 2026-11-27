@@ -23,4 +23,4 @@ const text = (model) => {
 	return lines;
 };
 
-export {  text  };
+export { text };

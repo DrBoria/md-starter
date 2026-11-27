@@ -34,7 +34,7 @@ describe("entityOfTarget", () => {
 // A call resolved into another file carries a `target` LOCATION; the entity is
 // whatever the architecture declares there. No separate resolver, no parsing
 // of the other file — the same `location` relation `allowedFrom` uses.
-describe("entitiesAtPath — the ONE answer to \"which entity is declared here\"", () => {
+describe('entitiesAtPath — the ONE answer to "which entity is declared here"', () => {
 	const arch = {
 		nodes: buildTree([
 			{ slug: "root", name: ".", children: ["src"] },
@@ -85,7 +85,9 @@ describe("enrichWithEntities", () => {
 				kind: { own: { is: "FunctionDeclaration" } },
 				name: "loadDocument",
 				line: 1,
-				calls: [{ action: "reveal", origin: "reveal", target: { path: "src/feature/actions/reveal.ts", name: "reveal" } }],
+				calls: [
+					{ action: "reveal", origin: "reveal", target: { path: "src/feature/actions/reveal.ts", name: "reveal" } },
+				],
 			},
 		];
 		const enriched = enrichWithEntities(candidates, arch.entities, arch);
@@ -99,8 +101,22 @@ describe("enrichWithEntities", () => {
 			orchestrator: { infer: [{ kind: { own: { is: { equals: "ArrowFunction" } } }, calls: { length: { gt: 0 } } }] },
 		};
 		const candidates = [
-			{ kind: { own: { is: "MethodDeclaration" } }, name: "toggleLine", line: 1, calls: [], returns: [], assignments: [] },
-			{ kind: { own: { is: "ArrowFunction" } }, name: "run", line: 2, calls: [{ action: "toggleLine", origin: "self" }], returns: [], assignments: [] },
+			{
+				kind: { own: { is: "MethodDeclaration" } },
+				name: "toggleLine",
+				line: 1,
+				calls: [],
+				returns: [],
+				assignments: [],
+			},
+			{
+				kind: { own: { is: "ArrowFunction" } },
+				name: "run",
+				line: 2,
+				calls: [{ action: "toggleLine", origin: "self" }],
+				returns: [],
+				assignments: [],
+			},
 		];
 		const enriched = enrichWithEntities(candidates, entities);
 		const run = enriched.find((c) => c.name === "run");
@@ -113,7 +129,7 @@ describe("enrichWithEntities", () => {
 // mechanism classification already uses — no `extend` keyword, no second list.
 describe("entity references", () => {
 	it("an entity can be defined as another entity plus a narrowing filter", () => {
-				const entities = normalizeEntities([{ slug: "base" }, { slug: "narrow", infer: ["base", { lines: { gt: 5 } }] }]);
+		const entities = normalizeEntities([{ slug: "base" }, { slug: "narrow", infer: ["base", { lines: { gt: 5 } }] }]);
 		expect(entities.narrow.infer).toEqual([{ entity: { equals: "base" } }, { lines: { gt: 5 } }]);
 	});
 });

@@ -10,9 +10,7 @@ export function CalloutFrame({ tone, children }: CalloutFrameProps) {
 		<div
 			role="alert"
 			className={`flex flex-col gap-[8px] rounded-[8px] border p-[16px] ${
-				tone === "warning"
-					? "border-[#fde68a] bg-[#fffbeb]"
-					: "border-[#bfdbfe] bg-[#eff6ff]"
+				tone === "warning" ? "border-[#fde68a] bg-[#fffbeb]" : "border-[#bfdbfe] bg-[#eff6ff]"
 			}`}
 		>
 			{children}

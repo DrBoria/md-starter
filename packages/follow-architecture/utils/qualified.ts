@@ -11,7 +11,11 @@
 
 // The answer when every guard passes; null the moment one refuses. Guards are
 // asked in order, so a cheap refusal short-circuits the rest.
-const answerWhenAllPass = <Subject, Answer>(subject: Subject, guards: readonly ((subject: Subject) => boolean)[], answer: (subject: Subject) => Answer): Answer | null => {
+const answerWhenAllPass = <Subject, Answer>(
+	subject: Subject,
+	guards: readonly ((subject: Subject) => boolean)[],
+	answer: (subject: Subject) => Answer,
+): Answer | null => {
 	for (const guard of guards) {
 		if (!guard(subject)) return null;
 	}

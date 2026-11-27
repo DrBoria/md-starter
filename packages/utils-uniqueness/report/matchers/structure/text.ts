@@ -8,7 +8,7 @@
 
 import { PHRASES } from "./phrases";
 import { countLabel } from "./count";
-import { fill } from "../../errorTypes/vocabulary/phrases";
+import { fill } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/phrases.js";
 
 const lines = (values) => [...new Set(values ?? [])].sort((a: any, b: any) => a - b).join(",");
 
@@ -47,4 +47,4 @@ const text = (model) => {
 	return only.length > 0 ? [line, only.join("  ")] : [line];
 };
 
-export {  text  };
+export { text };

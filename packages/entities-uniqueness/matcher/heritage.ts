@@ -19,10 +19,14 @@ const listOf = (value) => (value == null ? [] : Array.isArray(value) ? value : [
 
 /** A base is written as a name, possibly with type arguments
  *  (`EntityStore<User>`) — the heritage fact is the bare name. */
-const baseName = (text) => String(text).replace(/<[\s\S]*$/, "").trim();
+const baseName = (text) =>
+	String(text)
+		.replace(/<[\s\S]*$/, "")
+		.trim();
 
 /** Direct heritage names of one entity (extends ∪ implements), bare names. */
-const directHeritage = (e) => [...listOf(e?.extends), ...listOf(e?.implements)].filter((x) => typeof x === "string" && x.length > 0).map(baseName);
+const directHeritage = (e) =>
+	[...listOf(e?.extends), ...listOf(e?.implements)].filter((x) => typeof x === "string" && x.length > 0).map(baseName);
 
 /** Index entities by bare name (a base is written without its path). */
 const byNameIndex = (entities) => {

@@ -4,14 +4,22 @@
 // file lands in and how many findings it carries. The UI renders this next to
 // the declared architecture so "declared" and "actual" can be compared.
 
-import { deepestMatch } from "../../../entities/tree";
-import { parentOf, segmentsOf } from "../../../entities/location";
-import type { Arch } from "../../../entities/architecture";
-import type { Finding } from "../../../entities/findings";
-import type { FileTreeEntry } from "../../../entities/overview/file-tree";
-import { stringField } from "../../../utils/read-field";
+import { deepestMatch } from "@md-code/follow-architecture/entities/tree/index.js";
+import { parentOf, segmentsOf } from "@md-code/follow-architecture/entities/location.js";
+import type { Arch } from "@md-code/follow-architecture/entities/architecture.js";
+import type { Finding } from "@md-code/follow-architecture/entities/findings.js";
+import type { FileTreeEntry } from "@md-code/follow-architecture/entities/overview/file-tree.js";
+import { stringField } from "@md-code/follow-architecture/utils/read-field.js";
 
-const emptyDir = (name: string, path: string): FileTreeEntry => ({ name, path, type: "dir", nodeSlug: null, children: [], files: 0, findings: 0 });
+const emptyDir = (name: string, path: string): FileTreeEntry => ({
+	name,
+	path,
+	type: "dir",
+	nodeSlug: null,
+	children: [],
+	files: 0,
+	findings: 0,
+});
 
 const fileEntry = (rel: string, arch: Arch, count: number): FileTreeEntry => ({
 	name: segmentsOf(rel).at(-1) ?? "",

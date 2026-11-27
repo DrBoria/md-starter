@@ -1,7 +1,7 @@
 "use strict";
 
 import * as path from "node:path";
-import { pascalWords, GENERIC_WORDS } from "../normalize/words.js";
+import { pascalWords, GENERIC_WORDS } from "@md-code/component-uniqueness/normalize/words.js";
 
 const FUZZY_NAME_MIN_LEN = 5;
 const FUZZY_BASENAME_MIN_LEN = 4;
@@ -15,12 +15,23 @@ const kebabToPascal = (s) =>
 
 const basenameToPascal = (file) => kebabToPascal(path.basename(file, path.extname(file)));
 
-const kebabWords = (s) => String(s || "").split(/[^A-Za-z0-9]+/).filter(Boolean);
+const kebabWords = (s) =>
+	String(s || "")
+		.split(/[^A-Za-z0-9]+/)
+		.filter(Boolean);
 const singular = (w) => (w.length > 3 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
 
 const wordSim = (a, b) => {
-	const wa = new Set(pascalWords(a).map((w) => singular(w.toLowerCase())).filter((w) => w.length >= 3 && !GENERIC_WORDS.has(w)));
-	const wb = new Set(pascalWords(b).map((w) => singular(w.toLowerCase())).filter((w) => w.length >= 3 && !GENERIC_WORDS.has(w)));
+	const wa = new Set(
+		pascalWords(a)
+			.map((w) => singular(w.toLowerCase()))
+			.filter((w) => w.length >= 3 && !GENERIC_WORDS.has(w)),
+	);
+	const wb = new Set(
+		pascalWords(b)
+			.map((w) => singular(w.toLowerCase()))
+			.filter((w) => w.length >= 3 && !GENERIC_WORDS.has(w)),
+	);
 	if (wa.size === 0 || wb.size === 0) return 0;
 	let inter = 0;
 	for (const w of wa) if (wb.has(w)) inter += 1;
@@ -123,10 +134,4 @@ const matchName = (candidate, canon, ctx) => {
 	return { score, evidence };
 };
 
-export {
-	matchName,
-	kebabToPascal,
-	basenameToPascal,
-	fuzzyNameHit,
-	fuzzyBasenameHit,
-};
+export { matchName, kebabToPascal, basenameToPascal, fuzzyNameHit, fuzzyBasenameHit };

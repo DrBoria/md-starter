@@ -23,7 +23,11 @@ beforeAll(() => {
 		JSON.stringify({ compilerOptions: { baseUrl: ".", paths: { "@app/*": ["src/*"] } } }, null, 2),
 		"utf8",
 	);
-	fs.writeFileSync(path.join(root, "src", "types.ts"), "export interface Credentials {\n\tuser: string;\n\tpassword: string;\n}\n", "utf8");
+	fs.writeFileSync(
+		path.join(root, "src", "types.ts"),
+		"export interface Credentials {\n\tuser: string;\n\tpassword: string;\n}\n",
+		"utf8",
+	);
 	fs.writeFileSync(
 		path.join(root, "src", "alias.ts"),
 		'import { Credentials } from "@app/types";\n\nexport function login(credentials: Credentials) {\n\treturn credentials.user;\n}\n',

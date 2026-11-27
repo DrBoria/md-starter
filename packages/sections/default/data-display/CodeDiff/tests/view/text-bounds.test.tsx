@@ -13,7 +13,9 @@ const longLine = "const value = someFunction(argumentOne, argumentTwo, argumentT
 
 describe("row text is bounded by its column cell", () => {
 	it("keeps every row anchor inside a [data-column] cell (none in a corridor)", () => {
-		render(renderBoard({ columns: [codeColumn("left", [longLine]), codeColumn("right", [longLine])], corridors: [80, 80] }));
+		render(
+			renderBoard({ columns: [codeColumn("left", [longLine]), codeColumn("right", [longLine])], corridors: [80, 80] }),
+		);
 		const anchors = [...document.querySelectorAll("[data-anchor]")];
 		expect(anchors.length).toBeGreaterThan(0);
 		for (const anchor of anchors) {
@@ -23,7 +25,13 @@ describe("row text is bounded by its column cell", () => {
 	});
 
 	it("clips the column cell when the board is bounded", () => {
-		render(renderBoard({ columns: [codeColumn("left", [longLine]), codeColumn("right", [longLine])], corridors: [80, 80], config: { boardHeight: "300px" } }));
+		render(
+			renderBoard({
+				columns: [codeColumn("left", [longLine]), codeColumn("right", [longLine])],
+				corridors: [80, 80],
+				config: { boardHeight: "300px" },
+			}),
+		);
 		const cell = document.querySelector("[data-column]");
 		expect(cell).not.toBeNull();
 		expect(getComputedStyle(cell as Element).overflow).toBe("hidden");

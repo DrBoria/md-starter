@@ -6,7 +6,8 @@ export const capFirst = (s: string): string => {
 };
 
 export const toSlug = (s: string): string =>
-	s.trim()
+	s
+		.trim()
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, "-")
 		.replace(/^-+|-+$/g, "");

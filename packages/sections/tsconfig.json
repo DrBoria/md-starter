@@ -1,31 +1,20 @@
 {
-  "extends": "@md/tsconfig/react.json",
-  "compilerOptions": {
-    "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "outDir": "./dist",
-    "rootDir": ".",
-    "baseUrl": ".",
-    "paths": {
-      "@md-code/sections/*": [
-        "./*"
-      ],
-      "react": ["./node_modules/@types/react"],
-      "react/*": ["./node_modules/@types/react/*"],
-      "react-dom": ["./node_modules/@types/react-dom"],
-      "react-dom/*": ["./node_modules/@types/react-dom/*"]
-    }
-  },
-  "include": [
-    "**/*.ts",
-    "**/*.tsx",
-    "styled.d.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "vite.config.ts",
-    "vitest.config.ts"
-  ]
+	"extends": "@md/tsconfig/react.json",
+	"compilerOptions": {
+		"target": "ES2022",
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"outDir": "./dist",
+		"rootDir": ".",
+		"baseUrl": ".",
+		"paths": {
+			"@md-code/sections/*": ["./*"],
+			"react": ["./node_modules/@types/react"],
+			"react/*": ["./node_modules/@types/react/*"],
+			"react-dom": ["./node_modules/@types/react-dom"],
+			"react-dom/*": ["./node_modules/@types/react-dom/*"]
+		}
+	},
+	"include": ["**/*.ts", "**/*.tsx", "styled.d.ts"],
+	"exclude": ["node_modules", "dist", "vite.config.ts", "vitest.config.ts"]
 }

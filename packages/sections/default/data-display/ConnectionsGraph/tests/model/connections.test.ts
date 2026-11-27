@@ -6,6 +6,10 @@ import {
 	edgeLines,
 	pillSize,
 	textFlow,
+	NAME_LINES,
+	LINE,
+	budgetOf,
+	wrapText,
 	computeDepths,
 	COL,
 } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
@@ -15,7 +19,12 @@ import type { GraphNode, GraphEdge } from "@md-code/sections/default/data-displa
 // `app`/`lib`/`utils`, edges of kind `imports`/`calls` — never FA vocabulary.
 
 const node = (id: string, extra: Partial<GraphNode> = {}): GraphNode => ({ id, label: id.toUpperCase(), ...extra });
-const edge = (from: string, to: string, kind = "imports", extra: Partial<GraphEdge> = {}): GraphEdge => ({ from, to, kind, ...extra });
+const edge = (from: string, to: string, kind = "imports", extra: Partial<GraphEdge> = {}): GraphEdge => ({
+	from,
+	to,
+	kind,
+	...extra,
+});
 
 describe("buildGraph — columns, positions, links", () => {
 	it("places every node and routes every edge", () => {
@@ -57,7 +66,8 @@ describe("buildGraph — columns, positions, links", () => {
 
 	it("sizes a box from its listed lines", () => {
 		const edges = [edge("a", "b")];
-		const withLines = buildGraph([node("a", { lines: ["one", "two", "three"] }), node("b")], edges).positions.get("a")?.h ?? 0;
+		const withLines =
+			buildGraph([node("a", { lines: ["one", "two", "three"] }), node("b")], edges).positions.get("a")?.h ?? 0;
 		const plain = buildGraph([node("a"), node("b")], edges).positions.get("a")?.h ?? 0;
 		expect(withLines).toBeGreaterThanOrEqual(plain);
 	});
@@ -143,5 +153,48 @@ describe("textFlow — the line rhythm", () => {
 		expect(listed.height).toBeGreaterThan(empty.height);
 		expect(badged.height).toBeGreaterThan(empty.height);
 		expect(badged.badgeYs.length).toBe(2);
+	});
+});
+
+describe("wrapText — a long path is wrapped, not amputated", () => {
+	const budget = budgetOf(10.5);
+
+	it("wraps a long path into at most 3 lines, each within the budget, file name whole", () => {
+		const path = "packages/api/routes/handlers/session.ts";
+		const lines = wrapText(path, budget, NAME_LINES);
+		expect(lines.length).toBeLessThanOrEqual(NAME_LINES);
+		expect(lines.every((line) => line.length <= budget)).toBe(true);
+		// Readability first: the segment the node NAMES is never cut.
+		expect(lines[lines.length - 1].endsWith("/session.ts")).toBe(true);
+		// Nothing is dropped when the path does fit: the lines ARE the path.
+		expect(lines.join("")).toBe(path);
+	});
+
+	it("keeps the tail and marks the dropped head when the path needs more than 3 lines", () => {
+		const tail = "/session.ts";
+		const path = `packages/${Array.from({ length: 8 }, () => "nested-directory").join("/")}${tail}`;
+		const lines = wrapText(path, budget, NAME_LINES);
+		expect(lines).toHaveLength(NAME_LINES);
+		expect(lines.every((line) => line.length <= budget)).toBe(true);
+		// The dropped end is the repository root: marked with `…`, cut at a segment.
+		expect(lines[0].startsWith("…")).toBe(true);
+		expect(lines[lines.length - 1].endsWith(tail)).toBe(true);
+	});
+
+	it("hard-breaks one token with no separator anywhere (overflow-wrap: anywhere)", () => {
+		const lines = wrapText("x".repeat(budget * 4), budget, NAME_LINES);
+		expect(lines).toHaveLength(NAME_LINES);
+		expect(lines.every((line) => line.length <= budget)).toBe(true);
+	});
+
+	it("puts the list below a wrapped title and grows the block by one LINE per title line", () => {
+		const short = textFlow(node("a"));
+		const long = textFlow({ id: "b", label: "packages/api/routes/handlers/session.ts", lines: ["x"] });
+		expect(short.nameLines).toHaveLength(1);
+		expect(long.nameLines.length).toBeGreaterThan(1);
+		expect(long.nameLines.length).toBeLessThanOrEqual(NAME_LINES);
+		expect(long.nameYs[long.nameYs.length - 1]).toBeLessThan(long.lineYs[0]);
+		const bare = textFlow({ id: "b", label: "packages/api/routes/handlers/session.ts" });
+		expect(bare.height - short.height).toBe((bare.nameLines.length - 1) * LINE);
 	});
 });

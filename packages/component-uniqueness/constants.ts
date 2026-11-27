@@ -19,7 +19,14 @@ const SIGNAL = Object.freeze({
 	Name: "name",
 });
 
-const SIGNAL_ORDER = Object.freeze([SIGNAL.Structure, SIGNAL.Styles, SIGNAL.Behavior, SIGNAL.A11y, SIGNAL.Framework, SIGNAL.Name]);
+const SIGNAL_ORDER = Object.freeze([
+	SIGNAL.Structure,
+	SIGNAL.Styles,
+	SIGNAL.Behavior,
+	SIGNAL.A11y,
+	SIGNAL.Framework,
+	SIGNAL.Name,
+]);
 
 // ═══ 2. Severity tiers ══════════════════════════════════════════════════════
 // The TIER IS the ESLint severity word: thresholds.error / thresholds.warn, the
@@ -137,6 +144,30 @@ const GATE_LIMITS = Object.freeze({
 	// A component needs at least this many REAL DOM nodes (≤2 is too small):
 	// wrappers and text nodes do not count.
 	MIN_SIGNIFICANT_DOM_NODES: 3,
+	// How much of a matched DOM piece a REPEAT of the same form keeps: the k-th
+	// identical adjacent node is worth `RUN_DECAY^k` of the first, so a pile of
+	// five identical nodes is one habit, not five pieces.
+	RUN_DECAY: 0.5,
 });
 
-export {  SIGNAL, SIGNAL_ORDER, TIER, TIER_ORDER, THRESHOLD_KEY_MEANINGS, KIND, KIND_LIST, KIND_SEVERITY, severityOf, CODE, WARN_PREFIX, SIDE, MARK, ACTION, TONE, VETO, DUPLICATE_GATES, SIMILAR_GATES, GATE_LIMITS  };
+export {
+	SIGNAL,
+	SIGNAL_ORDER,
+	TIER,
+	TIER_ORDER,
+	THRESHOLD_KEY_MEANINGS,
+	KIND,
+	KIND_LIST,
+	KIND_SEVERITY,
+	severityOf,
+	CODE,
+	WARN_PREFIX,
+	SIDE,
+	MARK,
+	ACTION,
+	TONE,
+	VETO,
+	DUPLICATE_GATES,
+	SIMILAR_GATES,
+	GATE_LIMITS,
+};

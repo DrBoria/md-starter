@@ -2,15 +2,18 @@
 
 // Walk a path and report entries the folder does not declare.
 
-import { fillTemplate, placeFor, dirOf, boxOfPlace } from "../../entities/location";
-import { missingRequiredChild } from "../../nodes/children";
+import { fillTemplate, placeFor, dirOf, boxOfPlace } from "@md-code/follow-architecture/entities/location.js";
+import { missingRequiredChild } from "@md-code/follow-architecture/nodes/children.js";
 import { deepestMatch, type NodeMatch } from "./match";
-import { choose as structureChoose, render as structureRender } from "../../report/errorTypes/codes/structure";
-import type { FieldValue } from "../../utils/field";
-import type { FileFacts } from "../facts";
-import type { Arch, ArchChild, ArchNode, ReportObject } from "../architecture";
-import type { Finding, FindingFrom } from "../findings";
-import type { StructureFacts } from "../structure-facts";
+import {
+	choose as structureChoose,
+	render as structureRender,
+} from "@md-code/follow-architecture/report/errorTypes/codes/structure.js";
+import type { FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import type { FileFacts } from "@md-code/follow-architecture/entities/facts.js";
+import type { Arch, ArchChild, ArchNode, ReportObject } from "@md-code/follow-architecture/entities/architecture.js";
+import type { Finding, FindingFrom } from "@md-code/follow-architecture/entities/findings.js";
+import type { StructureFacts } from "@md-code/follow-architecture/entities/structure-facts.js";
 
 // The facts the `structure.*` renders read; `choose`/`render` are untyped in
 // their own module, so they are taken through typed views here. The facts shape
@@ -28,7 +31,11 @@ type Spot = { entity: string; path: string; folder: boolean; file: string | null
 // one vocabulary, derived so the two can never drift.
 type StatedRepair = Required<Pick<ReportObject, "ask" | "to" | "path" | "from">> & { message: string; fix: string };
 
-const buildVars = (match: EntryMatch): Record<string, FieldValue> => ({ path: match.rel, basename: match.seg, ...match.caps });
+const buildVars = (match: EntryMatch): Record<string, FieldValue> => ({
+	path: match.rel,
+	basename: match.seg,
+	...match.caps,
+});
 
 const findChild = (children: ArchChild[], seg: string | undefined, isFile: boolean): ArchChild | null => {
 	const r = children.filter((c) => c.folder === !isFile && c.re.test(String(seg)));
@@ -36,12 +43,18 @@ const findChild = (children: ArchChild[], seg: string | undefined, isFile: boole
 };
 
 const templateNode = (arch: Arch, parentSlug: string, child: ArchChild, relPath: string): ArchNode | null => {
-	const r = arch.nodes.all.filter((n) => n.parents.includes(parentSlug) && n.name === child.name && n.variants.some((v) => v.re.test(relPath)));
+	const r = arch.nodes.all.filter(
+		(n) => n.parents.includes(parentSlug) && n.name === child.name && n.variants.some((v) => v.re.test(relPath)),
+	);
 	return r.length ? r[r.length - 1] : null;
 };
 
 // The places the file's entities would put it: at home here, or elsewhere.
-const scanPlaces = (arch: Arch, facts: FileFacts | null | undefined, rel: string): { homeHere: string[]; spots: Spot[] } => {
+const scanPlaces = (
+	arch: Arch,
+	facts: FileFacts | null | undefined,
+	rel: string,
+): { homeHere: string[]; spots: Spot[] } => {
 	const ownDir = dirOf(rel);
 	const homeHere: string[] = [];
 	const spots: Spot[] = [];
@@ -89,33 +102,83 @@ const statedFor = (arch: Arch, match: EntryMatch, verdict: StructureVerdict, des
 		fix: verdict.fix,
 		to: destNode ? [destNode] : [],
 		path: dest,
-		from: destNode ? null : boxOfPlace(arch, match.rel) ?? match.node.slug ?? null,
+		from: destNode ? null : (boxOfPlace(arch, match.rel) ?? match.node.slug ?? null),
 	};
 };
 
 // The entry is not declared here: say where it belongs, in pictures and words.
-const reportUndeclared = (...args: [match: EntryMatch, out: Finding[], findingFrom: FindingFrom, arch: Arch, facts: FileFacts | null | undefined, repoFiles: string[] | null | undefined]): void => {
+const reportUndeclared = (
+	...args: [
+		match: EntryMatch,
+		out: Finding[],
+		findingFrom: FindingFrom,
+		arch: Arch,
+		facts: FileFacts | null | undefined,
+		repoFiles: string[] | null | undefined,
+	]
+): void => {
 	const [match, out, findingFrom, arch, facts, repoFiles] = args;
 	const { node } = match;
 	if (node.variants.some((v) => v.isFile)) return;
 	const hasRequired = node.children.some((c) => c.required);
-	if (repoFiles && hasRequired && node.required !== true && missingRequiredChild(node, arch, match.rel, { repoFiles, concreteFolder: fillTemplate })) return;
+	if (
+		repoFiles &&
+		hasRequired &&
+		node.required !== true &&
+		missingRequiredChild(node, arch, match.rel, { repoFiles, concreteFolder: fillTemplate })
+	)
+		return;
 	const factsOfStructure = structureFactsFor(match, arch, facts);
 	const verdict = renderStructure(chooseStructure(factsOfStructure), factsOfStructure);
 	const stated = statedFor(arch, match, verdict, factsOfStructure.dest);
-	out.push(findingFrom({ key: "closed", report: node.report ?? stated }, "nodes", node.slug, `nodes:${node.slug}:closed`, buildVars(match)));
+	out.push(
+		findingFrom(
+			{ key: "closed", report: node.report ?? stated },
+			"nodes",
+			node.slug,
+			`nodes:${node.slug}:closed`,
+			buildVars(match),
+		),
+	);
 };
 
-const checkEntry = (...args: [match: EntryMatch, child: ArchChild | null, out: Finding[], findingFrom: FindingFrom, arch: Arch, facts: FileFacts | null | undefined, repoFiles: string[] | null | undefined]): void => {
+const checkEntry = (
+	...args: [
+		match: EntryMatch,
+		child: ArchChild | null,
+		out: Finding[],
+		findingFrom: FindingFrom,
+		arch: Arch,
+		facts: FileFacts | null | undefined,
+		repoFiles: string[] | null | undefined,
+	]
+): void => {
 	const [match, child, out, findingFrom, arch, facts, repoFiles] = args;
 	if (child && child.forbidden) {
-		out.push(findingFrom({ key: "forbidden", report: child.report }, "nodes", match.node.slug, `nodes:${match.node.slug}:forbidden`, buildVars(match)));
+		out.push(
+			findingFrom(
+				{ key: "forbidden", report: child.report },
+				"nodes",
+				match.node.slug,
+				`nodes:${match.node.slug}:forbidden`,
+				buildVars(match),
+			),
+		);
 		return;
 	}
 	if (!child) reportUndeclared(match, out, findingFrom, arch, facts, repoFiles);
 };
 
-const checkTree = (...args: [relPath: string, arch: Arch, out: Finding[], finding: FindingFrom, facts: FileFacts | null | undefined, repoFiles: string[] | null | undefined]): void => {
+const checkTree = (
+	...args: [
+		relPath: string,
+		arch: Arch,
+		out: Finding[],
+		finding: FindingFrom,
+		facts: FileFacts | null | undefined,
+		repoFiles: string[] | null | undefined,
+	]
+): void => {
 	const [relPath, arch, out, finding, facts, repoFiles] = args;
 	const match = deepestMatch(relPath, arch);
 	if (!match) return;
@@ -127,12 +190,20 @@ const checkTree = (...args: [relPath: string, arch: Arch, out: Finding[], findin
 		const seg = parts[idx];
 		const last = idx === parts.length - 1;
 		const child = findChild(node.children, seg, last);
-		checkEntry({ node, seg, isFile: last, caps: match.caps, rel: relPath }, child, out, finding, arch, facts, repoFiles);
+		checkEntry(
+			{ node, seg, isFile: last, caps: match.caps, rel: relPath },
+			child,
+			out,
+			finding,
+			arch,
+			facts,
+			repoFiles,
+		);
 		if (!child) {
 			node = null;
 			break;
 		}
-		node = child.slug ? arch.nodes.bySlug[child.slug] ?? null : templateNode(arch, node.slug, child, relPath);
+		node = child.slug ? (arch.nodes.bySlug[child.slug] ?? null) : templateNode(arch, node.slug, child, relPath);
 		if (!node) break;
 	}
 };

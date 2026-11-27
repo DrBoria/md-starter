@@ -18,7 +18,7 @@
 // pairs at or above CLUSTER_LINK_FLOOR form edges; weaker pairs still appear
 // in the pair tables, they just do not group.
 
-import { DEFAULT_TUNING } from "../tuning";
+import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning.js";
 
 const CLUSTER_TIERS = new Set(["error", "extract"]);
 
@@ -77,4 +77,4 @@ const clusterMatches = (matches, options: any = {}) => {
 	return clusters;
 };
 
-export {  clusterMatches  };
+export { clusterMatches };

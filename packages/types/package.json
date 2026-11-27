@@ -1,25 +1,28 @@
 {
-  "name": "@md/types",
-  "version": "0.0.0",
-  "private": true,
-  "license": "MIT",
-  "main": "index.js",
-  "files": [
-    "*.json",
-    "index.js"
-  ],
-  "scripts": {
-    "clean": "rm -rf .turbo && rm -rf node_modules",
-    "build": "tsc"
-  },
-  "devDependencies": {
-    "@keystone-6/core": "6.3.0",
-    "@types/react": "^19.3.0",
-    "graphql": "^16.9.0",
-    "http-status-codes": "^2.3.0",
-    "react": "^19.3.1"
-  },
-  "publishConfig": {
-    "access": "public"
-  }
+	"name": "@md/types",
+	"version": "0.0.0",
+	"private": true,
+	"license": "MIT",
+	"main": "index.js",
+	"files": [
+		"*.json",
+		"index.js"
+	],
+	"scripts": {
+		"format": "prettier --write \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
+		"format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
+		"typecheck": "tsc -p tsconfig.json --noEmit",
+		"clean": "rm -rf .turbo && rm -rf node_modules",
+		"build": "tsc"
+	},
+	"devDependencies": {
+		"@keystone-6/core": "6.3.0",
+		"@types/react": "^19.3.0",
+		"graphql": "^16.9.0",
+		"http-status-codes": "^2.3.0",
+		"react": "^19.3.1"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
 }

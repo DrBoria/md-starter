@@ -3,13 +3,13 @@
 // signal must be discounted by the type disagreement.
 
 export const DISPLAY_UNIT: Record<string, string> = {
-  systolic: "mm[Hg]",
-  heartRate: "/min",
-  weight: "kg",
+	systolic: "mm[Hg]",
+	heartRate: "/min",
+	weight: "kg",
 };
 
 export const UNIT_RANGE: Record<string, number> = {
-  systolic: 300,
-  heartRate: 250,
-  weight: 317,
+	systolic: 300,
+	heartRate: 250,
+	weight: 317,
 };

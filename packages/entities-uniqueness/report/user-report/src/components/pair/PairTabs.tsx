@@ -1,7 +1,7 @@
 "use strict";
 
 import React from "react";
-import { SIGNALS } from "../../../../errorTypes/vocabulary/labels";
+import { SIGNALS } from "@md-code/entities-uniqueness/report/errorTypes/vocabulary/labels.js";
 import { pairTheme } from "@md-code/report-shared/pair-theme";
 import { Bar, Tab, Dot, Chip } from "./PairTabs.styles";
 

@@ -10,8 +10,8 @@ import type { Project, SourceFile } from "ts-morph";
 import type { Arch } from "./architecture";
 import type { FileFacts } from "./facts";
 import type { Facts } from "./kinds";
-import type { ResolveContext } from "../utils/imports";
-import type { ObjectLiteral } from "../css/value/scope";
+import type { ResolveContext } from "@md-code/follow-architecture/utils/imports.js";
+import type { ObjectLiteral } from "@md-code/follow-architecture/css/value/scope.js";
 
 type FileContext = {
 	abs?: string;

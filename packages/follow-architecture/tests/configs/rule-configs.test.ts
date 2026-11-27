@@ -25,7 +25,10 @@ const write = (rel, content) => {
 	fs.writeFileSync(abs, content);
 };
 
-write("tailwind.config.js", "module.exports = { theme: { extend: { colors: { primary: 'var(--color-primary)' } } } };\n");
+write(
+	"tailwind.config.js",
+	"module.exports = { theme: { extend: { colors: { primary: 'var(--color-primary)' } } } };\n",
+);
 write("postcss.config.cjs", "module.exports = { plugins: { tailwindcss: {} } };\n");
 write("tsconfig.json", '{ "compilerOptions": { "baseUrl": "." } }\n');
 write("broken/tailwind.config.js", "module.exports = {\n");
@@ -44,7 +47,10 @@ describe("rule options — configs", () => {
 	});
 
 	it("a JSON config is the same fact as a JS one", () => {
-		expect(loadConfigs({ repoRoot: root, configs: { tsconfig: "tsconfig.json" } }).values.tsconfig.data.compilerOptions.baseUrl).toBe(".");
+		expect(
+			loadConfigs({ repoRoot: root, configs: { tsconfig: "tsconfig.json" } }).values.tsconfig.data.compilerOptions
+				.baseUrl,
+		).toBe(".");
 	});
 
 	it("a missing file is reported by KEY and by PATH", () => {
@@ -55,7 +61,10 @@ describe("rule options — configs", () => {
 	});
 
 	it("an unreadable file is an error with its reason, and does not stop the others", () => {
-		const result = loadConfigs({ repoRoot: root, configs: { tailwind: "broken/tailwind.config.js", tsconfig: "tsconfig.json" } });
+		const result = loadConfigs({
+			repoRoot: root,
+			configs: { tailwind: "broken/tailwind.config.js", tsconfig: "tsconfig.json" },
+		});
 
 		expect(result.errors.map((entry) => entry.key)).toEqual(["tailwind"]);
 		expect(result.errors[0].message.length).toBeGreaterThan(0);

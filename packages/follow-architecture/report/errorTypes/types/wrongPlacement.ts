@@ -3,18 +3,20 @@
 // The code sits where it may not: one destination (move) or many (split).
 // Repairs are objects `{ code, text, to }` — the picture draws `to`.
 
-import { WRONG_PLACEMENT } from "../vocabulary/ids";
-import type { WrongPlacementStory } from "../../../entities/story";
-import type { DecisionCtx } from "../../../entities/overview/decision";
-import type { StatedRepair } from "../../../entities/repair";
+import { WRONG_PLACEMENT } from "@md-code/follow-architecture/report/errorTypes/vocabulary/ids.js";
+import type { WrongPlacementStory } from "@md-code/follow-architecture/entities/story.js";
+import type { DecisionCtx } from "@md-code/follow-architecture/entities/overview/decision.js";
+import type { StatedRepair } from "@md-code/follow-architecture/entities/repair.js";
 
 // The destination is the STRUCTURED one the producer stated (`fix.location` →
 // `plan.after`, a violation's `destination`), never a path scraped out of the
 // sentence. Reading prose is how a folder-size finding — "send each file to its
 // owner: … the feature's `store.ts`" — was drawn as a move of `packages/utils`
 // into the root store: a repair no rule ever asked for.
-const placeOf = (place: { node?: string | null } | null | undefined, fallback: string | null | undefined): string | null =>
-	place?.node ?? fallback ?? null;
+const placeOf = (
+	place: { node?: string | null } | null | undefined,
+	fallback: string | null | undefined,
+): string | null => place?.node ?? fallback ?? null;
 
 const classify = (ctx: DecisionCtx): WrongPlacementStory | null => {
 	const before = placeOf(ctx.plan?.before, ctx.ownerNode?.slug);
@@ -35,7 +37,11 @@ const message = (): null => null;
 
 const splitFix = (story: WrongPlacementStory, from: string, to: string[]): StatedRepair => {
 	if (to.length === 1) {
-		return { code: "split", to: story.to, text: `Split the file: the code that belongs in ${to[0]} goes there, the rest stays in ${from} — one file may hold one entity.` };
+		return {
+			code: "split",
+			to: story.to,
+			text: `Split the file: the code that belongs in ${to[0]} goes there, the rest stays in ${from} — one file may hold one entity.`,
+		};
 	}
 	return {
 		code: "split",
@@ -54,7 +60,13 @@ const fixes = (story: WrongPlacementStory, ctx: DecisionCtx): StatedRepair[] => 
 	if (story.rule) return [splitFix(story, from, to)];
 
 	if (story.shape === "split") {
-		return [{ code: "split", to: story.to, text: `Divide the file: each part goes to its own destination (${to.join(", ")}), and nothing stays in ${from}.` }];
+		return [
+			{
+				code: "split",
+				to: story.to,
+				text: `Divide the file: each part goes to its own destination (${to.join(", ")}), and nothing stays in ${from}.`,
+			},
+		];
 	}
 	return [{ code: "move", to: story.to, text: `Move the whole file to ${to[0]} — nothing of it stays in ${from}.` }];
 };

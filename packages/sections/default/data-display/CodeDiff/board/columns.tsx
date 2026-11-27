@@ -24,7 +24,15 @@ export interface BoardColumnsProps {
 	readonly onLayout: () => void;
 }
 
-export const BoardColumns = ({ props, connected, highlights, hotRibbon, geometry, layout, onLayout }: BoardColumnsProps): ReactElement => {
+export const BoardColumns = ({
+	props,
+	connected,
+	highlights,
+	hotRibbon,
+	geometry,
+	layout,
+	onLayout,
+}: BoardColumnsProps): ReactElement => {
 	const { config, state, emit, chrome } = useBoard();
 	const actions = props.actions ?? [];
 	const connectorActions = actions.filter((a) => a.entity === "ribbon" && a.placement === "connector");
@@ -37,8 +45,23 @@ export const BoardColumns = ({ props, connected, highlights, hotRibbon, geometry
 				const corridor = props.corridors?.[index];
 				return (
 					<div key={column.id} style={{ display: "contents" }}>
-						<Cell data-column={column.id} $cap={column.cap === true} $bounded={config.boardHeight !== undefined} $zPlate={chrome.zPlate}>
-							{Render !== undefined ? <Render column={column} /> : <Column column={column} connected={connected.get(column.id)} highlights={highlights.get(column.id)} hotRibbon={hotRibbon} onLayout={onLayout} />}
+						<Cell
+							data-column={column.id}
+							$cap={column.cap === true}
+							$bounded={config.boardHeight !== undefined}
+							$zPlate={chrome.zPlate}
+						>
+							{Render !== undefined ? (
+								<Render column={column} />
+							) : (
+								<Column
+									column={column}
+									connected={connected.get(column.id)}
+									highlights={highlights.get(column.id)}
+									hotRibbon={hotRibbon}
+									onLayout={onLayout}
+								/>
+							)}
 						</Cell>
 						{corridor === undefined ? null : (
 							<Corridor data-corridor={index}>
@@ -48,8 +71,18 @@ export const BoardColumns = ({ props, connected, highlights, hotRibbon, geometry
 											shape.connectors
 												.filter((connector) => corridorIndexOf(connector.from) === index)
 												.map((connector) => (
-													<RibbonConnector key={`${ribbon.id}-${connector.from}-${connector.to}`} connector={connector} originX={layout?.columns.get(column.id)?.left ?? 0}>
-														<Actions actions={actions} entity="ribbon" placement="connector" params={{ ribbon, selected: state.state.selected }} emit={emit} />
+													<RibbonConnector
+														key={`${ribbon.id}-${connector.from}-${connector.to}`}
+														connector={connector}
+														originX={layout?.columns.get(column.id)?.left ?? 0}
+													>
+														<Actions
+															actions={actions}
+															entity="ribbon"
+															placement="connector"
+															params={{ ribbon, selected: state.state.selected }}
+															emit={emit}
+														/>
 													</RibbonConnector>
 												)),
 										)}

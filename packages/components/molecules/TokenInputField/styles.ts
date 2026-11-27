@@ -9,32 +9,32 @@ import styled from "styled-components";
  * field as a proper section surface without a theme-name gate.
  */
 export const FieldContainer = styled.fieldset`
-  margin: 0 0 ${({ theme }) => theme.offsets.betweenElements};
-  padding: ${({ theme }) => theme.offsets.elementContent};
-  display: flex;
-  flex-direction: column;
-  gap: ${({ theme }) => theme.offsets.elementContent};
-  background-color: ${({ theme }) => theme.colors.section};
-  border: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.sectionContent};
-  border-radius: ${({ theme }) => theme.border.radius};
+	margin: 0 0 ${({ theme }) => theme.offsets.betweenElements};
+	padding: ${({ theme }) => theme.offsets.elementContent};
+	display: flex;
+	flex-direction: column;
+	gap: ${({ theme }) => theme.offsets.elementContent};
+	background-color: ${({ theme }) => theme.colors.section};
+	border: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.sectionContent};
+	border-radius: ${({ theme }) => theme.border.radius};
 `;
 
 /** A horizontal row aligning the input with its action button. */
 export const FlexContainer = styled.div`
-  display: flex;
-  align-items: center;
+	display: flex;
+	align-items: center;
 `;
 
 /** Field label: content on the section surface. */
 export const FieldLabel = styled.label`
-  font-weight: 500;
-  margin-bottom: ${({ theme }) => theme.offsets.elementContent};
-  color: ${({ theme }) => theme.colors.sectionContent};
+	font-weight: 500;
+	margin-bottom: ${({ theme }) => theme.offsets.elementContent};
+	color: ${({ theme }) => theme.colors.sectionContent};
 `;
 
 /** Helper text under the label: content on the section surface. */
 export const FieldDescription = styled.div`
-  font-size: ${({ theme }) => theme.font.sizes.small};
-  color: ${({ theme }) => theme.colors.sectionContent};
-  margin-bottom: ${({ theme }) => theme.offsets.elementContent};
+	font-size: ${({ theme }) => theme.font.sizes.small};
+	color: ${({ theme }) => theme.colors.sectionContent};
+	margin-bottom: ${({ theme }) => theme.offsets.elementContent};
 `;

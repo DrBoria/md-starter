@@ -25,13 +25,20 @@ const ent = (name, methods) => ({
 	name,
 	kind: "class",
 	properties: [],
-	methods: methods.map((m) => ({ name: m.name, params: m.params ?? [], paramTypes: m.paramTypes ?? [], returnType: m.returnType ?? "void" })),
+	methods: methods.map((m) => ({
+		name: m.name,
+		params: m.params ?? [],
+		paramTypes: m.paramTypes ?? [],
+		returnType: m.returnType ?? "void",
+	})),
 });
 
 describe("signature compares parameter TYPES, not parameter names", () => {
 	it("f(id: string) ≡ f(ticketId: string) — names differ, types agree", () => {
 		const a = ent("A", [{ name: "fetch", params: ["id"], paramTypes: ["string"], returnType: "Promise<string>" }]);
-		const b = ent("B", [{ name: "fetch", params: ["ticketId"], paramTypes: ["string"], returnType: "Promise<string>" }]);
+		const b = ent("B", [
+			{ name: "fetch", params: ["ticketId"], paramTypes: ["string"], returnType: "Promise<string>" },
+		]);
 		const s = signature.score(a, b);
 		expect(s.evidence.matching).toBe(1);
 		expect(s.score).toBeGreaterThan(0);
@@ -52,8 +59,12 @@ describe("signature compares parameter TYPES, not parameter names", () => {
 
 describe("signature follows the methods pairing — a rename is still compared", () => {
 	it("fetchTirket ↔ fetchTicket with identical types scores a full signature match", () => {
-		const a = ent("A", [{ name: "fetchTirket", params: ["ticketId"], paramTypes: ["string"], returnType: "Promise<string>" }]);
-		const b = ent("B", [{ name: "fetchTicket", params: ["ticketId"], paramTypes: ["string"], returnType: "Promise<string>" }]);
+		const a = ent("A", [
+			{ name: "fetchTirket", params: ["ticketId"], paramTypes: ["string"], returnType: "Promise<string>" },
+		]);
+		const b = ent("B", [
+			{ name: "fetchTicket", params: ["ticketId"], paramTypes: ["string"], returnType: "Promise<string>" },
+		]);
 		const s = signature.score(a, b);
 		expect(s.evidence.shared).toBe(1);
 		expect(s.evidence.matching).toBe(1);
@@ -72,8 +83,12 @@ describe("signature follows the methods pairing — a rename is still compared",
 	});
 
 	it("a renamed method whose TYPES differ is shared but not matching", () => {
-		const a = ent("A", [{ name: "fetchTirket", params: ["id"], paramTypes: ["string"], returnType: "Promise<string>" }]);
-		const b = ent("B", [{ name: "fetchTicket", params: ["id"], paramTypes: ["number"], returnType: "Promise<string>" }]);
+		const a = ent("A", [
+			{ name: "fetchTirket", params: ["id"], paramTypes: ["string"], returnType: "Promise<string>" },
+		]);
+		const b = ent("B", [
+			{ name: "fetchTicket", params: ["id"], paramTypes: ["number"], returnType: "Promise<string>" },
+		]);
 		const s = signature.score(a, b);
 		expect(s.evidence.shared).toBe(1);
 		expect(s.evidence.matching).toBe(0);

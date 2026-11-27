@@ -138,11 +138,22 @@ const Title = styled.h2\`
 export const Card = ({ item }: { item: string }) => <Box item={item} className="flex" />;
 `;
 	const cleanAbs = write("src/clean.tsx", clean);
-	const cleanFindings = checkFile(cleanAbs, arch, createTsProject({ repoRoot: root, aliases: {} }), ["src/clean.tsx"], new Map());
+	const cleanFindings = checkFile(
+		cleanAbs,
+		arch,
+		createTsProject({ repoRoot: root, aliases: {} }),
+		["src/clean.tsx"],
+		new Map(),
+	);
 	const cleanRules = cleanFindings.map((finding) => String(finding.dedupeKey ?? "").split(":")[1]).filter(Boolean);
 
 	it("nothing fires", () => {
-		for (const id of ["css-block-documented", "css-no-raw-values", "tailwind-no-arbitrary", "react-props-passed-through"]) {
+		for (const id of [
+			"css-block-documented",
+			"css-no-raw-values",
+			"tailwind-no-arbitrary",
+			"react-props-passed-through",
+		]) {
 			expect(cleanRules, id).not.toContain(id);
 		}
 	});

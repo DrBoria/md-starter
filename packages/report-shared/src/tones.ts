@@ -11,8 +11,18 @@ import { pairTheme } from "./pair/theme";
 // The base lane record every report shares: a row wash (`fill`), a ribbon
 // (`line`), the ribbon held stronger (`lineHot`) and the focused wash (`hot`).
 export const tones = {
-	same: { fill: pairTheme.wash.same, line: pairTheme.ribbon.same, lineHot: pairTheme.ribbon.hot, hot: pairTheme.wash.hot },
-	differs: { fill: pairTheme.wash.diff, line: pairTheme.ribbon.diff, lineHot: pairTheme.ribbon.hotDiff, hot: pairTheme.wash.hotDiff },
+	same: {
+		fill: pairTheme.wash.same,
+		line: pairTheme.ribbon.same,
+		lineHot: pairTheme.ribbon.hot,
+		hot: pairTheme.wash.hot,
+	},
+	differs: {
+		fill: pairTheme.wash.diff,
+		line: pairTheme.ribbon.diff,
+		lineHot: pairTheme.ribbon.hotDiff,
+		hot: pairTheme.wash.hotDiff,
+	},
 	// A one-sided member (added/removed) is its OWN lane — drawn as a stub
 	// ribbon + word mark, never a row wash.
 	added: { fill: pairTheme.wash.diff, line: pairTheme.ribbon.diff, hot: pairTheme.wash.hotDiff },

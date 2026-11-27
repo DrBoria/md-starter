@@ -6,8 +6,8 @@
 // steps line up" — a step that lines up somewhere else is not a run.
 
 import { PHRASES } from "./phrases";
-import { fill } from "../../errorTypes/vocabulary/phrases";
-import { flowWord } from "../../../constants";
+import { fill } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/phrases.js";
+import { flowWord } from "@md-code/utils-uniqueness/constants.js";
 
 const text = (model) => {
 	if (!model) return [];
@@ -18,7 +18,10 @@ const text = (model) => {
 	// (1..run); the steps after the break are listed WITHOUT numbers, because the board
 	// does not number them either.
 	const steps = (list) => {
-		const head = list.slice(0, model.kinds.length).map((kind, at) => `${at + 1} ${flowWord(kind)}`).join(" · ");
+		const head = list
+			.slice(0, model.kinds.length)
+			.map((kind, at) => `${at + 1} ${flowWord(kind)}`)
+			.join(" · ");
 		const tail = list.slice(model.kinds.length);
 
 		return tail.length === 0 ? head : `${head} → ${tail.map(flowWord).join(" · ")}`;
@@ -34,4 +37,4 @@ const text = (model) => {
 	];
 };
 
-export {  text  };
+export { text };

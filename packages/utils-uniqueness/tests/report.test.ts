@@ -31,10 +31,34 @@ const buildComp = () => ({
 	appClusters: [],
 	// 4 trash clusters, 2 members each = 8 members.
 	trashClusters: [
-		{ name: "isA", members: [{ name: "isA", path: "app/a.ts", line: 1, trashScore: 95 }, { name: "isA", path: "app/b.ts", line: 2, trashScore: 95 }] },
-		{ name: "isB", members: [{ name: "isB", path: "app/c.ts", line: 3, trashScore: 90 }, { name: "isB", path: "app/c2.ts", line: 3, trashScore: 90 }] },
-		{ name: "isC", members: [{ name: "isC", path: "app/d.ts", line: 4, trashScore: 85 }, { name: "isC", path: "app/d2.ts", line: 4, trashScore: 85 }] },
-		{ name: "isD", members: [{ name: "isD", path: "app/e.ts", line: 5, trashScore: 80 }, { name: "isD", path: "app/e2.ts", line: 5, trashScore: 80 }] },
+		{
+			name: "isA",
+			members: [
+				{ name: "isA", path: "app/a.ts", line: 1, trashScore: 95 },
+				{ name: "isA", path: "app/b.ts", line: 2, trashScore: 95 },
+			],
+		},
+		{
+			name: "isB",
+			members: [
+				{ name: "isB", path: "app/c.ts", line: 3, trashScore: 90 },
+				{ name: "isB", path: "app/c2.ts", line: 3, trashScore: 90 },
+			],
+		},
+		{
+			name: "isC",
+			members: [
+				{ name: "isC", path: "app/d.ts", line: 4, trashScore: 85 },
+				{ name: "isC", path: "app/d2.ts", line: 4, trashScore: 85 },
+			],
+		},
+		{
+			name: "isD",
+			members: [
+				{ name: "isD", path: "app/e.ts", line: 5, trashScore: 80 },
+				{ name: "isD", path: "app/e2.ts", line: 5, trashScore: 80 },
+			],
+		},
 	],
 	parts: [],
 	layerFolders: ["utils"],

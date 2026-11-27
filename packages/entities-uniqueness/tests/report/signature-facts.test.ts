@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { analyze } from "../../report/matchers/index";
 import { signatureLinks } from "../../report/user-report/data/links";
-import type { SourceSpan } from "@md-code/report-shared/fact-links";
+import type { SourceSpan } from "@md-code/entities-uniqueness/report/user-report/data/fact-links.js";
 
 // ── W1e: SIGNATURE = one ribbon PER PARAMETER POSITION + one for the return ──
 //
@@ -16,22 +16,23 @@ const span = (lines: readonly string[]): SourceSpan => ({ startLine: 1, lines })
 // locates the written type by the name the source uses — so keep them equal.
 const entity = (name: string, method: { name: string; paramTypes: string[]; returnType: string }) => ({
 	name,
-	methods: [{ name: method.name, params: method.paramTypes.map((_, index) => (index === 0 ? "data" : `p${index}`)), paramTypes: method.paramTypes, returnType: method.returnType, line: 2 }],
+	methods: [
+		{
+			name: method.name,
+			params: method.paramTypes.map((_, index) => (index === 0 ? "data" : `p${index}`)),
+			paramTypes: method.paramTypes,
+			returnType: method.returnType,
+			line: 2,
+		},
+	],
 });
 
-const textAt = (lines: readonly string[], line: number, from?: number, to?: number) => (from === undefined || to === undefined ? "" : lines[line - 1].slice(from, to));
+const textAt = (lines: readonly string[], line: number, from?: number, to?: number) =>
+	from === undefined || to === undefined ? "" : lines[line - 1].slice(from, to);
 
 describe("signature links split into per-position ribbons and a return ribbon", () => {
-	const lines = [
-		"type A = {",
-		"\tfetch(data: Map<number, Range[]>): Promise<string>;",
-		"};",
-	];
-	const other = [
-		"type B = {",
-		"\tfetch(data: Map<string, Range[]>): Promise<number>;",
-		"};",
-	];
+	const lines = ["type A = {", "\tfetch(data: Map<number, Range[]>): Promise<string>;", "};"];
+	const other = ["type B = {", "\tfetch(data: Map<string, Range[]>): Promise<number>;", "};"];
 	const left = entity("A", { name: "fetch", paramTypes: ["Map<number, Range[]>"], returnType: "Promise<string>" });
 	const right = entity("B", { name: "fetch", paramTypes: ["Map<string, Range[]>"], returnType: "Promise<number>" });
 	const analysis = analyze(left, right, {});

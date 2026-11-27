@@ -1,32 +1,26 @@
-import { useMemo, useState } from 'react';
-import type { ReactElement } from 'react';
-import { useTheme } from 'styled-components';
+import { useMemo, useState } from "react";
+import type { ReactElement } from "react";
+import { useTheme } from "styled-components";
+import { defaultCountKinds, resolveFindings, selectFinding, selectFolder, visibleFolders } from "./model.js";
+import { chromeOf, toneOf } from "./theme.js";
 import {
-  defaultCountKinds,
-  resolveFindings,
-  selectFinding,
-  selectFolder,
-  visibleFolders,
-} from './model.js';
-import { chromeOf, toneOf } from './theme.js';
-import {
-  CountBadge,
-  Counts,
-  Empty,
-  FindingLink,
-  FindingList,
-  Layout,
-  Name,
-  Node,
-  NodeHead,
-  Panel,
-  PanelHead,
-  SearchInput,
-  Stack,
-  Subtle,
-  Title,
-} from './styles.js';
-import type { FolderCountKind, FolderStructureProps } from './types.js';
+	CountBadge,
+	Counts,
+	Empty,
+	FindingLink,
+	FindingList,
+	Layout,
+	Name,
+	Node,
+	NodeHead,
+	Panel,
+	PanelHead,
+	SearchInput,
+	Stack,
+	Subtle,
+	Title,
+} from "./styles.js";
+import type { FolderCountKind, FolderStructureProps } from "./types.js";
 
 /**
  * `FolderStructure` — the report organised BY FOLDER, as a generic section.
@@ -47,115 +41,115 @@ import type { FolderCountKind, FolderStructureProps } from './types.js';
  * `ThemeProvider` around it.
  */
 export const FolderStructure = (props: FolderStructureProps): ReactElement => {
-  const {
-    root,
-    findingsById,
-    selectedFolder,
-    selectedFinding,
-    countKinds,
-    hrefForFolder,
-    hrefForFinding,
-    renderFinding,
-    renderDetail,
-    accentOf,
-    listMaxHeight = '200px',
-    filterPlaceholder = 'Filter folders…',
-  } = props;
+	const {
+		root,
+		findingsById,
+		selectedFolder,
+		selectedFinding,
+		countKinds,
+		hrefForFolder,
+		hrefForFinding,
+		renderFinding,
+		renderDetail,
+		accentOf,
+		listMaxHeight = "200px",
+		filterPlaceholder = "Filter folders…",
+	} = props;
 
-  const theme = useTheme();
-  const chrome = useMemo(() => chromeOf(theme), [theme]);
-  const kinds = useMemo<readonly FolderCountKind[]>(() => countKinds ?? defaultCountKinds(root), [countKinds, root]);
-  const badges = useMemo(() => kinds.map((kind) => ({ ...kind, ...toneOf(theme, kind.tone) })), [kinds, theme]);
+	const theme = useTheme();
+	const chrome = useMemo(() => chromeOf(theme), [theme]);
+	const kinds = useMemo<readonly FolderCountKind[]>(() => countKinds ?? defaultCountKinds(root), [countKinds, root]);
+	const badges = useMemo(() => kinds.map((kind) => ({ ...kind, ...toneOf(theme, kind.tone) })), [kinds, theme]);
 
-  const [filter, setFilter] = useState('');
-  const all = useMemo(() => visibleFolders(root), [root]);
-  const visible = useMemo(() => visibleFolders(root, filter), [root, filter]);
-  const selected = selectFolder(visible, selectedFolder);
-  const findings = selected ? resolveFindings(selected, findingsById) : [];
-  const focused = selectFinding(findings, selectedFinding);
+	const [filter, setFilter] = useState("");
+	const all = useMemo(() => visibleFolders(root), [root]);
+	const visible = useMemo(() => visibleFolders(root, filter), [root, filter]);
+	const selected = selectFolder(visible, selectedFolder);
+	const findings = selected ? resolveFindings(selected, findingsById) : [];
+	const focused = selectFinding(findings, selectedFinding);
 
-  return (
-    <Layout>
-      <Panel>
-        <PanelHead>
-          <Title>Folders</Title>
-          <Subtle $ink={chrome.faint}>{all.length} folder(s)</Subtle>
-        </PanelHead>
-        <SearchInput
-          value={filter}
-          onChange={(event) => setFilter(event.target.value)}
-          placeholder={filterPlaceholder}
-          aria-label={filterPlaceholder}
-        />
-        <div style={{ marginTop: theme.offsets.elementContent }}>
-          {visible.length === 0 ? (
-            <Empty $ink={chrome.faint}>No folders.</Empty>
-          ) : (
-            visible.map((node) => (
-              <Node
-                key={node.path}
-                href={hrefForFolder(node.path)}
-                $depth={node.depth}
-                $active={selected !== null && selected.path === node.path}
-              >
-                <NodeHead>
-                  <Name>{node.name}</Name>
-                  <Counts>
-                    {badges.map((badge) =>
-                      (node.counts[badge.key] ?? 0) > 0 ? (
-                        <CountBadge key={badge.key} $bg={badge.background} $ink={badge.content}>
-                          {node.counts[badge.key]} {badge.label}
-                        </CountBadge>
-                      ) : null,
-                    )}
-                    <CountBadge $bg={theme.colors.overlay} $ink={theme.colors.sectionContent}>
-                      {node.counts.total}
-                    </CountBadge>
-                  </Counts>
-                </NodeHead>
-              </Node>
-            ))
-          )}
-        </div>
-      </Panel>
-      <Stack>
-        {selected ? (
-          <>
-            <Panel>
-              <PanelHead>
-                <Title>{selected.path}</Title>
-                <Subtle $ink={chrome.faint}>{selected.counts.total} finding(s) in this folder and below</Subtle>
-              </PanelHead>
-              <FindingList $max={listMaxHeight}>
-                {findings.map((entry) => {
-                  const active = focused !== null && focused.id === entry.id;
-                  return (
-                    <FindingLink
-                      key={entry.id}
-                      href={hrefForFinding(selected.path, entry.id)}
-                      $active={active}
-                      $color={accentOf?.(entry.finding)}
-                      $ink={theme.colors.sectionContent}
-                      $dim={chrome.dim}
-                    >
-                      {renderFinding?.(entry.finding, active)}
-                    </FindingLink>
-                  );
-                })}
-              </FindingList>
-            </Panel>
-            {focused && renderDetail ? (
-              <Panel $accent={accentOf?.(focused.finding)}>{renderDetail(focused.finding)}</Panel>
-            ) : null}
-          </>
-        ) : (
-          <Panel>
-            <Empty $ink={chrome.faint}>Pick a folder.</Empty>
-          </Panel>
-        )}
-      </Stack>
-    </Layout>
-  );
+	return (
+		<Layout>
+			<Panel>
+				<PanelHead>
+					<Title>Folders</Title>
+					<Subtle $ink={chrome.faint}>{all.length} folder(s)</Subtle>
+				</PanelHead>
+				<SearchInput
+					value={filter}
+					onChange={(event) => setFilter(event.target.value)}
+					placeholder={filterPlaceholder}
+					aria-label={filterPlaceholder}
+				/>
+				<div style={{ marginTop: theme.offsets.elementContent }}>
+					{visible.length === 0 ? (
+						<Empty $ink={chrome.faint}>No folders.</Empty>
+					) : (
+						visible.map((node) => (
+							<Node
+								key={node.path}
+								href={hrefForFolder(node.path)}
+								$depth={node.depth}
+								$active={selected !== null && selected.path === node.path}
+							>
+								<NodeHead>
+									<Name>{node.name}</Name>
+									<Counts>
+										{badges.map((badge) =>
+											(node.counts[badge.key] ?? 0) > 0 ? (
+												<CountBadge key={badge.key} $bg={badge.background} $ink={badge.content}>
+													{node.counts[badge.key]} {badge.label}
+												</CountBadge>
+											) : null,
+										)}
+										<CountBadge $bg={theme.colors.overlay} $ink={theme.colors.sectionContent}>
+											{node.counts.total}
+										</CountBadge>
+									</Counts>
+								</NodeHead>
+							</Node>
+						))
+					)}
+				</div>
+			</Panel>
+			<Stack>
+				{selected ? (
+					<>
+						<Panel>
+							<PanelHead>
+								<Title>{selected.path}</Title>
+								<Subtle $ink={chrome.faint}>{selected.counts.total} finding(s) in this folder and below</Subtle>
+							</PanelHead>
+							<FindingList $max={listMaxHeight}>
+								{findings.map((entry) => {
+									const active = focused !== null && focused.id === entry.id;
+									return (
+										<FindingLink
+											key={entry.id}
+											href={hrefForFinding(selected.path, entry.id)}
+											$active={active}
+											$color={accentOf?.(entry.finding)}
+											$ink={theme.colors.sectionContent}
+											$dim={chrome.dim}
+										>
+											{renderFinding?.(entry.finding, active)}
+										</FindingLink>
+									);
+								})}
+							</FindingList>
+						</Panel>
+						{focused && renderDetail ? (
+							<Panel $accent={accentOf?.(focused.finding)}>{renderDetail(focused.finding)}</Panel>
+						) : null}
+					</>
+				) : (
+					<Panel>
+						<Empty $ink={chrome.faint}>Pick a folder.</Empty>
+					</Panel>
+				)}
+			</Stack>
+		</Layout>
+	);
 };
 
 export default FolderStructure;
@@ -164,18 +158,12 @@ export default FolderStructure;
 // consumer that wants its own layout reuses the same facts, and the tree it
 // builds is documented by one set of types.
 export {
-  defaultCountKinds,
-  flattenTree,
-  resolveFindings,
-  selectFinding,
-  selectFolder,
-  subtreeFindingIds,
-  visibleFolders,
-} from './model.js';
-export type {
-  FolderCountKind,
-  FolderCounts,
-  FolderNode,
-  FolderStructureProps,
-  ResolvedFinding,
-} from './types.js';
+	defaultCountKinds,
+	flattenTree,
+	resolveFindings,
+	selectFinding,
+	selectFolder,
+	subtreeFindingIds,
+	visibleFolders,
+} from "./model.js";
+export type { FolderCountKind, FolderCounts, FolderNode, FolderStructureProps, ResolvedFinding } from "./types.js";

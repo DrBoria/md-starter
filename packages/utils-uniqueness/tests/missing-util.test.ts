@@ -108,10 +108,9 @@ describe("findMissingUtils — clustering must require mutual similarity", () =>
 		expect(pairSimilarity(apps[0], apps[1])).toBeGreaterThan(0.6);
 
 		// The anchor canonical is a trivial throw-stub (nodeCount < 6).
-		const [stub] = await parseCandidates(
-			`export const date = () => { throw new Error("use day instead"); };`,
-			["date"],
-		);
+		const [stub] = await parseCandidates(`export const date = () => { throw new Error("use day instead"); };`, [
+			"date",
+		]);
 		expect(stub.nodes).toBeLessThan(6);
 
 		const matches = apps.map((app) => mkMatch(app, stub, 0.53, "similar"));

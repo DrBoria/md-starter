@@ -25,9 +25,9 @@
 import { kindOf, severityBadge } from "./vocabulary/labels";
 import { render, kindOfCode } from "./codes";
 import { explain } from "./explain";
-import { effectiveMembers } from "../matchers/effective";
-import { CODE, KIND, SIDE, TIER, severityOf } from "../../constants";
-import * as asks from "../asks";
+import { effectiveMembers } from "@md-code/entities-uniqueness/report/matchers/effective.js";
+import { CODE, KIND, SIDE, TIER, severityOf } from "@md-code/entities-uniqueness/constants.js";
+import * as asks from "@md-code/entities-uniqueness/report/asks.js";
 
 // An entity place: the report only needs where it is and what it is called.
 const place = (entity) => ({
@@ -41,7 +41,19 @@ const place = (entity) => ({
 const conf = (value) => (Number.isFinite(value) ? value.toFixed(2) : "n/a");
 const pct = (value) => (Number.isFinite(value) ? `${Math.round(value * 100)}%` : "n/a");
 
-const finding = ({ id, code, params, left, right = null, fix, decision = null, evidence = {}, dropped = null, members = null, suffix = "" }) => {
+const finding = ({
+	id,
+	code,
+	params,
+	left,
+	right = null,
+	fix,
+	decision = null,
+	evidence = {},
+	dropped = null,
+	members = null,
+	suffix = "",
+}) => {
 	const kind = kindOfCode(code) ?? KIND.Similar;
 	const meta = kindOf(kind);
 	// KIND names WHAT the finding is; SEVERITY (a separate axis) is the small
@@ -75,7 +87,13 @@ const finding = ({ id, code, params, left, right = null, fix, decision = null, e
 // The code for a tier: duplicate / extract / similar / alias each have their own
 // verdict. An alias is reuse, not duplication, so it never maps to Duplicate.
 const codeOfTier = (tier) =>
-	tier === TIER.Error ? CODE.Duplicate : tier === TIER.Extract ? CODE.Extract : tier === "alias" ? CODE.Alias : CODE.Similar;
+	tier === TIER.Error
+		? CODE.Duplicate
+		: tier === TIER.Extract
+			? CODE.Extract
+			: tier === "alias"
+				? CODE.Alias
+				: CODE.Similar;
 
 const pairFinding = (match, opts = {}) => {
 	// The effective compared-member set is the SAME list the report models use: the
@@ -156,7 +174,10 @@ const describeComp = (comp) => {
 	const out = [];
 	const order = { [TIER.Error]: 0, [TIER.Extract]: 1, [TIER.Warn]: 2 };
 	const opts = { ignoredMembers: comp.ignoredMembers ?? [], tuning: comp.tuning ?? {} };
-	const matches = [...(comp.matches ?? [])].sort((a, b) => (order[a.tier] ?? 3) - (order[b.tier] ?? 3) || (b.decision?.confidence ?? 0) - (a.decision?.confidence ?? 0));
+	const matches = [...(comp.matches ?? [])].sort(
+		(a, b) =>
+			(order[a.tier] ?? 3) - (order[b.tier] ?? 3) || (b.decision?.confidence ?? 0) - (a.decision?.confidence ?? 0),
+	);
 	for (const match of matches) out.push(pairFinding(match, opts));
 	(comp.clusters ?? []).forEach((cluster, i) => out.push(clusterFinding(cluster, i)));
 	(comp.dropped ?? []).forEach((d) => out.push(droppedFinding(d, opts)));
@@ -164,4 +185,4 @@ const describeComp = (comp) => {
 	return out;
 };
 
-export {  describeComp, pairFinding, droppedFinding, clusterFinding, place, conf, pct  };
+export { describeComp, pairFinding, droppedFinding, clusterFinding, place, conf, pct };

@@ -55,10 +55,7 @@ export const SelectionStore = types
 export const UserStore = types
 	.compose("UserStore", BaseStore, PaginationStore, SelectionStore)
 	.props({
-		users: types.optional(
-			types.array(types.model({ id: types.identifier, name: types.string })),
-			[]
-		),
+		users: types.optional(types.array(types.model({ id: types.identifier, name: types.string })), []),
 	})
 	.views((self) => ({
 		get selectedUsers() {

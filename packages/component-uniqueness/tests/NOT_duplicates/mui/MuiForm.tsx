@@ -22,7 +22,14 @@ interface MuiFormProps {
 
 const MuiForm = ({ onSubmit }: MuiFormProps) => {
 	return (
-		<Box component="form" sx={{ maxWidth: 480 }} onSubmit={(e: React.FormEvent) => { e.preventDefault(); onSubmit(); }}>
+		<Box
+			component="form"
+			sx={{ maxWidth: 480 }}
+			onSubmit={(e: React.FormEvent) => {
+				e.preventDefault();
+				onSubmit();
+			}}
+		>
 			<Typography variant="h6" component="h2">
 				Account settings
 			</Typography>

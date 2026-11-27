@@ -5,11 +5,11 @@
 // destination gets an arrow to it and a sentence that deletes gets a cross —
 // never a lone box with no explanation.
 
-import { ids } from "../ids";
+import { ids } from "@md-code/follow-architecture/report/user-report/src/graph/ids.js";
 import { phraseFor } from "./repair-words";
 import { repairOf, noRepairView, sameFolderView, moveView, codeOnlyView } from "./file-views";
 import type { Representation, Scene, Built } from "./contract";
-import type { Repair } from "../../../../../entities/repair";
+import type { Repair } from "@md-code/follow-architecture/entities/repair.js";
 
 // The picture a stated repair earns: a destination in the same folder, a move
 // to another box, or a code with no place.

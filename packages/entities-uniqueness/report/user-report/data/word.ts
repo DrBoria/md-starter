@@ -42,4 +42,4 @@ const singularOf = (phrase) => {
  */
 const wordOf = (phrase, count) => (count === 1 ? singularOf(phrase) : String(phrase));
 
-export {  wordOf, singularOf  };
+export { wordOf, singularOf };

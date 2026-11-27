@@ -1,6 +1,3 @@
 {
-    "packages": [
-       "next-image-export-optimizer"
-    ]
- }
- 
+	"packages": ["next-image-export-optimizer"]
+}

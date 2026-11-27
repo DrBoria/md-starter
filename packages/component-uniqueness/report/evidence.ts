@@ -6,4 +6,4 @@
 
 const percentOf = (value) => Math.round((Number.isFinite(value) ? value : 0) * 100);
 
-export {  percentOf  };
+export { percentOf };

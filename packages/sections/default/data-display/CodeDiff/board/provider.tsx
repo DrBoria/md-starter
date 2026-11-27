@@ -56,8 +56,14 @@ export const BoardProvider = ({ props, children }: { props: BoardProps; children
 	// below sees the SAME merged columns and the SAME ribbons remapped onto them.
 	// The pure law lives in `columns/merge.ts`; nothing here reimplements it.
 	const display = useMemo(() => mergeBoard(props.columns, props.ribbons ?? []), [props.columns, props.ribbons]);
-	const displayProps = useMemo<BoardProps>(() => ({ ...props, columns: display.columns, ribbons: display.ribbons }), [props, display]);
-	const value = useMemo<BoardContextValue>(() => ({ config, theme, tones, chrome, state, emit: emitter.emit, props: displayProps }), [config, theme, tones, chrome, state, emitter, displayProps]);
+	const displayProps = useMemo<BoardProps>(
+		() => ({ ...props, columns: display.columns, ribbons: display.ribbons }),
+		[props, display],
+	);
+	const value = useMemo<BoardContextValue>(
+		() => ({ config, theme, tones, chrome, state, emit: emitter.emit, props: displayProps }),
+		[config, theme, tones, chrome, state, emitter, displayProps],
+	);
 
 	return <BoardContext.Provider value={value}>{children}</BoardContext.Provider>;
 };

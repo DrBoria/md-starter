@@ -5,26 +5,38 @@
 // ranking picks the refusal that explains the rule best; only when EVERY
 // target refuses is there a finding to group.
 
-import { checkWhere, entitiesAtPath, dirOf, accessorLabel } from "../../entities/location";
-import { targetCapsFor } from "../../entities/tree";
-import { RELATION, type Edge, type Facts } from "../../entities/kinds";
-import { worstWhenAllRefuse } from "../../utils/verdicts";
-import { permissionOf } from "../../utils/permission";
+import { checkWhere, entitiesAtPath, dirOf, accessorLabel } from "@md-code/follow-architecture/entities/location.js";
+import { targetCapsFor } from "@md-code/follow-architecture/entities/tree/index.js";
+import { RELATION, type Edge, type Facts } from "@md-code/follow-architecture/entities/kinds.js";
+import { worstWhenAllRefuse } from "@md-code/follow-architecture/utils/verdicts.js";
+import { permissionOf } from "@md-code/follow-architecture/utils/permission.js";
 import { allowedPlaces, type AllowedPlace } from "./entities";
-import type { Arch, ActionDef } from "../../entities/architecture";
-import type { FileContext } from "../../entities/context";
-import type { Caps } from "../../entities/location/where";
+import type { Arch, ActionDef } from "@md-code/follow-architecture/entities/architecture.js";
+import type { FileContext } from "@md-code/follow-architecture/entities/context.js";
+import type { Caps } from "@md-code/follow-architecture/entities/location/where.js";
 import type { RelationGroup } from "./relations-group";
 
 // One target entity's verdict on the edge.
-type Pair = { targetSlug: string; action: ActionDef & { missing?: boolean }; caps: Caps; violation: boolean; outward?: boolean };
+type Pair = {
+	targetSlug: string;
+	action: ActionDef & { missing?: boolean };
+	caps: Caps;
+	violation: boolean;
+	outward?: boolean;
+};
 
 // The judgment of one edge: the group it belongs to, keyed by kind + target +
 // what was done.
 type EdgeJudgment = { key: string; group: RelationGroup };
 
 // What judging one edge needs.
-type JudgeCtx = { ctx: FileContext; arch: Arch; kind: string; actionDecls: Map<string, ActionDef>; fileEntities: string[] };
+type JudgeCtx = {
+	ctx: FileContext;
+	arch: Arch;
+	kind: string;
+	actionDecls: Map<string, ActionDef>;
+	fileEntities: string[];
+};
 
 // The entities the edge's SOURCE speaks with: the piece's own entity when it has
 // one; a file-level statement speaks with the file's entities; an unclassified piece
@@ -46,9 +58,22 @@ const targetEntitiesOf = (edge: Edge, jctx: JudgeCtx, selfStatement: boolean): s
 
 // The scope one action is judged in: the file's facts, the source's entities,
 // and the edge itself (the call may need WHAT was passed).
-const scopeOf = (ctx: FileContext, sourceEntities: string[], edge: Edge): Facts & { entities: string[]; edge: Edge["fact"] } => {
+const scopeOf = (
+	ctx: FileContext,
+	sourceEntities: string[],
+	edge: Edge,
+): Facts & { entities: string[]; edge: Edge["fact"] } => {
 	const facts = ctx.facts;
-	const base: Facts = facts ?? { lines: [], imports: [], exports: [], location: { path: ctx.rel, segments: [], exts: [], fileName: "", words: [], files: [], siblings: [] }, reads: [], kind: { own: { is: "SourceFile" }, descendants: [] }, candidates: [], entities: [] };
+	const base: Facts = facts ?? {
+		lines: [],
+		imports: [],
+		exports: [],
+		location: { path: ctx.rel, segments: [], exts: [], fileName: "", words: [], files: [], siblings: [] },
+		reads: [],
+		kind: { own: { is: "SourceFile" }, descendants: [] },
+		candidates: [],
+		entities: [],
+	};
 
 	return { ...base, entities: sourceEntities, edge: edge.fact ?? null };
 };
@@ -61,7 +86,12 @@ const pairOf = (targetSlug: string, edge: Edge, sourceEntities: string[], jctx: 
 	const caps = targetCapsFor(edge.path ?? "", arch);
 	const action = jctx.actionDecls.get(targetSlug);
 	if (!action) return { targetSlug, action: { where: [], missing: true }, caps, violation: true };
-	const { allowed, denied } = permissionOf(action, { rel: ctx.rel, arch, scope: scopeOf(ctx, sourceEntities, edge), caps });
+	const { allowed, denied } = permissionOf(action, {
+		rel: ctx.rel,
+		arch,
+		scope: scopeOf(ctx, sourceEntities, edge),
+		caps,
+	});
 	const violation = sourceEntities.length ? !allowed || denied : true;
 
 	return { targetSlug, action, caps, violation, outward: denied };
@@ -85,7 +115,8 @@ const routeOf = (targetSlug: string, jctx: JudgeCtx, caps: Caps): string | null 
 	return route ? accessorLabel(route) : null;
 };
 
-const declaredCall = (jctx: JudgeCtx, targetSlug: string): ActionDef | null => jctx.ctx.arch.entities[targetSlug]?.actions[RELATION.CALL] ?? null;
+const declaredCall = (jctx: JudgeCtx, targetSlug: string): ActionDef | null =>
+	jctx.ctx.arch.entities[targetSlug]?.actions[RELATION.CALL] ?? null;
 
 // The concrete destinations the refusal can offer: the allowed places that
 // are not the target itself, not this file, not this folder.
@@ -112,7 +143,14 @@ const groupOf = (edge: Edge, pair: Pair, jctx: JudgeCtx, all: AllowedPlace[]): R
 		kind,
 		targetNode: pair.targetSlug,
 		allowedEntities: [...new Set(places.map((pl) => pl.entity).filter((r): r is string => Boolean(r)))],
-		sameEntities: [...new Set(places.filter((pl) => pl.same).map((pl) => pl.entity).filter((r): r is string => Boolean(r)))],
+		sameEntities: [
+			...new Set(
+				places
+					.filter((pl) => pl.same)
+					.map((pl) => pl.entity)
+					.filter((r): r is string => Boolean(r)),
+			),
+		],
 		via: (pair.action.scopeAccess ?? []).map(accessorLabel),
 		route,
 		dest: destOf(all, pair.targetSlug, ctx.rel),

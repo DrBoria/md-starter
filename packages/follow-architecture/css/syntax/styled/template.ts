@@ -7,8 +7,8 @@
 // this only reads what is there.
 
 import { Node, type Expression, type TaggedTemplateExpression } from "ts-morph";
-import { SK } from "../../../entities/ast/tree";
-import { climbFrom } from "../../../entities/ast/climb";
+import { SK } from "@md-code/follow-architecture/entities/ast/tree.js";
+import { climbFrom } from "@md-code/follow-architecture/entities/ast/climb.js";
 
 // One expression a template quotes, with the position its blanks occupy in the
 // substituted text. The link back to TypeScript is a POSITION, not a marker.
@@ -45,7 +45,8 @@ const templateSource = (node: TaggedTemplateExpression): TemplateSource => templ
 
 // The TypeScript expressions a template quotes, in the SAME order as
 // `TemplateExpr.index` — the resolver's way from a blank back to its question.
-const expressionNodesOf = (template: TemplateLiteralNode): Expression[] => (Node.isNoSubstitutionTemplateLiteral(template) ? [] : template.getTemplateSpans().map((span) => span.getExpression()));
+const expressionNodesOf = (template: TemplateLiteralNode): Expression[] =>
+	Node.isNoSubstitutionTemplateLiteral(template) ? [] : template.getTemplateSpans().map((span) => span.getExpression());
 
 // The comment a declaration is documented by, read from the TypeScript source
 // (above the template, above the `const`) — because a styled template's own
@@ -68,7 +69,13 @@ const leadingCommentOf = (node: TaggedTemplateExpression): { text: string; line:
 	const last = ranges[ranges.length - 1];
 	const line = last.getPos() >= 0 ? node.getSourceFile().getLineAndColumnAtPos(last.getPos()).line : null;
 
-	return { text: last.getText().replace(/^\/\*\*?|\*\/$/g, "").trim(), line };
+	return {
+		text: last
+			.getText()
+			.replace(/^\/\*\*?|\*\/$/g, "")
+			.trim(),
+		line,
+	};
 };
 
 // The comment a declaration is documented by — derived from its ONE producer,

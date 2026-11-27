@@ -1,13 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { diffLines } from "@md-code/sections/default/data-display/CodeDiff/rows/diff.js";
-import { resolveLanes, locate, rangeOf, pairTwins } from "@md-code/sections/default/data-display/CodeDiff/ribbon/model.js";
+import {
+	resolveLanes,
+	locate,
+	rangeOf,
+	pairTwins,
+} from "@md-code/sections/default/data-display/CodeDiff/ribbon/model.js";
 import { buildConnections } from "@md-code/sections/default/data-display/CodeDiff/ribbon/group.js";
 import type { KeyedMark, MemberLink, MarkRow } from "@md-code/sections/default/data-display/CodeDiff/ribbon/model.js";
 
 // The model says WHICH members correspond; the view finds WHERE and pairs the
 // duplicate ranges. These lock the entities/utils-style behaviour.
 
-const rowsOf = (a: string[], b: string[]): MarkRow[] => diffLines({ startLine: 1, lines: a }, { startLine: 1, lines: b }).rows as MarkRow[];
+const rowsOf = (a: string[], b: string[]): MarkRow[] =>
+	diffLines({ startLine: 1, lines: a }, { startLine: 1, lines: b }).rows as MarkRow[];
 
 const link = (name: string, extra: Partial<MemberLink> = {}): MemberLink => ({
 	connectionId: `same:property:${name}`,
@@ -109,7 +115,13 @@ describe("resolveLanes carries a link end's from/to into the ribbon anchors", ()
 
 	it("a link end without a span keeps the old name search", () => {
 		const rows = rowsOf([VALUE_LINE], [VALUE_LINE]);
-		const noSpan: MemberLink = { connectionId: "same:value:7", leftColumn: "0", rightColumn: "1", left: { name: "7", line: 1 }, right: { name: "7", line: 1 } };
+		const noSpan: MemberLink = {
+			connectionId: "same:value:7",
+			leftColumn: "0",
+			rightColumn: "1",
+			left: { name: "7", line: 1 },
+			right: { name: "7", line: 1 },
+		};
 		const ribbons = resolveLanes(rows, ["0", "1"], [noSpan]);
 		expect((ribbons[0]?.anchors ?? []).map((a) => [a.from, a.to])).toEqual([
 			[1, 2],

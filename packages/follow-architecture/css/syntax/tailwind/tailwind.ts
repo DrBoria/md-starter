@@ -17,10 +17,10 @@
 // Updating Tailwind is `pnpm update`: new classes appear here by themselves,
 // because nothing in this file enumerates them.
 
-import { tokenize } from "../../../utils/tokenize";
-import { notice } from "../../../report/notices";
-import { reasonOf } from "../../../utils/reason";
-import { partsOf } from "../../../utils/split";
+import { tokenize } from "@md-code/follow-architecture/utils/tokenize.js";
+import { notice } from "@md-code/follow-architecture/report/notices.js";
+import { reasonOf } from "@md-code/follow-architecture/utils/reason.js";
+import { partsOf } from "@md-code/follow-architecture/utils/split.js";
 import { baseConfig, loadSetup, loadGenerate, loadVersion, type TailwindContext } from "./tailwind-engine";
 
 // The loaded engine, or `false` when Tailwind is absent, or `null` before the
@@ -90,7 +90,17 @@ const utilityValue = (utility: string, arbitrary: string | null, dashIndex: numb
 };
 
 // `md:hover:p-[13px]` → { raw, variants: ["md","hover"], utility: "p-[13px]", base: "p", value: "13px", arbitrary: true, negative: false }
-const structureOf = (raw: string): { raw: string; variants: string[]; utility: string; base: string; value: string | null; arbitrary: boolean; negative: boolean } => {
+const structureOf = (
+	raw: string,
+): {
+	raw: string;
+	variants: string[];
+	utility: string;
+	base: string;
+	value: string | null;
+	arbitrary: boolean;
+	negative: boolean;
+} => {
 	const text = String(raw);
 	// A class token is cut by `:` the same way a path is cut by `/` — the shared
 	// split core; the parts before the last are the variants, the last is the utility.

@@ -22,7 +22,9 @@ const parseHash = (): Route => {
 };
 
 export const buildHref = (tab: string, params: RouteParams = {}): string => {
-	const clean = Object.entries(params).filter(([, v]) => v != null && v !== "").map(([k, v]) => [k, String(v)]);
+	const clean = Object.entries(params)
+		.filter(([, v]) => v != null && v !== "")
+		.map(([k, v]) => [k, String(v)]);
 	const qs = new URLSearchParams(clean).toString();
 	return `#/${tab}${qs ? `?${qs}` : ""}`;
 };

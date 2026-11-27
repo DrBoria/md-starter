@@ -27,7 +27,8 @@ const bare = (node: Node): Node => {
 // through?") walk the same access chain, so the walk is written once.
 const walkToRoot = (expr: Node): Node => {
 	let node = bare(expr);
-	while (Node.isPropertyAccessExpression(node) || Node.isElementAccessExpression(node)) node = bare(node.getExpression());
+	while (Node.isPropertyAccessExpression(node) || Node.isElementAccessExpression(node))
+		node = bare(node.getExpression());
 
 	return node;
 };

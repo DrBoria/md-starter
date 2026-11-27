@@ -1,14 +1,6 @@
 import React from "react";
 
-import {
-	BadgeBox,
-	EmptyBox,
-	SearchInput,
-	StatCell,
-	StatGrid,
-	StatLabel,
-	StatValue,
-} from "./ui.styles";
+import { BadgeBox, EmptyBox, SearchInput, StatCell, StatGrid, StatLabel, StatValue } from "./ui.styles";
 
 // The small vocabulary every report screen shares: a panel, a badge, a stat
 // cell, a search box, an empty state. Keeping it here means a new screen is a
@@ -29,9 +21,7 @@ export const Badge = ({ children, color, nowrap, ...rest }: BadgeProps) => (
 );
 
 /** A centred placeholder shown when a list or search has no rows to draw. */
-export const Empty = ({ children }: { children?: React.ReactNode }) => (
-	<EmptyBox>{children}</EmptyBox>
-);
+export const Empty = ({ children }: { children?: React.ReactNode }) => <EmptyBox>{children}</EmptyBox>;
 
 /** The filter box for a screen: calls `onChange` with the typed value. */
 export type SearchBoxProps = {
@@ -40,11 +30,7 @@ export type SearchBoxProps = {
 	placeholder?: string;
 };
 
-export const SearchBox = ({
-	value,
-	onChange,
-	placeholder = "Filter…",
-}: SearchBoxProps) => (
+export const SearchBox = ({ value, onChange, placeholder = "Filter…" }: SearchBoxProps) => (
 	<SearchInput
 		value={value}
 		onChange={(e) => onChange(e.target.value)}
@@ -68,6 +54,4 @@ export const Stat = ({ label, value, color }: StatProps) => (
 );
 
 /** A grid that lays stat cells out across the available width. */
-export const Stats = ({ children }: { children?: React.ReactNode }) => (
-	<StatGrid>{children}</StatGrid>
-);
+export const Stats = ({ children }: { children?: React.ReactNode }) => <StatGrid>{children}</StatGrid>;

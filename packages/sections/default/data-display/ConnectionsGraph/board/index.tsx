@@ -7,8 +7,17 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { useTheme } from "styled-components";
-import { buildGraph, visibleIds, loopKindsOf } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
-import type { EdgeKind, GraphEdge, GraphNode, Box } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
+import {
+	buildGraph,
+	visibleIds,
+	loopKindsOf,
+} from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
+import type {
+	EdgeKind,
+	GraphEdge,
+	GraphNode,
+	Box,
+} from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
 import { Canvas, Overlay, OverlayHead, PlacesHost, ZoomBar, ZoomBtn, Pct } from "./styles.js";
 import { Drawing } from "./Drawing.js";
 import type { DrawingScene } from "./Drawing.js";
@@ -60,7 +69,20 @@ export interface ConnectionsGraphProps {
  * status tone); focus, zoom, hover and the toolbar are built in.
  */
 export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => {
-	const { nodes, edges, edgeKinds, focus = null, onFocus, height = 320, showAll = false, growOnWide = false, keep = [], renderNodeExtra, renderEdgeDetail, renderPlaces } = props;
+	const {
+		nodes,
+		edges,
+		edgeKinds,
+		focus = null,
+		onFocus,
+		height = 320,
+		showAll = false,
+		growOnWide = false,
+		keep = [],
+		renderNodeExtra,
+		renderEdgeDetail,
+		renderPlaces,
+	} = props;
 	const theme = useTheme();
 	const chrome = useMemo(() => chromeOf(theme), [theme]);
 	const edgeColors = useMemo(() => edgeColorsOf(theme, edgeKinds, chrome), [theme, edgeKinds, chrome]);
@@ -74,12 +96,23 @@ export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => 
 	// between different nodes.
 	const drawEdges = useMemo(() => edges.filter((e) => e.from !== e.to), [edges]);
 	const loopKinds = useMemo(() => loopKindsOf(edges), [edges]);
-	const visible = useMemo(() => visibleIds({ nodes, edges, focus, showAll, keep }), [nodes, edges, focus, showAll, keep]);
+	const visible = useMemo(
+		() => visibleIds({ nodes, edges, focus, showAll, keep }),
+		[nodes, edges, focus, showAll, keep],
+	);
 	const drawNodes = useMemo(() => nodes.filter((n) => visible.has(n.id)), [nodes, visible]);
 	const loopsOf = useCallback((id: string): number => loopKinds.get(id)?.length ?? 0, [loopKinds]);
-	const { positions, width, height: graphH, links } = useMemo(() => buildGraph(drawNodes, drawEdges, { loopsOf }), [drawNodes, drawEdges, loopsOf]);
+	const {
+		positions,
+		width,
+		height: graphH,
+		links,
+	} = useMemo(() => buildGraph(drawNodes, drawEdges, { loopsOf }), [drawNodes, drawEdges, loopsOf]);
 	const selfCount = useMemo(() => edges.filter((e) => e.from === e.to).length, [edges]);
-	const placesNode = useMemo(() => (placesFor ? drawNodes.find((n) => n.id === placesFor) ?? null : null), [placesFor, drawNodes]);
+	const placesNode = useMemo(
+		() => (placesFor ? (drawNodes.find((n) => n.id === placesFor) ?? null) : null),
+		[placesFor, drawNodes],
+	);
 
 	const fullW = width + PAD.x * 2;
 	const fullH = Math.max(graphH, height) + PAD.y * 2;
@@ -95,7 +128,13 @@ export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => 
 		return () => window.removeEventListener("keydown", onKey);
 	}, [full]);
 
-	const vertices = { colorOf: edgeColors.colorOf, broken: edgeColors.broken, colors: edgeColors.colors, via: chrome.via, panel: chrome.panel };
+	const vertices = {
+		colorOf: edgeColors.colorOf,
+		broken: edgeColors.broken,
+		colors: edgeColors.colors,
+		via: chrome.via,
+		panel: chrome.panel,
+	};
 	const scene: DrawingScene = {
 		drawNodes,
 		loopKinds,
@@ -117,21 +156,40 @@ export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => 
 	};
 	const toolbar = (
 		<ZoomBar $bg={chrome.panel} $edge={chrome.edge}>
-			<ZoomBtn type="button" title="Zoom out" onClick={() => zp.zoomCentre(1 / ZOOM_STEP)} disabled={zp.zoom.s <= ZOOM_MIN}>
+			<ZoomBtn
+				type="button"
+				title="Zoom out"
+				onClick={() => zp.zoomCentre(1 / ZOOM_STEP)}
+				disabled={zp.zoom.s <= ZOOM_MIN}
+			>
 				−
 			</ZoomBtn>
-			<Pct type="button" title="Fit the whole graph" onClick={() => zp.setZoom(zp.centred(1))} disabled={zp.zoom.s === 1}>
+			<Pct
+				type="button"
+				title="Fit the whole graph"
+				onClick={() => zp.setZoom(zp.centred(1))}
+				disabled={zp.zoom.s === 1}
+			>
 				{Math.round(zp.zoom.s * 100)}%
 			</Pct>
 			<ZoomBtn type="button" title="Zoom in" onClick={() => zp.zoomCentre(ZOOM_STEP)} disabled={zp.zoom.s >= ZOOM_MAX}>
 				+
 			</ZoomBtn>
-			<ZoomBtn type="button" title={full ? "Leave the fullscreen preview (Esc)" : "Open the graph fullscreen"} onClick={() => setFull(!full)}>
+			<ZoomBtn
+				type="button"
+				title={full ? "Leave the fullscreen preview (Esc)" : "Open the graph fullscreen"}
+				onClick={() => setFull(!full)}
+			>
 				{full ? "✕" : "⛶"}
 			</ZoomBtn>
 		</ZoomBar>
 	);
-	const placesPanel = renderPlaces && placesNode ? <PlacesHost $bg={chrome.panel} $edge={chrome.edge}>{renderPlaces(placesNode, () => setPlacesFor(null))}</PlacesHost> : null;
+	const placesPanel =
+		renderPlaces && placesNode ? (
+			<PlacesHost $bg={chrome.panel} $edge={chrome.edge}>
+				{renderPlaces(placesNode, () => setPlacesFor(null))}
+			</PlacesHost>
+		) : null;
 
 	return (
 		<div style={{ display: "grid", gap: 10 }}>
@@ -158,7 +216,11 @@ export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => 
 					</Canvas>
 				</div>
 			)}
-			{hover ? <HoverLine edge={hover} colorOf={edgeColors.colorOf} chrome={chrome} renderDetail={renderEdgeDetail} /> : <StatusLine nodeCount={drawNodes.length} edgeCount={drawEdges.length} selfCount={selfCount} chrome={chrome} />}
+			{hover ? (
+				<HoverLine edge={hover} colorOf={edgeColors.colorOf} chrome={chrome} renderDetail={renderEdgeDetail} />
+			) : (
+				<StatusLine nodeCount={drawNodes.length} edgeCount={drawEdges.length} selfCount={selfCount} chrome={chrome} />
+			)}
 		</div>
 	);
 };

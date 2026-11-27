@@ -32,4 +32,4 @@ const PHRASES = Object.freeze({
 	partReturnType: "return type",
 });
 
-export {  PHRASES  };
+export { PHRASES };

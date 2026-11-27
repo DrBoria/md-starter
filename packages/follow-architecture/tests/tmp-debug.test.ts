@@ -15,7 +15,9 @@ describe("debug", () => {
 		frameworks.enrich(candidates, { rel, sf, text: code, repoRoot: "." });
 		for (const c of candidates) {
 			if (!c.framework) continue;
-			process.stdout.write(`${c.name} ${c.kind?.own?.is} props=${JSON.stringify(c.framework.props)} fwd=${JSON.stringify(c.framework.forwarded)} jsx=${c.framework.jsx?.length} calls=${c.calls?.length} assign=${c.assignments?.length}\n`);
+			process.stdout.write(
+				`${c.name} ${c.kind?.own?.is} props=${JSON.stringify(c.framework.props)} fwd=${JSON.stringify(c.framework.forwarded)} jsx=${c.framework.jsx?.length} calls=${c.calls?.length} assign=${c.assignments?.length}\n`,
+			);
 		}
 	});
 });

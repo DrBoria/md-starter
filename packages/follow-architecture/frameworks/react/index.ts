@@ -14,12 +14,17 @@
 //             a rule says `gt: 3` or `gt: 10` without any engine change.
 
 import { Node, type JsxAttribute, type JsxElement, type JsxSelfClosingElement, type JsxOpeningElement } from "ts-morph";
-import { SK } from "../../entities/ast/tree";
-import { climbFrom } from "../../entities/ast/climb";
-import { distinctFlat } from "../../utils/distinct";
-import type { LooseNode } from "../../entities/ast/loose";
-import type { Candidate, JsxElementFact, ParameterFact, DescendantFact } from "../../entities/facts";
-import type { FacetContext } from "../facet";
+import { SK } from "@md-code/follow-architecture/entities/ast/tree.js";
+import { climbFrom } from "@md-code/follow-architecture/entities/ast/climb.js";
+import { distinctFlat } from "@md-code/follow-architecture/utils/distinct.js";
+import type { LooseNode } from "@md-code/follow-architecture/entities/ast/loose.js";
+import type {
+	Candidate,
+	JsxElementFact,
+	ParameterFact,
+	DescendantFact,
+} from "@md-code/follow-architecture/entities/facts.js";
+import type { FacetContext } from "@md-code/follow-architecture/frameworks/facet.js";
 
 const id = "react";
 
@@ -27,12 +32,14 @@ const id = "react";
 // function-like node has parameters and a body. Anything TypeScript calls a
 // function answers yes, and nothing here has to be updated when it adds one.
 // The capabilities are probed through the shared optional-shape view.
-const isFunctionLike = (node: LooseNode): boolean => typeof node.getParameters === "function" && typeof node.getBody === "function";
+const isFunctionLike = (node: LooseNode): boolean =>
+	typeof node.getParameters === "function" && typeof node.getBody === "function";
 
 // A CANDIDATE carries facts, not a node: it is read as a function when the facts a
 // function has are there (`parameters`, `returns`), which the AST module records
 // only for function-shaped pieces.
-const isFunctionCandidate = (candidate: Candidate): boolean => Array.isArray(candidate.parameters) && Array.isArray(candidate.returns);
+const isFunctionCandidate = (candidate: Candidate): boolean =>
+	Array.isArray(candidate.parameters) && Array.isArray(candidate.returns);
 
 // Where the code this candidate DECLARES starts rendering. A function is its own
 // renderer, so its start line is the declaration's. A BINDING is judged by the
@@ -44,8 +51,13 @@ const isFunctionCandidate = (candidate: Candidate): boolean => Array.isArray(can
 const RENDER_FUNCTION_KINDS = new Set(["FunctionDeclaration", "FunctionExpression", "ArrowFunction"]);
 const renderStartLine = (candidate: Candidate): number | null => {
 	if (candidate.kind?.own?.is !== "VariableDeclaration") return candidate.lines?.[0] ?? null;
-	const functions = (candidate.kind?.descendants ?? []).filter((descendant) => RENDER_FUNCTION_KINDS.has(String(descendant.is)));
-	const initialization = functions.reduce<DescendantFact | null>((top, descendant) => (top === null || (descendant.depth ?? 0) < (top.depth ?? 0) ? descendant : top), null);
+	const functions = (candidate.kind?.descendants ?? []).filter((descendant) =>
+		RENDER_FUNCTION_KINDS.has(String(descendant.is)),
+	);
+	const initialization = functions.reduce<DescendantFact | null>(
+		(top, descendant) => (top === null || (descendant.depth ?? 0) < (top.depth ?? 0) ? descendant : top),
+		null,
+	);
 
 	return initialization?.line ?? null;
 };
@@ -59,7 +71,8 @@ const nearestFunction = (node: Node): Node | null => {
 };
 
 type JsxElementNode = JsxElement | JsxSelfClosingElement;
-const openingOf = (element: JsxElementNode): JsxOpeningElement | JsxSelfClosingElement => (Node.isJsxElement(element) ? element.getOpeningElement() : element);
+const openingOf = (element: JsxElementNode): JsxOpeningElement | JsxSelfClosingElement =>
+	Node.isJsxElement(element) ? element.getOpeningElement() : element;
 
 const tagOf = (element: JsxElementNode): string | null => {
 	const tag = openingOf(element).getTagNameNode();
@@ -112,7 +125,8 @@ const receivedOf = (candidate: Candidate): string[] => distinctFlat(candidate.pa
 // for both attributes and spreads. The name is ESCAPED: a transient styled prop
 // (`$isError`) is a legal name, and an unescaped `$` is a regex anchor.
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const mentions = (value: string, name: string): boolean => new RegExp(`(^|[^\\w$.])${escapeRegExp(name)}([^\\w$]|$)`).test(value);
+const mentions = (value: string, name: string): boolean =>
+	new RegExp(`(^|[^\\w$.])${escapeRegExp(name)}([^\\w$]|$)`).test(value);
 
 // The received names an element's ATTRIBUTES mention, in attribute order.
 const forwardedByAttributes = (element: JsxElementFact, received: string[]): string[] => {
@@ -153,11 +167,16 @@ const componentTag = (tag: string | null): string | null => (tag && /^[A-Z][\w$]
 // / `memo(Box)` — the tag is the wrapper, the renderable component is its first
 // identifier argument that names a piece in this file. One hop only; anything
 // else is the wrapper itself.
- 
+
 const aliasTargetOf = (sf: NonNullable<FacetContext["sf"]>, tag: string, names: ReadonlySet<string>): string | null => {
-	const initializer = sf.getVariableDeclarations().find((declaration) => declaration.getName() === tag)?.getInitializer();
+	const initializer = sf
+		.getVariableDeclarations()
+		.find((declaration) => declaration.getName() === tag)
+		?.getInitializer();
 	if (!initializer || !Node.isCallExpression(initializer)) return null;
-	const target = initializer.getArguments().find((argument) => Node.isIdentifier(argument) && names.has(argument.getText()));
+	const target = initializer
+		.getArguments()
+		.find((argument) => Node.isIdentifier(argument) && names.has(argument.getText()));
 
 	return target && Node.isIdentifier(target) ? target.getText() : null;
 };
@@ -166,7 +185,11 @@ const aliasTargetOf = (sf: NonNullable<FacetContext["sf"]>, tag: string, names: 
 // module declaring it (null = this file). Imported names resolve through the
 // import map; local components and one-hop wrappers stay in this file. This is
 // the facet's answer — the depth walk itself names no framework.
-const linksOf = (own: JsxElementFact[], ctx: FacetContext, names: ReadonlySet<string>): { name: string; module: string | null }[] => {
+const linksOf = (
+	own: JsxElementFact[],
+	ctx: FacetContext,
+	names: ReadonlySet<string>,
+): { name: string; module: string | null }[] => {
 	const links: { name: string; module: string | null }[] = [];
 	for (const element of own) {
 		const tag = componentTag(element.tag);
@@ -196,7 +219,9 @@ const IDENTIFIER = /[A-Za-z_$][\w$]*/g;
 // one or several (`onClick={busy ? stop : go}`); a name the file does not
 // declare is not one of ours.
 const namesInEvent = (attribute: { name: string; value: string | null }, names: ReadonlySet<string>): string[] =>
-	attribute.value ? [...attribute.value.matchAll(IDENTIFIER)].map((match) => match[0]).filter((name) => names.has(name)) : [];
+	attribute.value
+		? [...attribute.value.matchAll(IDENTIFIER)].map((match) => match[0]).filter((name) => names.has(name))
+		: [];
 
 const handlerNamesOf = (own: JsxElementFact[], names: ReadonlySet<string>): Set<string> => {
 	const handlers = new Set<string>();
@@ -214,10 +239,19 @@ const handlerNamesOf = (own: JsxElementFact[], names: ReadonlySet<string>): Set<
 type OwnedElement = { pos: number; owner: number | null; facts: JsxElementFact };
 
 const elementsOf = (sf: NonNullable<FacetContext["sf"]>): OwnedElement[] => {
-	const elements: JsxElementNode[] = [...sf.getDescendantsOfKind(SK.JsxSelfClosingElement), ...sf.getDescendantsOfKind(SK.JsxElement)];
+	const elements: JsxElementNode[] = [
+		...sf.getDescendantsOfKind(SK.JsxSelfClosingElement),
+		...sf.getDescendantsOfKind(SK.JsxElement),
+	];
 
 	return elements
-		.map((element): OwnedElement => ({ pos: element.getStart(), owner: nearestFunction(element)?.getStartLineNumber() ?? null, facts: elementFacts(element) }))
+		.map(
+			(element): OwnedElement => ({
+				pos: element.getStart(),
+				owner: nearestFunction(element)?.getStartLineNumber() ?? null,
+				facts: elementFacts(element),
+			}),
+		)
 		.filter((entry) => entry.facts.tag)
 		.sort((a, b) => a.pos - b.pos);
 };
@@ -228,7 +262,10 @@ const enrich = (candidates: Candidate[], ctx: FacetContext): Candidate[] => {
 	const elements = elementsOf(sf);
 	const names = new Set(candidates.map((candidate) => candidate.name).filter((name): name is string => Boolean(name)));
 	// A handler is named where the event is wired, once for the whole file.
-	const handlers = handlerNamesOf(elements.map((entry) => entry.facts), names);
+	const handlers = handlerNamesOf(
+		elements.map((entry) => entry.facts),
+		names,
+	);
 
 	for (const candidate of candidates) {
 		if (!isFunctionCandidate(candidate)) continue;
@@ -236,14 +273,23 @@ const enrich = (candidates: Candidate[], ctx: FacetContext): Candidate[] => {
 		const own = elements.filter((entry) => startLine !== null && entry.owner === startLine).map((entry) => entry.facts);
 		const received = receivedOf(candidate);
 
-		candidate.framework = { id, component: own.length > 0, jsx: own, props: received, forwarded: forwardedOf(own, received), links: linksOf(own, ctx, names), handler: candidate.name ? handlers.has(candidate.name) : false };
+		candidate.framework = {
+			id,
+			component: own.length > 0,
+			jsx: own,
+			props: received,
+			forwarded: forwardedOf(own, received),
+			links: linksOf(own, ctx, names),
+			handler: candidate.name ? handlers.has(candidate.name) : false,
+		};
 	}
 
 	return candidates;
 };
 
 // Cheap gate: JSX only exists in these files, so a .ts helper pays nothing.
-const applies = ({ rel, sf }: FacetContext): boolean => /\.(tsx|jsx)$/i.test(String(rel ?? "")) || /<[A-Za-z]/.test(sf?.getFullText() ?? "");
+const applies = ({ rel, sf }: FacetContext): boolean =>
+	/\.(tsx|jsx)$/i.test(String(rel ?? "")) || /<[A-Za-z]/.test(sf?.getFullText() ?? "");
 // React's own spelling of the class attribute.
 const classAttributes = ["className"];
 

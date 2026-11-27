@@ -10,7 +10,8 @@ import styled from "styled-components";
 export const Frame = styled.div`
 	max-width: none;
 	margin: 0 auto;
-	padding: calc(${(p) => p.theme.offsets.section} + ${(p) => p.theme.offsets.elementContent} / 2) ${(p) => p.theme.offsets.section} calc(${(p) => p.theme.offsets.section} * 4);
+	padding: calc(${(p) => p.theme.offsets.section} + ${(p) => p.theme.offsets.elementContent} / 2)
+		${(p) => p.theme.offsets.section} calc(${(p) => p.theme.offsets.section} * 4);
 `;
 
 // The header line: repo name, version badge and the run summary on one baseline.
@@ -20,7 +21,8 @@ export const Head = styled.header`
 	align-items: baseline;
 	gap: ${(p) => p.theme.offsets.betweenElements};
 	padding-bottom: ${(p) => p.theme.offsets.betweenElements};
-	border-bottom: ${(p) => p.theme.border.size} solid ${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted};
+	border-bottom: ${(p) => p.theme.border.size} solid
+		${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted};
 	margin-bottom: ${(p) => p.theme.offsets.section};
 `;
 
@@ -46,10 +48,15 @@ export const TabLink = styled.a<{ $active?: boolean }>`
 	border-radius: ${(p) => p.theme.border.radius};
 	font-size: 13px;
 	font-weight: 600;
-	color: ${(p) => (p.$active ? p.theme.colors.sectionContent : p.theme.colors.status?.dim?.content ?? p.theme.colors.sectionContent)};
+	color: ${(p) =>
+		p.$active ? p.theme.colors.sectionContent : (p.theme.colors.status?.dim?.content ?? p.theme.colors.sectionContent)};
 	background: ${(p) => (p.$active ? p.theme.colors.overlay : "transparent")};
 	border: ${(p) => p.theme.border.size} solid ${(p) => (p.$active ? p.theme.colors.highlighted : "transparent")};
-	&:hover { text-decoration: none; color: ${(p) => p.theme.colors.sectionContent}; }
+
+	&:hover {
+		text-decoration: none;
+		color: ${(p) => p.theme.colors.sectionContent};
+	}
 `;
 
 // The colour legend under the content, separated by a dashed rule.
@@ -59,7 +66,8 @@ export const Legend = styled.div`
 	gap: ${(p) => p.theme.offsets.betweenElements};
 	margin-top: ${(p) => p.theme.offsets.betweenElements};
 	padding-top: ${(p) => p.theme.offsets.betweenElements};
-	border-top: ${(p) => p.theme.border.size} dashed ${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted};
+	border-top: ${(p) => p.theme.border.size} dashed
+		${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted};
 	font-size: 12px;
 	color: ${(p) => p.theme.colors.status?.faint?.content ?? p.theme.colors.sectionContent};
 `;

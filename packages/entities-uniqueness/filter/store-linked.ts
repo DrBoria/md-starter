@@ -21,7 +21,8 @@ const test = (match) => {
 	if (isGenerated(a) && b.storeModel) return "a is the generated type of store model b";
 	if (isGenerated(b) && a.storeModel) return "b is the generated type of store model a";
 	// Two generated types of the same store model.
-	if (isGenerated(a) && isGenerated(b) && a.modelName === b.modelName) return "both are generated types of the same store model";
+	if (isGenerated(a) && isGenerated(b) && a.modelName === b.modelName)
+		return "both are generated types of the same store model";
 
 	return null;
 };

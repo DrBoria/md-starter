@@ -16,9 +16,13 @@ import { main } from "../../main";
 const ARCH = JSON.stringify({
 	nodes: [
 		{ slug: "src", name: "src", children: ["{kebab-case}", "**/*.ts"] },
-		{ slug: "feature", name: "{kebab-case}", parent: "src", children: ["handlers", "registry.ts", "controller.ts", "events", "**/*.ts"] },
-		{ slug: "handlers",
-		entity: "handler", name: "handlers", parent: "feature", children: ["**/*.ts"] },
+		{
+			slug: "feature",
+			name: "{kebab-case}",
+			parent: "src",
+			children: ["handlers", "registry.ts", "controller.ts", "events", "**/*.ts"],
+		},
+		{ slug: "handlers", entity: "handler", name: "handlers", parent: "feature", children: ["**/*.ts"] },
 		{ slug: "events", name: "events", parent: "feature", children: ["**/*.ts"] },
 	],
 	entities: [
@@ -35,9 +39,21 @@ const ARCH = JSON.stringify({
 			},
 			report: { message: "handler `{what}` is outside its handlers folder" },
 		},
-		{ slug: "registry", infer: [{ name: { startsWith: "createRegistry" } }], actions: { declare: { where: ["**/*.ts"] }, export: { where: ["**/*.ts"] } } },
-		{ slug: "event", infer: [{ location: { node: "events" } }], actions: { declare: { where: ["**/*.ts"] }, export: { where: ["**/*.ts"] } } },
-		{ slug: "controller", infer: [{ location: { node: "feature" } }], actions: { declare: { where: ["**/*.ts"] }, export: { where: ["**/*.ts"] } } },
+		{
+			slug: "registry",
+			infer: [{ name: { startsWith: "createRegistry" } }],
+			actions: { declare: { where: ["**/*.ts"] }, export: { where: ["**/*.ts"] } },
+		},
+		{
+			slug: "event",
+			infer: [{ location: { node: "events" } }],
+			actions: { declare: { where: ["**/*.ts"] }, export: { where: ["**/*.ts"] } },
+		},
+		{
+			slug: "controller",
+			infer: [{ location: { node: "feature" } }],
+			actions: { declare: { where: ["**/*.ts"] }, export: { where: ["**/*.ts"] } },
+		},
 	],
 	rules: [],
 });
@@ -51,12 +67,21 @@ beforeAll(() => {
 	fs.mkdirSync(path.join(root, "src", "alpha", "events"), { recursive: true });
 
 	// the handler, and its legitimate importer
-	fs.writeFileSync(path.join(root, "src", "alpha", "handlers", "reveal.ts"), "export const reveal = (state) => { state.x = 1; };\n");
+	fs.writeFileSync(
+		path.join(root, "src", "alpha", "handlers", "reveal.ts"),
+		"export const reveal = (state) => { state.x = 1; };\n",
+	);
 	fs.writeFileSync(path.join(root, "src", "alpha", "registry.ts"), "export const createRegistry = () => 1;\n");
 	// allowed: the registry imports the handler
-	fs.writeFileSync(path.join(root, "src", "alpha", "ok-registry.ts"), 'import { reveal } from "./handlers/reveal";\nexport const createRegistry = () => reveal;\n');
+	fs.writeFileSync(
+		path.join(root, "src", "alpha", "ok-registry.ts"),
+		'import { reveal } from "./handlers/reveal";\nexport const createRegistry = () => reveal;\n',
+	);
 	// forbidden: an event imports the handler directly
-	fs.writeFileSync(path.join(root, "src", "alpha", "events", "bad.ts"), 'import { reveal } from "../handlers/reveal";\nexport const fire = () => reveal;\n');
+	fs.writeFileSync(
+		path.join(root, "src", "alpha", "events", "bad.ts"),
+		'import { reveal } from "../handlers/reveal";\nexport const fire = () => reveal;\n',
+	);
 });
 
 afterAll(() => {

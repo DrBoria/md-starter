@@ -1,5 +1,16 @@
-const reactConfig = require("@md/eslint/next");
-const architectureConfig = require("@md/eslint/architecture");
+// The shared configs are required by path (not the `@md/eslint` package name)
+// so resolution never depends on how pnpm hoists workspace links, and so the
+// devDependency on `@md/eslint` does not close the turbo build graph into a
+// cycle (`@md/eslint` -> `follow-architecture` -> `sections`).
+const reactConfig = require("../eslint/next.js");
+const productsConfig = require("../eslint/products.js");
+// The three uniqueness products run here too (required by path, like the shared
+// configs above): they are what the editor shows, and they are cheap per package —
+// each builds its catalogue once per process and writes it to a package-private
+// path. The architecture rule is NOT wired here: it builds one repo-wide ts-morph
+// state per process, so it runs once, over the whole workspace, from
+// `packages/follow-architecture/eslint.products.config.mjs` (root `lint` /
+// `lint:overview`).
 
 module.exports = [
   ...reactConfig,
@@ -7,11 +18,15 @@ module.exports = [
     // Both build/test configs are outside the typed lint project
     // (`tsconfig.json` excludes them), so they must not be fed to the
     // type-aware parser.
-    ignores: ["vite.config.ts", "vitest.config.ts"],
+    ignores: [
+      "vite.config.ts",
+      "vitest.config.ts",
+      "dist/**",
+      "build/**",
+      "coverage/**",
+      "node_modules/**",
+      "reports/**",
+    ],
   },
-  // The architecture rule reads the repo-root `architecture.yaml` (the rule
-  // walks up from each linted file to find it), so this package is checked
-  // against the same nodes/roles as `packages/styles` — the `sections` node
-  // declares every role its files may hold.
-  ...architectureConfig,
+  ...productsConfig,
 ];

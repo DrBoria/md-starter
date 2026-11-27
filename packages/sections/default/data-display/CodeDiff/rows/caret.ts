@@ -37,7 +37,8 @@ const offsetInRow = (row: HTMLElement, node: Node, offset: number): number | und
 	let total = 0;
 	const walker = document.createTreeWalker(row, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
 		acceptNode: (current: Node): number => {
-			if (current.nodeType === Node.ELEMENT_NODE && (current as Element).hasAttribute("data-plate")) return NodeFilter.FILTER_REJECT;
+			if (current.nodeType === Node.ELEMENT_NODE && (current as Element).hasAttribute("data-plate"))
+				return NodeFilter.FILTER_REJECT;
 			return NodeFilter.FILTER_ACCEPT;
 		},
 	});

@@ -17,17 +17,29 @@ export const Typography = styled.span<{ $ink?: string; $size?: number }>`
 `;
 
 /** Chip surface: a rounded pill whose border/fill invert when it is `on`. */
-export const ChipButton = styled.button<{ $on?: boolean; $padY: number; $padX: number; $radius: number; $lineHeight: number; $edge: string; $ink: string }>`
+export const ChipButton = styled.button<{
+	$on?: boolean;
+	$padY: number;
+	$padX: number;
+	$radius: number;
+	$lineHeight: number;
+	$edge: string;
+	$ink: string;
+}>`
 	padding: ${({ $padY }) => $padY}px ${({ $padX }) => $padX}px;
 	border-radius: ${({ $radius }) => $radius}px;
-	border: ${({ theme }) => theme.border.size} solid ${({ $on, $edge, theme }) => ($on === true ? theme.colors.sectionContent : $edge)};
+	border: ${({ theme }) => theme.border.size} solid
+		${({ $on, $edge, theme }) => ($on === true ? theme.colors.sectionContent : $edge)};
 	background: ${({ $on, theme }) => ($on === true ? theme.colors.overlay : "transparent")};
 	color: ${({ $ink }) => $ink};
 	font-size: ${({ theme }) => theme.font.sizes.small};
 	line-height: ${({ $lineHeight }) => $lineHeight}px;
 	font-family: ${({ theme }) => theme.font.family.text};
 	cursor: pointer;
-	&:hover { border-color: ${({ theme }) => theme.colors.sectionContent}; }
+
+	&:hover {
+		border-color: ${({ theme }) => theme.colors.sectionContent};
+	}
 `;
 
 /** Toolbar strip: the wrapping panel that hosts a row's actions. */
@@ -68,7 +80,14 @@ export const Dot = styled.span<{ $c: string; $size: number; $margin: number }>`
 `;
 
 /** Icon action: the WebStorm-style glyph button that sits inside an element. */
-export const IconButton = styled.button<{ $minWidth: number; $height: number; $padX: number; $fontSize: number; $lineHeight: number; $edge: string }>`
+export const IconButton = styled.button<{
+	$minWidth: number;
+	$height: number;
+	$padX: number;
+	$fontSize: number;
+	$lineHeight: number;
+	$edge: string;
+}>`
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -83,12 +102,26 @@ export const IconButton = styled.button<{ $minWidth: number; $height: number; $p
 	line-height: ${({ $lineHeight }) => $lineHeight};
 	font-family: ${({ theme }) => theme.font.family.text};
 	cursor: pointer;
-	&:hover { background: ${({ $edge }) => $edge}; }
-	&:disabled { ${({ theme }) => theme.effects.interaction.disabled} }
+
+	&:hover {
+		background: ${({ $edge }) => $edge};
+	}
+
+	&:disabled {
+		${({ theme }) => theme.effects.interaction.disabled}
+	}
 `;
 
 /** Text action: a tooltip-only label above an element, faded until hover. */
-export const TextButton = styled.button<{ $opacity: number; $revealed: number; $size: number; $fontSize: number; $lineHeight: number; $edge: string; $ink: string }>`
+export const TextButton = styled.button<{
+	$opacity: number;
+	$revealed: number;
+	$size: number;
+	$fontSize: number;
+	$lineHeight: number;
+	$edge: string;
+	$ink: string;
+}>`
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -105,10 +138,23 @@ export const TextButton = styled.button<{ $opacity: number; $revealed: number; $
 	cursor: pointer;
 	opacity: ${({ $opacity }) => $opacity};
 	transition: opacity ${ATOM.TextButtonFadeMs}ms ease;
+
 	/* The label is tooltip-only: a wide text chip in the gutter would spill
 	   over the code it is supposed to leave alone. */
-	& > span { display: none; }
-	&:hover { color: ${({ theme }) => theme.colors.sectionContent}; background: ${({ $edge }) => $edge}; }
-	[data-actions-host]:hover & { opacity: ${({ $revealed }) => $revealed}; }
-	&:disabled { ${({ theme }) => theme.effects.interaction.disabled} }
+	& > span {
+		display: none;
+	}
+
+	&:hover {
+		color: ${({ theme }) => theme.colors.sectionContent};
+		background: ${({ $edge }) => $edge};
+	}
+
+	[data-actions-host]:hover & {
+		opacity: ${({ $revealed }) => $revealed};
+	}
+
+	&:disabled {
+		${({ theme }) => theme.effects.interaction.disabled}
+	}
 `;

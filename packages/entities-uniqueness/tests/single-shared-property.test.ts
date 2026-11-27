@@ -6,8 +6,20 @@ import { decide, DEFAULT_WEIGHTS, DEFAULT_THRESHOLDS } from "../decision-maker.j
 // `id` in ignoredMembers, the only shared property name is `name` — a single
 // shared name is not enough evidence to call the shapes similar.
 const opts = { ignoredMembers: ["id", "createdAt", "updatedAt", "resourceType"] };
-const chen = { name: "CHEN", properties: [{ name: "id", type: "string" }, { name: "name", type: "string" }] };
-const quest = { name: "QUEST", properties: [{ name: "id", type: "string" }, { name: "name", type: "string" }] };
+const chen = {
+	name: "CHEN",
+	properties: [
+		{ name: "id", type: "string" },
+		{ name: "name", type: "string" },
+	],
+};
+const quest = {
+	name: "QUEST",
+	properties: [
+		{ name: "id", type: "string" },
+		{ name: "name", type: "string" },
+	],
+};
 
 const decidePair = (a: typeof chen, b: typeof chen) => {
 	const signals = matchSignals(a, b, opts);
@@ -31,8 +43,22 @@ describe("single shared property is weak evidence", () => {
 	});
 
 	it("keeps full strength when two or more names are shared", () => {
-		const a = { name: "A", properties: [{ name: "id", type: "string" }, { name: "name", type: "string" }, { name: "email", type: "string" }] };
-		const b = { name: "B", properties: [{ name: "id", type: "string" }, { name: "name", type: "string" }, { name: "email", type: "string" }] };
+		const a = {
+			name: "A",
+			properties: [
+				{ name: "id", type: "string" },
+				{ name: "name", type: "string" },
+				{ name: "email", type: "string" },
+			],
+		};
+		const b = {
+			name: "B",
+			properties: [
+				{ name: "id", type: "string" },
+				{ name: "name", type: "string" },
+				{ name: "email", type: "string" },
+			],
+		};
 		const signals = matchSignals(a, b, opts);
 
 		expect(signals.properties.evidence.inter).toBe(2);
@@ -48,8 +74,20 @@ describe("single shared property is weak evidence", () => {
 // is not discriminating evidence, so it must land far below the extract tier.
 describe("two-field reference shapes are weak evidence (no ignoredMembers)", () => {
 	const emptyOpts = { ignoredMembers: [] };
-	const lab = { name: "transportLabSchema", properties: [{ name: "id", type: "string" }, { name: "name", type: "string" }] };
-	const seed = { name: "SEED_CUSTOMER", properties: [{ name: "id", type: "string" }, { name: "name", type: "string" }] };
+	const lab = {
+		name: "transportLabSchema",
+		properties: [
+			{ name: "id", type: "string" },
+			{ name: "name", type: "string" },
+		],
+	};
+	const seed = {
+		name: "SEED_CUSTOMER",
+		properties: [
+			{ name: "id", type: "string" },
+			{ name: "name", type: "string" },
+		],
+	};
 
 	it("keeps the properties signal weak when the whole shape is two fields", () => {
 		const signals = matchSignals(lab, seed, emptyOpts);
@@ -69,8 +107,22 @@ describe("two-field reference shapes are weak evidence (no ignoredMembers)", () 
 	});
 
 	it("keeps a genuine three-field shape at full strength even with nothing ignored", () => {
-		const a = { name: "A", properties: [{ name: "id", type: "string" }, { name: "name", type: "string" }, { name: "email", type: "string" }] };
-		const b = { name: "B", properties: [{ name: "id", type: "string" }, { name: "name", type: "string" }, { name: "email", type: "string" }] };
+		const a = {
+			name: "A",
+			properties: [
+				{ name: "id", type: "string" },
+				{ name: "name", type: "string" },
+				{ name: "email", type: "string" },
+			],
+		};
+		const b = {
+			name: "B",
+			properties: [
+				{ name: "id", type: "string" },
+				{ name: "name", type: "string" },
+				{ name: "email", type: "string" },
+			],
+		};
 		const signals = matchSignals(a, b, emptyOpts);
 
 		expect(signals.properties.evidence.inter).toBe(3);

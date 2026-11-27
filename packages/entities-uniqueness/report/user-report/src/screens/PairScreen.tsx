@@ -1,10 +1,20 @@
 import { theme } from "@md-code/report-shared/theme";
 import React, { useEffect, useMemo, useState } from "react";
-import { Badge, Empty, Pagination, Panel, PanelHead, SearchBox, Stack, Subtle, Title } from "@md-code/components/report-ui";
+import {
+	Badge,
+	Empty,
+	Pagination,
+	Panel,
+	PanelHead,
+	SearchBox,
+	Stack,
+	Subtle,
+	Title,
+} from "@md-code/components/report-ui";
 import { Layout, List, Item, ItemName, Ellipsis, Nav } from "./PairScreen.styles";
-import { Diff } from "../components/pair";
-import { buildHref } from "../utils/router";
-import { conf, loc, shortPath } from "../utils/format";
+import { Diff } from "@md-code/entities-uniqueness/report/user-report/src/components/pair/index.js";
+import { buildHref } from "@md-code/entities-uniqueness/report/user-report/src/utils/router.js";
+import { conf, loc, shortPath } from "@md-code/entities-uniqueness/report/user-report/src/utils/format.js";
 
 // One pair, full size, WITH A WAY OUT.
 //
@@ -19,7 +29,10 @@ const PAGE_SIZE = 100;
 
 // EVERY finding is openable: a real pair, a cluster's representative pair
 // (`pairId`), or a detail view built from its members / two sides.
-const viewable = (finding) => Boolean(finding.hasPair || finding.pairId || finding.members?.length || finding.left || finding.right || finding.body);
+const viewable = (finding) =>
+	Boolean(
+		finding.hasPair || finding.pairId || finding.members?.length || finding.left || finding.right || finding.body,
+	);
 
 /** One pair at full size: a filterable list of findings beside the current diff. */
 export const PairScreen = ({ data, params }) => {
@@ -37,7 +50,13 @@ export const PairScreen = ({ data, params }) => {
 	// EVERY finding is listed (it must be openable): a real pair or a member /
 	// sides detail view. Only cluster-internal pair views are excluded.
 	const ordered = findings.filter((f) => viewable(f) && !f.clusterPair);
-	const visible = ordered.filter((f) => !filter || f.id.toLowerCase().includes(filter.toLowerCase()) || (f.left?.name ?? "").includes(filter) || (f.right?.name ?? "").includes(filter));
+	const visible = ordered.filter(
+		(f) =>
+			!filter ||
+			f.id.toLowerCase().includes(filter.toLowerCase()) ||
+			(f.left?.name ?? "").includes(filter) ||
+			(f.right?.name ?? "").includes(filter),
+	);
 	const current = findings.find((f) => f.id === params.id) ?? ordered[0] ?? null;
 	const index = current ? visible.findIndex((f) => f.id === current.id) : -1;
 	const prev = index > 0 ? visible[index - 1] : null;
@@ -71,11 +90,18 @@ export const PairScreen = ({ data, params }) => {
 						<Empty>Nothing matches.</Empty>
 					) : (
 						pageRows.map((finding) => (
-							<Item key={finding.id} href={buildHref("pair", { id: finding.id })} $active={current && current.id === finding.id} $color={finding.color}>
+							<Item
+								key={finding.id}
+								href={buildHref("pair", { id: finding.id })}
+								$active={current && current.id === finding.id}
+								$color={finding.color}
+							>
 								<ItemName>
-									<Badge color={finding.color} nowrap>
-										{finding.label.slice(0, 4)}
-									</Badge>
+									{finding.label ? (
+										<Badge color={finding.color} nowrap>
+											{finding.label.slice(0, 4)}
+										</Badge>
+									) : null}
 									<Ellipsis>
 										{finding.left?.name ?? "—"} → {finding.right?.name ?? "—"}
 									</Ellipsis>
@@ -94,9 +120,10 @@ export const PairScreen = ({ data, params }) => {
 						<Panel $accent={current.color}>
 							<PanelHead>
 								<Title>
-									{current.left?.name ?? "—"} <Subtle>vs</Subtle> {current.right?.name ?? (current.members?.length ? `↔ ${current.members.length} members` : "—")}
+									{current.left?.name ?? "—"} <Subtle>vs</Subtle>{" "}
+									{current.right?.name ?? (current.members?.length ? `↔ ${current.members.length} members` : "—")}
 								</Title>
-								<Badge color={current.color}>{current.label}</Badge>
+								{current.label ? <Badge color={current.color}>{current.label}</Badge> : null}
 								{current.severityLabel ? (
 									<Badge color={current.severityColor} nowrap>
 										{current.severityLabel}
@@ -106,9 +133,19 @@ export const PairScreen = ({ data, params }) => {
 									{conf(current.confidence)}
 								</Badge>
 								<Nav>
-									{prev ? <a href={buildHref("pair", { id: prev.id })}>← {prev.left?.name ?? prev.id.slice(0, 12)}</a> : <span style={{ opacity: 0.4 }}>←</span>}
-									{next ? <a href={buildHref("pair", { id: next.id })}>{next.left?.name ?? next.id.slice(0, 12)} →</a> : <span style={{ opacity: 0.4 }}>→</span>}
-									{groupsById.get(current.id) ? <a href={buildHref("groups", { group: groupsById.get(current.id).id })}>group</a> : null}
+									{prev ? (
+										<a href={buildHref("pair", { id: prev.id })}>← {prev.left?.name ?? prev.id.slice(0, 12)}</a>
+									) : (
+										<span style={{ opacity: 0.4 }}>←</span>
+									)}
+									{next ? (
+										<a href={buildHref("pair", { id: next.id })}>{next.left?.name ?? next.id.slice(0, 12)} →</a>
+									) : (
+										<span style={{ opacity: 0.4 }}>→</span>
+									)}
+									{groupsById.get(current.id) ? (
+										<a href={buildHref("groups", { group: groupsById.get(current.id).id })}>group</a>
+									) : null}
 								</Nav>
 							</PanelHead>
 							<div style={{ fontSize: 13, color: theme.color.textDim, marginBottom: 8 }}>{current.message}</div>
@@ -123,10 +160,20 @@ export const PairScreen = ({ data, params }) => {
 							{pairsByFinding.get(current.id) ? (
 								<Diff pair={pairsByFinding.get(current.id)} decision={current.decision} signals={data.signals} />
 							) : (
-								<div style={{ padding: "8px 10px", background: theme.color.panelAlt, border: `1px solid ${theme.color.border}`, borderRadius: theme.radius.sm, fontSize: 12.5, color: theme.color.textDim }}>
+								<div
+									style={{
+										padding: "8px 10px",
+										background: theme.color.panelAlt,
+										border: `1px solid ${theme.color.border}`,
+										borderRadius: theme.radius.sm,
+										fontSize: 12.5,
+										color: theme.color.textDim,
+									}}
+								>
 									{current.dropped ? (
 										<>
-											Filtered out by <strong>{current.dropped.filter ?? "filter"}</strong>: {current.dropped.reason ?? "a filter explained it away"}. The two sides are shown above.
+											Filtered out by <strong>{current.dropped.filter ?? "filter"}</strong>:{" "}
+											{current.dropped.reason ?? "a filter explained it away"}. The two sides are shown above.
 										</>
 									) : current.members?.length ? (
 										<>{current.members.length} member(s) — listed below.</>
@@ -142,8 +189,12 @@ export const PairScreen = ({ data, params }) => {
 									<Title>Members ({current.members.length})</Title>
 								</PanelHead>
 								{current.members.map((member) => (
-									<div key={`${member.path}:${member.line}:${member.name}`} style={{ fontSize: 13, padding: "3px 0", borderBottom: `1px dashed ${theme.color.border}` }}>
-										<strong>{member.name}</strong> <code style={{ color: theme.color.textDim }}>{loc(member)}</code> <Subtle>{conf(member.confidence)}</Subtle>
+									<div
+										key={`${member.path}:${member.line}:${member.name}`}
+										style={{ fontSize: 13, padding: "3px 0", borderBottom: `1px dashed ${theme.color.border}` }}
+									>
+										<strong>{member.name}</strong> <code style={{ color: theme.color.textDim }}>{loc(member)}</code>{" "}
+										<Subtle>{conf(member.confidence)}</Subtle>
 									</div>
 								))}
 							</Panel>

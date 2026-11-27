@@ -23,19 +23,13 @@ export function MilestoneCard({ milestone }: { milestone: OverviewMilestone }) {
 					aria-valuemax={100}
 					className="h-[6px] flex-1 overflow-hidden rounded-full bg-[#e2e8f0]"
 				>
-					<div
-						className="h-[6px] rounded-full bg-[#4f46e5]"
-						style={{ width: `${milestone.percent}%` }}
-					/>
+					<div className="h-[6px] rounded-full bg-[#4f46e5]" style={{ width: `${milestone.percent}%` }} />
 				</div>
 				<span className="text-[11px] font-medium text-[#475569]">{milestone.percent}%</span>
 			</div>
 			<footer className="flex items-center justify-between">
 				<span className="text-[11px] text-[#94a3b8]">Ships {milestone.shipDate}</span>
-				<Link
-					href={`/milestones/${milestone.id}`}
-					className="text-[11px] font-medium text-[#4f46e5] hover:underline"
-				>
+				<Link href={`/milestones/${milestone.id}`} className="text-[11px] font-medium text-[#4f46e5] hover:underline">
 					Details
 				</Link>
 			</footer>

@@ -1,6 +1,7 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
+  "concurrency": "4",
   "globalEnv": [
     "DATABASE_URL",
     "DB_PASSWORD_2",
@@ -16,35 +17,75 @@
   ],
   "tasks": {
     "build": {
-      "dependsOn": [
-        "^build"
-      ],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        ".env*"
-      ],
-      "outputs": [
-        ".next/**",
-        "!.next/cache/**"
-      ]
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
     "lint": {
-      "dependsOn": [
-        "^lint"
+      "dependsOn": ["^build", "^lint"],
+      "outputs": [],
+      "env": ["LINT_PRODUCTS"],
+      "cache": true
+    },
+    "lint:products": {
+      "dependsOn": ["build", "^build"],
+      "inputs": [
+        "$TURBO_ROOT$/packages/**",
+        "$TURBO_ROOT$/apps/**",
+        "$TURBO_ROOT$/architecture.yaml",
+        "$TURBO_ROOT$/pnpm-workspace.yaml",
+        "!$TURBO_ROOT$/packages/**/dist/**",
+        "!$TURBO_ROOT$/packages/**/node_modules/**",
+        "!$TURBO_ROOT$/packages/**/reports/**",
+        "!$TURBO_ROOT$/packages/**/tests/**"
+      ],
+      "outputs": ["$TURBO_ROOT$/reports/*-catalog.json"],
+      "cache": true
+    },
+    "lint:products:overview": {
+      "dependsOn": ["build", "^build"],
+      "inputs": [
+        "$TURBO_ROOT$/packages/**",
+        "$TURBO_ROOT$/apps/**",
+        "$TURBO_ROOT$/architecture.yaml",
+        "$TURBO_ROOT$/pnpm-workspace.yaml",
+        "!$TURBO_ROOT$/packages/**/dist/**",
+        "!$TURBO_ROOT$/packages/**/node_modules/**",
+        "!$TURBO_ROOT$/packages/**/reports/**",
+        "!$TURBO_ROOT$/packages/**/tests/**"
+      ],
+      "outputs": [
+        "$TURBO_ROOT$/reports/utils-overview.html",
+        "$TURBO_ROOT$/reports/entities-overview.html",
+        "$TURBO_ROOT$/reports/component-overview.html",
+        "$TURBO_ROOT$/reports/architecture-overview.html",
+        "$TURBO_ROOT$/reports/*-catalog.json"
+      ],
+      "cache": true
+    },
+    "typecheck": {
+      "dependsOn": ["^build"],
+      "outputs": [],
+      "cache": true
+    },
+    "format:check": {
+      "dependsOn": [],
+      "outputs": [],
+      "cache": true,
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".prettierrc.json",
+        ".prettierignore",
+        "$TURBO_ROOT$/.prettierrc.json",
+        "$TURBO_ROOT$/.prettierignore"
       ]
     },
     "test": {
-      "dependsOn": [
-        "^build"
-      ],
-      "outputs": [
-        "coverage/**"
-      ]
+      "dependsOn": ["build", "^build"],
+      "outputs": ["coverage/**"]
     },
     "lint:fix": {
-      "dependsOn": [
-        "^lint:fix"
-      ]
+      "dependsOn": ["^lint:fix"]
     },
     "start": {
       "cache": true,

@@ -42,14 +42,47 @@ export const Actions = ({ actions, entity, placement, params, emit }: ActionsPro
 				const hover = action.hover ?? action.placement === "above";
 				if ((action.variant ?? (action.placement === "above" ? "text" : "icon")) === "text") {
 					return (
-						<TextButton key={action.id} type="button" $opacity={hover ? REVEAL_HIDDEN : REVEAL_VISIBLE} $revealed={REVEAL_VISIBLE} $size={TEXT_SIZE} $fontSize={CONTROL_FONT_SIZE} $lineHeight={CONTROL_LINE_HEIGHT} $edge={chrome.edge} $ink={chrome.dim} data-action={action.id} title={action.label} disabled={disabled} onClick={(e) => { e.stopPropagation(); run(action); }}>
+						<TextButton
+							key={action.id}
+							type="button"
+							$opacity={hover ? REVEAL_HIDDEN : REVEAL_VISIBLE}
+							$revealed={REVEAL_VISIBLE}
+							$size={TEXT_SIZE}
+							$fontSize={CONTROL_FONT_SIZE}
+							$lineHeight={CONTROL_LINE_HEIGHT}
+							$edge={chrome.edge}
+							$ink={chrome.dim}
+							data-action={action.id}
+							title={action.label}
+							disabled={disabled}
+							onClick={(e) => {
+								e.stopPropagation();
+								run(action);
+							}}
+						>
 							{action.icon ?? action.label.slice(0, 1)}
 							<span>{action.label}</span>
 						</TextButton>
 					);
 				}
 				return (
-					<IconButton key={action.id} type="button" $minWidth={ICON_MIN_WIDTH} $height={CONTROL_HEIGHT} $padX={ICON_PAD_X} $fontSize={CONTROL_FONT_SIZE} $lineHeight={CONTROL_LINE_HEIGHT} $edge={chrome.edge} data-action={action.id} title={action.label} disabled={disabled} onClick={(e) => { e.stopPropagation(); run(action); }}>
+					<IconButton
+						key={action.id}
+						type="button"
+						$minWidth={ICON_MIN_WIDTH}
+						$height={CONTROL_HEIGHT}
+						$padX={ICON_PAD_X}
+						$fontSize={CONTROL_FONT_SIZE}
+						$lineHeight={CONTROL_LINE_HEIGHT}
+						$edge={chrome.edge}
+						data-action={action.id}
+						title={action.label}
+						disabled={disabled}
+						onClick={(e) => {
+							e.stopPropagation();
+							run(action);
+						}}
+					>
 						{action.icon ?? action.label.slice(0, 1)}
 					</IconButton>
 				);

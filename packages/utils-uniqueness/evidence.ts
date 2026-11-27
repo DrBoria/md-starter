@@ -2,36 +2,87 @@
 
 // ── THE FUNCTION DOMAIN'S EVIDENCE TABLES ───────────────────────────────────
 //
-// The ARITHMETIC (clamp, saturate, combine, weighted coverage, runs, mass,
-// display) is generic and lives in `@md-code/utils/evidence`: it knows nothing
-// about ASTs, signatures or control flow, so another domain can run the same
-// maths on its own observations.
+// The ARITHMETIC (clamp, saturate, ratio, weighted coverage, runs, mass,
+// display) is generic and lives in `@md-code/utils`: it knows nothing about
+// ASTs, signatures or control flow, so another domain can run the same maths on
+// its own observations.
 //
 // What stays HERE is the CALIBRATION only this domain can make: how much one
 // shared parameter, one shared node, one shared name is worth when deciding
-// whether two FUNCTIONS are the same. A component domain calibrates DOM nodes.
+// whether two FUNCTIONS are the same, and how fast a run of same-form items
+// stops counting. A component domain calibrates DOM nodes.
 //
-// Re-exported under the same names from the same module, so every existing
-// importer (`matcher/*`, `decision-maker`, `report/*`) keeps working without a
-// path change.
+// The names are the ones this domain always used, so every importer keeps
+// working without a path change; each one is now a thin read of the generic
+// primitive, not a second implementation.
 
-export {
-	clamp01,
-	saturate,
-	coverageScore,
-	combine,
-	meanOf,
-	weighed,
-	percentOf,
-	correspondence,
-	MIN_CORRESPONDENCE,
-	pieceWord,
-	runDiscount,
-	runPieces,
-	effectiveMass,
-	hasEnoughEvidence,
-} from "@md-code/utils/evidence";
-export type { Observation, RunOptions } from "@md-code/utils/evidence";
+import { atLeast, clamp01, ratio, saturate } from "@md-code/utils/math";
+import { combine, effectiveMass as massOf, runDiscount as discountAt, runPieces as piecesOf, weigh } from "@md-code/utils/evidence";
+import type { Observation } from "@md-code/utils/evidence";
+import { percent, shareLabel } from "@md-code/utils/format";
+import { EVIDENCE_LIMITS } from "./constants";
+
+export { clamp01, saturate, combine };
+export type { Observation };
+
+/** The run retention this domain applies when a caller states none. */
+const RUN_DECAY = EVIDENCE_LIMITS.RUN_DECAY;
+
+/** A caller's overrides: either spelling of the same limit. */
+interface RunLimits {
+	readonly RUN_DECAY?: number;
+	readonly runDecay?: number;
+}
+
+/** The retention to use, in the caller's override order. */
+const decayOf = (limits: RunLimits | null | undefined): number =>
+	limits?.RUN_DECAY ?? limits?.runDecay ?? RUN_DECAY;
+
+/** A row's weight with the number of items behind it. */
+interface WeightedRow {
+	readonly confidence: number;
+	readonly count: number;
+}
+
+/** `matched / total` clamped into [0, 1]; 0 when there is nothing to compare. */
+const coverageScore = (matched: number, total: number): number => ratio(matched, total);
+
+/** The same share under the name the AST side uses. */
+const correspondence = (matched: number, total: number): number => ratio(matched, total);
+
+/** Whether the accumulated evidence mass clears a gate. */
+const hasEnoughEvidence = (mass: number, min: number): boolean => atLeast(mass, min);
+
+/** One group's value, weighed by how much that group stands for overall. */
+const weighed = (value: number, weight: number, groups: number): number => weigh(value, weight, groups);
+
+/** A share as the reader sees it: whole below 99, one decimal above it. */
+const percentOf = (value: number): string => percent(value, { cap: 99.9, decimalsFrom: 99 });
+
+/** One item's label: the bare word when the share is whole, else `word · 62%`. */
+const pieceWord = (word: string, matched: number, total: number): string =>
+	shareLabel(word, ratio(matched, total), percentOf);
+
+/** The mean of rows, weighted by how many items each row stands for. */
+const meanOf = (rows: readonly WeightedRow[]): number => {
+	const total = rows.reduce((sum, row) => sum + row.count, 0);
+
+	return total === 0 ? 0 : rows.reduce((sum, row) => sum + row.confidence * row.count, 0) / total;
+};
+
+/** The retention of the `index`-th item of a run. */
+const runDiscount = (index: number, limits?: RunLimits): number => discountAt(index, decayOf(limits));
+
+/** One discounted piece per observation. */
+const runPieces = (observations: readonly Observation[], weight: number, limits?: RunLimits): number[] =>
+	piecesOf(observations, weight, decayOf(limits));
+
+/** The accumulated mass of observations, each run-discounted. */
+const effectiveMass = (observations: readonly Observation[], limits?: RunLimits): number =>
+	massOf(observations, decayOf(limits));
+
+/** A share below this is too thin to call a correspondence. */
+const MIN_CORRESPONDENCE = 0.5;
 
 /**
  * ONE coefficient per group. A row and its group are the SAME arithmetic: a row is
@@ -81,3 +132,17 @@ const RELIABILITY = Object.freeze({
 });
 
 export { RELIABILITY, GROUP_WEIGHT };
+export {
+	coverageScore,
+	correspondence,
+	hasEnoughEvidence,
+	weighed,
+	percentOf,
+	pieceWord,
+	meanOf,
+	runDiscount,
+	runPieces,
+	effectiveMass,
+	MIN_CORRESPONDENCE,
+};
+export type { RunLimits };

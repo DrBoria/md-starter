@@ -9,8 +9,8 @@
 // single-file component and attaches the empty namespace, so rules written
 // against `framework.*` behave predictably until the markup reading lands.
 
-import type { Candidate } from "../../entities/facts";
-import type { FacetContext } from "../facet";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
+import type { FacetContext } from "@md-code/follow-architecture/frameworks/facet.js";
 
 const id = "vue";
 
@@ -23,7 +23,8 @@ const enrich = (candidates: Candidate[]): Candidate[] => {
 };
 
 // A template writes the class list into `class`, like HTML does.
-const applies = ({ rel, text }: FacetContext): boolean => /\.vue$/i.test(String(rel ?? "")) || /<template[\s>]/.test(String(text ?? ""));
+const applies = ({ rel, text }: FacetContext): boolean =>
+	/\.vue$/i.test(String(rel ?? "")) || /<template[\s>]/.test(String(text ?? ""));
 const classAttributes = ["class"];
 
 export { id, applies, classAttributes, enrich };

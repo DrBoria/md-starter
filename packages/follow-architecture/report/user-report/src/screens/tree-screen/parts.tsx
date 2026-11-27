@@ -6,22 +6,24 @@
 
 import React from "react";
 import styled from "styled-components";
-import { Badge, Subtle } from "../../components/ui";
+import { Badge, Subtle } from "@md-code/follow-architecture/report/user-report/src/components/ui.js";
 import { CodeView } from "@md-code/components/code-view";
-import { highlight } from "../../highlight";
-import { GraphView } from "../../components/GraphView";
-import { categoryColor } from "../../theme";
-import { navigate } from "../../utils/router";
-import type { NodeSummary, EntitySummary } from "../../../../../entities/overview/summaries";
-import type { EnrichedFinding } from "../../../../../entities/overview/finding";
-import type { AccessEdge } from "../../../../../entities/overview/graph";
+import { highlight } from "@md-code/follow-architecture/report/user-report/src/highlight.js";
+import { GraphView } from "@md-code/follow-architecture/report/user-report/src/components/GraphView.js";
+import { categoryColor } from "@md-code/follow-architecture/report/user-report/src/theme.js";
+import { navigate } from "@md-code/follow-architecture/report/user-report/src/utils/router.js";
+import type { NodeSummary, EntitySummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding.js";
+import type { AccessEdge } from "@md-code/follow-architecture/entities/overview/graph.js";
 
 const Layout = styled.div`
 	display: grid;
 	grid-template-columns: minmax(0, 1.1fr) minmax(340px, 1fr);
 	gap: 16px;
 	align-items: start;
-	@media (max-width: 900px) { grid-template-columns: 1fr; }
+	@media (max-width: 900px) {
+		grid-template-columns: 1fr;
+	}
 `;
 
 const TreeBox = styled.div`
@@ -63,7 +65,9 @@ const FindingRow = styled.button<{ $color: string }>`
 	padding: 3px 0 3px 8px;
 	cursor: pointer;
 	color: ${(p) => p.theme.color.text};
-	&:hover { background: rgba(255, 255, 255, 0.04); }
+	&:hover {
+		background: rgba(255, 255, 255, 0.04);
+	}
 `;
 
 const FileLink = styled.span`
@@ -94,11 +98,20 @@ const KindButton = styled.button<{ $active?: boolean; $color?: string }>`
 	color: ${(p) => p.$color ?? p.theme.color.text};
 	background: ${(p) => (p.$active ? `${p.$color}2e` : `${p.$color}14`)};
 	border: 1px solid ${(p) => (p.$active ? `${p.$color}cc` : `${p.$color}55`)};
-	&:hover { border-color: ${(p) => p.$color}; background: ${(p) => `${p.$color}24`}; }
+	&:hover {
+		border-color: ${(p) => p.$color};
+		background: ${(p) => `${p.$color}24`};
+	}
 `;
 
 // The entities that may live here, plus the closed-folder flag.
-const EntitiesSection = ({ node, nodeEntities }: { node: NodeSummary; nodeEntities: readonly EntitySummary[] }): React.JSX.Element => (
+const EntitiesSection = ({
+	node,
+	nodeEntities,
+}: {
+	node: NodeSummary;
+	nodeEntities: readonly EntitySummary[];
+}): React.JSX.Element => (
 	<Section>
 		<Label>code that may live here</Label>
 		<div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
@@ -143,10 +156,14 @@ const LocalGraphSection = (ask: LocalGraphAsk): React.JSX.Element => {
 							</KindButton>
 						))}
 					</FilterBar>
-									<GraphView scene={{ nodes: localNodes, edges: shownEdges, kindColors: colors, focus: node.slug, height: 220 }} />
+					<GraphView
+						scene={{ nodes: localNodes, edges: shownEdges, kindColors: colors, focus: node.slug, height: 220 }}
+					/>
 				</>
 			) : (
-				<Subtle>no action names this folder — nothing is imported or used in it, and it imports or uses nothing.</Subtle>
+				<Subtle>
+					no action names this folder — nothing is imported or used in it, and it imports or uses nothing.
+				</Subtle>
 			)}
 		</Section>
 	);
@@ -183,5 +200,15 @@ const SampleSection = ({ node }: { node: NodeSummary }): React.JSX.Element | nul
 	);
 };
 
-export { Layout, TreeBox, Section, Label, PathLine, EntitiesSection, LocalGraphSection, FindingsSection, SampleSection };
+export {
+	Layout,
+	TreeBox,
+	Section,
+	Label,
+	PathLine,
+	EntitiesSection,
+	LocalGraphSection,
+	FindingsSection,
+	SampleSection,
+};
 export type { LocalGraphAsk };

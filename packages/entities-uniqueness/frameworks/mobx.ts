@@ -14,19 +14,19 @@
 
 import * as mobx from "mobx";
 import { SyntaxKind } from "ts-morph";
-import { objectLiteralMembers } from "../normalizer/index.js";
-import { buildTree } from "../normalizer/value-tree.js";
+import { objectLiteralMembers } from "@md-code/entities-uniqueness/normalizer/index.js";
+import { buildTree } from "@md-code/entities-uniqueness/normalizer/value-tree.js";
 
 // Store builders: mobx exports whose name is a builder that takes an object
 // literal (makeAutoObservable, makeObservable, observable, observableShallow,
 // extendObservable, ...). Derived from the package so renames/additions are
 // picked up automatically.
 const STORE_CALLS = new Set(
-  Object.keys(mobx).filter((k) => /^(makeAutoObservable|makeObservable|observable\w*|extendObservable)$/.test(k))
+	Object.keys(mobx).filter((k) => /^(makeAutoObservable|makeObservable|observable\w*|extendObservable)$/.test(k)),
 );
 
 const detect = (text) =>
-  /from\s*["']mobx["']/.test(text) || [...STORE_CALLS].some((name) => new RegExp(`\\b${name}\\s*\\(`).test(text));
+	/from\s*["']mobx["']/.test(text) || [...STORE_CALLS].some((name) => new RegExp(`\\b${name}\\s*\\(`).test(text));
 
 // Find every `name = makeAutoObservable({ ... })` binding in the file.
 const findStores = (sourceFile) => {

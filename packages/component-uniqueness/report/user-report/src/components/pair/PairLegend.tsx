@@ -1,8 +1,8 @@
 "use strict";
 
 import React from "react";
-import { signalOf } from "../../../../vocabulary/labels";
-import { percentOf } from "../../../../evidence";
+import { signalOf } from "@md-code/component-uniqueness/report/vocabulary/labels.js";
+import { percentOf } from "@md-code/component-uniqueness/report/evidence.js";
 import { pairTheme } from "@md-code/report-shared/pair-theme";
 import { Legend, Dot } from "./PairLegend.styles";
 
@@ -18,7 +18,8 @@ export const PairLegend = ({ mode, pair, decision }) => {
 	return (
 		<Legend>
 			<span>
-				<Dot $c={pairTheme.band.same} /> red = correspondence · no % = 100% duplicate · with % = a partial duplicate at that percent
+				<Dot $c={pairTheme.band.same} /> red = correspondence · no % = 100% duplicate · with % = a partial duplicate at
+				that percent
 			</span>
 			<span>
 				<Dot $c={pairTheme.band.diff} /> green = a member on one side only (100% unique) — same arc into an empty line
@@ -27,7 +28,8 @@ export const PairLegend = ({ mode, pair, decision }) => {
 			<span>no ribbon = nothing compared here</span>
 			{signal ? (
 				<span style={{ marginLeft: "auto", color: pairTheme.chrome.faint }}>
-					{group.label} {percentOf(signal.score)}% × {signal.weight.toFixed(2)} = {(signal.score * signal.weight).toFixed(2)}
+					{group.label} {percentOf(signal.score)}% × {signal.weight.toFixed(2)} ={" "}
+					{(signal.score * signal.weight).toFixed(2)}
 				</span>
 			) : null}
 		</Legend>

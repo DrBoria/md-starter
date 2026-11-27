@@ -6,7 +6,7 @@
 import { describe, TYPES } from "./decision-maker";
 import * as ids from "./vocabulary/ids";
 import * as wrongAction from "./types/wrongAction";
-import type { FieldValue } from "../../utils/field";
+import type { FieldValue } from "@md-code/follow-architecture/utils/field.js";
 
 // A relation verdict token, and the free-form scope a finding is rendered in.
 type Token = { code?: string };

@@ -5,12 +5,12 @@
 // judgment of ONE edge lives in `relations-edge`; the accessor-import check
 // in `relations-access`; the group's sentence in `relations-group`.
 
-import { FACT_KINDS, EDGE_FACTS, declaredActions, type Edge } from "../../entities/kinds";
-import { admitsWhenNoneReject } from "../../utils/gate";
-import { judgedItems } from "../../utils/judged";
-import { accumulateByKey } from "../../utils/accumulate";
-import type { Arch, ActionDef } from "../../entities/architecture";
-import type { FileContext } from "../../entities/context";
+import { FACT_KINDS, EDGE_FACTS, declaredActions, type Edge } from "@md-code/follow-architecture/entities/kinds.js";
+import { admitsWhenNoneReject } from "@md-code/follow-architecture/utils/gate.js";
+import { judgedItems } from "@md-code/follow-architecture/utils/judged.js";
+import { accumulateByKey } from "@md-code/follow-architecture/utils/accumulate.js";
+import type { Arch, ActionDef } from "@md-code/follow-architecture/entities/architecture.js";
+import type { FileContext } from "@md-code/follow-architecture/entities/context.js";
 import type { Violation } from "./violation";
 import { judgeEdge, joinGroup } from "./relations-edge";
 import { checkAccessorImports } from "./relations-access";
@@ -39,7 +39,11 @@ const uniqueEdges = (kind: string, edges: Edge[]): Edge[] => {
 // every `styled.div` and every `useState` as a forbidden relation. The verdicts
 // are the shared gate: an edge is judged when none of the skips fires.
 const judgedEdge = (edge: Edge, fileEntities: readonly string[]): boolean =>
-	admitsWhenNoneReject(edge, [(e) => e.external, (e) => Boolean(e.piece) && !e.entity, (e) => !e.piece && !fileEntities.length]);
+	admitsWhenNoneReject(edge, [
+		(e) => e.external,
+		(e) => Boolean(e.piece) && !e.entity,
+		(e) => !e.piece && !fileEntities.length,
+	]);
 
 // The edges of one fact kind that the closed-world rule owns (not a library's,
 // not an unclassified piece's, not a entityless file's) — the ones it judges.
@@ -54,12 +58,20 @@ const ownedEdges = (kind: string, ctx: FileContext): Edge[] => {
 // One kind's refusals → groups. The judge-and-keep walk is the shared
 // `judgedItems` core; the keyed merge is the shared `accumulateByKey` core.
 // Returns whether any edge of this kind was owned (passed the skips).
-const collectKind = (kind: string, actionDecls: Map<string, ActionDef>, jctx: { ctx: FileContext; arch: Arch; groups: Map<string, RelationGroup> }): boolean => {
+const collectKind = (
+	kind: string,
+	actionDecls: Map<string, ActionDef>,
+	jctx: { ctx: FileContext; arch: Arch; groups: Map<string, RelationGroup> },
+): boolean => {
 	const { ctx, arch, groups } = jctx;
 	const fileEntities = ctx.facts?.entities ?? [];
 	const edges = ownedEdges(kind, ctx);
 	const judgments = judgedItems(edges, (e) => judgeEdge(e, { ctx, arch, kind, actionDecls, fileEntities }));
-	accumulateByKey(judgments.map(({ item, verdict }) => ({ key: verdict.key, item, bucket: verdict.group })), groups, joinGroup);
+	accumulateByKey(
+		judgments.map(({ item, verdict }) => ({ key: verdict.key, item, bucket: verdict.group })),
+		groups,
+		joinGroup,
+	);
 
 	return edges.length > 0;
 };
@@ -69,7 +81,12 @@ const collectKind = (kind: string, actionDecls: Map<string, ActionDef>, jctx: { 
 // owned edge (the emitter keeps one finding per decision, so the repeated
 // identical violations collapsed to one) — so it is asked once, and only when
 // some edge was owned, exactly the original's condition.
-const collectRefusals = (ctx: FileContext, arch: Arch, declared: Map<string, Map<string, ActionDef>>, violations: Violation[]): Map<string, RelationGroup> => {
+const collectRefusals = (
+	ctx: FileContext,
+	arch: Arch,
+	declared: Map<string, Map<string, ActionDef>>,
+	violations: Violation[],
+): Map<string, RelationGroup> => {
 	const groups = new Map<string, RelationGroup>();
 	let anyOwned = false;
 	for (const kind of FACT_KINDS) {

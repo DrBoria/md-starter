@@ -6,9 +6,9 @@ import { unknownEntity } from "./representation/unknownEntity";
 import { wrongAction } from "./representation/wrongAction";
 import { wrongPlacement } from "./representation/wrongPlacement";
 import type { Representation, Scene, Built, ProblemEdge, Mark, PlaceBox } from "./representation/contract";
-import type { Story } from "../../../../entities/story";
-import type { EnrichedFinding } from "../../../../entities/overview/finding";
-import type { NodeSummary } from "../../../../entities/overview/summaries";
+import type { Story } from "@md-code/follow-architecture/entities/story.js";
+import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding.js";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
 
 const REPRESENTATIONS: Representation[] = [wrongAction, wrongPlacement, unknownEntity, fileContents];
 
@@ -33,7 +33,12 @@ const viewBoxes = (nodes: readonly NodeSummary[], built: Built, wanted: Readonly
 
 // The slugs the picture needs: the ones it asked for, the ones its arrows
 // touch, the ones it marked — and the owner when nothing else is named.
-const wantedSlugs = (built: Built, edges: readonly ProblemEdge[], marks: Record<string, Mark>, finding: EnrichedFinding): Set<string> => {
+const wantedSlugs = (
+	built: Built,
+	edges: readonly ProblemEdge[],
+	marks: Record<string, Mark>,
+	finding: EnrichedFinding,
+): Set<string> => {
 	const wanted = new Set([...(built.only ?? []), ...edges.flatMap((e) => [e.from, e.to]), ...Object.keys(marks)]);
 	if (!wanted.size && finding?.ownerNode) wanted.add(finding.ownerNode);
 	return wanted;

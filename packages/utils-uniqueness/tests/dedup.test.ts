@@ -5,7 +5,14 @@ const require = createRequire(import.meta.url);
 const { dedupPairs, capSimilarFanout } = require("../dist/main.js");
 
 // A match record as produced by matchPairs: { app, canon, decision, tier, reason }.
-const match = (appPath: string, appName: string, canonPath: string, canonName: string, confidence: number, tier = "error") => ({
+const match = (
+	appPath: string,
+	appName: string,
+	canonPath: string,
+	canonName: string,
+	confidence: number,
+	tier = "error",
+) => ({
 	app: { path: appPath, name: appName },
 	canon: { path: canonPath, name: canonName },
 	decision: { confidence, tier, reason: `confidence ${confidence.toFixed(2)}` },

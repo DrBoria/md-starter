@@ -81,16 +81,27 @@ export const unionNatural = (a: RibbonNatural, b: RibbonNatural): RibbonNatural 
 	const bottom = Math.max(a.bottom, b.bottom);
 	const realTop = spans.length === 0 ? top : Math.min(...spans.map((span) => span.top));
 	const realBottom = spans.length === 0 ? bottom : Math.max(...spans.map((span) => span.bottom));
-	return { center: (realTop + realBottom) / 2, hug: Math.min(a.hug, b.hug), top, bottom, thickness: Math.max(realBottom - realTop, 0), spans };
+	return {
+		center: (realTop + realBottom) / 2,
+		hug: Math.min(a.hug, b.hug),
+		top,
+		bottom,
+		thickness: Math.max(realBottom - realTop, 0),
+		spans,
+	};
 };
 
 /** Rows left uncovered between `above` (a bottom) and `below` (a top). */
-const uncoveredRows = (above: number, below: number, rowHeight: number): number => Math.max(0, Math.round((below - above) / Math.max(rowHeight, 1)));
+const uncoveredRows = (above: number, below: number, rowHeight: number): number =>
+	Math.max(0, Math.round((below - above) / Math.max(rowHeight, 1)));
 
 /** Rows the folds hide BEYOND the one row each button occupies, for folds
  *  lying wholly inside the gap `[above, below]`. */
 const foldedRows = (folds: readonly GroupingFold[], above: number, below: number): number =>
-	folds.reduce((sum, fold) => (fold.top >= above && fold.bottom <= below ? sum + Math.max(0, Math.round(fold.count) - 1) : sum), 0);
+	folds.reduce(
+		(sum, fold) => (fold.top >= above && fold.bottom <= below ? sum + Math.max(0, Math.round(fold.count) - 1) : sum),
+		0,
+	);
 
 /** The walls of one corridor: every unit's wall index, plus each wall's real
  *  vertical extent. Both come from ONE walk, so the indices and the bounds can
@@ -104,13 +115,18 @@ interface Walls {
  *  with no real interval (nothing measurable) gets no wall at all. */
 const wallsOf = (ctx: GroupingContext): Walls => {
 	const ordered = [...ctx.intervals].sort((a, b) => a.top - b.top || a.bottom - b.bottom || a.at - b.at);
-	const folds = [...new Set(ctx.intervals.map((interval) => interval.column))].flatMap((column) => [...ctx.foldsOf(column)]);
+	const folds = [...new Set(ctx.intervals.map((interval) => interval.column))].flatMap((column) => [
+		...ctx.foldsOf(column),
+	]);
 	const wallOf = new Map<number, number>();
 	const bounds: WallBounds[] = [];
 	let wall = -1;
 	let wallBottom = 0;
 	for (const interval of ordered) {
-		const breaks = wall < 0 || uncoveredRows(wallBottom, interval.top, ctx.rowHeight) + foldedRows(folds, wallBottom, interval.top) >= RIBBON.WallGapRows;
+		const breaks =
+			wall < 0 ||
+			uncoveredRows(wallBottom, interval.top, ctx.rowHeight) + foldedRows(folds, wallBottom, interval.top) >=
+				RIBBON.WallGapRows;
 		const current = bounds[wall];
 		if (breaks || current === undefined) {
 			wall += 1;
@@ -156,9 +172,17 @@ export const groupBlocks = (ordered: readonly GroupingLane[], ctx: GroupingConte
 			existing.firstAt = Math.min(existing.firstAt, lane.at);
 			continue;
 		}
-		const draft: DraftBlock = { lanes: [lane], natural: lane.natural, wall: wall ?? RIBBON.NoWall, firstTop: lane.natural.top, firstAt: lane.at };
+		const draft: DraftBlock = {
+			lanes: [lane],
+			natural: lane.natural,
+			wall: wall ?? RIBBON.NoWall,
+			firstTop: lane.natural.top,
+			firstAt: lane.at,
+		};
 		drafts.push(draft);
 		if (verdict !== null) byVerdict.set(verdict, draft);
 	}
-	return drafts.sort((a, b) => a.firstTop - b.firstTop || a.firstAt - b.firstAt).map((draft) => ({ lanes: draft.lanes, natural: draft.natural, wall: draft.wall }));
+	return drafts
+		.sort((a, b) => a.firstTop - b.firstTop || a.firstAt - b.firstAt)
+		.map((draft) => ({ lanes: draft.lanes, natural: draft.natural, wall: draft.wall }));
 };

@@ -1,6 +1,16 @@
 import React from "react";
 
-const VitalsTrendPanel = ({ label, onExport, readings, onShare }: { label: string; onExport: () => void; readings: { label: string; value: string }[]; onShare: () => void }) => {
+const VitalsTrendPanel = ({
+	label,
+	onExport,
+	readings,
+	onShare,
+}: {
+	label: string;
+	onExport: () => void;
+	readings: { label: string; value: string }[];
+	onShare: () => void;
+}) => {
 	return (
 		<section className="flex flex-col rounded-lg border border-gray-200 bg-white">
 			<header className="flex items-center justify-between border-b border-gray-100 px-4 py-3">

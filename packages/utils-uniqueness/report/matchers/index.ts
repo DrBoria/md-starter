@@ -17,7 +17,7 @@
 // Node (the report is generated before the page exists), while the graph is
 // bundled for the browser through `src/components/matchers/index.js`.
 
-import { SIGNAL, SIGNAL_ORDER } from "../../constants";
+import { SIGNAL, SIGNAL_ORDER } from "@md-code/utils-uniqueness/constants.js";
 import * as signatureModel from "./signature/model";
 import * as signatureText from "./signature/text";
 import * as structureModel from "./structure/model";

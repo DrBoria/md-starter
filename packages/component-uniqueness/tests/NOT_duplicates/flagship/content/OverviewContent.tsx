@@ -19,11 +19,7 @@ export function OverviewContent({
 	return (
 		<div className="mx-auto flex w-full max-w-[1120px] flex-1 gap-[24px] px-[24px] py-[24px]">
 			<OverviewMain onNewTask={onNewTask} onToggleTask={onToggleTask} />
-			<OverviewAside
-				inviteEmail={inviteEmail}
-				onInviteEmailChange={onInviteEmailChange}
-				onInvite={onInvite}
-			/>
+			<OverviewAside inviteEmail={inviteEmail} onInviteEmailChange={onInviteEmailChange} onInvite={onInvite} />
 		</div>
 	);
 }

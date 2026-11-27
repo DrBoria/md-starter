@@ -11,7 +11,8 @@ export const reverseWord = (s: string): string => {
 // Same 1-arg string shape as `slugify`, but it counts words instead of
 // producing a slug.
 export const wordCount = (s: string): number =>
-	s.trim()
+	s
+		.trim()
 		.split(/\s+/)
 		.filter((w) => w.length > 0).length;
 

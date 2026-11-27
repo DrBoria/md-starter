@@ -16,7 +16,7 @@ import * as path from "node:path";
 
 import { notice } from "./notices";
 import { render } from "./errorTypes/codes";
-import { CODE, WARN_PREFIX } from "../constants";
+import { CODE, WARN_PREFIX } from "@md-code/entities-uniqueness/constants.js";
 
 class ReportedError extends Error {
 	reported: boolean;
@@ -54,16 +54,26 @@ const crash = (error) => {
 	return render(CODE.Crash, { detail });
 };
 
+// Replace a file in ONE step: a sibling `<file>.<pid>.tmp` first, then rename.
+// A reader in another process (the editor lints while the CLI writes) therefore
+// sees either the old document or the new one, never a truncated prefix — the
+// failure mode of a bare `writeFileSync`, which empties the file before filling it.
+const writeAtomic = (absPath, text) => {
+	const tmp = `${absPath}.${process.pid}.tmp`;
+	fs.writeFileSync(tmp, text, "utf8");
+	fs.renameSync(tmp, absPath);
+};
+
 // Write a text artifact (catalog, markdown report) and say so in one line.
 // A path that cannot be written is a crash, not a notice: the caller asked for
 // a file and the file is the result.
 const writeText = (absPath, text) => {
 	fs.mkdirSync(path.dirname(absPath), { recursive: true });
-	fs.writeFileSync(absPath, text, "utf8");
+	writeAtomic(absPath, text);
 
 	return { path: absPath, bytes: Buffer.byteLength(text, "utf8") };
 };
 
 const kb = (bytes) => `${Math.round(bytes / 1024)} kB`;
 
-export {  ReportedError, say, warn, fail, crash, writeText, setQuiet, kb  };
+export { ReportedError, say, warn, fail, crash, writeText, writeAtomic, setQuiet, kb };

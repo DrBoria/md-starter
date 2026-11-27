@@ -1,11 +1,11 @@
-// Generic evidence arithmetic — the maths any pair comparison runs on.
+// Evidence arithmetic — what any sequence of observed items can be reduced to.
 //
-// This module knows NOTHING about a particular domain or about thresholds: it
-// turns matched observations into confidence and into evidence MASS. Domain
-// packages keep their own reliability tables, gate limits and wording.
+// This module knows NOTHING about a particular domain and carries NO default:
+// every decay comes from the caller. What is left here is the shape of one
+// observation plus the arithmetic that turns a list of them into a number.
 
-export type { Observation, RunOptions, MassOptions, WeightedRow } from "./types.js";
-export { clamp01, saturate, combine, coverageScore, meanOf, weighed } from "./accumulate.js";
-export { DEFAULT_RUN_DECAY, runDiscount, runPieces } from "./runs.js";
-export { effectiveMass, hasEnoughEvidence } from "./mass.js";
-export { percentOf, correspondence, MIN_CORRESPONDENCE, pieceWord } from "./display.js";
+export type { Observation } from "./types.js";
+export { combine } from "./combine.js";
+export { weigh } from "./weigh.js";
+export { runIndices, runDiscount, runPieces } from "./runs.js";
+export { effectiveMass } from "./mass.js";

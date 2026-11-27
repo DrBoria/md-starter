@@ -13,12 +13,12 @@
 // read from may also carry `arch` (a built model with compiled regexes), so the
 // scope is typed apart from the values.
 
-import { compilePattern } from "../utils/pattern";
-import * as configError from "../report/configErrors";
+import { compilePattern } from "@md-code/follow-architecture/utils/pattern.js";
+import * as configError from "@md-code/follow-architecture/report/configErrors.js";
 import { matchesLocation } from "./location";
-import { fieldOf, isObj, isList, isRecordValue, type FieldValue } from "../utils/field";
-import { readWhen } from "../utils/read-when";
-import { recordWithout } from "../utils/record";
+import { fieldOf, isObj, isList, isRecordValue, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import { readWhen } from "@md-code/follow-architecture/utils/read-when.js";
+import { recordWithout } from "@md-code/follow-architecture/utils/record.js";
 import type { QueryFilter, QueryScope, ScopeValue } from "./architecture";
 
 // A record view of a value (never an array): used where a key would otherwise
@@ -28,9 +28,11 @@ const objOf = (v: FieldValue): { readonly [key: string]: FieldValue } | null => 
 
 // A plain-data record or an `arch`-carrying scope: anything object-shaped.
 type ScopeRecord = { readonly [key: string]: ScopeValue };
-const isScopeRecord = (scope: QueryScope): scope is ScopeRecord => scope !== null && scope !== undefined && typeof scope === "object" && !Array.isArray(scope);
+const isScopeRecord = (scope: QueryScope): scope is ScopeRecord =>
+	scope !== null && scope !== undefined && typeof scope === "object" && !Array.isArray(scope);
 
-const isArchLike = (v: ScopeValue): boolean => v != null && typeof v === "object" && !Array.isArray(v) && "nodes" in v && "entities" in v;
+const isArchLike = (v: ScopeValue): boolean =>
+	v != null && typeof v === "object" && !Array.isArray(v) && "nodes" in v && "entities" in v;
 // A scope entry that is plain data (everything except `arch`).
 const isFieldValue = (v: ScopeValue): v is FieldValue => !isArchLike(v);
 
@@ -60,10 +62,32 @@ const COMPOSITION_OPS = new Set(["and", "or", "xor", "not"]);
 // Every operator the engine knows. A filter key that is not an operator is a
 // field of the item.
 const KNOWN_OPS = new Set([
-	"equals", "not", "lt", "lte", "gt", "gte", "in", "notIn",
-	"contains", "startsWith", "endsWith", "isSet", "matches",
-	"length", "at", "every", "any", "none", "where", "unique", "or", "and", "xor", "not",
-	"isNull", "isEmpty",
+	"equals",
+	"not",
+	"lt",
+	"lte",
+	"gt",
+	"gte",
+	"in",
+	"notIn",
+	"contains",
+	"startsWith",
+	"endsWith",
+	"isSet",
+	"matches",
+	"length",
+	"at",
+	"every",
+	"any",
+	"none",
+	"where",
+	"unique",
+	"or",
+	"and",
+	"xor",
+	"not",
+	"isNull",
+	"isEmpty",
 	"location",
 ]);
 
@@ -206,7 +230,8 @@ const hitOf = <T extends FieldValue>(list: readonly T[], sub: FieldValue, scope:
 };
 
 // `Array.prototype.at` semantics: `-1` is the last element, `-2` the one before.
-const elementAt = (list: readonly FieldValue[], index: number): FieldValue => (index < 0 ? list[list.length + index] : list[index]);
+const elementAt = (list: readonly FieldValue[], index: number): FieldValue =>
+	index < 0 ? list[list.length + index] : list[index];
 
 // The `at` entry's element filter: everything except the `index` key — the
 // shared record-minus-keys walk.
@@ -283,7 +308,8 @@ const matchFilter = (item: FieldValue, filter: QueryFilter, scope: QueryScope): 
 
 // `matches` — single filter against a value. When no explicit scope is given,
 // the value itself is the scope, so `$refs` resolve against the item.
-const matches = (value: FieldValue, filter: QueryFilter, scope: QueryScope | null = null): boolean => matchFilter(value, filter, scope ?? value);
+const matches = (value: FieldValue, filter: QueryFilter, scope: QueryScope | null = null): boolean =>
+	matchFilter(value, filter, scope ?? value);
 
 // `passes` — AND-list of filters, all must pass against the same value.
 const passes = (value: FieldValue, filters: QueryFilter, scope: QueryScope = null): boolean => {

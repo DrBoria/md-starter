@@ -46,4 +46,4 @@ const extractEnum = (node, { name, exported, sourceFile }) => {
 	};
 };
 
-export {  extractEnum  };
+export { extractEnum };

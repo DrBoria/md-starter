@@ -14,6 +14,12 @@ import { admitsWhenNoneReject } from "./gate";
 // the haystack does not contain it. Spelling the empty case as its own `!n`
 // refusal would invert it — the refusal fires first and the list empties.
 const matchesText = (haystack: string | null | undefined, needle: string): boolean =>
-	admitsWhenNoneReject(needle, [(n) => Boolean(n) && !String(haystack ?? "").toLowerCase().includes(n.toLowerCase())]);
+	admitsWhenNoneReject(needle, [
+		(n) =>
+			Boolean(n) &&
+			!String(haystack ?? "")
+				.toLowerCase()
+				.includes(n.toLowerCase()),
+	]);
 
 export { matchesText };

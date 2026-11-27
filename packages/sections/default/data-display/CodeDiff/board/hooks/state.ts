@@ -22,7 +22,11 @@ export interface BoardStateApi {
 /** A stable key for a row reference (column + row id). */
 export const rowKey = (ref: RowRef): string => `${ref.column}::${String(ref.row)}`;
 
-export const useBoardState = (controlled: Partial<BoardState> | undefined, initialReveal: boolean, emit: Emitter["emit"]): BoardStateApi => {
+export const useBoardState = (
+	controlled: Partial<BoardState> | undefined,
+	initialReveal: boolean,
+	emit: Emitter["emit"],
+): BoardStateApi => {
 	const [internal, setInternal] = useState<BoardState>({ ...initialState, revealed: initialReveal });
 	const state = useMemo<BoardState>(() => ({ ...internal, ...(controlled ?? {}) }), [internal, controlled]);
 

@@ -85,5 +85,11 @@ export const Head = styled.div`
 	font-family: ${pairTheme.font.sans};
 	font-size: 11px;
 	color: ${pairTheme.chrome.dim};
-	& > div { padding: 4px 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	& > div {
+		padding: 4px 6px;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
 `;

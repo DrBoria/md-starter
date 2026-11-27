@@ -8,9 +8,15 @@
 import { Node } from "ts-morph";
 import { expressionValue } from "./index";
 import { firstReturnExpression } from "./block";
-import { initializerOf, literalTextOf, unwrap } from "../object/node";
-import { DYNAMIC_PLACEHOLDER, dynamicValue, noValue, type Bindings, type ValueResult } from "../pieces";
-import type { Scope } from "../scope";
+import { initializerOf, literalTextOf, unwrap } from "@md-code/follow-architecture/css/value/object/node.js";
+import {
+	DYNAMIC_PLACEHOLDER,
+	dynamicValue,
+	noValue,
+	type Bindings,
+	type ValueResult,
+} from "@md-code/follow-architecture/css/value/pieces.js";
+import type { Scope } from "@md-code/follow-architecture/css/value/scope.js";
 
 // The elements of a static array literal, or null. A `const` naming one is
 // followed to its initializer; anything runtime (a prop array) is null.
@@ -75,7 +81,6 @@ const staticMapValue = (fold: MapFold, elements: string[]): ValueResult => {
 	return out;
 };
 
- 
 const mapValues = (node: Node, scope: Scope, bindings: Bindings): ValueResult | null => {
 	const call = unwrap(node);
 	if (!Node.isCallExpression(call)) return null;
@@ -112,7 +117,8 @@ const joinValue = (node: Node, scope: Scope, bindings: Bindings): ValueResult | 
 	if (!Node.isPropertyAccessExpression(callee) || callee.getName() !== "join") return null;
 	const mapped = mapValues(callee.getExpression(), scope, bindings);
 	if (!mapped) return null;
-	if (mapped.problems.length || !mapped.values.length) return { values: [], problems: mapped.problems.length ? mapped.problems : [{ kind: "empty-map" }] };
+	if (mapped.problems.length || !mapped.values.length)
+		return { values: [], problems: mapped.problems.length ? mapped.problems : [{ kind: "empty-map" }] };
 	const text = joinedText(mapped, call);
 	if (text === null) return null;
 

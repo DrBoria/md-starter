@@ -6,8 +6,8 @@
 // reads the bags. A finding is an opaque bag of plain data — this module only
 // names its shape, never its wording.
 
-import type { FieldValue } from "../utils/field";
-import type { Span } from "../utils/span";
+import type { FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import type { Span } from "@md-code/follow-architecture/utils/span.js";
 import type { ReportObject } from "./architecture";
 
 // A finding is an opaque bag the report reads — a checker only builds it.
@@ -29,7 +29,9 @@ type FindingItem = {
 
 // The 5-position producer, declared as a tuple-rest so the arity is preserved
 // while the parameter-count rule governs ONE parameter.
-type FindingFrom = (...args: [item: FindingItem, rule: string, node: string, key: string, vars: Record<string, FieldValue>]) => Finding;
+type FindingFrom = (
+	...args: [item: FindingItem, rule: string, node: string, key: string, vars: Record<string, FieldValue>]
+) => Finding;
 
 // The span a finding names inside a value — the exact text the browser
 // highlights (a malformed math call, an offending token). It is the ONE range

@@ -10,9 +10,10 @@ const text = (model) => {
 	const row = model.rows[0];
 	const head = `${pct(model.score)}  ${row.left.name} ↔ ${row.right.name}`;
 	const lines = [head];
-	if (ev.matchType) lines.push(`match  ${ev.matchType}${ev.wordSim != null ? `  ·  word overlap ${pct(ev.wordSim)}` : ""}`);
+	if (ev.matchType)
+		lines.push(`match  ${ev.matchType}${ev.wordSim != null ? `  ·  word overlap ${pct(ev.wordSim)}` : ""}`);
 
 	return lines;
 };
 
-export {  text  };
+export { text };

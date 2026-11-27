@@ -60,8 +60,6 @@ export type Assignment = Infer<typeof assignmentSchema>;
 
 // chomp-2 pattern: array of an INLINE z.object (assignmentSchema in patient.v).
 export const assignmentInlineSchema = z.object({
-	careCircle: z
-		.array(z.object({ name: z.string(), role: z.string().optional() }))
-		.optional(),
+	careCircle: z.array(z.object({ name: z.string(), role: z.string().optional() })).optional(),
 });
 export type AssignmentInline = Infer<typeof assignmentInlineSchema>;

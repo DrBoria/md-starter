@@ -22,7 +22,9 @@ const text = (model) => {
 	if (model.form === "tree") {
 		const agreed = model.rows.filter((r) => r.shared && r.same);
 		const differing = model.rows.filter((r) => r.shared && !r.same);
-		lines.push(`${pct(model.score)}  ${model.sharedCount} value path(s) compared${model.evidence.identical ? " — identical" : ""}`);
+		lines.push(
+			`${pct(model.score)}  ${model.sharedCount} value path(s) compared${model.evidence.identical ? " — identical" : ""}`,
+		);
 		// WHAT is shared: every agreeing leaf as `path = value`, comma-separated —
 		// the same leaves the Values tab paints. A renamed copy reads as its data.
 		if (agreed.length > 0) {
@@ -43,4 +45,4 @@ const text = (model) => {
 	return lines;
 };
 
-export {  text  };
+export { text };

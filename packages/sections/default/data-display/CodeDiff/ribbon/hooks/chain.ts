@@ -78,7 +78,9 @@ export const useRibbonChain = (ribbons: readonly Ribbon[]): ChainApi =>
 				let best: Ribbon | null = null;
 				let bestSize = Infinity;
 				for (const ribbon of ribbons) {
-					const names = (ribbon.ends ?? []).some((end) => end.column === ref.column && (end.rows ?? []).some((id) => String(id) === String(ref.row)));
+					const names = (ribbon.ends ?? []).some(
+						(end) => end.column === ref.column && (end.rows ?? []).some((id) => String(id) === String(ref.row)),
+					);
 					if (!names) continue;
 					const size = (ribbon.ends ?? []).reduce((n, end) => n + (end.rows ?? []).length, 0);
 					if (size < bestSize) {

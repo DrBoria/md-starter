@@ -10,15 +10,23 @@ import { fillTemplate } from "../../entities/location";
 // folder home ends at the folder.
 describe("fillTemplate — the place a finding names", () => {
 	it("fills a whole-segment placeholder from the file's own branch", () => {
-		expect(fillTemplate("apps/backend/{kebab-case}/type.ts", "apps/backend/document/manager.ts")).toBe("apps/backend/document/type.ts");
+		expect(fillTemplate("apps/backend/{kebab-case}/type.ts", "apps/backend/document/manager.ts")).toBe(
+			"apps/backend/document/type.ts",
+		);
 	});
 
 	it("drops the `**` — a folder home names the folder", () => {
-		expect(fillTemplate("apps/backend/{kebab-case}/actions/**", "apps/backend/document/manager.ts")).toBe("apps/backend/document/actions");
+		expect(fillTemplate("apps/backend/{kebab-case}/actions/**", "apps/backend/document/manager.ts")).toBe(
+			"apps/backend/document/actions",
+		);
 	});
 
 	it("keeps the file's own name when the template names it as a pattern", () => {
-		expect(fillTemplate("packages/vscode-extension/{kebab-case}.ts", "apps/backend/utils/ide-editor.ts")).toBe("packages/vscode-extension/ide-editor.ts");
-		expect(fillTemplate("packages/vscode-extension/*.d.ts", "packages/vscode-extension/vscode.ts")).toBe("packages/vscode-extension/vscode.d.ts");
+		expect(fillTemplate("packages/vscode-extension/{kebab-case}.ts", "apps/backend/utils/ide-editor.ts")).toBe(
+			"packages/vscode-extension/ide-editor.ts",
+		);
+		expect(fillTemplate("packages/vscode-extension/*.d.ts", "packages/vscode-extension/vscode.ts")).toBe(
+			"packages/vscode-extension/vscode.d.ts",
+		);
 	});
 });

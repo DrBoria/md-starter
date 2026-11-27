@@ -2,9 +2,9 @@ import { theme } from "@md-code/report-shared/theme";
 import React, { useState } from "react";
 import { Badge, Empty, Panel, PanelHead, SearchBox, Stack, Subtle, Title } from "@md-code/components/report-ui";
 import { Layout, GroupRow, GroupTitle, MemberRow, Ellipsis } from "./GroupsScreen.styles";
-import { Diff } from "../components/pair";
-import { buildHref } from "../utils/router";
-import { conf, loc } from "../utils/format";
+import { Diff } from "@md-code/entities-uniqueness/report/user-report/src/components/pair/index.js";
+import { buildHref } from "@md-code/entities-uniqueness/report/user-report/src/utils/router.js";
+import { conf, loc } from "@md-code/entities-uniqueness/report/user-report/src/utils/format.js";
 
 // Utilities grouped BY SIMILARITY: one group per thing that is being reinvented
 // (a canonical util matched by several locals), plus the structural groups the
@@ -18,7 +18,9 @@ import { conf, loc } from "../utils/format";
 /** Utilities grouped by similarity: one group per reinvented util, openable to its pairs. */
 export const GroupsScreen = ({ data, params }) => {
 	const [filter, setFilter] = useState("");
-	const groups = data.groups.filter((g) => !filter || g.name.toLowerCase().includes(filter.toLowerCase()) || (g.canonical?.path ?? "").includes(filter));
+	const groups = data.groups.filter(
+		(g) => !filter || g.name.toLowerCase().includes(filter.toLowerCase()) || (g.canonical?.path ?? "").includes(filter),
+	);
 	const selected = groups.find((g) => g.id === params.group) ?? groups[0] ?? null;
 	const findingsById = new Map(data.findings.map((f) => [f.id, f]));
 	const pairsByFinding = new Map(data.pairs.map((p) => [p.findingId, p]));
@@ -38,7 +40,11 @@ export const GroupsScreen = ({ data, params }) => {
 						<Empty>No groups.</Empty>
 					) : (
 						groups.slice(0, 300).map((group) => (
-							<GroupRow key={group.id} href={buildHref("groups", { group: group.id })} $active={selected && selected.id === group.id}>
+							<GroupRow
+								key={group.id}
+								href={buildHref("groups", { group: group.id })}
+								$active={selected && selected.id === group.id}
+							>
 								<GroupTitle>
 									<strong style={{ overflowWrap: "anywhere" }}>{group.name}</strong>
 									<Badge nowrap>{group.count}</Badge>
@@ -60,7 +66,8 @@ export const GroupsScreen = ({ data, params }) => {
 								<Title>{selected.name}</Title>
 								<Badge color={theme.color.violet}>{selected.kind}</Badge>
 								<Subtle>
-									{selected.count} util(s) · {selected.duplicates} duplicate · strongest {conf(selected.maxConfidence)} · weakest {conf(selected.minConfidence)}
+									{selected.count} util(s) · {selected.duplicates} duplicate · strongest {conf(selected.maxConfidence)}{" "}
+									· weakest {conf(selected.minConfidence)}
 								</Subtle>
 							</PanelHead>
 							{selected.canonical ? (
@@ -70,9 +77,15 @@ export const GroupsScreen = ({ data, params }) => {
 							) : null}
 							<div style={{ maxHeight: 220, overflow: "auto" }}>
 								{selected.members.map((member) => (
-									<MemberRow key={`${member.findingId}`} href={buildHref("groups", { group: selected.id, id: member.findingId })} $active={focused && focused.id === member.findingId}>
+									<MemberRow
+										key={`${member.findingId}`}
+										href={buildHref("groups", { group: selected.id, id: member.findingId })}
+										$active={focused && focused.id === member.findingId}
+									>
 										<Ellipsis>{member.name}</Ellipsis>
-										<span style={{ fontFamily: "'SFMono-Regular', Menlo, monospace", fontSize: 11 }}>{member.path}:{member.line}</span>
+										<span style={{ fontFamily: "'SFMono-Regular', Menlo, monospace", fontSize: 11 }}>
+											{member.path}:{member.line}
+										</span>
 										<Badge nowrap>{conf(member.confidence)}</Badge>
 									</MemberRow>
 								))}

@@ -64,8 +64,12 @@ describe("queries.matches — scalar ops", () => {
 	});
 
 	it("or — any branch matches", () => {
-		expect(matches({ kind: "arrowFunction" }, { kind: { or: [{ equals: "function" }, { equals: "arrowFunction" }] } })).toBe(true);
-		expect(matches({ kind: "arrowFunction" }, { kind: { or: [{ equals: "function" }, { equals: "method" }] } })).toBe(false);
+		expect(
+			matches({ kind: "arrowFunction" }, { kind: { or: [{ equals: "function" }, { equals: "arrowFunction" }] } }),
+		).toBe(true);
+		expect(matches({ kind: "arrowFunction" }, { kind: { or: [{ equals: "function" }, { equals: "method" }] } })).toBe(
+			false,
+		);
 	});
 
 	it("a bare value is a field filter, not an op — never matches", () => {
@@ -140,13 +144,21 @@ describe("queries.matches — list ops", () => {
 
 	it("where — narrow the list, then apply `by` to the subset", () => {
 		const facts = { candidates: [{ local: true }, { local: false }, { local: true }] };
-		expect(matches(facts, { candidates: { where: { filter: { local: { equals: true } }, by: { length: { equals: 2 } } } } })).toBe(true);
-		expect(matches(facts, { candidates: { where: { filter: { local: { equals: true } }, by: { length: { gt: 2 } } } } })).toBe(false);
+		expect(
+			matches(facts, { candidates: { where: { filter: { local: { equals: true } }, by: { length: { equals: 2 } } } } }),
+		).toBe(true);
+		expect(
+			matches(facts, { candidates: { where: { filter: { local: { equals: true } }, by: { length: { gt: 2 } } } } }),
+		).toBe(false);
 	});
 
 	it("list item filters compose with scalar ops", () => {
 		const facts = { returns: [{ exprKind: "ObjectLiteralExpression", base: "t.model" }] };
-		expect(matches(facts, { returns: { any: { exprKind: { equals: "ObjectLiteralExpression" }, base: { equals: "t.model" } } } })).toBe(true);
+		expect(
+			matches(facts, {
+				returns: { any: { exprKind: { equals: "ObjectLiteralExpression" }, base: { equals: "t.model" } } },
+			}),
+		).toBe(true);
 	});
 
 	it("one interface everywhere — nested object facts compose with the same ops", () => {
@@ -155,7 +167,16 @@ describe("queries.matches — list ops", () => {
 		expect(matches({ lines: 250 }, { lines: { gt: 200 } })).toBe(true);
 		expect(matches({ lines: 100 }, { lines: { gt: 200 } })).toBe(false);
 
-		const facts = { returns: [{ members: [{ name: "run", isFunction: true }, { name: "n", isFunction: false }] }] };
+		const facts = {
+			returns: [
+				{
+					members: [
+						{ name: "run", isFunction: true },
+						{ name: "n", isFunction: false },
+					],
+				},
+			],
+		};
 		expect(matches(facts, { returns: { any: { members: { any: { isFunction: { equals: true } } } } } })).toBe(true);
 		const plain = { returns: [{ members: [{ name: "n", isFunction: false }] }] };
 		expect(matches(plain, { returns: { any: { members: { any: { isFunction: { equals: true } } } } } })).toBe(false);
@@ -167,10 +188,19 @@ describe("queries.matches — list ops", () => {
 
 describe("queries.matches — top level", () => {
 	it("multiple keys must all match", () => {
-		expect(matches({ kind: "arrowFunction", name: "x" }, { kind: { equals: "arrowFunction" }, name: { equals: "x" } })).toBe(true);
-		expect(matches({ kind: "arrowFunction", name: "x" }, { kind: { equals: "arrowFunction" }, name: { equals: "y" } })).toBe(false);
+		expect(
+			matches({ kind: "arrowFunction", name: "x" }, { kind: { equals: "arrowFunction" }, name: { equals: "x" } }),
+		).toBe(true);
+		expect(
+			matches({ kind: "arrowFunction", name: "x" }, { kind: { equals: "arrowFunction" }, name: { equals: "y" } }),
+		).toBe(false);
 		// A structured fact is addressed one field at a time — no shorthand.
-		expect(matches({ kind: { own: { is: "arrowFunction" } }, name: "x" }, { kind: { own: { is: { equals: "arrowFunction" } } }, name: { equals: "x" } })).toBe(true);
+		expect(
+			matches(
+				{ kind: { own: { is: "arrowFunction" } }, name: "x" },
+				{ kind: { own: { is: { equals: "arrowFunction" } } }, name: { equals: "x" } },
+			),
+		).toBe(true);
 	});
 
 	it("non-object subject never matches", () => {
@@ -180,12 +210,15 @@ describe("queries.matches — top level", () => {
 
 describe("queries.passes", () => {
 	it("AND-list of filters", () => {
-		expect(passes({ kind: "arrowFunction", name: "x" }, [{ kind: { equals: "arrowFunction" } }, { name: { equals: "x" } }])).toBe(true);
-		expect(passes({ kind: "arrowFunction", name: "x" }, [{ kind: { equals: "arrowFunction" } }, { name: { equals: "y" } }])).toBe(false);
+		expect(
+			passes({ kind: "arrowFunction", name: "x" }, [{ kind: { equals: "arrowFunction" } }, { name: { equals: "x" } }]),
+		).toBe(true);
+		expect(
+			passes({ kind: "arrowFunction", name: "x" }, [{ kind: { equals: "arrowFunction" } }, { name: { equals: "y" } }]),
+		).toBe(false);
 	});
 
 	it("non-list = single filter", () => {
 		expect(passes({ kind: "arrowFunction" }, { kind: { equals: "arrowFunction" } })).toBe(true);
 	});
 });
-

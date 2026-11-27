@@ -6,8 +6,8 @@
 
 import { Node, type SourceFile } from "ts-morph";
 import { SK, nodeText } from "./tree";
-import { admitsWhenNoneReject } from "../../utils/gate";
-import type { ReadFact } from "../facts";
+import { admitsWhenNoneReject } from "@md-code/follow-architecture/utils/gate.js";
+import type { ReadFact } from "@md-code/follow-architecture/entities/facts.js";
 import type { LooseNode } from "./loose";
 
 // The local binding → module map an import produces.
@@ -76,7 +76,8 @@ const leftmostOrigin = (expr: Node | null): string | null => {
 
 // The rightmost member name of an expression chain: `store.doX` → "doX",
 // `arr[0]` → null. null for a bare identifier (it is its own name).
-const lastMemberName = (expr: Node | null): string | null => (expr && Node.isPropertyAccessExpression(expr) ? expr.getName() : null);
+const lastMemberName = (expr: Node | null): string | null =>
+	expr && Node.isPropertyAccessExpression(expr) ? expr.getName() : null;
 
 // Is this expression `this.x…`? Writing there mutates the instance — the state
 // of a component/service/store, in any framework.
@@ -110,7 +111,8 @@ const memberOwnerModule = (expr: Node, importMap?: ImportMap): string | null => 
 // write (that is `mutate`)? Only the outermost access becomes one `read` edge;
 // otherwise `store.a.b.c` would be three.
 const isInnerHop = (parent: Node, node: Node): boolean => {
-	if (Node.isPropertyAccessExpression(parent) || Node.isElementAccessExpression(parent)) return parent.getExpression() === node;
+	if (Node.isPropertyAccessExpression(parent) || Node.isElementAccessExpression(parent))
+		return parent.getExpression() === node;
 	if (Node.isCallExpression(parent)) return parent.getExpression() === node;
 
 	return false;
@@ -136,7 +138,12 @@ const isWholeRead = (node: Node): boolean => {
 // The named declaration a node sits in — a function or a variable, the piece of
 // code an entity belongs to. Null at module level, where the file itself is the
 // only thing there is.
-const FUNCTION_PIECE_KINDS = new Set([SK.FunctionDeclaration, SK.ArrowFunction, SK.FunctionExpression, SK.MethodDeclaration]);
+const FUNCTION_PIECE_KINDS = new Set([
+	SK.FunctionDeclaration,
+	SK.ArrowFunction,
+	SK.FunctionExpression,
+	SK.MethodDeclaration,
+]);
 
 const enclosingPiece = (node: Node): string | null => {
 	let cur: LooseNode | undefined = node.getParent();

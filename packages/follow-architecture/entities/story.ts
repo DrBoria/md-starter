@@ -75,4 +75,14 @@ type Described = {
 	options: Repair[];
 };
 
-export type { StoryTarget, Destination, StoryBase, WrongActionStory, WrongPlacementStory, UnknownEntityStory, FileContentsStory, Story, Described };
+export type {
+	StoryTarget,
+	Destination,
+	StoryBase,
+	WrongActionStory,
+	WrongPlacementStory,
+	UnknownEntityStory,
+	FileContentsStory,
+	Story,
+	Described,
+};

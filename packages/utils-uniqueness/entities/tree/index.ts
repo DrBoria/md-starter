@@ -6,4 +6,4 @@
 import { toPlainTree } from "./build";
 import { siteOf, columnAt, nameOfNode, unwrap } from "./node";
 
-export {  toPlainTree, siteOf, columnAt, nameOfNode, unwrap  };
+export { toPlainTree, siteOf, columnAt, nameOfNode, unwrap };

@@ -57,9 +57,22 @@ describe("two references to one declaration are usage, not duplication", () => {
 		for (let i = 0; i < names.length; i += 1) {
 			for (let j = i + 1; j < names.length; j += 1) {
 				const key = [names[i], names[j]].sort().join("|");
-				expect(RESULT.matches.find((m: any) => pairNames(m) === key), key).toBeFalsy();
-				expect(RESULT.candidates.find((c: any) => pairNames(c) === key), key).toBeFalsy();
-				expect(RESULT.facts.find((f: any) => (f.type === "extract" ? pairNames({ a: f.left, b: f.right }) : pairNames({ a: f.parent, b: f.child })) === key), key).toBeFalsy();
+				expect(
+					RESULT.matches.find((m: any) => pairNames(m) === key),
+					key,
+				).toBeFalsy();
+				expect(
+					RESULT.candidates.find((c: any) => pairNames(c) === key),
+					key,
+				).toBeFalsy();
+				expect(
+					RESULT.facts.find(
+						(f: any) =>
+							(f.type === "extract" ? pairNames({ a: f.left, b: f.right }) : pairNames({ a: f.parent, b: f.child })) ===
+							key,
+					),
+					key,
+				).toBeFalsy();
 			}
 		}
 	});
@@ -79,9 +92,11 @@ describe("two references to one declaration are usage, not duplication", () => {
 		expect(dropped[0].reason).toMatch(/same declaration/);
 	});
 
-	it("still reports two independently declared identical shapes as duplicates", () => {
+	it("still reports two independently declared identical shapes — as extract, at error tier", () => {
+		// One pair, one verdict: the pair is also an extraction fact, and extract
+		// outranks duplicate (owner's rule).
 		const dup = RESULT.matches.find((m: any) => pairNames(m) === "IndependentSnapshotA|IndependentSnapshotB");
 		expect(dup).toBeTruthy();
-		expect(dup.tier).toBe("error");
+		expect(dup.tier).toBe("extract");
 	});
 });

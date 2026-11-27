@@ -6,12 +6,20 @@
 
 import React from "react";
 import styled from "styled-components";
-import { Badge, Panel, PanelHead, Stat, Stats, Subtle, Title } from "../components/ui";
-import { FindingCard } from "../components/FindingCard";
-import { categoryColor } from "../theme";
-import { navigate } from "../utils/router";
-import type { OverviewData } from "../../../../entities/overview/data";
-import type { EnrichedFinding } from "../../../../entities/overview/finding";
+import {
+	Badge,
+	Panel,
+	PanelHead,
+	Stat,
+	Stats,
+	Subtle,
+	Title,
+} from "@md-code/follow-architecture/report/user-report/src/components/ui.js";
+import { FindingCard } from "@md-code/follow-architecture/report/user-report/src/components/FindingCard.js";
+import { categoryColor } from "@md-code/follow-architecture/report/user-report/src/theme.js";
+import { navigate } from "@md-code/follow-architecture/report/user-report/src/utils/router.js";
+import type { OverviewData } from "@md-code/follow-architecture/entities/overview/data.js";
+import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding.js";
 
 const Row = styled.div`
 	display: flex;
@@ -20,7 +28,9 @@ const Row = styled.div`
 	padding: 6px 0;
 	border-bottom: 1px solid ${(p) => p.theme.color.border};
 	font-size: 13px;
-	&:last-child { border-bottom: none; }
+	&:last-child {
+		border-bottom: none;
+	}
 `;
 
 const Help = styled.ol`
@@ -103,7 +113,9 @@ const HelpPanel = (): React.JSX.Element => (
 				<strong>Architecture tree</strong> — folders and files the config declares, with the kind of code each accepts.
 			</li>
 			<li>
-				<strong>Graph</strong> — folders and the arrows the architecture allows between them, filterable by the action the config declares (<code>import</code>, <code>usage</code>, <code>mutation</code>, …). The tree shows the same arrows as coloured dots.
+				<strong>Graph</strong> — folders and the arrows the architecture allows between them, filterable by the action
+				the config declares (<code>import</code>, <code>usage</code>, <code>mutation</code>, …). The tree shows the same
+				arrows as coloured dots.
 			</li>
 			<li>
 				<strong>Entities</strong> — how each declaration is classified, with real examples from this repo.

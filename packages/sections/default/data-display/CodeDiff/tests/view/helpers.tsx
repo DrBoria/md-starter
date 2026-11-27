@@ -26,4 +26,3 @@ export const renderBoard = (props: Partial<BoardProps> & { columns: Column[] }):
 );
 
 export type { Ribbon };
-

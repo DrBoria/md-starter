@@ -6,10 +6,10 @@
 // the filter took — through objects, through quantifiers, through `where`/`by`
 // — so a message naming `{ <field> }` and the check itself cannot disagree.
 
-import { matches, hitOf, COMPOSITION_OPS, isObj } from "../entities/queries";
-import { fieldOf, isList, type FieldValue } from "../utils/field";
+import { matches, hitOf, COMPOSITION_OPS, isObj } from "@md-code/follow-architecture/entities/queries.js";
+import { fieldOf, isList, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
 import { branchOf, listHit, type ReportVars } from "./vars";
-import type { QueryScope } from "../entities/architecture";
+import type { QueryScope } from "@md-code/follow-architecture/entities/architecture.js";
 
 // The `where` narrowing of a list entry, when it has one: `{ where: { filter,
 // by } }` narrows before `by` judges.
@@ -21,7 +21,11 @@ const narrowingOf = (sub: { readonly [key: string]: FieldValue }): { filter: Fie
 };
 
 // The items the rule talks about, and the demand the walk into them reads.
-const hitsOf = (list: readonly FieldValue[], sub: { readonly [key: string]: FieldValue }, ask: { filter: FieldValue; field: string; scope: QueryScope }): { hit: FieldValue[]; walkFilter: FieldValue } => {
+const hitsOf = (
+	list: readonly FieldValue[],
+	sub: { readonly [key: string]: FieldValue },
+	ask: { filter: FieldValue; field: string; scope: QueryScope },
+): { hit: FieldValue[]; walkFilter: FieldValue } => {
 	const narrowing = narrowingOf(sub);
 	if (narrowing) {
 		return { hit: hitOf(list, { where: { filter: narrowing.filter } }, ask.scope), walkFilter: branchOf(narrowing.by) };
@@ -92,8 +96,22 @@ const spanVars = (vars: ReportVars, hit: readonly FieldValue[]): void => {
 // Every string field the matched items carry becomes a placeholder; `{what}`
 // names the thing the rule caught; the tested field prints as the words it
 // caught. Then one level down, into the items themselves.
-const hitVars = (vars: ReportVars, hit: readonly FieldValue[], walk: { field: string; walkFilter: FieldValue; scope: QueryScope }): void => {
-	const keys = [...new Set(hit.flatMap((item) => (isObj(item) ? Object.entries(item).filter(([, v]) => typeof v === "string" && v).map(([k]) => k) : [])))];
+const hitVars = (
+	vars: ReportVars,
+	hit: readonly FieldValue[],
+	walk: { field: string; walkFilter: FieldValue; scope: QueryScope },
+): void => {
+	const keys = [
+		...new Set(
+			hit.flatMap((item) =>
+				isObj(item)
+					? Object.entries(item)
+							.filter(([, v]) => typeof v === "string" && v)
+							.map(([k]) => k)
+					: [],
+			),
+		),
+	];
 	for (const key of keys) {
 		const found = spokenOf(hit, (x) => (isObj(x) ? x[key] : undefined));
 		if (found) vars[key] = found;

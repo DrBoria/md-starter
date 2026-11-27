@@ -149,7 +149,9 @@ describe("bodyless signatures (overloads / ambient) — null bodyTree", () => {
 
 		// No crash is the primary assertion. Additionally, bodyless
 		// signatures must never surface as a duplicate.
-		const dupAppNames = new Set(comp.matches.filter((m: any) => m.decision.tier === "error").map((m: any) => m.app.name));
+		const dupAppNames = new Set(
+			comp.matches.filter((m: any) => m.decision.tier === "error").map((m: any) => m.app.name),
+		);
 		expect(dupAppNames.has("graphql")).toBe(false);
 		expect(dupAppNames.has("useFragment")).toBe(false);
 	});

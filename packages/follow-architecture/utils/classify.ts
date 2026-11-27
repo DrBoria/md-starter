@@ -8,9 +8,9 @@
 // engine, so the walk lives here once. What the definitions ARE and what a
 // match MEANS is the caller's own; nothing here knows entities.
 
-import { matches } from "../entities/queries";
-import type { QueryFilter, QueryScope } from "../entities/architecture";
-import type { FieldValue } from "../utils/field";
+import { matches } from "@md-code/follow-architecture/entities/queries.js";
+import type { QueryFilter, QueryScope } from "@md-code/follow-architecture/entities/architecture.js";
+import type { FieldValue } from "@md-code/follow-architecture/utils/field.js";
 
 // One definition: a name plus the filter that recognises it.
 type Definition = { name: string; infer: QueryFilter };

@@ -39,7 +39,14 @@ const atRun = (scene: { ask: SearchAsk; pill: number; tall: number; midX: number
 };
 
 // One shift's attempts: every horizontal run, at this distance from the midpoint.
-const atShift = (scene: { ask: SearchAsk; pill: number; tall: number; midX: number; d: number; candidates: readonly number[] }): Found => {
+const atShift = (scene: {
+	ask: SearchAsk;
+	pill: number;
+	tall: number;
+	midX: number;
+	d: number;
+	candidates: readonly number[];
+}): Found => {
 	const { ask, pill, tall, midX, d, candidates } = scene;
 	for (const y of candidates) {
 		const found = atRun({ ask, pill, tall, midX, d, y });
@@ -105,7 +112,13 @@ const coarseSweep = (ask: SearchAsk, pill: number, tall: number): Found => {
 
 // Place one link's label: the first legal spot of the three passes, remembered
 // in the grid so the next label keeps clear of it.
-export const placeLabel = (scene: { link: Link; width: number; height: number; links: readonly Link[]; grid: Occupancy }): void => {
+export const placeLabel = (scene: {
+	link: Link;
+	width: number;
+	height: number;
+	links: readonly Link[];
+	grid: Occupancy;
+}): void => {
 	const { link, width, height, links, grid } = scene;
 	const { w: pill, h: tall } = pillSize(link.edge);
 	const others = links.filter((o) => o !== link).flatMap(segmentsOf);

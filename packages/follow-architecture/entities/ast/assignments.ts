@@ -29,14 +29,15 @@ import { type Node, type SourceFile } from "ts-morph";
 import { isFunctionNode, isClassNode } from "./tree";
 import { plainAssignments, collectMutations } from "./assignments-raw";
 import { taggedWrites } from "./assignments-tagged";
-import { RELATION } from "../kinds";
+import { RELATION } from "@md-code/follow-architecture/entities/kinds.js";
 import type { ImportMap } from "./assignments-nodes";
-import type { AssignmentFact } from "../facts";
+import type { AssignmentFact } from "@md-code/follow-architecture/entities/facts.js";
 
 // Is a resolved file the one this code lives in? The checker answers with a path
 // relative to the repo root when it knows it, and with the absolute one it read
 // otherwise, so both spellings name the same file.
-const isSameFile = (file: string | null | undefined, rel: string | null): boolean => file != null && rel != null && (file === rel || file.endsWith(`/${rel}`));
+const isSameFile = (file: string | null | undefined, rel: string | null): boolean =>
+	file != null && rel != null && (file === rel || file.endsWith(`/${rel}`));
 
 // Which RELATION a write forms. One rule, read by the edge producers and
 // available to a filter — so "does this code write into anything that is not
@@ -58,7 +59,8 @@ const relationOf = (entry: Partial<AssignmentFact>, rel: string | null): string 
 
 // A defined incoming facet wins over the one an earlier pass wrote; a missing
 // one keeps the earlier pass's answer.
-const pick = <T>(next: T | undefined | null, prev: T | undefined): T | undefined => (next !== undefined && next !== null ? next : prev);
+const pick = <T>(next: T | undefined | null, prev: T | undefined): T | undefined =>
+	next !== undefined && next !== null ? next : prev;
 
 // Merge one write's facets over a previous entry for the same (line, root): the
 // syntax gives `target`/`local`, the binding gives `module`/`onThis`, the checker
@@ -84,7 +86,12 @@ const mergeWrite = (prev: AssignmentFact | undefined, entry: AssignmentFact): As
 // ── The one fact ────────────────────────────────────────────────────────────
 // The three passes describe the same line, so they merge into one entry per
 // (line, root), then each gets its single `relation` word.
-const assignmentsFact = (node: Node, sf: SourceFile, importMap: ImportMap, ctx: { repoRoot: string; rel: string | null }): AssignmentFact[] => {
+const assignmentsFact = (
+	node: Node,
+	sf: SourceFile,
+	importMap: ImportMap,
+	ctx: { repoRoot: string; rel: string | null },
+): AssignmentFact[] => {
 	const byKey = new Map<string, AssignmentFact>();
 	const add = (entry: AssignmentFact): void => {
 		// `line:value:method` — two mutating calls of the same value on one line are
@@ -100,7 +107,9 @@ const assignmentsFact = (node: Node, sf: SourceFile, importMap: ImportMap, ctx: 
 	if (isFunctionNode(node) || isClassNode(node)) collectMutations(node, importMap).forEach(add);
 	if (isFunctionNode(node)) taggedWrites(node, sf, importMap, ctx.repoRoot).forEach(add);
 
-	return [...byKey.values()].map((entry) => ({ ...entry, relation: relationOf(entry, ctx.rel) })).sort((a, b) => a.line - b.line);
+	return [...byKey.values()]
+		.map((entry) => ({ ...entry, relation: relationOf(entry, ctx.rel) }))
+		.sort((a, b) => a.line - b.line);
 };
 
 export { assignmentsFact, relationOf };

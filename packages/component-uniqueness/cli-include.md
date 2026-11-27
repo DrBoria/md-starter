@@ -8,7 +8,7 @@ Found 1 duplicate component(s) and 0 similar component(s).
 
 | Id | Local component | Location | Canonical | Canonical location | Confidence | Top signal | Fix |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `duplicate:tests/duplicates/FullBadgeDup.tsx#FullBadgeDup=>tests/NOT_duplicates/Badge.tsx#Badge` | FullBadgeDup | `tests/duplicates/FullBadgeDup.tsx:3` | Badge | `tests/NOT_duplicates/Badge.tsx:3` | 0.48 | Structure | Replace `FullBadgeDup` with `Badge` from `tests/NOT_duplicates/Badge.tsx` — they are the same component. |
+| `duplicate:packages/component-uniqueness/tests/duplicates/FullBadgeDup.tsx#FullBadgeDup=>packages/component-uniqueness/tests/NOT_duplicates/Badge.tsx#Badge` | FullBadgeDup | `packages/component-uniqueness/tests/duplicates/FullBadgeDup.tsx:3` | Badge | `packages/component-uniqueness/tests/NOT_duplicates/Badge.tsx:3` | 0.48 | Structure | Replace `FullBadgeDup` with `Badge` from `packages/component-uniqueness/tests/NOT_duplicates/Badge.tsx` — they are the same component. |
 
 ### Why each one matched
 
@@ -23,4 +23,4 @@ Found 1 duplicate component(s) and 0 similar component(s).
     shared  aria-hidden:true
   Name  35%  FullBadgeDup ↔ Badge
     match  fuzzy-name  ·  word overlap 0%
-  **Fix** — Replace `FullBadgeDup` with `Badge` from `tests/NOT_duplicates/Badge.tsx` — they are the same component.
+  **Fix** — Replace `FullBadgeDup` with `Badge` from `packages/component-uniqueness/tests/NOT_duplicates/Badge.tsx` — they are the same component.

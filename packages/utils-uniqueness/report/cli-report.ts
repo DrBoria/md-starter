@@ -12,8 +12,8 @@
 import { describeComp } from "./errorTypes";
 import { TIER_LABEL, signalOf } from "./errorTypes/vocabulary/labels";
 import { describe as describeMatchers } from "./matchers";
-import { KIND, TIER, SIDE, TONE, severityOf } from "../constants";
-import { candidateIndex, lookupCandidate } from "../normalize/candidate";
+import { KIND, TIER, SIDE, TONE, severityOf } from "@md-code/utils-uniqueness/constants.js";
+import { candidateIndex, lookupCandidate } from "@md-code/utils-uniqueness/normalize/candidate.js";
 
 import { takeNotices } from "./notices";
 
@@ -41,14 +41,20 @@ const renderHeader = (comp, findings, topPairs) => {
 	const parts = [
 		`Found ${count(KIND.Duplicate)} error util(s) and ${count(KIND.Similar)} warning util(s)`,
 		count(KIND.Part) > 0 ? `, plus ${count(KIND.Part)} partial duplicate(s)` : "",
-		missingGroups.length > 0 ? `, plus ${missingGroups.reduce((n, f) => n + (f.members?.length ?? 0), 0)} util(s) grouped under ${missingGroups.length} potentially missing util(s)` : "",
-		clusterGroups.length > 0 ? `, plus ${clusterGroups.reduce((n, f) => n + (f.members?.length ?? 0), 0)} util(s) in ${clusterGroups.length} cross-file copy group(s)` : "",
+		missingGroups.length > 0
+			? `, plus ${missingGroups.reduce((n, f) => n + (f.members?.length ?? 0), 0)} util(s) grouped under ${missingGroups.length} potentially missing util(s)`
+			: "",
+		clusterGroups.length > 0
+			? `, plus ${clusterGroups.reduce((n, f) => n + (f.members?.length ?? 0), 0)} util(s) in ${clusterGroups.length} cross-file copy group(s)`
+			: "",
 		trashMembers > 0 ? `, plus ${trashMembers} valueless one-liner(s) flagged as trash in ${trashGroups} group(s)` : "",
 	];
 	const lines = [];
 	lines.push("# Utility duplicates (function-level funnel)");
 	lines.push("");
-	lines.push(`Scanned ${comp.files} app file(s), ${comp.appCount} app util(s) against ${comp.canonCount} canonical util(s).`);
+	lines.push(
+		`Scanned ${comp.files} app file(s), ${comp.appCount} app util(s) against ${comp.canonCount} canonical util(s).`,
+	);
 	lines.push("");
 	lines.push(`${parts.filter(Boolean).join("")}.`);
 	lines.push("");
@@ -67,7 +73,9 @@ const verdictRows = (rows) =>
 		`${f.right?.name ?? "—"}`,
 		loc(f.right),
 		`${f.confidence != null ? f.confidence.toFixed(2) : "—"}`,
-		f.decision ? `${f.decision.signals.reduce((top, s) => (s.contribution > top.contribution ? s : top), f.decision.signals[0]).label}` : "—",
+		f.decision
+			? `${f.decision.signals.reduce((top, s) => (s.contribution > top.contribution ? s : top), f.decision.signals[0]).label}`
+			: "—",
 		f.fix?.text ?? "",
 	]);
 
@@ -98,7 +106,9 @@ const findingBlock = (f, index = candidateIndex([])) => {
 	const lines = [`- **${f.left?.name ?? "—"}** — ${f.message}`];
 	// The four "agrees at …" sentences were four lines of the same fact. One line
 	// states every score; the group sections below say WHAT was compared.
-	const scores = (f.decision?.signals ?? []).filter((signal) => signal.applied).map((signal) => `${signal.label} ${Math.round(signal.score * 100)}%`);
+	const scores = (f.decision?.signals ?? [])
+		.filter((signal) => signal.applied)
+		.map((signal) => `${signal.label} ${Math.round(signal.score * 100)}%`);
 	if (scores.length > 0) lines.push(`  scores  ${scores.join("  ·  ")}`);
 	// Gates are not scores: a veto says WHY the pair cannot be a copy, so it stays.
 	for (const why of f.decision?.why ?? []) if (why.tone === TONE.Veto) lines.push(`  ! ${why.text}`);
@@ -112,7 +122,9 @@ const findingBlock = (f, index = candidateIndex([])) => {
 // with their locations, the confidence and the signal that decided it. This is
 // the whole console entry for one finding, as a single string.
 const findingText = (f, index = candidateIndex([])) => {
-	const top = f.decision ? f.decision.signals.reduce((best, s) => (s.contribution > best.contribution ? s : best), f.decision.signals[0]) : null;
+	const top = f.decision
+		? f.decision.signals.reduce((best, s) => (s.contribution > best.contribution ? s : best), f.decision.signals[0])
+		: null;
 	const head = [
 		`\`${f.id}\``,
 		`${f.left?.name ?? "—"}  ${loc(f.left)}  →  ${f.right?.name ?? "—"}  ${loc(f.right)}`,
@@ -130,7 +142,12 @@ const renderTier = (tier, findings, index = candidateIndex([])) => {
 	const lines = [];
 	lines.push(`## ${TIER_LABEL[severityOf(tier)]} (${rows.length})`);
 	lines.push("");
-	lines.push(...table(["Id", "Local util", "Location", "Canonical", "Canonical location", "Confidence", "Top signal", "Fix"], verdictRows(rows)));
+	lines.push(
+		...table(
+			["Id", "Local util", "Location", "Canonical", "Canonical location", "Confidence", "Top signal", "Fix"],
+			verdictRows(rows),
+		),
+	);
 	lines.push("### Why each one matched");
 	lines.push("");
 	for (const f of rows) lines.push(...findingBlock(f, index));
@@ -147,7 +164,14 @@ const renderParts = (findings) => {
 		"",
 		...table(
 			["Part", "Location", "Replace with", "From", "Confidence", "Why"],
-			findings.map((f) => [`${f.left?.name ?? "—"}`, loc(f.left), `\`${f.right?.name ?? "—"}\``, `\`${f.right?.path ?? "—"}\``, f.confidence != null ? f.confidence.toFixed(2) : "—", f.message]),
+			findings.map((f) => [
+				`${f.left?.name ?? "—"}`,
+				loc(f.left),
+				`\`${f.right?.name ?? "—"}\``,
+				`\`${f.right?.path ?? "—"}\``,
+				f.confidence != null ? f.confidence.toFixed(2) : "—",
+				f.message,
+			]),
 		),
 	];
 };
@@ -161,7 +185,12 @@ const renderMembers = (title, intro, findings) => {
 		lines.push("");
 		lines.push(f.message);
 		lines.push("");
-		lines.push(...table(["Function", "Location", "Confidence"], (f.members ?? []).map((m) => [`${m.name}`, loc(m), m.confidence != null ? m.confidence.toFixed(2) : "—"])));
+		lines.push(
+			...table(
+				["Function", "Location", "Confidence"],
+				(f.members ?? []).map((m) => [`${m.name}`, loc(m), m.confidence != null ? m.confidence.toFixed(2) : "—"]),
+			),
+		);
 		lines.push(`**Fix** — ${f.fix?.text ?? ""}`);
 		lines.push("");
 	}
@@ -172,7 +201,9 @@ const renderMembers = (title, intro, findings) => {
 const renderFolderSections = (comp, findings) => {
 	const folders = comp.layerFolders ?? [];
 	if (folders.length === 0) return [];
-	const inLayer = findings.filter((f) => (f.kind === KIND.Duplicate || f.kind === KIND.Similar) && f.left?.side === SIDE.Utils);
+	const inLayer = findings.filter(
+		(f) => (f.kind === KIND.Duplicate || f.kind === KIND.Similar) && f.left?.side === SIDE.Utils,
+	);
 
 	const lines = [];
 	for (const folder of folders) {
@@ -180,7 +211,12 @@ const renderFolderSections = (comp, findings) => {
 		if (rows.length === 0) continue;
 		lines.push(`## Inside \`${folder}\` — utils folder duplicates (${rows.length})`);
 		lines.push("");
-		lines.push(...table(["Local util", "Location", "Canonical", "Canonical location", "Confidence", "Top signal", "Fix"], verdictRows(rows).map((r) => r.slice(1))));
+		lines.push(
+			...table(
+				["Local util", "Location", "Canonical", "Canonical location", "Confidence", "Top signal", "Fix"],
+				verdictRows(rows).map((r) => r.slice(1)),
+			),
+		);
 	}
 
 	return lines;
@@ -194,7 +230,13 @@ const renderFiltered = (findings) => {
 		"",
 		...table(
 			["Local util", "Location", "Canonical", "Filter", "Why dropped"],
-			findings.map((f) => [`${f.left?.name ?? "—"}`, loc(f.left), `\`${f.right?.name ?? "—"}\``, `\`${f.dropped?.filter ?? "—"}\``, f.dropped?.reason ?? ""]),
+			findings.map((f) => [
+				`${f.left?.name ?? "—"}`,
+				loc(f.left),
+				`\`${f.right?.name ?? "—"}\``,
+				`\`${f.dropped?.filter ?? "—"}\``,
+				f.dropped?.reason ?? "",
+			]),
 		),
 	];
 };
@@ -258,4 +300,4 @@ const renderUtilsReport = (comp, verbose, notices = takeNotices()) => {
 	return lines.join("\n");
 };
 
-export {  renderUtilsReport, renderTier, renderNotices, findingBlock, findingText  };
+export { renderUtilsReport, renderTier, renderNotices, findingBlock, findingText };

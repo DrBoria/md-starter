@@ -13,7 +13,7 @@ export const TreeNode = types
 		types.model({
 			children: types.optional(types.array(types.late(() => TreeNode)), []),
 			parentId: types.maybeNull(types.string),
-		})
+		}),
 	)
 	.views((self) => ({
 		get depth(): number {

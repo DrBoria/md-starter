@@ -10,7 +10,11 @@
 import { fieldOf, type FieldValue } from "./field";
 
 // The field's value when it has the expected shape; undefined otherwise.
-const typedField = <T extends FieldValue>(record: FieldValue, key: string, qualifies: (value: FieldValue) => value is T): T | undefined => {
+const typedField = <T extends FieldValue>(
+	record: FieldValue,
+	key: string,
+	qualifies: (value: FieldValue) => value is T,
+): T | undefined => {
 	const value = fieldOf(record, key);
 
 	return qualifies(value) ? value : undefined;

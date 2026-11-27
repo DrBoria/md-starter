@@ -5,9 +5,9 @@
 // or an array; normalize both to a list so a single base is not spread into
 // characters. An alias is shown as its own row so the board can draw the link.
 
-import { score } from "../../../matcher/inheritance";
-import { effectiveHeritage } from "../../../matcher/heritage";
-import { ignoredOf } from "../effective";
+import { score } from "@md-code/entities-uniqueness/matcher/inheritance.js";
+import { effectiveHeritage } from "@md-code/entities-uniqueness/matcher/heritage.js";
+import { ignoredOf } from "@md-code/entities-uniqueness/report/matchers/effective.js";
 
 const listOf = (value) => (value == null ? [] : Array.isArray(value) ? value : [value]);
 
@@ -25,7 +25,12 @@ const build = (left, right, opts: any = {}) => {
 	const B = (effective ? [...effective.B] : heritage(right)).filter((name) => !ignored.has(name));
 	const bSet = new Set(B);
 	const names = [...new Set([...A, ...B])];
-	const rows = names.map((name) => ({ name, left: A.includes(name), right: bSet.has(name), shared: A.includes(name) && bSet.has(name) }));
+	const rows = names.map((name) => ({
+		name,
+		left: A.includes(name),
+		right: bSet.has(name),
+		shared: A.includes(name) && bSet.has(name),
+	}));
 
 	// The alias fact, if any: which side is the alias and which is the target.
 	const alias = signal.evidence.alias ?? null;
@@ -42,4 +47,4 @@ const build = (left, right, opts: any = {}) => {
 	};
 };
 
-export {  build  };
+export { build };

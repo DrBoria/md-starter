@@ -8,12 +8,11 @@
 import { verbFor, crossesBox } from "./repair-words";
 import { placeSlug, placeNode } from "./place-box";
 import type { Built, Scene } from "./contract";
-import type { Repair } from "../../../../../entities/repair";
+import type { Repair } from "@md-code/follow-architecture/entities/repair.js";
 
 // The repair the picture reads: the first with a destination, else the first
 // stated, else none.
-const repairOf = (options: readonly Repair[]): Repair | null =>
-	options.find((o) => o.to?.length) ?? options[0] ?? null;
+const repairOf = (options: readonly Repair[]): Repair | null => options.find((o) => o.to?.length) ?? options[0] ?? null;
 
 // NO OPTION AT ALL — the finding is the story itself. The box IS the verdict:
 // the code is in the wrong shape where it stands.

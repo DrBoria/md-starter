@@ -15,4 +15,4 @@ const showValue = (value) => {
 	return String(value);
 };
 
-export {  num, pct, showValue  };
+export { num, pct, showValue };

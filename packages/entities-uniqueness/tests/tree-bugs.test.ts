@@ -32,7 +32,12 @@ const buildConfig = (roots, overrides = {}) => {
 const runStages = (config) => {
 	const { entities } = main.run(config);
 	const candidates = findCandidates(entities, { ignoredMembers: config.ignoredMembers, tuning: config.tuning });
-	const facts = decideFacts(candidates, { weights: config.weights, thresholds: config.thresholds, tuning: config.tuning, ignoredMembers: config.ignoredMembers });
+	const facts = decideFacts(candidates, {
+		weights: config.weights,
+		thresholds: config.thresholds,
+		tuning: config.tuning,
+		ignoredMembers: config.ignoredMembers,
+	});
 	const trees = buildTrees(facts, entities);
 
 	return { entities, candidates, facts, trees };
@@ -48,7 +53,9 @@ describe("BUG F: orientation uses the filtered name set", () => {
 		const config = buildConfig(["tests/duplicates/trees-orient"]);
 		const { facts } = runStages(config);
 
-		const inc = facts.find((f) => f.type === "inclusion" && [f.parent.name, f.child.name].sort().join("|") === "Child|Parent");
+		const inc = facts.find(
+			(f) => f.type === "inclusion" && [f.parent.name, f.child.name].sort().join("|") === "Child|Parent",
+		);
 		expect(inc).toBeTruthy();
 		expect(inc.parent.name).toBe("Parent");
 		expect(inc.child.name).toBe("Child");
@@ -82,7 +89,14 @@ describe("BUG C: shared-entity section is capped", () => {
 			shared: ["x"],
 			suggest: "extract a shared type for x",
 		}));
-		const md = renderEntityReport({ files: 1, entityCount: 0, matches: [], clusters: [], suggestions: [], trees: { trees: [], extracts } });
+		const md = renderEntityReport({
+			files: 1,
+			entityCount: 0,
+			matches: [],
+			clusters: [],
+			suggestions: [],
+			trees: { trees: [], extracts },
+		});
 
 		const bullets = md.split("\n").filter((l) => l.startsWith("- **L"));
 		expect(bullets.length).toBeLessThan(200);
@@ -100,7 +114,9 @@ describe("BUG E: extract score does not saturate to 1.00 on tiny shapes", () => 
 		const config = buildConfig(["tests/duplicates/tiny"]);
 		const { facts } = runStages(config);
 
-		const ext = facts.find((f) => f.type === "extract" && [f.left.name, f.right.name].sort().join("|") === "TerminalDimensions|TerminalSize");
+		const ext = facts.find(
+			(f) => f.type === "extract" && [f.left.name, f.right.name].sort().join("|") === "TerminalDimensions|TerminalSize",
+		);
 		expect(ext).toBeTruthy();
 		expect(ext.shared).toEqual(expect.arrayContaining(["columns", "rows"]));
 		expect(ext.score).toBeGreaterThan(0);

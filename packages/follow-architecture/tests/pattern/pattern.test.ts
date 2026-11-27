@@ -125,4 +125,3 @@ describe("pattern.checkRegex", () => {
 		expect(() => checkRegex("a(b|c)", "x")).not.toThrow();
 	});
 });
-

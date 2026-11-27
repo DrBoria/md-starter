@@ -1,17 +1,8 @@
 import React from "react";
-import { buildHref } from "../utils/router";
-import {
-	Badge,
-	Frame,
-	Head,
-	Legend,
-	Repo,
-	Swatch,
-	TabLink,
-	Tabs,
-} from "@md-code/components/report-ui";
-import { dateOf } from "../utils/format";
-import { NAV } from "../navigation";
+import { buildHref } from "@md-code/utils-uniqueness/report/user-report/src/utils/router.js";
+import { Badge, Frame, Head, Legend, Repo, Swatch, TabLink, Tabs } from "@md-code/components/report-ui";
+import { dateOf } from "@md-code/utils-uniqueness/report/user-report/src/utils/format.js";
+import { NAV } from "@md-code/utils-uniqueness/report/user-report/src/navigation.js";
 import { theme, MARK_COLOR } from "@md-code/report-shared/theme";
 
 // The frame: where the run came from, what it found, and the legend that gives
@@ -27,9 +18,12 @@ export const Shell = ({ data, tab, children }) => {
 		<Frame>
 			<Head>
 				<Repo>{meta.repoName}</Repo>
-				<Badge color={theme.color.accent}>{meta.tool}@{meta.version}</Badge>
+				<Badge color={theme.color.accent}>
+					{meta.tool}@{meta.version}
+				</Badge>
 				<span style={{ color: theme.color.textDim, fontSize: 12 }}>
-					{meta.filesScanned} file(s) scanned · {meta.appCount} app util(s) · {meta.canonCount} canonical util(s) · generated {dateOf(meta.generatedAt)}
+					{meta.filesScanned} file(s) scanned · {meta.appCount} app util(s) · {meta.canonCount} canonical util(s) ·
+					generated {dateOf(meta.generatedAt)}
 				</span>
 			</Head>
 			<Tabs>
@@ -42,7 +36,8 @@ export const Shell = ({ data, tab, children }) => {
 			{children}
 			<Legend>
 				<span>
-					<strong style={{ color: theme.color.textDim }}>{stats.findings}</strong> finding(s) · {stats.pairs} diff(s) · {stats.groups} group(s)
+					<strong style={{ color: theme.color.textDim }}>{stats.findings}</strong> finding(s) · {stats.pairs} diff(s) ·{" "}
+					{stats.groups} group(s)
 				</span>
 				<span style={{ color: theme.color.textDim }}>In the diff gutter, per group:</span>
 				<span>

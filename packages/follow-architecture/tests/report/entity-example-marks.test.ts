@@ -21,8 +21,22 @@ const ARCH = {
 			slug: "styleInversion",
 			name: "inverting style",
 			infer: [
-				{ css: { templates: { any: { declarations: { any: { rule: { matches: "*:*" }, prop: { in: ["background", "background-color"] } } } } } } },
-				{ css: { templates: { any: { declarations: { any: { rule: { matches: "*:*" }, prop: { in: ["color", "fill", "stroke"] } } } } } } },
+				{
+					css: {
+						templates: {
+							any: {
+								declarations: { any: { rule: { matches: "*:*" }, prop: { in: ["background", "background-color"] } } },
+							},
+						},
+					},
+				},
+				{
+					css: {
+						templates: {
+							any: { declarations: { any: { rule: { matches: "*:*" }, prop: { in: ["color", "fill", "stroke"] } } } },
+						},
+					},
+				},
 			],
 		},
 		{

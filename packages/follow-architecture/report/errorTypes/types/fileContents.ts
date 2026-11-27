@@ -4,14 +4,18 @@
 // whatever the rule that fired already said — and it is read from `data.repair`,
 // the ONE object the producer stated, never re-derived from the sentence.
 
-import { FILE_CONTENTS } from "../vocabulary/ids";
-import { fieldOf, type FieldValue } from "../../../utils/field";
-import { recordField, stringField, stringListField } from "../../../utils/read-field";
-import type { FileContentsStory } from "../../../entities/story";
-import type { DecisionCtx, Places } from "../../../entities/overview/decision";
-import type { StatedRepair } from "../../../entities/repair";
+import { FILE_CONTENTS } from "@md-code/follow-architecture/report/errorTypes/vocabulary/ids.js";
+import { fieldOf, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import { recordField, stringField, stringListField } from "@md-code/follow-architecture/utils/read-field.js";
+import type { FileContentsStory } from "@md-code/follow-architecture/entities/story.js";
+import type { DecisionCtx, Places } from "@md-code/follow-architecture/entities/overview/decision.js";
+import type { StatedRepair } from "@md-code/follow-architecture/entities/repair.js";
 
-const classify = (ctx: DecisionCtx, places: Places): FileContentsStory => ({ type: FILE_CONTENTS, from: places.folderOf(ctx.ownerNode?.slug), to: [] });
+const classify = (ctx: DecisionCtx, places: Places): FileContentsStory => ({
+	type: FILE_CONTENTS,
+	from: places.folderOf(ctx.ownerNode?.slug),
+	to: [],
+});
 
 const message = (): null => null;
 
@@ -21,7 +25,9 @@ const message = (): null => null;
 // only `to` is resolved here.
 const statedFix = (stated: { readonly [key: string]: FieldValue }, ctx: DecisionCtx): StatedRepair => {
 	const to = stringListField(stated, "to");
-	const boxes = to.length ? to : [ctx.places.nodeAtPath(stringField(stated, "path") || null)].filter((b): b is string => Boolean(b));
+	const boxes = to.length
+		? to
+		: [ctx.places.nodeAtPath(stringField(stated, "path") || null)].filter((b): b is string => Boolean(b));
 	return { ...stated, to: boxes };
 };
 

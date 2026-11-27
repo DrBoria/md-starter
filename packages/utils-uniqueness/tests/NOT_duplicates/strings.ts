@@ -8,7 +8,8 @@ export const capitalize = (s: string): string => {
 
 /** Turn a phrase into a kebab-case slug. */
 export const slugify = (s: string): string =>
-	s.trim()
+	s
+		.trim()
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, "-")
 		.replace(/^-+|-+$/g, "");

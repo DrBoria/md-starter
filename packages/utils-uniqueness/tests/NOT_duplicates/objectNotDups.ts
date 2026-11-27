@@ -6,7 +6,9 @@
 
 // 8-property object with real expressions in the values (map/reduce/index/bool).
 // Same property count as emptyTotals, but the values are NOT all literals.
-export const buildLinkedItemsList = (rows: { id: string; cost: number }[]): {
+export const buildLinkedItemsList = (
+	rows: { id: string; cost: number }[],
+): {
 	items: string[];
 	count: number;
 	total: number;
@@ -27,7 +29,11 @@ export const buildLinkedItemsList = (rows: { id: string; cost: number }[]): {
 });
 
 // 7-property object with call expressions and a template string in the values.
-export const toNoteSnapshot = (note: { id: string; body: string; author: string }): {
+export const toNoteSnapshot = (note: {
+	id: string;
+	body: string;
+	author: string;
+}): {
 	id: string;
 	members: number;
 	mappedRows: number;

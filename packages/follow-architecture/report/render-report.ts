@@ -5,12 +5,17 @@
 // comes from report/errorTypes; the finding bag is the engine's own.
 
 import { renderToken } from "./errorTypes";
-import { fieldOf, isObj, type FieldValue } from "../utils/field";
-import { stringField, stringListField, recordListField, numberField } from "../utils/read-field";
-import { groupBy } from "../utils/group";
-import type { Finding } from "../entities/findings";
-import type { RelationToken } from "../entities/token";
-import type { StatedRepair } from "../entities/repair";
+import { fieldOf, isObj, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import {
+	stringField,
+	stringListField,
+	recordListField,
+	numberField,
+} from "@md-code/follow-architecture/utils/read-field.js";
+import { groupBy } from "@md-code/follow-architecture/utils/group.js";
+import type { Finding } from "@md-code/follow-architecture/entities/findings.js";
+import type { RelationToken } from "@md-code/follow-architecture/entities/token.js";
+import type { StatedRepair } from "@md-code/follow-architecture/entities/repair.js";
 
 // One finding as the text report reads it: the fields it prints.
 type TextFinding = {
@@ -31,7 +36,8 @@ type TextFinding = {
 
 // The token as the report reads it: a plain record is the token (every field is
 // optional, so any record qualifies), anything else is none.
-const isToken = (value: FieldValue): value is RelationToken => value !== null && typeof value === "object" && !Array.isArray(value);
+const isToken = (value: FieldValue): value is RelationToken =>
+	value !== null && typeof value === "object" && !Array.isArray(value);
 const tokenOf = (value: FieldValue): RelationToken | null => (isToken(value) ? value : null);
 
 const textFinding = (f: Finding): TextFinding => {
@@ -88,7 +94,10 @@ const rankOf = (f: TextFinding): number => {
 };
 
 const byPiece = (a: TextFinding, b: TextFinding): number =>
-	String(a.what ?? "").localeCompare(String(b.what ?? "")) || a.file.localeCompare(b.file) || rankOf(a) - rankOf(b) || a.line - b.line;
+	String(a.what ?? "").localeCompare(String(b.what ?? "")) ||
+	a.file.localeCompare(b.file) ||
+	rankOf(a) - rankOf(b) ||
+	a.line - b.line;
 
 const findingLines = (f: TextFinding): string[] => {
 	const shown = renderFinding(f);
@@ -127,14 +136,20 @@ const ruleLines = (findings: readonly TextFinding[]): string[] => {
 	return lines;
 };
 
-const renderReport = (findings: readonly Finding[], repoRoot: string, opts: { orphans?: readonly string[] } = {}): string => {
+const renderReport = (
+	findings: readonly Finding[],
+	repoRoot: string,
+	opts: { orphans?: readonly string[] } = {},
+): string => {
 	const text = findings.map(textFinding);
 	const lines = ["# follow-architecture report", "", `Generated against \`${repoRoot}\`.`, ""];
 	lines.push(...orphanLines(opts.orphans ?? []));
 	lines.push(...ruleLines(text));
 	lines.push("## Findings");
 	// GROUPED BY WHAT THE FINDING IS ABOUT — the code entity first, then the piece.
-	const groups = groupBy(text, groupKeyOf).sort((a, b) => groupOrder(a[0]) - groupOrder(b[0]) || a[0].localeCompare(b[0]));
+	const groups = groupBy(text, groupKeyOf).sort(
+		(a, b) => groupOrder(a[0]) - groupOrder(b[0]) || a[0].localeCompare(b[0]),
+	);
 	for (const [key, list] of groups) lines.push(...groupLines(key, list));
 	lines.push("");
 	return lines.join("\n");
@@ -152,7 +167,8 @@ const renderNotices = (notices: readonly string[] | null | undefined): string =>
 
 // A config the engine cannot use is a SENTENCE for the reader — they fix it by
 // editing a file — so the message is the whole output.
-const renderConfigError = (error: { message?: string } | null | undefined): string => (error && error.message ? error.message : String(error));
+const renderConfigError = (error: { message?: string } | null | undefined): string =>
+	error && error.message ? error.message : String(error);
 
 // Anything else is the engine failing at its own job: it keeps its stack.
 const renderCrashError = (error: { stack?: string } | null | undefined): string => {

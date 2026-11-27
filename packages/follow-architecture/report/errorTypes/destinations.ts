@@ -15,12 +15,12 @@
 // The rule the linter enforces is "everything not allowed is forbidden", so a
 // permission is a precondition, never a percentage.
 
-import { leafOf, type Resolved } from "../../entities/location";
-import { rankedOffers } from "../../utils/rank";
-import { stringListField } from "../../utils/read-field";
-import { fieldOf } from "../../utils/field";
-import type { DecisionCtx, Places } from "../../entities/overview/decision";
-import type { Story, Destination } from "../../entities/story";
+import { leafOf, type Resolved } from "@md-code/follow-architecture/entities/location.js";
+import { rankedOffers } from "@md-code/follow-architecture/utils/rank.js";
+import { stringListField } from "@md-code/follow-architecture/utils/read-field.js";
+import { fieldOf } from "@md-code/follow-architecture/utils/field.js";
+import type { DecisionCtx, Places } from "@md-code/follow-architecture/entities/overview/decision.js";
+import type { Story, Destination } from "@md-code/follow-architecture/entities/story.js";
 
 // Priority order; the weights sum to 1, so confidence is a 0..1 number.
 // THE CODE ENTITY IS THE DECISION (0.75 of the total). Everything else confirms it.
@@ -55,8 +55,14 @@ const round = (n: number): number => Math.round(n * 1000) / 1000;
 
 const branchOf = (p: string | null | undefined): string => String(p ?? "").split("/")[0] ?? "";
 
-const resolveWeights = (override: Partial<Weights> | null | undefined): Weights => ({ ...DEFAULT_WEIGHTS, ...(override ?? {}) });
-const resolveThresholds = (override: Partial<Thresholds> | null | undefined): Thresholds => ({ ...DEFAULT_THRESHOLDS, ...(override ?? {}) });
+const resolveWeights = (override: Partial<Weights> | null | undefined): Weights => ({
+	...DEFAULT_WEIGHTS,
+	...(override ?? {}),
+});
+const resolveThresholds = (override: Partial<Thresholds> | null | undefined): Thresholds => ({
+	...DEFAULT_THRESHOLDS,
+	...(override ?? {}),
+});
 
 // The home a candidate entity offers for this file: the box and path the ONE
 // place answer carries (`Resolved`), plus whether the place can exist today.
@@ -64,7 +70,15 @@ type Home = Resolved & { concrete: boolean };
 
 // The SOURCES, read once per candidate entity. Each returns 0 or 1: these are
 // facts, not guesses, and the weight is what makes one matter more than another.
-const collect = (args: { entity: string; rel: string; home: Home | null; templates: string[]; here: string[]; inferred: string[]; permits: string[] }): Signals => {
+const collect = (args: {
+	entity: string;
+	rel: string;
+	home: Home | null;
+	templates: string[];
+	here: string[];
+	inferred: string[];
+	permits: string[];
+}): Signals => {
 	const { entity, rel, home, templates, here, inferred, permits } = args;
 	const relLeaf = leafOf(rel).segments.at(-1);
 	return {
@@ -82,7 +96,13 @@ const collect = (args: { entity: string; rel: string; home: Home | null; templat
 // this FILE is, what the engine made of the CODE, and who may do the relation.
 const engineInputs = (story: Story, ctx: DecisionCtx, places: Places, rel: string) => ({
 	here: [...new Set(ctx.ownerNode?.entities ?? places.entitiesAtPath(rel))].filter(Boolean),
-	inferred: [...new Set(stringListField(fieldOf(story, "subject"), "entities").concat(stringListField(fieldOf(story, "token"), "subject.entities")))].filter(Boolean),
+	inferred: [
+		...new Set(
+			stringListField(fieldOf(story, "subject"), "entities").concat(
+				stringListField(fieldOf(story, "token"), "subject.entities"),
+			),
+		),
+	].filter(Boolean),
 	permits: [...new Set(stringListField(fieldOf(story, "token"), "why.entities"))].filter(Boolean),
 });
 
@@ -97,7 +117,11 @@ const contributionsOf = (signals: Signals, weights: Weights): Weights => {
 
 // The score a candidate's signals earn, or null when it is not a destination:
 // the relation still forbidden, the code entity unknown, or too little evidence.
-const scoreCandidate = (signals: Signals, weights: Weights, thresholds: Thresholds): { confidence: number; evidence: string[]; contributions: Weights } | null => {
+const scoreCandidate = (
+	signals: Signals,
+	weights: Weights,
+	thresholds: Thresholds,
+): { confidence: number; evidence: string[]; contributions: Weights } | null => {
 	if (REQUIRES.some(() => !signals.permits)) return null;
 	if (!ENTITY_SOURCES.some((k) => signals[k === "declared" ? "declared" : "inferred"])) return null;
 	const contributions = contributionsOf(signals, weights);
@@ -111,7 +135,17 @@ const scoreCandidate = (signals: Signals, weights: Weights, thresholds: Threshol
 const reasonOf = (confidence: number, signals: Signals, evidence: string[]): string =>
 	`confidence ${confidence.toFixed(2)} (${KEYS.map((k) => `${k} ${signals[k].toFixed(2)}`).join(", ")}, evidence ${evidence.join("+")})`;
 
-type CandidateArgs = { entity: string; rel: string; story: Story; places: Places; here: string[]; inferred: string[]; permits: string[]; weights: Weights; thresholds: Thresholds };
+type CandidateArgs = {
+	entity: string;
+	rel: string;
+	story: Story;
+	places: Places;
+	here: string[];
+	inferred: string[];
+	permits: string[];
+	weights: Weights;
+	thresholds: Thresholds;
+};
 type Scored = { confidence: number; evidence: string[]; contributions: Weights };
 
 // A home the code can MOVE to: a real box and path, not the file's own place,
@@ -120,7 +154,14 @@ const movableHome = (home: Home | null, rel: string, from: string | null): home 
 	Boolean(home?.node) && Boolean(home?.path) && home.path !== rel && home.node !== from;
 
 // The destination object one scored candidate earns — same keys every time.
-const destinationOf = (ask: { entity: string; home: Home; scored: Scored; signals: Signals; thresholds: Thresholds; weights: Weights }): Destination => ({
+const destinationOf = (ask: {
+	entity: string;
+	home: Home;
+	scored: Scored;
+	signals: Signals;
+	thresholds: Thresholds;
+	weights: Weights;
+}): Destination => ({
 	entity: ask.entity,
 	node: ask.home.node,
 	path: ask.home.path,
@@ -160,7 +201,17 @@ type EngineInputs = ReturnType<typeof engineInputs>;
 // into ONE `inputs` bag (derived from CandidateArgs, so the two never drift).
 type OfferAsk = Omit<CandidateArgs, "entity" | "here" | "inferred" | "permits"> & { inputs: EngineInputs };
 const offerFor = (entity: string, ask: OfferAsk): Destination | null =>
-	candidateDecision({ entity, rel: ask.rel, story: ask.story, places: ask.places, here: ask.inputs.here, inferred: ask.inputs.inferred, permits: ask.inputs.permits, weights: ask.weights, thresholds: ask.thresholds });
+	candidateDecision({
+		entity,
+		rel: ask.rel,
+		story: ask.story,
+		places: ask.places,
+		here: ask.inputs.here,
+		inferred: ask.inputs.inferred,
+		permits: ask.inputs.permits,
+		weights: ask.weights,
+		thresholds: ask.thresholds,
+	});
 
 // Best first: higher confidence, then the entity's own name for a stable order.
 const byConfidence = (a: Destination, b: Destination): number => {
@@ -171,12 +222,19 @@ const byConfidence = (a: Destination, b: Destination): number => {
 // The decision once the tree is ready: score every candidate entity, keep the
 // ones that earn a move, rank best first. The score-keep-rank walk is the shared
 // `rankedOffers` core; the scoring policy (sources, gate, bar) is this module's.
-const decideReady = (ask: { story: Story; ctx: DecisionCtx; places: Places; rel: string; tuning?: Tuning }): Destination[] => {
+const decideReady = (ask: {
+	story: Story;
+	ctx: DecisionCtx;
+	places: Places;
+	rel: string;
+	tuning?: Tuning;
+}): Destination[] => {
 	const { story, ctx, places, rel, tuning } = ask;
 	const inputs = engineInputs(story, ctx, places, rel);
 	const weights = resolveWeights(tuning?.weights);
 	const thresholds = resolveThresholds(tuning?.thresholds);
-	const offer = (entity: string): Destination | null => offerFor(entity, { rel, story, places, inputs, weights, thresholds });
+	const offer = (entity: string): Destination | null =>
+		offerFor(entity, { rel, story, places, inputs, weights, thresholds });
 	return rankedOffers(places.entities(), offer, byConfidence).slice(0, 3);
 };
 

@@ -1,8 +1,8 @@
 "use strict";
 
 import React, { useEffect, useState } from "react";
-import { SIGNALS } from "../../../../errorTypes/vocabulary/labels";
-import { usePairBoard } from "../../hooks/usePairBoard";
+import { SIGNALS } from "@md-code/entities-uniqueness/report/errorTypes/vocabulary/labels.js";
+import { usePairBoard } from "@md-code/entities-uniqueness/report/user-report/src/hooks/usePairBoard.js";
 import { PairTabs } from "./PairTabs";
 import { PairLegend } from "./PairLegend";
 import { PairBoard } from "./PairBoard";

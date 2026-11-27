@@ -7,9 +7,17 @@ const main = require("../dist/main.js");
 const pluginDir = path.resolve(__dirname, "..");
 
 describe("ignore dirs", () => {
-it("ignores generated storybook-static output by default", () => {
-const config = main.buildConfig(pluginDir, null, { roots: ["tests/duplicates"], thresholds: null, weights: null, verbose: false, out: null, requireExported: false, include: null });
+	it("ignores generated storybook-static output by default", () => {
+		const config = main.buildConfig(pluginDir, null, {
+			roots: ["tests/duplicates"],
+			thresholds: null,
+			weights: null,
+			verbose: false,
+			out: null,
+			requireExported: false,
+			include: null,
+		});
 
-expect(config.ignoreDirs).toContain("storybook-static");
-});
+		expect(config.ignoreDirs).toContain("storybook-static");
+	});
 });

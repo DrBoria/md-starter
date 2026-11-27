@@ -1,9 +1,9 @@
 "use strict";
 
 import React, { useState } from "react";
-import { SIGNALS } from "../../../../vocabulary/labels";
-import { usePairBoard } from "../../hooks/usePairBoard";
-import { buildSnapshotBoard } from "../../domain/snapshot";
+import { SIGNALS } from "@md-code/component-uniqueness/report/vocabulary/labels.js";
+import { usePairBoard } from "@md-code/component-uniqueness/report/user-report/src/hooks/usePairBoard.js";
+import { buildSnapshotBoard } from "@md-code/component-uniqueness/report/user-report/src/domain/snapshot.js";
 import { PairTabs } from "./PairTabs";
 import { PairLegend } from "./PairLegend";
 import { PairBoard } from "./PairBoard";
@@ -69,7 +69,14 @@ export const PairView = ({ pair, decision }) => {
 			{/* A tab is a DIFFERENT board (2 code columns vs the 5-column snapshot tree).
 			    Keying by mode remounts it, so the new board measures its own rows from a
 			    clean state instead of inheriting the previous tab's layout. */}
-			<PairBoard key={mode} board={shownBoard} corridor={gutter} reveal={expanded} onReveal={setExpanded} snapshot={!!snapshotBoard} />
+			<PairBoard
+				key={mode}
+				board={shownBoard}
+				corridor={gutter}
+				reveal={expanded}
+				onReveal={setExpanded}
+				snapshot={!!snapshotBoard}
+			/>
 			<Detail pair={pair} />
 		</Frame>
 	);

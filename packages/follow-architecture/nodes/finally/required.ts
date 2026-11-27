@@ -3,11 +3,11 @@
 // Required children: is this folder an instance of its node, and is anything
 // the node requires missing.
 
-import { fillTemplate, placeFor } from "../../entities/location";
-import { folderContents, ancestorChain } from "../children";
-import type { Arch, ArchChild, ArchNode } from "../../entities/architecture";
-import type { FileContext } from "../../entities/context";
-import type { Finding, FindingFrom } from "../../entities/findings";
+import { fillTemplate, placeFor } from "@md-code/follow-architecture/entities/location.js";
+import { folderContents, ancestorChain } from "@md-code/follow-architecture/nodes/children.js";
+import type { Arch, ArchChild, ArchNode } from "@md-code/follow-architecture/entities/architecture.js";
+import type { FileContext } from "@md-code/follow-architecture/entities/context.js";
+import type { Finding, FindingFrom } from "@md-code/follow-architecture/entities/findings.js";
 
 // Where the run remembers which folders it has already spoken for.
 const foldersOf = (ctx: FileContext): Set<string> => ctx.dedupe?.get("required") ?? new Set<string>();
@@ -19,7 +19,8 @@ const remember = (ctx: FileContext, folders: Set<string>, key: string): void => 
 
 // A home outside the folder: a place the code could move to. A home inside
 // (or the folder itself) is not an offer.
-const outsideHome = (path: string | null, folder: string): path is string => Boolean(path) && path !== folder && !path.startsWith(`${folder}/`);
+const outsideHome = (path: string | null, folder: string): path is string =>
+	Boolean(path) && path !== folder && !path.startsWith(`${folder}/`);
 
 // The homes the file's own entities would put its code in, outside this folder —
 // the destinations a "this folder is not described" finding can offer.
@@ -36,8 +37,17 @@ const homesOutside = (ctx: FileContext, arch: Arch, folder: string): Map<string,
 
 // A folder none of the node's declared children are in: not a folder this
 // architecture describes. Said once per folder.
- 
-const foreignFolder = (...args: [ctx: FileContext, owner: ArchNode, folder: string, declared: ArchChild[], out: Finding[], findingFrom: FindingFrom]): void => {
+
+const foreignFolder = (
+	...args: [
+		ctx: FileContext,
+		owner: ArchNode,
+		folder: string,
+		declared: ArchChild[],
+		out: Finding[],
+		findingFrom: FindingFrom,
+	]
+): void => {
 	const [ctx, owner, folder, declared, out, findingFrom] = args;
 	const arch = ctx.arch;
 	const key = `nodes:${owner.slug}:foreign:${folder}`;
@@ -45,7 +55,9 @@ const foreignFolder = (...args: [ctx: FileContext, owner: ArchNode, folder: stri
 	if (folders.has(key)) return;
 	remember(ctx, folders, key);
 	const byPath = homesOutside(ctx, arch, folder);
-	const where = byPath.size ? [...byPath.entries()].map(([path, entity]) => `\`${path}\` (${entity})`).join(" and ") : null;
+	const where = byPath.size
+		? [...byPath.entries()].map(([path, entity]) => `\`${path}\` (${entity})`).join(" and ")
+		: null;
 	out.push(
 		findingFrom(
 			{
@@ -66,7 +78,16 @@ const foreignFolder = (...args: [ctx: FileContext, owner: ArchNode, folder: stri
 
 // One required child missing from the folder: the node's own report, or the
 // default "create it" demand. Said once per (folder, child).
-const missingChild = (...args: [ctx: FileContext, owner: ArchNode, folder: string, child: ArchChild, out: Finding[], findingFrom: FindingFrom]): void => {
+const missingChild = (
+	...args: [
+		ctx: FileContext,
+		owner: ArchNode,
+		folder: string,
+		child: ArchChild,
+		out: Finding[],
+		findingFrom: FindingFrom,
+	]
+): void => {
 	const [ctx, owner, folder, child, out, findingFrom] = args;
 	const key = `nodes:${owner.slug}:required:${folder}:${child.name}`;
 	const folders = foldersOf(ctx);
@@ -92,10 +113,11 @@ const missingChild = (...args: [ctx: FileContext, owner: ArchNode, folder: strin
 };
 
 // The required children the folder does not hold.
-const missingOf = (required: ArchChild[], present: ReadonlySet<string>): ArchChild[] => required.filter((child) => ![...present].some((name) => child.re.test(name)));
+const missingOf = (required: ArchChild[], present: ReadonlySet<string>): ArchChild[] =>
+	required.filter((child) => ![...present].some((name) => child.re.test(name)));
 
 // One owner's required children, checked against what the folder holds.
- 
+
 const checkOwner = (ctx: FileContext, owner: ArchNode, out: Finding[], findingFrom: FindingFrom): void => {
 	const required = (owner.children ?? []).filter((c) => c.required);
 	const folder = required.length ? fillTemplate(owner.path, ctx.rel) : null;

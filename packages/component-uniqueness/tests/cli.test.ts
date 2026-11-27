@@ -19,10 +19,23 @@ const runCli = (args: string[], opts: { cwd?: string } = {}) => {
 	return stdout;
 };
 
-const baseArgs = (report: string) => ["--repo-root", ".", "--roots", "tests/NOT_duplicates:tests/NOT_duplicates/styled:tests/NOT_duplicates/mui", "--app-roots", "tests/duplicates:tests/NOT_duplicates", "--report", report];
+const baseArgs = (report: string) => [
+	"--roots",
+	"packages/component-uniqueness/tests/NOT_duplicates:packages/component-uniqueness/tests/NOT_duplicates/styled:packages/component-uniqueness/tests/NOT_duplicates/mui",
+	"--app-roots",
+	"packages/component-uniqueness/tests/duplicates:packages/component-uniqueness/tests/NOT_duplicates",
+	"--report",
+	report,
+	// The shared file index is a cache, so a warm run legitimately skips the
+	// per-file normalizer stages these end-to-end runs assert on. The index path
+	// has its own tests (tests/index-facts.test.ts); the CLI path is pinned cold.
+	"--index",
+	"off",
+];
 
 const readReport = (report: string) => readFileSync(path.join(pluginDir, report), "utf8");
 
+// Full pipeline runs take minutes under a loaded parallel test run — 60 s per test.
 describe("CLI", () => {
 	it("prints usage and exits 0 on --help", () => {
 		const out = runCli(["--help"]);
@@ -33,6 +46,14 @@ describe("CLI", () => {
 
 	it("fails with exit 1 on unknown argument", () => {
 		expect(() => runCli(["--nope"])).toThrow();
+	});
+
+	it("rejects a --repo-root that disagrees with the rule root of the config", () => {
+		expect(() => runCli(["--repo-root", "."])).toThrow(/conflicts with the rule root/);
+	});
+
+	it("rejects a canon root that does not exist instead of reporting 0 components", () => {
+		expect(() => runCli(["--roots", "does/not/exist"])).toThrow(/roots not found: does\/not\/exist/);
 	});
 
 	it("runs the full pipeline with CLI flags", () => {
@@ -60,7 +81,7 @@ describe("CLI", () => {
 		expect(md).toContain("### Why each one matched");
 		expect(md).toMatch(/Structure\s+\d+%/);
 		expect(md).toMatch(/Styles\s+\d+%/);
-	}, 30_000);
+	}, 60_000);
 
 	it("applies --thresholds override (high threshold removes duplicates)", () => {
 		const report = "cli-thresholds.md";
@@ -70,11 +91,18 @@ describe("CLI", () => {
 		expect(md).toContain("Found 0 duplicate component(s) and 0 similar component(s)");
 		expect(md).not.toContain("## Error (confidence ≥ error threshold)");
 		expect(md).not.toContain("## Warning (warn ≤ confidence < error)");
-	}, 30_000);
+	}, 60_000);
 
 	it("reads options from --config file", () => {
 		const report = "cli-config.md";
-		runCli(["--repo-root", ".", "--config", "tests/eslint.config.js", "--app-roots", "tests/duplicates:tests/NOT_duplicates", "--report", report]);
+		runCli([
+			"--config",
+			"tests/eslint.config.js",
+			"--app-roots",
+			"packages/component-uniqueness/tests/duplicates:packages/component-uniqueness/tests/NOT_duplicates",
+			"--report",
+			report,
+		]);
 		const md = readReport(report);
 
 		// Canon roots now yield 109 unique components (29 before the adversarial
@@ -82,7 +110,7 @@ describe("CLI", () => {
 		expect(md).toContain("against 109 canonical component(s)");
 		expect(md).toContain("## Raw HTML outside canonical packages (");
 		expect(md).toContain("## Partial duplicates (parts) (");
-	}, 30_000);
+	}, 60_000);
 
 	it("honors --min-cluster 2 so small clusters are detected", () => {
 		const report = "cli-mincluster.md";
@@ -90,7 +118,7 @@ describe("CLI", () => {
 		const md = readReport(report);
 
 		expect(md).toContain("## Potentially missing component (");
-	}, 30_000);
+	}, 60_000);
 
 	it("writes a JSONL stage log with --log", () => {
 		const report = "cli-log.md";
@@ -105,32 +133,48 @@ describe("CLI", () => {
 		expect(stages.has("matcher:after")).toBe(true);
 		expect(stages.has("decision:after")).toBe(true);
 		expect(stages.has("missing-component")).toBe(true);
-	}, 30_000);
+	}, 60_000);
 
 	it("restricts app files with --include", () => {
 		const report = "cli-include.md";
-		runCli(["--repo-root", ".", "--roots", "tests/NOT_duplicates:tests/NOT_duplicates/styled:tests/NOT_duplicates/mui", "--report", report, "--include", "tests/duplicates/FullBadgeDup.tsx"]);
+		runCli([
+			"--roots",
+			"packages/component-uniqueness/tests/NOT_duplicates:packages/component-uniqueness/tests/NOT_duplicates/styled:packages/component-uniqueness/tests/NOT_duplicates/mui",
+			"--report",
+			report,
+			"--include",
+			"packages/component-uniqueness/tests/duplicates/FullBadgeDup.tsx",
+		]);
 		const md = readReport(report);
 
 		expect(md).toMatch(/Scanned 1 app file\(s\), 1 app component\(s\)/);
 		expect(md).toContain("| FullBadgeDup |");
-	}, 30_000);
+	}, 60_000);
 
 	it("explicit --app-roots are not filtered out by a non-matching config include", () => {
 		const report = "cli-approots-include.md";
-		runCli(["--repo-root", ".", "--config", "tests/eslint.config.approots.js", "--app-roots", "tests/duplicates:tests/NOT_duplicates", "--report", report]);
+		runCli([
+			"--config",
+			"tests/eslint.config.approots.js",
+			"--app-roots",
+			"packages/component-uniqueness/tests/duplicates:packages/component-uniqueness/tests/NOT_duplicates",
+			"--report",
+			report,
+		]);
 		const md = readReport(report);
 
 		// Same merged-fixture counts as the full-pipeline run above.
 		expect(md).toMatch(/Scanned 165 app file\(s\), 165 app component\(s\) against 109 canonical component\(s\)\./);
 		expect(md).toContain("| FullBadgeDup |");
-	}, 30_000);
+	}, 60_000);
 
 	it("exits 1 when --check finds a stale catalog", () => {
 		const stale = path.join(tmpRoot, "stale-catalog.json");
 		const { writeFileSync } = require("node:fs");
 		writeFileSync(stale, JSON.stringify({ components: [] }));
-		expect(() => runCli(["--repo-root", ".", "--roots", "tests/NOT_duplicates", "--out", stale, "--check"])).toThrow();
+		expect(() =>
+			runCli(["--roots", "packages/component-uniqueness/tests/NOT_duplicates", "--out", stale, "--check"]),
+		).toThrow(/out of date/);
 	});
 
 	it("--files scans only the listed files without roots and skips the catalog", () => {
@@ -138,20 +182,34 @@ describe("CLI", () => {
 		const catalog = path.join(pluginDir, "reports", "component-catalog.json");
 		const { existsSync } = require("node:fs");
 		const before = existsSync(catalog) ? readFileSync(catalog, "utf8") : null;
-		runCli(["--repo-root", ".", "--roots", "tests/NOT_duplicates", "--files", "tests/duplicates/FullBadgeDup.tsx", "--report", report]);
+		runCli([
+			"--roots",
+			"packages/component-uniqueness/tests/NOT_duplicates",
+			"--files",
+			"packages/component-uniqueness/tests/duplicates/FullBadgeDup.tsx",
+			"--report",
+			report,
+		]);
 		const md = readReport(report);
 
 		expect(md).toContain("Scanned 1 app file(s)");
 		expect(md).toContain("| FullBadgeDup |");
 		// a single-file scan must not clobber the folder-based catalog
 		expect(existsSync(catalog) ? readFileSync(catalog, "utf8") : null).toBe(before);
-	}, 30_000);
+	}, 60_000);
 
 	it("--files silently skips missing files", () => {
 		const report = "cli-files-missing.md";
-		runCli(["--repo-root", ".", "--roots", "tests/NOT_duplicates", "--files", "tests/duplicates/does-not-exist.tsx", "--report", report]);
+		runCli([
+			"--roots",
+			"packages/component-uniqueness/tests/NOT_duplicates",
+			"--files",
+			"packages/component-uniqueness/tests/duplicates/does-not-exist.tsx",
+			"--report",
+			report,
+		]);
 		const md = readReport(report);
 
 		expect(md).toContain("Scanned 0 app file(s)");
-	}, 30_000);
+	}, 60_000);
 });

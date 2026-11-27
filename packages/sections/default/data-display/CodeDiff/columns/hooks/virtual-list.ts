@@ -31,7 +31,8 @@ export interface VirtualArgs {
 }
 
 /** Commit a window only when it actually changed; tell the board to re-measure. */
-const useWindowCommit = (applied: { current: VirtualRange }, setRange: (r: VirtualRange) => void, onWindow?: () => void) =>
+const useWindowCommit =
+	(applied: { current: VirtualRange }, setRange: (r: VirtualRange) => void, onWindow?: () => void) =>
 	(next: VirtualRange): void => {
 		commitIfChanged({
 			next,

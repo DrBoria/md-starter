@@ -11,14 +11,15 @@
 // @keystone-6/core package, not a hardcoded word list.
 
 import { SyntaxKind } from "ts-morph";
-import { objectLiteralMembers } from "../normalizer/index.js";
+import { objectLiteralMembers } from "@md-code/entities-uniqueness/normalizer/index.js";
 
 // Schema builders: @keystone-6/core exports that take a schema object literal
 // (list, relation).
 const SCHEMA_CALLS = new Set(["list", "relation"]);
 
 const detect = (text) =>
-	/from\s*["'][^"']*@keystone-6\/core["']/.test(text) || [...SCHEMA_CALLS].some((name) => new RegExp(`\\b${name}\\s*\\(`).test(text));
+	/from\s*["'][^"']*@keystone-6\/core["']/.test(text) ||
+	[...SCHEMA_CALLS].some((name) => new RegExp(`\\b${name}\\s*\\(`).test(text));
 
 // Find every `name = list({ ... })` / `name = relation({ ... })` binding.
 const findSchemas = (sourceFile) => {

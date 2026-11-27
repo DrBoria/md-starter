@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { mergeRows, mergeColumns, rowAliases, mergeBoard } from "@md-code/sections/default/data-display/CodeDiff/columns/merge.js";
+import {
+	mergeRows,
+	mergeColumns,
+	rowAliases,
+	mergeBoard,
+} from "@md-code/sections/default/data-display/CodeDiff/columns/merge.js";
 import type { MergedRow } from "@md-code/sections/default/data-display/CodeDiff/columns/merge.js";
 import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types.js";
 import type { Row } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
@@ -31,7 +36,11 @@ describe("(a) adjacent identical-text rows merge into ONE displayed row", () => 
 	});
 
 	it("keeps a truthful gutter range for the merged block", () => {
-		const merged = mergeRows([row("1", "}", { plate: "10" }), row("2", "}", { plate: "11" }), row("3", "}", { plate: "12" })]);
+		const merged = mergeRows([
+			row("1", "}", { plate: "10" }),
+			row("2", "}", { plate: "11" }),
+			row("3", "}", { plate: "12" }),
+		]);
 		expect(merged.length).toBe(1);
 		expect(merged[0]?.plate).toBe("10–12");
 	});
@@ -53,12 +62,18 @@ describe("(b) 99%-similar rows stay two — never merge", () => {
 	});
 
 	it("keys ONLY on text identity — a shared group/tone never merges different text", () => {
-		const merged = mergeRows([row("1", "a", { group: "g", tone: "same" }), row("2", "b", { group: "g", tone: "same" })]);
+		const merged = mergeRows([
+			row("1", "a", { group: "g", tone: "same" }),
+			row("2", "b", { group: "g", tone: "same" }),
+		]);
 		expect(merged.length).toBe(2);
 	});
 
 	it("keys ONLY on text identity — different groups/tone still merge identical text", () => {
-		const merged = mergeRows([row("1", "a", { group: "g1", tone: "same" }), row("2", "a", { group: "g2", tone: "differs" })]);
+		const merged = mergeRows([
+			row("1", "a", { group: "g1", tone: "same" }),
+			row("2", "a", { group: "g2", tone: "differs" }),
+		]);
 		expect(merged.length).toBe(1);
 		expect(merged[0]?.memberIds).toEqual(["1", "2"]);
 	});

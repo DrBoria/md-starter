@@ -5,9 +5,9 @@
 // (`buildNodes`, `buildEntities`, `buildRules`), so the Node builders and the
 // browser screens read the same shapes. Plain JSON throughout.
 
-import type { FieldValue } from "../../utils/field";
-import type { Located } from "../facts";
-import type { EntityDef, ReportObject } from "../architecture";
+import type { FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import type { Located } from "@md-code/follow-architecture/entities/facts.js";
+import type { EntityDef, ReportObject } from "@md-code/follow-architecture/entities/architecture.js";
 
 // A code window: the lines around a declaration, with its first line and
 // whether the window was cut short.
@@ -31,7 +31,12 @@ type EntityHome = { slug: string; paths: string[]; label: string; labels: string
 
 // One action an entity allows: who may do it, and how the code is reached without
 // an import.
-type EntityAction = { kind: string; of: string | null; from: string[]; scopeAccess: { scope: string; segments: string[] }[] };
+type EntityAction = {
+	kind: string;
+	of: string | null;
+	from: string[];
+	scopeAccess: { scope: string; segments: string[] }[];
+};
 
 // The entity card: the entity's own identity (`slug`/`name` from the ONE entity
 // contract), its infer as written, its report unwrapped to the two sentence
@@ -77,4 +82,14 @@ type RuleSummary = {
 	findingCount: number;
 };
 
-export type { Snippet, MatchedRange, EntityExample, EntityHome, EntityAction, EntitySummary, NodeSummary, RuleCondition, RuleSummary };
+export type {
+	Snippet,
+	MatchedRange,
+	EntityExample,
+	EntityHome,
+	EntityAction,
+	EntitySummary,
+	NodeSummary,
+	RuleCondition,
+	RuleSummary,
+};

@@ -1,7 +1,4 @@
-export { withOffsetsRight, withOffsetBottom } from './withBasicElementOffset.js';
-export type { TWithBasicElementOffsets } from './withBasicElementOffset.js';
-export { withFullWidth } from './withFullWidth.js';
-export type { TFullWidth } from './withFullWidth.js';
-export { withSpaceBetween } from './withSpaceBetween.js';
-export type { TWithSpaceBetween } from './withSpaceBetween.js';
-export { basicFont } from './font.js';
+export { withOffsetsRight, withOffsetBottom } from "./offsets.js";
+export { withFullWidth } from "./fullWidth.js";
+export { withSpaceBetween } from "./spaceBetween.js";
+export { basicFont } from "./font.js";

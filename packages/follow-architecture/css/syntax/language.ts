@@ -20,13 +20,13 @@
 // it), so it stays an explicit interface — the base shape every language shares.
 
 import type { Root } from "postcss";
-import * as configError from "../../report/configErrors";
+import * as configError from "@md-code/follow-architecture/report/configErrors.js";
 import * as cssLanguage from "./css";
 import * as sassLanguage from "./scss";
 import { references as cssReferences } from "./css/reference";
 import { references as sassReferences } from "./scss/reference";
 import type { DocumentFacts, DocumentOptions } from "./styled/document";
-import type { BranchProblem, Span } from "../value/pieces";
+import type { BranchProblem, Span } from "@md-code/follow-architecture/css/value/pieces.js";
 
 // One variable reference found in a value: the range it covers, the name it
 // names, the fallback it offers and the diagnostic the tokenizer found. Its
@@ -66,7 +66,10 @@ const forExt = (ext: string | null | undefined): StyleLanguage | null => {
 };
 
 const forFile = (rel: string | null | undefined): StyleLanguage | null => {
-	const ext = String(rel ?? "").toLowerCase().match(/\.[a-z0-9]+$/)?.[0] ?? "";
+	const ext =
+		String(rel ?? "")
+			.toLowerCase()
+			.match(/\.[a-z0-9]+$/)?.[0] ?? "";
 
 	return forExt(ext);
 };

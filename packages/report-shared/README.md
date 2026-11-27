@@ -12,11 +12,18 @@ reports agree on; the apps import it instead of keeping byte-identical copies.
 | `@md-code/report-shared/syntax` | the code-diff syntax colours |
 | `@md-code/report-shared/tones` | the code-diff tone constants |
 | `@md-code/report-shared/findings-filter` | the findings-table dial model (`kind` chip, text query, one floor per signal) as ONE pure predicate, `passesFilters`/`scoreOf` |
-| `@md-code/report-shared/fact-links` | the generic fact-link splitter: one ribbon per SCORED fact (name, type) with exact `{ line, from, to }` anchors — name = the identifier, type = the text after the key's colon — plus the shared key-colon locator |
 
 The visual facts stay in `@md/styles` (the contract); this package only maps a
 report application's palette and vocabulary onto that contract, which is why it
 is private and not published.
+
+The domain-blind runtime helpers a published package also needs are owned by the
+public packages instead: `@md-code/utils/node/logger` (the stage log) and
+`@md-code/utils/collection` (`countBy`, `uniqueSortedLines`), while everything
+that carries board vocabulary lives with the section that draws it —
+`@md-code/sections/code-diff/model` (lane segments/ends, the fact splitter).
+They used to live here, which made the published rules require this private,
+TypeScript-source package.
 
 It is consumed as TypeScript source (no build step): `main`/`exports` point at
 `src/*.ts`.

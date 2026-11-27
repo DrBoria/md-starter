@@ -1,6 +1,6 @@
 "use strict";
 
-import { ROW, DIFF_CONTEXT, MAX_WORD_TOKENS, WORD_TOKEN_RE } from "../../../constants";
+import { ROW, DIFF_CONTEXT, MAX_WORD_TOKENS, WORD_TOKEN_RE } from "@md-code/utils-uniqueness/constants.js";
 
 // The diff engine behind the viewer.
 //
@@ -19,11 +19,8 @@ import { ROW, DIFF_CONTEXT, MAX_WORD_TOKENS, WORD_TOKEN_RE } from "../../../cons
 // arrays of lines and returns rows. That makes it testable on its own and
 // reusable by the nested "called function" diffs.
 
-
-
 // Tokenize a line into words / runs of space / single punctuation marks. The
 // separators are kept, so joining the tokens of a row gives the line back.
-
 
 const splitTokens = (text) => String(text ?? "").match(WORD_TOKEN_RE) ?? [];
 
@@ -35,7 +32,10 @@ const lcsMatrix = (a, b) => {
 	const table = new Uint16Array(rows * cols);
 	for (let i = 1; i < rows; i += 1) {
 		for (let j = 1; j < cols; j += 1) {
-			table[i * cols + j] = a[i - 1] === b[j - 1] ? table[(i - 1) * cols + (j - 1)] + 1 : Math.max(table[(i - 1) * cols + j], table[i * cols + (j - 1)]);
+			table[i * cols + j] =
+				a[i - 1] === b[j - 1]
+					? table[(i - 1) * cols + (j - 1)] + 1
+					: Math.max(table[(i - 1) * cols + j], table[i * cols + (j - 1)]);
 		}
 	}
 
@@ -60,8 +60,6 @@ const lcsMatrix = (a, b) => {
 
 	return ops.reverse();
 };
-
-
 
 // Word-level diff of one changed row: both sides get their tokens split into
 // `{ text, changed }` segments so the UI can underline only what differs.
@@ -135,7 +133,9 @@ const toRows = (ops, leftLines, rightLines, leftOffset, rightOffset) => {
 	while (k < ops.length) {
 		const op = ops[k];
 		if (op.type === ROW.Equal) {
-			rows.push(lineRow(ROW.Equal, op.left + leftOffset, leftLines[op.left], op.right + rightOffset, rightLines[op.right]));
+			rows.push(
+				lineRow(ROW.Equal, op.left + leftOffset, leftLines[op.left], op.right + rightOffset, rightLines[op.right]),
+			);
 			k += 1;
 		} else {
 			const removes = [];
@@ -144,7 +144,15 @@ const toRows = (ops, leftLines, rightLines, leftOffset, rightOffset) => {
 			while (k < ops.length && ops[k].type === ROW.Add) adds.push(ops[k++]);
 			const paired = Math.min(removes.length, adds.length);
 			for (let n = 0; n < paired; n += 1) {
-				rows.push(lineRow(ROW.Change, removes[n].left + leftOffset, leftLines[removes[n].left], adds[n].right + rightOffset, rightLines[adds[n].right]));
+				rows.push(
+					lineRow(
+						ROW.Change,
+						removes[n].left + leftOffset,
+						leftLines[removes[n].left],
+						adds[n].right + rightOffset,
+						rightLines[adds[n].right],
+					),
+				);
 			}
 			for (let n = paired; n < removes.length; n += 1) {
 				rows.push(lineRow(ROW.Remove, removes[n].left + leftOffset, leftLines[removes[n].left], null, null));
@@ -205,4 +213,4 @@ const countRows = (rows) => ({
 	equal: rows.filter((r) => r.type === ROW.Equal).length,
 });
 
-export {  diffSpans, diffWords, foldEqualRuns, lcsMatrix, countRows, splitTokens, DIFF_CONTEXT  };
+export { diffSpans, diffWords, foldEqualRuns, lcsMatrix, countRows, splitTokens, DIFF_CONTEXT };

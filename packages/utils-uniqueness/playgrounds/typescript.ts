@@ -2,7 +2,7 @@
 
 import * as path from "node:path";
 import { Project, ts } from "ts-morph";
-import { columnAt, siteOf } from "../normalize/node-position";
+import { columnAt, siteOf } from "@md-code/utils-uniqueness/normalize/node-position.js";
 
 // ---------------------------------------------------------------------------
 // Function discovery — EVERY function: top-level, nested, callbacks, and
@@ -40,17 +40,70 @@ const configFor = (fileAbs) => {
 	return ts.findConfigFile(path.dirname(fileAbs), ts.sys.fileExists) || explicitConfig;
 };
 
+// The DECLARATION files a tsconfig pulls in, and nothing else: with
+// `skipAddingFilesFromTsConfig` the program has no root files at all, so an ambient
+// `.d.ts` the project relies on (a theme augmentation, a global namespace) would not
+// be there. Only `include`/`files` entries ending in `.d.ts` are taken, so the glob
+// walk of the config never turns into a parse of the tree — 22 ms against ~990 ms
+// for letting ts-morph add every file, and the program is then built lazily from the
+// files the rule actually asks about.
+const ambientCache = new Map();
+
+const ambientFilesOf = (config) => {
+	const known = ambientCache.get(config);
+	if (known !== undefined) return known;
+	let files = [];
+	try {
+		const parsed = ts.getParsedCommandLineOfConfigFile(config, {}, {
+			...ts.sys,
+			onUnRecoverableConfigFileDiagnostic: () => {},
+		});
+		files = (parsed?.fileNames || []).filter((name) => name.endsWith(".d.ts"));
+	} catch {
+		files = [];
+	}
+	ambientCache.set(config, files);
+
+	return files;
+};
+
 const projectFor = (fileAbs) => {
 	const config = configFor(fileAbs);
 	if (project && config === projectConfig) return project;
 	projectConfig = config;
+	// ONE FILE AT A TIME, on purpose: the program this tool needs is the one around
+	// the file being parsed, and adding every file of the tsconfig spent ~1 s in every
+	// process before the first question was even asked. Types still resolve exactly as
+	// before — module resolution loads the imports on demand from the same config.
 	project = config
-		? new Project({ tsConfigFilePath: config, useInMemoryFileSystem: false })
+		? new Project({ tsConfigFilePath: config, useInMemoryFileSystem: false, skipAddingFilesFromTsConfig: true })
 		: new Project({ useInMemoryFileSystem: false, compilerOptions: { target: ts.ScriptTarget.ES2022 } });
+	if (config) {
+		for (const ambient of ambientFilesOf(config)) project.addSourceFileAtPathIfExists(ambient);
+	}
 	fileCache = new Map();
 
 	return project;
 };
+
+// Drop the program and its cached source files. The caller that has finished
+// parsing says so, and the heap it was holding (a program can pull in the whole
+// repo through imports — apps/infrastructure is ~1.2 GB) goes back BEFORE the
+// candidate comparision starts. `setTsConfig(null)` cannot do this: it
+// early-returns when the next config equals the current one, which is exactly
+// the case for a caller that never set one. The next parse creates a fresh
+// project, so nothing observes the drop except the memory graph.
+const releaseProject = () => {
+	project = null;
+	projectConfig = null;
+	fileCache = new Map();
+};
+
+// Which `tsconfig.json` a file belongs to (the nearest one above it). Exposed so a
+// caller can parse files GROUPED BY CONFIG — the project is created per config and
+// dropped when the next one arrives, so the grouping decides how much of the tree
+// is alive while the candidates are being built.
+const tsConfigFor = (fileAbs) => configFor(fileAbs);
 
 const sourceFileFor = (fileAbs) => {
 	const cached = fileCache.get(fileAbs);
@@ -67,6 +120,15 @@ const sourceFileFor = (fileAbs) => {
 const setLiveSource = (fileAbs, text) => {
 	const sourceFile = sourceFileFor(fileAbs);
 	if (sourceFile.getFullText() !== text) sourceFile.replaceWithText(text);
+};
+
+// ts-morph keeps the SourceFile it first read, so a long-lived process (the ESLint
+// server) would keep seeing a file as it was the first time the rule touched it, and
+// a saved edit would never reach the catalogue of the OTHER files. Only the files the
+// index reports as changed come through here: the file being linted is set from the
+// editor buffer instead.
+const refreshFromDisk = (fileAbs) => {
+	sourceFileFor(fileAbs).refreshFromFileSystemSync();
 };
 
 const isComponent = (node, sourceFile) => {
@@ -101,7 +163,8 @@ const collectFunctionNodes = (sourceFile) => {
 const nameNodeFor = (node) => {
 	if (typeof node.getNameNode === "function" && node.getNameNode()) return node.getNameNode();
 	const parent = node.getParent();
-	if (parent && (parent.isKind(ts.SyntaxKind.VariableDeclaration) || parent.isKind(ts.SyntaxKind.PropertyAssignment))) return parent.getNameNode ? parent.getNameNode() : null;
+	if (parent && (parent.isKind(ts.SyntaxKind.VariableDeclaration) || parent.isKind(ts.SyntaxKind.PropertyAssignment)))
+		return parent.getNameNode ? parent.getNameNode() : null;
 
 	return null;
 };
@@ -165,7 +228,8 @@ const calleeName = (call) => {
 	if (!expr) return "?";
 	if (expr.isKind(ts.SyntaxKind.Identifier)) return expr.getText();
 	if (expr.isKind(ts.SyntaxKind.PropertyAccessExpression)) return expr.getName();
-	if (expr.isKind(ts.SyntaxKind.ElementAccessExpression)) return expr.getExpression() ? calleeName({ getExpression: () => expr.getExpression() }) : "?";
+	if (expr.isKind(ts.SyntaxKind.ElementAccessExpression))
+		return expr.getExpression() ? calleeName({ getExpression: () => expr.getExpression() }) : "?";
 	return "?";
 };
 
@@ -184,7 +248,8 @@ const jsxTagName = (tag) => {
 // templates that differ only in their static parts are different functions.
 // Emitted as a `lit` node so normalization keeps the text (labels are only
 // renamed for `ident`/`var-decl`/`assign`).
-const templatePart = (lit) => (lit && typeof lit.getLiteralText === "function" ? { kind: "lit", label: lit.getLiteralText(), children: [] } : null);
+const templatePart = (lit) =>
+	lit && typeof lit.getLiteralText === "function" ? { kind: "lit", label: lit.getLiteralText(), children: [] } : null;
 
 // The object a method is called on (the receiver), so method-call chains
 // like `s.split("-").map(f).join(" ")` keep their structure instead of
@@ -205,39 +270,83 @@ const toPlainTreeInner = (node) => {
 		const receiver = receiverOf(node);
 		const receiverChild = receiver ? toPlainTree(receiver) : null;
 		const children = receiverChild ? [receiverChild, ...kids(node.getArguments())] : kids(node.getArguments());
-		return { kind: "call", label: calleeName(node), arity: typeof node.getArguments === "function" ? node.getArguments().length : 0, ...callSpan(node), children };
+		return {
+			kind: "call",
+			label: calleeName(node),
+			arity: typeof node.getArguments === "function" ? node.getArguments().length : 0,
+			...callSpan(node),
+			children,
+		};
 	}
-	if (node.isKind(ts.SyntaxKind.NewExpression)) return { kind: "new", label: calleeName({ getExpression: () => node.getExpression() }), children: kids(node.getArguments()) };
-	if (node.isKind(ts.SyntaxKind.TaggedTemplateExpression)) return { kind: "call", label: calleeName({ getExpression: () => node.getTag() }), children: [{ kind: "template", label: "template", children: [] }] };
-	if (node.isKind(ts.SyntaxKind.AwaitExpression)) return { kind: "await", label: "await", children: kids([node.getExpression()]) };
-	if (node.isKind(ts.SyntaxKind.YieldExpression)) return { kind: "yield", label: "yield", children: node.getExpression() ? kids([node.getExpression()]) : [] };
+	if (node.isKind(ts.SyntaxKind.NewExpression))
+		return {
+			kind: "new",
+			label: calleeName({ getExpression: () => node.getExpression() }),
+			children: kids(node.getArguments()),
+		};
+	if (node.isKind(ts.SyntaxKind.TaggedTemplateExpression))
+		return {
+			kind: "call",
+			label: calleeName({ getExpression: () => node.getTag() }),
+			children: [{ kind: "template", label: "template", children: [] }],
+		};
+	if (node.isKind(ts.SyntaxKind.AwaitExpression))
+		return { kind: "await", label: "await", children: kids([node.getExpression()]) };
+	if (node.isKind(ts.SyntaxKind.YieldExpression))
+		return { kind: "yield", label: "yield", children: node.getExpression() ? kids([node.getExpression()]) : [] };
 	if (node.isKind(ts.SyntaxKind.Identifier)) return { kind: "ident", label: node.getText(), children: [] };
-	if (node.isKind(ts.SyntaxKind.PropertyAccessExpression)) return { kind: "member", label: node.getName(), children: kids([node.getExpression()]) };
-	if (node.isKind(ts.SyntaxKind.ElementAccessExpression)) return { kind: "index", label: "index", children: kids([node.getExpression(), node.getArgumentExpression()]) };
+	if (node.isKind(ts.SyntaxKind.PropertyAccessExpression))
+		return { kind: "member", label: node.getName(), children: kids([node.getExpression()]) };
+	if (node.isKind(ts.SyntaxKind.ElementAccessExpression))
+		return { kind: "index", label: "index", children: kids([node.getExpression(), node.getArgumentExpression()]) };
 	if (node.isKind(ts.SyntaxKind.JsxElement)) {
 		// Keep the tag name and the attribute names (shape of the render),
 		// plus the children. Attribute VALUES are expressions too, so they
 		// stay as children of the attribute node.
-		return { kind: "jsx", label: jsxTagName(node.getOpeningElement().getTagNameNode()), children: [...kids(node.getOpeningElement().getAttributes()), ...kids(node.getJsxChildren())] };
+		return {
+			kind: "jsx",
+			label: jsxTagName(node.getOpeningElement().getTagNameNode()),
+			children: [...kids(node.getOpeningElement().getAttributes()), ...kids(node.getJsxChildren())],
+		};
 	}
-	if (node.isKind(ts.SyntaxKind.JsxSelfClosingElement)) return { kind: "jsx", label: jsxTagName(node.getTagNameNode()), children: kids(node.getAttributes()) };
+	if (node.isKind(ts.SyntaxKind.JsxSelfClosingElement))
+		return { kind: "jsx", label: jsxTagName(node.getTagNameNode()), children: kids(node.getAttributes()) };
 	if (node.isKind(ts.SyntaxKind.JsxAttribute)) {
 		const nameNode = node.getNameNode();
-		return { kind: "jsx-attr", label: nameNode ? nameNode.getText() : "?", children: node.getInitializer() ? kids([node.getInitializer()]) : [] };
+		return {
+			kind: "jsx-attr",
+			label: nameNode ? nameNode.getText() : "?",
+			children: node.getInitializer() ? kids([node.getInitializer()]) : [],
+		};
 	}
-	if (node.isKind(ts.SyntaxKind.JsxSpreadAttribute)) return { kind: "jsx-spread", label: "jsx-spread", children: kids([node.getExpression()]) };
-	if (node.isKind(ts.SyntaxKind.JsxExpression)) return { kind: "jsx-expr", label: "jsx-expr", children: node.getExpression() ? kids([node.getExpression()]) : [] };
+	if (node.isKind(ts.SyntaxKind.JsxSpreadAttribute))
+		return { kind: "jsx-spread", label: "jsx-spread", children: kids([node.getExpression()]) };
+	if (node.isKind(ts.SyntaxKind.JsxExpression))
+		return { kind: "jsx-expr", label: "jsx-expr", children: node.getExpression() ? kids([node.getExpression()]) : [] };
 	if (node.isKind(ts.SyntaxKind.JsxText)) {
 		// Static text between tags is part of the render, like a literal.
 		return { kind: "lit", label: node.getText().replace(/\s+/g, " ").trim(), children: [] };
 	}
-	if (node.isKind(ts.SyntaxKind.BinaryExpression)) return { kind: "bin", label: opOf(node.getOperatorToken()), children: kids([node.getLeft(), node.getRight()]) };
-	if (node.isKind(ts.SyntaxKind.PrefixUnaryExpression)) return { kind: "unary", label: opOf(node.getOperatorToken()), children: kids([node.getOperand()]) };
-	if (node.isKind(ts.SyntaxKind.PostfixUnaryExpression)) return { kind: "unary-post", label: opOf(node.getOperatorToken()), children: kids([node.getOperand()]) };
-	if (node.isKind(ts.SyntaxKind.ConditionalExpression)) return { kind: "cond", label: "cond", column: tokenColumn(node.getQuestionToken()), columnEnd: tokenColumn(node.getQuestionToken()), children: kids([node.getCondition(), node.getWhenTrue(), node.getWhenFalse()]) };
-	if (node.isKind((ts.SyntaxKind as any).CommaExpression)) return { kind: "seq", label: "seq", children: kids(node.getOperands()) };
-	if (node.isKind(ts.SyntaxKind.SpreadElement)) return { kind: "spread", label: "spread", children: kids([node.getExpression()]) };
-	if (node.isKind(ts.SyntaxKind.ObjectLiteralExpression)) return { kind: "object", label: "object", ...literalSpan(node), children: kids(node.getProperties()) };
+	if (node.isKind(ts.SyntaxKind.BinaryExpression))
+		return { kind: "bin", label: opOf(node.getOperatorToken()), children: kids([node.getLeft(), node.getRight()]) };
+	if (node.isKind(ts.SyntaxKind.PrefixUnaryExpression))
+		return { kind: "unary", label: opOf(node.getOperatorToken()), children: kids([node.getOperand()]) };
+	if (node.isKind(ts.SyntaxKind.PostfixUnaryExpression))
+		return { kind: "unary-post", label: opOf(node.getOperatorToken()), children: kids([node.getOperand()]) };
+	if (node.isKind(ts.SyntaxKind.ConditionalExpression))
+		return {
+			kind: "cond",
+			label: "cond",
+			column: tokenColumn(node.getQuestionToken()),
+			columnEnd: tokenColumn(node.getQuestionToken()),
+			children: kids([node.getCondition(), node.getWhenTrue(), node.getWhenFalse()]),
+		};
+	if (node.isKind((ts.SyntaxKind as any).CommaExpression))
+		return { kind: "seq", label: "seq", children: kids(node.getOperands()) };
+	if (node.isKind(ts.SyntaxKind.SpreadElement))
+		return { kind: "spread", label: "spread", children: kids([node.getExpression()]) };
+	if (node.isKind(ts.SyntaxKind.ObjectLiteralExpression))
+		return { kind: "object", label: "object", ...literalSpan(node), children: kids(node.getProperties()) };
 	if (node.isKind(ts.SyntaxKind.PropertyAssignment)) {
 		// Keep the property name (part of the object's shape, like a member
 		// property name) and the value expression as a child. Before this,
@@ -251,7 +360,8 @@ const toPlainTreeInner = (node) => {
 		const name = node.getName();
 		return { kind: "prop", label: name || "?", children: node.getInitializer() ? kids([node.getInitializer()]) : [] };
 	}
-	if (node.isKind(ts.SyntaxKind.ArrayLiteralExpression)) return { kind: "array", label: "array", ...literalSpan(node), children: kids(node.getElements()) };
+	if (node.isKind(ts.SyntaxKind.ArrayLiteralExpression))
+		return { kind: "array", label: "array", ...literalSpan(node), children: kids(node.getElements()) };
 	if (node.isKind(ts.SyntaxKind.TemplateExpression)) {
 		// Keep BOTH the interpolation expressions and the static text
 		// between them: the text is logic, like a literal value (Fix 5).
@@ -265,83 +375,139 @@ const toPlainTreeInner = (node) => {
 		}
 		return { kind: "template", label: "template", children: parts.filter(Boolean) };
 	}
-	if (node.isKind(ts.SyntaxKind.NoSubstitutionTemplateLiteral)) return { kind: "template", label: "template", children: [templatePart(node)] };
+	if (node.isKind(ts.SyntaxKind.NoSubstitutionTemplateLiteral))
+		return { kind: "template", label: "template", children: [templatePart(node)] };
 	if (node.isKind(ts.SyntaxKind.ArrowFunction) || node.isKind(ts.SyntaxKind.FunctionExpression)) {
 		// The DECLARATION form is the construct: `function` or `=>`.
 		return { kind: "func", label: "<fn>", ...funcSpan(node), children: node.getBody() ? kids([node.getBody()]) : [] };
 	}
 	if (node.isKind(ts.SyntaxKind.IfStatement)) {
-		return { kind: "if", label: "if", children: [toPlainTree(node.getExpression()), toPlainTree(node.getThenStatement()), node.getElseStatement() ? toPlainTree(node.getElseStatement()) : null].filter(Boolean) };
+		return {
+			kind: "if",
+			label: "if",
+			children: [
+				toPlainTree(node.getExpression()),
+				toPlainTree(node.getThenStatement()),
+				node.getElseStatement() ? toPlainTree(node.getElseStatement()) : null,
+			].filter(Boolean),
+		};
 	}
 	if (node.isKind(ts.SyntaxKind.ForStatement)) {
-		return { kind: "for", label: "for", children: [node.getInitializer() ? toPlainTree(node.getInitializer()) : null, node.getCondition() ? toPlainTree(node.getCondition()) : null, node.getIncrementor() ? toPlainTree(node.getIncrementor()) : null, toPlainTree(node.getStatement())].filter(Boolean) };
+		return {
+			kind: "for",
+			label: "for",
+			children: [
+				node.getInitializer() ? toPlainTree(node.getInitializer()) : null,
+				node.getCondition() ? toPlainTree(node.getCondition()) : null,
+				node.getIncrementor() ? toPlainTree(node.getIncrementor()) : null,
+				toPlainTree(node.getStatement()),
+			].filter(Boolean),
+		};
 	}
 	if (node.isKind(ts.SyntaxKind.ForOfStatement) || node.isKind(ts.SyntaxKind.ForInStatement)) {
-		return { kind: "for-of", label: "for-of", children: [toPlainTree(node.getInitializer()), toPlainTree(node.getExpression()), toPlainTree(node.getStatement())].filter(Boolean) };
+		return {
+			kind: "for-of",
+			label: "for-of",
+			children: [
+				toPlainTree(node.getInitializer()),
+				toPlainTree(node.getExpression()),
+				toPlainTree(node.getStatement()),
+			].filter(Boolean),
+		};
 	}
-	if (node.isKind(ts.SyntaxKind.WhileStatement)) return { kind: "while", label: "while", children: kids([node.getExpression(), node.getStatement()]) };
-	if (node.isKind(ts.SyntaxKind.DoStatement)) return { kind: "do-while", label: "do-while", children: kids([node.getStatement(), node.getExpression()]) };
+	if (node.isKind(ts.SyntaxKind.WhileStatement))
+		return { kind: "while", label: "while", children: kids([node.getExpression(), node.getStatement()]) };
+	if (node.isKind(ts.SyntaxKind.DoStatement))
+		return { kind: "do-while", label: "do-while", children: kids([node.getStatement(), node.getExpression()]) };
 	if (node.isKind(ts.SyntaxKind.SwitchStatement)) {
 		// The clauses live under the case block, NOT a `cases` property.
 		// Before this fix every switch collapsed to `switch[ident]`, so any
 		// two switch-based normalizers scored AST 1.00 (the Status/Identifiers
 		// false clusters).
-		return { kind: "switch", label: "switch", children: [toPlainTree(node.getExpression()), ...kids(node.getCaseBlock() ? node.getCaseBlock().getClauses() : [])] };
+		return {
+			kind: "switch",
+			label: "switch",
+			children: [
+				toPlainTree(node.getExpression()),
+				...kids(node.getCaseBlock() ? node.getCaseBlock().getClauses() : []),
+			],
+		};
 	}
-	if (node.isKind(ts.SyntaxKind.CaseClause) || node.isKind(ts.SyntaxKind.DefaultClause)) return { kind: "case", label: "case", children: kids(node.getStatements()) };
-	if (node.isKind(ts.SyntaxKind.ReturnStatement)) return { kind: "return", label: "return", children: node.getExpression() ? kids([node.getExpression()]) : [] };
-	if (node.isKind(ts.SyntaxKind.ThrowStatement)) return { kind: "throw", label: "throw", children: kids([node.getExpression()]) };
+	if (node.isKind(ts.SyntaxKind.CaseClause) || node.isKind(ts.SyntaxKind.DefaultClause))
+		return { kind: "case", label: "case", children: kids(node.getStatements()) };
+	if (node.isKind(ts.SyntaxKind.ReturnStatement))
+		return { kind: "return", label: "return", children: node.getExpression() ? kids([node.getExpression()]) : [] };
+	if (node.isKind(ts.SyntaxKind.ThrowStatement))
+		return { kind: "throw", label: "throw", children: kids([node.getExpression()]) };
 	if (node.isKind(ts.SyntaxKind.TryStatement)) {
-		return { kind: "try", label: "try", children: [toPlainTree(node.getTryBlock()), node.getCatchClause() ? toPlainTree(node.getCatchClause()) : null, node.getFinallyBlock() ? toPlainTree(node.getFinallyBlock()) : null].filter(Boolean) };
+		return {
+			kind: "try",
+			label: "try",
+			children: [
+				toPlainTree(node.getTryBlock()),
+				node.getCatchClause() ? toPlainTree(node.getCatchClause()) : null,
+				node.getFinallyBlock() ? toPlainTree(node.getFinallyBlock()) : null,
+			].filter(Boolean),
+		};
 	}
-	if (node.isKind(ts.SyntaxKind.CatchClause)) return { kind: "catch", label: "catch", children: kids([node.getBlock()]) };
+	if (node.isKind(ts.SyntaxKind.CatchClause))
+		return { kind: "catch", label: "catch", children: kids([node.getBlock()]) };
 	// A destructuring declaration is NOT a plain one: `const { postMessage } = ctx`
-// binds by PATTERN, and the reader checks the braces, not the name. Its kind says
-// so, and its column points at the `{` — the same position the page paints.
-        if (node.isKind(ts.SyntaxKind.VariableStatement)) {
-                const declarations = node.getDeclarationList().getDeclarations();
-                const pattern = declarations.find((decl) => {
-                        const name = decl.getNameNode();
+	// binds by PATTERN, and the reader checks the braces, not the name. Its kind says
+	// so, and its column points at the `{` — the same position the page paints.
+	if (node.isKind(ts.SyntaxKind.VariableStatement)) {
+		const declarations = node.getDeclarationList().getDeclarations();
+		const pattern = declarations.find((decl) => {
+			const name = decl.getNameNode();
 
-                        return name && name.isKind(ts.SyntaxKind.ObjectBindingPattern, ts.SyntaxKind.ArrayBindingPattern);
-                });
-                if (pattern) {
-                        const name = pattern.getNameNode();
-                        const span = patternSpan(name);
+			return name && name.isKind(ts.SyntaxKind.ObjectBindingPattern, ts.SyntaxKind.ArrayBindingPattern);
+		});
+		if (pattern) {
+			const name = pattern.getNameNode();
+			const span = patternSpan(name);
 
-                        return {
-                                kind: "var-destr",
-                                label: "var-destr",
-                                column: span.column,
-                                columnEnd: span.columnEnd,
-                                // A pattern can open on one line and close on another; the closing
-                                // brace is still part of the construct, so its line travels too.
-                                endLine: name && typeof name.getEndLineNumber === "function" ? name.getEndLineNumber() : undefined,
-                                children: kids(declarations),
-                        };
-                }
+			return {
+				kind: "var-destr",
+				label: "var-destr",
+				column: span.column,
+				columnEnd: span.columnEnd,
+				// A pattern can open on one line and close on another; the closing
+				// brace is still part of the construct, so its line travels too.
+				endLine: name && typeof name.getEndLineNumber === "function" ? name.getEndLineNumber() : undefined,
+				children: kids(declarations),
+			};
+		}
 
-                // A plain declaration is marked on the NAME it binds (`requestId`), and the
-                // name travels with the node: two declarations are the same declaration only
-                // when they bind the same name.
-                // The CONSTRUCT is the `const` keyword: that is what a reader checks in
-                // the structure tab. The bound NAME is data for pairing, not a mark.
-                // The KEYWORD is kept as its own fact: `const`, `let` and `var` are three
-                // different declarations, and control flow must not treat them as one step.
-                const keyword = node.getDeclarationList().getChildren()[0] ?? null;
+		// A plain declaration is marked on the NAME it binds (`requestId`), and the
+		// name travels with the node: two declarations are the same declaration only
+		// when they bind the same name.
+		// The CONSTRUCT is the `const` keyword: that is what a reader checks in
+		// the structure tab. The bound NAME is data for pairing, not a mark.
+		// The KEYWORD is kept as its own fact: `const`, `let` and `var` are three
+		// different declarations, and control flow must not treat them as one step.
+		const keyword = node.getDeclarationList().getChildren()[0] ?? null;
 
-                return {
-                        kind: "var",
-                        label: "var",
-                        name: declarations.map((decl) => decl.getName()).join(","),
-                        keyword: keyword && typeof keyword.getText === "function" ? keyword.getText() : undefined,
-                        column: tokenColumn(keyword),
-                        columnEnd: keyword && typeof keyword.getEnd === "function" ? columnAt(node.getSourceFile(), keyword.getEnd()) - 1 : undefined,
-                        children: kids(declarations),
-                };
-        }
-	if (node.isKind(ts.SyntaxKind.VariableDeclaration)) return { kind: "var-decl", label: node.getName() || "?", children: node.getInitializer() ? kids([node.getInitializer()]) : [] };
-	if (node.isKind((ts.SyntaxKind as any).AssignmentExpression)) return { kind: "assign", label: assignTarget(node.getLeft()), children: kids([node.getRight()]) };
+		return {
+			kind: "var",
+			label: "var",
+			name: declarations.map((decl) => decl.getName()).join(","),
+			keyword: keyword && typeof keyword.getText === "function" ? keyword.getText() : undefined,
+			column: tokenColumn(keyword),
+			columnEnd:
+				keyword && typeof keyword.getEnd === "function"
+					? columnAt(node.getSourceFile(), keyword.getEnd()) - 1
+					: undefined,
+			children: kids(declarations),
+		};
+	}
+	if (node.isKind(ts.SyntaxKind.VariableDeclaration))
+		return {
+			kind: "var-decl",
+			label: node.getName() || "?",
+			children: node.getInitializer() ? kids([node.getInitializer()]) : [],
+		};
+	if (node.isKind((ts.SyntaxKind as any).AssignmentExpression))
+		return { kind: "assign", label: assignTarget(node.getLeft()), children: kids([node.getRight()]) };
 	if (node.isKind(ts.SyntaxKind.Block)) return { kind: "block", label: "block", children: kids(node.getStatements()) };
 	if (node.isKind(ts.SyntaxKind.ExpressionStatement)) return toPlainTree(node.getExpression());
 	if (node.isKind(ts.SyntaxKind.NumericLiteral) || node.isKind(ts.SyntaxKind.StringLiteral)) {
@@ -354,7 +520,12 @@ const toPlainTreeInner = (node) => {
 		// "same logic, different name" twins are unaffected.
 		return { kind: "lit", label: node.getText(), children: [] };
 	}
-	if (node.isKind(ts.SyntaxKind.TrueKeyword) || node.isKind(ts.SyntaxKind.FalseKeyword) || node.isKind(ts.SyntaxKind.NullKeyword) || node.isKind(ts.SyntaxKind.ThisKeyword)) {
+	if (
+		node.isKind(ts.SyntaxKind.TrueKeyword) ||
+		node.isKind(ts.SyntaxKind.FalseKeyword) ||
+		node.isKind(ts.SyntaxKind.NullKeyword) ||
+		node.isKind(ts.SyntaxKind.ThisKeyword)
+	) {
 		return { kind: "lit", label: "lit", children: [] };
 	}
 	if (node.isKind((ts.SyntaxKind as any).Noop)) return null;
@@ -389,7 +560,10 @@ const assignTarget = (left) => {
 // when a full type checker is attached, but as bare `Name` otherwise. The path
 // is environment-specific, so two parses of the same code produce different
 // signature keys; strip the import prefix so both contexts compare equal.
-const sanitizeTypeText = (text) => String(text || "").replace(/import\("[^"]*"\)\./g, "").replace(/import\("[^"]*"\)/g, "import");
+const sanitizeTypeText = (text) =>
+	String(text || "")
+		.replace(/import\("[^"]*"\)\./g, "")
+		.replace(/import\("[^"]*"\)/g, "import");
 
 // ---------------------------------------------------------------------------
 // THE TYPE TREE — the type checker's own structure, not parsed text.
@@ -472,7 +646,8 @@ const typeNodeOf = (type, anchor = null, seen = null, depth = 0) => {
 	}
 	const next = (child) => typeNodeOf(child, anchor, visited, depth + 1);
 
-	try {		if (type.isUnion?.()) {
+	try {
+		if (type.isUnion?.()) {
 			const members = (type.getUnionTypes?.() ?? []).map(next);
 			// `A | A` is `A`: collapse identical members so a union of one shape compares
 			// as that shape (a rewritten `Promise<{…} | {…}>` is a `Promise<{…}>`).
@@ -487,11 +662,14 @@ const typeNodeOf = (type, anchor = null, seen = null, depth = 0) => {
 
 			return unique.length === 1 ? unique[0] : { kind: "union", members: unique };
 		}
-		if (type.isIntersection?.()) return { kind: "generic", name: "&", args: (type.getIntersectionTypes?.() ?? []).map(next) };
+		if (type.isIntersection?.())
+			return { kind: "generic", name: "&", args: (type.getIntersectionTypes?.() ?? []).map(next) };
 		// Literal types are their own value: `"a"` and `"b"` are different returns.
-		if (type.isStringLiteral?.() || type.isNumberLiteral?.() || type.isBooleanLiteral?.()) return { kind: "named", name: safeTypeText(type) };
+		if (type.isStringLiteral?.() || type.isNumberLiteral?.() || type.isBooleanLiteral?.())
+			return { kind: "named", name: safeTypeText(type) };
 		// A tuple compares if its ELEMENTS do: keep them as one union of element types.
-		if (type.isTuple?.()) return { kind: "array", element: { kind: "union", members: (type.getTupleElements?.() ?? []).map(next) } };
+		if (type.isTuple?.())
+			return { kind: "array", element: { kind: "union", members: (type.getTupleElements?.() ?? []).map(next) } };
 		if (type.isArray?.()) {
 			const element = type.getArrayElementType?.();
 
@@ -526,7 +704,8 @@ const typeNodeOf = (type, anchor = null, seen = null, depth = 0) => {
 
 		// A named interface / class / enum is OPAQUE: it compares by name, and its
 		// members are not walked (a recursive interface has no bottom).
-		if (type.isInterface?.() || type.isClass?.() || type.isEnum?.()) return { kind: "named", name: name ?? safeTypeText(type) };
+		if (type.isInterface?.() || type.isClass?.() || type.isEnum?.())
+			return { kind: "named", name: name ?? safeTypeText(type) };
 
 		// An anonymous object type expands: every property AND method, recursively.
 		if (type.isObject?.()) {
@@ -586,15 +765,15 @@ const tokenColumn = (token) => {
 // `}` ends. A mark paints the whole pattern, both braces included, because that is
 // the construct — the initializer is somebody else's node.
 const patternSpan = (pattern) => {
-        if (!pattern || typeof pattern.getStart !== "function") return { column: undefined, columnEnd: undefined };
-        const file = pattern.getSourceFile();
+	if (!pattern || typeof pattern.getStart !== "function") return { column: undefined, columnEnd: undefined };
+	const file = pattern.getSourceFile();
 
-        return {
-                column: columnAt(file, pattern.getStart()),
-                // The closing brace has a column whether or not it shares the line; that is
-                // `endLine`'s business, not a reason to drop it.
-                columnEnd: columnAt(file, pattern.getEnd()) - 1,
-        };
+	return {
+		column: columnAt(file, pattern.getStart()),
+		// The closing brace has a column whether or not it shares the line; that is
+		// `endLine`'s business, not a reason to drop it.
+		columnEnd: columnAt(file, pattern.getEnd()) - 1,
+	};
 };
 
 // The name belongs to the `function declarations` lane only as a label; the
@@ -620,7 +799,9 @@ const headOf = (node, nameNode) => {
 	if (keyword) {
 		const asyncKeyword = find(ts.SyntaxKind.AsyncKeyword);
 
-		return asyncKeyword && asyncKeyword.getStartLineNumber() === keyword.getStartLineNumber() ? spanOf(asyncKeyword, keyword) : spanOf(keyword, keyword);
+		return asyncKeyword && asyncKeyword.getStartLineNumber() === keyword.getStartLineNumber()
+			? spanOf(asyncKeyword, keyword)
+			: spanOf(keyword, keyword);
 	}
 	// `get value()` / `set value(v)` — the accessor word is the form.
 	const accessor = find(ts.SyntaxKind.GetKeyword) ?? find(ts.SyntaxKind.SetKeyword);
@@ -633,7 +814,9 @@ const headOf = (node, nameNode) => {
 		const asyncKeyword = find(ts.SyntaxKind.AsyncKeyword);
 		const from = asyncKeyword && asyncKeyword.getStartLineNumber() === arrow.getStartLineNumber() ? asyncKeyword : open;
 
-		return from && from.getStartLineNumber() === arrow.getStartLineNumber() ? spanOf(from, arrow) : spanOf(arrow, arrow);
+		return from && from.getStartLineNumber() === arrow.getStartLineNumber()
+			? spanOf(from, arrow)
+			: spanOf(arrow, arrow);
 	}
 
 	// A method or a function expression with no keyword: the name IS the form.
@@ -648,10 +831,11 @@ const headOf = (node, nameNode) => {
  * The reader's words for a syntax kind, derived from the kind itself: no table of
  * cases to maintain. `VariableDeclaration` → "variable declarations".
  */
-const humanizeKind = (syntaxKind) => String(ts.SyntaxKind[syntaxKind] ?? syntaxKind)
-	.replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-	.toLowerCase()
-	.replace(/^\s+|\s+$/g, "");
+const humanizeKind = (syntaxKind) =>
+	String(ts.SyntaxKind[syntaxKind] ?? syntaxKind)
+		.replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+		.toLowerCase()
+		.replace(/^\s+|\s+$/g, "");
 const pluralOf = (syntaxKind) => {
 	const text = humanizeKind(syntaxKind);
 
@@ -673,7 +857,8 @@ const bindingSites = (nameNode, kind, syntaxKind) => {
 // destructuring pattern binds.
 const siteFor = (nameNode, kind, syntaxKind) => {
 	if (!nameNode) return [];
-	if (/^[A-Za-z_$][\w$]*$/.test(nameNode.getText())) return [{ name: nameNode.getText(), kind, label: pluralOf(syntaxKind), ...siteOf(nameNode) }];
+	if (/^[A-Za-z_$][\w$]*$/.test(nameNode.getText()))
+		return [{ name: nameNode.getText(), kind, label: pluralOf(syntaxKind), ...siteOf(nameNode) }];
 
 	return bindingSites(nameNode, kind, syntaxKind);
 };
@@ -689,7 +874,12 @@ const declaredSitesOf = (node) => {
 	const sites = [];
 	const nameNodeOf = (owner) => (typeof owner.getNameNode === "function" ? owner.getNameNode() : null);
 
-	sites.push(...siteFor(nameNodeOf(node), "function", ts.SyntaxKind.FunctionDeclaration).map((site) => ({ ...site, head: headOf(node, nameNodeOf(node)) })));
+	sites.push(
+		...siteFor(nameNodeOf(node), "function", ts.SyntaxKind.FunctionDeclaration).map((site) => ({
+			...site,
+			head: headOf(node, nameNodeOf(node)),
+		})),
+	);
 	// ONLY the function's OWN parameters are its signature. `entries.map(([key, value]) => …)`
 	// declares `key`/`value` in the BODY, and calling them "parameters" put a row of a `map`
 	// under the same lane as the signature it has nothing to do with.
@@ -699,15 +889,23 @@ const declaredSitesOf = (node) => {
 	for (const param of node.getDescendantsOfKind(ts.SyntaxKind.Parameter)) {
 		const nameNode = nameNodeOf(param);
 		if (nameNode === null || ownParamNames.has(nameNode)) continue;
-		sites.push(...siteFor(nameNode, "callback-param", ts.SyntaxKind.Parameter).map((site) => ({ ...site, label: "callback parameters" })));
+		sites.push(
+			...siteFor(nameNode, "callback-param", ts.SyntaxKind.Parameter).map((site) => ({
+				...site,
+				label: "callback parameters",
+			})),
+		);
 	}
-	for (const decl of node.getDescendantsOfKind(ts.SyntaxKind.VariableDeclaration)) sites.push(...siteFor(nameNodeOf(decl), "var-decl", ts.SyntaxKind.VariableDeclaration));
-	for (const prop of node.getDescendantsOfKind(ts.SyntaxKind.PropertyAssignment)) sites.push(...siteFor(nameNodeOf(prop), "prop", ts.SyntaxKind.PropertyAssignment));
+	for (const decl of node.getDescendantsOfKind(ts.SyntaxKind.VariableDeclaration))
+		sites.push(...siteFor(nameNodeOf(decl), "var-decl", ts.SyntaxKind.VariableDeclaration));
+	for (const prop of node.getDescendantsOfKind(ts.SyntaxKind.PropertyAssignment))
+		sites.push(...siteFor(nameNodeOf(prop), "prop", ts.SyntaxKind.PropertyAssignment));
 	// A TYPE-position member (`{ id: string }` in a return type or an `as` cast) is a
 	// DIFFERENT kind from a value property (`{ id: payload.id }`). Sharing `prop` let a
 	// declaration header's return-type members join the body's property lane — a ribbon
 	// from the function head to the body. `type-prop` keeps them in their own category.
-	for (const sig of node.getDescendantsOfKind(ts.SyntaxKind.PropertySignature)) sites.push(...siteFor(nameNodeOf(sig), "type-prop", ts.SyntaxKind.PropertySignature));
+	for (const sig of node.getDescendantsOfKind(ts.SyntaxKind.PropertySignature))
+		sites.push(...siteFor(nameNodeOf(sig), "type-prop", ts.SyntaxKind.PropertySignature));
 	// The name a copy also WRITES: `result = …`, `options.limit = …`. Not a
 	// declaration, so it was absent from the name bag entirely — one whole half of
 	// an object being filled in was invisible to signature. The name of a member
@@ -715,7 +913,10 @@ const declaredSitesOf = (node) => {
 	// whole expression.
 	for (const assign of node.getDescendantsOfKind((ts.SyntaxKind as any).AssignmentExpression)) {
 		const left = assign.getLeft();
-		const target = left.isKind(ts.SyntaxKind.PropertyAccessExpression) && typeof left.getNameNode === "function" ? left.getNameNode() : left;
+		const target =
+			left.isKind(ts.SyntaxKind.PropertyAccessExpression) && typeof left.getNameNode === "function"
+				? left.getNameNode()
+				: left;
 		sites.push(...siteFor(target, "assign", (ts.SyntaxKind as any).AssignmentExpression));
 	}
 
@@ -735,7 +936,8 @@ const declaredSitesOf = (node) => {
 
 const calleeShapeOf = (expr) => {
 	if (!expr) return "?";
-	if (expr.isKind(ts.SyntaxKind.PropertyAccessExpression)) return `${calleeShapeOf(expr.getExpression())}.${expr.getName()}`;
+	if (expr.isKind(ts.SyntaxKind.PropertyAccessExpression))
+		return `${calleeShapeOf(expr.getExpression())}.${expr.getName()}`;
 	if (expr.isKind(ts.SyntaxKind.Identifier)) return "v";
 
 	return "?";
@@ -743,7 +945,8 @@ const calleeShapeOf = (expr) => {
 
 const shapeOfExpr = (expr) => {
 	if (!expr) return { role: "undefined", shape: "undefined" };
-	if (expr.isKind(ts.SyntaxKind.Identifier)) return expr.getText() === "undefined" ? { role: "undefined", shape: "undefined" } : { role: "ident", shape: "v" };
+	if (expr.isKind(ts.SyntaxKind.Identifier))
+		return expr.getText() === "undefined" ? { role: "undefined", shape: "undefined" } : { role: "ident", shape: "v" };
 	if (expr.isKind(ts.SyntaxKind.ObjectLiteralExpression)) {
 		const parts = expr.getProperties().map((prop) => {
 			const name = prop.getName ? prop.getName() : "?";
@@ -759,14 +962,33 @@ const shapeOfExpr = (expr) => {
 
 		return { role: "object", shape: `{${parts.sort().join(",")}}` };
 	}
-	if (expr.isKind(ts.SyntaxKind.ArrayLiteralExpression)) return { role: "array", shape: `[${expr.getElements().map((item) => shapeOfExpr(item).shape).join(",")}]` };
-	if (expr.isKind(ts.SyntaxKind.StringLiteral) || expr.isKind(ts.SyntaxKind.NoSubstitutionTemplateLiteral)) return { role: "string", shape: `str:${expr.getText()}` };
+	if (expr.isKind(ts.SyntaxKind.ArrayLiteralExpression))
+		return {
+			role: "array",
+			shape: `[${expr
+				.getElements()
+				.map((item) => shapeOfExpr(item).shape)
+				.join(",")}]`,
+		};
+	if (expr.isKind(ts.SyntaxKind.StringLiteral) || expr.isKind(ts.SyntaxKind.NoSubstitutionTemplateLiteral))
+		return { role: "string", shape: `str:${expr.getText()}` };
 	if (expr.isKind(ts.SyntaxKind.NumericLiteral)) return { role: "number", shape: `num:${expr.getText()}` };
-	if (expr.isKind(ts.SyntaxKind.PrefixUnaryExpression) && expr.getOperand().isKind(ts.SyntaxKind.NumericLiteral)) return { role: "number", shape: `num:${expr.getText().replace(/\s+/g, "")}` };
-	if (expr.isKind(ts.SyntaxKind.TrueKeyword) || expr.isKind(ts.SyntaxKind.FalseKeyword)) return { role: "boolean", shape: expr.getText() };
-	if (expr.isKind(ts.SyntaxKind.ArrowFunction) || expr.isKind(ts.SyntaxKind.FunctionExpression)) return { role: "fn", shape: "fn" };
-	if (expr.isKind(ts.SyntaxKind.CallExpression)) return { role: "call", shape: `call:${calleeShapeOf(expr.getExpression())}(${expr.getArguments().map((arg) => shapeOfExpr(arg).shape).join(",")})` };
-	if (expr.isKind(ts.SyntaxKind.NewExpression)) return { role: "call", shape: `new:${calleeShapeOf(expr.getExpression())}` };
+	if (expr.isKind(ts.SyntaxKind.PrefixUnaryExpression) && expr.getOperand().isKind(ts.SyntaxKind.NumericLiteral))
+		return { role: "number", shape: `num:${expr.getText().replace(/\s+/g, "")}` };
+	if (expr.isKind(ts.SyntaxKind.TrueKeyword) || expr.isKind(ts.SyntaxKind.FalseKeyword))
+		return { role: "boolean", shape: expr.getText() };
+	if (expr.isKind(ts.SyntaxKind.ArrowFunction) || expr.isKind(ts.SyntaxKind.FunctionExpression))
+		return { role: "fn", shape: "fn" };
+	if (expr.isKind(ts.SyntaxKind.CallExpression))
+		return {
+			role: "call",
+			shape: `call:${calleeShapeOf(expr.getExpression())}(${expr
+				.getArguments()
+				.map((arg) => shapeOfExpr(arg).shape)
+				.join(",")})`,
+		};
+	if (expr.isKind(ts.SyntaxKind.NewExpression))
+		return { role: "call", shape: `new:${calleeShapeOf(expr.getExpression())}` };
 	if (expr.isKind(ts.SyntaxKind.PropertyAccessExpression)) return { role: "expr", shape: calleeShapeOf(expr) };
 
 	return { role: "expr", shape: expr.getText().replace(/\s+/g, " ") };
@@ -819,7 +1041,8 @@ const expressionEntry = (expression, line) => {
 	// The STRUCTURED type of the returned VALUE (beside the display `type`): the
 	// deep comparison reads this, so `return line` (string) never matches
 	// `return prev` (Record<string, unknown>).
-	const typeNode = expression && typeof expression.getType === "function" ? typeNodeOf(expression.getType(), expression) : null;
+	const typeNode =
+		expression && typeof expression.getType === "function" ? typeNodeOf(expression.getType(), expression) : null;
 
 	return { ...shape, type: returnTypeOf(expression), typeNode, line, ...display };
 };
@@ -833,7 +1056,9 @@ const returnsOf = (fn) => {
 	// invisible and a byte-identical pair loses the return evidence it deserves.
 	if (!body.isKind(ts.SyntaxKind.Block)) return [expressionEntry(body, body.getStartLineNumber())];
 
-	return body.getDescendantsOfKind(ts.SyntaxKind.ReturnStatement).map((ret) => expressionEntry(ret.getExpression(), ret.getStartLineNumber()));
+	return body
+		.getDescendantsOfKind(ts.SyntaxKind.ReturnStatement)
+		.map((ret) => expressionEntry(ret.getExpression(), ret.getStartLineNumber()));
 };
 
 // ---------------------------------------------------------------------------
@@ -851,9 +1076,11 @@ const buildDescriptor = (node, sourceFile, fileAbs) => {
 	// `Day`-returning and a `string`-returning function would read as "string").
 	// The call signature's return type is the actual return type.
 	const callSig = node.getType() && node.getType().getCallSignatures ? node.getType().getCallSignatures() : [];
-	const returnType = callSig.length && callSig[0].getReturnType() ? sanitizeTypeText(callSig[0].getReturnType().getText()) : "";
+	const returnType =
+		callSig.length && callSig[0].getReturnType() ? sanitizeTypeText(callSig[0].getReturnType().getText()) : "";
 	// The declared return type as a STRUCTURED tree, beside the display text.
-	const returnTypeNode = callSig.length && callSig[0].getReturnType() ? typeNodeOf(callSig[0].getReturnType(), node) : null;
+	const returnTypeNode =
+		callSig.length && callSig[0].getReturnType() ? typeNodeOf(callSig[0].getReturnType(), node) : null;
 	const isAsync = node.getModifiers().some((m) => m.isKind(ts.SyntaxKind.AsyncKeyword));
 	const isGenerator = typeof node.getAsteriskToken === "function" ? node.getAsteriskToken() != null : false;
 
@@ -862,11 +1089,11 @@ const buildDescriptor = (node, sourceFile, fileAbs) => {
 	const { line, column } = siteOf(node);
 	const endLine = node.getEndLineNumber();
 
-		// The names the DECLARATION introduces, with their exact positions — see
-		// `declaredSitesOf`. The body tree contributes its own (normalize/tree.js).
-		const declared = declaredSitesOf(node);
+	// The names the DECLARATION introduces, with their exact positions — see
+	// `declaredSitesOf`. The body tree contributes its own (normalize/tree.js).
+	const declared = declaredSitesOf(node);
 
-		return {
+	return {
 		name,
 		path: fileAbs,
 		line,
@@ -890,7 +1117,6 @@ const buildDescriptor = (node, sourceFile, fileAbs) => {
 	};
 };
 
-
 // Collects EVERY function in the file — exported, non-exported, nested,
 // anonymous callbacks. Unnamed functions get synthetic names (see functionName)
 // and are compared by structure, not by name. Interfaces and type aliases are
@@ -911,7 +1137,7 @@ const parseFunctions = (fileAbs) => {
 // Mirrors component-uniqueness `parseParts`.
 // ---------------------------------------------------------------------------
 
-import { MIN_PART_STATEMENTS } from "../constants";
+import { MIN_PART_STATEMENTS } from "@md-code/utils-uniqueness/constants.js";
 
 const parseParts = (fileAbs, opts = {}) => {
 	const sourceFile = sourceFileFor(fileAbs);
@@ -1083,4 +1309,16 @@ const toPlainTree = (node) => {
 
 const available = () => true;
 const whenReady = async (_config?) => {};
-export { available, whenReady, parseFunctions, parseParts, setLiveSource, setTsConfig, functionName, toPlainTree };
+export {
+	available,
+	whenReady,
+	parseFunctions,
+	parseParts,
+	refreshFromDisk,
+	setLiveSource,
+	setTsConfig,
+	releaseProject,
+	tsConfigFor,
+	functionName,
+	toPlainTree,
+};

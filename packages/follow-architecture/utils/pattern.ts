@@ -1,10 +1,13 @@
-import * as configError from "../report/configErrors";
+import * as configError from "@md-code/follow-architecture/report/configErrors.js";
+import { IGNORE_DIRS } from "@md-code/follow-architecture/ignore.js";
 
 // Glob → regex and the naming-convention placeholder machinery shared by
 // every entity that matches file paths (nodes, rules, fileSpecs).
 
-// Directories that never contain source code. A repo may add more via `ignoreDirs`.
-const DEFAULT_IGNORE_DIRS = ["node_modules", ".git", ".vscode-test", "out", "dist", "build", "coverage"];
+// Directories that never contain source code. The list lives in `ignore.ts`
+// because the ESLint rule skips exactly the same folders; a repo may add more
+// via `ignoreDirs`.
+const DEFAULT_IGNORE_DIRS = IGNORE_DIRS;
 // Source extensions the TOOL scans by default. Scan scope is a tool concern, not
 // architecture (the yaml must not carry it) — and it is an option, not a fact of
 // the tool's code: `--ext <ext>` / the rule's `exts` add to this list.
@@ -106,10 +109,10 @@ const dashConvention = (words: string[]): string | null => {
 const conventionOf = (name: string): string | null => {
 	if (name.includes("_")) return underscoreConvention(name.split("_"));
 	if (name.includes("-")) return dashConvention(name.split("-"));
-	if (/^[A-Z0-9]+$/.test(name)) return CASES.pascal;   // `NAME`, `ID2`
-	if (/^[a-z0-9]+$/.test(name)) return CASES.kebab;    // `name` — kebab, snake and camel of one word agree
-	if (/^[a-z][a-zA-Z0-9]*$/.test(name)) return CASES.camel;   // `featureName`
-	if (/^[A-Za-z0-9]+$/.test(name)) return CASES.pascal;            // `FeatureName`
+	if (/^[A-Z0-9]+$/.test(name)) return CASES.pascal; // `NAME`, `ID2`
+	if (/^[a-z0-9]+$/.test(name)) return CASES.kebab; // `name` — kebab, snake and camel of one word agree
+	if (/^[a-z][a-zA-Z0-9]*$/.test(name)) return CASES.camel; // `featureName`
+	if (/^[A-Za-z0-9]+$/.test(name)) return CASES.pascal; // `FeatureName`
 
 	return null;
 };
@@ -125,19 +128,49 @@ const PLACEHOLDER = /\{([A-Za-z][A-Za-z0-9_-]*)\}/g;
 // patterns, node paths and node children. A placeholder is swapped for a sentinel
 // before the glob is compiled so its own characters survive, then put back as a
 // capture group of the convention it asks for.
-const patternBody = (pattern: string): { body: string; names: string[] } => {
+// The same templates are compiled again and again: every file is matched against
+// every node path, every finding against the rule's patterns. Compilation is pure
+// (a template always yields the same body and names), so it is memoised; the
+// produced expressions have no `g` flag, so one instance is safe to reuse.
+// The memo is MODULE-wide and grows to the number of distinct templates the run
+// meets (bounded by the working tree — a CLI run dies with it); the captured
+// names are handed out READ-ONLY, so one caller cannot edit another's.
+const bodies = new Map<string, { body: string; names: readonly string[] }>();
+
+const patternBody = (pattern: string): { body: string; names: readonly string[] } => {
+	const key = String(pattern);
+	const cached = bodies.get(key);
+	if (cached) return cached;
+
 	const names: string[] = [];
-	const glob = String(pattern).replace(/\\/g, "/").replace(PLACEHOLDER, (_, n: string) => {
-		names.push(n);
-		return `\u0000${n}\u0000`;
-	});
-	const body = globToRegex(glob).replace(/\u0000([A-Za-z][A-Za-z0-9_-]*)\u0000/g, (_, n: string) => `(${placeholderRe(n)})`);
-	return { body, names };
+	const glob = String(pattern)
+		.replace(/\\/g, "/")
+		.replace(PLACEHOLDER, (_, n: string) => {
+			names.push(n);
+			return `\u0000${n}\u0000`;
+		});
+	const body = globToRegex(glob).replace(
+		/\u0000([A-Za-z][A-Za-z0-9_-]*)\u0000/g,
+		(_, n: string) => `(${placeholderRe(n)})`,
+	);
+	const compiled = { body, names };
+	bodies.set(key, compiled);
+
+	return compiled;
 };
 
-const compilePattern = (pattern: string): { re: RegExp; names: string[] } => {
+const patterns = new Map<string, { re: RegExp; names: readonly string[] }>();
+
+const compilePattern = (pattern: string): { re: RegExp; names: readonly string[] } => {
+	const key = String(pattern);
+	const cached = patterns.get(key);
+	if (cached) return cached;
+
 	const { body, names } = patternBody(pattern);
-	return { re: new RegExp(`^${body}$`), names };
+	const compiled = { re: new RegExp(`^${body}$`), names };
+	patterns.set(key, compiled);
+
+	return compiled;
 };
 
 const checkRegex = (p: string, where: string): void => {
@@ -149,4 +182,16 @@ const checkRegex = (p: string, where: string): void => {
 	}
 };
 
-export { DEFAULT_EXTS, DEFAULT_SIMILARITY, DEFAULT_IGNORE_DIRS, globToRegex, conventionOf, placeholderRe, compilePattern, patternBody, PLACEHOLDER, expandBraces, checkRegex };
+export {
+	DEFAULT_EXTS,
+	DEFAULT_SIMILARITY,
+	DEFAULT_IGNORE_DIRS,
+	globToRegex,
+	conventionOf,
+	placeholderRe,
+	compilePattern,
+	patternBody,
+	PLACEHOLDER,
+	expandBraces,
+	checkRegex,
+};

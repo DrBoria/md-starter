@@ -26,16 +26,21 @@
 // re-implement infer matching; the first-match walk is the shared
 // `utils/classify` core, over the same `matches` from the queries engine.
 
-import { entitiesAtPath } from "../entities/location";
-import { definitionsOf, firstMatch } from "../utils/classify";
-import { untilStable } from "../utils/fixpoint";
-import type { Arch, Entities } from "../entities/architecture";
-import type { Candidate, CallFact } from "../entities/facts";
+import { entitiesAtPath } from "@md-code/follow-architecture/entities/location.js";
+import { definitionsOf, firstMatch } from "@md-code/follow-architecture/utils/classify.js";
+import { untilStable } from "@md-code/follow-architecture/utils/fixpoint.js";
+import type { Arch, Entities } from "@md-code/follow-architecture/entities/architecture.js";
+import type { Candidate, CallFact } from "@md-code/follow-architecture/entities/facts.js";
 
 // The candidate a call names locally: the action first (`self.toggleLine()`
 // resolves to `toggleLine`), then the origin.
-const localTarget = (call: Partial<CallFact> | null | undefined, nameToEntity: ReadonlyMap<string, Candidate>): Candidate | null =>
-	(call?.action ? nameToEntity.get(call.action) : undefined) ?? (call?.origin ? nameToEntity.get(call.origin) : undefined) ?? null;
+const localTarget = (
+	call: Partial<CallFact> | null | undefined,
+	nameToEntity: ReadonlyMap<string, Candidate>,
+): Candidate | null =>
+	(call?.action ? nameToEntity.get(call.action) : undefined) ??
+	(call?.origin ? nameToEntity.get(call.origin) : undefined) ??
+	null;
 
 // The entity declared at a call target's location in ANOTHER file — ONE
 // implementation of that question, in `entities/location/homes`. Ambiguous
@@ -51,7 +56,11 @@ const entityAtTarget = (call: Partial<CallFact> | null | undefined, arch?: Arch 
 // call (`fn`); `origin` is the leftmost chain segment (`store`, `new F`).
 // This is the ONLY place call-target entity resolution happens; every consumer
 // (filters via `calls.some.targetEntity`) reads the `targetEntity` this attaches.
-const entityOfTarget = (call: Partial<CallFact> | null | undefined, nameToEntity: ReadonlyMap<string, Candidate>, arch?: Arch | null): string | null => {
+const entityOfTarget = (
+	call: Partial<CallFact> | null | undefined,
+	nameToEntity: ReadonlyMap<string, Candidate>,
+	arch?: Arch | null,
+): string | null => {
 	const hit = localTarget(call, nameToEntity);
 	if (hit) return hit.entity ?? null;
 
@@ -83,7 +92,12 @@ const assignEntities = (candidates: Candidate[], entities: Entities, arch?: Arch
 
 // One resolution pass: every call learns the entity of its target, then the
 // entities are re-assigned (an entity may be inferred from the callees' entities).
-const resolvePass = (candidates: Candidate[], entities: Entities, names: ReadonlyMap<string, Candidate>, arch?: Arch | null): boolean => {
+const resolvePass = (
+	candidates: Candidate[],
+	entities: Entities,
+	names: ReadonlyMap<string, Candidate>,
+	arch?: Arch | null,
+): boolean => {
 	for (const c of candidates) {
 		if (!Array.isArray(c.calls)) continue;
 		for (const call of c.calls) call.targetEntity = entityOfTarget(call, names, arch);
@@ -107,7 +121,11 @@ const resolvePass = (candidates: Candidate[], entities: Entities, names: Readonl
 // nothing changes (the shared fixpoint walk), at most four times — entities move
 // in one direction only: an earlier entry in the YAML order can newly match,
 // never un-match.
-const enrichWithEntities = (candidates: Candidate[], entities: Entities | null | undefined, arch?: Arch | null): Candidate[] => {
+const enrichWithEntities = (
+	candidates: Candidate[],
+	entities: Entities | null | undefined,
+	arch?: Arch | null,
+): Candidate[] => {
 	if (!Object.keys(entities ?? {}).length) return candidates;
 	const defs = entities ?? {};
 	const names = byName(candidates);

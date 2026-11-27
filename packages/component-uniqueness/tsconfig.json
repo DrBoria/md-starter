@@ -12,6 +12,11 @@
 		"declaration": true,
 		"outDir": "dist",
 		"rootDir": ".",
+		"baseUrl": ".",
+		"paths": {
+			"@md-code/component-uniqueness/*.js": ["./*.ts", "./*.tsx"],
+			"@md-code/component-uniqueness/package.json": ["./package-metadata.d.ts"]
+		},
 		"skipLibCheck": true,
 		"forceConsistentCasingInFileNames": true,
 		"types": ["node"]
@@ -22,10 +27,12 @@
 		"decision-maker.ts",
 		"logger.ts",
 		"utils.ts",
+		"index-facts.ts",
 		"lib-registry.ts",
 		"self-catalog.ts",
 		"main.ts",
 		"index.ts",
+		"overview.ts",
 		"matcher/**/*.ts",
 		"normalize/**/*.ts",
 		"filter/**/*.ts",

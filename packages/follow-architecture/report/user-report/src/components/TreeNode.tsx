@@ -5,7 +5,7 @@
 import React from "react";
 import { Row, Chevron, Name } from "./tree-row/styles";
 import { ActionDots, EntityBadge, RowCounts } from "./tree-row/RowParts";
-import type { NodeSummary } from "../../../../entities/overview/summaries";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
 
 // What every row reads: the children index, the open set, the selection, the
 // finding counts, and the action colours. One bag, passed down unchanged.
@@ -29,7 +29,17 @@ const rowClick = (node: NodeSummary, kids: readonly NodeSummary[], ctx: TreeCtx)
 };
 
 // The row itself: chevron, name, dots, entities, counts.
-const NodeRow = ({ node, depth, kids, ctx }: { node: NodeSummary; depth: number; kids: readonly NodeSummary[]; ctx: TreeCtx }): React.JSX.Element => (
+const NodeRow = ({
+	node,
+	depth,
+	kids,
+	ctx,
+}: {
+	node: NodeSummary;
+	depth: number;
+	kids: readonly NodeSummary[];
+	ctx: TreeCtx;
+}): React.JSX.Element => (
 	<Row
 		$depth={depth}
 		$selected={ctx.selected === node.slug}

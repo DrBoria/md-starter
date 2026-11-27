@@ -18,10 +18,10 @@
 import { make } from "./vocabulary/places";
 import * as ids from "./vocabulary/ids";
 import { decide, resolveWeights, resolveThresholds, DEFAULT_WEIGHTS, DEFAULT_THRESHOLDS } from "./destinations";
-import { normalizeRepairs, type StatedRepair } from "../../entities/repair";
-import type { DecisionCtx } from "../../entities/overview/decision";
-import type { Arch } from "../../entities/architecture";
-import type { Story, Described } from "../../entities/story";
+import { normalizeRepairs, type StatedRepair } from "@md-code/follow-architecture/entities/repair.js";
+import type { DecisionCtx } from "@md-code/follow-architecture/entities/overview/decision.js";
+import type { Arch } from "@md-code/follow-architecture/entities/architecture.js";
+import type { Story, Described } from "@md-code/follow-architecture/entities/story.js";
 import type { FindingType } from "./finding-type";
 
 import * as wrongAction from "./types/wrongAction";
@@ -35,7 +35,9 @@ const TYPES: FindingType[] = [wrongAction, wrongPlacement, unknownEntity, fileCo
 
 // One shape for every option, whatever produced it: an old string-returning type
 // cannot reintroduce a second format. The walk lives in `entities/repair`.
-const normalize = (list: readonly (string | StatedRepair | null | undefined)[] | null | undefined): ReturnType<typeof normalizeRepairs> => normalizeRepairs(list);
+const normalize = (
+	list: readonly (string | StatedRepair | null | undefined)[] | null | undefined,
+): ReturnType<typeof normalizeRepairs> => normalizeRepairs(list);
 
 /**
  * ctx = { finding, file, key, violation, ownerNode, plan, nodes, arch, rule }

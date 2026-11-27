@@ -6,8 +6,8 @@
 // and friends) — it is never hardcoded here. Property *types* are compared via
 // the canonical type string, so `string | null` ≡ `string?`.
 
-import { GENERIC_TYPES } from "../normalizer/index.js";
-import { DEFAULT_TUNING } from "../tuning";
+import { GENERIC_TYPES } from "@md-code/entities-uniqueness/normalizer/index.js";
+import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning.js";
 import { typesAgree } from "./type-key";
 
 // ── Per-entity views: built ONCE per (entity, ignored-set) ──────────────────
@@ -45,7 +45,9 @@ const viewOf = (entity, ignored: Set<string>): EntityView => {
 	const props: any[] = entity.properties || [];
 	const names = new Set<string>(props.map((p) => p.name).filter((n): n is string => Boolean(n) && !ignored.has(n)));
 	const typeMap = new Map<string, string>(props.map((p) => [p.name, p.type]));
-	const brands = new Set<string>(props.filter((p) => p && (p.type === "true" || p.type === "false")).map((p) => p.name));
+	const brands = new Set<string>(
+		props.filter((p) => p && (p.type === "true" || p.type === "false")).map((p) => p.name),
+	);
 	const view: EntityView = { ignored, names, typeMap, brands, total: props.filter((p) => p && p.name).length };
 	views.set(entity, view);
 
@@ -55,6 +57,25 @@ const viewOf = (entity, ignored: Set<string>): EntityView => {
 /** A memoised, ignored-filtered name set for one entity — shared with the
  *  candidates pass so both compute the same set once. */
 const entityNameSet = (entity, ignored) => viewOf(entity, ignored).names;
+
+/** Shared property names split by canonical-type agreement (ignored members are
+ *  already stripped from `names`). A name that is present on both sides with a
+ *  DIFFERENT type is not a shared property: one extracted field cannot carry two
+ *  types, so only `same` may form an extraction core; `differ` is evidence
+ *  ("same name, different type") and never support. */
+const sharedTypeNames = (a, b, ignored: Set<string>) => {
+	const va = viewOf(a, ignored);
+	const vb = viewOf(b, ignored);
+	const same: string[] = [];
+	const differ: string[] = [];
+	for (const name of va.names) {
+		if (!vb.names.has(name)) continue;
+		if (typesAgree(va.typeMap.get(name), vb.typeMap.get(name))) same.push(name);
+		else differ.push(name);
+	}
+
+	return { same, differ };
+};
 
 const jaccard = (a, b) => {
 	if (a.size === 0 && b.size === 0) return 1;
@@ -134,7 +155,11 @@ const score = (a, b, opts: any = {}) => {
 	// signal cannot discriminate the pair, so it scores 0 (not a neutral 1.0) and the
 	// decision-maker redistributes its weight.
 	if (!hasEvidence) {
-		return { score: 0, hasEvidence: false, evidence: { jaccard: 0, overlap: 0, typeAgreement: 0, aCount: 0, bCount: 0 } };
+		return {
+			score: 0,
+			hasEvidence: false,
+			evidence: { jaccard: 0, overlap: 0, typeAgreement: 0, aCount: 0, bCount: 0 },
+		};
 	}
 	const j = jaccard(A, B);
 	const o = overlap(A, B);
@@ -150,7 +175,8 @@ const score = (a, b, opts: any = {}) => {
 	let inter = 0;
 	for (const x of A) if (B.has(x)) inter += 1;
 	const union = A.size + B.size - inter;
-	if (union < T.smallShapeUnion && value > 0) value *= 1 - T.smallShapeDiscount * ((T.smallShapeUnion - union) / T.smallShapeUnion);
+	if (union < T.smallShapeUnion && value > 0)
+		value *= 1 - T.smallShapeDiscount * ((T.smallShapeUnion - union) / T.smallShapeUnion);
 	// Generic-shape discount: when most shared names carry only unverified
 	// placeholder types, name agreement alone is weak evidence — pull the score
 	// down proportionally so same-shape un-annotated literals stay off 1.00.
@@ -174,7 +200,8 @@ const score = (a, b, opts: any = {}) => {
 	const bTotal = vb.total;
 	const aMethods = (a.methods || []).length;
 	const bMethods = (b.methods || []).length;
-	if (aTotal <= T.tinyShapeMaxFields && bTotal <= T.tinyShapeMaxFields && aMethods === 0 && bMethods === 0 && value > 0) value *= T.tinyShapeDiscount;
+	if (aTotal <= T.tinyShapeMaxFields && bTotal <= T.tinyShapeMaxFields && aMethods === 0 && bMethods === 0 && value > 0)
+		value *= T.tinyShapeDiscount;
 	// Nominal-brand discount: when the two entities carry DIFFERENT brand /
 	// discriminant properties (boolean-literal fields like `__range: true`),
 	// they are intentionally distinct nominal types, so shared data fields are
@@ -182,9 +209,25 @@ const score = (a, b, opts: any = {}) => {
 	const differ = brandsDiffer(va, vb);
 	if (differ && value > 0) value *= 1 - T.brandDiscount;
 
-	return { score: value, hasEvidence, evidence: { jaccard: round(j), overlap: round(o), typeAgreement: round(t), genericShare: round(g), aCount: A.size, bCount: B.size, inter, union, aTotal, bTotal, brandsDiffer: differ } };
+	return {
+		score: value,
+		hasEvidence,
+		evidence: {
+			jaccard: round(j),
+			overlap: round(o),
+			typeAgreement: round(t),
+			genericShare: round(g),
+			aCount: A.size,
+			bCount: B.size,
+			inter,
+			union,
+			aTotal,
+			bTotal,
+			brandsDiffer: differ,
+		},
+	};
 };
 
 const round = (n) => Math.round(n * 1000) / 1000;
 
-export {  score, entityNameSet, ignoredOf  };
+export { score, entityNameSet, sharedTypeNames, ignoredOf };

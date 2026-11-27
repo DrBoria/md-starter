@@ -28,7 +28,8 @@ type Declaration = { owner: string | null; declaredHere: string[] };
 // The child whose PATTERN this file matches — `store.ts` literally,
 // `{kebab-case}.ts` by the convention it is written in. One rule, the same one
 // the tree uses.
-const ownChildOf = (kids: readonly ArchChild[], basename: string): ArchChild | null => kids.find((k) => !k.folder && k.re.test(basename)) ?? null;
+const ownChildOf = (kids: readonly ArchChild[], basename: string): ArchChild | null =>
+	kids.find((k) => !k.folder && k.re.test(basename)) ?? null;
 
 // The entities this place declares: the child whose pattern the file matches,
 // else — for a file NODE (`apps/backend/{kebab-case}/controller.ts` is a node
@@ -106,14 +107,22 @@ const whyUnclassified = (ctx: FileContext, decl: Declaration, piece: Candidate |
 
 // What the folder looks like, in the reader's words: the entities it resembles
 // and how much of each it holds.
-const lookalikeText = (like: readonly Lookalike[]): string => (like.length ? ` It looks like ${like.map((n) => `\`${n.path ?? n.slug}\` (${n.hit}/${n.total})`).join(" or ")}.` : "");
+const lookalikeText = (like: readonly Lookalike[]): string =>
+	like.length ? ` It looks like ${like.map((n) => `\`${n.path ?? n.slug}\` (${n.hit}/${n.total})`).join(" or ")}.` : "";
 
 // "Nothing describes this code" — one of the four demands in report/asks, so
 // the sentence and the repair read the same here as anywhere else. Moving is
 // offered only where the folder really resembles something — the destination
 // is the entity's own words, and there may be several.
-const noEntity = (what: string, piece: Candidate | null, view: { ctx: FileContext; decl: Declaration; like: Lookalike[] }): ReturnType<typeof asks.entity> => {
-	const demand = asks.entity({ what: `\`${what}\``, why: whyUnclassified(view.ctx, view.decl, piece, lookalikeText(view.like)) });
+const noEntity = (
+	what: string,
+	piece: Candidate | null,
+	view: { ctx: FileContext; decl: Declaration; like: Lookalike[] },
+): ReturnType<typeof asks.entity> => {
+	const demand = asks.entity({
+		what: `\`${what}\``,
+		why: whyUnclassified(view.ctx, view.decl, piece, lookalikeText(view.like)),
+	});
 	if (!view.like.length) return demand;
 	demand.fix = `Move \`${what}\` into ${view.like.map((n) => `\`${n.path ?? n.slug}\``).join(" or ")} — this folder already has ${view.like[0].hit} of the ${view.like[0].total} things that entity declares.`;
 
@@ -138,14 +147,22 @@ const edgesOf = (facts: Facts): Edge[] => Object.values(EDGE_FACTS).flatMap((pro
 // — "nothing is allowed from it" is not a statement about code that does not
 // reach anything. Silence for those is not permission — it is the absence of a
 // question.
-const piecesWithEdges = (edges: readonly Edge[]): Set<string> => new Set(edges.map((e) => e.piece).filter((p): p is string => Boolean(p)));
+const piecesWithEdges = (edges: readonly Edge[]): Set<string> =>
+	new Set(edges.map((e) => e.piece).filter((p): p is string => Boolean(p)));
 
 // A piece whose VALUE is judged by the css-fact rules, not by an entity: a
 // styled/createGlobalStyle/css fragment (a tagged template), or a DATA literal
 // (a token group, a breakpoint table, a rhythm origin). These are values, not
 // behaviour — the settled model leaves them unclassified on purpose and checks their
 // contents instead (`proper-values`, `proper-naming`, `proper-documentation`).
-const VALUE_INITIALIZERS = new Set(["TaggedTemplateExpression", "ObjectLiteralExpression", "SatisfiesExpression", "AsExpression", "ArrayLiteralExpression", "NoSubstitutionTemplateLiteral"]);
+const VALUE_INITIALIZERS = new Set([
+	"TaggedTemplateExpression",
+	"ObjectLiteralExpression",
+	"SatisfiesExpression",
+	"AsExpression",
+	"ArrayLiteralExpression",
+	"NoSubstitutionTemplateLiteral",
+]);
 const governedByValues = (c: Candidate): boolean => VALUE_INITIALIZERS.has(c.kind?.initializer?.is ?? "");
 
 // Is this candidate an unclassified PIECE that touches something? One piece may be
@@ -153,13 +170,26 @@ const governedByValues = (c: Candidate): boolean => VALUE_INITIALIZERS.has(c.kin
 // seen twice; when one of them got an entity, the piece is described. A piece
 // carrying css TEMPLATES, or whose whole value is DATA, is governed by the
 // css-fact rules, not by an entity.
-const isClassified = (c: Candidate, classifiedLines: ReadonlySet<number>): boolean => Boolean(c.entity) || classifiedLines.has(c.lines?.[0] ?? 1);
+const isClassified = (c: Candidate, classifiedLines: ReadonlySet<number>): boolean =>
+	Boolean(c.entity) || classifiedLines.has(c.lines?.[0] ?? 1);
 const governedByValuesOrCss = (c: Candidate): boolean => Boolean(c.css?.templates?.length) || governedByValues(c);
-const unclassifiedPiece = (c: Candidate, classifiedLines: ReadonlySet<number>, touching: ReadonlySet<string>): boolean =>
-	!isClassified(c, classifiedLines) && isPiece(c) && Boolean(c.name) && touching.has(c.name ?? "") && !governedByValuesOrCss(c);
+const unclassifiedPiece = (
+	c: Candidate,
+	classifiedLines: ReadonlySet<number>,
+	touching: ReadonlySet<string>,
+): boolean =>
+	!isClassified(c, classifiedLines) &&
+	isPiece(c) &&
+	Boolean(c.name) &&
+	touching.has(c.name ?? "") &&
+	!governedByValuesOrCss(c);
 
 // One unclassified piece's finding, once per piece.
-const unclassifiedFindings = (withEntities: readonly Candidate[], scene: { ctx: FileContext; decl: Declaration; like: Lookalike[]; edges: Edge[] }, out: Finding[]): number => {
+const unclassifiedFindings = (
+	withEntities: readonly Candidate[],
+	scene: { ctx: FileContext; decl: Declaration; like: Lookalike[]; edges: Edge[] },
+	out: Finding[],
+): number => {
 	const classifiedLines = new Set(withEntities.filter((x) => x.entity).map((x) => x.lines?.[0] ?? 1));
 	const touching = piecesWithEdges(scene.edges);
 	const seenPieces = new Set<string>();
@@ -167,7 +197,15 @@ const unclassifiedFindings = (withEntities: readonly Candidate[], scene: { ctx: 
 	for (const c of pieces) {
 		const what = c.name ?? `the anonymous function at line ${c.lines?.[0] ?? 1}`;
 		if (!speakOnce(seenPieces, what)) continue;
-		out.push(findingFrom({ ...noEntity(what, c, scene), line: c.lines?.[0] ?? 1 }, "nodes", scene.decl.owner ?? scene.ctx.rel, `unclassified:${scene.decl.owner ?? "tree"}:${what}`, { path: scene.ctx.rel, what }));
+		out.push(
+			findingFrom(
+				{ ...noEntity(what, c, scene), line: c.lines?.[0] ?? 1 },
+				"nodes",
+				scene.decl.owner ?? scene.ctx.rel,
+				`unclassified:${scene.decl.owner ?? "tree"}:${what}`,
+				{ path: scene.ctx.rel, what },
+			),
+		);
 	}
 
 	return seenPieces.size;
@@ -186,18 +224,36 @@ const reexportOnly = (scene: { ctx: FileContext }): boolean => {
 
 // A file whose every piece is DATA or a style fragment holds no behaviour to
 // entity: its values are judged by the css-fact rules.
-const isValuePiece = (c: Candidate): boolean => governedByValues(c) || Boolean(c.entity) || Boolean(c.css?.templates?.length);
-const onlyValuePieces = (candidates: readonly Candidate[]): boolean => candidates.length > 0 && candidates.every(isValuePiece);
+const isValuePiece = (c: Candidate): boolean =>
+	governedByValues(c) || Boolean(c.entity) || Boolean(c.css?.templates?.length);
+const onlyValuePieces = (candidates: readonly Candidate[]): boolean =>
+	candidates.length > 0 && candidates.every(isValuePiece);
 
-const fileFinding = (scene: { ctx: FileContext; decl: Declaration; like: Lookalike[]; edges: Edge[] }, out: Finding[]): void => {
+const fileFinding = (
+	scene: { ctx: FileContext; decl: Declaration; like: Lookalike[]; edges: Edge[] },
+	out: Finding[],
+): void => {
 	if (!scene.edges.some((e) => e.path !== scene.ctx.rel)) return;
 	if (reexportOnly(scene) || onlyValuePieces(scene.ctx.facts?.candidates ?? [])) return;
-	out.push(findingFrom({ ...noEntity(scene.ctx.rel, null, scene) }, "nodes", scene.decl.owner ?? scene.ctx.rel, `unclassified:${scene.decl.owner ?? "tree"}:file`, { path: scene.ctx.rel, what: scene.ctx.rel }));
+	out.push(
+		findingFrom(
+			{ ...noEntity(scene.ctx.rel, null, scene) },
+			"nodes",
+			scene.decl.owner ?? scene.ctx.rel,
+			`unclassified:${scene.decl.owner ?? "tree"}:file`,
+			{ path: scene.ctx.rel, what: scene.ctx.rel },
+		),
+	);
 };
 
 // The scan view the lookalike question needs: the project, the repo anchor,
 // the aliases, the file list, and the run's similarity cache.
-const similarScanOf = (ctx: FileContext, arch: Arch, project: Project, repoFiles: string[]): Parameters<typeof similarNodes>[2] => ({
+const similarScanOf = (
+	ctx: FileContext,
+	arch: Arch,
+	project: Project,
+	repoFiles: string[],
+): Parameters<typeof similarNodes>[2] => ({
 	project,
 	repoRoot: arch.repoRoot ?? ctx.repoRoot ?? ".",
 	aliases: ctx.aliases,
@@ -209,12 +265,31 @@ const similarScanOf = (ctx: FileContext, arch: Arch, project: Project, repoFiles
 // The pipeline fills `ctx.facts` before this phase runs; the fallback keeps
 // the producers total for a context that carries none.
 const factsOf = (ctx: FileContext, repoFiles: string[]): Facts => {
-	const empty: Facts = { lines: [], imports: [], exports: [], location: placeOf(ctx.rel), reads: [], kind: { own: { is: "SourceFile" }, descendants: [] }, candidates: [], entities: [] };
+	const empty: Facts = {
+		lines: [],
+		imports: [],
+		exports: [],
+		location: placeOf(ctx.rel),
+		reads: [],
+		kind: { own: { is: "SourceFile" }, descendants: [] },
+		candidates: [],
+		entities: [],
+	};
 
 	return { ...(ctx.facts ?? empty), repoFiles };
 };
 
-const checkUnclassified = (withEntities: readonly Candidate[], run: { present: readonly string[]; ctx: FileContext; arch: Arch; project: Project; repoFiles: string[]; out: Finding[] }): void => {
+const checkUnclassified = (
+	withEntities: readonly Candidate[],
+	run: {
+		present: readonly string[];
+		ctx: FileContext;
+		arch: Arch;
+		project: Project;
+		repoFiles: string[];
+		out: Finding[];
+	},
+): void => {
 	const { present, ctx, arch, project, repoFiles, out } = run;
 	const decl = declarationOf(ctx, arch);
 	// What this folder LOOKS LIKE, if anything: every declared entity whose shape

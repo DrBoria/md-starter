@@ -78,9 +78,9 @@ export const RIBBON = {
 	GapNudge: 1,
 	/** A measured row taller than this (px) is real; a fold point is zero-height. */
 	MinRowHeight: 0.5,
-	/** Столько подряд идущих строк, не покрытых ни одной лентой коридора,
-	 *  разделяют две стены (блока кода). Одна непокрытая строка внутри блока —
-	 *  не разрыв. */
+	/** This many consecutive rows that no corridor lane covers separate two
+	 *  walls (code blocks). A single uncovered row inside a block is not a
+	 *  break. */
 	WallGapRows: 2,
 	/** Wall index of a grouping unit with no real row: it stands alone and owns
 	 *  no wall band (never a real wall, never another unit's plateau). */

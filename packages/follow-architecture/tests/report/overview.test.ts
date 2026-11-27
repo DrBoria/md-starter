@@ -110,7 +110,15 @@ describe("collectOverviewData", () => {
 
 	it("counts findings per rule using the engine dedupe key", () => {
 		const data = collect([
-			{ file: "src/other.ts", rule: "rule", key: "infer", dedupeKey: "rule:no-long-files:infer", message: "m", fix: null, pos: { line: 1, column: 1 } },
+			{
+				file: "src/other.ts",
+				rule: "rule",
+				key: "infer",
+				dedupeKey: "rule:no-long-files:infer",
+				message: "m",
+				fix: null,
+				pos: { line: 1, column: 1 },
+			},
 		]);
 		expect(data.rules.find((i) => i.id === "no-long-files").findingCount).toBe(1);
 	});
@@ -134,7 +142,10 @@ describe("collectOverviewData", () => {
 							kind: "import",
 							targetNode: "feature-store",
 							line: 1,
-							token: { code: "relation.forbidden", why: { code: "allowed", entities: ["pureFunction"], targetNode: "feature-store" } },
+							token: {
+								code: "relation.forbidden",
+								why: { code: "allowed", entities: ["pureFunction"], targetNode: "feature-store" },
+							},
 						},
 					],
 				},

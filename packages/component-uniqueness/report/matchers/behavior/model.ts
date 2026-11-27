@@ -2,7 +2,7 @@
 
 // The BEHAVIOR model: the events each component handles, side by side.
 
-import { buildSet } from "../set-model";
+import { buildSet } from "@md-code/component-uniqueness/report/matchers/set-model.js";
 
 const build = (left, right, signal) => {
 	if (!left || !right) return null;
@@ -10,4 +10,4 @@ const build = (left, right, signal) => {
 	return buildSet(signal, ev.candidateEvents ?? left.framework?.events, ev.canonicalEvents ?? right.framework?.events);
 };
 
-export {  build  };
+export { build };

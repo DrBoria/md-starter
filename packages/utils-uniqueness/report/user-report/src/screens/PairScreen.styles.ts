@@ -6,14 +6,10 @@ import type { DefaultTheme } from "styled-components";
 // this screen's own geometry, not theme rhythm.
 
 type Themed = { theme: DefaultTheme };
-const edge = (p: Themed): string =>
-	p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted;
-const dim = (p: Themed): string =>
-	p.theme.colors.status?.dim?.content ?? p.theme.colors.sectionContent;
-const faint = (p: Themed): string =>
-	p.theme.colors.status?.faint?.content ?? p.theme.colors.sectionContent;
-const accent = (p: Themed): string =>
-	p.theme.colors.status?.accent?.content ?? p.theme.colors.highlighted;
+const edge = (p: Themed): string => p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted;
+const dim = (p: Themed): string => p.theme.colors.status?.dim?.content ?? p.theme.colors.sectionContent;
+const faint = (p: Themed): string => p.theme.colors.status?.faint?.content ?? p.theme.colors.sectionContent;
+const accent = (p: Themed): string => p.theme.colors.status?.accent?.content ?? p.theme.colors.highlighted;
 
 // The two-pane layout: the finding list on the left, the current diff on the
 // right, collapsing to one column under 1000px.
@@ -22,7 +18,9 @@ export const Layout = styled.div`
 	grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
 	gap: ${(p) => p.theme.offsets.betweenElements};
 	align-items: start;
-	@media (max-width: 1000px) { grid-template-columns: minmax(0, 1fr); }
+	@media (max-width: 1000px) {
+		grid-template-columns: minmax(0, 1fr);
+	}
 `;
 
 // The scrollable finding list under the filter box.
@@ -42,7 +40,10 @@ export const Item = styled.a<{ $active?: boolean; $color?: string }>`
 	background: ${(p) => (p.$active ? p.theme.colors.overlay : "transparent")};
 	font-size: 12.5px;
 	color: ${(p) => (p.$active ? p.theme.colors.sectionContent : dim(p))};
-	&:hover { background: ${(p) => p.theme.colors.overlay}; text-decoration: none; }
+	&:hover {
+		background: ${(p) => p.theme.colors.overlay};
+		text-decoration: none;
+	}
 `;
 
 // A row's badge and names on one baseline.
@@ -102,7 +103,10 @@ export const MemberTab = styled.a<{ $active?: boolean }>`
 	border: ${(p) => p.theme.border.size} solid ${(p) => (p.$active ? accent(p) : edge(p))};
 	background: ${(p) => (p.$active ? `${accent(p)}33` : "transparent")};
 	color: ${(p) => (p.$active ? p.theme.colors.sectionContent : dim(p))};
-	&:hover { text-decoration: none; color: ${(p) => p.theme.colors.sectionContent}; }
+	&:hover {
+		text-decoration: none;
+		color: ${(p) => p.theme.colors.sectionContent};
+	}
 `;
 
 export const MemberMeta = styled.span`

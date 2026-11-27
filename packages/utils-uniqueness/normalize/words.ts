@@ -37,7 +37,8 @@ const pascalWords = (s) => pascalSpans(s).map((span) => span.text);
 
 // The same words, each with the COLUMN it starts at in the source line. The view
 // paints these columns verbatim — it never searches the line for a substring.
-const wordSites = (name, column) => pascalSpans(name).map((span) => ({ text: span.text, column: column + span.start, end: column + span.end }));
+const wordSites = (name, column) =>
+	pascalSpans(name).map((span) => ({ text: span.text, column: column + span.start, end: column + span.end }));
 
 // ── NAME SIMILARITY ─────────────────────────────────────────────────────────
 //
@@ -139,4 +140,14 @@ const bagSimilarity = (a, b) => {
 
 const commonNames = (a, b) => [...a.keys()].filter((name) => b.has(name)).sort();
 
-export {  pascalSpans, pascalWords, nameWords, wordSites, lcsWords, nameSimilarity, namesOf, bagSimilarity, commonNames  };
+export {
+	pascalSpans,
+	pascalWords,
+	nameWords,
+	wordSites,
+	lcsWords,
+	nameSimilarity,
+	namesOf,
+	bagSimilarity,
+	commonNames,
+};

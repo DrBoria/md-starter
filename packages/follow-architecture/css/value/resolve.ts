@@ -29,11 +29,17 @@ type UnresolvedValue = BranchProblem & { text: string; object?: string; span?: S
 
 // The fact a declaration carries: what was written, every concrete reading, and
 // what could not be read.
-type ValueResolution = { property: string; rawValue: string; resolvedValues: ResolvedValue[]; unresolved: UnresolvedValue[] };
+type ValueResolution = {
+	property: string;
+	rawValue: string;
+	resolvedValues: ResolvedValue[];
+	unresolved: UnresolvedValue[];
+};
 
 const readingKey = (item: ResolvedValue): string => `${item.value}|${item.object ?? ""}|${item.mediaVariant ?? ""}`;
 
-const problemKey = (item: UnresolvedValue): string => `${item.kind}|${item.text}|${item.name ?? ""}|${item.object ?? ""}`;
+const problemKey = (item: UnresolvedValue): string =>
+	`${item.kind}|${item.text}|${item.name ?? ""}|${item.object ?? ""}`;
 
 // Record a problem once; the same reason reached through several branches is one
 // fact, not several.
@@ -46,7 +52,8 @@ const recordProblem = (item: UnresolvedValue, list: UnresolvedValue[], seen: Set
 
 // A read that needs an object literal but the rule named no object entity: say
 // that as its own kind, rather than silently resolving against nothing.
-const objectlessKind = (problem: BranchProblem, noObjectEntity: boolean): string => (noObjectEntity && problem.kind === "unresolved-expr" ? "no-object-entity" : problem.kind);
+const objectlessKind = (problem: BranchProblem, noObjectEntity: boolean): string =>
+	noObjectEntity && problem.kind === "unresolved-expr" ? "no-object-entity" : problem.kind;
 
 // Where problems are recorded: the list and the set that keeps them distinct.
 type ProblemSink = { unresolved: UnresolvedValue[]; seen: Set<string> };
@@ -54,15 +61,30 @@ type ProblemSink = { unresolved: UnresolvedValue[]; seen: Set<string> };
 // Every problem ONE branch carries: the resolver's own kinds, the objects a
 // fixed path was absent in (an object literal is incomplete, not the component),
 // and an empty branch that is neither a nested block nor a value.
-const collectProblems = (branch: Branch, raw: { rawValue: string; noObjectEntity: boolean }, sink: ProblemSink): void => {
+const collectProblems = (
+	branch: Branch,
+	raw: { rawValue: string; noObjectEntity: boolean },
+	sink: ProblemSink,
+): void => {
 	const text = collapseSpaces(branch.text);
-	for (const problem of branch.problems) recordProblem({ kind: objectlessKind(problem, raw.noObjectEntity), text: problem.text ?? (text || raw.rawValue), name: problem.name }, sink.unresolved, sink.seen);
+	for (const problem of branch.problems)
+		recordProblem(
+			{
+				kind: objectlessKind(problem, raw.noObjectEntity),
+				text: problem.text ?? (text || raw.rawValue),
+				name: problem.name,
+			},
+			sink.unresolved,
+			sink.seen,
+		);
 	if (branch.problems.length) return;
-	for (const missing of branch.absent ?? []) recordProblem({ kind: "absent", text: raw.rawValue, object: missing.object }, sink.unresolved, sink.seen);
+	for (const missing of branch.absent ?? [])
+		recordProblem({ kind: "absent", text: raw.rawValue, object: missing.object }, sink.unresolved, sink.seen);
 	// A branch that was ONLY a nested block (`${aCssFragment}`) is not an empty
 	// value: the block's own declarations are checked where it was written. A
 	// dynamic branch is runtime data, not an empty value either.
-	if (!text && !branch.directive && !branch.dynamic) recordProblem({ kind: "empty", text: raw.rawValue }, sink.unresolved, sink.seen);
+	if (!text && !branch.directive && !branch.dynamic)
+		recordProblem({ kind: "empty", text: raw.rawValue }, sink.unresolved, sink.seen);
 };
 
 // One branch that reached the bottom, as a reading (empty/directive branches
@@ -75,7 +97,13 @@ const collectReading = (branch: Branch, prop: string, resolvedValues: ResolvedVa
 	if (!text) return;
 	const verdict = checkValue(prop, text);
 	if (branch.dynamic && verdict.valid === false) return;
-	const item: ResolvedValue = { value: text, object: branch.object, mediaVariant: branch.media, valid: verdict.valid, problems: verdict.problems };
+	const item: ResolvedValue = {
+		value: text,
+		object: branch.object,
+		mediaVariant: branch.media,
+		valid: verdict.valid,
+		problems: verdict.problems,
+	};
 	const key = readingKey(item);
 	if (seen.has(key)) return;
 	seen.add(key);
@@ -85,7 +113,10 @@ const collectReading = (branch: Branch, prop: string, resolvedValues: ResolvedVa
 // Resolve ONE declaration. Every branch that reaches the bottom becomes a
 // `resolvedValue` (with its object/media label and the grammar's verdict);
 // every branch that does not becomes an `unresolved` entry with its kind.
-const resolveDeclaration = (declaration: { prop: string; pieces: Piece[] }, context: ResolveContext): ValueResolution => {
+const resolveDeclaration = (
+	declaration: { prop: string; pieces: Piece[] },
+	context: ResolveContext,
+): ValueResolution => {
 	const rawValue = rawValueOf(declaration.pieces);
 	const resolvedValues: ResolvedValue[] = [];
 	const unresolved: UnresolvedValue[] = [];

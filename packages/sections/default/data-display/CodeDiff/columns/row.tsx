@@ -1,6 +1,10 @@
 import type { ReactElement } from "react";
 import type { Column as ColumnModel } from "./types.js";
-import type { Row as RowModel, RowRef, TextRangeHighlight } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
+import type {
+	Row as RowModel,
+	RowRef,
+	TextRangeHighlight,
+} from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
 import type { Ribbon, RibbonTextAnchor } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
 import { Row } from "@md-code/sections/default/data-display/CodeDiff/rows/index.js";
 import { rowViewOf } from "./paint.js";
@@ -31,7 +35,8 @@ const hotFocus = (ribbons: readonly Ribbon[], hot: string | null, column: string
 	const pieces = (anchor: RibbonTextAnchor): (RibbonTextAnchor | undefined)[] => [anchor, anchor.duplicate];
 	for (const anchor of ribbon?.anchors ?? []) {
 		for (const piece of pieces(anchor)) {
-			if (piece !== undefined && piece.column === column && String(piece.line) === id) out.push({ from: piece.from, to: piece.to, strong: true });
+			if (piece !== undefined && piece.column === column && String(piece.line) === id)
+				out.push({ from: piece.from, to: piece.to, strong: true });
 		}
 	}
 	return out;
@@ -39,7 +44,8 @@ const hotFocus = (ribbons: readonly Ribbon[], hot: string | null, column: string
 
 // A rubber column ellipsizes long text (a syntax name wider than its strip);
 // the full text stays one hover away instead of spilling into the corridor.
-const rubberTitle = (rubber: boolean, plain: string): string | undefined => (rubber && plain.length > 0 ? plain : undefined);
+const rubberTitle = (rubber: boolean, plain: string): string | undefined =>
+	rubber && plain.length > 0 ? plain : undefined;
 
 /** Renders one column row: the view-model's spans/inks, its actions and events. */
 export const ColumnRow = ({ column, row, index, rubber, focus, hotRibbon, selected }: ColumnRowProps): ReactElement => {
@@ -54,7 +60,13 @@ export const ColumnRow = ({ column, row, index, rubber, focus, hotRibbon, select
 	const title = rubberTitle(rubber, row.text ?? view.spans.map((span) => span.text).join(""));
 
 	return (
-		<div key={String(row.id)} data-row-host title={title} onPointerEnter={() => emit("row:mouseEnter", { row: ref })} onPointerLeave={() => emit("row:mouseLeave", { row: null })}>
+		<div
+			key={String(row.id)}
+			data-row-host
+			title={title}
+			onPointerEnter={() => emit("row:mouseEnter", { row: ref })}
+			onPointerLeave={() => emit("row:mouseLeave", { row: null })}
+		>
 			<Row
 				row={row}
 				spans={view.spans}
@@ -65,8 +77,18 @@ export const ColumnRow = ({ column, row, index, rubber, focus, hotRibbon, select
 				rowHeight={config.rowHeight}
 				selected={selected}
 				{...selectProps}
-				aboveActions={<Actions actions={props.actions ?? []} entity="row" placement="above" params={params} emit={emit} />}
-				insideActions={<Actions actions={props.actions ?? []} entity="row" placement={["inside-start", "inside-end"]} params={params} emit={emit} />}
+				aboveActions={
+					<Actions actions={props.actions ?? []} entity="row" placement="above" params={params} emit={emit} />
+				}
+				insideActions={
+					<Actions
+						actions={props.actions ?? []}
+						entity="row"
+						placement={["inside-start", "inside-end"]}
+						params={params}
+						emit={emit}
+					/>
+				}
 				{...(custom === undefined ? {} : { renderCustom: custom })}
 			/>
 		</div>

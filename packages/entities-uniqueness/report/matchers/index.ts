@@ -20,7 +20,7 @@
 // lines. `opts` carries `{ignoredMembers, tuning}` so the models score exactly as
 // the engine's matchers do.
 
-import { SIGNAL, SIGNAL_ORDER } from "../../constants";
+import { SIGNAL, SIGNAL_ORDER } from "@md-code/entities-uniqueness/constants.js";
 import * as propertiesModel from "./properties/model";
 import * as propertiesText from "./properties/text";
 import * as methodsModel from "./methods/model";

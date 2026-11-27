@@ -1,6 +1,6 @@
 "use strict";
 
-import { isPascalCase, tagAffinity, GENERIC_CONTAINER_TAGS } from "../normalize/dom.js";
+import { isPascalCase, tagAffinity, GENERIC_CONTAINER_TAGS } from "@md-code/component-uniqueness/normalize/dom.js";
 
 const CONFLICT_PENALTY = 0.6;
 const NEAR_IDENTICAL_CEILING = 0.98;
@@ -61,8 +61,12 @@ const jaccard = (a, b) => {
 };
 
 const textSim = (a, b) => {
-	const ta = String(a.text || "").toLowerCase().trim();
-	const tb = String(b.text || "").toLowerCase().trim();
+	const ta = String(a.text || "")
+		.toLowerCase()
+		.trim();
+	const tb = String(b.text || "")
+		.toLowerCase()
+		.trim();
 	if (!ta && !tb) return 1;
 	if (!ta || !tb) return 0;
 
@@ -166,7 +170,11 @@ const cssStats = (pairs) => {
 		union += pa.size + pb.size - overlap(pa, pb);
 	}
 
-	return { conflicts, ratio: comparable === 0 ? 0 : conflicts / comparable, agreement: union === 0 ? 0 : shared / union };
+	return {
+		conflicts,
+		ratio: comparable === 0 ? 0 : conflicts / comparable,
+		agreement: union === 0 ? 0 : shared / union,
+	};
 };
 
 // ── FULL-TREE ALIGNMENT ─────────────────────────────────────────────────────
@@ -244,7 +252,19 @@ const treeSimilarity = (a, b) => {
 		const sim = nodeSimilarity(x, y);
 		if (sim < minNodeSim) minNodeSim = sim;
 	}
-	return { score: result.score, quality: result.quality, minNodeSim, detail: { similarity: result.score, quality: result.quality, minNodeSim, chainSize: result.chainSize, refSize: result.refSize, pairs: result.pairs.length } };
+	return {
+		score: result.score,
+		quality: result.quality,
+		minNodeSim,
+		detail: {
+			similarity: result.score,
+			quality: result.quality,
+			minNodeSim,
+			chainSize: result.chainSize,
+			refSize: result.refSize,
+			pairs: result.pairs.length,
+		},
+	};
 };
 
 const firstReal = (node) => {
@@ -272,7 +292,11 @@ const MIN_CROSS_TAG_CLASS_OVERLAP = 3;
 const rootClassOverlap = (candidate, canon) => {
 	const rt = firstReal(candidate.tree);
 	if (!rt) return 0;
-	const partToks = new Set(String(rt.className || "").split(/\s+/).filter(Boolean));
+	const partToks = new Set(
+		String(rt.className || "")
+			.split(/\s+/)
+			.filter(Boolean),
+	);
 	const canonToks = new Set(canon.rawClasses || []);
 	let n = 0;
 	for (const t of partToks) if (canonToks.has(t)) n += 1;
@@ -297,7 +321,8 @@ const matchStructure = (candidate, canon) => {
 				const rb = firstReal(target);
 				const partTag = ra ? ra.tag : "";
 				const canonTag = rb ? rb.tag : "";
-				const crossTag = GENERIC_CONTAINER_TAGS.has(partTag) && GENERIC_CONTAINER_TAGS.has(canonTag) && partTag !== canonTag;
+				const crossTag =
+					GENERIC_CONTAINER_TAGS.has(partTag) && GENERIC_CONTAINER_TAGS.has(canonTag) && partTag !== canonTag;
 				if (crossTag) {
 					const overlap = rootClassOverlap(candidate, canon);
 					if (overlap < MIN_CROSS_TAG_CLASS_OVERLAP) {
@@ -338,12 +363,60 @@ const matchStructure = (candidate, canon) => {
 			score = Math.max(0, Math.min(result.score, ceiling) - CONFLICT_PENALTY * stats.ratio);
 			// WHICH nodes correspond: the aligned tag pairs with their source lines,
 			// so the report can name the intersection instead of a bare count.
-			const nodes = result.pairs.map(([x, y]) => ({ left: x.tag, right: y.tag, leftLine: x.line ?? null, rightLine: y.line ?? null }));
-			detail = { similarity: result.score, quality: result.quality, chainSize: result.matched, refSize: result.refSize, ceiling, classesDiffer, conflicts: stats.conflicts, conflictRatio: stats.ratio, agreement: stats.agreement, nodes };
+			const nodes = result.pairs.map(([x, y]) => ({
+				left: x.tag,
+				right: y.tag,
+				leftLine: x.line ?? null,
+				rightLine: y.line ?? null,
+			}));
+			detail = {
+				similarity: result.score,
+				quality: result.quality,
+				chainSize: result.matched,
+				refSize: result.refSize,
+				ceiling,
+				classesDiffer,
+				conflicts: stats.conflicts,
+				conflictRatio: stats.ratio,
+				agreement: stats.agreement,
+				nodes,
+			};
 		}
 	}
 
 	return { score, applicable, evidence: { mode, ...(detail || {}) } };
 };
 
-export {  matchStructure, bestChain, alignTrees, chainList, nodeSimilarity, chainListCached, nodeCountCached  };
+// ── A PROVABLE CEILING ON THE FULL-TREE SCORE ───────────────────────────────
+//
+// `alignTrees` scores a pair as `total / max(n, m)`, where `n` and `m` are the
+// sizes of the two flattened node lists and `total` is the SUM of
+// `nodeSimilarity` values over an order-preserving matching. Every term is ≤ 1
+// and every matched node is consumed on both sides, so at most `min(n, m)` terms
+// can contribute:
+//
+//     total ≤ min(n, m)   ⇒   score ≤ min(n, m) / max(n, m)
+//
+// (and the score is 0 outright when coverage falls under half). Two list sizes
+// therefore bound this group WITHOUT the O(n·m) alignment — that is what lets a
+// caller carry a proven ceiling for it instead of the pessimistic 1. Only the
+// full-tree mode has this ceiling: a partial match has a singleton branch that
+// scores by class overlap, not by alignment.
+const structureScoreUpperBound = (candidate, canon) => {
+	const xs = chainListCached(candidate && candidate.dom && candidate.dom.tree);
+	const ys = chainListCached(canon && canon.dom && canon.dom.tree);
+	const refSize = Math.max(xs.length, ys.length);
+
+	return refSize === 0 ? 0 : Math.min(xs.length, ys.length) / refSize;
+};
+
+export {
+	matchStructure,
+	bestChain,
+	alignTrees,
+	chainList,
+	nodeSimilarity,
+	chainListCached,
+	nodeCountCached,
+	structureScoreUpperBound,
+};

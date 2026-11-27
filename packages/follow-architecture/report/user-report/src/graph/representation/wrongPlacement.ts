@@ -2,11 +2,11 @@
 // The boxes carry the verdict; the arrows are the options, one per destination.
 // The drawing is the SHARED placement core — the same crossed source and ticked
 // destinations a refused relation draws.
-import { ids } from "../ids";
-import { nameOf } from "../naming";
+import { ids } from "@md-code/follow-architecture/report/user-report/src/graph/ids.js";
+import { nameOf } from "@md-code/follow-architecture/report/user-report/src/graph/naming.js";
 import { placementView } from "./placement";
 import type { Representation, Scene, Built } from "./contract";
-import type { WrongPlacementStory } from "../../../../../entities/story";
+import type { WrongPlacementStory } from "@md-code/follow-architecture/entities/story.js";
 
 const isWrongPlacement = (story: Scene["story"]): story is WrongPlacementStory =>
 	story.type === ids.WRONG_PLACEMENT && Boolean(story.from) && Boolean(story.to?.length);

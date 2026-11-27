@@ -30,7 +30,11 @@ describe("normalizeOptions", () => {
 		const config = buildConfig();
 
 		expect(config.root).toBe(pluginDir);
-		expect(config.componentsFolder).toEqual(["tests/NOT_duplicates/", "tests/NOT_duplicates/styled/", "tests/NOT_duplicates/mui/"]);
+		expect(config.componentsFolder).toEqual([
+			"tests/NOT_duplicates/",
+			"tests/NOT_duplicates/styled/",
+			"tests/NOT_duplicates/mui/",
+		]);
 		expect(config.rawHtml).toBe(true);
 		expect(config.parts).toBe(true);
 		expect(config.framework).toBe("react");
@@ -96,7 +100,9 @@ describe("buildComponentReport", () => {
 
 		const hintParts = parts.filter((p: any) => p.owner === "HintList");
 		for (const p of hintParts) {
-			const passthrough = p.suggestions.find((s: any) => s.component === "Passthrough" || s.component === "MuiPassthrough");
+			const passthrough = p.suggestions.find(
+				(s: any) => s.component === "Passthrough" || s.component === "MuiPassthrough",
+			);
 			expect(passthrough ? passthrough.confidence : 0).toBeLessThan(0.4);
 		}
 

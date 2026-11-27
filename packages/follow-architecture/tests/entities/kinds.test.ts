@@ -44,17 +44,20 @@ describe("the fact layer's contract", () => {
 			const edges = EDGE_FACTS[kind](facts);
 			expect(edges.length).toBeGreaterThan(0);
 			for (const e of edges) {
-			// `{ path, line, what, piece, entity, fact }` is the edge every consumer
-			// reads: an entity belongs to the PIECE of code that makes the relation
-			// (`getHost` is a view, `storeSettings` in the same file is an action),
-			// so the edge carries both. `call` names the callee as well — "which
-			// function of that module" is what tells a declared store accessor
-			// from any other reach. `external` says the target is a library
-			// specifier, not a scanned repo file. `fact` is the same observation
-			// with NO words in it: `report/errorTypes/phrases.js` writes the
-			// sentence, so the AST layer cannot disagree with the report about what
-			// happened.
-			const allowed = kind === "call" ? ["action", "entity", "external", "fact", "line", "path", "piece", "what"] : ["entity", "external", "fact", "line", "path", "piece", "what"];
+				// `{ path, line, what, piece, entity, fact }` is the edge every consumer
+				// reads: an entity belongs to the PIECE of code that makes the relation
+				// (`getHost` is a view, `storeSettings` in the same file is an action),
+				// so the edge carries both. `call` names the callee as well — "which
+				// function of that module" is what tells a declared store accessor
+				// from any other reach. `external` says the target is a library
+				// specifier, not a scanned repo file. `fact` is the same observation
+				// with NO words in it: `report/errorTypes/phrases.js` writes the
+				// sentence, so the AST layer cannot disagree with the report about what
+				// happened.
+				const allowed =
+					kind === "call"
+						? ["action", "entity", "external", "fact", "line", "path", "piece", "what"]
+						: ["entity", "external", "fact", "line", "path", "piece", "what"];
 				expect(Object.keys(e).sort()).toEqual(allowed);
 				expect(typeof e.path).toBe("string");
 				expect(typeof e.line).toBe("number");
@@ -81,7 +84,11 @@ describe("the fact layer's contract", () => {
 	});
 
 	it("ignores calls and imports that resolve to nothing", () => {
-		const empty = { location: { path: "src/a.ts" }, imports: [{ source: "lodash" }], candidates: [{ lines: [1], calls: [{ action: "x" }], assignments: [] }] };
+		const empty = {
+			location: { path: "src/a.ts" },
+			imports: [{ source: "lodash" }],
+			candidates: [{ lines: [1], calls: [{ action: "x" }], assignments: [] }],
+		};
 		// `declare` always answers — a declaration is a fact even with nothing behind
 		// it, and its edge points at the file that declares it.
 		for (const kind of FACT_KINDS.filter((k) => k !== "declare")) expect(EDGE_FACTS[kind](empty)).toEqual([]);

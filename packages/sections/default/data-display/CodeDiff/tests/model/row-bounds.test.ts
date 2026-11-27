@@ -21,7 +21,12 @@ const firstRowTop = 0;
 const lastRowBottom = (ROWS - 1) * ROW + ROW - 2; // 110
 const PANE_BOTTOM = 1078;
 
-const rowBox = (row: number, column: string): Box => ({ top: row * ROW, bottom: row * ROW + ROW - 2, left: column === "0" ? 0 : 200, right: column === "0" ? 100 : 300 });
+const rowBox = (row: number, column: string): Box => ({
+	top: row * ROW,
+	bottom: row * ROW + ROW - 2,
+	left: column === "0" ? 0 : 200,
+	right: column === "0" ? 100 : 300,
+});
 
 const columnCells: RibbonColumnBox[] = [
 	{ id: "0", box: { top: 0, bottom: PANE_BOTTOM, left: 0, right: 100 } },
@@ -41,7 +46,10 @@ const rowBoxes: Box[] = [];
 for (const column of ["0", "1"]) for (let row = 0; row < ROWS; row += 1) rowBoxes.push(rowBox(row, column));
 
 const rows = Array.from({ length: ROWS }, (_, i) => ({ id: String(i + 1), text: `line ${i + 1}` }));
-const columns: Column[] = [{ id: "0", rows }, { id: "1", rows }];
+const columns: Column[] = [
+	{ id: "0", rows },
+	{ id: "1", rows },
+];
 
 /** Six LABELED lanes all spanning the SAME rows: a maximally crowded corridor. */
 const crowded = (id: string): Ribbon => ({
@@ -56,9 +64,18 @@ const crowded = (id: string): Ribbon => ({
 const ribbons = Array.from({ length: 6 }, (_, i) => crowded(`c${i}`));
 
 const colour = { fill: "rgba(1,2,3,0.2)", hot: "rgba(1,2,3,0.4)" };
-const tone: ToneApi = { toneOf: () => "duplicate", colorOfKey: () => colour, fillOf: () => colour.fill, hotOf: () => colour.hot };
+const tone: ToneApi = {
+	toneOf: () => "duplicate",
+	colorOfKey: () => colour,
+	fillOf: () => colour.fill,
+	hotOf: () => colour.hot,
+};
 
-const ctxWith = (cells: RibbonColumnBox[], boxes: readonly Box[] = rowBoxes, lanes: readonly Ribbon[] = ribbons): RibbonContext => ({
+const ctxWith = (
+	cells: RibbonColumnBox[],
+	boxes: readonly Box[] = rowBoxes,
+	lanes: readonly Ribbon[] = ribbons,
+): RibbonContext => ({
 	ribbons: lanes,
 	columns,
 	columnBoxes: cells,
@@ -93,7 +110,9 @@ describe("board bounds come from the VISIBLE ROWS, not the column pane", () => {
 
 	it("the pane height is NOT the bounds: a taller pane changes no slot", () => {
 		expect(PANE_BOTTOM).toBeGreaterThan(lastRowBottom);
-		const taller = sceneOf(ctxWith(columnCells.map((c) => ({ id: c.id, box: c.box === null ? null : { ...c.box, bottom: 5000 } }))));
+		const taller = sceneOf(
+			ctxWith(columnCells.map((c) => ({ id: c.id, box: c.box === null ? null : { ...c.box, bottom: 5000 } }))),
+		);
 		expect(taller.measured.map((p) => p.slot)).toEqual(scene.measured.map((p) => p.slot));
 	});
 
@@ -117,8 +136,16 @@ describe("W1a-contain: the scene's painted extent NEVER exceeds the real rows (1
 	const FIRST = 100;
 	const LAST_ROW_BOTTOM = FIRST + FIVE * BROW - 2;
 	const rows5 = Array.from({ length: FIVE }, (_, i) => ({ id: String(i + 1), text: `line ${i + 1}` }));
-	const cols5: Column[] = [{ id: "0", rows: rows5 }, { id: "1", rows: rows5 }];
-	const fbox = (n: number, column: string): Box => ({ top: FIRST + (n - 1) * BROW, bottom: FIRST + (n - 1) * BROW + BROW - 2, left: column === "0" ? 0 : 200, right: column === "0" ? 100 : 300 });
+	const cols5: Column[] = [
+		{ id: "0", rows: rows5 },
+		{ id: "1", rows: rows5 },
+	];
+	const fbox = (n: number, column: string): Box => ({
+		top: FIRST + (n - 1) * BROW,
+		bottom: FIRST + (n - 1) * BROW + BROW - 2,
+		left: column === "0" ? 0 : 200,
+		right: column === "0" ? 100 : 300,
+	});
 	const fLookup: AnchorLookup = (column, id) => {
 		const n = Number(id);
 		if (column !== "0" && column !== "1") return null;
@@ -130,8 +157,28 @@ describe("W1a-contain: the scene's painted extent NEVER exceeds the real rows (1
 	];
 	const boxes: Box[] = [];
 	for (const column of ["0", "1"]) for (let n = 1; n <= FIVE; n += 1) boxes.push(fbox(n, column));
-	const many = Array.from({ length: 10 }, (_, i) => ({ id: `m${i}`, label: `m${i}`, tone: "duplicate", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: [String((i % FIVE) + 1)] }] }));
-	const scene = sceneOf({ ribbons: many, columns: cols5, columnBoxes: cells, lookup: fLookup, rowBoxes: boxes, rowHeight: BROW, tone, hotRibbon: null, hotBlock: null, hotRows: new Set<string>(), foldsOf: () => [] });
+	const many = Array.from({ length: 10 }, (_, i) => ({
+		id: `m${i}`,
+		label: `m${i}`,
+		tone: "duplicate",
+		ends: [
+			{ column: "0", rows: ["1"] },
+			{ column: "1", rows: [String((i % FIVE) + 1)] },
+		],
+	}));
+	const scene = sceneOf({
+		ribbons: many,
+		columns: cols5,
+		columnBoxes: cells,
+		lookup: fLookup,
+		rowBoxes: boxes,
+		rowHeight: BROW,
+		tone,
+		hotRibbon: null,
+		hotBlock: null,
+		hotRows: new Set<string>(),
+		foldsOf: () => [],
+	});
 
 	it("extent.top never rises above the first row", () => {
 		expect(scene.extent).not.toBeNull();
@@ -157,7 +204,12 @@ describe("a zero-height anchor above the first visible row never lowers the band
 	// packed above the first visible row.
 	const FIRST = 345;
 	const ANCHOR = 327;
-	const at = (row: number, column: string): Box => ({ top: FIRST + row * ROW, bottom: FIRST + row * ROW + ROW - 2, left: column === "0" ? 0 : 200, right: column === "0" ? 100 : 300 });
+	const at = (row: number, column: string): Box => ({
+		top: FIRST + row * ROW,
+		bottom: FIRST + row * ROW + ROW - 2,
+		left: column === "0" ? 0 : 200,
+		right: column === "0" ? 100 : 300,
+	});
 	const shifted: AnchorLookup = (column, id) => {
 		const row = Number(id) - 1;
 		if (column !== "0" && column !== "1") return null;
@@ -171,8 +223,23 @@ describe("a zero-height anchor above the first visible row never lowers the band
 		anchors.set(`${column}::folded`, { top: ANCHOR, bottom: ANCHOR, left: 0, right: 0 });
 	}
 	const layout: SurfaceLayout = { columns: new Map(), anchors };
-	const visibleOnly: SurfaceLayout = { columns: new Map(), anchors: new Map([...anchors].filter(([key]) => !key.endsWith("::folded"))) };
-	const shiftedCtx = (boxes: readonly Box[]): RibbonContext => ({ ribbons, columns, columnBoxes: columnCells, lookup: shifted, rowBoxes: boxes, rowHeight: ROW, tone, hotRibbon: null, hotBlock: null, hotRows: new Set<string>(), foldsOf: () => [] });
+	const visibleOnly: SurfaceLayout = {
+		columns: new Map(),
+		anchors: new Map([...anchors].filter(([key]) => !key.endsWith("::folded"))),
+	};
+	const shiftedCtx = (boxes: readonly Box[]): RibbonContext => ({
+		ribbons,
+		columns,
+		columnBoxes: columnCells,
+		lookup: shifted,
+		rowBoxes: boxes,
+		rowHeight: ROW,
+		tone,
+		hotRibbon: null,
+		hotBlock: null,
+		hotRows: new Set<string>(),
+		foldsOf: () => [],
+	});
 
 	it("layoutRowBoxes drops the zero-height anchor: bounds.top is the first real row", () => {
 		expect(Math.min(...[...anchors.values()].map((b) => b.top))).toBe(ANCHOR);

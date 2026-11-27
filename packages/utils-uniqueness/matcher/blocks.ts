@@ -16,9 +16,9 @@
 // its 9 nodes is worth 5 matched nodes, not zero. Longer blocks and rarer kinds are
 // worth more (`FLOW_RARITY`), so two `try` blocks outrank five `call`s.
 
-import { signatureOf } from "../normalize/subtree";
+import { signatureOf } from "@md-code/utils-uniqueness/normalize/subtree.js";
 import { alignForms, alignWeighed, formOf, weightOf } from "./align";
-import { STATEMENT_KINDS } from "../constants";
+import { STATEMENT_KINDS } from "@md-code/utils-uniqueness/constants.js";
 
 const walk = (node, at) => {
 	if (!node) return;
@@ -50,7 +50,38 @@ const massOf = (node) => {
 // template produced no blocks at all and scored as if nothing matched. Leaves
 // (`ident`, `lit`) and glue (`block`, `seq`) stay non-pieces: they are counted inside
 // the piece they sit in, never a row of their own.
-const PIECE_KINDS = new Set(["var", "var-destr", "if", "for", "for-of", "while", "do-while", "switch", "case", "try", "catch", "return", "throw", "await", "yield", "call", "new", "assign", "func", "jsx", "cond", "template", "bin", "member", "index", "unary", "unary-post", "prop", "object", "array"]);
+const PIECE_KINDS = new Set([
+	"var",
+	"var-destr",
+	"if",
+	"for",
+	"for-of",
+	"while",
+	"do-while",
+	"switch",
+	"case",
+	"try",
+	"catch",
+	"return",
+	"throw",
+	"await",
+	"yield",
+	"call",
+	"new",
+	"assign",
+	"func",
+	"jsx",
+	"cond",
+	"template",
+	"bin",
+	"member",
+	"index",
+	"unary",
+	"unary-post",
+	"prop",
+	"object",
+	"array",
+]);
 
 const isPiece = (node) => PIECE_KINDS.has(node.kind);
 
@@ -85,7 +116,15 @@ const oneSidedPieces = (tree, matchedSet, side, out = []) => {
 			// Only a STATEMENT is a one-sided row of its own; an expression piece is reached
 			// through the statement that owns it.
 			if (STATEMENT_PIECES.has(node.kind)) {
-				out.push({ kind: node.kind, label: node.label ?? "", form: formOf(node), node, side, size: countNodes(node), mass: massOf(node) });
+				out.push({
+					kind: node.kind,
+					label: node.label ?? "",
+					form: formOf(node),
+					node,
+					side,
+					size: countNodes(node),
+					mass: massOf(node),
+				});
 			} else {
 				for (const kid of node.children ?? []) visit(kid);
 			}
@@ -146,7 +185,8 @@ const matchBlocks = (leftTree, rightTree) => {
 	};
 
 	// How many nodes (and how much weight) a matched pair covers, itself included.
-	const grow = (left, right) => {		matched += 1;
+	const grow = (left, right) => {
+		matched += 1;
 		matchedMass += weightOf(left);
 		leftMatched.add(left);
 		rightMatched.add(right);
@@ -241,7 +281,13 @@ const matchBlocks = (leftTree, rightTree) => {
 		unmatchedBlocks: [
 			...oneSidedPieces(leftTree, leftMatched, "left"),
 			...oneSidedPieces(rightTree, rightMatched, "right"),
-		].map((piece, at) => ({ ...piece, index: blocks.length + at, matched: 0, weight: Math.round(piece.mass * 100) / 100, share: 0 })),
+		].map((piece, at) => ({
+			...piece,
+			index: blocks.length + at,
+			matched: 0,
+			weight: Math.round(piece.mass * 100) / 100,
+			share: 0,
+		})),
 		leftBlock,
 		rightBlock,
 		leftMatched,

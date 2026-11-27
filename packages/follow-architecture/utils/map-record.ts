@@ -7,7 +7,9 @@
 // same — read each entry, keep the key — so it lives here once. What an entry
 // IS and how it is read is the caller's own.
 
-const mapRecord = <Value, Answer>(record: Record<string, Value>, read: (key: string, value: Value) => Answer): Record<string, Answer> =>
-	Object.fromEntries(Object.entries(record).map(([k, v]) => [k, read(k, v)]));
+const mapRecord = <Value, Answer>(
+	record: Record<string, Value>,
+	read: (key: string, value: Value) => Answer,
+): Record<string, Answer> => Object.fromEntries(Object.entries(record).map(([k, v]) => [k, read(k, v)]));
 
 export { mapRecord };

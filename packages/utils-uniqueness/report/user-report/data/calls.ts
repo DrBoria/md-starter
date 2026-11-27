@@ -15,7 +15,7 @@
 import * as path from "node:path";
 
 // The regex, the keyword list and the expansion cap are vocabulary, not logic.
-import { CALL_SITE_RE, CALL_KEYWORDS, MAX_EXPANSIONS } from "../../../constants";
+import { CALL_SITE_RE, CALL_KEYWORDS, MAX_EXPANSIONS } from "@md-code/utils-uniqueness/constants.js";
 
 const calledNames = (text) => {
 	const names = new Set();
@@ -37,7 +37,11 @@ const buildIndex = (candidates) => {
 		if (!candidate.path || !candidate.name) continue;
 		if (!index.has(candidate.path)) index.set(candidate.path, new Map());
 		const byName = index.get(candidate.path);
-		const entry = { line: candidate.line, endLine: candidate.endLine ?? candidate.line, column: candidate.column ?? null };
+		const entry = {
+			line: candidate.line,
+			endLine: candidate.endLine ?? candidate.line,
+			column: candidate.column ?? null,
+		};
 		const list = byName.get(candidate.name);
 		if (list) list.push(entry);
 		else byName.set(candidate.name, [entry]);
@@ -94,4 +98,4 @@ const expansionsFor = ({ leftPath, rightPath, leftText, index, source, repoRoot,
 	return out.sort((a, b) => Number(b.identical) - Number(a.identical) || a.name.localeCompare(b.name));
 };
 
-export {  buildIndex, entryOf, calledNames, expansionsFor  };
+export { buildIndex, entryOf, calledNames, expansionsFor };

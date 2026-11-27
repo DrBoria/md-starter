@@ -3,11 +3,11 @@
 // Nothing declares this kind of code here. One repair, because there is one
 // thing the reader can do with code the architecture does not describe.
 
-import { UNKNOWN_ENTITY } from "../vocabulary/ids";
-import { answerWhenAllPass } from "../../../utils/qualified";
-import type { UnknownEntityStory } from "../../../entities/story";
-import type { DecisionCtx, Places } from "../../../entities/overview/decision";
-import type { StatedRepair } from "../../../entities/repair";
+import { UNKNOWN_ENTITY } from "@md-code/follow-architecture/report/errorTypes/vocabulary/ids.js";
+import { answerWhenAllPass } from "@md-code/follow-architecture/utils/qualified.js";
+import type { UnknownEntityStory } from "@md-code/follow-architecture/entities/story.js";
+import type { DecisionCtx, Places } from "@md-code/follow-architecture/entities/overview/decision.js";
+import type { StatedRepair } from "@md-code/follow-architecture/entities/repair.js";
 
 // The finding is an unclassified piece AND its box can be drawn: both guards must
 // pass before the story is told (the shared qualified-answer walk).
@@ -23,7 +23,12 @@ const message = (): null => null;
 const fixes = (story: UnknownEntityStory): StatedRepair[] => [
 	// `from` = the box the code sits in: the picture crosses it out, so "Delete"
 	// is drawn, not only printed.
-	{ code: "delete", to: [], from: story.from, text: "Delete it — nothing in the architecture describes this code, so nothing may rely on it." },
+	{
+		code: "delete",
+		to: [],
+		from: story.from,
+		text: "Delete it — nothing in the architecture describes this code, so nothing may rely on it.",
+	},
 ];
 
 const __exported_label = "No entity describes this code";

@@ -21,7 +21,8 @@ export const Track = styled.div`
 	height: 10px;
 	border-radius: 999px;
 	background: ${(p) => p.theme.colors.overlay};
-	border: ${(p) => p.theme.border.size} solid ${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted};
+	border: ${(p) => p.theme.border.size} solid
+		${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted};
 	overflow: hidden;
 `;
 
@@ -40,7 +41,7 @@ export const ChipRow = styled.div`
 	display: flex;
 	flex-wrap: wrap;
 	gap: 4px;
-	margin: 0 0 10px 0;
+	margin: 0 0 10px;
 `;
 
 // One evidence chip: a monospace key/value pair on an overlay surface so it reads
@@ -52,7 +53,8 @@ export const Chip = styled.span`
 	border-radius: 4px;
 	color: ${(p) => p.theme.colors.status?.dim?.content ?? p.theme.colors.sectionContent};
 	background: ${(p) => p.theme.colors.overlay};
-	border: ${(p) => p.theme.border.size} solid ${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted};
+	border: ${(p) => p.theme.border.size} solid
+		${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted};
 `;
 
 // The list of sentences explaining the verdict.
@@ -69,8 +71,8 @@ export const WhyLine = styled.li<{ $tone?: string }>`
 	margin-bottom: 3px;
 	color: ${(p) =>
 		p.$tone === "veto"
-			? p.theme.colors.status?.warn?.content ?? p.theme.colors.sectionContent
-			: p.theme.colors.status?.dim?.content ?? p.theme.colors.sectionContent};
+			? (p.theme.colors.status?.warn?.content ?? p.theme.colors.sectionContent)
+			: (p.theme.colors.status?.dim?.content ?? p.theme.colors.sectionContent)};
 `;
 
 // The leading "Fix." mark, painted in the zone's ok ink.

@@ -8,6 +8,8 @@
 // keep the first of each — so it lives here once. What a name IS and where it
 // comes from is the caller's own.
 
-const distinctFlat = <T>(items: readonly T[], namesOf: (item: T) => readonly string[]): string[] => [...new Set(items.flatMap(namesOf))];
+const distinctFlat = <T>(items: readonly T[], namesOf: (item: T) => readonly string[]): string[] => [
+	...new Set(items.flatMap(namesOf)),
+];
 
 export { distinctFlat };

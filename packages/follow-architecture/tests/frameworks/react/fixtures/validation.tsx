@@ -6,11 +6,10 @@ const ErrorValidationMessage: React.FC<React.HTMLAttributes<HTMLDivElement>> = (
 	<StyledErrorValidationMessage {...props} />
 );
 
-const ErrorValidationContainer: React.FC<
-	React.HTMLAttributes<HTMLDivElement> & { $isError: boolean }
-> = ({ $isError, ...props }) => (
-	<StyledErrorValidationContainer $isError={$isError} {...props} />
-);
+const ErrorValidationContainer: React.FC<React.HTMLAttributes<HTMLDivElement> & { $isError: boolean }> = ({
+	$isError,
+	...props
+}) => <StyledErrorValidationContainer $isError={$isError} {...props} />;
 
 export { ErrorValidationMessage, ErrorValidationContainer };
 export default ErrorValidationMessage;

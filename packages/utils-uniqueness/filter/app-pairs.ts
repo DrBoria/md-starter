@@ -1,7 +1,13 @@
 "use strict";
 
-import { pascalWords } from "../normalize/words";
-import { DEFAULT_PAIR_FLOOR, MIN_APP_CLUSTER, AST_COPY_FLOOR, MIN_COPY_PARAMS, GATE_LIMITS } from "../constants";
+import { pascalWords } from "@md-code/utils-uniqueness/normalize/words.js";
+import {
+	DEFAULT_PAIR_FLOOR,
+	MIN_APP_CLUSTER,
+	AST_COPY_FLOOR,
+	MIN_COPY_PARAMS,
+	GATE_LIMITS,
+} from "@md-code/utils-uniqueness/constants.js";
 
 // The app↔app mode surfaces functions that are near-identical copies of *each
 // other*, with no canonical anchor — the cross-file duplication the canonical
@@ -16,8 +22,6 @@ import { DEFAULT_PAIR_FLOOR, MIN_APP_CLUSTER, AST_COPY_FLOOR, MIN_COPY_PARAMS, G
 // same mutual-similarity discipline missing-util.js applies, but with no
 // canonical to anchor on.
 
-
-
 // A "copy" is a stronger claim than a "similar" match. Two functions are a
 // mutual copy only when their bodies share near-identical subtree structure
 // (high AST score) AND both take at least one parameter. The AST gate drops
@@ -28,7 +32,6 @@ import { DEFAULT_PAIR_FLOOR, MIN_APP_CLUSTER, AST_COPY_FLOOR, MIN_COPY_PARAMS, G
 // repeated *pattern*, not a copy worth extracting (48 of them clustered at
 // conf 1.0). Both gates are necessary: AST alone still surfaces the factory
 // cluster, and params alone still surfaces the coarse-shape noise.
-
 
 // The policy applies to *measured* pairs (the real matcher always emits
 // signals). Confidence-only pairs — used to unit-test the clique/floor
@@ -51,7 +54,13 @@ const isCopyCandidate = (m) => {
 	// a node count; a confidence-only fixture is not size-gated.
 	const measured = typeof m.app?.nodes === "number" && typeof m.peer?.nodes === "number";
 	const anonymous = String(m.app?.name ?? "").includes("#anon@") || String(m.peer?.name ?? "").includes("#anon@");
-	if (measured && !anonymous && m.app.nodes < GATE_LIMITS.MIN_DUPLICATE_NODES && m.peer.nodes < GATE_LIMITS.MIN_DUPLICATE_NODES) return false;
+	if (
+		measured &&
+		!anonymous &&
+		m.app.nodes < GATE_LIMITS.MIN_DUPLICATE_NODES &&
+		m.peer.nodes < GATE_LIMITS.MIN_DUPLICATE_NODES
+	)
+		return false;
 	if (isTypeCandidate(m.app) && isTypeCandidate(m.peer)) return true;
 	const appParams = (m.app && m.app.params) || [];
 	const peerParams = (m.peer && m.peer.params) || [];
@@ -144,4 +153,4 @@ const clusterAppPairs = (matches, { pairFloor = DEFAULT_PAIR_FLOOR, minCluster =
 	return clusters;
 };
 
-export {  clusterAppPairs, DEFAULT_PAIR_FLOOR, MIN_APP_CLUSTER, AST_COPY_FLOOR, MIN_COPY_PARAMS, isCopyCandidate  };
+export { clusterAppPairs, DEFAULT_PAIR_FLOOR, MIN_APP_CLUSTER, AST_COPY_FLOOR, MIN_COPY_PARAMS, isCopyCandidate };

@@ -11,7 +11,13 @@ import { createRequire } from "node:module";
 import { describe, expect, it, beforeAll } from "vitest";
 
 const require = createRequire(import.meta.url);
-import { createTsProject, loadSourceFile, collectFileFacts, collectCandidates, importNameModules } from "../../entities/ast";
+import {
+	createTsProject,
+	loadSourceFile,
+	collectFileFacts,
+	collectCandidates,
+	importNameModules,
+} from "../../entities/ast";
 
 let project;
 
@@ -27,7 +33,8 @@ const factsFor = (code, rel = "a/x.ts", repoFiles) => {
 	return { sf, facts: collectFileFacts(sf, { rel, repoFiles: files, aliases: {}, repoRoot: ".", candidates }) };
 };
 
-const classFact = (facts, name) => facts.candidates.find((c) => c.name === name && c.kind.own.is === "ClassDeclaration");
+const classFact = (facts, name) =>
+	facts.candidates.find((c) => c.name === name && c.kind.own.is === "ClassDeclaration");
 
 describe("a fact never carries the source layout", () => {
 	it("`extends` and `implements` read the same however the declaration is wrapped", () => {
@@ -47,7 +54,10 @@ describe("a fact never carries the source layout", () => {
 	});
 
 	it("a read names the same member however the chain is broken", () => {
-		const { facts } = factsFor("import { store } from './store';\nstore\n\t.settings\n\t.enabled;\n", "a/x.ts", ["a/x.ts", "a/store.ts"]);
+		const { facts } = factsFor("import { store } from './store';\nstore\n\t.settings\n\t.enabled;\n", "a/x.ts", [
+			"a/x.ts",
+			"a/store.ts",
+		]);
 		const read = facts.reads[0];
 		expect(read.what).toBe("store.settings.enabled");
 	});

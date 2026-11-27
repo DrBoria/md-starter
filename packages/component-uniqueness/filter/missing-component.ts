@@ -1,7 +1,7 @@
 "use strict";
 
-import { pascalWords, GENERIC_WORDS } from "../normalize/words.js";
-import { matchStructure } from "../matcher/structure.js";
+import { pascalWords, GENERIC_WORDS } from "@md-code/component-uniqueness/normalize/words.js";
+import { matchStructure } from "@md-code/component-uniqueness/matcher/structure.js";
 
 const DEFAULT_MIN_CLUSTER = 3;
 const MIN_PAIRWISE_STRUCTURE = 0.4;
@@ -78,7 +78,10 @@ const findMissingComponents = (matches, { minCluster = DEFAULT_MIN_CLUSTER } = {
 		if (!members) continue;
 		if (new Set(members.map((m) => m.app.name)).size < minCluster) continue;
 		clusters.push({
-			name: suggestName(members.map((m) => m.app.name), canonName),
+			name: suggestName(
+				members.map((m) => m.app.name),
+				canonName,
+			),
 			canon: group[0].canon,
 			matches: [...members].sort((a, b) => b.decision.confidence - a.decision.confidence),
 		});
@@ -92,9 +95,4 @@ const findMissingComponents = (matches, { minCluster = DEFAULT_MIN_CLUSTER } = {
 	return { clusters, remaining };
 };
 
-export {
-	findMissingComponents,
-	suggestName,
-	DEFAULT_MIN_CLUSTER,
-	MIN_PAIRWISE_STRUCTURE,
-};
+export { findMissingComponents, suggestName, DEFAULT_MIN_CLUSTER, MIN_PAIRWISE_STRUCTURE };

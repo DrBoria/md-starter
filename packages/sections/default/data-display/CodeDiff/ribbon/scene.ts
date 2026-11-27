@@ -87,7 +87,13 @@ const placeAll = (ctx: RibbonContext): Positioned[] => {
 	const placed = placedOf(ctx.ribbons);
 	const natural: { ribbon: Ribbon; shape: MeasuredRibbon }[] = [];
 	for (const ribbon of ctx.ribbons) {
-		const shape = measureRibbon({ ribbon, columns: ctx.columnBoxes, lookup: ctx.lookup, rowHeight: ctx.rowHeight, placed });
+		const shape = measureRibbon({
+			ribbon,
+			columns: ctx.columnBoxes,
+			lookup: ctx.lookup,
+			rowHeight: ctx.rowHeight,
+			placed,
+		});
 		if (shape !== null) natural.push({ ribbon, shape });
 	}
 	// THE BOARD'S ROW BOUNDS: the rendered ROWS' extents are the first/last visible
@@ -100,7 +106,16 @@ const placeAll = (ctx: RibbonContext): Positioned[] => {
 	return positionRibbons(
 		natural,
 		(ribbon, shift, thickness, plateau) =>
-			measureRibbon({ ribbon, columns: ctx.columnBoxes, lookup: ctx.lookup, rowHeight: ctx.rowHeight, placed, shift, thickness, ...(plateau === undefined ? {} : { plateau }) }),
+			measureRibbon({
+				ribbon,
+				columns: ctx.columnBoxes,
+				lookup: ctx.lookup,
+				rowHeight: ctx.rowHeight,
+				placed,
+				shift,
+				thickness,
+				...(plateau === undefined ? {} : { plateau }),
+			}),
 		ctx.rowHeight,
 		bounds,
 		ctx.foldsOf,

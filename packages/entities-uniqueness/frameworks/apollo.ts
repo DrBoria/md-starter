@@ -12,7 +12,8 @@ import { SyntaxKind } from "ts-morph";
 
 const detect = (text) => /from\s*["'][^"']*@apollo\/client["']/.test(text) || /\bgql\s*`/.test(text);
 
-const call = (node, method, ...args) => (node && typeof node[method] === "function" ? node[method](...args) : undefined);
+const call = (node, method, ...args) =>
+	node && typeof node[method] === "function" ? node[method](...args) : undefined;
 
 /** The variable a tagged template is bound to, or null. */
 const boundName = (node) => {

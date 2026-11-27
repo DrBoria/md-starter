@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { rowViewOf } from "@md-code/sections/default/data-display/CodeDiff/columns/paint.js";
 import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types.js";
-import type { Row, RowTextSpan, TextRangeHighlight } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
+import type {
+	Row,
+	RowTextSpan,
+	TextRangeHighlight,
+} from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
 import { codeBoard } from "@md/styles/themes";
 
 // A glued lane holds several standing word marks (sign / abs / rounded) on the
@@ -20,8 +24,16 @@ const column: Column = { id: "0", rows: [row] };
 const view = (focus: readonly TextRangeHighlight[]): readonly RowTextSpan[] =>
 	rowViewOf({ row, column, focus, theme: codeBoard, tones: {}, tokenize: undefined }).spans;
 
-const strongText = (spans: readonly RowTextSpan[]): string => spans.filter((s) => s.strong === true).map((s) => s.text).join("");
-const paintedText = (spans: readonly RowTextSpan[]): string => spans.filter((s) => s.paint === true).map((s) => s.text).join("");
+const strongText = (spans: readonly RowTextSpan[]): string =>
+	spans
+		.filter((s) => s.strong === true)
+		.map((s) => s.text)
+		.join("");
+const paintedText = (spans: readonly RowTextSpan[]): string =>
+	spans
+		.filter((s) => s.paint === true)
+		.map((s) => s.text)
+		.join("");
 
 describe("rowViewOf mark selection", () => {
 	it("a word chain outlines ONLY that word, not the row's sibling standing marks", () => {

@@ -14,10 +14,13 @@
 // utility (css facet, class attributes, depth walks — any facet with lines),
 // not a css detail.
 
-import type { Candidate } from "../entities/facts";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
 
 const spansLine = (candidate: Candidate, line: number): boolean =>
-	Array.isArray(candidate.lines) && candidate.lines.length > 0 && candidate.lines[0] <= line && line <= candidate.lines[candidate.lines.length - 1];
+	Array.isArray(candidate.lines) &&
+	candidate.lines.length > 0 &&
+	candidate.lines[0] <= line &&
+	line <= candidate.lines[candidate.lines.length - 1];
 
 const isLater = (a: Candidate, b: Candidate, list: readonly Candidate[]): number => list.indexOf(b) - list.indexOf(a);
 

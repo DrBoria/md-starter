@@ -10,8 +10,8 @@
 // while the pieces are folded together, the concrete reading of a path, and the
 // RESULT of folding one expression (its readings and the problems beside them).
 
-import type { TemplateExpr } from "../syntax/styled/template";
-import type { Span } from "../../utils/span";
+import type { TemplateExpr } from "@md-code/follow-architecture/css/syntax/styled/template.js";
+import type { Span } from "@md-code/follow-architecture/utils/span.js";
 
 // A declaration value, split at the expressions it quoted. An expression is a
 // QUESTION for TypeScript, kept as an index into the template's expression list.
@@ -30,7 +30,15 @@ type BranchProblem = { kind: string; name?: string; text?: string };
 // `absent` carries the object literals a fixed path was missing in. `dynamic`
 // marks a branch whose value is only known at runtime: its text is a placeholder
 // SHAPE.
-type Branch = { text: string; object: string | null; media: string | null; problems: BranchProblem[]; directive?: boolean; dynamic?: boolean; absent?: { object: string; text: string }[] };
+type Branch = {
+	text: string;
+	object: string | null;
+	media: string | null;
+	problems: BranchProblem[];
+	directive?: boolean;
+	dynamic?: boolean;
+	absent?: { object: string; text: string }[];
+};
 
 // One concrete reading of a path, and where it came from. `origin` is set only
 // when the object literals DISAGREE — one value is not object-specific.
@@ -48,7 +56,13 @@ type ObjectRead = { readings: ObjectReading[]; absent: string[] };
 // an expression that is a nested STYLE BLOCK; `absent` names the object literals
 // whose value does not carry the path; `dynamic` marks a value only the runtime
 // knows.
-type ValueResult = { values: ObjectReading[]; problems: BranchProblem[]; directive?: boolean; absent?: string[]; dynamic?: boolean };
+type ValueResult = {
+	values: ObjectReading[];
+	problems: BranchProblem[];
+	directive?: boolean;
+	absent?: string[];
+	dynamic?: boolean;
+};
 
 // A loop/map variable bound to one concrete element while an expression is
 // folded — the `col` in `.map((col) => `${col}`)`.
@@ -62,8 +76,16 @@ const DYNAMIC_PLACEHOLDER = "1";
 const oneValue = (value: string): ValueResult => ({ values: [{ text: value, origin: null }], problems: [] });
 const noValue = (problem: BranchProblem): ValueResult => ({ values: [], problems: [problem] });
 const blockResult = (): ValueResult => ({ values: [], problems: [], directive: true });
-const dynamicValue = (): ValueResult => ({ values: [{ text: DYNAMIC_PLACEHOLDER, origin: null, dynamic: true }], problems: [], dynamic: true });
-const absentResult = (read: ObjectRead): ValueResult => ({ values: read.readings, problems: [], absent: read.absent.length ? read.absent : undefined });
+const dynamicValue = (): ValueResult => ({
+	values: [{ text: DYNAMIC_PLACEHOLDER, origin: null, dynamic: true }],
+	problems: [],
+	dynamic: true,
+});
+const absentResult = (read: ObjectRead): ValueResult => ({
+	values: read.readings,
+	problems: [],
+	absent: read.absent.length ? read.absent : undefined,
+});
 
 // Every reading and every problem of the given results, in order: the branches of
 // a conditional or a logical chain are the union of what each arm reaches.
@@ -82,10 +104,17 @@ const combine = (...results: ValueResult[]): ValueResult => {
 // The pieces of a range in `text`, using the ABSOLUTE offsets the expressions
 // were recorded at. Both readings (a whole template, or one value string) use
 // this one walk; `base` is the offset `text` starts at.
-const literalPiece = (text: string, from: number, to: number, base: number): Piece[] => (from < to ? [{ kind: "text", text: text.slice(from - base, to - base) }] : []);
+const literalPiece = (text: string, from: number, to: number, base: number): Piece[] =>
+	from < to ? [{ kind: "text", text: text.slice(from - base, to - base) }] : [];
 
-const piecesOfRange = (text: string, exprs: readonly TemplateExpr[], span: { from: number; to: number; base: number }): Piece[] => {
-	const next = [...exprs].filter((expr) => expr.offset >= span.from && expr.offset < span.to).sort((a, b) => a.offset - b.offset)[0];
+const piecesOfRange = (
+	text: string,
+	exprs: readonly TemplateExpr[],
+	span: { from: number; to: number; base: number },
+): Piece[] => {
+	const next = [...exprs]
+		.filter((expr) => expr.offset >= span.from && expr.offset < span.to)
+		.sort((a, b) => a.offset - b.offset)[0];
 	if (!next) return literalPiece(text, span.from, span.to, span.base);
 
 	return [
@@ -97,11 +126,24 @@ const piecesOfRange = (text: string, exprs: readonly TemplateExpr[], span: { fro
 
 // What the declaration wrote, with each expression spelled back as `${…}` so a
 // report can quote it. This is a FACT, not a template: the blanks are gone.
-const rawValueOf = (pieces: Piece[]): string => pieces.map((piece) => (piece.kind === "text" ? piece.text : `\${${piece.text}}`)).join("");
+const rawValueOf = (pieces: Piece[]): string =>
+	pieces.map((piece) => (piece.kind === "text" ? piece.text : `\${${piece.text}}`)).join("");
 
 // Whitespace in a substituted value is layout, not content: blanks and the
 // spacing around them collapse to one space.
 const collapseSpaces = (text: string): string => text.replace(/\s+/g, " ").trim();
 
-export { NO_BINDINGS, DYNAMIC_PLACEHOLDER, oneValue, noValue, blockResult, dynamicValue, absentResult, combine, piecesOfRange, rawValueOf, collapseSpaces };
+export {
+	NO_BINDINGS,
+	DYNAMIC_PLACEHOLDER,
+	oneValue,
+	noValue,
+	blockResult,
+	dynamicValue,
+	absentResult,
+	combine,
+	piecesOfRange,
+	rawValueOf,
+	collapseSpaces,
+};
 export type { Piece, Branch, BranchProblem, ObjectReading, ObjectRead, ValueResult, Bindings, Span };

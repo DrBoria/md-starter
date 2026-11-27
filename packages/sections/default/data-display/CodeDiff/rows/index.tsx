@@ -1,7 +1,18 @@
 import type { ReactElement, ReactNode } from "react";
 import type { Row as RowModel, Counter, RowTextSpan } from "./types.js";
 import { RowText } from "./text.js";
-import { Above, CounterAnchor, CounterBadge, Entry, Explanation, InsideEnd, Line, Plate, SelectBox, Text } from "./styles.js";
+import {
+	Above,
+	CounterAnchor,
+	CounterBadge,
+	Entry,
+	Explanation,
+	InsideEnd,
+	Line,
+	Plate,
+	SelectBox,
+	Text,
+} from "./styles.js";
 import { useBoard } from "@md-code/sections/default/data-display/CodeDiff/board/provider.js";
 import { ROW_METRICS } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
 
@@ -51,13 +62,39 @@ export interface RowProps {
 const RowLine = ({ row, spans, paint, mirrored, rubber, rowHeight }: RowProps): ReactElement => {
 	const { chrome } = useBoard();
 	return (
-		<Line $rubber={rubber} $rowHeight={rowHeight} $mirrored={mirrored} $indent={row.indent ?? 0} $tabSize={TAB_SIZE} data-anchor={String(row.id)}>
-			{row.plate === undefined ? null : <Plate $mirrored={mirrored} $plate={PLATE_WIDTH} $faint={chrome.faint} $edge={chrome.edge} $zPlate={chrome.zPlate} data-plate>{row.plate}</Plate>}
+		<Line
+			$rubber={rubber}
+			$rowHeight={rowHeight}
+			$mirrored={mirrored}
+			$indent={row.indent ?? 0}
+			$tabSize={TAB_SIZE}
+			data-anchor={String(row.id)}
+		>
+			{row.plate === undefined ? null : (
+				<Plate
+					$mirrored={mirrored}
+					$plate={PLATE_WIDTH}
+					$faint={chrome.faint}
+					$edge={chrome.edge}
+					$zPlate={chrome.zPlate}
+					data-plate
+				>
+					{row.plate}
+				</Plate>
+			)}
 			<Text $rubber={rubber} $header={row.groupHeader === true}>
 				<RowText spans={spans} {...(paint === undefined ? {} : { paint })} />
 				{(row.counters ?? []).map((counter: Counter, at: number) => (
 					<CounterAnchor key={at} style={{ left: `${counter.from}ch` }}>
-						<CounterBadge title={counter.title} $pad={COUNTER_BADGE_PADDING} $edge={chrome.edge} $zBadge={chrome.zBadge} $center={CENTER_TRANSFORM}>{counter.text}</CounterBadge>
+						<CounterBadge
+							title={counter.title}
+							$pad={COUNTER_BADGE_PADDING}
+							$edge={chrome.edge}
+							$zBadge={chrome.zBadge}
+							$center={CENTER_TRANSFORM}
+						>
+							{counter.text}
+						</CounterBadge>
 					</CounterAnchor>
 				))}
 			</Text>
@@ -66,7 +103,20 @@ const RowLine = ({ row, spans, paint, mirrored, rubber, rowHeight }: RowProps): 
 };
 
 /** Renders one row: plate, painted text, counters, explanation and action slots. */
-export const Row = ({ row, spans, paint, explanationInk, mirrored, rubber, rowHeight, selected, onToggleSelect, aboveActions, insideActions, renderCustom }: RowProps): ReactElement => {
+export const Row = ({
+	row,
+	spans,
+	paint,
+	explanationInk,
+	mirrored,
+	rubber,
+	rowHeight,
+	selected,
+	onToggleSelect,
+	aboveActions,
+	insideActions,
+	renderCustom,
+}: RowProps): ReactElement => {
 	const { chrome, theme } = useBoard();
 	const noteInk = explanationInk ?? chrome.dim;
 	return (
@@ -91,9 +141,19 @@ export const Row = ({ row, spans, paint, explanationInk, mirrored, rubber, rowHe
 					{selected === true ? "✓" : ""}
 				</SelectBox>
 			)}
-			{aboveActions !== undefined ? <Above $mirrored={mirrored} $zAbove={chrome.zAbove}>{aboveActions}</Above> : null}
-			{renderCustom ?? <RowLine row={row} spans={spans} paint={paint} mirrored={mirrored} rubber={rubber} rowHeight={rowHeight} />}
-			{row.explanation === undefined ? null : <Explanation $lineHeight={EXPLANATION_LINE_HEIGHT} $plate={PLATE_WIDTH} $ink={noteInk}>{row.explanation.text}</Explanation>}
+			{aboveActions !== undefined ? (
+				<Above $mirrored={mirrored} $zAbove={chrome.zAbove}>
+					{aboveActions}
+				</Above>
+			) : null}
+			{renderCustom ?? (
+				<RowLine row={row} spans={spans} paint={paint} mirrored={mirrored} rubber={rubber} rowHeight={rowHeight} />
+			)}
+			{row.explanation === undefined ? null : (
+				<Explanation $lineHeight={EXPLANATION_LINE_HEIGHT} $plate={PLATE_WIDTH} $ink={noteInk}>
+					{row.explanation.text}
+				</Explanation>
+			)}
 			{insideActions !== undefined ? <InsideEnd $zBadge={chrome.zBadge}>{insideActions}</InsideEnd> : null}
 		</Entry>
 	);

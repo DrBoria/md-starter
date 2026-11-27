@@ -12,7 +12,7 @@
 // verdict in the report (see report/matchers/signature) — the engine keeps it as
 // the always-on `name` bonus in the decision-maker, not a tab.
 
-import { DEFAULT_TUNING } from "../tuning";
+import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning.js";
 import { correspondMethods } from "./method-pairs";
 import { typesAgree } from "./type-key";
 
@@ -36,7 +36,14 @@ const signatureFacts = (a, b) => {
 	for (let index = 0; index < width; index += 1) {
 		const left = index < ta.length ? ta[index] : null;
 		const right = index < tb.length ? tb[index] : null;
-		params.push({ index, left, right, leftPresent: left !== null, rightPresent: right !== null, same: left !== null && right !== null && typesAgree(left, right) });
+		params.push({
+			index,
+			left,
+			right,
+			leftPresent: left !== null,
+			rightPresent: right !== null,
+			same: left !== null && right !== null && typesAgree(left, right),
+		});
 	}
 
 	return { params, returnType: { same: typesAgree(a.returnType || "void", b.returnType || "void") } };

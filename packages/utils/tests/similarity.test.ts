@@ -30,7 +30,10 @@ describe("typeSimilarity — graduated, symmetric, pure", () => {
 	});
 
 	it("is symmetric", () => {
-		expect(typeSimilarity("Promise<string[]>", "Promise<string>")).toBeCloseTo(typeSimilarity("Promise<string>", "Promise<string[]>"), 12);
+		expect(typeSimilarity("Promise<string[]>", "Promise<string>")).toBeCloseTo(
+			typeSimilarity("Promise<string>", "Promise<string[]>"),
+			12,
+		);
 	});
 
 	it("an empty side is no overlap", () => {

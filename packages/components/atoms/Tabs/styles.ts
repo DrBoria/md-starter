@@ -2,9 +2,9 @@ import styled, { css } from "styled-components";
 
 /** Vertical shell that fills the viewport below the header when expanded. */
 const expandedShell = css`
-  height: 100vh;
-  padding-top: ${({ theme }) => theme.elements.header.height};
-  box-sizing: border-box;
+	height: 100vh;
+	padding-top: ${({ theme }) => theme.elements.header.height};
+	box-sizing: border-box;
 `;
 
 /**
@@ -15,14 +15,15 @@ const expandedShell = css`
  * glass themes their blur() without a name check.
  */
 const verticalShell = css<{ $expanded?: boolean }>`
-  display: grid;
-  grid-template-columns: calc(${({ theme }) => theme.elements.form.height} * 5) 1fr;
-  ${({ $expanded }) => $expanded && expandedShell}
-  min-height: 0;
-  border: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.sectionContent};
-  border-radius: ${({ theme }) => theme.border.radius};
-  background: ${({ theme }) => theme.colors.section};
-  /*
+	display: grid;
+	grid-template-columns: calc(${({ theme }) => theme.elements.form.height} * 5) 1fr;
+	${({ $expanded }) => $expanded && expandedShell}
+	min-height: 0;
+	border: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.sectionContent};
+	border-radius: ${({ theme }) => theme.border.radius};
+	background: ${({ theme }) => theme.colors.section};
+
+	/*
    * effects.texture is one string per theme (README §4.1, §5.3): noise themes
    * supply a url() for background-image, glass themes supply blur() for
    * backdrop-filter. The shell cannot know which theme is active, so it hands
@@ -31,9 +32,9 @@ const verticalShell = css<{ $expanded?: boolean }>`
    * none, and url() left in backdrop-filter is visually inert — verified in
    * Chromium). Both themes therefore texture the shell without a name check.
    */
-  background-image: ${({ theme }) => theme.effects.texture};
-  backdrop-filter: ${({ theme }) => theme.effects.texture};
-  overflow: hidden;
+	background-image: ${({ theme }) => theme.effects.texture};
+	backdrop-filter: ${({ theme }) => theme.effects.texture};
+	overflow: hidden;
 `;
 
 /**
@@ -41,27 +42,27 @@ const verticalShell = css<{ $expanded?: boolean }>`
  * zone's outline, README §4.1), the overlay surface and its own scroll.
  */
 const verticalList = css`
-  border-right: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.sectionContent};
-  background: ${({ theme }) => theme.colors.overlay};
-  overflow-y: auto;
-  height: 100%;
-  min-width: calc(${({ theme }) => theme.elements.form.height} * 5);
+	border-right: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.sectionContent};
+	background: ${({ theme }) => theme.colors.overlay};
+	overflow-y: auto;
+	height: 100%;
+	min-width: calc(${({ theme }) => theme.elements.form.height} * 5);
 `;
 
 /** The horizontal list: the panel rule plus the overlay layer it sits on. */
 const horizontalList = css`
-  border-bottom: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.sectionContent};
-  background: ${({ theme }) => theme.colors.overlay};
+	border-bottom: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.sectionContent};
+	background: ${({ theme }) => theme.colors.overlay};
 `;
 
 /** Horizontal tabs keep the form's minimum width. */
 const horizontalMinWidth = css`
-  min-width: ${({ theme }) => theme.elements.form.minWidth};
+	min-width: ${({ theme }) => theme.elements.form.minWidth};
 `;
 
 /** A selected horizontal tab marks the panel-facing edge with the accent. */
 const selectedHorizontal = css`
-  border-bottom: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.highlighted};
+	border-bottom: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.highlighted};
 `;
 
 /**
@@ -72,7 +73,7 @@ const selectedHorizontal = css`
  * documented deviation).
  */
 const activeWash = css`
-  background-color: ${({ theme }) => theme.colors.overlay};
+	background-color: ${({ theme }) => theme.colors.overlay};
 `;
 
 /**
@@ -80,15 +81,15 @@ const activeWash = css`
  * with the accent.
  */
 const selectedVertical = css`
-  ${activeWash}
-  border-left: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.highlighted};
+	${activeWash}
+	border-left: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.highlighted};
 `;
 
 /** Vertical panel fills the grid row. */
 const verticalPanel = css`
-  height: 100%;
-  display: flex;
-  flex-direction: column;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
 `;
 
 /**
@@ -99,9 +100,9 @@ const verticalPanel = css`
  * the theme's complete border size.
  */
 const selectedTab = css<{ $orientation: "horizontal" | "vertical" }>`
-  font-weight: bold;
-  ${({ $orientation }) => $orientation === "horizontal" && selectedHorizontal}
-  ${({ $orientation }) => $orientation === "vertical" && selectedVertical}
+	font-weight: bold;
+	${({ $orientation }) => $orientation === "horizontal" && selectedHorizontal}
+	${({ $orientation }) => $orientation === "vertical" && selectedVertical}
 `;
 
 /**
@@ -109,13 +110,13 @@ const selectedTab = css<{ $orientation: "horizontal" | "vertical" }>`
  * shell above. Structure only beyond what the shell constants carry.
  */
 export const TabsContainer = styled.div<{
-  $orientation: "horizontal" | "vertical";
-  $expanded?: boolean;
+	$orientation: "horizontal" | "vertical";
+	$expanded?: boolean;
 }>`
-  width: 100%;
-  display: flex;
-  flex-direction: ${({ $orientation }) => ($orientation === "vertical" ? "row" : "column")};
-  ${({ $orientation }) => $orientation === "vertical" && verticalShell}
+	width: 100%;
+	display: flex;
+	flex-direction: ${({ $orientation }) => ($orientation === "vertical" ? "row" : "column")};
+	${({ $orientation }) => $orientation === "vertical" && verticalShell}
 `;
 
 /**
@@ -123,10 +124,10 @@ export const TabsContainer = styled.div<{
  * in vertical mode, the overlay surface and its own scroll.
  */
 export const TabList = styled.div<{ $orientation: "horizontal" | "vertical" }>`
-  display: flex;
-  flex-direction: ${({ $orientation }) => ($orientation === "vertical" ? "column" : "row")};
-  ${({ $orientation }) => $orientation === "vertical" && verticalList}
-  ${({ $orientation }) => $orientation === "horizontal" && horizontalList}
+	display: flex;
+	flex-direction: ${({ $orientation }) => ($orientation === "vertical" ? "column" : "row")};
+	${({ $orientation }) => $orientation === "vertical" && verticalList}
+	${({ $orientation }) => $orientation === "horizontal" && horizontalList}
 `;
 
 /**
@@ -136,43 +137,43 @@ export const TabList = styled.div<{ $orientation: "horizontal" | "vertical" }>`
  * data, so viking keeps its carved uppercase and glass its calm sentence case.
  */
 export const TabButton = styled.button<{ $active: boolean; $orientation: "horizontal" | "vertical" }>`
-  cursor: pointer;
-  padding: ${({ theme }) => theme.offsets.elementContent};
-  background-color: transparent;
-  color: ${({ theme }) => theme.colors.sectionContent};
-  border: none;
-  font-family: ${({ theme }) => theme.font.family.text};
+	cursor: pointer;
+	padding: ${({ theme }) => theme.offsets.elementContent};
+	background-color: transparent;
+	color: ${({ theme }) => theme.colors.sectionContent};
+	border: none;
+	font-family: ${({ theme }) => theme.font.family.text};
 
-  /* Label weight is component semantics: normal at rest, only the selected tab
+	/* Label weight is component semantics: normal at rest, only the selected tab
    * is bold (the theme's text weight would embolden every viking tab and lose
    * the selected-only emphasis of the baseline, documented deviation). */
-  font-weight: normal;
-  text-transform: ${({ theme }) => theme.font.transform.text};
-  border-radius: ${({ theme }) => theme.border.radius};
-  text-align: left;
-  display: flex;
-  align-items: center;
-  justify-content: ${({ $orientation }) => ($orientation === "vertical" ? "flex-start" : "center")};
-  transition:
-    color ${({ theme }) => theme.animation.speed.normal} ${({ theme }) => theme.animation.easing.standard},
-    background-color ${({ theme }) => theme.animation.speed.normal} ${({ theme }) => theme.animation.easing.standard};
-  ${({ $orientation }) => $orientation === "horizontal" && horizontalMinWidth}
+	font-weight: normal;
+	text-transform: ${({ theme }) => theme.font.transform.text};
+	border-radius: ${({ theme }) => theme.border.radius};
+	text-align: left;
+	display: flex;
+	align-items: center;
+	justify-content: ${({ $orientation }) => ($orientation === "vertical" ? "flex-start" : "center")};
+	transition:
+		color ${({ theme }) => theme.animation.speed.normal} ${({ theme }) => theme.animation.easing.standard},
+		background-color ${({ theme }) => theme.animation.speed.normal} ${({ theme }) => theme.animation.easing.standard};
+	${({ $orientation }) => $orientation === "horizontal" && horizontalMinWidth}
 
-  &:hover {
-    ${activeWash}
-    color: ${({ theme }) => theme.colors.highlighted};
-    text-shadow: ${({ theme }) => theme.shadows.content};
-  }
+	&:hover {
+		${activeWash}
+		color: ${({ theme }) => theme.colors.highlighted};
+		text-shadow: ${({ theme }) => theme.shadows.content};
+	}
 
-  ${({ $active }) => $active && selectedTab}
+	${({ $active }) => $active && selectedTab}
 `;
 
 /**
  * The panel below/beside the list: padding and scroll only, no paint of its own.
  */
 export const TabPanel = styled.div<{ $orientation: "horizontal" | "vertical" }>`
-  padding: ${({ theme }) => theme.offsets.elementContent};
-  flex: 1;
-  overflow: auto;
-  ${({ $orientation }) => $orientation === "vertical" && verticalPanel}
+	padding: ${({ theme }) => theme.offsets.elementContent};
+	flex: 1;
+	overflow: auto;
+	${({ $orientation }) => $orientation === "vertical" && verticalPanel}
 `;

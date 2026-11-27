@@ -56,7 +56,8 @@ for (const f of data.findings) {
 			if (!text.includes(path)) add("option carries a destination its text does not name", f, `${o.code}: ${path}`);
 		}
 		const named = [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]);
-		if (!named.some((n) => carried.includes(n))) add("option carries a destination its text does not name in full", f, o.code);
+		if (!named.some((n) => carried.includes(n)))
+			add("option carries a destination its text does not name in full", f, o.code);
 	}
 
 	// 1b. THE OTHER DIRECTION — and it is the one that was missing. A sentence
@@ -72,7 +73,8 @@ for (const f of data.findings) {
 		if (!namedTo) continue;
 		const carried = (o.to ?? []).length > 0;
 		if (!carried && !o.path) add("text names a destination the repair does not carry", f, `${o.code}: ${namedTo}`);
-		else if (o.path && o.path !== namedTo) add("text and repair name different destinations", f, `${o.path} vs ${namedTo}`);
+		else if (o.path && o.path !== namedTo)
+			add("text and repair name different destinations", f, `${o.path} vs ${namedTo}`);
 	}
 
 	// 2. Every repair must be DRAWABLE: an arrow (`to`) or a mark (`from`).
@@ -96,17 +98,20 @@ for (const f of data.findings) {
 			if ((f.plan?.repair?.code ?? null) !== o.code) add("repair word is not carried", f, o.code);
 			continue;
 		}
-		if (!(o.to ?? []).length && !o.from) add("option with no visual counterpart", f, `${o.code}: ${o.text.slice(0, 60)}`);
+		if (!(o.to ?? []).length && !o.from)
+			add("option with no visual counterpart", f, `${o.code}: ${o.text.slice(0, 60)}`);
 	}
 
 	// 3. A relation's sentence must name the file the target card shows.
 	if (story.type === "wrongAction" && story.target?.paths?.[0]) {
-		if (!String(f.message).includes(story.target.paths[0])) add("message does not name the touched file", f, story.target.paths[0]);
+		if (!String(f.message).includes(story.target.paths[0]))
+			add("message does not name the touched file", f, story.target.paths[0]);
 	}
 
 	// 3. Every destination the picture draws must come from the story, not from
 	//    the representation's own idea of where things are.
-	if (story.type === "wrongPlacement" && !(story.to ?? []).length) add("placement finding without a destination", f, f.file);
+	if (story.type === "wrongPlacement" && !(story.to ?? []).length)
+		add("placement finding without a destination", f, f.file);
 }
 
 const byKind = {};

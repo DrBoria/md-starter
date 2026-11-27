@@ -29,9 +29,7 @@ const externalTagOf = (spec, exported) => {
 // A local wrapper component that is known to render a specific HTML element even
 // though its body is dynamic (it picks an icon at runtime). Keyed by component
 // name; the value is the tag it renders.
-const KNOWN_RENDER = new Map([
-	["LucideIcon", "svg"],
-]);
+const KNOWN_RENDER = new Map([["LucideIcon", "svg"]]);
 
 const knownRenderTag = (name) => KNOWN_RENDER.get(name) ?? null;
 

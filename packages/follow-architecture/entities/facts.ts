@@ -9,8 +9,8 @@
 // Nullability is not repeated on optionals: the renderer reads a missing field
 // and an absent one the same way, so the shapes stay data-first.
 
-import type { FieldValue } from "../utils/field";
-import type { ClassFact } from "../css/syntax/tailwind/tailwind";
+import type { FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import type { ClassFact } from "@md-code/follow-architecture/css/syntax/tailwind/tailwind.js";
 
 // What every facet of "what is this node" answers: `{ is, name, line }`.
 // The `name`/`line` pair is shared by every located facet.
@@ -46,11 +46,16 @@ type AnyMember = Omit<Partial<MemberFact>, "members"> & {
 // object literal, `nested` for a function/loop inside another).
 type DescendantFact = Descriptor & {
 	depth: number;
-	snippet: string;
 	type?: string | null;
 	members?: MemberFact[];
 	nested?: boolean;
 };
+
+// An object literal a file offers, as the record keeps it: the entity slug its
+// declaration classifies as, the declaration's name and the literal's position.
+// The node itself is never kept — `objectsFor` materialises it from the position
+// when a rule resolves CSS against it.
+type RecordObject = { entity: string; name: string; start: number };
 
 // What a declaration is initialised with.
 type Initializer = Pick<MemberFact, "is" | "members"> & {
@@ -217,6 +222,11 @@ type Candidate = {
 	parameters?: ParameterFact[];
 	exported?: boolean;
 	mutable?: boolean;
+	// Where the declaration starts in its file, and how wide it is: the pair finds
+	// the same node again on another project, which is how a record that carries no
+	// syntax still gets the checker's answer (`fillUsage`).
+	at?: number;
+	len?: number;
 	references?: ReferencesFact | null;
 	implementations?: number | null;
 	members?: AnyMember[];
@@ -256,7 +266,10 @@ type ImportFact = {
 // One way code leaves the module — an import's shared fields plus what only an
 // export names. `typeOnly` separates `export type … from` (erased at compile
 // time, binds nothing at runtime) from a value re-export of the same shape.
-type ExportFact = Pick<ImportFact, "form" | "source" | "line" | "piece" | "named" | "typeOnly"> & { from?: string | null; name?: string | null };
+type ExportFact = Pick<ImportFact, "form" | "source" | "line" | "piece" | "named" | "typeOnly"> & {
+	from?: string | null;
+	name?: string | null;
+};
 
 // One member of another module this file reads.
 type ReadFact = { module: string; what: string; line: number; piece: string | null };
@@ -279,6 +292,7 @@ export type {
 	MemberFact,
 	AnyMember,
 	DescendantFact,
+	RecordObject,
 	Initializer,
 	Assertion,
 	DecoratorFact,

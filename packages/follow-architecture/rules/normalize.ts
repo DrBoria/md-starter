@@ -14,11 +14,11 @@
 // true" is the same filter under `not:` — the language already has it, so a
 // second key would be a second way to say one thing.
 
-import { parseWhere, toList } from "../entities/location";
-import { SCHEMA } from "../entities/schema";
-import { isObj, type FieldValue } from "../utils/field";
-import * as configError from "../report/configErrors";
-import type { Rule, WhereEntry } from "../entities/architecture";
+import { parseWhere, toList } from "@md-code/follow-architecture/entities/location.js";
+import { SCHEMA } from "@md-code/follow-architecture/entities/schema.js";
+import { isObj, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import * as configError from "@md-code/follow-architecture/report/configErrors.js";
+import type { Rule, WhereEntry } from "@md-code/follow-architecture/entities/architecture.js";
 
 // Every key a rule may carry — anything else is a declaration the config
 // believes it made, so it fails loudly instead of doing nothing.

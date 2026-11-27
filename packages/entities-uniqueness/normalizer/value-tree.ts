@@ -34,7 +34,8 @@
 
 import { SyntaxKind } from "ts-morph";
 
-const call = (node, method, ...args) => (node && typeof node[method] === "function" ? node[method](...args) : undefined);
+const call = (node, method, ...args) =>
+	node && typeof node[method] === "function" ? node[method](...args) : undefined;
 const nodeKind = (node) => (node && typeof node.getKind === "function" ? node.getKind() : null);
 
 // A depth cap keeps a pathological literal from producing an unbounded tree.
@@ -46,12 +47,16 @@ const MAX_REF_DEPTH = 8;
 // and everything beyond it is `unresolved` rather than an ever-growing tree.
 const MAX_NODES = 200;
 
-const textOf = (node) => String(call(node, "getText") ?? "").replace(/\s+/g, " ").trim();
+const textOf = (node) =>
+	String(call(node, "getText") ?? "")
+		.replace(/\s+/g, " ")
+		.trim();
 const unresolved = (node, text = undefined) => ({ kind: "unresolved", text: text ?? textOf(node) });
 
 const primitiveOf = (node) => {
 	const k = nodeKind(node);
-	if (k === SyntaxKind.StringLiteral || k === SyntaxKind.NoSubstitutionTemplateLiteral) return { kind: "primitive", value: `s:${call(node, "getLiteralValue") ?? call(node, "getText")}` };
+	if (k === SyntaxKind.StringLiteral || k === SyntaxKind.NoSubstitutionTemplateLiteral)
+		return { kind: "primitive", value: `s:${call(node, "getLiteralValue") ?? call(node, "getText")}` };
 	if (k === SyntaxKind.NumericLiteral) return { kind: "primitive", value: `n:${call(node, "getText")}` };
 	if (k === SyntaxKind.TrueKeyword) return { kind: "primitive", value: "b:true" };
 	if (k === SyntaxKind.FalseKeyword) return { kind: "primitive", value: "b:false" };
@@ -75,7 +80,12 @@ const unwrap = (node) => {
 	let n = node;
 	for (let i = 0; i < 8 && n; i += 1) {
 		const k = nodeKind(n);
-		if (k === SyntaxKind.ParenthesizedExpression || k === SyntaxKind.AsExpression || k === SyntaxKind.SatisfiesExpression || k === SyntaxKind.TypeAssertionExpression) {
+		if (
+			k === SyntaxKind.ParenthesizedExpression ||
+			k === SyntaxKind.AsExpression ||
+			k === SyntaxKind.SatisfiesExpression ||
+			k === SyntaxKind.TypeAssertionExpression
+		) {
 			n = call(n, "getExpression");
 			continue;
 		}

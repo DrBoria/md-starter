@@ -1,6 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { buildGraph, edgeLines, COL } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
-import type { Box, GraphEdge, GraphNode, Link } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
+import type {
+	Box,
+	GraphEdge,
+	GraphNode,
+	Link,
+} from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
 
 // The canvas must stay readable: a label is drawn ABOVE or BELOW its own arrow,
 // and it may never sit on a box, on another arrow, or on another label. These
@@ -43,7 +48,8 @@ const violations = (g: Graph): string[] => {
 				// points ON a box; everything in between must stay outside.
 				if (id === l.edge.from && i === 0) continue;
 				if (id === l.edge.to && i === l.points.length - 2) continue;
-				if (hitsSegment([l.points[i], l.points[i + 1]], b)) out.push(`arrow ${l.edge.from}->${l.edge.to} crosses box ${id}`);
+				if (hitsSegment([l.points[i], l.points[i + 1]], b))
+					out.push(`arrow ${l.edge.from}->${l.edge.to} crosses box ${id}`);
 			}
 		}
 		if (l.lx == null) continue;
@@ -52,7 +58,8 @@ const violations = (g: Graph): string[] => {
 		for (const o of g.links) {
 			if (o === l) continue;
 			for (let i = 0; i < o.points.length - 1; i += 1) {
-				if (hitsSegment([o.points[i], o.points[i + 1]], r)) out.push(`label ${l.edge.from}->${l.edge.to} on another arrow`);
+				if (hitsSegment([o.points[i], o.points[i + 1]], r))
+					out.push(`label ${l.edge.from}->${l.edge.to} on another arrow`);
 			}
 		}
 		for (const o of pills) if (hitsRect(r, o)) out.push(`label ${l.edge.from}->${l.edge.to} on another label`);
@@ -77,8 +84,10 @@ describe("layout: labels and arrows never collide", () => {
 		const nodes = ["store", "actions", "controller", "root", "test"].map(n);
 		const scope = ["getRoot(…)", "getParent(…)", "get(…)", "global", "self.root", "parent.get(…)"];
 		const edges: GraphEdge[] = [];
-		for (const to of ["actions", "controller", "root"]) edges.push({ from: "store", to, kind: "import", kinds: ["import"], via: [] });
-		for (const to of ["actions", "controller"]) edges.push({ from: "store", to, kind: "call", kinds: ["call"], via: scope });
+		for (const to of ["actions", "controller", "root"])
+			edges.push({ from: "store", to, kind: "import", kinds: ["import"], via: [] });
+		for (const to of ["actions", "controller"])
+			edges.push({ from: "store", to, kind: "call", kinds: ["call"], via: scope });
 		edges.push({ from: "actions", to: "controller", kind: "import", kinds: ["import"], via: [] });
 		edges.push({ from: "root", to: "test", kind: "import", kinds: ["import"], via: [] });
 

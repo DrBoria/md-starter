@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import styled from "styled-components";
 import { Badge, CategoryBadge, Mono, Panel, Subtle } from "./ui";
-import { categoryColor } from "../theme";
-import type { EnrichedFinding, Boundary } from "../../../../entities/overview/finding";
+import { categoryColor } from "@md-code/follow-architecture/report/user-report/src/theme.js";
+import type { EnrichedFinding, Boundary } from "@md-code/follow-architecture/entities/overview/finding.js";
 
 const Head = styled.div`
 	display: flex;
@@ -29,7 +29,9 @@ const Location = styled.button`
 	font-family: ${(p) => p.theme.font.mono};
 	font-size: 11.5px;
 	cursor: pointer;
-	&:hover { border-color: ${(p) => p.theme.color.borderStrong}; }
+	&:hover {
+		border-color: ${(p) => p.theme.color.borderStrong};
+	}
 `;
 
 const Block = styled.div<{ $bg?: string; $border?: string }>`

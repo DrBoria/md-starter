@@ -15,9 +15,7 @@ export function TestimonialPanel({ text, name, position }: TestimonialPanelProps
 				border: "1px solid #c7d2fe",
 			}}
 		>
-			<blockquote className="m-[0px] text-[15px] italic leading-[24px] text-[#1e1b4b]">
-				{text}
-			</blockquote>
+			<blockquote className="m-[0px] text-[15px] italic leading-[24px] text-[#1e1b4b]">{text}</blockquote>
 			<footer className="mt-[12px] text-[12px] font-medium text-[#4338ca]">
 				{name} · <span className="font-normal text-[#6366f1]">{position}</span>
 			</footer>

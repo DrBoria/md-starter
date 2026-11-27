@@ -16,9 +16,9 @@
 // is the whole picture: rows, lanes and ranges are all derived from it — never from
 // comparing rows or from an exact-subtree hash.
 
-import { matchBlocks, formOf, massOf } from "../../../matcher/blocks";
-import { matchAst } from "../../../matcher/tree";
-import { correspondence, GROUP_WEIGHT, saturate, percentOf } from "../../../evidence";
+import { matchBlocks, formOf, massOf } from "@md-code/utils-uniqueness/matcher/blocks.js";
+import { matchAst } from "@md-code/utils-uniqueness/matcher/tree.js";
+import { correspondence, GROUP_WEIGHT, saturate, percentOf } from "@md-code/utils-uniqueness/evidence.js";
 
 const countNodes = (node) => {
 	if (!node) return 0;
@@ -38,7 +38,18 @@ const serialize = (node, blockOf, matched) => {
 	// — `block` says which piece the node belongs to (-1 = container/none) and `matched`
 	// says whether it was paired at all, so a block can underline its WHOLE matched
 	// subtree and not only the construct at its root.
-	return [node.kind, node.label ?? "", blockOf.get(node) ?? -1, kids, node.start ?? 0, node.end ?? 0, node.syntax ?? node.kind, node.column ?? null, node.columnEnd ?? null, matched.has(node) ? 1 : 0];
+	return [
+		node.kind,
+		node.label ?? "",
+		blockOf.get(node) ?? -1,
+		kids,
+		node.start ?? 0,
+		node.end ?? 0,
+		node.syntax ?? node.kind,
+		node.column ?? null,
+		node.columnEnd ?? null,
+		matched.has(node) ? 1 : 0,
+	];
 };
 
 const build = (leftCandidate, rightCandidate) => {
@@ -82,7 +93,10 @@ const build = (leftCandidate, rightCandidate) => {
 		// THE PIECES THAT DID NOT CORRESPOND: a cross-kind pair under the floor, and the
 		// constructs genuinely present on ONE side. They are in no percentage, but their
 		// rows are on the board, so they get a lane that says `differs` and no number.
-		unmatched: [...matched.blocks.filter((block) => !corresponds(block)).map(serialized), ...(matched.unmatchedBlocks ?? []).map((block) => ({ ...serialized(block), oneSided: true }))],
+		unmatched: [
+			...matched.blocks.filter((block) => !corresponds(block)).map(serialized),
+			...(matched.unmatchedBlocks ?? []).map((block) => ({ ...serialized(block), oneSided: true })),
+		],
 		// The nodes both trees actually share — the number the verdict counts.
 		sharedCount: matched.matched,
 		leftCount: countNodes(leftTree),
@@ -95,4 +109,4 @@ const build = (leftCandidate, rightCandidate) => {
 	};
 };
 
-export {  build, formOf  };
+export { build, formOf };

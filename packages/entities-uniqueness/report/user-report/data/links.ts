@@ -21,16 +21,15 @@
 
 import { wordOf } from "./word";
 import { valuesLinks } from "./values";
-import { factLinks, findKeyColon } from "@md-code/report-shared/fact-links";
-import type { FactSpec, SourceSpan } from "@md-code/report-shared/fact-links";
-import { pieceWord } from "@md-code/utils/evidence/display";
+import { factLinks, findKeyColon } from "./fact-links";
+import type { FactSpec, SourceSpan } from "./fact-links";
+import { pctLabel } from "@md-code/entities-uniqueness/evidence.js";
 import { stringSimilarity, typeSimilarity } from "@md-code/utils/similarity/type-similarity";
 
 // THE COLOR MODEL: a correspondence is a DUPLICATE — red, at the DEGREE the two
 // written facts actually overlap. 100% prints the bare word; a partial fact
 // prints its percent. The caption is generic TEXT — the law lives in
 // `pieceWord`, not in a table of fact kinds.
-const pctLabel = (word, degree) => pieceWord(word, degree, 1);
 
 // The facts a PROPERTY row pairs on. The name is one fact (identical by
 // construction once a row is shared), the type another (`same` = the decision's
@@ -40,12 +39,29 @@ const propertyFacts = (member): FactSpec[] => {
 	// A NAME is a fact like any other: its degree is the similarity of the two
 	// written names (an identical name naturally scores 1, a rename scores its
 	// overlap) — never a hardcoded 1 for the kind.
-	const nameDegree = member.shared ? stringSimilarity(member.left?.name ?? member.name, member.right?.name ?? member.name) : 1;
-	const facts: FactSpec[] = [{ fact: "property-name", anchor: "name", label: wordOf("properties", 1), degree: nameDegree, shared: member.shared }];
+	const nameDegree = member.shared
+		? stringSimilarity(member.left?.name ?? member.name, member.right?.name ?? member.name)
+		: 1;
+	const facts: FactSpec[] = [
+		{
+			fact: "property-name",
+			anchor: "name",
+			label: wordOf("properties", 1),
+			degree: nameDegree,
+			shared: member.shared,
+		},
+	];
 	// The type is only a compared fact when BOTH sides declare the member; a
 	// one-sided property is already a unique stub on its name. Its degree is the
 	// graduated similarity of the two written types, not a fixed 0.5.
-	if (member.shared) facts.push({ fact: "property-type", anchor: "type", label: wordOf("property types", 1), degree: typeSimilarity(member.left?.type ?? "", member.right?.type ?? ""), shared: true });
+	if (member.shared)
+		facts.push({
+			fact: "property-type",
+			anchor: "type",
+			label: wordOf("property types", 1),
+			degree: typeSimilarity(member.left?.type ?? "", member.right?.type ?? ""),
+			shared: true,
+		});
 
 	return facts;
 };
@@ -59,7 +75,9 @@ const propertyLinks = (model, spans: { left?: SourceSpan | null; right?: SourceS
 		const leftName = member.left?.name ?? member.name;
 		const rightName = member.right?.name ?? member.name;
 		if (!leftName || !rightName) continue;
-		links.push(...factLinks({ name: member.name, left: member.left, right: member.right }, propertyFacts(member), spans));
+		links.push(
+			...factLinks({ name: member.name, left: member.left, right: member.right }, propertyFacts(member), spans),
+		);
 	}
 
 	return links;
@@ -145,7 +163,11 @@ const paramEnd = (side, fact) => {
 	const name = range ? typeText || paramName : paramName;
 	if (!name) return null;
 
-	return { name, key: `${side.key ?? "signature"}#param:${fact.index + 1}`, ...(range ? { line: range.line, from: range.from, to: range.to } : side.line != null ? { line: side.line } : {}) };
+	return {
+		name,
+		key: `${side.key ?? "signature"}#param:${fact.index + 1}`,
+		...(range ? { line: range.line, from: range.from, to: range.to } : side.line != null ? { line: side.line } : {}),
+	};
 };
 
 // The RETURN TYPE end: the written text after the closing `)` when present,
@@ -160,7 +182,14 @@ const returnEnd = (side) => {
 			const text = side.span.lines[rel] ?? "";
 			const close = text.lastIndexOf(")");
 			const at = text.indexOf(typeText, close >= 0 ? close : 0);
-			if (at >= 0) return { name: typeText, key: `${side.key ?? "signature"}#return`, line: spanStart(side.span) + rel, from: at, to: at + typeText.length };
+			if (at >= 0)
+				return {
+					name: typeText,
+					key: `${side.key ?? "signature"}#return`,
+					line: spanStart(side.span) + rel,
+					from: at,
+					to: at + typeText.length,
+				};
 		}
 	}
 	const name = returnTypeName(typeText);
@@ -273,7 +302,12 @@ const inheritanceLinks = (model, leftEntity, rightEntity) => {
 // the raw source spans to resolve each leaf's declaration line; properties and
 // the per-position signature ribbons need them to anchor each fact on its exact
 // written range.
-const linksBySignal = (analysis, leftEntity, rightEntity, spans: { left?: SourceSpan | null; right?: SourceSpan | null } = {}) => ({
+const linksBySignal = (
+	analysis,
+	leftEntity,
+	rightEntity,
+	spans: { left?: SourceSpan | null; right?: SourceSpan | null } = {},
+) => ({
 	properties: propertyLinks(analysis.properties, spans),
 	methods: methodLinks(analysis.methods),
 	signature: signatureLinks(analysis.signature, spans),
@@ -281,4 +315,4 @@ const linksBySignal = (analysis, leftEntity, rightEntity, spans: { left?: Source
 	inheritance: inheritanceLinks(analysis.inheritance, leftEntity, rightEntity),
 });
 
-export {  linksBySignal, propertyLinks, methodLinks, signatureLinks, valuesLinks, inheritanceLinks  };
+export { linksBySignal, propertyLinks, methodLinks, signatureLinks, valuesLinks, inheritanceLinks };

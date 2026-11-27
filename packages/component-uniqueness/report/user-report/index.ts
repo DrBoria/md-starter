@@ -16,12 +16,17 @@ import { renderHtml } from "./html/shell";
 
 const renderOverview = (data) => renderHtml(data);
 
+// `<file>.<pid>.tmp` + rename: the overview is replaced in one step, so a browser
+// (or a second lint) that opens it mid-write sees the old page or the new one,
+// never a half-written document.
 const writeOverview = (data, outPath) => {
 	const abs = path.resolve(outPath);
 	fs.mkdirSync(path.dirname(abs), { recursive: true });
-	fs.writeFileSync(abs, renderOverview(data), "utf8");
+	const tmp = `${abs}.${process.pid}.tmp`;
+	fs.writeFileSync(tmp, renderOverview(data), "utf8");
+	fs.renameSync(tmp, abs);
 
 	return { path: abs, bytes: fs.statSync(abs).size };
 };
 
-export {  collectOverviewData, renderOverview, writeOverview  };
+export { collectOverviewData, renderOverview, writeOverview };

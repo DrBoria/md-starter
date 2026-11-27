@@ -25,7 +25,12 @@ const component = (candidates, name) =>
 
 describe("react — what a component renders", () => {
 	it("lists the elements with their attributes and spreads", () => {
-		const [card] = [component(candidatesOf('export const Card = (props) => <div><Button label={props.title} {...props} /></div>;'), "Card")];
+		const [card] = [
+			component(
+				candidatesOf("export const Card = (props) => <div><Button label={props.title} {...props} /></div>;"),
+				"Card",
+			),
+		];
 
 		expect(card.framework.id).toBe("react");
 		expect(card.framework.component).toBe(true);
@@ -49,7 +54,7 @@ describe("react — what a component renders", () => {
 	});
 
 	it("counts forwarded props — the number a rule compares with `gt`", () => {
-		const code = "export const Panel = ({ a, b, c, d }) => <Card a={a} b={b} c={c} d={d} title=\"x\" />;";
+		const code = 'export const Panel = ({ a, b, c, d }) => <Card a={a} b={b} c={c} d={d} title="x" />;';
 		const panel = component(candidatesOf(code), "Panel");
 
 		expect(panel.framework.props).toEqual(["a", "b", "c", "d"]);
@@ -57,7 +62,10 @@ describe("react — what a component renders", () => {
 	});
 
 	it("a spread forwards everything the component received", () => {
-		const panel = component(candidatesOf("export const Panel = ({ a, b, c }) => <Card {...({ a, b, c })} />;"), "Panel");
+		const panel = component(
+			candidatesOf("export const Panel = ({ a, b, c }) => <Card {...({ a, b, c })} />;"),
+			"Panel",
+		);
 
 		expect(panel.framework.forwarded).toEqual(["a", "b", "c"]);
 	});
@@ -88,7 +96,8 @@ describe("react — a type annotation does not hide the component", () => {
 	// renders) starts lower, so the declaration saw no markup and was not a
 	// component; the same code on one line happened to match. The binding must be
 	// judged by the function it is initialised with, not by where the keyword is.
-	const bindingOf = (candidates, name) => candidates.find((c) => c.name === name && c.kind?.own?.is === "VariableDeclaration");
+	const bindingOf = (candidates, name) =>
+		candidates.find((c) => c.name === name && c.kind?.own?.is === "VariableDeclaration");
 	const arrowOf = (candidates, name) => candidates.find((c) => c.name === name && c.kind?.own?.is === "ArrowFunction");
 
 	it("classifies the single-line control as a component", () => {
@@ -137,7 +146,7 @@ describe("react — the gate", () => {
 
 	it("vue and angular attach their namespace without pretending to know the markup", () => {
 		const candidates = candidatesOf("export const Card = () => null;", "a/card.tsx");
-				expect(vue.applies({ rel: "a/Card.vue", text: "<template><div /></template>" })).toBe(true);
+		expect(vue.applies({ rel: "a/Card.vue", text: "<template><div /></template>" })).toBe(true);
 		vue.enrich(candidates, {});
 		expect(candidates[0].framework.id).toBe("vue");
 	});

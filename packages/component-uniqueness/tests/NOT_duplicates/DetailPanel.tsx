@@ -1,6 +1,16 @@
 import React from "react";
 
-const DetailPanel = ({ title, onAction, rows, onPrimary }: { title: string; onAction: () => void; rows: { label: string; value: string }[]; onPrimary: () => void }) => {
+const DetailPanel = ({
+	title,
+	onAction,
+	rows,
+	onPrimary,
+}: {
+	title: string;
+	onAction: () => void;
+	rows: { label: string; value: string }[];
+	onPrimary: () => void;
+}) => {
 	return (
 		<section className="flex flex-col rounded-lg border border-gray-200 bg-white">
 			<header className="flex items-center justify-between border-b border-gray-100 px-4 py-3">

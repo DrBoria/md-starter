@@ -3,7 +3,9 @@ import { createRequire } from "node:module";
 import path from "node:path";
 
 const require = createRequire(import.meta.url);
-const { normalizeTypeString, typeKey, typesAgree } = require(path.resolve(__dirname, "..", "dist", "matcher", "type-key.js"));
+const { normalizeTypeString, typeKey, typesAgree } = require(
+	path.resolve(__dirname, "..", "dist", "matcher", "type-key.js"),
+);
 
 // SPACING IS NOT PART OF A TYPE: the same canonical type may be spelled with or
 // without spaces around punctuation depending on which normalizer produced it.

@@ -1,21 +1,21 @@
 import Image from "next-image-export-optimizer";
-import React from 'react';
-import styled, { keyframes, css } from 'styled-components';
-import type { ThemeInterface, ZIndexName } from '@md/styles';
+import React from "react";
+import styled, { keyframes, css } from "styled-components";
+import type { ThemeInterface, ZIndexName } from "@md/styles";
 
 type IWideImageProps = {
-    src: string;
-    alt?: string;
-    width: number;
-    height: number;
-    priority?: boolean;
-    alignment?: 'top' | 'bottom' | 'center';
-    zIndex?: ZIndexName;
-    blured?: boolean;
-    hidden?: boolean;
-    layer?: 'front' | 'back';
-    onLoad?: () => void
-}
+	src: string;
+	alt?: string;
+	width: number;
+	height: number;
+	priority?: boolean;
+	alignment?: "top" | "bottom" | "center";
+	zIndex?: ZIndexName;
+	blured?: boolean;
+	hidden?: boolean;
+	layer?: "front" | "back";
+	onLoad?: () => void;
+};
 
 /* The plain fade used by the blurred variant: opacity only. */
 const fadeIn = keyframes`
@@ -66,32 +66,35 @@ const zoomOutBack = keyframes`
 
 /* The visible fade-in animation: timed by the theme's fast speed. */
 export const fadeInAnimation = css`
-   animation: ${fadeIn} ${({ theme }) => theme.animation.speed.fast} ${({ theme }) => theme.animation.easing.linear} forwards;
+	animation: ${fadeIn} ${({ theme }) => theme.animation.speed.fast} ${({ theme }) => theme.animation.easing.linear}
+		forwards;
 `;
 
 /* The fade-out animation: timed by the theme's fast speed. */
 export const fadeOutAnimation = css`
-   animation: ${fadeOut} ${({ theme }) => theme.animation.speed.fast} ${({ theme }) => theme.animation.easing.linear} forwards;
+	animation: ${fadeOut} ${({ theme }) => theme.animation.speed.fast} ${({ theme }) => theme.animation.easing.linear}
+		forwards;
 `;
 
 /* The zoomed entry animation: timed by the theme's fast speed. */
 export const fadeInZoomedAnimation = css`
-   animation: ${fadeInZoomed} ${({ theme }) => theme.animation.speed.fast} ${({ theme }) => theme.animation.easing.linear} forwards;
+	animation: ${fadeInZoomed} ${({ theme }) => theme.animation.speed.fast}
+		${({ theme }) => theme.animation.easing.linear} forwards;
 `;
 
 /* The hidden image state: the leave animation, held at its end. */
 const hiddenState = css`
-    ${fadeOutAnimation}
-    animation-duration: 2s;
-    animation-fill-mode: forwards;
+	${fadeOutAnimation}
+	animation-duration: 2s;
+	animation-fill-mode: forwards;
 `;
 
 /* The entering image state: the zoomed entry, delayed and held at its end. */
 const enteringState = css`
-    ${fadeInZoomedAnimation}
-    animation-duration: 0.6s;
-    animation-delay: 1.4s;
-    animation-fill-mode: forwards;
+	${fadeInZoomedAnimation}
+	animation-duration: 0.6s;
+	animation-delay: 1.4s;
+	animation-fill-mode: forwards;
 `;
 
 /*
@@ -99,25 +102,25 @@ const enteringState = css`
  * and scaled slightly past its frame, fading in.
  */
 const bluredState = css`
-    filter: blur(${({ theme }) => theme.offsets.elementContent});
-    transform: translateX(-50%) scale(1.3);
-    ${fadeInAnimation}
+	filter: blur(${({ theme }) => theme.offsets.elementContent});
+	transform: translateX(-50%) scale(1.3);
+	${fadeInAnimation}
 `;
 
 /*
  * The caller's alignment choice: top, bottom (mirrored) or centred. These are
  * layout placements, not paint.
  */
-const alignmentStyles: Record<NonNullable<IWideImageProps['alignment']>, string> = {
-    top: 'top: 0; transform: translateX(-50%); animation: none; opacity: 1;',
-    bottom: 'top: auto; bottom: 0; transform: translateX(-50%) scaleY(-1); animation: none; opacity: 1;',
-    center: 'top: 50%; transform: translate(-50%, -50%);',
+const alignmentStyles: Record<NonNullable<IWideImageProps["alignment"]>, string> = {
+	top: "top: 0; transform: translateX(-50%); animation: none; opacity: 1;",
+	bottom: "top: auto; bottom: 0; transform: translateX(-50%) scaleY(-1); animation: none; opacity: 1;",
+	center: "top: 50%; transform: translate(-50%, -50%);",
 };
 
 /* The caller's stacking choice: the front or back zoom-out animation. */
-const layerStyles: Record<NonNullable<IWideImageProps['layer']>, string> = {
-    front: `opacity: 1; animation: ${zoomOutFront}; animation-duration: 2s;`,
-    back: `opacity: 1; animation: ${zoomOutBack}; animation-duration: 2s;`,
+const layerStyles: Record<NonNullable<IWideImageProps["layer"]>, string> = {
+	front: `opacity: 1; animation: ${zoomOutFront}; animation-duration: 2s;`,
+	back: `opacity: 1; animation: ${zoomOutBack}; animation-duration: 2s;`,
 };
 
 /**
@@ -127,47 +130,73 @@ const layerStyles: Record<NonNullable<IWideImageProps['layer']>, string> = {
  * layer). Entry, hide, blur, alignment and layer variants are component
  * anatomy; only the radius and motion timings are theme data.
  */
-const ImageWrapper = styled(Image) <{ $layer?: 'back' | 'front'; $zIndex?: ZIndexName; $isHalfSize?: boolean; $alignment?: 'top' | 'bottom' | 'center'; $blured?: boolean; hidden?: boolean; theme: ThemeInterface }>`
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: auto;
-    height: auto;
-    opacity: 0;
-    min-height: 100%;
-    min-width: 100%;
-    object-fit: cover;
-    border-radius: ${({ theme }) => theme.border.radius};
-    z-index: ${({ theme, $zIndex }: { theme: ThemeInterface, $zIndex?: ZIndexName }) => $zIndex ? theme.zIndex[$zIndex] : theme.zIndex.animatedElements};
+const ImageWrapper = styled(Image)<{
+	$layer?: "back" | "front";
+	$zIndex?: ZIndexName;
+	$isHalfSize?: boolean;
+	$alignment?: "top" | "bottom" | "center";
+	$blured?: boolean;
+	hidden?: boolean;
+	theme: ThemeInterface;
+}>`
+	position: absolute;
+	bottom: 0;
+	left: 50%;
+	transform: translateX(-50%);
+	width: auto;
+	height: auto;
+	opacity: 0;
+	min-height: 100%;
+	min-width: 100%;
+	object-fit: cover;
+	border-radius: ${({ theme }) => theme.border.radius};
+	z-index: ${({ theme, $zIndex }: { theme: ThemeInterface; $zIndex?: ZIndexName }) =>
+		$zIndex ? theme.zIndex[$zIndex] : theme.zIndex.animatedElements};
 
-    ${({ hidden }) => (hidden ? hiddenState : enteringState)}
-    ${({ $blured }) => ($blured ? bluredState : '')}
-    ${({ $alignment }) => ($alignment ? alignmentStyles[$alignment] : '')}
-    ${({ $layer }) => ($layer ? layerStyles[$layer] : '')}
-`
+	${({ hidden }) => (hidden ? hiddenState : enteringState)}
+	${({ $blured }) => ($blured ? bluredState : "")}
+    ${({ $alignment }) => ($alignment ? alignmentStyles[$alignment] : "")}
+    ${({ $layer }) => ($layer ? layerStyles[$layer] : "")}
+`;
 
 /**
  * A full-bleed cover image with entry/hide animations, optional blur,
  * alignment and stacking layer. Pass `src`, `width` and `height`; the demo
  * defaults match the landing background image.
  */
-const WideImage = React.forwardRef<HTMLImageElement, IWideImageProps>(({ src, alt = 'huge image of landscape on background', layer, hidden, width = 2040, height = 1152, priority = true, zIndex, alignment, blured, onLoad }, ref) => (
-    <ImageWrapper
-        src={src}
-        alt={alt}
-        width={width}
-        height={height}
-        priority={priority}
-        $zIndex={zIndex}
-        $alignment={alignment}
-        ref={ref}
-        hidden={hidden}
-        $blured={blured}
-        $layer={layer}
-        onLoad={onLoad}
-    />
-));
+const WideImage = React.forwardRef<HTMLImageElement, IWideImageProps>(
+	(
+		{
+			src,
+			alt = "huge image of landscape on background",
+			layer,
+			hidden,
+			width = 2040,
+			height = 1152,
+			priority = true,
+			zIndex,
+			alignment,
+			blured,
+			onLoad,
+		},
+		ref,
+	) => (
+		<ImageWrapper
+			src={src}
+			alt={alt}
+			width={width}
+			height={height}
+			priority={priority}
+			$zIndex={zIndex}
+			$alignment={alignment}
+			ref={ref}
+			hidden={hidden}
+			$blured={blured}
+			$layer={layer}
+			onLoad={onLoad}
+		/>
+	),
+);
 
-WideImage.displayName = 'WideImage';
+WideImage.displayName = "WideImage";
 export default WideImage;

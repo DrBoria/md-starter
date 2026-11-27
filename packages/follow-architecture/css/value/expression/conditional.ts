@@ -6,8 +6,8 @@
 
 import { Node, type ConditionalExpression } from "ts-morph";
 import { expressionValue } from "./index";
-import { combine, type Bindings, type ValueResult } from "../pieces";
-import type { Scope } from "../scope";
+import { combine, type Bindings, type ValueResult } from "@md-code/follow-architecture/css/value/pieces.js";
+import type { Scope } from "@md-code/follow-architecture/css/value/scope.js";
 
 // `a ?? b` / `a || b`: the LEFT reading wins when it reaches anything; only an
 // unreadable or empty left falls through to the right. A fallback COVERS the
@@ -30,7 +30,8 @@ const fallbackValue = (left: Node, right: Node, scope: Scope, bindings: Bindings
 const andValue = (left: Node, right: Node, scope: Scope, bindings: Bindings): ValueResult => {
 	const first = expressionValue(left, scope, bindings);
 	const second = expressionValue(right, scope, bindings);
-	if (first.values.length) return { values: [...first.values, ...second.values], problems: second.problems, absent: first.absent };
+	if (first.values.length)
+		return { values: [...first.values, ...second.values], problems: second.problems, absent: first.absent };
 
 	return second;
 };

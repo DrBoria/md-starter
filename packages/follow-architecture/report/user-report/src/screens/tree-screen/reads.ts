@@ -4,17 +4,20 @@
 // flags and finding counts, the search matches, and the ancestor chain a URL
 // selection must open. Split from the screen so each is a named decision.
 
-import { groupBy } from "../../../../../utils/group";
-import { countBy } from "../../../../../utils/count";
-import { matchesText } from "../../utils/format";
-import type { NodeSummary } from "../../../../../entities/overview/summaries";
-import type { EnrichedFinding } from "../../../../../entities/overview/finding";
-import type { AccessEdge } from "../../../../../entities/overview/graph";
+import { groupBy } from "@md-code/follow-architecture/utils/group.js";
+import { countBy } from "@md-code/follow-architecture/utils/count.js";
+import { matchesText } from "@md-code/follow-architecture/report/user-report/src/utils/format.js";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding.js";
+import type { AccessEdge } from "@md-code/follow-architecture/entities/overview/graph.js";
 
 // Which kinds each folder takes part in — the same colours the arrows use.
 const kindFlagsOf = (edges: readonly AccessEdge[]): Record<string, string[]> => {
 	const pairs = edges.flatMap((e) => [e.from, e.to].map((slug) => ({ slug, kind: e.kind })));
-	const grouped: [string, string[]][] = groupBy(pairs, (p) => p.slug).map(([slug, items]) => [slug, [...new Set(items.map((p) => p.kind))]]);
+	const grouped: [string, string[]][] = groupBy(pairs, (p) => p.slug).map(([slug, items]) => [
+		slug,
+		[...new Set(items.map((p) => p.kind))],
+	]);
 	return Object.fromEntries(grouped);
 };
 
@@ -50,7 +53,11 @@ const chainOf = (selected: string, nodes: readonly NodeSummary[]): string[] => {
 
 // The folder's own corner of the graph: every arrow that touches it, and the
 // boxes those arrows name.
-const localGraphOf = (node: NodeSummary | null, nodes: readonly NodeSummary[], edges: readonly AccessEdge[]): { localEdges: AccessEdge[]; localNodes: NodeSummary[] } => {
+const localGraphOf = (
+	node: NodeSummary | null,
+	nodes: readonly NodeSummary[],
+	edges: readonly AccessEdge[],
+): { localEdges: AccessEdge[]; localNodes: NodeSummary[] } => {
 	if (!node) return { localEdges: [], localNodes: [] };
 	const localEdges = edges.filter((e) => e.from === node.slug || e.to === node.slug);
 	const seen = new Set([node.slug, ...localEdges.flatMap((e) => [e.from, e.to])]);

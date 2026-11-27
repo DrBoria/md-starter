@@ -16,7 +16,8 @@ const PHRASES = {
 	duplicate: "{left} repeats {right} — {confidence} confidence that these are the same shape.",
 	extract: "{left} and {right} share a large part of their shape — {confidence}. A shared type is worth extracting.",
 	similar: "{left} looks like {right}, but not closely enough to call it a copy — {confidence}.",
-	cluster: "{count} entities describe the same shape across files. Nothing shared exists yet, so the fix is one shared type — weakest link {confidence}.",
+	cluster:
+		"{count} entities describe the same shape across files. Nothing shared exists yet, so the fix is one shared type — weakest link {confidence}.",
 	inclusion: "{child} is contained in {parent} — {confidence}. The smaller shape can reuse the larger one.",
 	alias: "{left} is an alias of {right} — inheritance, not duplication. The shape is already shared.",
 
@@ -53,4 +54,4 @@ const PHRASES = {
 	noCatalog: "No catalog at {path} — only live pairs were compared.",
 };
 
-export {  PHRASES, fill  };
+export { PHRASES, fill };

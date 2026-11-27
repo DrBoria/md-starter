@@ -95,7 +95,6 @@ export interface RibbonNatural {
 	readonly spans: readonly RibbonSpan[];
 }
 
-
 /** A caption: its anchor, the corridor it must stay inside, and the fitted
  *  text. `title` carries the full label when `text` is truncated. */
 export interface RibbonCaption {

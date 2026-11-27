@@ -21,7 +21,12 @@ const Host = ({ root, onRepaint }: { root: RefObject<HTMLDivElement | null>; onR
 	);
 };
 
-const setup = (): { root: RefObject<HTMLDivElement | null>; onRepaint: () => void; scroller: HTMLElement; frame: HTMLElement } => {
+const setup = (): {
+	root: RefObject<HTMLDivElement | null>;
+	onRepaint: () => void;
+	scroller: HTMLElement;
+	frame: HTMLElement;
+} => {
 	const root = createRef<HTMLDivElement>();
 	const onRepaint = vi.fn();
 	const { container } = render(<Host root={root} onRepaint={onRepaint} />);

@@ -24,12 +24,16 @@ const pathTemplate = (paths: readonly (string | null | undefined)[] | null | und
 
 // Shortest label that still says WHERE it is: the last N path segments.
 const tailPath = (template: string | null | undefined, keep = 2): string => {
-	const segs = String(template ?? "").split("/").filter(Boolean);
+	const segs = String(template ?? "")
+		.split("/")
+		.filter(Boolean);
 	return segs.length <= keep ? segs.join("/") : segs.slice(-keep).join("/");
 };
 
 // The label for a node-like `{ paths }`: its template, shortened to the tail.
-const nodeLabel = (node: { paths?: readonly (string | null | undefined)[] | null } | null | undefined, keep = 2): string =>
-	tailPath(pathTemplate(node?.paths), keep);
+const nodeLabel = (
+	node: { paths?: readonly (string | null | undefined)[] | null } | null | undefined,
+	keep = 2,
+): string => tailPath(pathTemplate(node?.paths), keep);
 
 export { pathTemplate, tailPath, nodeLabel };

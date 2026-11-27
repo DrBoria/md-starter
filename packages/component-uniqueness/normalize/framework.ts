@@ -116,13 +116,4 @@ const frameworkSimilarity = (a, b, label) => {
 	return { score, props, events, names };
 };
 
-export {
-	normalizeFramework,
-	frameworkSimilarity,
-	propsOf,
-	eventsOf,
-	namesOf,
-	usagesOf,
-	isEventName,
-	eventNameOf,
-};
+export { normalizeFramework, frameworkSimilarity, propsOf, eventsOf, namesOf, usagesOf, isEventName, eventNameOf };

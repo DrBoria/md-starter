@@ -35,7 +35,16 @@ const rowAt = (target: HTMLElement): RowRef | null => {
 	return { column: cell.dataset.column ?? "", row: row.dataset.item };
 };
 
-export const useBoardPointer = ({ emit, chain, focusedRibbon, setFocused, setHoverRow, setHoverRibbon, setHoverBlock, setHoverChar }: PointerArgs): PointerHandlers => ({
+export const useBoardPointer = ({
+	emit,
+	chain,
+	focusedRibbon,
+	setFocused,
+	setHoverRow,
+	setHoverRibbon,
+	setHoverBlock,
+	setHoverChar,
+}: PointerArgs): PointerHandlers => ({
 	onPointerOver: (event) => {
 		const target = htmlOf(event.target);
 		if (target === null || target.closest("svg") !== null) return;
@@ -65,7 +74,8 @@ export const useBoardPointer = ({ emit, chain, focusedRibbon, setFocused, setHov
 });
 
 /** The first id of a space-separated member chain (a block body's members). */
-const firstMember = (members: string | null | undefined): string | undefined => members?.trim().split(/\s+/)[0] || undefined;
+const firstMember = (members: string | null | undefined): string | undefined =>
+	members?.trim().split(/\s+/)[0] || undefined;
 
 /** Where a pointer landed: on ONE unit's sleeve, or on a whole block (its body
  *  or its caption). THE LAW: only `block` may burn every member; `unit` lights
@@ -87,6 +97,9 @@ export const ribbonAt = (target: Element, ribbons: readonly Ribbon[]): Ribbon | 
 	const owner = target.closest("[data-ribbon]");
 	const caption = target.closest("[data-caption]");
 	const block = target.closest("[data-ribbon-members]");
-	const id = owner?.getAttribute("data-ribbon") ?? caption?.getAttribute("data-caption") ?? firstMember(block?.getAttribute("data-ribbon-members"));
+	const id =
+		owner?.getAttribute("data-ribbon") ??
+		caption?.getAttribute("data-caption") ??
+		firstMember(block?.getAttribute("data-ribbon-members"));
 	return id == null ? null : (ribbons.find((r) => r.id === id) ?? null);
 };

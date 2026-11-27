@@ -11,9 +11,9 @@ import { buildRules } from "./rules";
 import { enrichFindings } from "./findings";
 import { buildFileTree } from "./file-tree";
 import { buildAccessGraph } from "./graph";
-import { countBy } from "../../../utils/count";
-import type { OverviewInput } from "../../../entities/overview/input";
-import type { OverviewData } from "../../../entities/overview/data";
+import { countBy } from "@md-code/follow-architecture/utils/count.js";
+import type { OverviewInput } from "@md-code/follow-architecture/entities/overview/input.js";
+import type { OverviewData } from "@md-code/follow-architecture/entities/overview/data.js";
 
 const collectOverviewData = (input: OverviewInput): OverviewData => {
 	const { arch, findings, orphans, files, repoFiles, repoRoot, architecturePath, project, generatedAt } = input;

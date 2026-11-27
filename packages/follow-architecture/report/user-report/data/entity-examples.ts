@@ -7,16 +7,21 @@
 
 import * as path from "node:path";
 import type { Project } from "ts-morph";
-import { loadSourceFile, collectCandidates, collectFileFacts, importNameModules } from "../../../entities/ast";
-import { classifyEntities } from "../../../code-entities/classify";
-import { attachToCandidates as attachCssFacts } from "../../../css";
-import { enrich as attachFrameworkFacts } from "../../../frameworks";
-import { groupBy } from "../../../utils/group";
+import {
+	loadSourceFile,
+	collectCandidates,
+	collectFileFacts,
+	importNameModules,
+} from "@md-code/follow-architecture/entities/ast/index.js";
+import { classifyEntities } from "@md-code/follow-architecture/code-entities/classify.js";
+import { attachToCandidates as attachCssFacts } from "@md-code/follow-architecture/css/index.js";
+import { enrich as attachFrameworkFacts } from "@md-code/follow-architecture/frameworks/index.js";
+import { groupBy } from "@md-code/follow-architecture/utils/group.js";
 import { snippet, readText } from "./scan";
 import { matchedRanges } from "./entity-marks";
-import type { Arch } from "../../../entities/architecture";
-import type { Candidate } from "../../../entities/facts";
-import type { EntityExample } from "../../../entities/overview/summaries";
+import type { Arch } from "@md-code/follow-architecture/entities/architecture.js";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
+import type { EntityExample } from "@md-code/follow-architecture/entities/overview/summaries.js";
 
 const MAX_EXAMPLES_PER_ENTITY = 8;
 
@@ -27,7 +32,10 @@ const exampleRank = (c: Candidate): number => (c.name ? 0 : 1);
 // The candidates of one file, with the facets and file facts attached in the
 // engine's own order, then classified. A file the engines cannot read is
 // skipped — the card shows what IS there, never a guess.
-const classifiedFile = (rel: string, ask: { arch: Arch; repoRoot: string; repoFiles: string[]; project: Project }): Candidate[] => {
+const classifiedFile = (
+	rel: string,
+	ask: { arch: Arch; repoRoot: string; repoFiles: string[]; project: Project },
+): Candidate[] => {
 	const { arch, repoRoot, repoFiles, project } = ask;
 	const abs = path.join(repoRoot, rel);
 	try {
@@ -68,7 +76,13 @@ const capped = (list: EntityExample[]): ExampleBucket => {
 	return { list: list.slice(0, MAX_EXAMPLES_PER_ENTITY), overflow: list.length - MAX_EXAMPLES_PER_ENTITY };
 };
 
-const collectExamples = (ask: { arch: Arch; files: string[]; repoRoot: string; repoFiles: string[]; project: Project }): Map<string, ExampleBucket> => {
+const collectExamples = (ask: {
+	arch: Arch;
+	files: string[];
+	repoRoot: string;
+	repoFiles: string[];
+	project: Project;
+}): Map<string, ExampleBucket> => {
 	const rows: { entity: string; example: EntityExample }[] = [];
 	for (const rel of ask.files) {
 		for (const c of classifiedFile(rel, ask)) {

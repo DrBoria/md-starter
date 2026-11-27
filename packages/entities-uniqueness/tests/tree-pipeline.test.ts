@@ -32,7 +32,11 @@ const pairKey = (c) => [c.a.name, c.b.name].sort().join("|");
 const runStages = (config) => {
 	const { entities } = main.run(config);
 	const candidates = findCandidates(entities, { ignoredMembers: config.ignoredMembers, tuning: config.tuning });
-	const facts = decideFacts(candidates, { weights: config.weights, thresholds: config.thresholds, tuning: config.tuning });
+	const facts = decideFacts(candidates, {
+		weights: config.weights,
+		thresholds: config.thresholds,
+		tuning: config.tuning,
+	});
 	const trees = buildTrees(facts, entities);
 
 	return { entities, candidates, facts, trees };
@@ -75,7 +79,9 @@ describe("decision maker (decideFacts, one pass)", () => {
 		const config = buildConfig();
 		const { facts } = runStages(config);
 
-		const inc = facts.find((f) => f.type === "inclusion" && f.parent.name === "Address" && f.child.name === "LocalAddress");
+		const inc = facts.find(
+			(f) => f.type === "inclusion" && f.parent.name === "Address" && f.child.name === "LocalAddress",
+		);
 		expect(inc).toBeTruthy();
 		expect(inc.score).toBeGreaterThanOrEqual(0);
 	});
@@ -84,7 +90,9 @@ describe("decision maker (decideFacts, one pass)", () => {
 		const config = buildConfig();
 		const { facts } = runStages(config);
 
-		const ext = facts.find((f) => f.type === "extract" && [f.left.name, f.right.name].sort().join("|") === "CartLine|OrderLine");
+		const ext = facts.find(
+			(f) => f.type === "extract" && [f.left.name, f.right.name].sort().join("|") === "CartLine|OrderLine",
+		);
 		expect(ext).toBeTruthy();
 		expect(ext.shared).toEqual(expect.arrayContaining(["sku", "qty", "price"]));
 		expect(ext.suggest).toBeTruthy();
@@ -159,7 +167,9 @@ describe("subset orientation by unique names (audit fix)", () => {
 		const config = buildConfig();
 		const { facts } = runStages(config);
 
-		const inc = facts.find((f) => f.type === "inclusion" && [f.parent.name, f.child.name].sort().join("|") === "FooterAction|actions");
+		const inc = facts.find(
+			(f) => f.type === "inclusion" && [f.parent.name, f.child.name].sort().join("|") === "FooterAction|actions",
+		);
 		expect(inc).toBeTruthy();
 		expect(inc.parent.name).toBe("FooterAction");
 		expect(inc.child.name).toBe("actions");
@@ -168,5 +178,3 @@ describe("subset orientation by unique names (audit fix)", () => {
 		for (const p of inc.child.properties) expect(parentNames.has(p.name)).toBe(true);
 	});
 });
-
-

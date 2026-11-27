@@ -9,6 +9,13 @@
 // A GLOBAL utility: tailwind, a class attribute, any facet reads a token list
 // the same way.
 
-const tokenize = (text: string | null | undefined): string[] => [...new Set(String(text ?? "").trim().split(/\s+/).filter(Boolean))];
+const tokenize = (text: string | null | undefined): string[] => [
+	...new Set(
+		String(text ?? "")
+			.trim()
+			.split(/\s+/)
+			.filter(Boolean),
+	),
+];
 
 export { tokenize };

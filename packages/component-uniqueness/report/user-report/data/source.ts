@@ -34,4 +34,4 @@ const spanOf = (absPath, startLine, endLine) => {
 	return { startLine: from, endLine: to, lines, missing: false };
 };
 
-export {  readLines, spanOf  };
+export { readLines, spanOf };

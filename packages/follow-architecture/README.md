@@ -75,12 +75,127 @@ npx follow-architecture --config architecture.yaml --overview reports/architectu
 
 </details>
 
+<details>
+<summary><b>from this repository</b></summary>
+
+```sh
+pnpm --filter @md-code/follow-architecture build
+node packages/follow-architecture/dist/bin/follow-architecture.js --config architecture.yaml --out reports/follow-architecture.md
+node packages/follow-architecture/dist/bin/follow-architecture.js --config architecture.yaml --check      # exit 1 with findings
+node packages/follow-architecture/dist/bin/follow-architecture.js --config architecture.yaml --overview   # repo-root/architecture-overview.html
+```
+
+Run the `bin/` entry, not `dist/main.js`: `main.js` is the plugin module — it exports `main` and has no entry guard, so `node dist/main.js` just exits 0.
+
+A full walk of this monorepo can exhaust Node's default heap, which is why the package's own `scan` script raises it:
+
+```sh
+pnpm --filter @md-code/follow-architecture scan
+```
+
+</details>
+
 As an ESLint rule (flat config):
 
 ```js
 const { flatConfig } = require("@md-code/follow-architecture");
 module.exports = [...flatConfig(require("./architecture.yaml"))];
 ```
+
+## Command line
+
+```sh
+follow-architecture [--config <path>] [--cwd <dir>] [--files <path>]... [--ignore <glob>]...
+                    [--ignore-dir <name>]... [--ext <.ext>]... [--out <path>] [--overview [path]]
+                    [--index <path|off>] [--usage <checker|index>] [--check]
+```
+
+| Flag | Description |
+| --- | --- |
+| `--config <path>` | The architecture file (default `architecture.yaml`). The repo starts where it lives |
+| `--cwd <dir>` | Where the scan begins, and the anchor `--config` is resolved against |
+| `--files <path>` | Check only this file (repeatable). The repo is still walked, so imports resolve across it |
+| `--ignore <glob>` | Skip matching files (repeatable) |
+| `--ignore-dir <name>` | Do not enter this folder (repeatable) |
+| `--ext <.ext>` | Add a source extension (repeatable, on top of the built-in list) |
+| `--out <path>` | Write the text report to this file; without it the report goes to stdout |
+| `--overview [path]` | Write the self-contained HTML overview |
+| `--index <path|off>` | Where the run's index lives, or `off` for a run that neither reads nor writes one. Default `.turbo/md-code/file-index.jsonl` |
+| `--usage <checker|index>` | Who answers `references`: the type checker (default, exact) or an occurrence index (cheaper, approximate) — see below |
+| `--check` | Exit 1 when there is at least one finding |
+| `--help`, `-h` | Print the usage line |
+
+There is no `--roots`: the scan starts at the repo root (or `--cwd`); `--ignore`, `--ignore-dir` and `--ext` narrow what is walked, and `--files` narrows what is checked.
+
+## Index and the source of `references`
+
+A run keeps what it read in one index file (`.turbo/md-code/file-index.jsonl`, or
+`--index <path>`): per file, plain-data facts and the verdicts, so the next run
+reads the files that changed and the answers it already had. `--index off`
+neither reads nor writes it.
+
+The one fact a file cannot answer about itself is `references` — who uses a
+published name is a statement about every other file. It has two sources:
+
+| `--usage` / rule option `usage` | How it is answered | Cost | Exactness |
+| --- | --- | --- | --- |
+| `checker` (default) | the type checker, on one project over the whole repository, once per run (`fa-usage` in the index) | a whole-repo parse: +2 700 project files opened, ~60 s on this repo | what TypeScript says: the declaration a use actually binds to |
+| `index` | identifiers counted in the repo's text (`ts.createScanner`): per name, per file, member positions (`a.foo`) counted apart from value positions | one text pass (≈1 s) and no project opened for it | an approximation: it cannot tell two same-named declarations apart |
+
+Measured on this repository (1 786 files, `--max-old-space-size=2048`):
+
+| | `--index off` | index, `usage: checker` | index, `usage: index` |
+| --- | --- | --- | --- |
+| cold, time | 2:09.9 | 2:02.7–2:08.2 | **1:19.3** |
+| cold, peak RSS | 1 995 608 KB | 2 086 700–2 303 200 KB | 2 385 148 KB |
+| warm, time | — | 9.1–9.3 s | 9.3 s |
+| warm, peak RSS | — | 985–1 014 MB | 1 040 704 KB |
+| findings (lines) | 46 966 | 46 966 (byte-identical report) | 48 790 (+1 824) |
+| index size | — | 208 MB | 254 MB |
+
+`usage: index` is 37 % faster cold but answers differently, and that shows: on
+`packages/**` alone (1 577 files) the same comparison is −40 s, +80 MB, 2.65 % of
+the per-candidate answers differ, and 88 findings change — all in the
+`references` rules, e.g. a `Grid` that no module imports reads as used because
+some other module writes the same name, and `this.updateEnvVariable` is missed
+because a member is counted from its occurrences after a dot. Use it when the
+`references` rules are advisory and a cold run must be quick; keep `checker`
+when a finding about an unused export has to be true.
+
+The same choice exists in the ESLint rule (option `usage`) and in the rule's
+schema, so an editor session and a CLI run can be compared like for like. Editing
+`architecture.yaml` is not watched by the editor: restart the ESLint server
+(`ESLint: Restart ESLint Server`) after changing it.
+
+### The rule reads the index; it never builds it
+
+Before the rule reads or parses anything it asks the index whether this workspace
+can answer right now: the file's record (`fa`), the pieces of other files a code
+entity names (`fa-peers`) and the verdicts of files the run did not revisit
+(`fa-out`) must all be present, current, and recorded by this build of the tool.
+When they are not — a fresh clone, a fresh pull, an edited `architecture.yaml` —
+the rule reports one sentence on the first line,
+
+> the architecture index is not built or is out of date for this workspace; run
+> `pnpm index:warm` — this file is not checked until then
+
+and starts `pnpm index:warm` once in the background for the whole workspace, so
+the next pass is answered from the index. No file is walked, no project is
+opened, nothing is written: the check that used to cost a whole-repo parse inside
+the editor's ESLint server now costs a stat of the index file. Option
+`warmIndex: false` keeps the message but never starts the run. `indexPath: false`
+turns the gate off with the index itself and checks the file in a project of its
+own closure, as the command line does without an index.
+
+## Outputs
+
+| Flag | File | Default |
+| --- | --- | --- |
+| `--out <path>` | Markdown text report | None — the report is printed to stdout |
+| `--overview [path]` | Self-contained HTML page (structure · entities · graph · findings) | `architecture-overview.html`, resolved against the repo root |
+| — | HTML overview from the ESLint rule | `exportPath`, default `reports/architecture-overview.html`; `false` turns it off |
+
+`--check` turns either CLI run into a CI gate: the same findings, but the exit code is 1 when there is at least one.
 
 ## `architecture.yaml`
 
@@ -145,8 +260,8 @@ rules:
 
 The yaml describes **what the code must look like** — it carries no scan scope. Where the tool looks is a tool concern, set separately:
 
-- **CLI** — `--files <glob>` (files to scan; default: the whole tree), `--ext <.ext>` (repeatable, added to the built-in source extensions), `--ignore <glob>` (repeatable, file globs skipped), `--ignore-dir <name>` (repeatable, folders not entered).
-- **ESLint rule options** — `{ config, exts?, ignoreDirs?, ignores?, include?, exportPath? }`: `exts` (added to the built-in source extensions), `ignoreDirs` (folder names not entered, added to the built-in `node_modules`, `.git`, `.vscode-test`, `out`, `dist`, `build`, `coverage`), `ignores` (file globs skipped), `include` (only these globs are checked) and `exportPath` (where the run writes its HTML overview — the same self-contained report `--overview` produces; default `reports/architecture-overview.html`, `false` turns it off). The export file is accumulated across every linted file and written when the run ends, so a plain `eslint <dirs>` run leaves the whole report on disk.
+- **CLI** — `--files <path>` (files to scan; default: the whole tree), `--ext <.ext>` (repeatable, added to the built-in source extensions), `--ignore <glob>` (repeatable, file globs skipped), `--ignore-dir <name>` (repeatable, folders not entered).
+- **ESLint rule options** — `{ config, configs?, exts?, ignoreDirs?, ignores?, include?, exportPath?, similarity? }`: `configs` (tool config paths such as `tailwind.config.js`, read once per run), `exts` (added to the built-in source extensions), `ignoreDirs` (folder names not entered, added to the built-in `node_modules`, `.git`, `.vscode-test`, `out`, `dist`, `build`, `coverage`), `ignores` (file globs skipped), `include` (only these globs are checked), `exportPath` (where the run writes its HTML overview — the same self-contained report `--overview` produces; default `reports/architecture-overview.html`, `false` turns it off) and `warmIndex` (default `true`; `false` never starts the background `pnpm index:warm` a cold workspace asks for). The export file is accumulated across every linted file and written when the run ends, so a plain `eslint <dirs>` run leaves the whole report on disk.
 - The built-in extension list (`.ts`, `.tsx`, `.js`, `.jsx`, `.mts`, `.cts`, `.vue`, `.svelte`) is only a default: `--ext` / `exts` add to it.
 
 ## Placeholders
@@ -261,7 +376,7 @@ entities:
   edges exist, finds the target's entity, and applies that action's `where`.
   A declared action nobody can verify is reported, never silently ignored.
 - `where` is the ONE way to say who/where — the same mechanism rules use
-  for their `where` / `ignore` (`utils/where.js`, imported by both, given the
+  for their `where` / `ignore` (`entities/location/where.ts`, imported by both, given the
   same facts): a list of entities (`{ entity: x }`), nodes (`{ node: y }`) or filters
   (`{ entity: x, same: true }` = same node instance). Paths themselves live in
   `nodes`, so a `where` never restates a folder. The same entry means the same
@@ -342,7 +457,7 @@ Old keys fail with the name to use instead: `except` → `ignore`, `forbid`/`rul
 
 ## The filter engine
 
-Every `infer` / `where`-by filter uses one grammar ([entities/queries.js](entities/queries.js)). A filter is:
+Every `infer` / `where`-by filter uses one grammar ([entities/queries.ts](entities/queries.ts)). A filter is:
 
 - an **object of entries** — AND of all entries;
 - a **list of filters** — AND of all sub-filters;
@@ -541,7 +656,7 @@ verbs from `report/errorTypes/`, so a label can never drift from a sentence.
 | `entities/ast/` | reading code: imports, calls, writes, declarations → **facts** |
 | `entities/kinds.js` | a fact → an **edge** (`{ path, line, piece, entity, fact, what }`) |
 | `entities/tree/` | **where** files may live: `build.js` (nodes → path variants + entity homes), `match.js` (a path → its node, and whether that node is real there), `entries.js` (walking a path, reporting undeclared entries) |
-| `nodes/` | `children.js`, `homes.js` (where an entity lives), `similar.js` |
+| `nodes/` | `children.ts`, `child-entities.ts`, `similar.ts`; the home lookup lives in `entities/location/homes.ts` |
 | `nodes/finally/` | the built-in structure rule, four questions in four files: `required.js` (is this folder an instance of its node?), `queries.js` (does this file match a child's query?), `relations.js` (does this file reach code it may not?), `emit.js` (one finding per decision) |
 | `report/errorTypes/` | **the words**: message, repairs, and the ids the picture uses |
 | `report/user-report/` | the interactive overview: data → JSON → React |
@@ -602,9 +717,9 @@ The UI lives in `report/user-report/`:
 - `data/` — builds the JSON payload (nodes, the access graph, entities, rules, findings)
 - `src/screens/` — Overview, Architecture tree, Graph, Code entities, Rules, Findings
 - `src/components/` — folder-access graph (SVG), tree, before/after cards, entity detail
-- `src/components/code-preview/` — highlighted code panels (highlight.js)
+- `src/highlight.ts` — syntax highlighting for the code panels
 - `src/generate/` — **derives** the docs from the config: `inferToYaml`, allowed/forbidden import lines
-- `build/bundle.js` — reads the build-time bundle from `dist/` (see below); falls back to compiling `src/` with esbuild in a dev workspace
+- `build/bundle.ts` — reads the build-time bundle from `dist/` (see below); falls back to compiling `src/` with esbuild in a dev workspace
 
 Nothing in the report is hardcoded per project — there is no vocabulary about
 specific entities, rules or folders anywhere in the code. Titles come from the
@@ -628,10 +743,48 @@ followed by `prebuild:report`; run the workspace build (`turbo build` / `pnpm -r
 run build`) so `@md-code/sections` (which owns the code-diff board) is compiled
 before packages that bundle its view.
 
+## Scripts
+
+Package scripts (`pnpm --filter @md-code/follow-architecture <script>` from the repo root; each script runs in the package folder):
+
+| Script | Runs |
+| --- | --- |
+| `build` | `clean` → `tsc -p tsconfig.json` → `prebuild:report` (bundles the `--overview` page) |
+| `clean` | Removes `dist/` |
+| `prebuild:report` | `node scripts/build-report-bundle.mjs` |
+| `typecheck` | `tsc -p tsconfig.json --noEmit` |
+| `test` | `vitest run` |
+| `lint` | `eslint .` |
+| `format` | Prettier `--write` over the package's `ts/tsx/js/jsx/css/json` |
+| `format:check` | The same globs with `--check` |
+| `lint:products` | `ESLINT_BIN="$PWD/node_modules/.bin/eslint"; cd ../.. && NODE_OPTIONS=--max-old-space-size=13312 LINT_OVERVIEW=0 "$ESLINT_BIN" --config packages/follow-architecture/eslint.products.config.mjs packages apps` — the whole workspace linted ONCE with uu/eu/cu/fa registered as ESLint rules, findings in the console. Turbo task `lint:products`; the root `pnpm lint` runs it after the per-package lints |
+| `lint:products:overview` | the same run with `LINT_OVERVIEW=1`: the console output is identical, and each product also writes its page under `reports/`. Turbo task `lint:products:overview`; the root `pnpm lint:overview` runs it |
+| `overview` | `node dist/bin/follow-architecture.js --overview architecture-overview.html` — reads the package's own `architecture.yaml`, so it only runs where that file exists (this repo has it at the root) |
+
+Repo-root commands:
+
+| Command | Runs |
+| --- | --- |
+| `pnpm test:packages` | `turbo test --filter=./packages/*` — the test suite of every package |
+| `pnpm check:all` | `turbo run build typecheck lint test format:check` |
+| `pnpm lint` | `turbo run lint` (every package's own ESLint, stylelint and tsc) and then `turbo run lint:products --filter=@md-code/follow-architecture` — the four products as ESLint rules over `packages` and `apps`. Findings go to the console; a finding in either phase exits non-zero |
+| `pnpm typecheck` | `turbo run typecheck` |
+| `pnpm format:check` | Prettier `--check` over `packages/**/*.{ts,tsx,js,jsx,css,json}` |
+| `pnpm lint:overview` | the same two phases with `lint:products:overview` — identical console output, plus `reports/utils-overview.html`, `reports/entities-overview.html`, `reports/component-overview.html` and `reports/architecture-overview.html` |
+
+To run the CLI against a real architecture file, point `--config` at it:
+
+```sh
+node packages/follow-architecture/dist/bin/follow-architecture.js --config architecture.yaml --overview architecture-overview.html
+```
+
+`pnpm lint:overview` (root) does exactly this for all four products.
+
 ## Tests
 
 ```sh
-npx vitest run
+pnpm --filter @md-code/follow-architecture test   # vitest run
+pnpm test:packages                                # every package's suite
 ```
 
 ## License

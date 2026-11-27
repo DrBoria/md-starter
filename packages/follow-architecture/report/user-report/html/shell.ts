@@ -4,8 +4,8 @@
 // into ONE file, so the overview can be written anywhere and opened straight
 // from disk (no server, no network, no sidecar files).
 
-import { getBundle } from "../build/bundle";
-import type { OverviewData } from "../../../entities/overview/data";
+import { getBundle } from "@md-code/follow-architecture/report/user-report/build/bundle.js";
+import type { OverviewData } from "@md-code/follow-architecture/entities/overview/data.js";
 
 const escapeForScript = (text: string): string => String(text).replace(/<\/script/gi, "<\\/script");
 

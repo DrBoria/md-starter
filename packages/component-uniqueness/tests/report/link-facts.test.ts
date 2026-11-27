@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { a11yLinks, frameworkLinks, stylesLinks } from "../../report/user-report/data/links";
-import type { SourceSpan } from "@md-code/report-shared/fact-links";
 
 // ── W1f / W1g / W1h: one ribbon per scored FACT, on its own written range ────
 //
@@ -9,14 +8,25 @@ import type { SourceSpan } from "@md-code/report-shared/fact-links";
 // similarity). A11y: attribute-NAME + its VALUE. Framework: the component usage
 // + one ribbon PER passed prop. All anchored on the raw source spans.
 
-const span = (lines: readonly string[]): SourceSpan => ({ startLine: 1, lines });
-const textAt = (lines: readonly string[], line: number, from?: number, to?: number) => (from === undefined || to === undefined ? "" : lines[line - 1].slice(from, to));
+const span = (lines: readonly string[]): { startLine: number; lines: readonly string[] } => ({ startLine: 1, lines });
+const textAt = (lines: readonly string[], line: number, from?: number, to?: number) =>
+	from === undefined || to === undefined ? "" : lines[line - 1].slice(from, to);
 
 describe("styles split into a name ribbon and a value ribbon", () => {
 	const lines = [`<div style={{ display: "flex" }}>`];
 	const other = [`<div style={{ display: "grid" }}>`];
 	const model = {
-		rows: [{ tag: "div", prop: "display", name: "display", left: { name: "display: flex", value: "flex" }, right: { name: "display: grid", value: "grid" }, shared: true, same: false }],
+		rows: [
+			{
+				tag: "div",
+				prop: "display",
+				name: "display",
+				left: { name: "display: flex", value: "flex" },
+				right: { name: "display: grid", value: "grid" },
+				shared: true,
+				same: false,
+			},
+		],
 	};
 	const links = stylesLinks(model, span(lines), span(other)) as any[];
 
@@ -36,11 +46,23 @@ describe("styles split into a name ribbon and a value ribbon", () => {
 
 	it("a partial value prints its own percent (never borrowed by the name)", () => {
 		const partial = {
-			rows: [{ tag: "div", prop: "border", name: "border", left: { name: "border: 1px solid red", value: "1px solid red" }, right: { name: "border: 1px solid blue", value: "1px solid blue" }, shared: true, same: false }],
+			rows: [
+				{
+					tag: "div",
+					prop: "border",
+					name: "border",
+					left: { name: "border: 1px solid red", value: "1px solid red" },
+					right: { name: "border: 1px solid blue", value: "1px solid blue" },
+					shared: true,
+					same: false,
+				},
+			],
 		};
 		const source = [`<div style={{ border: "1px solid red" }}>`];
 		const twin = [`<div style={{ border: "1px solid blue" }}>`];
-		const value = (stylesLinks(partial, span(source), span(twin)) as any[]).find((link) => link.connectionId === "same:styles-value:div:border");
+		const value = (stylesLinks(partial, span(source), span(twin)) as any[]).find(
+			(link) => link.connectionId === "same:styles-value:div:border",
+		);
 		expect(value.label).toMatch(/^style value · \d+%$/);
 		expect(value.label).not.toBe("style value · 100%");
 	});

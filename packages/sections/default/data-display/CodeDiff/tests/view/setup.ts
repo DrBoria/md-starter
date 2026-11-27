@@ -61,7 +61,17 @@ if (typeof Element !== "undefined") {
 			width = 1200;
 			height = 1000;
 		}
-		return { top, left, right: left + width, bottom: top + height, width, height, x: left, y: top, toJSON: () => ({}) } as DOMRect;
+		return {
+			top,
+			left,
+			right: left + width,
+			bottom: top + height,
+			width,
+			height,
+			x: left,
+			y: top,
+			toJSON: () => ({}),
+		} as DOMRect;
 	};
 }
 

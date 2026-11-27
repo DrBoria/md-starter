@@ -27,7 +27,8 @@ const loadAll = () => {
 const ALL = loadAll();
 // Names repeat across frameworks (BaseStore is both a MobX class and an MST
 // model; ApiStore is both MST and a class). Select by framework when needed.
-const byName = (name, framework) => ALL.find((e) => e.name === name && (framework === undefined || e.framework === framework));
+const byName = (name, framework) =>
+	ALL.find((e) => e.name === name && (framework === undefined || e.framework === framework));
 const mst = (name) => byName(name, "mst");
 const apollo = (name) => byName(name, "apollo");
 const inh = (x, y, fx, fy) => matchSignals(byName(x, fx), byName(y, fy), { entities: ALL }).inheritance;
@@ -84,7 +85,11 @@ describe("A/B/C — partial method reuse + extended class", () => {
 	});
 
 	it("C's own methods are the 3 additions, A's 5 are inherited (not redeclared)", () => {
-		expect(byName("ServiceC").methods.map((m) => m.name).sort()).toEqual(["archive", "publish", "restore"]);
+		expect(
+			byName("ServiceC")
+				.methods.map((m) => m.name)
+				.sort(),
+		).toEqual(["archive", "publish", "restore"]);
 		expect(byName("ServiceA").methods).toHaveLength(5);
 	});
 
@@ -113,7 +118,9 @@ describe("MST composition — types.compose is heritage", () => {
 
 	it("base models keep their own actions as methods", () => {
 		expect(mst("BaseStore").methods.map((m) => m.name)).toEqual(expect.arrayContaining(["setLoading", "setError"]));
-		expect(mst("PaginationStore").methods.map((m) => m.name)).toEqual(expect.arrayContaining(["nextPage", "previousPage"]));
+		expect(mst("PaginationStore").methods.map((m) => m.name)).toEqual(
+			expect.arrayContaining(["nextPage", "previousPage"]),
+		);
 	});
 });
 
@@ -185,15 +192,27 @@ describe("Apollo fragment composition — spreads are heritage", () => {
 	});
 
 	it("own fields are the literal selections (not the spread's)", () => {
-		expect(apollo("BaseUser").properties.map((p) => p.name).sort()).toEqual(["email", "id", "name"]);
-		expect(apollo("AdminUser").properties.map((p) => p.name).sort()).toEqual(["createdAt", "role"]);
+		expect(
+			apollo("BaseUser")
+				.properties.map((p) => p.name)
+				.sort(),
+		).toEqual(["email", "id", "name"]);
+		expect(
+			apollo("AdminUser")
+				.properties.map((p) => p.name)
+				.sort(),
+		).toEqual(["createdAt", "role"]);
 	});
 });
 
 describe("Keystone list-config factories — shared field sets", () => {
 	it("the shared field groups are extracted as objects", () => {
-		expect(byName("baseFields").properties.map((p) => p.name)).toEqual(expect.arrayContaining(["title", "slug", "createdAt", "updatedAt"]));
-		expect(byName("publishFields").properties.map((p) => p.name)).toEqual(expect.arrayContaining(["published", "publishedAt"]));
+		expect(byName("baseFields").properties.map((p) => p.name)).toEqual(
+			expect.arrayContaining(["title", "slug", "createdAt", "updatedAt"]),
+		);
+		expect(byName("publishFields").properties.map((p) => p.name)).toEqual(
+			expect.arrayContaining(["published", "publishedAt"]),
+		);
 	});
 
 	it("the factory field groups overlap heavily (Post/News share base+publish+author)", () => {

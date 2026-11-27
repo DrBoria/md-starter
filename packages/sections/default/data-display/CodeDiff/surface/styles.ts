@@ -11,7 +11,17 @@ export const Layer = styled.svg<{ $zSurface: number }>`
 	z-index: ${({ $zSurface }) => $zSurface};
 	overflow: hidden;
 	pointer-events: none;
-	& [data-ribbon] { cursor: pointer; }
-	& [data-ribbon] path { pointer-events: auto; }
-	& text { pointer-events: auto; cursor: default; }
+
+	& [data-ribbon] {
+		cursor: pointer;
+	}
+
+	& [data-ribbon] path {
+		pointer-events: auto;
+	}
+
+	& text {
+		pointer-events: auto;
+		cursor: default;
+	}
 `;

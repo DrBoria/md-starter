@@ -9,18 +9,31 @@
 // A `require`/`import()` sits INSIDE a function, so its `piece` says which
 // code depends on the module; a statement is the file's own, `piece` is null.
 
-import { Node, type SourceFile, type ImportDeclaration, type ImportEqualsDeclaration, type CallExpression } from "ts-morph";
+import {
+	Node,
+	type SourceFile,
+	type ImportDeclaration,
+	type ImportEqualsDeclaration,
+	type CallExpression,
+} from "ts-morph";
 import { SK, startLine, nodeText } from "./tree";
 import { enclosingPiece } from "./properties";
 import { heritageOf } from "./heritage";
-import { resolveImport } from "../../utils/imports";
+import { resolveImport } from "@md-code/follow-architecture/utils/imports.js";
 import type { ResolveCtx } from "./file-exports";
-import type { ImportFact } from "../facts";
+import type { ImportFact } from "@md-code/follow-architecture/entities/facts.js";
 
 const statementImport = (imp: ImportDeclaration, ctx: ResolveCtx): ImportFact => {
 	const source = imp.getModuleSpecifierValue();
 	// Named imports carry the LOCAL binding name (`b as c` → "c").
-	const entry: ImportFact = { form: "statement", source, typeOnly: imp.isTypeOnly(), named: imp.getNamedImports().map((el) => el.getAliasNode()?.getText() ?? el.getName()), line: startLine(imp), piece: null };
+	const entry: ImportFact = {
+		form: "statement",
+		source,
+		typeOnly: imp.isTypeOnly(),
+		named: imp.getNamedImports().map((el) => el.getAliasNode()?.getText() ?? el.getName()),
+		line: startLine(imp),
+		piece: null,
+	};
 	const def = imp.getDefaultImport();
 	if (def) entry.defaultName = def.getText();
 	const ns = imp.getNamespaceImport();
@@ -39,7 +52,14 @@ const callImport = (call: CallExpression, ctx: ResolveCtx): ImportFact | null =>
 	if (!isRequire && !isDynamic) return null;
 	const arg = call.getArguments()[0];
 	if (!arg || arg.getKind() !== SK.StringLiteral) return null;
-	const entry: ImportFact = { form: isDynamic ? "dynamic" : "require", source: nodeText(arg) || null, typeOnly: false, named: [], line: call.getStartLineNumber(), piece: enclosingPiece(call) };
+	const entry: ImportFact = {
+		form: isDynamic ? "dynamic" : "require",
+		source: nodeText(arg) || null,
+		typeOnly: false,
+		named: [],
+		line: call.getStartLineNumber(),
+		piece: enclosingPiece(call),
+	};
 	entry.resolved = resolveImport(call.getSourceFile(), entry.source ?? "", ctx);
 
 	return entry;

@@ -120,4 +120,4 @@ const declarationOf = ({ left, right }) => {
 	return { kind: "declaration", end, parts, labels };
 };
 
-export {  declarationOf, labelsOf, endOf, isDeclaration  };
+export { declarationOf, labelsOf, endOf, isDeclaration };

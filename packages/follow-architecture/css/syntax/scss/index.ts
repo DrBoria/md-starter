@@ -11,8 +11,12 @@
 
 import * as postcssScss from "postcss-scss";
 import type { Root, Declaration, AtRule } from "postcss";
-import { documentFacts, type DocumentFacts, type DocumentOptions } from "../styled/document";
-import type { Located } from "../../../entities/facts";
+import {
+	documentFacts,
+	type DocumentFacts,
+	type DocumentOptions,
+} from "@md-code/follow-architecture/css/syntax/styled/document.js";
+import type { Located } from "@md-code/follow-architecture/entities/facts.js";
 
 const id = "scss";
 const exts = [".scss", ".sass"];
@@ -61,7 +65,10 @@ const valueVars = (facts: DocumentFacts): string[] =>
 type ScssMixin = ReturnType<typeof mixinsOf>[number];
 
 // The SCSS fact set: the shared document facts plus what only this syntax has.
-const facts = (text: string, options: DocumentOptions = {}): DocumentFacts & { variables: ScssVariable[]; mixins: ScssMixin[] } => {
+const facts = (
+	text: string,
+	options: DocumentOptions = {},
+): DocumentFacts & { variables: ScssVariable[]; mixins: ScssMixin[] } => {
 	const base = documentFacts(text, { ...options, parse, syntax: id, variableNameOf: variableName });
 	const root = parse(text);
 

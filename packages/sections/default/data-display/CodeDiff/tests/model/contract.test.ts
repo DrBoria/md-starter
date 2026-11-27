@@ -22,33 +22,71 @@ const columns: RibbonColumnBox[] = [
 	{ id: "0", box: { top: 0, bottom: 1000, left: 0, right: 100 } },
 	{ id: "1", box: { top: 0, bottom: 1000, left: 200, right: 300 } },
 ];
-const lookupOf = (pos: Record<string, Record<string, number>>): AnchorLookup => (column, id) => {
-	const row = pos[column]?.[id];
-	return row === undefined ? null : box(row * ROW, column === "0" ? 0 : 200, column === "0" ? 100 : 300);
+const lookupOf =
+	(pos: Record<string, Record<string, number>>): AnchorLookup =>
+	(column, id) => {
+		const row = pos[column]?.[id];
+		return row === undefined ? null : box(row * ROW, column === "0" ? 0 : 200, column === "0" ? 100 : 300);
+	};
+const chain: Ribbon = {
+	id: "c",
+	tone: "duplicate",
+	ends: [
+		{ column: "0", rows: ["1"] },
+		{ column: "1", rows: ["1"] },
+	],
 };
-const chain: Ribbon = { id: "c", tone: "duplicate", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: ["1"] }] };
 const two = lookupOf({ "0": { "1": 0 }, "1": { "1": 0 } });
 const measure = (ribbon: Ribbon, lookup: AnchorLookup, shift = 0) =>
 	measureRibbon({ ribbon, columns, lookup, rowHeight: ROW, shift });
 
-const xsOf = (path: string): number[] => path.split(/[MCZL]\s*/).flatMap((piece) => {
-	const parts = piece.trim().split(/[\s,]+/).map(Number).filter((n) => Number.isFinite(n));
-	const out: number[] = [];
-	for (let i = 0; i + 1 < parts.length; i += 2) out.push(parts[i] ?? 0);
-	return out;
-});
-const ysOf = (path: string): number[] => path.split(/[MCZL]\s*/).flatMap((piece) => {
-	const parts = piece.trim().split(/[\s,]+/).map(Number).filter((n) => Number.isFinite(n));
-	const out: number[] = [];
-	for (let i = 0; i + 1 < parts.length; i += 2) out.push(parts[i + 1] ?? 0);
-	return out;
-});
+const xsOf = (path: string): number[] =>
+	path.split(/[MCZL]\s*/).flatMap((piece) => {
+		const parts = piece
+			.trim()
+			.split(/[\s,]+/)
+			.map(Number)
+			.filter((n) => Number.isFinite(n));
+		const out: number[] = [];
+		for (let i = 0; i + 1 < parts.length; i += 2) out.push(parts[i] ?? 0);
+		return out;
+	});
+const ysOf = (path: string): number[] =>
+	path.split(/[MCZL]\s*/).flatMap((piece) => {
+		const parts = piece
+			.trim()
+			.split(/[\s,]+/)
+			.map(Number)
+			.filter((n) => Number.isFinite(n));
+		const out: number[] = [];
+		for (let i = 0; i + 1 < parts.length; i += 2) out.push(parts[i + 1] ?? 0);
+		return out;
+	});
 
 const color = { fill: "rgba(1,2,3,0.2)", hot: "rgba(1,2,3,0.4)" };
-const tone: ToneApi = { toneOf: () => "duplicate", colorOfKey: () => color, fillOf: () => color.fill, hotOf: () => color.hot };
-const cols: Column[] = [{ id: "0", rows: [{ id: "1", text: "a" }] }, { id: "1", rows: [{ id: "1", text: "a" }] }];
+const tone: ToneApi = {
+	toneOf: () => "duplicate",
+	colorOfKey: () => color,
+	fillOf: () => color.fill,
+	hotOf: () => color.hot,
+};
+const cols: Column[] = [
+	{ id: "0", rows: [{ id: "1", text: "a" }] },
+	{ id: "1", rows: [{ id: "1", text: "a" }] },
+];
 const ctxOf = (over: Partial<RibbonContext>): RibbonContext => ({
-	ribbons: [chain], columns: cols, columnBoxes: columns, lookup: two, rowBoxes: [box(0, 0, 100), box(0, 200, 300)], rowHeight: ROW, tone, hotRibbon: null, hotBlock: null, hotRows: new Set<string>(), foldsOf: () => [], ...over,
+	ribbons: [chain],
+	columns: cols,
+	columnBoxes: columns,
+	lookup: two,
+	rowBoxes: [box(0, 0, 100), box(0, 200, 300)],
+	rowHeight: ROW,
+	tone,
+	hotRibbon: null,
+	hotBlock: null,
+	hotRows: new Set<string>(),
+	foldsOf: () => [],
+	...over,
 });
 
 describe("the ribbon is ONE entity", () => {

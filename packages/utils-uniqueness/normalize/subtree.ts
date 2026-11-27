@@ -17,4 +17,4 @@ const signatureOf = (tree) => {
 	return `${tree.kind}:${tree.label ?? ""}[${kids}]`;
 };
 
-export {  signatureOf  };
+export { signatureOf };

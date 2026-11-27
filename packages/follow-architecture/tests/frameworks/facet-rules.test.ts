@@ -25,11 +25,24 @@ describe("facets — rules read them like any other fact", () => {
 	it("a code entity can be defined on how much a component drills", () => {
 		const entities = {
 			drillingComponent: { infer: [{ framework: { forwarded: { length: { gt: 3 } } } }] },
-			leafComponent: { infer: [{ framework: { component: { equals: true } } }, { framework: { forwarded: { length: { equals: 0 } } } }] },
+			leafComponent: {
+				infer: [
+					{ framework: { component: { equals: true } } },
+					{ framework: { forwarded: { length: { equals: 0 } } } },
+				],
+			},
 		};
 
 		const candidates = [
-			fn("Panel", { framework: { id: "react", component: true, props: ["a", "b", "c", "d", "e"], forwarded: ["a", "b", "c", "d"], jsx: [] } }),
+			fn("Panel", {
+				framework: {
+					id: "react",
+					component: true,
+					props: ["a", "b", "c", "d", "e"],
+					forwarded: ["a", "b", "c", "d"],
+					jsx: [],
+				},
+			}),
 			fn("Chip", { framework: { id: "react", component: true, props: ["label"], forwarded: [], jsx: [] } }),
 		];
 
@@ -42,14 +55,22 @@ describe("facets — rules read them like any other fact", () => {
 
 	it("a code entity can be defined on style literals and on the design-system variables", () => {
 		const entities = {
-			hardcodedStyle: { infer: [{ css: { templates: { any: { declarations: { any: { literals: { length: { gt: 0 } } } } } } } }] },
-			themedStyle: { infer: [{ css: { templates: { any: { declarations: { any: { vars: { length: { gt: 0 } } } } } } } }] },
+			hardcodedStyle: {
+				infer: [{ css: { templates: { any: { declarations: { any: { literals: { length: { gt: 0 } } } } } } } }],
+			},
+			themedStyle: {
+				infer: [{ css: { templates: { any: { declarations: { any: { vars: { length: { gt: 0 } } } } } } } }],
+			},
 		};
 
 		const literals = { kind: "number", raw: "4px" };
 		const candidates = [
-			fn("Box", { css: { templates: [{ declarations: [{ prop: "padding", literals: [literals], vars: [], exprs: [] }] }] } }),
-			fn("Panel", { css: { templates: [{ declarations: [{ prop: "padding", literals: [], vars: ["--gap"], exprs: [] }] }] } }),
+			fn("Box", {
+				css: { templates: [{ declarations: [{ prop: "padding", literals: [literals], vars: [], exprs: [] }] }] },
+			}),
+			fn("Panel", {
+				css: { templates: [{ declarations: [{ prop: "padding", literals: [], vars: ["--gap"], exprs: [] }] }] },
+			}),
 		];
 
 		const out = classify(entities, candidates);
@@ -60,10 +81,18 @@ describe("facets — rules read them like any other fact", () => {
 
 	it("a framework entity and a kind gate can be combined in one piece", () => {
 		const entities = {
-			componentForwardingWhole: { infer: [{ kind: { own: { is: { equals: "ArrowFunction" } } } }, { framework: { forwarded: { any: { equals: "props" } } } }] },
+			componentForwardingWhole: {
+				infer: [
+					{ kind: { own: { is: { equals: "ArrowFunction" } } } },
+					{ framework: { forwarded: { any: { equals: "props" } } } },
+				],
+			},
 		};
 
-		const candidates = [fn("Wrapper", { framework: { id: "react", component: true, props: ["props"], forwarded: ["props"], jsx: [] } }), fn("Sum")];
+		const candidates = [
+			fn("Wrapper", { framework: { id: "react", component: true, props: ["props"], forwarded: ["props"], jsx: [] } }),
+			fn("Sum"),
+		];
 
 		const out = classify(entities, candidates);
 

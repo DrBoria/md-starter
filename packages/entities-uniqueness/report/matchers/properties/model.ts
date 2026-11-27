@@ -7,9 +7,9 @@
 // shared row (and `same` when the canonical type agrees too), a name on one side
 // only is a surplus row. This is the whole comparison material the board draws.
 
-import { score } from "../../../matcher/properties";
-import { typesAgree } from "../../../matcher/type-key";
-import { ignoredOf } from "../effective";
+import { score } from "@md-code/entities-uniqueness/matcher/properties.js";
+import { typesAgree } from "@md-code/entities-uniqueness/matcher/type-key.js";
+import { ignoredOf } from "@md-code/entities-uniqueness/report/matchers/effective.js";
 
 const byName = (props) => {
 	const map = new Map();
@@ -40,8 +40,24 @@ const build = (left, right, opts = {}) => {
 
 		return {
 			name,
-			left: a ? { name, type: a.type ?? "", readonly: !!a.readonly, optional: !!a.optional, ...(a.line ? { line: a.line } : {}) } : null,
-			right: b ? { name, type: b.type ?? "", readonly: !!b.readonly, optional: !!b.optional, ...(b.line ? { line: b.line } : {}) } : null,
+			left: a
+				? {
+						name,
+						type: a.type ?? "",
+						readonly: !!a.readonly,
+						optional: !!a.optional,
+						...(a.line ? { line: a.line } : {}),
+					}
+				: null,
+			right: b
+				? {
+						name,
+						type: b.type ?? "",
+						readonly: !!b.readonly,
+						optional: !!b.optional,
+						...(b.line ? { line: b.line } : {}),
+					}
+				: null,
 			shared,
 			same: shared && sameType,
 		};
@@ -64,4 +80,4 @@ const build = (left, right, opts = {}) => {
 	};
 };
 
-export {  build  };
+export { build };

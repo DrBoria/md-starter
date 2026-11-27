@@ -5,26 +5,42 @@
 // `graph-screen/`; this screen is the state and the navigation.
 
 import React, { useMemo, useState } from "react";
-import { Badge, Title } from "../components/ui";
-import { EntityDetail } from "../components/EntityDetail";
-import { kindColors } from "../theme";
-import { nodeLabel, plural } from "../utils/format";
-import { edgeKinds, edgeKindCounts, edgesOfKind } from "../utils/edges";
-import { navigate } from "../utils/router";
+import { Badge, Title } from "@md-code/follow-architecture/report/user-report/src/components/ui.js";
+import { EntityDetail } from "@md-code/follow-architecture/report/user-report/src/components/EntityDetail.js";
+import { kindColors } from "@md-code/follow-architecture/report/user-report/src/theme.js";
+import { nodeLabel, plural } from "@md-code/follow-architecture/report/user-report/src/utils/format.js";
+import {
+	edgeKinds,
+	edgeKindCounts,
+	edgesOfKind,
+} from "@md-code/follow-architecture/report/user-report/src/utils/edges.js";
+import { navigate } from "@md-code/follow-architecture/report/user-report/src/utils/router.js";
 import { Layout, Cell, Dash, DashHead } from "./graph-screen/styles";
 import { EntityListPane, HomesPane, GraphPane } from "./graph-screen/panes";
 import type { ScreenProps } from "./contract";
-import type { EntitySummary } from "../../../../entities/overview/summaries";
-import type { AccessEdge } from "../../../../entities/overview/graph";
+import type { EntitySummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import type { AccessEdge } from "@md-code/follow-architecture/entities/overview/graph.js";
 
 // The selection the URL names: the entity (or the first), the kind filter, the focus.
-const selectionOf = (params: ScreenProps["params"], entities: readonly EntitySummary[]): { entitySlug: string | null; entity: EntitySummary | null; kind: string; focus: string | null } => {
+const selectionOf = (
+	params: ScreenProps["params"],
+	entities: readonly EntitySummary[],
+): { entitySlug: string | null; entity: EntitySummary | null; kind: string; focus: string | null } => {
 	const entitySlug = params.entity ?? entities[0]?.slug ?? null;
-	return { entitySlug, entity: entities.find((r) => r.slug === entitySlug) ?? null, kind: params.kind ?? "all", focus: params.focus ?? null };
+	return {
+		entitySlug,
+		entity: entities.find((r) => r.slug === entitySlug) ?? null,
+		kind: params.kind ?? "all",
+		focus: params.focus ?? null,
+	};
 };
 
 // The graph route params: only the non-default values travel in the hash.
-const graphParams = (ask: { entitySlug: string | null; kind: string; focus: string | null }): Record<string, string> => {
+const graphParams = (ask: {
+	entitySlug: string | null;
+	kind: string;
+	focus: string | null;
+}): Record<string, string> => {
 	const params: Record<string, string> = {};
 	if (ask.entitySlug) params.entity = ask.entitySlug;
 	if (ask.kind !== "all") params.kind = ask.kind;
@@ -41,7 +57,12 @@ const entityEdgesOf = (all: readonly AccessEdge[], entity: EntitySummary | null)
 
 // The boxes involved in the entity's picture (the entity plus its arrow ends), or
 // every entity box when "show all" is on.
-const entityNodesOf = (all: readonly { slug: string }[], entity: EntitySummary | null, edges: readonly AccessEdge[], showAll: boolean): { slug: string }[] => {
+const entityNodesOf = (
+	all: readonly { slug: string }[],
+	entity: EntitySummary | null,
+	edges: readonly AccessEdge[],
+	showAll: boolean,
+): { slug: string }[] => {
 	if (!entity || showAll) return [...all];
 	const involved = new Set([entity.slug, ...edges.flatMap((e) => [e.from, e.to])]);
 	return all.filter((n) => involved.has(n.slug));
@@ -56,12 +77,13 @@ export const GraphScreen = ({ data, params }: ScreenProps): React.JSX.Element =>
 
 	const colors = useMemo(() => kindColors(access.kinds), [access.kinds]);
 	const entityEdges = useMemo(() => entityEdgesOf(access.entityEdges ?? [], entity), [access.entityEdges, entity]);
-	const entityGraphNodes = useMemo(() => entityNodesOf(access.entityNodes ?? [], entity, entityEdges, showAll), [access.entityNodes, entity, entityEdges, showAll]);
+	const entityGraphNodes = useMemo(
+		() => entityNodesOf(access.entityNodes ?? [], entity, entityEdges, showAll),
+		[access.entityNodes, entity, entityEdges, showAll],
+	);
 	const edges = useMemo(() => edgesOfKind(entityEdges, kind), [entityEdges, kind]);
 	const kinds = useMemo(() => edgeKinds(entityEdges), [entityEdges]);
-	const mentions = useMemo(() => (entity ? access.mentions?.[entity.slug] ?? [] : []), [access.mentions, entity]);
 	const counts = useMemo(() => edgeKindCounts(entityEdges), [entityEdges]);
-	const unplaceableCount = useMemo(() => access.unplaceable.filter((u) => !entity || u.targetEntity === entity.slug).length, [access.unplaceable, entity]);
 
 	const setEntity = (slug: string): void => navigate("graph", { entity: slug });
 	const setKind = (k: string): void => navigate("graph", graphParams({ entitySlug, kind: k, focus }));
@@ -76,7 +98,6 @@ export const GraphScreen = ({ data, params }: ScreenProps): React.JSX.Element =>
 				</Cell>
 				<Cell>
 					<GraphPane
-						entity={entity}
 						entityEdges={entityEdges}
 						edges={edges}
 						entityGraphNodes={entityGraphNodes}
@@ -86,8 +107,6 @@ export const GraphScreen = ({ data, params }: ScreenProps): React.JSX.Element =>
 						colors={colors}
 						focus={focus}
 						showAll={showAll}
-						mentions={mentions}
-						unplaceableCount={unplaceableCount}
 						onKind={setKind}
 						onFocus={setFocus}
 						onShowAll={() => setShowAll((v) => !v)}
@@ -102,7 +121,15 @@ export const GraphScreen = ({ data, params }: ScreenProps): React.JSX.Element =>
 
 // A DASHBOARD, not a rail: the entity's own answers sit under the two main panes
 // and flow across the full width.
-const EntityDash = ({ entity, nodes, graph }: { entity: EntitySummary; nodes: ScreenProps["data"]["nodes"]; graph: ScreenProps["data"]["access"] }): React.JSX.Element => (
+const EntityDash = ({
+	entity,
+	nodes,
+	graph,
+}: {
+	entity: EntitySummary;
+	nodes: ScreenProps["data"]["nodes"];
+	graph: ScreenProps["data"]["access"];
+}): React.JSX.Element => (
 	<Dash>
 		<DashHead>
 			<Title>{entity.name}</Title>

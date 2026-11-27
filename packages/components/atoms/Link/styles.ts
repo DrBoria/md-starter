@@ -9,8 +9,8 @@ import Link from "next/link";
  * dotted bottom rule at rest that turns solid on hover.
  */
 const dottedRule = css`
-  border-bottom: ${({ theme }) => theme.border.size} dotted
-    color-mix(in srgb, ${({ theme }) => theme.colors.sectionContent} 25%, transparent);
+	border-bottom: ${({ theme }) => theme.border.size} dotted
+		color-mix(in srgb, ${({ theme }) => theme.colors.sectionContent} 25%, transparent);
 `;
 
 /**
@@ -23,21 +23,21 @@ const dottedRule = css`
  * omitted rather than hardcoded.
  */
 export const LinkStyled = styled(Link)`
-  color: ${({ theme }) => theme.colors.sectionContent};
-  font-family: ${({ theme }) => theme.font.family.text};
-  font-weight: ${({ theme }) => theme.font.weight.text};
-  text-decoration: none;
-  ${dottedRule}
-  border-radius: ${({ theme }) => theme.border.radius};
-  transition:
-    color ${({ theme }) => theme.animation.speed.fast} ${({ theme }) => theme.animation.easing.standard},
-    border-color ${({ theme }) => theme.animation.speed.fast} ${({ theme }) => theme.animation.easing.standard};
+	color: ${({ theme }) => theme.colors.sectionContent};
+	font-family: ${({ theme }) => theme.font.family.text};
+	font-weight: ${({ theme }) => theme.font.weight.text};
+	text-decoration: none;
+	${dottedRule}
+	border-radius: ${({ theme }) => theme.border.radius};
+	transition:
+		color ${({ theme }) => theme.animation.speed.fast} ${({ theme }) => theme.animation.easing.standard},
+		border-color ${({ theme }) => theme.animation.speed.fast} ${({ theme }) => theme.animation.easing.standard};
 
-  &:hover {
-    color: ${({ theme }) => theme.colors.highlighted};
-    border-bottom-style: solid;
-    text-shadow: ${({ theme }) => theme.shadows.content};
-  }
+	&:hover {
+		color: ${({ theme }) => theme.colors.highlighted};
+		border-bottom-style: solid;
+		text-shadow: ${({ theme }) => theme.shadows.content};
+	}
 `;
 
 /**
@@ -46,14 +46,14 @@ export const LinkStyled = styled(Link)`
  * size the form controls use.
  */
 export const LinkInForm = styled(Link)`
-  color: ${({ theme }) => theme.colors.sectionContent};
-  font-family: ${({ theme }) => theme.font.family.text};
-  font-weight: ${({ theme }) => theme.font.weight.text};
-  font-size: ${({ theme }) => theme.font.sizes.small};
-  text-decoration: none;
+	color: ${({ theme }) => theme.colors.sectionContent};
+	font-family: ${({ theme }) => theme.font.family.text};
+	font-weight: ${({ theme }) => theme.font.weight.text};
+	font-size: ${({ theme }) => theme.font.sizes.small};
+	text-decoration: none;
 
-  &:hover {
-    color: ${({ theme }) => theme.colors.highlighted};
-    text-decoration: underline;
-  }
+	&:hover {
+		color: ${({ theme }) => theme.colors.highlighted};
+		text-decoration: underline;
+	}
 `;

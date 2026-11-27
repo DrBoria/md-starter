@@ -16,11 +16,17 @@ const matchFramework = (candidate, canon) => {
 	for (const a of candUsages) {
 		let found = -1;
 		for (let j = cursor; j < canonUsages.length; j += 1) {
-			if (!used.has(j) && canonUsages[j].name === a.name) { found = j; break; }
+			if (!used.has(j) && canonUsages[j].name === a.name) {
+				found = j;
+				break;
+			}
 		}
 		if (found === -1) {
 			for (let j = 0; j < cursor; j += 1) {
-				if (!used.has(j) && canonUsages[j].name === a.name) { found = j; break; }
+				if (!used.has(j) && canonUsages[j].name === a.name) {
+					found = j;
+					break;
+				}
 			}
 		}
 		if (found >= 0) {
@@ -46,7 +52,14 @@ const matchFramework = (candidate, canon) => {
 		const uni = new Set([...a, ...b]).size;
 		propSame += inter;
 		propTotal += uni;
-		details.push({ name: pair.left.name, leftLine: pair.left.line, rightLine: pair.right.line, sharedProps: [...a].filter((p) => b.has(p)).sort(), leftProps: [...a].sort(), rightProps: [...b].sort() });
+		details.push({
+			name: pair.left.name,
+			leftLine: pair.left.line,
+			rightLine: pair.right.line,
+			sharedProps: [...a].filter((p) => b.has(p)).sort(),
+			leftProps: [...a].sort(),
+			rightProps: [...b].sort(),
+		});
 	}
 	const propSim = propTotal === 0 ? 0 : propSame / propTotal;
 

@@ -5,7 +5,7 @@
 // the sentence, the sentence from the vocabulary, and the place it points at.
 
 import { PHRASES, fill } from "./vocabulary/phrases";
-import { ACTION } from "../constants";
+import { ACTION } from "@md-code/component-uniqueness/constants.js";
 
 const useCanonical = (left, right) => ({
 	action: ACTION.UseCanonical,
@@ -27,4 +27,4 @@ const replaceRawHtml = (tag, right) => ({
 
 const none = () => ({ action: ACTION.None, text: PHRASES.fixKeep, target: null });
 
-export {  useCanonical, extractComponent, replaceRawHtml, none  };
+export { useCanonical, extractComponent, replaceRawHtml, none };

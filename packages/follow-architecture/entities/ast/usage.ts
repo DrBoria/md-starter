@@ -5,10 +5,10 @@
 // asked once per named candidate and only where the answer can change a verdict:
 // a name nothing outside its file mentions is a name nobody needs.
 
-import { notice } from "../../report/notices";
+import { notice } from "@md-code/follow-architecture/report/notices.js";
 import type { Node, SourceFile } from "ts-morph";
 import type { LooseNode } from "./loose";
-import type { ReferencesFact } from "../facts";
+import type { ReferencesFact } from "@md-code/follow-architecture/entities/facts.js";
 
 const countReferences = (node: LooseNode, sf: SourceFile, relOf: (p: string) => string): ReferencesFact | null => {
 	if (typeof node.findReferencesAsNodes !== "function") return null;
@@ -82,10 +82,10 @@ const usageFact = (
 	{ exported, relOf = (p: string) => p }: { exported: boolean; relOf?: (p: string) => string },
 ): { references: ReferencesFact | null; implementations: number | null } => {
 	const named = typeof node.getName === "function" ? node.getName() : null;
-
 	return {
 		references: named && exported ? countReferences(node, sf, relOf) : null,
-		implementations: named && exported && node.getKindName() === "InterfaceDeclaration" ? countImplementations(node) : null,
+		implementations:
+			named && exported && node.getKindName() === "InterfaceDeclaration" ? countImplementations(node) : null,
 	};
 };
 

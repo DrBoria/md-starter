@@ -18,7 +18,13 @@ describe("test-file exclusion (default)", () => {
 			const rel = path.relative(pluginDir, abs).split(path.sep).join("/");
 			return require("../dist/config.js").isIgnored(rel, [], config.exclude);
 		};
-		const { files } = main.collectFiles(["tests/NOT_duplicates/testfiles"], pluginDir, shouldSkip, config.exts, config.ignoreDirs);
+		const { files } = main.collectFiles(
+			["tests/NOT_duplicates/testfiles"],
+			pluginDir,
+			shouldSkip,
+			config.exts,
+			config.ignoreDirs,
+		);
 
 		const rels = files.map((f: any) => f.rel);
 		expect(rels).toContain("tests/NOT_duplicates/testfiles/prod.ts");
@@ -39,7 +45,13 @@ describe("test-file exclusion (default)", () => {
 			const rel = path.relative(pluginDir, abs).split(path.sep).join("/");
 			return require("../dist/config.js").isIgnored(rel, [], config.exclude);
 		};
-		const { files } = main.collectFiles(["tests/NOT_duplicates/testfiles"], pluginDir, shouldSkip, config.exts, config.ignoreDirs);
+		const { files } = main.collectFiles(
+			["tests/NOT_duplicates/testfiles"],
+			pluginDir,
+			shouldSkip,
+			config.exts,
+			config.ignoreDirs,
+		);
 
 		const rels = files.map((f: any) => f.rel);
 		expect(rels).toContain("tests/NOT_duplicates/testfiles/prod.ts");
@@ -58,7 +70,13 @@ describe("test-file exclusion (default)", () => {
 			const rel = path.relative(pluginDir, abs).split(path.sep).join("/");
 			return require("../dist/config.js").isIgnored(rel, [], config.exclude);
 		};
-		const { files } = main.collectFiles(["tests/NOT_duplicates/testfiles"], pluginDir, shouldSkip, config.exts, config.ignoreDirs);
+		const { files } = main.collectFiles(
+			["tests/NOT_duplicates/testfiles"],
+			pluginDir,
+			shouldSkip,
+			config.exts,
+			config.ignoreDirs,
+		);
 
 		const rels = files.map((f: any) => f.rel);
 		expect(rels).toContain("tests/NOT_duplicates/testfiles/prod.ts");
@@ -77,7 +95,13 @@ describe("test-file exclusion (default)", () => {
 			const rel = path.relative(pluginDir, abs).split(path.sep).join("/");
 			return require("../dist/config.js").isIgnored(rel, [], config.exclude);
 		};
-		const { files } = main.collectFiles(["tests/NOT_duplicates/testfiles"], pluginDir, shouldSkip, config.exts, config.ignoreDirs);
+		const { files } = main.collectFiles(
+			["tests/NOT_duplicates/testfiles"],
+			pluginDir,
+			shouldSkip,
+			config.exts,
+			config.ignoreDirs,
+		);
 
 		expect(files).toHaveLength(0);
 	});

@@ -9,11 +9,11 @@
 // finding / violation / plan are the engine's own bags, read through the shared
 // field readers. The context is plain data plus the places closures.
 
-import type { FieldValue } from "../../utils/field";
-import type { Arch } from "../architecture";
-import type { Finding } from "../findings";
+import type { FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import type { Arch } from "@md-code/follow-architecture/entities/architecture.js";
+import type { Finding } from "@md-code/follow-architecture/entities/findings.js";
 import type { NodeSummary } from "./summaries";
-import type { RelationToken } from "../token";
+import type { RelationToken } from "@md-code/follow-architecture/entities/token.js";
 
 // The place vocabulary: every "where" question, answered once.
 type Places = {
@@ -22,7 +22,10 @@ type Places = {
 	entities: () => string[];
 	entitiesAtPath: (rel: string) => string[];
 	homeTemplates: (entity: string) => string[];
-	homeFor: (entity: string, rel: string) => { entity: string; path: string; folder: boolean; concrete: boolean; node: string | null } | null;
+	homeFor: (
+		entity: string,
+		rel: string,
+	) => { entity: string; path: string; folder: boolean; concrete: boolean; node: string | null } | null;
 	nodeAtPath: (path: string | null | undefined) => string | null;
 };
 
@@ -39,14 +42,17 @@ type CtxPlan = {
 type CtxOwner = { slug?: string; path?: string; paths?: string[]; entities?: string[] } | null | undefined;
 
 // The violation as the context carries it: the engine's structured evidence.
-type CtxViolation = {
-	kind?: string;
-	targetNode?: string | null;
-	targetPath?: string | null;
-	line?: number;
-	destination?: string | null;
-	token?: RelationToken | null;
-} | null | undefined;
+type CtxViolation =
+	| {
+			kind?: string;
+			targetNode?: string | null;
+			targetPath?: string | null;
+			line?: number;
+			destination?: string | null;
+			token?: RelationToken | null;
+	  }
+	| null
+	| undefined;
 
 type DecisionCtx = {
 	finding?: Finding;

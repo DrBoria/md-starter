@@ -25,7 +25,7 @@ beforeAll(() => {
 	);
 	fs.writeFileSync(
 		path.join(root, "src", "types.ts"),
-		"export interface Credentials {\n\tuser: string;\n\tpassword: string;\n}\n\nexport const credentials: Credentials = { user: \"x\", password: \"y\" };\n",
+		'export interface Credentials {\n\tuser: string;\n\tpassword: string;\n}\n\nexport const credentials: Credentials = { user: "x", password: "y" };\n',
 		"utf8",
 	);
 	fs.writeFileSync(

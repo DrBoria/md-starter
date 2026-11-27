@@ -9,7 +9,7 @@ import { type ClassDeclaration, type ClassExpression } from "ts-morph";
 import { kindName, startLine, nodeText } from "./tree";
 import { decoratorsOf } from "./modifiers";
 import type { LooseNode } from "./loose";
-import type { Candidate, AnyMember, ConstructorParam } from "../facts";
+import type { Candidate, AnyMember, ConstructorParam } from "@md-code/follow-architecture/entities/facts.js";
 
 type ClassNode = ClassDeclaration | ClassExpression;
 
@@ -49,7 +49,11 @@ const memberFact = (m: LooseNode): AnyMember => {
 };
 
 const constructorParamsOf = (ctor: LooseNode | null): ConstructorParam[] =>
-	(ctor?.getParameters?.() ?? []).map((p) => ({ name: p.getName?.() ?? "", type: p.getTypeNode?.()?.getText() ?? null, decorators: decoratorsOf(p) }));
+	(ctor?.getParameters?.() ?? []).map((p) => ({
+		name: p.getName?.() ?? "",
+		type: p.getTypeNode?.()?.getText() ?? null,
+		decorators: decoratorsOf(p),
+	}));
 
 // A class is a candidate like any other, so it receives every generic candidate
 // fact (location, lines, kind, calls, assignments …) and adds only what a

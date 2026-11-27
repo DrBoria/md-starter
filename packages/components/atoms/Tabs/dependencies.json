@@ -1,6 +1,3 @@
 {
-   "packages": [
-    "styled-components",
-    "react"
-   ]
+	"packages": ["styled-components", "react"]
 }

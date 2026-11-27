@@ -1,8 +1,8 @@
 "use strict";
 
 import React, { useState } from "react";
-import { SIGNALS, signalOf } from "../../../../errorTypes/vocabulary/labels";
-import { percentOf } from "../../../../../evidence";
+import { SIGNALS, signalOf } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/labels.js";
+import { percentOf } from "@md-code/utils-uniqueness/evidence.js";
 import { PairDiff } from "./PairDiff";
 import { Detail } from "./Detail";
 import { pairTheme, GUTTERS } from "@md-code/report-shared/pair-theme";
@@ -45,13 +45,19 @@ export const PairView = ({ pair, decision }) => {
 	const gutter = GUTTERS[set];
 	const signal = (decision?.signals ?? []).find((item) => item.key === mode) ?? null;
 	const percent = (value) => `${Math.round(value * 100)}%`;
-	const signatureNames = mode === "signature" ? pair.analysis?.signature?.names ?? null : null;
+	const signatureNames = mode === "signature" ? (pair.analysis?.signature?.names ?? null) : null;
 
 	return (
 		<Frame>
 			<Bar>
 				{SIGNALS.map((item) => (
-					<Tab key={item.key} $on={item.key === mode} $c={item.color} title={item.what} onClick={() => setMode(item.key)}>
+					<Tab
+						key={item.key}
+						$on={item.key === mode}
+						$c={item.color}
+						title={item.what}
+						onClick={() => setMode(item.key)}
+					>
 						<Dot $c={item.color} />
 						{item.label}
 					</Tab>
@@ -68,7 +74,8 @@ export const PairView = ({ pair, decision }) => {
 			</Bar>
 			<Legend>
 				<span>
-					<Dot $c={pairTheme.band.same} /> red = correspondence · no % = 100% duplicate · with % = a partial duplicate at that percent
+					<Dot $c={pairTheme.band.same} /> red = correspondence · no % = 100% duplicate · with % = a partial duplicate
+					at that percent
 				</span>
 				<span>
 					<Dot $c={pairTheme.band.diff} /> green = a member on one side only (100% unique) — same arc into an empty line
@@ -78,13 +85,14 @@ export const PairView = ({ pair, decision }) => {
 				{signatureNames ? (
 					<span title="names both sides declare" style={{ color: pairTheme.chrome.text }}>
 						names {percent(signatureNames.score)}
-						{signatureNames.words.common.length ? ` (${signatureNames.words.common.join(" + ")})` : ""} · {signatureNames.common.length}{" "}
-						declared by both
+						{signatureNames.words.common.length ? ` (${signatureNames.words.common.join(" + ")})` : ""} ·{" "}
+						{signatureNames.common.length} declared by both
 					</span>
 				) : null}
 				{signal ? (
 					<span style={{ marginLeft: "auto", color: pairTheme.chrome.faint }}>
-						{group.label} {percentOf(signal.score)}% × {signal.weight.toFixed(2)} = {(signal.score * signal.weight).toFixed(2)}
+						{group.label} {percentOf(signal.score)}% × {signal.weight.toFixed(2)} ={" "}
+						{(signal.score * signal.weight).toFixed(2)}
 					</span>
 				) : null}
 			</Legend>
@@ -96,7 +104,7 @@ export const PairView = ({ pair, decision }) => {
 					</React.Fragment>
 				))}
 			</Head>
-				{/* A tab is a DIFFERENT board (2 code columns vs the 5-column AST tree). Keying
+			{/* A tab is a DIFFERENT board (2 code columns vs the 5-column AST tree). Keying
 			    by mode remounts it, so the new board measures its own rows from a clean
 			    state instead of inheriting the previous tab's layout — the roads always
 			    find their rows, on every tab, in both directions. */}

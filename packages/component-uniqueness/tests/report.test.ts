@@ -6,8 +6,8 @@ const require = createRequire(import.meta.url);
 const main = require("../dist/main.js");
 const { normalizeOptions, isIgnored } = require("../dist/config.js");
 const whenReady = require("../dist/playgrounds/style.js").whenReady;
-const { SIGNAL, KIND } = require("../dist/constants.js");
-const { SIGNALS, signalOf, kindOf } = require("../dist/report/vocabulary/labels.js");
+const { SIGNAL, KIND, KIND_LIST, severityOf } = require("../dist/constants.js");
+const { SIGNALS, signalOf, kindOf, KIND_CHIPS } = require("../dist/report/vocabulary/labels.js");
 const { explain } = require("../dist/report/explain.js");
 const { describeComp } = require("../dist/report/errorTypes/index.js");
 const { collectOverviewData } = require("../dist/report/user-report/data/collect.js");
@@ -57,10 +57,23 @@ describe("report vocabulary", () => {
 		expect(signalOf("nope").key).toBe(SIGNAL.Structure);
 	});
 
-	it("colours every kind", () => {
+	it("colours only chip kinds — duplicate/similar are the severity badge", () => {
 		for (const key of Object.values(KIND)) {
-			expect(kindOf(key).color).toMatch(/^#[0-9a-f]{6}$/i);
+			const isChip = key !== KIND.Duplicate && key !== KIND.Similar;
+			expect(kindOf(key).color).toMatch(isChip ? /^#[0-9a-f]{6}$/i : /^$/);
 		}
+		expect(kindOf(KIND.Duplicate).label).toBe("");
+		expect(kindOf(KIND.Similar).label).toBe("");
+		expect(KIND_CHIPS).not.toContain(KIND.Duplicate);
+		expect(KIND_CHIPS).not.toContain(KIND.Similar);
+		expect(KIND_CHIPS).toContain(KIND.Part);
+	});
+
+	it("keeps duplicate/similar in the domain so counting is unchanged", () => {
+		expect(KIND_LIST).toContain(KIND.Duplicate);
+		expect(KIND_LIST).toContain(KIND.Similar);
+		expect(severityOf(KIND.Duplicate)).toBe("error");
+		expect(severityOf(KIND.Similar)).toBe("warn");
 	});
 });
 
@@ -93,7 +106,8 @@ describe("describeComp", () => {
 		for (const f of findings) {
 			expect(f.id).toBeTruthy();
 			expect(f.message).toBeTruthy();
-			expect(f.color).toMatch(/^#[0-9a-f]{6}$/i);
+			// duplicate/similar carry no KIND chip — their colour is the severity badge's.
+			if (f.color) expect(f.color).toMatch(/^#[0-9a-f]{6}$/i);
 		}
 	});
 });

@@ -4,13 +4,14 @@
 // about a finding), the category/rule filter, and the URL selection with
 // the per-place `n` index. Split from the screen so each is a named decision.
 
-import type { EnrichedFinding } from "../../../../entities/overview/finding";
+import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding.js";
 import type { ScreenParams } from "./contract";
 
 // The search reads EVERYTHING the report knows about a finding — message, fix,
 // plan, entities, rule conditions — not a hand-picked subset: a symbol must not be
 // "not found" while the finding about it is on screen.
-const haystacksOf = (findings: readonly EnrichedFinding[]): string[] => findings.map((f) => JSON.stringify(f).toLowerCase());
+const haystacksOf = (findings: readonly EnrichedFinding[]): string[] =>
+	findings.map((f) => JSON.stringify(f).toLowerCase());
 
 // Does a finding pass the category and rule filters?
 const passesFilter = (f: EnrichedFinding, ruleFilter: string | null, category: string): boolean => {
@@ -19,7 +20,13 @@ const passesFilter = (f: EnrichedFinding, ruleFilter: string | null, category: s
 };
 
 // The filtered list: the needle over the haystacks, plus the two filters.
-const filteredOf = (ask: { findings: readonly EnrichedFinding[]; haystacks: readonly string[]; needle: string; ruleFilter: string | null; category: string }): EnrichedFinding[] => {
+const filteredOf = (ask: {
+	findings: readonly EnrichedFinding[];
+	haystacks: readonly string[];
+	needle: string;
+	ruleFilter: string | null;
+	category: string;
+}): EnrichedFinding[] => {
 	const { findings, haystacks, needle, ruleFilter, category } = ask;
 	if (!needle) return findings.filter((f) => passesFilter(f, ruleFilter, category));
 	const out: EnrichedFinding[] = [];

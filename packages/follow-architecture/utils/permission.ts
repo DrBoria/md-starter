@@ -7,10 +7,10 @@
 // when some `where` entry admits, then refuse when some `except` entry admits —
 // lives here once. What the entries MEAN is the shared `where` grammar's own.
 
-import { checkWhere } from "../entities/location";
-import type { Arch, ActionDef } from "../entities/architecture";
-import type { FileFacts } from "../entities/facts";
-import type { Caps } from "../entities/location/where";
+import { checkWhere } from "@md-code/follow-architecture/entities/location.js";
+import type { Arch, ActionDef } from "@md-code/follow-architecture/entities/architecture.js";
+import type { FileFacts } from "@md-code/follow-architecture/entities/facts.js";
+import type { Caps } from "@md-code/follow-architecture/entities/location/where.js";
 
 // The verdict one action gives one subject: allowed, and whether an `except`
 // still refuses the value handed over.
@@ -22,7 +22,9 @@ type PermissionAsk = { rel: string; arch: Arch; scope: FileFacts | null | undefi
 
 const permissionOf = (action: ActionDef, ask: PermissionAsk): Permission => {
 	const allowed = !checkWhere(action.where, ask.rel, ask.arch, ask.scope, ask.caps);
-	const denied = (action.except ?? []).length ? !checkWhere(action.except, ask.rel, ask.arch, ask.scope, ask.caps) : false;
+	const denied = (action.except ?? []).length
+		? !checkWhere(action.except, ask.rel, ask.arch, ask.scope, ask.caps)
+		: false;
 
 	return { allowed, denied };
 };

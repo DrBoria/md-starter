@@ -4,7 +4,7 @@ This repository publishes two families of packages to npm:
 
 | Family | Packages | Module format | Versioning |
 | --- | --- | --- | --- |
-| Design system | `@md/styles`, `@md/components`, `@md/sections`, `@md/utils` | **ESM only** | `styles`/`components`/`sections` move together (changesets *linked* group); `utils` versions on its own |
+| Design system | `@md/styles`, `@md-code/components`, `@md-code/sections`, `@md-code/utils` | **ESM only** | `styles`/`components`/`sections` move together (changesets *linked* group); `utils` versions on its own |
 | Tooling | `@md-code/follow-architecture`, `@md-code/utils-uniqueness`, `@md-code/entities-uniqueness`, `@md-code/component-uniqueness` | CommonJS (ESLint plugins / CLIs) | **Independently** |
 | Config | `@md/stylelint-config` | hand-written CJS | Independently |
 
@@ -88,7 +88,7 @@ blocking**. Publishing itself is **manual** — CI never publishes.
 
 ## ESM-only policy (design system)
 
-`@md/styles`, `@md/components`, `@md/sections`, and `@md/utils` are **ESM only**
+`@md/styles`, `@md-code/components`, `@md-code/sections`, and `@md-code/utils` are **ESM only**
 and declare `"type": "module"`. There is deliberately **no CJS build**:
 
 - Every `exports` entry exposes `types` first, then `import`/`default`, both
@@ -103,8 +103,8 @@ and declare `"type": "module"`. There is deliberately **no CJS build**:
 
 ### Module resolution
 
-Every ESM-only package (`@md/styles`, `@md/components`, `@md/sections` and
-`@md/utils`) emits declarations with explicit `.js` relative specifiers
+Every ESM-only package (`@md/styles`, `@md-code/components`, `@md-code/sections` and
+`@md-code/utils`) emits declarations with explicit `.js` relative specifiers
 (`./themes/index.js`, `./board/index.js`). They resolve cleanly under both
 `moduleResolution: "bundler"` (every in-repo consumer) and TypeScript
 `node16`/`nodenext`, so `scripts/check-packages.mjs` needs no
@@ -115,10 +115,10 @@ Every ESM-only package (`@md/styles`, `@md/components`, `@md/sections` and
 ## Versioning groups
 
 - **Linked group** (`.changeset/config.json` → `linked`): `@md/styles`,
-  `@md/components`, and `@md/sections` always receive the **same version**. A
+  `@md-code/components`, and `@md-code/sections` always receive the **same version**. A
   change to any one of them bumps all three together, because a section is built
   on components which are built on styles.
-- **`@md/utils`** versions independently of the linked group.
+- **`@md-code/utils`** versions independently of the linked group.
 - **`@md-code/*` tools version independently** and are already published. Their
   entries in `.changeset/design-system-initial.md` are only there to carry the
   first coordinated release; remove them before `version-packages` if they have
@@ -141,28 +141,28 @@ with `vitest run` in the same commit.
 
 ---
 
-## `@md/sections/code-diff` — the single source of code-diff
+## `@md-code/sections/code-diff` — the single source of code-diff
 
-There is **one** code-diff implementation, shipped inside `@md/sections`. The
+There is **one** code-diff implementation, shipped inside `@md-code/sections`. The
 former standalone `packages/code-diff` → `@md-code/code-diff` package has been
 deleted; its content is the section.
 
-- **`@md/sections/code-diff`** — the **contract-themed section** for design-system
+- **`@md-code/sections/code-diff`** — the **contract-themed section** for design-system
   consumers (reads `@md/styles` via `useTheme`, derives the board theme through
   the `styles/from-contract` bridge).
-- **`@md/sections/code-diff/board`** — the raw `Board` (theme-agnostic, explicit
-  `theme` prop, no `@md/styles`/`@md/components` import). Scanner reports bundle
+- **`@md-code/sections/code-diff/board`** — the raw `Board` (theme-agnostic, explicit
+  `theme` prop, no `@md/styles`/`@md-code/components` import). Scanner reports bundle
   this entry so they stay lean and pixel-identical, owning their own palette
   (`defaultTheme` + `adaptLegacyTheme`).
-- **`@md/sections/code-diff/model`** — the pure model helpers (`diffLines`,
+- **`@md-code/sections/code-diff/model`** — the pure model helpers (`diffLines`,
   `resolveLanes`, `locate`, `rangeOf`, `cellText`, `pairTwins`,
   `buildConnections`, `adaptLegacy*`, `resolveConfig`, `DEFAULT_CONFIG`, …) and
   every feature type.
-- **`@md/sections/code-diff/interface`** — types-only mirror of `model`.
+- **`@md-code/sections/code-diff/interface`** — types-only mirror of `model`.
 
 The scanners (`utils-uniqueness`, `entities-uniqueness`,
 `component-uniqueness`) consume the model subpath from their domains and the raw
-`board` subpath from their React report views; they keep `@md/sections` as a
+`board` subpath from their React report views; they keep `@md-code/sections` as a
 **dev** dependency because the report bundle is prebuilt at package build time.
 See `packages/*/report/user-report/build/bundle.ts` and
 `packages/*/scripts/build-report-bundle.mjs`.

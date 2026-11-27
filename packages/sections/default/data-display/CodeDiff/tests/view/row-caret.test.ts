@@ -27,7 +27,10 @@ const line = (): { el: HTMLDivElement; text: Text; plate: Text } => {
 type CaretPosition = { readonly offsetNode: Node | null; readonly offset: number };
 
 const stubCaret = (node: Node, offset: number): void => {
-	Object.defineProperty(document, "caretPositionFromPoint", { configurable: true, value: (): CaretPosition => ({ offsetNode: node, offset }) });
+	Object.defineProperty(document, "caretPositionFromPoint", {
+		configurable: true,
+		value: (): CaretPosition => ({ offsetNode: node, offset }),
+	});
 };
 
 afterEach(() => {

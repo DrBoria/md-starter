@@ -35,7 +35,9 @@ export const resolveActions = ({ actions, entity, placement, params, emit }: Act
 	const placements = Array.isArray(placement) ? placement : [placement];
 	const full: ActionParams = { entity, ...params };
 	return {
-		visible: actions.filter((a) => a.entity === entity && placements.includes(a.placement) && a.hidden?.(full) !== true),
+		visible: actions.filter(
+			(a) => a.entity === entity && placements.includes(a.placement) && a.hidden?.(full) !== true,
+		),
 		isDisabled: (action) => action.disabled?.(full) === true,
 		run: (action) => runAction(action, full, entity, emit),
 	};

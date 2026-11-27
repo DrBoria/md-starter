@@ -10,9 +10,21 @@ import { main } from "../../main";
 const ARCH = JSON.stringify({
 	nodes: {
 		apps: { slug: "apps", name: "apps", children: ["backend"] },
-		backend: { slug: "backend", name: "backend", parent: "apps", entity: "entry", children: ["index.ts", "package.json"] },
+		backend: {
+			slug: "backend",
+			name: "backend",
+			parent: "apps",
+			entity: "entry",
+			children: ["index.ts", "package.json"],
+		},
 	},
-	entities: [{ slug: "entry", infer: [{ kind: { own: { is: { equals: "VariableDeclaration" } } } }], actions: { declare: { where: ["**/*.ts"] }, export: { where: ["**/*.ts"] } } }],
+	entities: [
+		{
+			slug: "entry",
+			infer: [{ kind: { own: { is: { equals: "VariableDeclaration" } } } }],
+			actions: { declare: { where: ["**/*.ts"] }, export: { where: ["**/*.ts"] } },
+		},
+	],
 	rules: [],
 });
 
@@ -59,7 +71,12 @@ describe("CLI --files", () => {
 	});
 
 	it("skips files that do not exist", () => {
-		const { printed, code } = run(["--config", path.join(root, "architecture.json"), "--files", "apps/backend/nope.ts"]);
+		const { printed, code } = run([
+			"--config",
+			path.join(root, "architecture.json"),
+			"--files",
+			"apps/backend/nope.ts",
+		]);
 		expect(code).toBe(0);
 		expect(printed).not.toContain("nope.ts");
 	});
@@ -72,11 +89,16 @@ describe("CLI --files", () => {
 	});
 
 	it("--check exits 1 when the listed files have findings", () => {
-		const { code } = run(["--config", path.join(root, "architecture.json"), "--check", "--files", "apps/backend/host.ts"]);
+		const { code } = run([
+			"--config",
+			path.join(root, "architecture.json"),
+			"--check",
+			"--files",
+			"apps/backend/host.ts",
+		]);
 		expect(code).toBe(1);
 	});
 });
-
 
 describe("CLI scan scope", () => {
 	it("scans the tool's default extensions, and more when --ext adds them", () => {

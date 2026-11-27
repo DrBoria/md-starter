@@ -131,6 +131,11 @@ describe("inferred types are drawn, not dropped", () => {
 		expect(evidence.returnValueTotal).toBeGreaterThan(0);
 		expect(ids.some((id) => id === "same:return" || id.startsWith("same:return:stub"))).toBe(true);
 		// NAMES: only a scored category when a body name is shared; then drawn.
-		if (evidence.totalNames > 0) expect(ids.some((id) => id.startsWith("same:var-decl") || id.startsWith("same:prop") || id.startsWith("same:type-prop"))).toBe(true);
+		if (evidence.totalNames > 0)
+			expect(
+				ids.some(
+					(id) => id.startsWith("same:var-decl") || id.startsWith("same:prop") || id.startsWith("same:type-prop"),
+				),
+			).toBe(true);
 	});
 });

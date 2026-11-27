@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 "use strict";
 
-import { run } from "../main.js";
+import { run } from "@md-code/utils-uniqueness/main.js";
 
 run();

@@ -18,16 +18,15 @@
 //   name        the component names themselves
 
 import { wordOf } from "./word";
-import { tagAffinity } from "../../../normalize/dom";
-import { pieceWord } from "@md-code/utils/evidence/display";
+import { tagAffinity } from "@md-code/component-uniqueness/normalize/dom.js";
+import { pctLabel } from "@md-code/component-uniqueness/evidence.js";
 import { stringSimilarity } from "@md-code/utils/similarity/type-similarity";
-import { colonOfKey } from "@md-code/report-shared/fact-links";
+import { offsetAfterKey } from "@md-code/utils/text";
 
 // THE COLOR MODEL: a correspondence is a duplicate (red) at ANY percent — the
 // label carries the COMPUTED degree when partial; a member on ONE side only is
 // 100% unique (green), drawn as a stub lane with its absent end null. The caption
 // rule is generic TEXT (`pieceWord`), never a table of fact kinds.
-const pctLabel = (word, degree) => pieceWord(word, degree, 1);
 
 // One link per row of a set model. A shared token is red (100% — the token IS
 // the same on both sides); a token on one side only keeps ONLY its own end, so
@@ -205,8 +204,20 @@ const a11yLinks = (model, leftSpan, rightSpan) => {
 				tone: both ? "same" : "differs",
 				leftColumn: "0",
 				rightColumn: "1",
-				left: hasLeft ? { name: attr, key: attr, ...(leftRange ? { line: leftRange.name.line, from: leftRange.name.from, to: leftRange.name.to } : {}) } : null,
-				right: hasRight ? { name: attr, key: attr, ...(rightRange ? { line: rightRange.name.line, from: rightRange.name.from, to: rightRange.name.to } : {}) } : null,
+				left: hasLeft
+					? {
+							name: attr,
+							key: attr,
+							...(leftRange ? { line: leftRange.name.line, from: leftRange.name.from, to: leftRange.name.to } : {}),
+						}
+					: null,
+				right: hasRight
+					? {
+							name: attr,
+							key: attr,
+							...(rightRange ? { line: rightRange.name.line, from: rightRange.name.from, to: rightRange.name.to } : {}),
+						}
+					: null,
 			});
 			if (!hasLeft || !hasRight) continue;
 			const hasValue = leftValue !== "" || rightValue !== "";
@@ -220,8 +231,18 @@ const a11yLinks = (model, leftSpan, rightSpan) => {
 				tone: "same",
 				leftColumn: "0",
 				rightColumn: "1",
-				left: { name: leftValue, key: `${attr}${suffix}`, ...(leftValueRange ? { line: leftValueRange.line, from: leftValueRange.from, to: leftValueRange.to } : {}) },
-				right: { name: rightValue, key: `${attr}${suffix}`, ...(rightValueRange ? { line: rightValueRange.line, from: rightValueRange.from, to: rightValueRange.to } : {}) },
+				left: {
+					name: leftValue,
+					key: `${attr}${suffix}`,
+					...(leftValueRange ? { line: leftValueRange.line, from: leftValueRange.from, to: leftValueRange.to } : {}),
+				},
+				right: {
+					name: rightValue,
+					key: `${attr}${suffix}`,
+					...(rightValueRange
+						? { line: rightValueRange.line, from: rightValueRange.from, to: rightValueRange.to }
+						: {}),
+				},
 			});
 		}
 	}
@@ -285,8 +306,28 @@ const frameworkLinks = (model, leftSpan, rightSpan) => {
 				tone: both ? "same" : "differs",
 				leftColumn: "0",
 				rightColumn: "1",
-				left: inLeft ? { name: prop, key: prop, ...(leftRange ? { line: leftRange.line, from: leftRange.from, to: leftRange.to } : row.left?.line != null ? { line: row.left.line } : {}) } : null,
-				right: inRight ? { name: prop, key: prop, ...(rightRange ? { line: rightRange.line, from: rightRange.from, to: rightRange.to } : row.right?.line != null ? { line: row.right.line } : {}) } : null,
+				left: inLeft
+					? {
+							name: prop,
+							key: prop,
+							...(leftRange
+								? { line: leftRange.line, from: leftRange.from, to: leftRange.to }
+								: row.left?.line != null
+									? { line: row.left.line }
+									: {}),
+						}
+					: null,
+				right: inRight
+					? {
+							name: prop,
+							key: prop,
+							...(rightRange
+								? { line: rightRange.line, from: rightRange.from, to: rightRange.to }
+								: row.right?.line != null
+									? { line: row.right.line }
+									: {}),
+						}
+					: null,
 			});
 		}
 	}
@@ -317,7 +358,7 @@ const keyRange = (prop, span) => {
 	if (!span?.lines || !prop) return null;
 	for (let i = 0; i < span.lines.length; i += 1) {
 		const line = span.lines[i] ?? "";
-		const colon = colonOfKey(prop, line);
+		const colon = offsetAfterKey(prop, line);
 		if (colon === null) continue;
 		const at = line.lastIndexOf(prop, colon);
 		if (at < 0) continue;
@@ -333,11 +374,13 @@ const keyRange = (prop, span) => {
 // the same property on different nodes do not cross-anchor.
 const styleValueRange = (prop, valueText, span) => {
 	if (!span?.lines || !prop) return null;
-	const target = String(valueText ?? "").trim().toLowerCase();
+	const target = String(valueText ?? "")
+		.trim()
+		.toLowerCase();
 	let fallback = null;
 	for (let i = 0; i < span.lines.length; i += 1) {
 		const line = span.lines[i] ?? "";
-		const colon = colonOfKey(prop, line);
+		const colon = offsetAfterKey(prop, line);
 		if (colon === null) continue;
 		let from = colon;
 		while (/\s/.test(line[from] ?? "")) from += 1;
@@ -380,8 +423,20 @@ const stylesLinks = (model, leftSpan, rightSpan) => {
 			tone: shared ? "same" : "differs",
 			leftColumn: "0",
 			rightColumn: "1",
-			left: row.left ? { name: prop, key: `${row.tag}:${prop}`, ...(leftKey ? { line: leftKey.line, from: leftKey.from, to: leftKey.to } : {}) } : null,
-			right: row.right ? { name: prop, key: `${row.tag}:${prop}`, ...(rightKey ? { line: rightKey.line, from: rightKey.from, to: rightKey.to } : {}) } : null,
+			left: row.left
+				? {
+						name: prop,
+						key: `${row.tag}:${prop}`,
+						...(leftKey ? { line: leftKey.line, from: leftKey.from, to: leftKey.to } : {}),
+					}
+				: null,
+			right: row.right
+				? {
+						name: prop,
+						key: `${row.tag}:${prop}`,
+						...(rightKey ? { line: rightKey.line, from: rightKey.from, to: rightKey.to } : {}),
+					}
+				: null,
 		});
 		if (!shared) continue;
 		const leftValue = row.left?.value ?? "";
@@ -394,8 +449,16 @@ const stylesLinks = (model, leftSpan, rightSpan) => {
 			tone: "same",
 			leftColumn: "0",
 			rightColumn: "1",
-			left: { name: String(leftValue), key: `${row.tag}:${prop}:value`, ...(leftValueRange ? { line: leftValueRange.line, from: leftValueRange.from, to: leftValueRange.to } : {}) },
-			right: { name: String(rightValue), key: `${row.tag}:${prop}:value`, ...(rightValueRange ? { line: rightValueRange.line, from: rightValueRange.from, to: rightValueRange.to } : {}) },
+			left: {
+				name: String(leftValue),
+				key: `${row.tag}:${prop}:value`,
+				...(leftValueRange ? { line: leftValueRange.line, from: leftValueRange.from, to: leftValueRange.to } : {}),
+			},
+			right: {
+				name: String(rightValue),
+				key: `${row.tag}:${prop}:value`,
+				...(rightValueRange ? { line: rightValueRange.line, from: rightValueRange.from, to: rightValueRange.to } : {}),
+			},
 		});
 	}
 
@@ -412,4 +475,4 @@ const linksBySignal = (analysis, left, right) => ({
 	name: nameLinks(analysis.name),
 });
 
-export {  linksBySignal, structureLinks, stylesLinks, behaviorLinks, a11yLinks, frameworkLinks, nameLinks  };
+export { linksBySignal, structureLinks, stylesLinks, behaviorLinks, a11yLinks, frameworkLinks, nameLinks };

@@ -32,7 +32,17 @@ export const Column = ({ column, connected, highlights, hotRibbon, onLayout }: C
 		const slot: RowSlot | undefined = slots[at];
 		if (slot === undefined) return null;
 		if (slot.kind === "fold") return <ColumnFold slot={slot} columnId={column.id} />;
-		return <ColumnRow column={column} row={slot.row} index={slot.index} rubber={rubber} focus={highlights?.get(String(slot.row.id)) ?? []} hotRibbon={hotRibbon} selected={selected.has(String(slot.row.id))} />;
+		return (
+			<ColumnRow
+				column={column}
+				row={slot.row}
+				index={slot.index}
+				rubber={rubber}
+				focus={highlights?.get(String(slot.row.id)) ?? []}
+				hotRibbon={hotRibbon}
+				selected={selected.has(String(slot.row.id))}
+			/>
+		);
 	};
 
 	return (

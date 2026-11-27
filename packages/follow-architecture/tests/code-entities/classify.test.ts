@@ -4,7 +4,14 @@ import { describe, expect, it } from "vitest";
 const require = createRequire(import.meta.url);
 import { classifyEntities } from "../../code-entities/classify";
 
-const fnKinds = ["FunctionDeclaration", "FunctionExpression", "ArrowFunction", "MethodDeclaration", "GetAccessor", "SetAccessor"];
+const fnKinds = [
+	"FunctionDeclaration",
+	"FunctionExpression",
+	"ArrowFunction",
+	"MethodDeclaration",
+	"GetAccessor",
+	"SetAccessor",
+];
 
 // Mirrors the md-prettify entity definitions (declaration order = priority).
 const entities = {
@@ -17,7 +24,11 @@ const entities = {
 	factory: {
 		infer: [
 			{ kind: { own: { is: { in: fnKinds } } } },
-			{ returns: { any: { exprKind: { equals: "ObjectLiteralExpression" }, members: { any: { isFunction: { equals: true } } } } } },
+			{
+				returns: {
+					any: { exprKind: { equals: "ObjectLiteralExpression" }, members: { any: { isFunction: { equals: true } } } },
+				},
+			},
 		],
 	},
 	pureFunction: {
@@ -28,10 +39,7 @@ const entities = {
 		],
 	},
 	orchestrator: {
-		infer: [
-			{ kind: { own: { is: { in: fnKinds } } } },
-			{ calls: { length: { gt: 0 } } },
-		],
+		infer: [{ kind: { own: { is: { in: fnKinds } } } }, { calls: { length: { gt: 0 } } }],
 	},
 };
 
@@ -50,7 +58,13 @@ const fn = (name, extra = {}) => ({
 describe("classifyEntities", () => {
 	it("classifies a store model variable", () => {
 		const { present, candidates } = classifyEntities(
-			[{ kind: { own: { is: "VariableDeclaration" }, initializer: { is: "CallExpression", origin: "t.model" } }, name: "documentStore", line: 1 }],
+			[
+				{
+					kind: { own: { is: "VariableDeclaration" }, initializer: { is: "CallExpression", origin: "t.model" } },
+					name: "documentStore",
+					line: 1,
+				},
+			],
 			entities,
 		);
 		expect(present).toEqual(["storeModel"]);
@@ -59,7 +73,18 @@ describe("classifyEntities", () => {
 
 	it("classifies a factory (returns object literal with methods)", () => {
 		const { present } = classifyEntities(
-			[fn("createPrettyModel", { returns: [{ kind: "ExpressionBody", exprKind: "ObjectLiteralExpression", members: [{ name: "run", isFunction: true }] }], 			calls: [{ action: "x" }] })],
+			[
+				fn("createPrettyModel", {
+					returns: [
+						{
+							kind: "ExpressionBody",
+							exprKind: "ObjectLiteralExpression",
+							members: [{ name: "run", isFunction: true }],
+						},
+					],
+					calls: [{ action: "x" }],
+				}),
+			],
 			entities,
 		);
 		expect(present).toEqual(["factory"]);
@@ -67,7 +92,9 @@ describe("classifyEntities", () => {
 
 	it("factory wins over orchestrator for a function that returns an object AND calls", () => {
 		const c = fn("createActions", {
-			returns: [{ kind: "ExpressionBody", exprKind: "ObjectLiteralExpression", members: [{ name: "run", isFunction: true }] }],
+			returns: [
+				{ kind: "ExpressionBody", exprKind: "ObjectLiteralExpression", members: [{ name: "run", isFunction: true }] },
+			],
 			calls: [{ action: "makeThing" }],
 			assignments: [],
 		});
@@ -81,13 +108,19 @@ describe("classifyEntities", () => {
 	});
 
 	it("does NOT classify a function with local assignments as pure", () => {
-		const { candidates } = classifyEntities([fn("withAssign", { calls: [], assignments: [{ local: true }] })], entities);
+		const { candidates } = classifyEntities(
+			[fn("withAssign", { calls: [], assignments: [{ local: true }] })],
+			entities,
+		);
 		// No calls either → not an orchestrator either; unclassified.
 		expect(candidates[0].entity).toBeNull();
 	});
 
 	it("classifies an orchestrator (≥1 call, no object return)", () => {
-		const { present } = classifyEntities([fn("copyWithSubstitutions", { calls: [{ action: "a" }, { action: "b" }], assignments: [{ local: true }] })], entities);
+		const { present } = classifyEntities(
+			[fn("copyWithSubstitutions", { calls: [{ action: "a" }, { action: "b" }], assignments: [{ local: true }] })],
+			entities,
+		);
 		expect(present).toEqual(["orchestrator"]);
 	});
 
@@ -95,7 +128,9 @@ describe("classifyEntities", () => {
 		// Matches both factory (object return) and pureFunction? No — pure needs
 		// zero calls; give it a call so only factory + orchestrator match.
 		const c = fn("dual", {
-			returns: [{ kind: "ReturnStatement", exprKind: "ObjectLiteralExpression", members: [{ name: "run", isFunction: true }] }],
+			returns: [
+				{ kind: "ReturnStatement", exprKind: "ObjectLiteralExpression", members: [{ name: "run", isFunction: true }] },
+			],
 			calls: [{ action: "x" }],
 			assignments: [],
 		});
@@ -104,7 +139,10 @@ describe("classifyEntities", () => {
 	});
 
 	it("unclassifiable candidates get entity null and are excluded from present", () => {
-		const { present, candidates } = classifyEntities([fn("mystery", { calls: [], assignments: [{ local: true }] })], entities);
+		const { present, candidates } = classifyEntities(
+			[fn("mystery", { calls: [], assignments: [{ local: true }] })],
+			entities,
+		);
 		expect(present).toEqual([]);
 		expect(candidates[0].entity).toBeNull();
 	});
@@ -112,7 +150,11 @@ describe("classifyEntities", () => {
 	it("keeps function and variable entities separate (no more kind-split maps)", () => {
 		const { entityCtx } = classifyEntities(
 			[
-				{ kind: { own: { is: "VariableDeclaration" }, initializer: { is: "CallExpression", origin: "t.model" } }, name: "store", line: 1 },
+				{
+					kind: { own: { is: "VariableDeclaration" }, initializer: { is: "CallExpression", origin: "t.model" } },
+					name: "store",
+					line: 1,
+				},
 				fn("runThing", { calls: [{ action: "x" }] }),
 			],
 			entities,
@@ -142,14 +184,19 @@ describe("classifyEntities", () => {
 			...entities,
 		};
 		const write = [{ line: 2, target: "self.x", value: "self", param: true, relation: "assign" }];
-		const actionMethod = fn("toggleLine", { assignments: write, kind: { own: { is: "MethodDeclaration" }, parent: { is: "ObjectLiteralExpression" } } });
-		const bagCallback = fn(null, { assignments: [], kind: { own: { is: "ArrowFunction" }, parent: { is: "CallExpression" } } });
+		const actionMethod = fn("toggleLine", {
+			assignments: write,
+			kind: { own: { is: "MethodDeclaration" }, parent: { is: "ObjectLiteralExpression" } },
+		});
+		const bagCallback = fn(null, {
+			assignments: [],
+			kind: { own: { is: "ArrowFunction" }, parent: { is: "CallExpression" } },
+		});
 		const { candidates } = classifyEntities([bagCallback, actionMethod], withAction);
 		expect(candidates.find((c) => c.name === "toggleLine").entity).toBe("action");
 		// The callback that RETURNS the bag is not an action.
 		expect(candidates.find((c) => c.name === null).entity).not.toBe("action");
 	});
-
 });
 
 describe("classifyEntities — an entity may be recognised by what the FILE depends on", () => {
@@ -158,12 +205,21 @@ describe("classifyEntities — an entity may be recognised by what the FILE depe
 	// still classified (and therefore still reported) instead of being ignored.
 	const entities = {
 		extensionCode: {
-			infer: [{ kind: { own: { is: { in: fnKinds } } } }, { file: { imports: { any: { source: { in: ["vscode", "webstorm"] } } } } }],
+			infer: [
+				{ kind: { own: { is: { in: fnKinds } } } },
+				{ file: { imports: { any: { source: { in: ["vscode", "webstorm"] } } } } },
+			],
 		},
 		pureFunction: { infer: [{ kind: { own: { is: { in: fnKinds } } } }] },
 	};
-	const hostFile = { imports: [{ source: "vscode", named: [], line: 1, resolved: null }], path: { dir: "packages/vscode-extension" } };
-	const plainFile = { imports: [{ source: "path", named: [], line: 1, resolved: null }], path: { dir: "packages/utils" } };
+	const hostFile = {
+		imports: [{ source: "vscode", named: [], line: 1, resolved: null }],
+		path: { dir: "packages/vscode-extension" },
+	};
+	const plainFile = {
+		imports: [{ source: "path", named: [], line: 1, resolved: null }],
+		path: { dir: "packages/utils" },
+	};
 
 	it("picks the entity whose file filter matches the file", () => {
 		const { candidates } = classifyEntities([fn("activate", { file: hostFile })], entities);
@@ -176,7 +232,9 @@ describe("classifyEntities — an entity may be recognised by what the FILE depe
 	});
 
 	it("sees the whole file fact set, not a hand-picked field", () => {
-		const archEntities = { inHostDir: { infer: [{ file: { path: { dir: { equals: "packages/vscode-extension" } } } }] } };
+		const archEntities = {
+			inHostDir: { infer: [{ file: { path: { dir: { equals: "packages/vscode-extension" } } } }] },
+		};
 		const { candidates } = classifyEntities([fn("anything", { file: hostFile })], archEntities);
 		expect(candidates[0].entity).toBe("inHostDir");
 	});

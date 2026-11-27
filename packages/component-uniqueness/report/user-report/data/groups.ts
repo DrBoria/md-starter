@@ -1,6 +1,6 @@
 "use strict";
 
-import { KIND, SIDE, TIER } from "../../../constants";
+import { KIND, SIDE, TIER } from "@md-code/component-uniqueness/constants.js";
 
 // Grouping components BY SIMILARITY. A group is a CONNECTED COMPONENT of the
 // pair graph: every component reachable from another through a duplicate/similar
@@ -74,7 +74,11 @@ const buildGroups = (findings) => {
 		};
 	});
 
-	return groups.filter((g) => g.count >= 2).sort((a, b) => (b.maxConfidence ?? 0) - (a.maxConfidence ?? 0) || b.count - a.count || a.name.localeCompare(b.name));
+	return groups
+		.filter((g) => g.count >= 2)
+		.sort(
+			(a, b) => (b.maxConfidence ?? 0) - (a.maxConfidence ?? 0) || b.count - a.count || a.name.localeCompare(b.name),
+		);
 };
 
-export {  buildGroups  };
+export { buildGroups };

@@ -1,445 +1,447 @@
 {
-  "name": "@md-code/components",
-  "version": "0.0.1",
-  "private": false,
-  "type": "module",
-  "files": [
-    "dist",
-    "README.md",
-    "CHANGELOG.md"
-  ],
-  "sideEffects": [
-    "**/*.css"
-  ],
-  "exports": {
-    "./icons": {
-      "types": "./dist/types/atoms/Icons/index.d.ts",
-      "import": "./dist/icons.js",
-      "default": "./dist/icons.js"
-    },
-    "./logo": {
-      "types": "./dist/types/atoms/Logo/index.d.ts",
-      "import": "./dist/logo.js",
-      "default": "./dist/logo.js"
-    },
-    "./avatar": {
-      "types": "./dist/types/atoms/Avatar/index.d.ts",
-      "import": "./dist/avatar.js",
-      "default": "./dist/avatar.js"
-    },
-    "./code-preview": {
-      "types": "./dist/types/atoms/CodePreview/index.d.ts",
-      "import": "./dist/code-preview.js",
-      "default": "./dist/code-preview.js"
-    },
-    "./circle-image": {
-      "types": "./dist/types/atoms/CircleImage/index.d.ts",
-      "import": "./dist/circle-image.js",
-      "default": "./dist/circle-image.js"
-    },
-    "./wide-image": {
-      "types": "./dist/types/atoms/WideImage/index.d.ts",
-      "import": "./dist/wide-image.js",
-      "default": "./dist/wide-image.js"
-    },
-    "./progress-bar": {
-      "types": "./dist/types/atoms/ProgressBar/index.d.ts",
-      "import": "./dist/progress-bar.js",
-      "default": "./dist/progress-bar.js"
-    },
-    "./tooltip": {
-      "types": "./dist/types/atoms/Tooltip/index.d.ts",
-      "import": "./dist/tooltip.js",
-      "default": "./dist/tooltip.js"
-    },
-    "./typography": {
-      "types": "./dist/types/atoms/Typography/index.d.ts",
-      "import": "./dist/typography.js",
-      "default": "./dist/typography.js"
-    },
-    "./loading": {
-      "types": "./dist/types/atoms/Loading/index.d.ts",
-      "import": "./dist/loading.js",
-      "default": "./dist/loading.js"
-    },
-    "./validation": {
-      "types": "./dist/types/atoms/Validation/index.d.ts",
-      "import": "./dist/validation.js",
-      "default": "./dist/validation.js"
-    },
-    "./calendar": {
-      "types": "./dist/types/atoms/Calendar/index.d.ts",
-      "import": "./dist/calendar.js",
-      "default": "./dist/calendar.js"
-    },
-    "./form": {
-      "types": "./dist/types/atoms/Form/index.d.ts",
-      "import": "./dist/form.js",
-      "default": "./dist/form.js"
-    },
-    "./form-label": {
-      "types": "./dist/types/atoms/FormLabel/index.d.ts",
-      "import": "./dist/form-label.js",
-      "default": "./dist/form-label.js"
-    },
-    "./input": {
-      "types": "./dist/types/atoms/Input/index.d.ts",
-      "import": "./dist/input.js",
-      "default": "./dist/input.js"
-    },
-    "./radio": {
-      "types": "./dist/types/atoms/Radio/index.d.ts",
-      "import": "./dist/radio.js",
-      "default": "./dist/radio.js"
-    },
-    "./submit": {
-      "types": "./dist/types/atoms/Submit/index.d.ts",
-      "import": "./dist/submit.js",
-      "default": "./dist/submit.js"
-    },
-    "./textarea": {
-      "types": "./dist/types/atoms/Textarea/index.d.ts",
-      "import": "./dist/textarea.js",
-      "default": "./dist/textarea.js"
-    },
-    "./text-checkbox": {
-      "types": "./dist/types/atoms/TextCheckbox/index.d.ts",
-      "import": "./dist/text-checkbox.js",
-      "default": "./dist/text-checkbox.js"
-    },
-    "./div-input": {
-      "types": "./dist/types/atoms/DivInput/index.d.ts",
-      "import": "./dist/div-input.js",
-      "default": "./dist/div-input.js"
-    },
-    "./switch": {
-      "types": "./dist/types/atoms/Switch/index.d.ts",
-      "import": "./dist/switch.js",
-      "default": "./dist/switch.js"
-    },
-    "./toggle": {
-      "types": "./dist/types/atoms/Toggle/index.d.ts",
-      "import": "./dist/toggle.js",
-      "default": "./dist/toggle.js"
-    },
-    "./conditional-wrapper": {
-      "types": "./dist/types/atoms/ConditionalWrapper/index.d.ts",
-      "import": "./dist/conditional-wrapper.js",
-      "default": "./dist/conditional-wrapper.js"
-    },
-    "./containers": {
-      "types": "./dist/types/atoms/Containers/index.d.ts",
-      "import": "./dist/containers.js",
-      "default": "./dist/containers.js"
-    },
-    "./separator": {
-      "types": "./dist/types/atoms/Separator/index.d.ts",
-      "import": "./dist/separator.js",
-      "default": "./dist/separator.js"
-    },
-    "./breadcrumbs": {
-      "types": "./dist/types/atoms/Breadcrumbs/index.d.ts",
-      "import": "./dist/breadcrumbs.js",
-      "default": "./dist/breadcrumbs.js"
-    },
-    "./header": {
-      "types": "./dist/types/atoms/Header/index.d.ts",
-      "import": "./dist/header.js",
-      "default": "./dist/header.js"
-    },
-    "./link": {
-      "types": "./dist/types/atoms/Link/index.d.ts",
-      "import": "./dist/link.js",
-      "default": "./dist/link.js"
-    },
-    "./pagination": {
-      "types": "./dist/types/atoms/Pagination/index.d.ts",
-      "import": "./dist/pagination.js",
-      "default": "./dist/pagination.js"
-    },
-    "./tabs": {
-      "types": "./dist/types/atoms/Tabs/index.d.ts",
-      "import": "./dist/tabs.js",
-      "default": "./dist/tabs.js"
-    },
-    "./central-modal": {
-      "types": "./dist/types/atoms/CentralModal/index.d.ts",
-      "import": "./dist/central-modal.js",
-      "default": "./dist/central-modal.js"
-    },
-    "./full-screen-modal": {
-      "types": "./dist/types/atoms/FullScreenModal/index.d.ts",
-      "import": "./dist/full-screen-modal.js",
-      "default": "./dist/full-screen-modal.js"
-    },
-    "./button": {
-      "types": "./dist/types/molecules/Button/index.d.ts",
-      "import": "./dist/button.js",
-      "default": "./dist/button.js"
-    },
-    "./badge": {
-      "types": "./dist/types/molecules/Badge/index.d.ts",
-      "import": "./dist/badge.js",
-      "default": "./dist/badge.js"
-    },
-    "./code-view": {
-      "types": "./dist/types/molecules/CodeView/index.d.ts",
-      "import": "./dist/code-view.js",
-      "default": "./dist/code-view.js"
-    },
-    "./card": {
-      "types": "./dist/types/molecules/Card/index.d.ts",
-      "import": "./dist/card.js",
-      "default": "./dist/card.js"
-    },
-    "./carousel": {
-      "types": "./dist/types/molecules/Carousel/index.d.ts",
-      "import": "./dist/carousel.js",
-      "default": "./dist/carousel.js"
-    },
-    "./status-label": {
-      "types": "./dist/types/molecules/StatusLabel/index.d.ts",
-      "import": "./dist/status-label.js",
-      "default": "./dist/status-label.js"
-    },
-    "./table": {
-      "types": "./dist/types/molecules/Table/index.d.ts",
-      "import": "./dist/table.js",
-      "default": "./dist/table.js"
-    },
-    "./search-input": {
-      "types": "./dist/types/molecules/SearchInput/index.d.ts",
-      "import": "./dist/search-input.js",
-      "default": "./dist/search-input.js"
-    },
-    "./select": {
-      "types": "./dist/types/molecules/Select/index.d.ts",
-      "import": "./dist/select.js",
-      "default": "./dist/select.js"
-    },
-    "./html-editor": {
-      "types": "./dist/types/molecules/HtmlEditor/index.d.ts",
-      "import": "./dist/html-editor.js",
-      "default": "./dist/html-editor.js"
-    },
-    "./token-input-field": {
-      "types": "./dist/types/molecules/TokenInputField/index.d.ts",
-      "import": "./dist/token-input-field.js",
-      "default": "./dist/token-input-field.js"
-    },
-    "./toasts": {
-      "types": "./dist/types/shared/toasts/index.d.ts",
-      "import": "./dist/toasts.js",
-      "default": "./dist/toasts.js"
-    },
-    "./modals": {
-      "types": "./dist/types/shared/modals/index.d.ts",
-      "import": "./dist/modals.js",
-      "default": "./dist/modals.js"
-    },
-    "./textures": {
-      "types": "./dist/types/textures/index.d.ts",
-      "import": "./dist/textures.js",
-      "default": "./dist/textures.js"
-    },
-    "./report-ui": {
-      "types": "./dist/types/shared/report-ui/index.d.ts",
-      "import": "./dist/report-ui.js",
-      "default": "./dist/report-ui.js"
-    }
-  },
-  "typesVersions": {
-    "*": {
-      "icons": [
-        "./dist/types/atoms/Icons/index.d.ts"
-      ],
-      "logo": [
-        "./dist/types/atoms/Logo/index.d.ts"
-      ],
-      "avatar": [
-        "./dist/types/atoms/Avatar/index.d.ts"
-      ],
-      "code-preview": [
-        "./dist/types/atoms/CodePreview/index.d.ts"
-      ],
-      "circle-image": [
-        "./dist/types/atoms/CircleImage/index.d.ts"
-      ],
-      "wide-image": [
-        "./dist/types/atoms/WideImage/index.d.ts"
-      ],
-      "progress-bar": [
-        "./dist/types/atoms/ProgressBar/index.d.ts"
-      ],
-      "tooltip": [
-        "./dist/types/atoms/Tooltip/index.d.ts"
-      ],
-      "typography": [
-        "./dist/types/atoms/Typography/index.d.ts"
-      ],
-      "loading": [
-        "./dist/types/atoms/Loading/index.d.ts"
-      ],
-      "validation": [
-        "./dist/types/atoms/Validation/index.d.ts"
-      ],
-      "calendar": [
-        "./dist/types/atoms/Calendar/index.d.ts"
-      ],
-      "form": [
-        "./dist/types/atoms/Form/index.d.ts"
-      ],
-      "form-label": [
-        "./dist/types/atoms/FormLabel/index.d.ts"
-      ],
-      "input": [
-        "./dist/types/atoms/Input/index.d.ts"
-      ],
-      "radio": [
-        "./dist/types/atoms/Radio/index.d.ts"
-      ],
-      "submit": [
-        "./dist/types/atoms/Submit/index.d.ts"
-      ],
-      "textarea": [
-        "./dist/types/atoms/Textarea/index.d.ts"
-      ],
-      "text-checkbox": [
-        "./dist/types/atoms/TextCheckbox/index.d.ts"
-      ],
-      "div-input": [
-        "./dist/types/atoms/DivInput/index.d.ts"
-      ],
-      "switch": [
-        "./dist/types/atoms/Switch/index.d.ts"
-      ],
-      "toggle": [
-        "./dist/types/atoms/Toggle/index.d.ts"
-      ],
-      "conditional-wrapper": [
-        "./dist/types/atoms/ConditionalWrapper/index.d.ts"
-      ],
-      "containers": [
-        "./dist/types/atoms/Containers/index.d.ts"
-      ],
-      "separator": [
-        "./dist/types/atoms/Separator/index.d.ts"
-      ],
-      "breadcrumbs": [
-        "./dist/types/atoms/Breadcrumbs/index.d.ts"
-      ],
-      "header": [
-        "./dist/types/atoms/Header/index.d.ts"
-      ],
-      "link": [
-        "./dist/types/atoms/Link/index.d.ts"
-      ],
-      "pagination": [
-        "./dist/types/atoms/Pagination/index.d.ts"
-      ],
-      "tabs": [
-        "./dist/types/atoms/Tabs/index.d.ts"
-      ],
-      "central-modal": [
-        "./dist/types/atoms/CentralModal/index.d.ts"
-      ],
-      "full-screen-modal": [
-        "./dist/types/atoms/FullScreenModal/index.d.ts"
-      ],
-      "button": [
-        "./dist/types/molecules/Button/index.d.ts"
-      ],
-      "badge": [
-        "./dist/types/molecules/Badge/index.d.ts"
-      ],
-      "card": [
-        "./dist/types/molecules/Card/index.d.ts"
-      ],
-      "carousel": [
-        "./dist/types/molecules/Carousel/index.d.ts"
-      ],
-      "status-label": [
-        "./dist/types/molecules/StatusLabel/index.d.ts"
-      ],
-      "table": [
-        "./dist/types/molecules/Table/index.d.ts"
-      ],
-      "search-input": [
-        "./dist/types/molecules/SearchInput/index.d.ts"
-      ],
-      "select": [
-        "./dist/types/molecules/Select/index.d.ts"
-      ],
-      "html-editor": [
-        "./dist/types/molecules/HtmlEditor/index.d.ts"
-      ],
-      "token-input-field": [
-        "./dist/types/molecules/TokenInputField/index.d.ts"
-      ],
-      "toasts": [
-        "./dist/types/shared/toasts/index.d.ts"
-      ],
-      "modals": [
-        "./dist/types/shared/modals/index.d.ts"
-      ],
-      "textures": [
-        "./dist/types/textures/index.d.ts"
-      ],
-      "report-ui": [
-        "./dist/types/shared/report-ui/index.d.ts"
-      ]
-    }
-  },
-  "description": "",
-  "scripts": {
-    "test": "echo \"no tests\"",
-    "lint": "eslint . && stylelint '**/*.{css,ts,tsx}' && tsc --noEmit",
-    "lint:fix": "eslint . --fix && stylelint '**/*.{css,ts,tsx}' --fix",
-    "build": "vite build && tsc -p tsconfig.build.json && copyfiles -u 0 \"**/*.{svg,jpg,jpeg,png,webp,gif,ico}\" dist"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "@md-code/utils": "^0.0.1",
-    "@uiw/react-textarea-code-editor": "^3.1.0",
-    "lucide-react": "^0.482.0",
-    "next": "^14.2.14",
-    "next-image-export-optimizer": "^1.12.2",
-    "prism-themes": "^1.9.0",
-    "prismjs": "^1.30.0",
-    "react-icons": "^5.3.0",
-    "recharts": "^2.13.0"
-  },
-  "devDependencies": {
-    "@eslint/eslintrc": "^3.3.0",
-    "@eslint/js": "^9.9.1",
-    "@md/eslint": "workspace:*",
-    "@md/styles": "workspace:*",
-    "@md/tsconfig": "workspace:*",
-    "@md/types": "workspace:*",
-    "@types/node": "22.13.10",
-    "@types/prismjs": "^1.26.5",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@typescript-eslint/eslint-plugin": "^7.18.0",
-    "@typescript-eslint/parser": "^7.18.0",
-    "copyfiles": "^2.4.1",
-    "eslint": "^9.9.1",
-    "eslint-plugin-import": "^2.30.0",
-    "eslint-plugin-jsx-a11y": "^6.0.0",
-    "eslint-plugin-react": "^7.0.0",
-    "eslint-plugin-react-hooks": "^4.0.0",
-    "prettier": "^3.3.3",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "styled-components": "^6.6.0",
-    "typescript": "^5.5.4",
-    "vite": "^8.3.8"
-  },
-  "peerDependencies": {
-    "react": ">=18 <20",
-    "react-dom": ">=18 <20",
-    "styled-components": ">=6 <7"
-  }
+	"name": "@md-code/components",
+	"version": "0.0.1",
+	"private": false,
+	"type": "module",
+	"files": [
+		"dist",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"sideEffects": [
+		"**/*.css"
+	],
+	"exports": {
+		"./icons": {
+			"types": "./dist/types/atoms/Icons/index.d.ts",
+			"import": "./dist/icons.js",
+			"default": "./dist/icons.js"
+		},
+		"./logo": {
+			"types": "./dist/types/atoms/Logo/index.d.ts",
+			"import": "./dist/logo.js",
+			"default": "./dist/logo.js"
+		},
+		"./avatar": {
+			"types": "./dist/types/atoms/Avatar/index.d.ts",
+			"import": "./dist/avatar.js",
+			"default": "./dist/avatar.js"
+		},
+		"./code-preview": {
+			"types": "./dist/types/atoms/CodePreview/index.d.ts",
+			"import": "./dist/code-preview.js",
+			"default": "./dist/code-preview.js"
+		},
+		"./circle-image": {
+			"types": "./dist/types/atoms/CircleImage/index.d.ts",
+			"import": "./dist/circle-image.js",
+			"default": "./dist/circle-image.js"
+		},
+		"./wide-image": {
+			"types": "./dist/types/atoms/WideImage/index.d.ts",
+			"import": "./dist/wide-image.js",
+			"default": "./dist/wide-image.js"
+		},
+		"./progress-bar": {
+			"types": "./dist/types/atoms/ProgressBar/index.d.ts",
+			"import": "./dist/progress-bar.js",
+			"default": "./dist/progress-bar.js"
+		},
+		"./tooltip": {
+			"types": "./dist/types/atoms/Tooltip/index.d.ts",
+			"import": "./dist/tooltip.js",
+			"default": "./dist/tooltip.js"
+		},
+		"./typography": {
+			"types": "./dist/types/atoms/Typography/index.d.ts",
+			"import": "./dist/typography.js",
+			"default": "./dist/typography.js"
+		},
+		"./loading": {
+			"types": "./dist/types/atoms/Loading/index.d.ts",
+			"import": "./dist/loading.js",
+			"default": "./dist/loading.js"
+		},
+		"./validation": {
+			"types": "./dist/types/atoms/Validation/index.d.ts",
+			"import": "./dist/validation.js",
+			"default": "./dist/validation.js"
+		},
+		"./calendar": {
+			"types": "./dist/types/atoms/Calendar/index.d.ts",
+			"import": "./dist/calendar.js",
+			"default": "./dist/calendar.js"
+		},
+		"./form": {
+			"types": "./dist/types/atoms/Form/index.d.ts",
+			"import": "./dist/form.js",
+			"default": "./dist/form.js"
+		},
+		"./form-label": {
+			"types": "./dist/types/atoms/FormLabel/index.d.ts",
+			"import": "./dist/form-label.js",
+			"default": "./dist/form-label.js"
+		},
+		"./input": {
+			"types": "./dist/types/atoms/Input/index.d.ts",
+			"import": "./dist/input.js",
+			"default": "./dist/input.js"
+		},
+		"./radio": {
+			"types": "./dist/types/atoms/Radio/index.d.ts",
+			"import": "./dist/radio.js",
+			"default": "./dist/radio.js"
+		},
+		"./submit": {
+			"types": "./dist/types/atoms/Submit/index.d.ts",
+			"import": "./dist/submit.js",
+			"default": "./dist/submit.js"
+		},
+		"./textarea": {
+			"types": "./dist/types/atoms/Textarea/index.d.ts",
+			"import": "./dist/textarea.js",
+			"default": "./dist/textarea.js"
+		},
+		"./text-checkbox": {
+			"types": "./dist/types/atoms/TextCheckbox/index.d.ts",
+			"import": "./dist/text-checkbox.js",
+			"default": "./dist/text-checkbox.js"
+		},
+		"./div-input": {
+			"types": "./dist/types/atoms/DivInput/index.d.ts",
+			"import": "./dist/div-input.js",
+			"default": "./dist/div-input.js"
+		},
+		"./switch": {
+			"types": "./dist/types/atoms/Switch/index.d.ts",
+			"import": "./dist/switch.js",
+			"default": "./dist/switch.js"
+		},
+		"./toggle": {
+			"types": "./dist/types/atoms/Toggle/index.d.ts",
+			"import": "./dist/toggle.js",
+			"default": "./dist/toggle.js"
+		},
+		"./conditional-wrapper": {
+			"types": "./dist/types/atoms/ConditionalWrapper/index.d.ts",
+			"import": "./dist/conditional-wrapper.js",
+			"default": "./dist/conditional-wrapper.js"
+		},
+		"./containers": {
+			"types": "./dist/types/atoms/Containers/index.d.ts",
+			"import": "./dist/containers.js",
+			"default": "./dist/containers.js"
+		},
+		"./separator": {
+			"types": "./dist/types/atoms/Separator/index.d.ts",
+			"import": "./dist/separator.js",
+			"default": "./dist/separator.js"
+		},
+		"./breadcrumbs": {
+			"types": "./dist/types/atoms/Breadcrumbs/index.d.ts",
+			"import": "./dist/breadcrumbs.js",
+			"default": "./dist/breadcrumbs.js"
+		},
+		"./header": {
+			"types": "./dist/types/atoms/Header/index.d.ts",
+			"import": "./dist/header.js",
+			"default": "./dist/header.js"
+		},
+		"./link": {
+			"types": "./dist/types/atoms/Link/index.d.ts",
+			"import": "./dist/link.js",
+			"default": "./dist/link.js"
+		},
+		"./pagination": {
+			"types": "./dist/types/atoms/Pagination/index.d.ts",
+			"import": "./dist/pagination.js",
+			"default": "./dist/pagination.js"
+		},
+		"./tabs": {
+			"types": "./dist/types/atoms/Tabs/index.d.ts",
+			"import": "./dist/tabs.js",
+			"default": "./dist/tabs.js"
+		},
+		"./central-modal": {
+			"types": "./dist/types/atoms/CentralModal/index.d.ts",
+			"import": "./dist/central-modal.js",
+			"default": "./dist/central-modal.js"
+		},
+		"./full-screen-modal": {
+			"types": "./dist/types/atoms/FullScreenModal/index.d.ts",
+			"import": "./dist/full-screen-modal.js",
+			"default": "./dist/full-screen-modal.js"
+		},
+		"./button": {
+			"types": "./dist/types/molecules/Button/index.d.ts",
+			"import": "./dist/button.js",
+			"default": "./dist/button.js"
+		},
+		"./badge": {
+			"types": "./dist/types/molecules/Badge/index.d.ts",
+			"import": "./dist/badge.js",
+			"default": "./dist/badge.js"
+		},
+		"./code-view": {
+			"types": "./dist/types/molecules/CodeView/index.d.ts",
+			"import": "./dist/code-view.js",
+			"default": "./dist/code-view.js"
+		},
+		"./card": {
+			"types": "./dist/types/molecules/Card/index.d.ts",
+			"import": "./dist/card.js",
+			"default": "./dist/card.js"
+		},
+		"./carousel": {
+			"types": "./dist/types/molecules/Carousel/index.d.ts",
+			"import": "./dist/carousel.js",
+			"default": "./dist/carousel.js"
+		},
+		"./status-label": {
+			"types": "./dist/types/molecules/StatusLabel/index.d.ts",
+			"import": "./dist/status-label.js",
+			"default": "./dist/status-label.js"
+		},
+		"./table": {
+			"types": "./dist/types/molecules/Table/index.d.ts",
+			"import": "./dist/table.js",
+			"default": "./dist/table.js"
+		},
+		"./search-input": {
+			"types": "./dist/types/molecules/SearchInput/index.d.ts",
+			"import": "./dist/search-input.js",
+			"default": "./dist/search-input.js"
+		},
+		"./select": {
+			"types": "./dist/types/molecules/Select/index.d.ts",
+			"import": "./dist/select.js",
+			"default": "./dist/select.js"
+		},
+		"./html-editor": {
+			"types": "./dist/types/molecules/HtmlEditor/index.d.ts",
+			"import": "./dist/html-editor.js",
+			"default": "./dist/html-editor.js"
+		},
+		"./token-input-field": {
+			"types": "./dist/types/molecules/TokenInputField/index.d.ts",
+			"import": "./dist/token-input-field.js",
+			"default": "./dist/token-input-field.js"
+		},
+		"./toasts": {
+			"types": "./dist/types/shared/toasts/index.d.ts",
+			"import": "./dist/toasts.js",
+			"default": "./dist/toasts.js"
+		},
+		"./modals": {
+			"types": "./dist/types/shared/modals/index.d.ts",
+			"import": "./dist/modals.js",
+			"default": "./dist/modals.js"
+		},
+		"./textures": {
+			"types": "./dist/types/textures/index.d.ts",
+			"import": "./dist/textures.js",
+			"default": "./dist/textures.js"
+		},
+		"./report-ui": {
+			"types": "./dist/types/shared/report-ui/index.d.ts",
+			"import": "./dist/report-ui.js",
+			"default": "./dist/report-ui.js"
+		}
+	},
+	"typesVersions": {
+		"*": {
+			"icons": [
+				"./dist/types/atoms/Icons/index.d.ts"
+			],
+			"logo": [
+				"./dist/types/atoms/Logo/index.d.ts"
+			],
+			"avatar": [
+				"./dist/types/atoms/Avatar/index.d.ts"
+			],
+			"code-preview": [
+				"./dist/types/atoms/CodePreview/index.d.ts"
+			],
+			"circle-image": [
+				"./dist/types/atoms/CircleImage/index.d.ts"
+			],
+			"wide-image": [
+				"./dist/types/atoms/WideImage/index.d.ts"
+			],
+			"progress-bar": [
+				"./dist/types/atoms/ProgressBar/index.d.ts"
+			],
+			"tooltip": [
+				"./dist/types/atoms/Tooltip/index.d.ts"
+			],
+			"typography": [
+				"./dist/types/atoms/Typography/index.d.ts"
+			],
+			"loading": [
+				"./dist/types/atoms/Loading/index.d.ts"
+			],
+			"validation": [
+				"./dist/types/atoms/Validation/index.d.ts"
+			],
+			"calendar": [
+				"./dist/types/atoms/Calendar/index.d.ts"
+			],
+			"form": [
+				"./dist/types/atoms/Form/index.d.ts"
+			],
+			"form-label": [
+				"./dist/types/atoms/FormLabel/index.d.ts"
+			],
+			"input": [
+				"./dist/types/atoms/Input/index.d.ts"
+			],
+			"radio": [
+				"./dist/types/atoms/Radio/index.d.ts"
+			],
+			"submit": [
+				"./dist/types/atoms/Submit/index.d.ts"
+			],
+			"textarea": [
+				"./dist/types/atoms/Textarea/index.d.ts"
+			],
+			"text-checkbox": [
+				"./dist/types/atoms/TextCheckbox/index.d.ts"
+			],
+			"div-input": [
+				"./dist/types/atoms/DivInput/index.d.ts"
+			],
+			"switch": [
+				"./dist/types/atoms/Switch/index.d.ts"
+			],
+			"toggle": [
+				"./dist/types/atoms/Toggle/index.d.ts"
+			],
+			"conditional-wrapper": [
+				"./dist/types/atoms/ConditionalWrapper/index.d.ts"
+			],
+			"containers": [
+				"./dist/types/atoms/Containers/index.d.ts"
+			],
+			"separator": [
+				"./dist/types/atoms/Separator/index.d.ts"
+			],
+			"breadcrumbs": [
+				"./dist/types/atoms/Breadcrumbs/index.d.ts"
+			],
+			"header": [
+				"./dist/types/atoms/Header/index.d.ts"
+			],
+			"link": [
+				"./dist/types/atoms/Link/index.d.ts"
+			],
+			"pagination": [
+				"./dist/types/atoms/Pagination/index.d.ts"
+			],
+			"tabs": [
+				"./dist/types/atoms/Tabs/index.d.ts"
+			],
+			"central-modal": [
+				"./dist/types/atoms/CentralModal/index.d.ts"
+			],
+			"full-screen-modal": [
+				"./dist/types/atoms/FullScreenModal/index.d.ts"
+			],
+			"button": [
+				"./dist/types/molecules/Button/index.d.ts"
+			],
+			"badge": [
+				"./dist/types/molecules/Badge/index.d.ts"
+			],
+			"card": [
+				"./dist/types/molecules/Card/index.d.ts"
+			],
+			"carousel": [
+				"./dist/types/molecules/Carousel/index.d.ts"
+			],
+			"status-label": [
+				"./dist/types/molecules/StatusLabel/index.d.ts"
+			],
+			"table": [
+				"./dist/types/molecules/Table/index.d.ts"
+			],
+			"search-input": [
+				"./dist/types/molecules/SearchInput/index.d.ts"
+			],
+			"select": [
+				"./dist/types/molecules/Select/index.d.ts"
+			],
+			"html-editor": [
+				"./dist/types/molecules/HtmlEditor/index.d.ts"
+			],
+			"token-input-field": [
+				"./dist/types/molecules/TokenInputField/index.d.ts"
+			],
+			"toasts": [
+				"./dist/types/shared/toasts/index.d.ts"
+			],
+			"modals": [
+				"./dist/types/shared/modals/index.d.ts"
+			],
+			"textures": [
+				"./dist/types/textures/index.d.ts"
+			],
+			"report-ui": [
+				"./dist/types/shared/report-ui/index.d.ts"
+			]
+		}
+	},
+	"description": "",
+	"scripts": {
+		"typecheck": "tsc -p tsconfig.json --noEmit",
+		"format": "prettier --write \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
+		"format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
+		"test": "echo \"no tests\"",
+		"lint": "eslint . && stylelint '**/*.{css,ts,tsx}' && tsc --noEmit",
+		"lint:fix": "eslint . --fix && stylelint '**/*.{css,ts,tsx}' --fix",
+		"build": "vite build && tsc -p tsconfig.build.json && copyfiles -u 0 \"**/*.{svg,jpg,jpeg,png,webp,gif,ico}\" dist"
+	},
+	"keywords": [],
+	"author": "",
+	"license": "ISC",
+	"dependencies": {
+		"@md-code/utils": "^0.0.1",
+		"@uiw/react-textarea-code-editor": "^3.1.0",
+		"lucide-react": "^0.482.0",
+		"next": "^14.2.14",
+		"next-image-export-optimizer": "^1.12.2",
+		"prism-themes": "^1.9.0",
+		"prismjs": "^1.30.0",
+		"react-icons": "^5.3.0",
+		"recharts": "^2.13.0"
+	},
+	"devDependencies": {
+		"@eslint/eslintrc": "^3.3.0",
+		"@eslint/js": "^9.9.1",
+		"@md/styles": "workspace:*",
+		"@md/tsconfig": "workspace:*",
+		"@md/types": "workspace:*",
+		"@types/node": "22.13.10",
+		"@types/prismjs": "^1.26.5",
+		"@types/react": "^19.3.0",
+		"@types/react-dom": "^19.3.0",
+		"@typescript-eslint/eslint-plugin": "^7.18.0",
+		"@typescript-eslint/parser": "^7.18.0",
+		"copyfiles": "^2.4.1",
+		"eslint": "^9.9.1",
+		"eslint-plugin-import": "^2.30.0",
+		"eslint-plugin-jsx-a11y": "^6.0.0",
+		"eslint-plugin-react": "^7.0.0",
+		"eslint-plugin-react-hooks": "^4.0.0",
+		"prettier": "^3.3.3",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"styled-components": "^6.6.0",
+		"typescript": "^5.5.4",
+		"vite": "^8.3.8"
+	},
+	"peerDependencies": {
+		"react": ">=18 <20",
+		"react-dom": ">=18 <20",
+		"styled-components": ">=6 <7"
+	}
 }

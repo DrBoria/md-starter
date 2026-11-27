@@ -1,23 +1,23 @@
-import React from 'react';
-import { StyledTextCell } from './styles.js';
-import type { StatusLabelProps } from '@md-code/components/status-label';
-import { StatusLabel } from '@md-code/components/status-label';
+import React from "react";
+import { StyledTextCell } from "./styles.js";
+import type { StatusLabelProps } from "@md-code/components/status-label";
+import { StatusLabel } from "@md-code/components/status-label";
 
 interface StatusCellProps extends StatusLabelProps {
-  align?: 'center' | 'left' | 'right';
-  // Legacy support
-  status?: StatusLabelProps['state'];
+	align?: "center" | "left" | "right";
+	// Legacy support
+	status?: StatusLabelProps["state"];
 }
 
 const StatusCell = ({ status, align, ...props }: StatusCellProps) => {
-  // Map 'status' prop to StatusLabel 'state' or 'label' if needed, 
-  // but StatusLabel already handles legacy 'state' prop which usually matches 'status'.
+	// Map 'status' prop to StatusLabel 'state' or 'label' if needed,
+	// but StatusLabel already handles legacy 'state' prop which usually matches 'status'.
 
-  return (
-    <StyledTextCell $align={align}>
-      <StatusLabel state={status} {...props} />
-    </StyledTextCell>
-  );
+	return (
+		<StyledTextCell $align={align}>
+			<StatusLabel state={status} {...props} />
+		</StyledTextCell>
+	);
 };
 
 export default StatusCell;

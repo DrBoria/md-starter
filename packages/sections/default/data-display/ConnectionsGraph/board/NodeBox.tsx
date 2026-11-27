@@ -6,28 +6,47 @@
 // `renderExtra` slot, so the core needs no application shapes.
 
 import type { ReactElement, ReactNode } from "react";
-import { COL, textFlow } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
-import type { GraphNode, Box, BoxTone, Loop } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
+import { budgetOf, textFlow } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
+import type {
+	GraphNode,
+	Box,
+	BoxTone,
+	Loop,
+} from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
 import type { NodeColors } from "./theme.js";
 
-// Monospace advances ~0.6em per character; clip rather than overflow the box.
+// Monospace advances ~0.6em per character; clip rather than overflow the box. A
+// single line that still does not fit its ONE slot is cut at the last whole
+// word/path segment that fits, so the reader keeps a readable prefix and `…`,
+// never half a name. WIDE text is wrapped (`textFlow`), not clipped.
 const fit = (text: string | null | undefined, size = 10.5, reserved = 0): string => {
-	const budget = Math.max(4, Math.floor((COL.width - 12 - reserved) / (size * 0.6)));
+	const budget = budgetOf(size, reserved);
 	const s = String(text ?? "");
 	if (s.length <= budget) return s;
 	const room = budget - 1;
-	return `${s.slice(0, room - 1)}…`;
+	const cut = s.slice(0, room);
+	const at = Math.max(cut.lastIndexOf("/"), cut.lastIndexOf("\\"), cut.lastIndexOf(" "));
+	return at > 0 ? `${cut.slice(0, at)}…` : `${cut.slice(0, room - 1)}…`;
 };
 
 // The box's palette: a caller-chosen verdict paint wins, then the active wash,
 // then the resting pair.
 const toneOf = (colors: NodeColors, active: boolean, tone?: BoxTone): { fill: string; stroke: string } =>
-	tone ? { fill: tone.fill, stroke: tone.stroke } : active ? { fill: colors.activeFill, stroke: colors.activeStroke } : { fill: colors.fill, stroke: colors.stroke };
+	tone
+		? { fill: tone.fill, stroke: tone.stroke }
+		: active
+			? { fill: colors.activeFill, stroke: colors.activeStroke }
+			: { fill: colors.fill, stroke: colors.stroke };
 
 // The rectangle's border: a caller's outline override wins, then an active box
 // thick, a dashed (empty) box dashed.
-const borderOf = (active: boolean, dashed: boolean | undefined, tone?: BoxTone): { width: number; dash: string | undefined } => {
-	if (tone && (tone.borderWidth != null || tone.borderDash != null)) return { width: tone.borderWidth ?? 1, dash: tone.borderDash };
+const borderOf = (
+	active: boolean,
+	dashed: boolean | undefined,
+	tone?: BoxTone,
+): { width: number; dash: string | undefined } => {
+	if (tone && (tone.borderWidth != null || tone.borderDash != null))
+		return { width: tone.borderWidth ?? 1, dash: tone.borderDash };
 	if (dashed) return { width: active ? 2 : 1, dash: "5 4" };
 	return { width: active ? 2 : 1, dash: undefined };
 };
@@ -45,7 +64,18 @@ type NodeBoxProps = {
 	renderExtra?: (node: GraphNode, box: Box) => ReactNode;
 };
 
-const NodeBox = ({ box, node, active, colors, fontFamily, onClick, onMore, dashed, loops = [], renderExtra }: NodeBoxProps): ReactElement => {
+const NodeBox = ({
+	box,
+	node,
+	active,
+	colors,
+	fontFamily,
+	onClick,
+	onMore,
+	dashed,
+	loops = [],
+	renderExtra,
+}: NodeBoxProps): ReactElement => {
 	const title = node.label;
 	const lines = (node.lines ?? []).filter((p) => p !== title);
 	const label = node.badge ?? node.detail ?? null;
@@ -60,11 +90,31 @@ const NodeBox = ({ box, node, active, colors, fontFamily, onClick, onMore, dashe
 
 	return (
 		<g data-node={node.id} onClick={onClick} style={{ cursor: onClick ? "pointer" : "default" }}>
-			<rect x={box.x} y={box.y} width={box.w} height={box.h} rx={9} fill={tone.fill} stroke={tone.stroke} strokeWidth={border.width} strokeDasharray={border.dash} />
-			<title>{node.detail ? `${title} — ${node.detail}` : title}</title>
-			<text x={box.x + 10} y={ty(flow.nameY)} fill="#d7dee8" fontSize="10.5" fontWeight="600" fontFamily={fontFamily}>
-				{fit(title, 10, reserved)}
-			</text>
+			<rect
+				x={box.x}
+				y={box.y}
+				width={box.w}
+				height={box.h}
+				rx={9}
+				fill={tone.fill}
+				stroke={tone.stroke}
+				strokeWidth={border.width}
+				strokeDasharray={border.dash}
+			/>
+			<title>{label ? `${title} — ${label}` : title}</title>
+			{flow.nameLines.map((line, i) => (
+				<text
+					key={`name-${i}`}
+					x={box.x + 10}
+					y={ty(flow.nameYs[i])}
+					fill="#d7dee8"
+					fontSize="10.5"
+					fontWeight="600"
+					fontFamily={fontFamily}
+				>
+					{line}
+				</text>
+			))}
 			{lines.slice(0, 3).map((line, i) => (
 				<text key={line} x={box.x + 10} y={ty(flow.lineYs[i])} fill="#8b9bb4" fontSize="8.5" fontFamily={fontFamily}>
 					{fit(line, 8.5, reserved)}
@@ -95,7 +145,14 @@ const NodeBox = ({ box, node, active, colors, fontFamily, onClick, onMore, dashe
 				</text>
 			) : null}
 			{node.count ? (
-				<text x={box.x + box.w - 9} y={box.y + 13} fill="#6b7788" fontSize="10" textAnchor="end" fontFamily={fontFamily}>
+				<text
+					x={box.x + box.w - 9}
+					y={box.y + 13}
+					fill="#6b7788"
+					fontSize="10"
+					textAnchor="end"
+					fontFamily={fontFamily}
+				>
 					{node.count}
 				</text>
 			) : null}

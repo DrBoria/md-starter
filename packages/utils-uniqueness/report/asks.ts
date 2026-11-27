@@ -13,7 +13,7 @@
 //   target — the place the repair points at (path + range), when it has one.
 
 import { PHRASES, fill } from "./errorTypes/vocabulary/phrases";
-import { ACTION } from "../constants";
+import { ACTION } from "@md-code/utils-uniqueness/constants.js";
 
 const useCanonical = (canon) => ({
 	action: ACTION.UseCanonical,
@@ -38,10 +38,15 @@ const moveToUtils = (name, folders) => ({
 
 const inline = (name, body) => ({
 	action: ACTION.Inline,
-	text: fill(PHRASES.fixInline, { name, body: String(body ?? "").replace(/\s+/g, " ").trim() }),
+	text: fill(PHRASES.fixInline, {
+		name,
+		body: String(body ?? "")
+			.replace(/\s+/g, " ")
+			.trim(),
+	}),
 	target: null,
 });
 
 const none = () => ({ action: ACTION.None, text: PHRASES.fixKeep, target: null });
 
-export {  useCanonical, fromLib, moveToUtils, inline, none  };
+export { useCanonical, fromLib, moveToUtils, inline, none };

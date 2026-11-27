@@ -3,22 +3,68 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { loadCatalog, isIgnored, assertThresholdKeys, RULE_NAME, RULE_SHORT } from "./config";
+import { findRepoRoot, loadCatalog, isIgnored, assertThresholdKeys, RULE_NAME, RULE_SHORT } from "./config";
 import { extractEntities, matchEntityAgainst, applyFilters, dedupPairs } from "./main";
-import { refreshCatalog } from "./self-registry";
+import { createComparisonCache } from "./matcher";
+import { canonicalRoot } from "@md-code/utils/node/index-cache";
+import { catalogGate, refreshCatalog, requestWarmFor } from "./self-registry";
 import { resolveTuning } from "./tuning";
+import { severityOfTier } from "./constants";
+import { overviewFor, recordFile, recordMatch } from "./overview";
 
 const DEFAULT_EXPORT = "reports/entities-catalog.json";
 
-// Severity per tier: near-duplicates and extraction candidates are ERRORS, weak
-// similarity is a WARNING. ESLint fixes severity per RULE, so the plugin exposes
-// two rules (`entities-uniqueness` = error, `entities-uniqueness-warn` = warn).
-const TIER_SEVERITY = { error: "error", extract: "error", warn: "warn", alias: "off" };
+// The one sentence a cold workspace gets, in every rule of the family, with the one
+// command that fixes it. English only, and it says what happens to the file: nothing,
+// until the warm lands.
+const INDEX_NOT_BUILT =
+	"uniqueness index is not built or is out of date for this workspace; run `pnpm index:warm` — this file is not checked until then";
 
 // A file matches a single glob when the exclude-style matcher accepts it
 // (`isIgnored` reports the NEGATION of an include match).
 const matchesPattern = (rel, pattern) =>
 	typeof pattern === "string" && pattern.length > 0 && !isIgnored(rel, [pattern], []);
+
+// Owner's rule — the canonical diagnostic line is the TOP-1 match: an entity
+// with several counterparts is reported once, for its best (highest-confidence)
+// match, instead of stacking near-identical lines. A runner-up within this band
+// of the best is a genuine tie (two equally good answers), so both lines are
+// emitted. `CANON_TIE` is the confidence gap, on the same 0..1 confidence the
+// pair already carries and the report prints.
+const CANON_TIE = 0.05;
+
+// One diagnostic per entity line: the best match, plus the runner-up when the
+// gap to it is smaller than CANON_TIE. `matches` is the flattened catalog shape
+// ({a, b, confidence, tier, reason}); only pairs touching `relPath` are kept and
+// only tiers whose severity is `severityTarget` (the rule decides that).
+const selectCanonicalLines = (matches, relPath, severityTarget) => {
+	const byLine = new Map();
+	for (const m of matches) {
+		for (const { self, other } of [
+			{ self: m.a, other: m.b },
+			{ self: m.b, other: m.a },
+		]) {
+			if (!self || self.sourceFile !== relPath) continue;
+			const severity = severityOfTier(m.tier) || "off";
+			if (severity !== severityTarget) continue;
+			const key = `${self.name}#${self.line}`;
+			const found = byLine.get(key) ?? [];
+			found.push({ self, other, confidence: m.confidence || 0, reason: m.reason || "", tier: m.tier });
+			byLine.set(key, found);
+		}
+	}
+	const out = [];
+	for (const candidates of byLine.values()) {
+		candidates.sort(
+			(x, y) => y.confidence - x.confidence || String(x.other?.name).localeCompare(String(y.other?.name)),
+		);
+		out.push(candidates[0]);
+		const runnerUp = candidates[1];
+		if (runnerUp && candidates[0].confidence - runnerUp.confidence < CANON_TIE) out.push(runnerUp);
+	}
+
+	return out;
+};
 
 // `knownDuplicates: [[globA, globB], ...]` lists pairs of file sets whose
 // duplication is known by construction (two IDE adapters implementing the same
@@ -52,10 +98,21 @@ const computeLiveMatches = ({ context, options, root, relPath, catalog }) => {
 		// the `getSourceCode()` method was removed in ESLint 10. Support both
 		// shapes (a SourceCode object or a raw string).
 		const sourceCode = context.sourceCode || (context.getSourceCode ? context.getSourceCode() : null);
-		const text = sourceCode === null ? null : typeof sourceCode === "string" ? sourceCode : typeof sourceCode.text === "string" ? sourceCode.text : null;
+		const text =
+			sourceCode === null
+				? null
+				: typeof sourceCode === "string"
+					? sourceCode
+					: typeof sourceCode.text === "string"
+						? sourceCode.text
+						: null;
 		if (text === null) return null;
 
-		const currentEntities = extractEntities([{ file: filenameOf(context, root), rel: relPath }], liveConfig(options, catalog), { [relPath]: text });
+		const currentEntities = extractEntities(
+			[{ file: filenameOf(context, root), rel: relPath }],
+			liveConfig(options, catalog),
+			{ [relPath]: text },
+		);
 		if (!currentEntities || currentEntities.length === 0) return [];
 
 		// The cached catalog's entities for every OTHER file are the comparison
@@ -66,15 +123,23 @@ const computeLiveMatches = ({ context, options, root, relPath, catalog }) => {
 		// duplicate must not keep flagging its twin in real time. The current
 		// file's own catalog entries are excluded here — the live parse is the
 		// source of truth for them.
-		const otherEntities = (Array.isArray(catalog.entities) ? catalog.entities : []).filter((e) => e && e.sourceFile !== relPath && e.sourceFile && fileStillExists(root, e.sourceFile));
+		const otherEntities = (Array.isArray(catalog.entities) ? catalog.entities : []).filter(
+			(e) => e && e.sourceFile !== relPath && e.sourceFile && fileStillExists(root, e.sourceFile),
+		);
 		// Only the live file's entities are compared (O(n) each), never the
 		// full O(n^2) over the whole catalog — that is what made a save take
 		// minutes on a large repo. Each live entity is matched against the
 		// other files' catalog entities AND against its siblings in the same
 		// file (matchEntityAgainst skips only same-file + same-name, so two
 		// duplicates living in one file are still compared).
-		const cfg = liveConfig(options, catalog);
-		const rawMatches = currentEntities.flatMap((e) => [...matchEntityAgainst(e, otherEntities, cfg), ...matchEntityAgainst(e, currentEntities, cfg)]);
+		// One comparison cache for this live pass: the two `matchEntityAgainst`
+		// calls below share it, so a comparison reached through both paths (the
+		// catalog and the file's own siblings) is computed once.
+		const cfg = { ...liveConfig(options, catalog), comparisonCache: createComparisonCache() };
+		const rawMatches = currentEntities.flatMap((e) => [
+			...matchEntityAgainst(e, otherEntities, cfg),
+			...matchEntityAgainst(e, currentEntities, cfg),
+		]);
 		const { kept } = applyFilters(rawMatches, { tuning: resolveTuning(options.tuning).filters });
 		const matches = dedupPairs(kept);
 
@@ -94,11 +159,7 @@ const computeLiveMatches = ({ context, options, root, relPath, catalog }) => {
 		return Array.isArray(catalog.matches)
 			? catalog.matches.filter(
 					(m) =>
-						!isKnownDuplicate(
-							(m.a && m.a.sourceFile) || "",
-							(m.b && m.b.sourceFile) || "",
-							options.knownDuplicates,
-						),
+						!isKnownDuplicate((m.a && m.a.sourceFile) || "", (m.b && m.b.sourceFile) || "", options.knownDuplicates),
 				)
 			: null;
 	}
@@ -149,21 +210,32 @@ const createRule = (severityTarget) => {
 		meta: {
 			type: "problem",
 			docs: {
-				description: "Flag entities (classes, interfaces, type shapes, stores) that are near-duplicates of another entity in the catalog — they should be declared once.",
+				description:
+					"Flag entities (classes, interfaces, type shapes, stores) that are near-duplicates of another entity in the catalog — they should be declared once.",
 			},
 			messages: {
-				duplicateEntity: "Entity \"{{name}}\" is a duplicate of \"{{other}}\" in {{path}} ({{reason}}).",
-				nearDuplicateEntity: "Entity \"{{name}}\" is a near-duplicate of \"{{other}}\" in {{path}} ({{reason}}).",
+				duplicateEntity: 'Entity "{{name}}" is a duplicate of "{{other}}" in {{path}} ({{reason}}).',
+				nearDuplicateEntity: 'Entity "{{name}}" is a near-duplicate of "{{other}}" in {{path}} ({{reason}}).',
+				indexNotBuilt: INDEX_NOT_BUILT,
 			},
 			schema: [
 				{
 					type: "object",
 					properties: {
-						tsconfig: { type: "string", description: "Path to the project's tsconfig.json (relative to `root`). Types — and therefore `paths`/`baseUrl` — come from the checker, so without it an aliased import reads as `any`." },
+						tsconfig: {
+							type: "string",
+							description:
+								"Path to the project's tsconfig.json (relative to `root`). Types — and therefore `paths`/`baseUrl` — come from the checker, so without it an aliased import reads as `any`.",
+						},
 						catalog: { type: "array" },
 						exportPath: {
 							type: "string",
 							description: "Where the catalog is written, relative to `root`. Default `reports/entities-catalog.json`.",
+						},
+						overviewPath: {
+							type: ["string", "boolean"],
+							description:
+								"When a path is given, the rule writes the interactive HTML overview there (relative to `root`) on the way out of the lint run. Used by `pnpm lint:overview`; unset for a console-only run.",
 						},
 						catalogPath: { type: "string", description: "Alias of `exportPath`." },
 						weights: { type: "object" },
@@ -188,6 +260,16 @@ const createRule = (severityTarget) => {
 								"Self-maintain the catalog: on each lint, walk the roots, re-extract only files that changed (mtime+size cache in a temp file) and rewrite the catalog. Default true. Set false to maintain the catalog externally.",
 						},
 						root: { type: "string" },
+						warmIndex: {
+							type: "boolean",
+							description:
+								"When the shared index is cold, start ONE detached background warm (`pnpm index:warm`) instead of building it inside the editor. The file is not checked until that warm lands. Default true.",
+						},
+						indexPath: {
+							type: "string",
+							description:
+								"The shared file index the per-file facts are read from and written to, relative to `root` (or absolute). Default `.turbo/md-code/file-index.jsonl`. `off` disables it and parses every file on every run.",
+						},
 					},
 					additionalProperties: false,
 				},
@@ -196,13 +278,42 @@ const createRule = (severityTarget) => {
 		create(context) {
 			const options = context.options && context.options[0] ? context.options[0] : {};
 			assertThresholdKeys(options.thresholds);
-			const filename = context.filename || (context.getFilename ? context.getFilename() : "");
-			const root = options.root || context.cwd || process.cwd();
+			// Both canonicalised: the shared index is keyed by the root, and `/home/…`
+			// and `/var/home/…` are two spellings of one repo, while every path this
+			// rule computes is a `path.relative` of the two (index-cache, canonicalRoot).
+			const filename = canonicalRoot(context.filename || (context.getFilename ? context.getFilename() : ""));
+			// The canon root is discovered from the linted file first: in an editor
+			// the cwd is the ESLint server's, which says nothing about the project
+			// the reported file belongs to.
+			const root = canonicalRoot(
+				options.root || findRepoRoot(path.dirname(path.resolve(filename))) || context.cwd || process.cwd(),
+			);
 			const relPath = path.relative(root, filename).split(path.sep).join("/");
 
 			// Excluded files (tests, stories, ...) are never linted AND never
 			// cataloged — they must not flag or be flagged by real code.
 			if (isIgnored(relPath, options.include || [], options.exclude || [])) return {};
+
+			// The page this run asked for, or null — the plain `pnpm lint` case,
+			// where nothing about the report layer is even loaded.
+			const overview = overviewFor({ root, overviewPath: options.overviewPath });
+
+			// A COLD INDEX IS NOBODY'S SYNCHRONOUS PROBLEM. The shared index is the only
+			// reason this rule is fast, and building it belongs to `pnpm index:warm`, not
+			// to the editor: on a cold workspace the answer is one diagnostic, and the
+			// background warm is started once per process. The corpus walk, the
+			// extraction and the catalog write are all skipped, so the first pull after
+			// opening costs about as much as loading this module.
+			const notBuilt = () => ({
+				loc: { start: { line: 1, column: 0 }, end: { line: 1, column: 0 } },
+				messageId: "indexNotBuilt",
+			});
+			const gate = catalogGate({ ...options, root });
+			if (gate.state === "cold") {
+				requestWarmFor({ ...options, root });
+
+				return { "Program:exit": () => context.report(notBuilt()) };
+			}
 
 			// Inline catalog (rule option) wins over the on-disk catalog.
 			let catalog = null;
@@ -215,10 +326,20 @@ const createRule = (severityTarget) => {
 				// ~100-300ms for one changed file. The current file is always
 				// re-extracted from its live editor buffer below, so unsaved
 				// edits are never missed.
-				if (options.cache !== false) refreshCatalog({ ...options, root, exportPath: options.exportPath || DEFAULT_EXPORT });
+				if (options.cache !== false)
+					refreshCatalog({ ...options, root, exportPath: options.exportPath || DEFAULT_EXPORT });
 				catalog = loadCatalog({ root, exportPath: options.exportPath || DEFAULT_EXPORT });
 			}
-			if (!catalog) return {};
+			// A READY INDEX WITHOUT A CATALOG IS STILL "NOT BUILT": the index can hold every
+			// fact this rule needs while the catalog file the comparison set is drawn from
+			// is absent (a warm that wrote the index, then a failed write, or a different
+			// exportPath). Returning `{}` here used to answer "no duplicates" to that,
+			// which reads exactly like a clean workspace. Said once, as the same message.
+			if (!catalog) {
+				requestWarmFor({ ...options, root });
+
+				return { "Program:exit": () => context.report(notBuilt()) };
+			}
 
 			// Re-extract the CURRENT file from its live in-memory source and
 			// re-run the match pipeline in-process against the cached catalog of
@@ -229,31 +350,17 @@ const createRule = (severityTarget) => {
 			// server), so the editor never shows a frozen/stale diagnostic.
 			const matches = computeLiveMatches({ context, options, root, relPath, catalog });
 			if (!matches) return {};
+			// The run's own numbers: how many files it looked at and how big the
+			// catalog it compared them against is.
+			recordFile(overview, relPath, Array.isArray(catalog.entities) ? catalog.entities.length : 0);
 
 			return {
 				"Program:exit"() {
-					// An entity can match several others (e.g. three identical
-					// object literals all match each other). Report only the
-					// single best (highest-confidence) match per entity so the
-					// diagnostic points at one concrete duplicate instead of a
-					// stack of near-identical lines.
-					const best = new Map();
-					for (const m of matches) {
-						for (const { self, other } of [
-							{ self: m.a, other: m.b },
-							{ self: m.b, other: m.a },
-						]) {
-							if (self.sourceFile !== relPath) continue;
-							const severity = TIER_SEVERITY[m.tier] || "off";
-							if (severity !== severityTarget) continue;
-							const key = `${self.name}#${self.line}`;
-							const prev = best.get(key);
-							if (!prev || (m.confidence || 0) > (prev.confidence || 0)) {
-								best.set(key, { self, other, confidence: m.confidence || 0, reason: m.reason || "", tier: m.tier });
-							}
-						}
-					}
-					for (const { self, other, reason, tier } of best.values()) {
+					const lines = selectCanonicalLines(matches, relPath, severityTarget);
+					// The page shows every pair the match scored; the console keeps only
+					// the canonical line per entity (see CANON_TIE).
+					for (const match of matches) recordMatch(overview, match);
+					for (const { self, other, reason, tier } of lines) {
 						const line = self.line || 1;
 						// ESLint fixes a rule's severity in the config, so the tier is
 						// also conveyed by the message ("duplicate" vs "near-duplicate");
@@ -272,7 +379,7 @@ const createRule = (severityTarget) => {
 
 const rule = createRule("error");
 const warnRule = createRule("warn");
-import * as pkg from "./package.json";
+import * as pkg from "@md-code/entities-uniqueness/package.json";
 
 export const meta = {
 	name: pkg.name,
@@ -284,3 +391,4 @@ export const rules = {
 };
 export { RULE_NAME };
 export { RULE_SHORT };
+export { CANON_TIE, selectCanonicalLines };

@@ -21,11 +21,20 @@ describe("tailwind — utilities as facts", () => {
 	});
 
 	it("a variant is a condition, not part of the utility", () => {
-		expect(utilityFacts("md:hover:p-4")).toMatchObject({ variants: ["md", "hover"], utility: "p-4", properties: ["padding"] });
+		expect(utilityFacts("md:hover:p-4")).toMatchObject({
+			variants: ["md", "hover"],
+			utility: "p-4",
+			properties: ["padding"],
+		});
 	});
 
 	it("keeps an arbitrary value as an arbitrary — the literal a design system owns", () => {
-		expect(utilityFacts("w-[13px]")).toMatchObject({ base: "w", value: "13px", arbitrary: true, properties: ["width"] });
+		expect(utilityFacts("w-[13px]")).toMatchObject({
+			base: "w",
+			value: "13px",
+			arbitrary: true,
+			properties: ["width"],
+		});
 		expect(utilityFacts("bg-[#fff]")).toMatchObject({ arbitrary: true });
 	});
 

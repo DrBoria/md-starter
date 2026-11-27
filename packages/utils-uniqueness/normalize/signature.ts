@@ -22,7 +22,11 @@ const genericRenameMap = (typeParams) => {
 const normalizeTypeText = (text, rename) =>
 	pipe(
 		String(text || ""),
-		(s) => Object.entries(rename).reduce<any>((out, [from, to]) => (from ? out.replace(new RegExp(`\\b${escapeRe(from)}\\b`, "g"), to) : out), s),
+		(s) =>
+			Object.entries(rename).reduce<any>(
+				(out, [from, to]) => (from ? out.replace(new RegExp(`\\b${escapeRe(from)}\\b`, "g"), to) : out),
+				s,
+			),
 		(s) => s.replace(/\s+/g, " ").replace(/\s*([<>,()|&?:=])\s*/g, "$1"),
 		(s) => s.trim(),
 	);
@@ -149,4 +153,4 @@ const buildSignature = (descriptor) => {
 	};
 };
 
-export {  buildSignature, normalizeTypeText, roleOf, shapeHash, genericRenameMap  };
+export { buildSignature, normalizeTypeText, roleOf, shapeHash, genericRenameMap };

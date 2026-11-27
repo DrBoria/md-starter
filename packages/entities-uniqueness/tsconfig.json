@@ -12,6 +12,11 @@
 		"declaration": true,
 		"outDir": "dist",
 		"rootDir": ".",
+		"baseUrl": ".",
+		"paths": {
+			"@md-code/entities-uniqueness/*.js": ["./*.ts", "./*.tsx"],
+			"@md-code/entities-uniqueness/package.json": ["./package-metadata.d.ts"]
+		},
 		"skipLibCheck": true,
 		"forceConsistentCasingInFileNames": true,
 		"types": ["node"]
@@ -27,8 +32,10 @@
 		"suggester.ts",
 		"tree-builder.ts",
 		"self-catalog.ts",
+		"index-facts.ts",
 		"main.ts",
 		"index.ts",
+		"overview.ts",
 		"matcher/**/*.ts",
 		"normalizer/**/*.ts",
 		"frameworks/**/*.ts",

@@ -16,8 +16,12 @@ import * as signature from "./signature.js";
 import * as values from "./values.js";
 import * as name from "./name.js";
 import * as inheritance from "./inheritance.js";
+import { createComparisonCache } from "./comparison-cache";
 
-const matchSignals = (a, b, opts: any = {}) => ({
+// The comparison itself. With a per-run cache in `opts.comparisonCache` (see
+// ./comparison-cache.ts) an identical comparison — same content on both sides,
+// whatever paths it came from — is computed once and reused.
+const compareSignals = (a, b, opts: any = {}): any => ({
 	properties: properties.score(a, b, opts),
 	methods: methods.score(a, b, opts),
 	signature: signature.score(a, b, opts),
@@ -26,4 +30,9 @@ const matchSignals = (a, b, opts: any = {}) => ({
 	name: name.score(a, b, opts),
 });
 
-export {  matchSignals, properties, methods, signature, values, name, inheritance  };
+const matchSignals = (a, b, opts: any = {}): Record<string, any> =>
+	opts.comparisonCache
+		? opts.comparisonCache.compare(a, b, () => compareSignals(a, b, opts))
+		: compareSignals(a, b, opts);
+
+export { matchSignals, createComparisonCache, properties, methods, signature, values, name, inheritance };

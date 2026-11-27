@@ -14,11 +14,7 @@ export function OverviewFooter() {
 				<p className="m-[0px] text-[12px] text-[#64748b]">© 2026 Northwind Labs</p>
 				<nav aria-label="Footer" className="flex items-center gap-[16px]">
 					{FOOTER_LINKS.map((link) => (
-						<Link
-							key={link.href}
-							href={link.href}
-							className="text-[12px] text-[#64748b] hover:text-[#0f172a]"
-						>
+						<Link key={link.href} href={link.href} className="text-[12px] text-[#64748b] hover:text-[#0f172a]">
 							{link.label}
 						</Link>
 					))}

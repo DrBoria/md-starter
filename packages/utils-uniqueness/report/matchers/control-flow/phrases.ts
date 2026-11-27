@@ -14,4 +14,4 @@ const PHRASES = Object.freeze({
 	empty: "no run",
 });
 
-export {  PHRASES  };
+export { PHRASES };

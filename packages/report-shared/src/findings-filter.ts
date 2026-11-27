@@ -66,7 +66,8 @@ export const passesFilters = (finding: FilterableFinding, filters: FindingFilter
 		}
 	}
 	if (!filters.query) return true;
-	const haystack = `${finding.left?.name ?? ""} ${finding.left?.path ?? ""} ${finding.right?.name ?? ""} ${finding.right?.path ?? ""} ${finding.message}`.toLowerCase();
+	const haystack =
+		`${finding.left?.name ?? ""} ${finding.left?.path ?? ""} ${finding.right?.name ?? ""} ${finding.right?.path ?? ""} ${finding.message}`.toLowerCase();
 
 	return haystack.includes(filters.query.toLowerCase());
 };

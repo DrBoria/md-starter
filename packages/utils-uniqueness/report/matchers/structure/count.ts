@@ -9,7 +9,7 @@
 // The board and the CLI both read this one function: a lane caption and a line
 // of the terminal report cannot disagree about `${matched}/${total}`.
 
-import { percentOf, correspondence } from "../../../evidence";
+import { percentOf, correspondence } from "@md-code/utils-uniqueness/evidence.js";
 
 const countOf = (left, right) => {
 	const matched = Math.min(left, right);
@@ -28,4 +28,4 @@ const countLabel = (kind, left, right) => {
 	return count.matched === count.total ? kind : `${kind} · ${count.percent}%`;
 };
 
-export {  countOf, countLabel  };
+export { countOf, countLabel };

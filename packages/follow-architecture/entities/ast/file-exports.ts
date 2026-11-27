@@ -11,9 +11,9 @@
 import { Node, type SourceFile, type ExportDeclaration, type ExportAssignment, type BinaryExpression } from "ts-morph";
 import { startLine } from "./tree";
 import { enclosingPiece } from "./properties";
-import { resolveImport } from "../../utils/imports";
+import { resolveImport } from "@md-code/follow-architecture/utils/imports.js";
 import type { CollectOptions } from "./file-facts";
-import type { ExportFact } from "../facts";
+import type { ExportFact } from "@md-code/follow-architecture/entities/facts.js";
 
 // What resolving one module reference needs: the file's own collect options,
 // minus the candidates (a reference resolves against the repo, not the pieces).
@@ -28,7 +28,11 @@ const formOf = (exp: ExportDeclaration): ExportFact["form"] => {
 	return "named";
 };
 
-const statementExport = (exp: ExportDeclaration, importMap: ReadonlyMap<string, string>, ctx: ResolveCtx): ExportFact => {
+const statementExport = (
+	exp: ExportDeclaration,
+	importMap: ReadonlyMap<string, string>,
+	ctx: ResolveCtx,
+): ExportFact => {
 	const named = exp.getNamedExports().map((el) => el.getAliasNode()?.getText() ?? el.getName());
 	const entry: ExportFact = {
 		form: formOf(exp),
@@ -53,7 +57,8 @@ const statementExport = (exp: ExportDeclaration, importMap: ReadonlyMap<string, 
 	if (ns) entry.named = [ns.getName()];
 	// `export { a as b }` with no specifier, where `a` was IMPORTED: that is a
 	// re-export like any other — the code being published is not this file's.
-	if (!entry.from && entry.named?.length === 1 && importMap.has(entry.named[0])) entry.from = importMap.get(entry.named[0]) ?? null;
+	if (!entry.from && entry.named?.length === 1 && importMap.has(entry.named[0]))
+		entry.from = importMap.get(entry.named[0]) ?? null;
 
 	return entry;
 };
@@ -64,7 +69,15 @@ const statementExport = (exp: ExportDeclaration, importMap: ReadonlyMap<string, 
 const assignmentExport = (ea: ExportAssignment, importMap: ReadonlyMap<string, string>): ExportFact => {
 	const text = ea.getExpression()?.getText() ?? "";
 
-	return { form: ea.isExportEquals() ? "equals" : "default", named: [], source: null, from: text ? (importMap.get(text) ?? null) : null, name: null, line: startLine(ea), piece: enclosingPiece(ea) };
+	return {
+		form: ea.isExportEquals() ? "equals" : "default",
+		named: [],
+		source: null,
+		from: text ? (importMap.get(text) ?? null) : null,
+		name: null,
+		line: startLine(ea),
+		piece: enclosingPiece(ea),
+	};
 };
 
 // CommonJS, in every form it is still written in.
@@ -72,7 +85,15 @@ const commonJsExport = (d: BinaryExpression): ExportFact | null => {
 	const m = /^(?:module\.)?exports(?:\.([A-Za-z0-9_$]+))?$/.exec(d.getLeft().getText());
 	if (!m) return null;
 
-	return { form: "commonjs", named: [], source: null, from: null, name: m[1] ?? null, line: d.getStartLineNumber(), piece: enclosingPiece(d) };
+	return {
+		form: "commonjs",
+		named: [],
+		source: null,
+		from: null,
+		name: m[1] ?? null,
+		line: d.getStartLineNumber(),
+		piece: enclosingPiece(d),
+	};
 };
 
 const exportsOf = (sf: SourceFile, importMap: ReadonlyMap<string, string>, ctx: ResolveCtx): ExportFact[] => {

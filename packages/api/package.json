@@ -1,20 +1,22 @@
 {
-  "name": "@md/api",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"no tests\""
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "@apollo/client": "^3.11.5",
-    "@apollo/react-hooks": "^4.0.0",
-    "@md/types": "workspace:*",
-    "@md-code/utils": "workspace:*",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-  }
+	"name": "@md/api",
+	"version": "1.0.0",
+	"description": "",
+	"main": "index.js",
+	"scripts": {
+		"format": "prettier --write \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
+		"format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
+		"test": "echo \"no tests\""
+	},
+	"keywords": [],
+	"author": "",
+	"license": "ISC",
+	"dependencies": {
+		"@apollo/client": "^3.11.5",
+		"@apollo/react-hooks": "^4.0.0",
+		"@md/types": "workspace:*",
+		"@md-code/utils": "workspace:*",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
+	}
 }

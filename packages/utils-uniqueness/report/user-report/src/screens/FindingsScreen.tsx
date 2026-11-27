@@ -1,12 +1,36 @@
 import { theme } from "@md-code/report-shared/theme";
 import React, { useEffect, useMemo, useState } from "react";
-import { Badge, Empty, Pagination, Panel, PanelHead, SearchBox, SignalPills, Subtle, Title } from "@md-code/components/report-ui";
-import { Table, Grid, Head, Cell, Toolbar, Row, Chip, Label, Slider, Value, Select, Reset } from "./FindingsScreen.styles";
-import { buildHref } from "../utils/router";
-import { KIND_LIST } from "../../../../constants";
-import { kindOf, SIGNALS } from "../../../errorTypes/vocabulary/labels";
-import { conf, loc } from "../utils/format";
+import {
+	Badge,
+	Empty,
+	Pagination,
+	Panel,
+	PanelHead,
+	SearchBox,
+	SignalPills,
+	Subtle,
+	Title,
+} from "@md-code/components/report-ui";
+import {
+	Table,
+	Grid,
+	Head,
+	Cell,
+	Toolbar,
+	Row,
+	Chip,
+	Label,
+	Slider,
+	Value,
+	Select,
+	Reset,
+} from "./FindingsScreen.styles";
+import { buildHref } from "@md-code/utils-uniqueness/report/user-report/src/utils/router.js";
+import { KIND_LIST } from "@md-code/utils-uniqueness/constants.js";
+import { chipColorOf, SIGNALS } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/labels.js";
+import { conf, loc } from "@md-code/utils-uniqueness/report/user-report/src/utils/format.js";
 import { passesFilters } from "@md-code/report-shared/findings-filter";
+import { SORTS, PAGE_SIZE } from "@md-code/report-shared/findings-screen";
 
 // Every finding, flat — the one screen where the reader narrows 3 000 rows down
 // to the handful worth opening.
@@ -22,26 +46,17 @@ import { passesFilters } from "@md-code/report-shared/findings-filter";
 //
 // Plus an order, so the best evidence is the first thing on screen.
 
-const SORTS = [
-	["confidence-desc", "confidence ↓"],
-	["confidence-asc", "confidence ↑"],
-	["name", "local name A→Z"],
-	["path", "path A→Z"],
-	["kind", "kind"],
-];
-
-// One page of the table at a time — a 3 000-row render is a frozen tab, and the
-// pager (shared report-ui) is how the reader walks the rest.
-const PAGE_SIZE = 100;
-
 // A cluster finding names no left/right place of its own: its representative is the
 // first member, and the row shows that real name (never `— vs —`).
-const representativeOf = (finding) => finding.left ?? (Array.isArray(finding.members) && finding.members.length > 0 ? finding.members[0] : null);
+const representativeOf = (finding) =>
+	finding.left ?? (Array.isArray(finding.members) && finding.members.length > 0 ? finding.members[0] : null);
 
 // The confidence a row prints: a cluster's own number is its WEAKEST link.
 const rowConfidence = (finding) => finding.clusterConfidence ?? finding.confidence;
-const viewable = (finding) => Boolean(finding.hasPair || finding.pairId || finding.members?.length || finding.left || finding.right);
-const diffLabel = (finding) => (finding.pairId ? "open cluster pair →" : finding.hasPair ? "open diff →" : "open details →");
+const viewable = (finding) =>
+	Boolean(finding.hasPair || finding.pairId || finding.members?.length || finding.left || finding.right);
+const diffLabel = (finding) =>
+	finding.pairId ? "open cluster pair →" : finding.hasPair ? "open diff →" : "open details →";
 /** Every finding in one filterable, sortable table — kind, names, signals, diff link. */
 export const FindingsScreen = ({ data }) => {
 	const [kind, setKind] = useState("all");
@@ -58,8 +73,10 @@ export const FindingsScreen = ({ data }) => {
 		const sorted = [...filtered];
 		if (sort === "confidence-desc") sorted.sort(byConfidence);
 		else if (sort === "confidence-asc") sorted.sort((a, b) => byConfidence(b, a));
-		else if (sort === "name") sorted.sort((a, b) => String(a.left?.name ?? "").localeCompare(String(b.left?.name ?? "")));
-		else if (sort === "path") sorted.sort((a, b) => String(a.left?.path ?? "").localeCompare(String(b.left?.path ?? "")) || byConfidence(a, b));
+		else if (sort === "name")
+			sorted.sort((a, b) => String(a.left?.name ?? "").localeCompare(String(b.left?.name ?? "")));
+		else if (sort === "path")
+			sorted.sort((a, b) => String(a.left?.path ?? "").localeCompare(String(b.left?.path ?? "")) || byConfidence(a, b));
 		else if (sort === "kind") sorted.sort((a, b) => String(a.kind).localeCompare(String(b.kind)) || byConfidence(a, b));
 
 		return sorted;
@@ -90,7 +107,8 @@ export const FindingsScreen = ({ data }) => {
 			<PanelHead>
 				<Title>Findings ({rows.length})</Title>
 				<Subtle>
-					of {data.findings.filter((finding) => !finding.clusterPair).length} · click a row for the diff and the full decision
+					of {data.findings.filter((finding) => !finding.clusterPair).length} · click a row for the diff and the full
+					decision
 				</Subtle>
 			</PanelHead>
 			<SearchBox value={query} onChange={setQuery} placeholder="Filter by name, path or words…" />
@@ -105,7 +123,7 @@ export const FindingsScreen = ({ data }) => {
 						if (count === 0 && kind !== value) return null;
 
 						return (
-							<Chip key={value} $active={kind === value} $color={kindOf(value).color} onClick={() => setKind(value)}>
+							<Chip key={value} $active={kind === value} $color={chipColorOf(value)} onClick={() => setKind(value)}>
 								{value} ({count})
 							</Chip>
 						);
@@ -143,7 +161,9 @@ export const FindingsScreen = ({ data }) => {
 							</option>
 						))}
 					</Select>
-					{(kind !== "all" || query || anyFloor || sort !== "confidence-desc") ? <Reset onClick={reset}>reset filters</Reset> : null}
+					{kind !== "all" || query || anyFloor || sort !== "confidence-desc" ? (
+						<Reset onClick={reset}>reset filters</Reset>
+					) : null}
 				</Row>
 			</Toolbar>
 			<Table>
@@ -162,17 +182,29 @@ export const FindingsScreen = ({ data }) => {
 						<Grid key={finding.id}>
 							<Cell>
 								<div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 4 }}>
-									<Badge color={finding.color} nowrap>{finding.label}</Badge>
-									{finding.severityLabel ? <Badge color={finding.severityColor} nowrap>{finding.severityLabel}</Badge> : null}
+									{finding.label ? (
+										<Badge color={finding.color} nowrap>
+											{finding.label}
+										</Badge>
+									) : null}
+									{finding.severityLabel ? (
+										<Badge color={finding.severityColor} nowrap>
+											{finding.severityLabel}
+										</Badge>
+									) : null}
 								</div>
 							</Cell>
 							<Cell>
 								<strong>{representativeOf(finding)?.name ?? "—"}</strong>
-								<div style={{ color: theme.color.textFaint, fontFamily: theme.font.mono, fontSize: 11.5 }}>{loc(representativeOf(finding))}</div>
+								<div style={{ color: theme.color.textFaint, fontFamily: theme.font.mono, fontSize: 11.5 }}>
+									{loc(representativeOf(finding))}
+								</div>
 							</Cell>
 							<Cell>
 								{finding.right?.name ?? (finding.members ? `↔ ${finding.members.length} members` : "—")}
-								<div style={{ color: theme.color.textFaint, fontFamily: theme.font.mono, fontSize: 11.5 }}>{finding.right ? loc(finding.right) : ""}</div>
+								<div style={{ color: theme.color.textFaint, fontFamily: theme.font.mono, fontSize: 11.5 }}>
+									{finding.right ? loc(finding.right) : ""}
+								</div>
 							</Cell>
 							<Cell>
 								<strong>{conf(rowConfidence(finding))}</strong>

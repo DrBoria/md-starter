@@ -15,7 +15,7 @@ import { SIGNALS } from "./vocabulary/labels";
 import { PHRASES, fill } from "./vocabulary/phrases";
 import { num, pct, showValue } from "./vocabulary/format";
 import { labelOfEvidence } from "./vocabulary/evidence";
-import { KIND, TIER, TONE } from "../../constants";
+import { KIND, TIER, TONE } from "@md-code/entities-uniqueness/constants.js";
 
 const chips = (evidence) =>
 	Object.entries(evidence ?? {})
@@ -39,7 +39,8 @@ const fastPhrase = (decision) => {
 	const reason = String(decision.reason ?? "");
 	if (reason.startsWith("renamed copy")) return PHRASES.fastRenamedCopy;
 	if (reason.startsWith("same value set")) return PHRASES.fastValueSet;
-	if (reason.startsWith("alias:") || reason.startsWith("store-model copy:") || reason.startsWith("identical shape:")) return reason;
+	if (reason.startsWith("alias:") || reason.startsWith("store-model copy:") || reason.startsWith("identical shape:"))
+		return reason;
 	if (reason.startsWith("values-only pair")) return PHRASES.valuesOnly;
 
 	return null;
@@ -107,7 +108,14 @@ const explain = (decision, members = null) => {
 		});
 	}
 
-	const verdict = decision.tier === TIER.Error ? KIND.Duplicate : decision.tier === TIER.Extract ? KIND.Extract : decision.tier === TIER.Warn ? KIND.Similar : "none";
+	const verdict =
+		decision.tier === TIER.Error
+			? KIND.Duplicate
+			: decision.tier === TIER.Extract
+				? KIND.Extract
+				: decision.tier === TIER.Warn
+					? KIND.Similar
+					: "none";
 
 	return {
 		confidence: decision.confidence ?? 0,
@@ -124,9 +132,13 @@ const explain = (decision, members = null) => {
 		why,
 		headline: (() => {
 			const top = [...rows].sort((a, b) => b.contribution - a.contribution)[0];
-			return fill(PHRASES.headline, { confidence: num(decision.confidence), top: top ? top.label : "—", share: pct(top ? top.contribution : 0) });
+			return fill(PHRASES.headline, {
+				confidence: num(decision.confidence),
+				top: top ? top.label : "—",
+				share: pct(top ? top.contribution : 0),
+			});
 		})(),
 	};
 };
 
-export {  explain  };
+export { explain };

@@ -1,9 +1,9 @@
 "use strict";
 
-import { namesOf, commonNames, nameSimilarity } from "../normalize/words";
-import { compareObjects } from "../normalize/object";
-import { roleOf } from "../normalize/signature";
-import { GROUP_WEIGHT, RELIABILITY, coverageScore } from "../evidence";
+import { namesOf, commonNames, nameSimilarity } from "@md-code/utils-uniqueness/normalize/words.js";
+import { compareObjects } from "@md-code/utils-uniqueness/normalize/object.js";
+import { roleOf } from "@md-code/utils-uniqueness/normalize/signature.js";
+import { GROUP_WEIGHT, RELIABILITY, coverageScore } from "@md-code/utils-uniqueness/evidence.js";
 
 // ---------------------------------------------------------------------------
 // Group 1 — Signature / Parameters. WEIGHTED COVERAGE.
@@ -40,11 +40,13 @@ const unwrapPromise = (text) => {
 };
 // The STRUCTURED counterpart: `<T>` is the single type argument of a `Promise`.
 const unwrapPromiseNode = (node) => {
-	if (node && node.kind === "generic" && String(node.name).toLowerCase() === "promise" && (node.args ?? []).length > 0) return unwrapPromiseNode(node.args[0]);
+	if (node && node.kind === "generic" && String(node.name).toLowerCase() === "promise" && (node.args ?? []).length > 0)
+		return unwrapPromiseNode(node.args[0]);
 
 	return node;
 };
-const roleOfReturn = (node, typeText) => roleOf(node ? unwrapPromiseNode(node) : { kind: "named", name: unwrapPromise(typeText) });
+const roleOfReturn = (node, typeText) =>
+	roleOf(node ? unwrapPromiseNode(node) : { kind: "named", name: unwrapPromise(typeText) });
 
 // ── ONE COMPARATOR FOR EVERY TYPE ─────────────────────────────────────────
 //
@@ -56,7 +58,14 @@ const roleOfReturn = (node, typeText) => roleOf(node ? unwrapPromiseNode(node) :
 const typesCompare = (leftNode, leftText, rightNode, rightText) => {
 	if (leftNode && rightNode) return compareObjects(leftNode, rightNode);
 
-	return String(leftText ?? "").replace(/\s+/g, " ").trim() === String(rightText ?? "").replace(/\s+/g, " ").trim() ? 1 : 0;
+	return String(leftText ?? "")
+		.replace(/\s+/g, " ")
+		.trim() ===
+		String(rightText ?? "")
+			.replace(/\s+/g, " ")
+			.trim()
+		? 1
+		: 0;
 };
 
 // The DISPLAY share of the returned values — kept for the report model, which
@@ -110,7 +119,11 @@ const signatureFacts = (candidate, canon) => {
 	const asyncMismatch = !!cs?.flags?.async !== !!ns?.flags?.async;
 
 	// ── PARAMETER TYPES (POSITIONAL, DEEP) ──────────────────────────────────
-	const paramText = (param) => String(param?.type ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+	const paramText = (param) =>
+		String(param?.type ?? "")
+			.replace(/\s+/g, " ")
+			.trim()
+			.toLowerCase();
 	const leftParams = cs?.params ?? [];
 	const rightParams = ns?.params ?? [];
 	const params = [];
@@ -122,7 +135,11 @@ const signatureFacts = (candidate, canon) => {
 	}
 
 	// ── DECLARED RETURN TYPE (DEEP) ─────────────────────────────────────────
-	const typeText = (side) => String(side?.returns?.type ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+	const typeText = (side) =>
+		String(side?.returns?.type ?? "")
+			.replace(/\s+/g, " ")
+			.trim()
+			.toLowerCase();
 	const typePresent = (type) => type !== "" && type !== "?";
 	const leftType = typeText(cs);
 	const rightType = typeText(ns);
@@ -131,15 +148,34 @@ const signatureFacts = (candidate, canon) => {
 	const cmp =
 		typePresent(leftType) && typePresent(rightType)
 			? asyncMismatch
-				? typesCompare(unwrapPromiseNode(leftDeclNode), unwrapPromise(leftType), unwrapPromiseNode(rightDeclNode), unwrapPromise(rightType))
+				? typesCompare(
+						unwrapPromiseNode(leftDeclNode),
+						unwrapPromise(leftType),
+						unwrapPromiseNode(rightDeclNode),
+						unwrapPromise(rightType),
+					)
 				: typesCompare(leftDeclNode, leftType, rightDeclNode, rightType)
 			: 0;
-	const returnType = { left: leftType, right: rightType, leftPresent: typePresent(leftType), rightPresent: typePresent(rightType), present: typePresent(leftType) || typePresent(rightType), cmp, same: cmp === 1 };
+	const returnType = {
+		left: leftType,
+		right: rightType,
+		leftPresent: typePresent(leftType),
+		rightPresent: typePresent(rightType),
+		present: typePresent(leftType) || typePresent(rightType),
+		cmp,
+		same: cmp === 1,
+	};
 
 	// ── RETURN VALUES (DEEP, BEST-MATCH PAIRING) ────────────────────────────
 	const leftValues = cs?.returns?.values ?? [];
 	const rightValues = ns?.returns?.values ?? [];
-	const compareValues = (a, b) => typesCompare(unwrapPromiseNode(a?.typeNode), unwrapPromise(a?.type), unwrapPromiseNode(b?.typeNode), unwrapPromise(b?.type));
+	const compareValues = (a, b) =>
+		typesCompare(
+			unwrapPromiseNode(a?.typeNode),
+			unwrapPromise(a?.type),
+			unwrapPromiseNode(b?.typeNode),
+			unwrapPromise(b?.type),
+		);
 	const valuePairs = [];
 	const rightUsed = new Set();
 	let matchedReturns = 0;
@@ -157,11 +193,26 @@ const signatureFacts = (candidate, canon) => {
 		}
 		if (bestAt >= 0) rightUsed.add(bestAt);
 		if (bestAt >= 0 && best === 1) matchedReturns += 1;
-		valuePairs.push({ leftIndex: at, rightIndex: bestAt, cmp: bestAt >= 0 ? best : 0, same: bestAt >= 0 && best === 1 });
+		valuePairs.push({
+			leftIndex: at,
+			rightIndex: bestAt,
+			cmp: bestAt >= 0 ? best : 0,
+			same: bestAt >= 0 && best === 1,
+		});
 	}
 	const totalReturns = partial ? leftValues.length : Math.max(leftValues.length, rightValues.length);
 
-	return { partial, asyncMismatch, params, returnType, leftValues, rightValues, valuePairs, matchedReturns, totalReturns };
+	return {
+		partial,
+		asyncMismatch,
+		params,
+		returnType,
+		leftValues,
+		rightValues,
+		valuePairs,
+		matchedReturns,
+		totalReturns,
+	};
 };
 
 const matchSignature = (candidate, canon, opts: any = {}) => {

@@ -86,7 +86,19 @@ const applicableOf = (candidate) => ({
 // at "similar". A one-liner ternary has ~6 nodes, and when it is a true twin
 // all four signals (including the AST veto) line up at ~1.00, so 6 is the
 // floor that keeps stubs out without capping genuine one-liner duplicates.
-const { MIN_DUPLICATE_NODES, SHORT_BODY_NODES, SHORT_BODY_DUPLICATE_CONFIDENCE, AST_VETO_THRESHOLD, PART_AST_FLOOR, FIND_LOOKUP_AST_VETO, TEMPLATE_AST_VETO, RETURN_ROLE_VETO_CONFIDENCE, NO_INTERFACE_SIGNATURE, NO_INTERFACE_MAX_NODES, MIN_EVIDENCE_PIECES } = GATE_LIMITS;
+const {
+	MIN_DUPLICATE_NODES,
+	SHORT_BODY_NODES,
+	SHORT_BODY_DUPLICATE_CONFIDENCE,
+	AST_VETO_THRESHOLD,
+	PART_AST_FLOOR,
+	FIND_LOOKUP_AST_VETO,
+	TEMPLATE_AST_VETO,
+	RETURN_ROLE_VETO_CONFIDENCE,
+	NO_INTERFACE_SIGNATURE,
+	NO_INTERFACE_MAX_NODES,
+	MIN_EVIDENCE_PIECES,
+} = GATE_LIMITS;
 const hasDuplicateWorthyStructure = (candidate) => (candidate.nodes || 0) >= MIN_DUPLICATE_NODES;
 
 // Short bodies (6-7 nodes: one-liner ternaries, tiny guards) are so coarse
@@ -144,7 +156,8 @@ const partAstFloorVetoes = (candidate, astScore) =>
 // copy scores ast ~1.00, so a higher AST bar vetoes the FPs while keeping real
 // twins.
 const isSingleExpressionBody = (tree) => !!tree && (tree.kind !== "block" || (tree.children || []).length === 1);
-const isFindLookupBody = (candidate) => (candidate.calls || []).includes("find") && isSingleExpressionBody(candidate.tree);
+const isFindLookupBody = (candidate) =>
+	(candidate.calls || []).includes("find") && isSingleExpressionBody(candidate.tree);
 const findLookupVetoes = (candidate, astScore) => isFindLookupBody(candidate) && astScore < FIND_LOOKUP_AST_VETO;
 
 // A single-expression body that is a template literal. After Fix 7 the
@@ -185,7 +198,9 @@ const returnRoleVetoes = (signals, confidence) =>
 // a body that looks alike is meaningful evidence even if the interfaces
 // diverged.
 const noSharedInterface = (candidate, signals) =>
-	!candidate.partial && signals[SIGNAL.Signature].score < NO_INTERFACE_SIGNATURE && (candidate.nodes || 0) < NO_INTERFACE_MAX_NODES;
+	!candidate.partial &&
+	signals[SIGNAL.Signature].score < NO_INTERFACE_SIGNATURE &&
+	(candidate.nodes || 0) < NO_INTERFACE_MAX_NODES;
 
 const applicableWeights = (weights, applicable) =>
 	Object.fromEntries(Object.entries(weights).map(([key, w]) => [key, applicable[key] === false ? 0 : w]));
@@ -253,7 +268,8 @@ const decide = (candidate, canon, ctx) => {
 	// because weak evidence on four groups is still weak evidence, it does not
 	// corroborate itself into certainty.
 	const totalW = GROUPS.reduce((sum, key) => sum + weights[key], 0);
-	const confidence = totalW === 0 ? 0 : clamp01(GROUPS.reduce((sum, key) => sum + weights[key] * signals[key].score, 0) / totalW);
+	const confidence =
+		totalW === 0 ? 0 : clamp01(GROUPS.reduce((sum, key) => sum + weights[key] * signals[key].score, 0) / totalW);
 
 	let isError = false;
 	let tier = null;
@@ -282,7 +298,11 @@ const decide = (candidate, canon, ctx) => {
 	if (confidence >= thresholds[TIER.Error] && (equalThresholds || canDuplicate)) {
 		isError = true;
 		tier = TIER.Error;
-	} else if (!equalThresholds && confidence >= thresholds[TIER.Warn] && SIMILAR_GATES.every((gate) => !vetoes.includes(gate))) {
+	} else if (
+		!equalThresholds &&
+		confidence >= thresholds[TIER.Warn] &&
+		SIMILAR_GATES.every((gate) => !vetoes.includes(gate))
+	) {
 		tier = TIER.Warn;
 	}
 
@@ -308,7 +328,9 @@ const decide = (candidate, canon, ctx) => {
 };
 
 const bestOf = (matches) =>
-	[...matches].sort((a, b) => b.decision.confidence - a.decision.confidence || a.canon.name.localeCompare(b.canon.name))[0] || null;
+	[...matches].sort(
+		(a, b) => b.decision.confidence - a.decision.confidence || a.canon.name.localeCompare(b.canon.name),
+	)[0] || null;
 
 // ---------------------------------------------------------------------------
 // Trash detection — a per-candidate decision, independent of any pairwise
@@ -426,7 +448,14 @@ const trashScore = (candidate) => {
 
 	if (![...acc.kinds].some((k) => BRANCH_KINDS.has(k))) score += 15;
 
-	if (!acc.kinds.has("call") && !acc.kinds.has("new") && !acc.kinds.has("assign") && !acc.kinds.has("var") && !acc.kinds.has("var-decl")) score += 10;
+	if (
+		!acc.kinds.has("call") &&
+		!acc.kinds.has("new") &&
+		!acc.kinds.has("assign") &&
+		!acc.kinds.has("var") &&
+		!acc.kinds.has("var-decl")
+	)
+		score += 10;
 
 	// Predicate name + status-like field is a bonus, not a gate.
 	const name = String((candidate && candidate.name) || "");
@@ -445,7 +474,6 @@ const trashScore = (candidate) => {
 const isAnonymous = (candidate) => String((candidate && candidate.name) || "").includes("#anon@");
 
 const isTrash = (candidate) => !isAnonymous(candidate) && trashScore(candidate) >= TRASH_THRESHOLD;
-
 
 // ---------------------------------------------------------------------------
 // The READER's copy of the verdict — still the same decision-maker.
@@ -537,16 +565,20 @@ const explain = (decision, { nodes = null } = {}) => {
 		// group that produced most of it.
 		headline: (() => {
 			const top = [...rows].sort((a, b) => b.contribution - a.contribution)[0];
-			return fill(PHRASES.headline, { confidence: num(decision.confidence), top: top ? top.label : "—", share: pct(top ? top.contribution : 0) });
+			return fill(PHRASES.headline, {
+				confidence: num(decision.confidence),
+				top: top ? top.label : "—",
+				share: pct(top ? top.contribution : 0),
+			});
 		})(),
 	};
 };
-
 
 export {
 	explain,
 	decide,
 	bestOf,
+	applicableOf,
 	resolveWeights,
 	resolveThresholds,
 	clamp01,

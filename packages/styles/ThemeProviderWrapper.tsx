@@ -1,109 +1,44 @@
-import React, { useState } from 'react';
-import styled, { createGlobalStyle, ThemeProvider } from 'styled-components';
-import StyledReset from 'styled-reset';
+import React, { useState } from "react";
+import { ThemeProvider } from "styled-components";
 
-import baseTheme from './themes/baseTheme.js';
-import type { ThemeInterface } from './types.js';
-
-type Theme = ThemeInterface;
-
-const MediaProvider = styled.div`
-  ${({ theme }: { theme: Theme }) => {
-    return `
-    --border-radius: ${theme.variables.border.radius}px;
-    --border-size: ${theme.variables.border.size}px;
-    --glass-effect: ${theme.effects.texture};
-
-    --page-offset: calc((100% - ${theme.screens.desktop.width}px - ${theme.offsets.section}) / 2);
-
-    --height-header: ${theme.variables.header.height.mobile}px;
-    --offset-section: ${theme.variables.offsets.section.mobile}px;
-    --offset-between-elements: ${theme.variables.offsets.betweenElements.mobile}px;
-    --offset-element-content: ${theme.variables.offsets.elementContent.mobile}px;
-    --min-width-form: 100%;
-    
-    --modal-width: 100%;
-    --modal-height: calc(100vh - ${theme.variables.offsets.section.mobile * 2}px);
-
-    @media (min-width: ${theme.screens.tablet.width}px) {
-      --height-header: ${theme.variables.header.height.tablet}px;
-      --offset-section: ${theme.variables.offsets.section.tablet}px;
-      --offset-between-elements: ${theme.variables.offsets.betweenElements.tablet}px;
-      --offset-element-content: ${theme.variables.offsets.elementContent.tablet}px;
-      --min-width-form: 120px;
-    }
-
-    @media (min-width: ${theme.screens.desktop.width}px) {
-      --height-header: ${theme.variables.header.height.desktop}px;
-      --offset-section: ${theme.variables.offsets.section.desktop}px;
-      --offset-between-elements: ${theme.variables.offsets.betweenElements.desktop}px;
-      --offset-element-content: ${theme.variables.offsets.elementContent.desktop}px;
-      --min-width-form: 120px;
-      
-      --modal-width: 90vw;
-      --modal-height: 90vh;
-    }
-  `}}
-`;
-
-const ResetStyle = createGlobalStyle`
-${StyledReset}
-  
-html,
-body {
-  margin: 0;
-  padding: 0;
-  font-weight: 500;
-  font-size: ${({ theme }: { theme: Theme }) => theme.font.sizes.regular};
-  font-family: ${({ theme }: { theme: Theme }) => theme.font.family.text};
-  background-color: ${({ theme }: { theme: Theme }) => theme.colors.section};
-}
-
-* {
-  box-sizing: border-box;
-  letter-spacing: ${({ theme }: { theme: Theme }) => theme.font.spacing};
-}
-`;
-
-interface ThemeProviderWrapperProps {
-  children: React.ReactNode;
-  theme?: Partial<ThemeInterface>;
-}
+import { MediaProvider, ResetStyle } from "./theme-provider/styles.js";
+import baseTheme from "./themes/baseTheme.js";
+import type { ThemeProviderWrapperProps } from "./types.js";
 
 const ThemeProviderWrapper = ({ children, theme: colorTheme }: ThemeProviderWrapperProps) => {
-  const [base] = useState(baseTheme);
+	const [base] = useState(baseTheme);
 
-  // Merge base theme with color theme
-  const mergedTheme = React.useMemo(() => {
-    // If colorTheme has nested 'colors', use it.
-    const mergedColors = {
-      ...base.colors,
-      ...(colorTheme?.colors || {})
-    };
+	// Merge base theme with color theme
+	const mergedTheme = React.useMemo(() => {
+		// If colorTheme has nested 'colors', use it.
+		const mergedColors = {
+			...base.colors,
+			...(colorTheme?.colors || {}),
+		};
 
-    // Deep merge font to preserve base sizes if specific theme doesn't provide them
-    const font = {
-      ...base.font,
-      ...(colorTheme?.font || {})
-    };
+		// Deep merge font to preserve base sizes if specific theme doesn't provide them
+		const font = {
+			...base.font,
+			...(colorTheme?.font || {}),
+		};
 
-    return {
-      ...base,
-      ...colorTheme,
-      colors: mergedColors,
-      font,
-    };
-  }, [base, colorTheme]);
+		return {
+			...base,
+			...colorTheme,
+			colors: mergedColors,
+			font,
+		};
+	}, [base, colorTheme]);
 
-  return (
-    <ThemeProvider theme={mergedTheme}>
-      <>
-        <link href="https://fonts.cdnfonts.com/css/norse" rel="stylesheet" />
-        <ResetStyle />
-        <MediaProvider>{children}</MediaProvider>
-      </>
-    </ThemeProvider>
-  );
+	return (
+		<ThemeProvider theme={mergedTheme}>
+			<>
+				<link href="https://fonts.cdnfonts.com/css/norse" rel="stylesheet" />
+				<ResetStyle />
+				<MediaProvider>{children}</MediaProvider>
+			</>
+		</ThemeProvider>
+	);
 };
 
 export default ThemeProviderWrapper;

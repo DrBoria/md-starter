@@ -9,9 +9,9 @@ import { Node, type SourceFile, type TypeChecker } from "ts-morph";
 import { SK, isFunctionNode, unwrapParens, kindName, memberFacts, typeText } from "./tree";
 import { leftmostOrigin } from "./properties";
 import { declaredFileOf, declaredFileOfNode } from "./file";
-import { dispatchOn } from "../../utils/dispatch";
+import { dispatchOn } from "@md-code/follow-architecture/utils/dispatch.js";
 import type { LooseNode } from "./loose";
-import type { ReturnFact, ParameterFact, BindingFact } from "../facts";
+import type { ReturnFact, ParameterFact, BindingFact } from "@md-code/follow-architecture/entities/facts.js";
 
 // The nearest function-like ancestor of a node, or null.
 const nearestFunction = (node: Node): Node | null => {
@@ -30,7 +30,12 @@ const nearestFunction = (node: Node): Node | null => {
 // `dispatchOn`): a named kind answers its OWN name — final, even when it has
 // none — anything else asks its parent, and only a naming parent's name counts.
 const NAMED_KINDS = new Set([SK.FunctionDeclaration, SK.MethodDeclaration]);
-const NAME_PARENT_KINDS = new Set([SK.VariableDeclaration, SK.PropertyAssignment, SK.PropertyDeclaration, SK.PropertySignature]);
+const NAME_PARENT_KINDS = new Set([
+	SK.VariableDeclaration,
+	SK.PropertyAssignment,
+	SK.PropertyDeclaration,
+	SK.PropertySignature,
+]);
 
 const ownName = (fn: LooseNode): string | null => fn.getName?.() ?? null;
 
@@ -90,7 +95,11 @@ const bindingsOf = (p: LooseNode, checker: TypeChecker, repoRoot: string): Bindi
 	return (nameNode?.getElements?.() ?? []).map((el) => {
 		const typeNode = el.getTypeNode?.() ?? null;
 
-		return { name: el.getName?.() ?? null, type: typeNode ? typeNode.getText() : null, typeFile: typeNode ? (declaredFileOfNode(typeNode, checker, repoRoot)?.file ?? null) : null };
+		return {
+			name: el.getName?.() ?? null,
+			type: typeNode ? typeNode.getText() : null,
+			typeFile: typeNode ? (declaredFileOfNode(typeNode, checker, repoRoot)?.file ?? null) : null,
+		};
 	});
 };
 

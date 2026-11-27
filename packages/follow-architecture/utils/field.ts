@@ -31,7 +31,8 @@ type FieldValue =
 // adding the list/record view, so a typed fact stays typed through the walk.
 // `isObj` is the ONE record guard — every "is this a record" question reads it.
 const isList = <V>(v: V): v is V & readonly FieldValue[] => Array.isArray(v);
-const isObj = <V>(v: V): v is V & { readonly [key: string]: FieldValue } => v !== null && typeof v === "object" && !Array.isArray(v);
+const isObj = <V>(v: V): v is V & { readonly [key: string]: FieldValue } =>
+	v !== null && typeof v === "object" && !Array.isArray(v);
 
 // A record view of a plain value (never an array): the typed specialisation of
 // `isObj` for the `FieldValue` model, used where a key would otherwise collide
@@ -63,7 +64,8 @@ const readOne = (acc: FieldValue, k: string): FieldValue => {
 // The value of a key that is NOT present on a list: what the segment names in
 // every element, flattened one level. `fieldOf` already answers `undefined` for a
 // null element, and `toList` turns that into nothing — so the walk is one call.
-const acrossList = (acc: readonly FieldValue[], k: string): FieldValue => acc.flatMap((entry) => toList(fieldOf(entry, k)));
+const acrossList = (acc: readonly FieldValue[], k: string): FieldValue =>
+	acc.flatMap((entry) => toList(fieldOf(entry, k)));
 
 const fieldOf = (item: FieldValue, key: string): FieldValue => {
 	if (item == null) return undefined;

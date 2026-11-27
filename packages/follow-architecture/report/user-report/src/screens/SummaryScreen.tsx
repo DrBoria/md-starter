@@ -6,13 +6,15 @@ import React from "react";
 import styled from "styled-components";
 import { AboutPanel, CategoryPanel, OrphanPanel, HelpPanel, TopPanel } from "./summary-panels";
 import type { ScreenProps } from "./contract";
-import type { EnrichedFinding } from "../../../../entities/overview/finding";
+import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding.js";
 
 const Grid = styled.div`
 	display: grid;
 	grid-template-columns: 1.15fr 0.85fr;
 	gap: 16px;
-	@media (max-width: 900px) { grid-template-columns: 1fr; }
+	@media (max-width: 900px) {
+		grid-template-columns: 1fr;
+	}
 `;
 
 const Column = styled.div`

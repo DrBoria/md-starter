@@ -20,7 +20,12 @@ export const allergiesRouter = { list, get, changelog };
 export const NOTHING_TAKEN = { bloodPressure: undefined, weight: undefined, allergy: undefined, medication: undefined };
 
 export const documentsRouter = { uploadUrl, list, create, remove };
-export const permissionsCtx = { permissionSystem: undefined, patients: undefined, users: undefined, cohorts: undefined };
+export const permissionsCtx = {
+	permissionSystem: undefined,
+	patients: undefined,
+	users: undefined,
+	cohorts: undefined,
+};
 
 export const DATE_PRESET_DAYS = { "7": 7, "14": 14, "30": 30, "90": 90 };
 export const DATE_PRESET_DAYS_COPY = { "7": 7, "14": 14, "30": 30, "90": 90 };

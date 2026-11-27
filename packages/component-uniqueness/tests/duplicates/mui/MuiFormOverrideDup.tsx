@@ -35,7 +35,14 @@ interface MuiFormOverrideDupProps {
 
 const MuiFormOverrideDup = ({ onSubmit }: MuiFormOverrideDupProps) => {
 	return (
-		<ElevatedForm component="form" maxWidth="md" onSubmit={(e: React.FormEvent) => { e.preventDefault(); onSubmit(); }}>
+		<ElevatedForm
+			component="form"
+			maxWidth="md"
+			onSubmit={(e: React.FormEvent) => {
+				e.preventDefault();
+				onSubmit();
+			}}
+		>
 			<Typography variant="h6" component="h2">
 				Organization settings
 			</Typography>

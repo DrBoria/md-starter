@@ -75,11 +75,7 @@ export function WorkspaceDashboard({
 					</Panel>
 				</Primary>
 				<Secondary>
-					<DashboardSidebar
-						email={inviteAddress}
-						onEmail={onInviteAddressChange}
-						onSendInvite={onSendInvite}
-					/>
+					<DashboardSidebar email={inviteAddress} onEmail={onInviteAddressChange} onSendInvite={onSendInvite} />
 				</Secondary>
 			</Body>
 			<DashboardColophon />

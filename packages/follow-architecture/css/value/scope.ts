@@ -19,11 +19,15 @@
 
 import type { Expression, ObjectLiteralExpression, Project, SourceFile } from "ts-morph";
 import { uniqueBy } from "remeda";
-import { SK } from "../../entities/ast/tree";
-import { pushGroup } from "../../utils/group";
-import { expressionNodesOf, templateLiteralSource, type TemplateLiteralNode } from "../syntax/styled/template";
+import { SK } from "@md-code/follow-architecture/entities/ast/tree.js";
+import { pushGroup } from "@md-code/follow-architecture/utils/group.js";
+import {
+	expressionNodesOf,
+	templateLiteralSource,
+	type TemplateLiteralNode,
+} from "@md-code/follow-architecture/css/syntax/styled/template.js";
 import { piecesOfRange, type Piece } from "./pieces";
-import type { DocumentFacts } from "../syntax/styled/document";
+import type { DocumentFacts } from "@md-code/follow-architecture/css/syntax/styled/document.js";
 
 // One object literal the project declares and the name it was declared under.
 // Its members may be the value a path read reaches. The resolver does not know
@@ -34,7 +38,13 @@ type ObjectLiteral = { name: string; node: ObjectLiteralExpression };
 // variable may itself quote an expression (`--x: ${object.x}px`); `media` keeps
 // the media query it was declared under, and `expression` is how its pieces get
 // back to TypeScript.
-type ScopeEntry = { name: string; pieces: Piece[]; media: string | null; declaredLine: number | null; expression: (index: number) => Expression | null };
+type ScopeEntry = {
+	name: string;
+	pieces: Piece[];
+	media: string | null;
+	declaredLine: number | null;
+	expression: (index: number) => Expression | null;
+};
 
 // Every variable a declaration may read, by NAME, and the object literals a read
 // may reach. Empty objects when the caller names no object entity — never filled
@@ -48,9 +58,11 @@ const emptyScope = (): Scope => ({ variables: new Map(), objects: [] });
 
 // Two entries are the same only when name, media query AND value agree; two
 // object literals only when the same literal was collected twice.
-const entryKey = (entry: ScopeEntry): string => `${entry.name}|${entry.media ?? ""}|${entry.pieces.map((piece) => (piece.kind === "text" ? piece.text : `\u0000${piece.text}`)).join("")}`;
+const entryKey = (entry: ScopeEntry): string =>
+	`${entry.name}|${entry.media ?? ""}|${entry.pieces.map((piece) => (piece.kind === "text" ? piece.text : `\u0000${piece.text}`)).join("")}`;
 
-const objectKey = (object: ObjectLiteral): string => `${object.name}|${object.node.getSourceFile().getFilePath()}|${object.node.getStart()}`;
+const objectKey = (object: ObjectLiteral): string =>
+	`${object.name}|${object.node.getSourceFile().getFilePath()}|${object.node.getStart()}`;
 
 // Drop the duplicates a scope may have collected twice (the same template read
 // by two walks, the same document merged twice).
@@ -66,7 +78,8 @@ const normalizeScope = (scope: Scope): Scope => {
 const mergeScopes = (...scopes: Scope[]): Scope => {
 	const merged = emptyScope();
 	for (const scope of scopes) {
-		for (const [name, entries] of scope.variables) merged.variables.set(name, [...(merged.variables.get(name) ?? []), ...entries]);
+		for (const [name, entries] of scope.variables)
+			merged.variables.set(name, [...(merged.variables.get(name) ?? []), ...entries]);
 		merged.objects.push(...scope.objects);
 	}
 
@@ -171,7 +184,13 @@ const collectFromLiteral = (template: TemplateLiteralNode, add: (entry: ScopeEnt
 		const name = match[1];
 		const from = valueStartAt(text, match.index + match[0].length, exprs);
 		const to = valueEndAt(text, from);
-		add({ name, pieces: piecesOfRange(text, exprs, { from, to, base: 0 }), media: mediaAt(text, match.index), declaredLine: lineAt(template, text, match.index), expression: (index) => nodes[index] ?? null });
+		add({
+			name,
+			pieces: piecesOfRange(text, exprs, { from, to, base: 0 }),
+			media: mediaAt(text, match.index),
+			declaredLine: lineAt(template, text, match.index),
+			expression: (index) => nodes[index] ?? null,
+		});
 	}
 };
 
@@ -201,7 +220,8 @@ const remember = <Key extends object, Value>(cache: WeakMap<Key, Value>, key: Ke
 	return value;
 };
 
-const scopeFromSourceFile = (sourceFile: SourceFile): Scope => SOURCE_SCOPE.get(sourceFile) ?? remember(SOURCE_SCOPE, sourceFile, () => buildSourceScope(sourceFile));
+const scopeFromSourceFile = (sourceFile: SourceFile): Scope =>
+	SOURCE_SCOPE.get(sourceFile) ?? remember(SOURCE_SCOPE, sourceFile, () => buildSourceScope(sourceFile));
 
 // THE REPO-WIDE SCOPE: every source file's custom properties merged into one.
 // A component's styles do not declare the variables they read — a shared global
@@ -231,12 +251,33 @@ const scopeFromFacts = (facts: DocumentFacts): Scope => {
 	const scope = emptyScope();
 	for (const declaration of facts.declarations) {
 		if (!declaration.variableName) continue;
-		const entry: ScopeEntry = { name: declaration.variableName, pieces: declaration.pieces, media: declaration.media, declaredLine: declaration.line, expression: () => null };
+		const entry: ScopeEntry = {
+			name: declaration.variableName,
+			pieces: declaration.pieces,
+			media: declaration.media,
+			declaredLine: declaration.line,
+			expression: () => null,
+		};
 		pushGroup(scope.variables, entry.name, entry);
 	}
 
 	return normalizeScope(scope);
 };
 
-export { emptyScope, mergeScopes, normalizeScope, withObjects, scopeFromSourceFile, scopeFromProject, scopeFromFacts };
+// Drop one file's scope. The project scope is cached separately and does not
+// depend on this entry staying; a released file's names come back on demand.
+const releaseSourceScope = (sourceFile: SourceFile): void => {
+	SOURCE_SCOPE.delete(sourceFile);
+};
+
+export {
+	emptyScope,
+	mergeScopes,
+	normalizeScope,
+	withObjects,
+	scopeFromSourceFile,
+	scopeFromProject,
+	scopeFromFacts,
+	releaseSourceScope,
+};
 export type { Scope, ScopeEntry, ObjectLiteral };

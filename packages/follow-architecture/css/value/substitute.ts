@@ -17,9 +17,9 @@
 import type { Expression } from "ts-morph";
 import { expressionValue } from "./expression";
 import type { Scope, ScopeEntry } from "./scope";
-import { referenceTokenizers, type VariableToken } from "../syntax/language";
+import { referenceTokenizers, type VariableToken } from "@md-code/follow-architecture/css/syntax/language.js";
 import type { Branch, BranchProblem, Piece } from "./pieces";
-import { firstLine } from "../../utils/text";
+import { firstLine } from "@md-code/follow-architecture/utils/text.js";
 
 // Where a value is resolved: the scope and the way back to TypeScript.
 type ResolveContext = { scope: Scope; expression: (index: number) => Expression | null };
@@ -28,7 +28,9 @@ const BRANCH_LIMIT = 64;
 
 const problemKey = (problem: BranchProblem): string => `${problem.kind}|${problem.name ?? ""}|${problem.text ?? ""}`;
 
-const uniqueProblems = (problems: BranchProblem[]): BranchProblem[] => [...new Map(problems.map((problem) => [problemKey(problem), problem])).values()];
+const uniqueProblems = (problems: BranchProblem[]): BranchProblem[] => [
+	...new Map(problems.map((problem) => [problemKey(problem), problem])).values(),
+];
 
 // The variable a text refers to next, whichever language names it: every
 // registered tokenizer is asked, and the EARLIEST match is the next to
@@ -47,17 +49,26 @@ const nextVariable = (text: string): VariableToken | null => {
 // the spelling (`--gap`, `$gap`), and the resolver never asks which language.
 const entriesOf = (token: VariableToken, scope: Scope): ScopeEntry[] | undefined => scope.variables.get(token.name);
 
-const failed = (branch: Branch, problems: BranchProblem[]): Branch[] => [{ ...branch, problems: uniqueProblems([...branch.problems, ...problems]) }];
+const failed = (branch: Branch, problems: BranchProblem[]): Branch[] => [
+	{ ...branch, problems: uniqueProblems([...branch.problems, ...problems]) },
+];
 
 // A variable declared in several places (media variants) becomes one branch per
 // declaration; each branch keeps the media query it read.
-const expandEntries = (input: { branch: Branch; token: VariableToken; entries: ScopeEntry[] }, context: ResolveContext, stack: readonly string[]): Branch[] => {
+const expandEntries = (
+	input: { branch: Branch; token: VariableToken; entries: ScopeEntry[] },
+	context: ResolveContext,
+	stack: readonly string[],
+): Branch[] => {
 	const { branch, token, entries } = input;
 	const before = branch.text.slice(0, token.start);
 	const after = branch.text.slice(token.end);
 	const out: Branch[] = [];
 	for (const entry of entries) {
-		const resolved = resolvePieces(entry.pieces, { scope: context.scope, expression: entry.expression }, [...stack, token.name]);
+		const resolved = resolvePieces(entry.pieces, { scope: context.scope, expression: entry.expression }, [
+			...stack,
+			token.name,
+		]);
 		for (const inner of resolved) {
 			if (inner.problems.length) {
 				out.push({ ...branch, problems: uniqueProblems([...branch.problems, ...inner.problems]) });
@@ -71,7 +82,14 @@ const expandEntries = (input: { branch: Branch; token: VariableToken; entries: S
 			const directive = branch.directive || inner.directive;
 			out.push(
 				...substituteText(
-					{ text, object: branch.object ?? inner.object, media: branch.media ?? entry.media ?? inner.media, problems: branch.problems, dynamic, directive },
+					{
+						text,
+						object: branch.object ?? inner.object,
+						media: branch.media ?? entry.media ?? inner.media,
+						problems: branch.problems,
+						dynamic,
+						directive,
+					},
 					context,
 					stack,
 				),
@@ -92,19 +110,39 @@ const substituteText = (branch: Branch, context: ResolveContext, stack: readonly
 	if (entries?.length) return expandEntries({ branch, token, entries }, context, stack);
 	if (token.fallback === null) return failed(branch, [{ kind: "undeclared-var", name: token.name }]);
 
-	return substituteText({ ...branch, text: branch.text.slice(0, token.start) + token.fallback + branch.text.slice(token.end) }, context, stack);
+	return substituteText(
+		{ ...branch, text: branch.text.slice(0, token.start) + token.fallback + branch.text.slice(token.end) },
+		context,
+		stack,
+	);
 };
 
 // Fold two branch lists, keeping the object label they carry, the object
 // literals a fixed path was absent in, and whether the value is runtime-dynamic.
-const crossValues = (branches: Branch[], values: { text: string; origin: string | null; dynamic?: boolean }[], absent: { object: string; text: string }[] = []): Branch[] => {
+const crossValues = (
+	branches: Branch[],
+	values: { text: string; origin: string | null; dynamic?: boolean }[],
+	absent: { object: string; text: string }[] = [],
+): Branch[] => {
 	const out: Branch[] = [];
 	for (const branch of branches) {
 		for (const value of values) {
-			if (out.length >= BRANCH_LIMIT) return out.map((item) => ({ ...item, problems: uniqueProblems([...item.problems, { kind: "too-many-variants" }]) }));
+			if (out.length >= BRANCH_LIMIT)
+				return out.map((item) => ({
+					...item,
+					problems: uniqueProblems([...item.problems, { kind: "too-many-variants" }]),
+				}));
 			const merged = [...(branch.absent ?? []), ...absent];
 			const dynamic = branch.dynamic || value.dynamic ? true : undefined;
-			out.push({ text: branch.text + value.text, object: branch.object ?? value.origin, media: branch.media, problems: branch.problems, directive: branch.directive, dynamic, ...(merged.length ? { absent: merged } : {}) });
+			out.push({
+				text: branch.text + value.text,
+				object: branch.object ?? value.origin,
+				media: branch.media,
+				problems: branch.problems,
+				directive: branch.directive,
+				dynamic,
+				...(merged.length ? { absent: merged } : {}),
+			});
 		}
 	}
 
@@ -122,7 +160,9 @@ const resolvePieces = (pieces: Piece[], context: ResolveContext, stack: readonly
 			continue;
 		}
 		const node = context.expression(piece.index);
-		const value = node ? expressionValue(node, context.scope) : { values: [], problems: [{ kind: "missing-node", text: firstLine(piece.text) }], directive: false };
+		const value = node
+			? expressionValue(node, context.scope)
+			: { values: [], problems: [{ kind: "missing-node", text: firstLine(piece.text) }], directive: false };
 		if (value.directive) {
 			// A nested block, not a value: it contributes no text to THIS value.
 			branches = branches.map((branch) => ({ ...branch, directive: true }));
@@ -131,12 +171,17 @@ const resolvePieces = (pieces: Piece[], context: ResolveContext, stack: readonly
 		// A branch that resolves nothing is a REPORTED problem, but it does not
 		// erase the branches that DID resolve: a nested ternary may reach two arms
 		// and leave a runtime call unresolved, so both are kept side by side.
-		const failedBranches = value.problems.length ? branches.map((branch) => ({ ...branch, problems: uniqueProblems([...branch.problems, ...value.problems]) })) : [];
+		const failedBranches = value.problems.length
+			? branches.map((branch) => ({ ...branch, problems: uniqueProblems([...branch.problems, ...value.problems]) }))
+			: [];
 		if (!value.values.length) {
 			branches = failedBranches;
 			continue;
 		}
-		const absent: { object: string; text: string }[] = (value.absent ?? []).map((object) => ({ object, text: piece.text }));
+		const absent: { object: string; text: string }[] = (value.absent ?? []).map((object) => ({
+			object,
+			text: piece.text,
+		}));
 		branches = [...crossValues(branches, value.values, absent), ...failedBranches];
 	}
 

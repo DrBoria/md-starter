@@ -1,10 +1,11 @@
 "use strict";
 
-// The entity dashboard's styled cards: a dense grid of fit-content sections, the
-// one-line boundary arrows (acting chip → glyph → target chips), and the prose
-// quote/fix for the report template.
+// The entity dashboard's styled cards: a dense grid of stretch-to-fit cards,
+// the one-line boundary arrows (acting chip → glyph → target chips), and the
+// prose quote/fix for the report template.
 
 import styled from "styled-components";
+import { StatLabel } from "@md-code/components/report-ui";
 
 // The entity's answers are CARDS, not one tall column: each question is its own
 // small block, and the whole set flows across the page.
@@ -30,10 +31,9 @@ const Section = styled.section<{ $wide?: boolean }>`
 	min-width: 0;
 	max-width: 100%;
 	box-sizing: border-box;
-	/* The card is as wide as its CONTENT, not as wide as the grid cell. */
-	justify-self: start;
-	width: fit-content;
-	/* A card that needs room spans two columns when the grid has them. */
+	/* The card stretches to fill its grid cell (no fit-content/justify-self),
+	   so every card lines up on the same column edges. A card that needs room
+	   spans two columns when the grid has them. */
 	${(p) => (p.$wide ? "@media (min-width: 700px) { grid-column: span 2; }" : "")}
 `;
 
@@ -42,6 +42,13 @@ const Label = styled.div`
 	text-transform: uppercase;
 	letter-spacing: 0.7px;
 	color: ${(p) => p.theme.color.textFaint};
+`;
+
+// A fact's name is a query path (`kind.descendants[*].is in`) — one long token
+// with nowhere to break. It wraps inside its own stat cell instead of widening
+// the grid track and pushing the cell out of the card.
+const FactLabel = styled(StatLabel)`
+	overflow-wrap: anywhere;
 `;
 
 // One boundary, ONE line, never painting outside the card: every part is
@@ -119,4 +126,4 @@ const Fix = styled.div`
 	overflow-wrap: anywhere;
 `;
 
-export { Dashboard, Section, Label, Arrow, Link, ArrowGlyph, Targets, Chip, Quote, Fix };
+export { Dashboard, Section, Label, FactLabel, Arrow, Link, ArrowGlyph, Targets, Chip, Quote, Fix };

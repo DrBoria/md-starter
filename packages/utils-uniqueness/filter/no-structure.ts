@@ -1,8 +1,8 @@
 "use strict";
 
-import { CODE, FILTER } from "../constants";
+import { CODE, FILTER } from "@md-code/utils-uniqueness/constants.js";
 
-import { MIN_STRUCTURE_NODES } from "../constants";
+import { MIN_STRUCTURE_NODES } from "@md-code/utils-uniqueness/constants.js";
 
 // A body with almost no structure (a bare return / passthrough) is not a
 // meaningful duplication target — dropping it avoids flagging trivial

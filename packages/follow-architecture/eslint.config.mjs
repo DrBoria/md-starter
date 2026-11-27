@@ -1,35 +1,21 @@
 import path from "node:path";
-import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import tseslint from "typescript-eslint";
 
-const require = createRequire(import.meta.url);
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 // The same rules the other repositories use (code-diff's config is the
 // reference): nothing implicit, nothing huge, nothing deep, NO escape hatch —
-// `any` and `unknown` are banned outright — plus the three uniqueness plugins.
-// What those rules flag is an ORDER: extract the shared util/entity, do not
-// argue that the pair "is not really alike".
-
-const followArchitecture = require("@md-code/follow-architecture");
-const utilsUniqueness = require("@md-code/utils-uniqueness");
-const entitiesUniqueness = require("@md-code/entities-uniqueness");
-const componentUniqueness = require("@md-code/component-uniqueness");
-
-// The architecture rule this package IS: lint the engine against the repo-root
-// `architecture.yaml` as well. The path is the workspace's shared eslint config
-// (not the `@md/eslint` package name) so resolution never depends on how pnpm
-// hoists workspace links. The rule walks up from each linted file to find the
-// root yaml — this package has no `architecture.yaml` of its own, so nothing
-// shadows it.
-const architectureConfig = require("../eslint/architecture.js");
-
-// One scan root for every feature: the plugins compare the whole package.
-const scan = { root: here, tsconfig: "tsconfig.json" };
-
-const ENGINE_FOLDERS = ["entities", "utils", "css", "frameworks", "rules", "nodes", "code-entities", "report"];
-
+// `any` and `unknown` are banned outright. What those rules flag is an ORDER:
+// extract the shared util/entity, do not argue that the pair "is not really
+// alike".
+//
+// This config is the package's ORDINARY rule set only. The four md-code products
+// (follow-architecture, utils/entities/component-uniqueness) are NOT wired here:
+// each of them builds a repo-wide state, so running them from every package
+// config meant 7 whole-repo FA scans per lint. They now run in ONE process, over
+// the whole workspace, from `packages/follow-architecture/eslint.products.config.mjs`
+// (root scripts `lint` / `lint:overview`) — this package included.
 const SOURCES = [
 	"*.ts",
 	"bin/**/*.ts",
@@ -53,12 +39,6 @@ export default [
 		languageOptions: {
 			parser: tseslint.parser,
 			parserOptions: { project: "./tsconfig.eslint.json", tsconfigRootDir: here },
-		},
-		plugins: {
-			"md-code": followArchitecture,
-			"md-code-utils": utilsUniqueness,
-			"md-code-entities": entitiesUniqueness,
-			"md-code-components": componentUniqueness,
 		},
 		rules: {
 			// ── BASE ────────────────────────────────────────────────────────
@@ -99,22 +79,6 @@ export default [
 			"@typescript-eslint/consistent-type-imports": ["error", { prefer: "type-imports" }],
 			"@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
 			"@typescript-eslint/explicit-module-boundary-types": "error",
-
-			// ── UNIQUENESS: THE RULE KNOWS BETTER ───────────────────────────
-			// A flagged pair is extracted into utils/ or entities/ and imported —
-			// the fix column of the report is the instruction, not a suggestion.
-			"md-code-utils/utils-uniqueness": [
-				"error",
-				{ ...scan, utilsFolder: ENGINE_FOLDERS, exportPath: "reports/utils-catalog.json" },
-			],
-			"md-code-entities/entities-uniqueness": [
-				"error",
-				{ ...scan, roots: ENGINE_FOLDERS, exportPath: "reports/entities-catalog.json", exclude: [] },
-			],
-			"md-code-components/component-uniqueness": [
-				"error",
-				{ ...scan, componentsFolder: ["report/user-report/src"], exportPath: "reports/component-catalog.json" },
-			],
 		},
 	},
 	{
@@ -123,7 +87,4 @@ export default [
 		files: ["bin/**/*.ts", "main.ts", "report/notices.ts", "report/cli-report.ts"],
 		rules: { "no-console": "off" },
 	},
-        // The tool checks itself against the ROOT architecture.yaml — the same
-        // nodes/entities the rest of the monorepo is linted with.
-        ...architectureConfig,
 ];

@@ -17,7 +17,10 @@ describe("notices", () => {
 		notice("framework `react` could not be loaded", "boom");
 		notice("framework `react` could not be loaded", "another reason");
 
-		expect(takeNotices()).toEqual(["framework `react` could not be loaded: boom", "framework `react` could not be loaded: another reason"]);
+		expect(takeNotices()).toEqual([
+			"framework `react` could not be loaded: boom",
+			"framework `react` could not be loaded: another reason",
+		]);
 	});
 
 	it("hands the run its notices once", () => {
@@ -33,7 +36,11 @@ describe("notices", () => {
 	});
 
 	it("a document the parser rejects is REPORTED, not thrown", () => {
-		const facts = documentFacts("a { color: ", { parse: () => { throw new Error("unclosed block"); } });
+		const facts = documentFacts("a { color: ", {
+			parse: () => {
+				throw new Error("unclosed block");
+			},
+		});
 
 		expect(facts.parsed).toBe(false);
 		expect(facts.declarations).toEqual([]);

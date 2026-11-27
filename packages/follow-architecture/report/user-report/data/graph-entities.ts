@@ -9,9 +9,14 @@
 // arrow — it is attributed to the entities that LIVE in that node — so the Code
 // Entities tab never hides a rule the Nodes tab can draw.
 
-import { speakOnce } from "../../../utils/speak";
-import type { Arch, Entities } from "../../../entities/architecture";
-import type { AccessEdge, EntityNode, GraphViolation } from "../../../entities/overview/graph";
+import { speakOnce } from "@md-code/follow-architecture/utils/speak.js";
+import type { Arch, Entities } from "@md-code/follow-architecture/entities/architecture.js";
+import type {
+	AccessEdge,
+	EntityNode,
+	GraphViolation,
+	Mention,
+} from "@md-code/follow-architecture/entities/overview/graph.js";
 
 // One entity box: titled by the entity's NAME always; the places are listed inside
 // when the tree names them, else a note says so on its own line.
@@ -34,7 +39,8 @@ const entityNodes = (entities: Entities, arch: Arch): EntityNode[] =>
 // every entity that lives in the folder the action leaves. A node-typed `where`
 // therefore reaches the entity graph through the entities of its folder, instead of
 // being dropped.
-const actorEntitiesOf = (edge: AccessEdge): string[] => (edge.actorEntity ? [edge.actorEntity] : edge.actorEntities ?? []);
+const actorEntitiesOf = (edge: AccessEdge): string[] =>
+	edge.actorEntity ? [edge.actorEntity] : (edge.actorEntities ?? []);
 
 // How many findings break this (kind, target entity) rule.
 const brokenCountOf = (violations: readonly GraphViolation[], kind: string, targetEntity: string): number =>
@@ -62,10 +68,47 @@ const entityEdge = (edge: AccessEdge, fromEntity: string, brokenCount: number): 
 	};
 };
 
+// A where-less entity still ACTS: its rules name a target entity, so the entity
+// graph draws the actor as a box with no paths and an arrow to the target — the
+// rule itself, not prose about it. Built from the mentions the folder walk
+// recorded for actors with no home, so no folder is invented.
+const mentionEdges = (mentions: Record<string, Mention[]>, violations: readonly GraphViolation[]): AccessEdge[] => {
+	const out: AccessEdge[] = [];
+	const seen = new Set<string>();
+	for (const [actor, list] of Object.entries(mentions)) {
+		for (const m of list) {
+			const key = `${m.kind}:${actor}->${m.targetEntity}`;
+			if (!speakOnce(seen, key)) continue;
+			const brokenCount = brokenCountOf(violations, m.kind, m.targetEntity);
+			out.push({
+				kind: m.kind,
+				kinds: [m.kind],
+				scope: [],
+				...(brokenCount > 0 ? { broken: true, brokenCount } : {}),
+				from: actor,
+				to: m.targetEntity,
+				fromPath: actor,
+				toPath: m.targetEntity,
+				actor,
+				actorEntity: actor,
+				subject: m.targetEntity,
+				same: false,
+				via: `entity ${actor}`,
+				target: m.targetEntity,
+			});
+		}
+	}
+	return out;
+};
+
 // The entity graph is the folder graph seen entity-to-entity: project EACH folder
 // edge onto its acting entity(s) and the entity the rule belongs to. Deduped per
 // (kind, fromEntity, toEntity), because several folders of one entity are one rule.
-const entityEdges = (edges: readonly AccessEdge[], violations: readonly GraphViolation[]): AccessEdge[] => {
+const entityEdges = (
+	edges: readonly AccessEdge[],
+	violations: readonly GraphViolation[],
+	mentions: Record<string, Mention[]>,
+): AccessEdge[] => {
 	const out: AccessEdge[] = [];
 	const seen = new Set<string>();
 	for (const edge of edges) {
@@ -78,6 +121,7 @@ const entityEdges = (edges: readonly AccessEdge[], violations: readonly GraphVio
 			out.push(entityEdge(edge, fromEntity, brokenCount));
 		}
 	}
+	out.push(...mentionEdges(mentions, violations));
 	return out;
 };
 

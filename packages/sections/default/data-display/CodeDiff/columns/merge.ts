@@ -1,7 +1,11 @@
 import { normRowText } from "@md-code/sections/default/data-display/CodeDiff/ribbon/model.js";
 import type { Column } from "./types.js";
 import type { Row, RowId } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { Ribbon, RibbonEnd, RibbonTextAnchor } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
+import type {
+	Ribbon,
+	RibbonEnd,
+	RibbonTextAnchor,
+} from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
 
 /**
  * ── THE MERGE LAW (generic column/row display, tab-agnostic) ───────────────
@@ -35,7 +39,9 @@ const textOf = (row: Row): string => row.text ?? (row.spans ?? []).map((span) =>
 /** The gutter label for a merged row: the first line number, or a truthful
  *  `first–last` range when the members carry numeric plates. */
 const plateRangeOf = (members: readonly Row[]): string | undefined => {
-	const plates = members.map((row) => row.plate).filter((plate): plate is string => plate !== undefined && plate !== "");
+	const plates = members
+		.map((row) => row.plate)
+		.filter((plate): plate is string => plate !== undefined && plate !== "");
 	const first = plates[0];
 	const last = plates[plates.length - 1];
 	if (first === undefined) return undefined;
@@ -91,7 +97,8 @@ export const rowAliases = (columns: readonly Column[]): ReadonlyMap<string, RowI
 	return aliases;
 };
 
-const aliasOf = (aliases: ReadonlyMap<string, RowId>, column: string, id: RowId): RowId => aliases.get(`${column}::${String(id)}`) ?? id;
+const aliasOf = (aliases: ReadonlyMap<string, RowId>, column: string, id: RowId): RowId =>
+	aliases.get(`${column}::${String(id)}`) ?? id;
 
 const dedupe = (ids: readonly RowId[]): RowId[] => {
 	const seen = new Set<string>();

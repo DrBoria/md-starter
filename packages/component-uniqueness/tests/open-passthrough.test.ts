@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { matchSignals } = require("../dist/matcher/index.js");
+const { matchSignalsReference } = require("../dist/matcher/index.js");
 const { getFrameworkMatcher } = require("../dist/matcher/framework/index.js");
 const { decide } = require("../dist/decision-maker.js");
 
@@ -32,7 +32,7 @@ describe("open passthrough canonical (framework=1.00 regression)", () => {
 	it("does not inherit the candidate's usages into an open canonical", () => {
 		const candidate = makePart(["className", "data-index"], [{ name: "Button", props: ["onClick"], line: 3 }]);
 		const canon = makeOpenCanon("Passthrough");
-		const signals = matchSignals(candidate, canon, { canonNames: ["Passthrough"], frameworkMatcher });
+		const signals = matchSignalsReference(candidate, canon, { canonNames: ["Passthrough"], frameworkMatcher });
 
 		expect(signals.framework.evidence.canonicalUsages).toEqual([]);
 		expect(signals.framework.score).toBe(0);
@@ -41,7 +41,7 @@ describe("open passthrough canonical (framework=1.00 regression)", () => {
 	it("scores an unrelated prop-bearing part against an open canonical as not a duplicate", () => {
 		const candidate = makePart(["className", "data-index"], [{ name: "Button", props: ["onClick"], line: 3 }]);
 		const canon = makeOpenCanon("Passthrough");
-		const signals = matchSignals(candidate, canon, { canonNames: ["Passthrough"], frameworkMatcher });
+		const signals = matchSignalsReference(candidate, canon, { canonNames: ["Passthrough"], frameworkMatcher });
 		const decision = decide(candidate, canon, { signals, weights: {}, thresholds: { error: 0.4, warn: 0.2 } });
 
 		// The candidate is a one-node PART (not a whole component): the smallDom
@@ -58,9 +58,15 @@ describe("open passthrough canonical (framework=1.00 regression)", () => {
 		const candidate = makePart(["className", "data-index"], [{ name: "Box", props: ["className"], line: 3 }]);
 		const canon = {
 			...makeOpenCanon("Box"),
-			framework: { props: ["className", "data-index"], events: [], names: [], usages: [{ name: "Box", props: ["className"], line: 5 }], open: false },
+			framework: {
+				props: ["className", "data-index"],
+				events: [],
+				names: [],
+				usages: [{ name: "Box", props: ["className"], line: 5 }],
+				open: false,
+			},
 		};
-		const signals = matchSignals(candidate, canon, { canonNames: ["Box"], frameworkMatcher });
+		const signals = matchSignalsReference(candidate, canon, { canonNames: ["Box"], frameworkMatcher });
 
 		expect(signals.framework.evidence.canonicalUsages).toEqual(["Box"]);
 		expect(signals.framework.score).toBeGreaterThan(0);

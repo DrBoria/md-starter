@@ -1,8 +1,8 @@
 "use strict";
 
 import { createRequire } from "node:module";
-import { normalizeOptions } from "../config.js";
-import { cssTextToStyles, styleObjectToText, mergeProfiles } from "../normalize/style.js";
+import { normalizeOptions } from "@md-code/component-uniqueness/config.js";
+import { cssTextToStyles, styleObjectToText, mergeProfiles } from "@md-code/component-uniqueness/normalize/style.js";
 
 // Style playgrounds pull in tailwind/scss compilers: load on demand.
 const lazyRequire = createRequire(__filename);
@@ -79,4 +79,4 @@ const whenReady = async (opts) => {
 	if (pg.ready) await pg.ready;
 };
 
-export {  normalizeStyles, normalizeStylesSync, getStyleSystem, getPlayground, buildStylesheet, whenReady  };
+export { normalizeStyles, normalizeStylesSync, getStyleSystem, getPlayground, buildStylesheet, whenReady };

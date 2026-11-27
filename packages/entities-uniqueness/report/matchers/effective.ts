@@ -35,14 +35,19 @@ const ignoredOf = (opts: Opts = {}): Set<string> =>
 const isIgnored = (name: string | null | undefined, ignored: Set<string>): boolean => !!name && ignored.has(name);
 
 /** The list form of an `extends` / `implements` field (single string or array). */
-const listOf = (value: string | string[] | undefined): string[] => (value == null ? [] : Array.isArray(value) ? value : [value]);
+const listOf = (value: string | string[] | undefined): string[] =>
+	value == null ? [] : Array.isArray(value) ? value : [value];
 
 /** The effective member NAMES per group for one pair — the material the report
  *  may show as a correspondence. Each list is the union across both sides with
  *  the ignored members removed; `signature` mirrors the method names whose
  *  signatures are compared. Value-tree keys are collected at any depth (the
  *  models align on a key NAME, not a path), exactly as the matchers do. */
-const effectiveMembers = (left: EntityLike | null | undefined, right: EntityLike | null | undefined, opts: Opts = {}) => {
+const effectiveMembers = (
+	left: EntityLike | null | undefined,
+	right: EntityLike | null | undefined,
+	opts: Opts = {},
+) => {
 	const ignored = ignoredOf(opts);
 	const properties = new Set<string>();
 	const methods = new Set<string>();
@@ -50,9 +55,11 @@ const effectiveMembers = (left: EntityLike | null | undefined, right: EntityLike
 	const inheritance = new Set<string>();
 	const sides = [left, right].filter(Boolean) as EntityLike[];
 	for (const entity of sides) {
-		for (const property of entity.properties ?? []) if (property?.name && !ignored.has(property.name)) properties.add(property.name);
+		for (const property of entity.properties ?? [])
+			if (property?.name && !ignored.has(property.name)) properties.add(property.name);
 		for (const method of entity.methods ?? []) if (method?.name && !ignored.has(method.name)) methods.add(method.name);
-		for (const base of [...listOf(entity.extends), ...listOf(entity.implements)]) if (base && !ignored.has(base)) inheritance.add(base);
+		for (const base of [...listOf(entity.extends), ...listOf(entity.implements)])
+			if (base && !ignored.has(base)) inheritance.add(base);
 	}
 	// Value-tree keys, walked with an explicit stack so no accumulator helper is
 	// introduced outside this function.

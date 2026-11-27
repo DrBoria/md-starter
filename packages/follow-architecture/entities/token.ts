@@ -11,7 +11,7 @@
 // without a tree carries only `code` + `why`); every reader qualifies what it
 // needs through the shared field readers, never by assuming a field is there.
 
-import type { FieldValue } from "../utils/field";
+import type { FieldValue } from "@md-code/follow-architecture/utils/field.js";
 
 // WHY a relation is refused: a code from the engine, the entities that may do it,
 // the ones limited to the same instance, and the target it names.

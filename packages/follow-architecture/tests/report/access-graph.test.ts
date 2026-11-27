@@ -8,7 +8,13 @@ import { buildAccessGraph } from "../../report/user-report/data/graph";
 // derived from `entity.actions.<kind>.where`, so nothing here knows what
 // `import` or `call` mean — the YAML does.
 
-const node = (slug, path, fileCount = 1) => ({ slug, name: path.split("/").pop(), paths: [path], fileCount, parents: [] });
+const node = (slug, path, fileCount = 1) => ({
+	slug,
+	name: path.split("/").pop(),
+	paths: [path],
+	fileCount,
+	parents: [],
+});
 
 const nodes = [
 	node("feature", "apps/backend/{kebab-case}"),
@@ -42,7 +48,11 @@ const arch = {
 	entities: {
 		storeModel: {
 			actions: {
-				import: where({ type: "entity", entity: "storeModel" }, { type: "entity", entity: "action", same: true }, entityWhere("test")),
+				import: where(
+					{ type: "entity", entity: "storeModel" },
+					{ type: "entity", entity: "action", same: true },
+					entityWhere("test"),
+				),
 			},
 		},
 		action: {
@@ -73,12 +83,18 @@ describe("buildAccessGraph", () => {
 		// `same` constrains a node that CAN repeat: a feature's actions may import
 		// their own feature's store. The root store is declared once, so there is
 		// nothing to be "the same instance" of — any action may import it.
-		const same = graph.edges.filter((e) => e.same).map((e) => `${e.from}->${e.to}`).sort();
+		const same = graph.edges
+			.filter((e) => e.same)
+			.map((e) => `${e.from}->${e.to}`)
+			.sort();
 		expect(same).toEqual(["root-store->actions", "store->actions"]);
 	});
 
 	it("draws a node entry as one importing folder, without `same` filtering", () => {
-		const intoTest = graph.edges.filter((e) => e.to === "test").map((e) => e.from).sort();
+		const intoTest = graph.edges
+			.filter((e) => e.to === "test")
+			.map((e) => e.from)
+			.sort();
 		expect(intoTest).toEqual(["root-store", "store"]);
 	});
 
@@ -105,7 +121,15 @@ describe("buildAccessGraph", () => {
 	});
 
 	it("marks a finding that crossed a boundary as a violation between the two folders", () => {
-		const findings = [{ violation: { kind: "import", targetNode: "store" }, ownerNode: "feature", file: "a.ts", line: 3, title: "nope" }];
+		const findings = [
+			{
+				violation: { kind: "import", targetNode: "store" },
+				ownerNode: "feature",
+				file: "a.ts",
+				line: 3,
+				title: "nope",
+			},
+		];
 		const g = buildAccessGraph({ arch, nodes, findings });
 		expect(g.violations).toHaveLength(1);
 		expect(g.violations[0]).toMatchObject({ kind: "import", from: "feature", to: "store", file: "a.ts" });
@@ -138,7 +162,11 @@ describe("buildAccessGraph", () => {
 
 describe("arrow direction and cycles", () => {
 	const node = (slug, path) => ({ slug, name: path.split("/").pop(), paths: [path], fileCount: 1, parents: [] });
-	const nodes2 = [node("root", "apps/backend/store.ts"), node("store", "apps/backend/{kebab-case}/store.ts"), node("actions", "apps/backend/{kebab-case}/actions")];
+	const nodes2 = [
+		node("root", "apps/backend/store.ts"),
+		node("store", "apps/backend/{kebab-case}/store.ts"),
+		node("actions", "apps/backend/{kebab-case}/actions"),
+	];
 	const arch2 = {
 		nodes: treeOf({ store: ["store", "root"], actions: ["actions"] }, nodes2),
 		entities: {
@@ -200,7 +228,9 @@ describe("one line per action", () => {
 			},
 		};
 		const g = buildAccessGraph({ arch, nodes: [a, b], findings: [] });
-		const between = g.edges.filter((e) => (e.from === "store" && e.to === "actions") || (e.from === "actions" && e.to === "store"));
+		const between = g.edges.filter(
+			(e) => (e.from === "store" && e.to === "actions") || (e.from === "actions" && e.to === "store"),
+		);
 		// One arrow per action: a merged line would claim one rule where there are
 		// two, and only `call` carries `scopeAccess`, so the label must not mix.
 		expect(between.map((e) => e.kind).sort()).toEqual(["import", "mutate"]);
@@ -225,7 +255,11 @@ describe("`same: true` — the store that repeats and the store that does not", 
 		entities: {
 			storeModel: {
 				actions: {
-					import: where({ type: "entity", entity: "storeModel" }, { type: "entity", entity: "action", same: true }, { type: "entity", entity: "orchestrator", same: true }),
+					import: where(
+						{ type: "entity", entity: "storeModel" },
+						{ type: "entity", entity: "action", same: true },
+						{ type: "entity", entity: "orchestrator", same: true },
+					),
 				},
 			},
 			action: {},
@@ -237,13 +271,19 @@ describe("`same: true` — the store that repeats and the store that does not", 
 	// store is the source of every edge here.
 	it("lets an action and a controller import the single root store", () => {
 		const g = buildAccessGraph({ arch, nodes, findings: [] });
-		const outOfRoot = g.edges.filter((e) => e.from === "root-store" && e.to !== "root-store").map((e) => e.to).sort();
+		const outOfRoot = g.edges
+			.filter((e) => e.from === "root-store" && e.to !== "root-store")
+			.map((e) => e.to)
+			.sort();
 		expect(outOfRoot).toEqual(["actions", "controller"]);
 	});
 
 	it("keeps a feature store to its own feature", () => {
 		const g = buildAccessGraph({ arch, nodes, findings: [] });
-		const outOfStore = g.edges.filter((e) => e.from === "store" && e.to !== "store").map((e) => e.to).sort();
+		const outOfStore = g.edges
+			.filter((e) => e.from === "store" && e.to !== "store")
+			.map((e) => e.to)
+			.sort();
 		// actions and controller of the SAME feature (same: true), plus the store
 		// rule "a store model may import a store model" — which names no instance.
 		expect(outOfStore).toEqual(["actions", "controller", "root-store"]);
@@ -252,7 +292,11 @@ describe("`same: true` — the store that repeats and the store that does not", 
 
 describe("`via: import` — how the code is reached", () => {
 	const n = (slug, path) => ({ slug, name: path.split("/").pop(), paths: [path], fileCount: 1, parents: [] });
-	const nodes = [n("store", "src/{kebab-case}/store.ts"), n("actions", "src/{kebab-case}/actions"), n("controller", "src/{kebab-case}/controller.ts")];
+	const nodes = [
+		n("store", "src/{kebab-case}/store.ts"),
+		n("actions", "src/{kebab-case}/actions"),
+		n("controller", "src/{kebab-case}/controller.ts"),
+	];
 	const arch = {
 		nodes: treeOf({ storeModel: ["store"], action: ["actions"], orchestrator: ["controller"] }, nodes),
 		entities: {
@@ -260,7 +304,10 @@ describe("`via: import` — how the code is reached", () => {
 				actions: {
 					call: {
 						// the action walks the tree, the controller holds the store from an import
-						where: [{ type: "entity", entity: "action", same: true }, { type: "entity", entity: "orchestrator", same: true, via: "import" }],
+						where: [
+							{ type: "entity", entity: "action", same: true },
+							{ type: "entity", entity: "orchestrator", same: true, via: "import" },
+						],
 						scopeAccess: [{ scope: "function", segments: ["getRoot"] }],
 					},
 				},

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { groupBlocks, wallBounds } from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping.js";
-import type { GroupingContext, GroupingFold, GroupingLane, RowInterval } from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping.js";
+import type {
+	GroupingContext,
+	GroupingFold,
+	GroupingLane,
+	RowInterval,
+} from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping.js";
 import type { RibbonNatural } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
 
 // ── ONE GROUPING LAW ───────────────────────────────────────────────────────
@@ -24,12 +29,21 @@ const natural = (rows: readonly number[], column = "0"): RibbonNatural => {
 	return { center: (top + bottom) / 2, hug: (top + bottom) / 2, top, bottom, thickness: H, spans: [span] };
 };
 
-const lane = (at: number, rows: readonly number[], column = "0"): GroupingLane => ({ at, natural: natural(rows, column) });
+const lane = (at: number, rows: readonly number[], column = "0"): GroupingLane => ({
+	at,
+	natural: natural(rows, column),
+});
 
 const intervalsOf = (lanes: readonly GroupingLane[]): RowInterval[] =>
-	lanes.flatMap((entry) => entry.natural.spans.map((span) => ({ top: span.top, bottom: span.bottom, column: span.column, at: entry.at })));
+	lanes.flatMap((entry) =>
+		entry.natural.spans.map((span) => ({ top: span.top, bottom: span.bottom, column: span.column, at: entry.at })),
+	);
 
-const ctxOf = (lanes: readonly GroupingLane[], keys: readonly (string | null)[], folds: Readonly<Record<string, readonly GroupingFold[]>> = {}): GroupingContext => ({
+const ctxOf = (
+	lanes: readonly GroupingLane[],
+	keys: readonly (string | null)[],
+	folds: Readonly<Record<string, readonly GroupingFold[]>> = {},
+): GroupingContext => ({
 	keyOf: (at) => keys[at] ?? null,
 	rowHeight: H,
 	intervals: intervalsOf(lanes),
@@ -55,7 +69,8 @@ describe("groupBlocks: alternating name/type fuses per key, never per row", () =
 		const blocks = groupBlocks(lanes, ctxOf(lanes, keys));
 		expect(blocks.length).toBe(2);
 		expect(blocks.map((block) => block.lanes.length)).toEqual([6, 6]);
-		for (const block of blocks) expect(new Set(block.lanes.map((entry) => keys[entry.at]))).toEqual(new Set([keys[block.lanes[0]!.at]]));
+		for (const block of blocks)
+			expect(new Set(block.lanes.map((entry) => keys[entry.at]))).toEqual(new Set([keys[block.lanes[0]!.at]]));
 	});
 });
 

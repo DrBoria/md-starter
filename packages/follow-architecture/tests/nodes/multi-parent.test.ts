@@ -61,13 +61,13 @@ describe("nodes: multi-parent (parent: [a, b])", () => {
 	});
 });
 
-describe("nodes: root node with name \".\"", () => {
+describe('nodes: root node with name "."', () => {
 	// Regression: a root node named "." (the real md-prettify config) used to
 	// join child paths as `./apps/...` — the `./` prefix never matches a real
 	// relative path, so every file fell back to `root` and location/import
 	// checks silently passed.
 	const arch = archOf({
-		root: { slug: "root", name: ".", },
+		root: { slug: "root", name: "." },
 		apps: { slug: "apps", name: "apps", parent: "root" },
 		backend: { slug: "backend", name: "backend", parent: "apps" },
 		document: { slug: "document", name: "document", parent: "backend" },
@@ -107,7 +107,9 @@ describe("node-reference children", () => {
 	});
 
 	it("fails loudly when it points at a node that does not exist", () => {
-		expect(() => buildTree([{ slug: "apps", name: "apps", children: [{ node: "nope" }] }])).toThrow(/names unknown child `nope`/);
+		expect(() => buildTree([{ slug: "apps", name: "apps", children: [{ node: "nope" }] }])).toThrow(
+			/names unknown child `nope`/,
+		);
 	});
 });
 
@@ -117,7 +119,9 @@ describe("nodes: structure only", () => {
 		// keys once — silently ignoring one would let the YAML claim a rule that
 		// nothing enforces.
 		for (const key of ["kind", "declares", "location", "entities"]) {
-			expect(() => buildTree([{ slug: "a", name: "a", [key]: {} }])).toThrow(new RegExp(`\`a\\.${key}\` is not a node key`));
+			expect(() => buildTree([{ slug: "a", name: "a", [key]: {} }])).toThrow(
+				new RegExp(`\`a\\.${key}\` is not a node key`),
+			);
 		}
 	});
 
@@ -130,14 +134,15 @@ describe("nodes: structure only", () => {
 });
 
 describe("nodes: which entity their code is", () => {
-	const arch = () => buildArchitecture({
-		nodes: [
-			{ slug: "src", name: "src" },
-			{ slug: "store", name: "store.ts", parent: "src", entity: ["storeModel"] },
-			{ slug: "type", name: "type.ts", parent: "src", entity: "sharedTypes" },
-		],
-		entities: { storeModel: {}, sharedTypes: {} },
-	});
+	const arch = () =>
+		buildArchitecture({
+			nodes: [
+				{ slug: "src", name: "src" },
+				{ slug: "store", name: "store.ts", parent: "src", entity: ["storeModel"] },
+				{ slug: "type", name: "type.ts", parent: "src", entity: "sharedTypes" },
+			],
+			entities: { storeModel: {}, sharedTypes: {} },
+		});
 
 	it("gives the entity a home without the entity naming any folder", () => {
 		const tree = arch().nodes;
@@ -149,8 +154,8 @@ describe("nodes: which entity their code is", () => {
 	});
 
 	it("fails loudly when a node gives a home to an entity nothing declares", () => {
-		expect(() =>
-			buildArchitecture({ nodes: [{ slug: "src", name: "src", entity: "nope" }], entities: {} }),
-		).toThrow(/entity: nope/);
+		expect(() => buildArchitecture({ nodes: [{ slug: "src", name: "src", entity: "nope" }], entities: {} })).toThrow(
+			/entity: nope/,
+		);
 	});
 });

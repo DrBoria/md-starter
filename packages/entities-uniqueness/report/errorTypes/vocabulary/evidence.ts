@@ -39,4 +39,4 @@ const EVIDENCE_LABELS = Object.freeze({
 
 const labelOfEvidence = (key) => EVIDENCE_LABELS[key] ?? key;
 
-export {  EVIDENCE_LABELS, labelOfEvidence  };
+export { EVIDENCE_LABELS, labelOfEvidence };

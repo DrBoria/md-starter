@@ -1,6 +1,16 @@
 import React from "react";
 
-const PatientSummaryPanel = ({ name, onEdit, items, onDischarge }: { name: string; onEdit: () => void; items: { label: string; value: string }[]; onDischarge: () => void }) => {
+const PatientSummaryPanel = ({
+	name,
+	onEdit,
+	items,
+	onDischarge,
+}: {
+	name: string;
+	onEdit: () => void;
+	items: { label: string; value: string }[];
+	onDischarge: () => void;
+}) => {
 	return (
 		<section className="flex flex-col rounded-lg border border-gray-200 bg-white">
 			<header className="flex items-center justify-between border-b border-gray-100 px-4 py-3">

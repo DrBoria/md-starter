@@ -14,20 +14,27 @@
 // supplies the line and name for the finding. Nothing declares which fact lives
 // where: the facts answer for themselves.
 
-import { matches, innerFilterOf, isObj } from "../entities/queries";
-import { materialiseResolution } from "../css";
+import { matches, innerFilterOf, isObj } from "@md-code/follow-architecture/entities/queries.js";
+import { materialiseResolution } from "@md-code/follow-architecture/css/index.js";
 import { fileVars } from "./name";
-import { resolveLocation, entryKey, checkWhere } from "../entities/location";
-import { fieldOf, isList, isRecordValue, type FieldValue } from "../utils/field";
-import { seenOnce, type SeenStore } from "../utils/seen";
-import { speakOnce } from "../utils/speak";
-import { typedField } from "../utils/typed-field";
+import { resolveLocation, entryKey, checkWhere } from "@md-code/follow-architecture/entities/location.js";
+import { fieldOf, isList, isRecordValue, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import { seenOnce, type SeenStore } from "@md-code/follow-architecture/utils/seen.js";
+import { speakOnce } from "@md-code/follow-architecture/utils/speak.js";
+import { typedField } from "@md-code/follow-architecture/utils/typed-field.js";
 import { filterOf, enrichedVars, listHit, collectScalars, describePiece, type ReportVars } from "./vars";
 import { listFactVars } from "./list-vars";
-import type { Rule, QueryFilter, QueryScope, ReportObject, ReportValue, WhereEntry } from "../entities/architecture";
-import type { FileContext } from "../entities/context";
-import type { Finding, FindingFrom } from "../entities/findings";
-import type { Candidate } from "../entities/facts";
+import type {
+	Rule,
+	QueryFilter,
+	QueryScope,
+	ReportObject,
+	ReportValue,
+	WhereEntry,
+} from "@md-code/follow-architecture/entities/architecture.js";
+import type { FileContext } from "@md-code/follow-architecture/entities/context.js";
+import type { Finding, FindingFrom } from "@md-code/follow-architecture/entities/findings.js";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
 
 // When a rule sets `dedupeBy`, file-level findings are reported once per
 // distinct PLACE across the whole run (the dedupe map is shared across files).
@@ -115,7 +122,13 @@ const candidateVars = (c: Candidate, filter: QueryFilter, scope: QueryScope, ctx
 	// `{assignments}`: the values this code writes into. Only the writes the rule
 	// CAUGHT: naming the piece's private locals too described one param write as
 	// a list of everything the function ever touched.
-	const written = [...new Set(listHit(c.assignments ?? [], filter, "assignments", scope).map((a) => (isObj(a) ? (a.value ?? a.target) : undefined)).filter((v): v is string => typeof v === "string" && Boolean(v)))];
+	const written = [
+		...new Set(
+			listHit(c.assignments ?? [], filter, "assignments", scope)
+				.map((a) => (isObj(a) ? (a.value ?? a.target) : undefined))
+				.filter((v): v is string => typeof v === "string" && Boolean(v)),
+		),
+	];
 	if (written.length) vars.assignments = written.join(", ");
 
 	return vars;
@@ -170,7 +183,15 @@ const fileFinding = (entry: QueryFilter, ask: EntryAsk): void => {
 	const { inv, ctx, filter, scope, sink } = ask;
 	if (deduped(inv, ctx, sink.dedupe)) return;
 	const stated = resolvePlace(reportOf(entry) ?? inv.report ?? null, ctx);
-	sink.out.push(sink.findingFrom({ key: "infer", report: stated }, "rule", ctx.rel, `rule:${inv.id}:infer`, fileLevelVars(ctx, filter, scope)));
+	sink.out.push(
+		sink.findingFrom(
+			{ key: "infer", report: stated },
+			"rule",
+			ctx.rel,
+			`rule:${inv.id}:infer`,
+			fileLevelVars(ctx, filter, scope),
+		),
+	);
 };
 
 // One matched candidate's finding — once per piece: two factories in one file
@@ -180,15 +201,28 @@ const candidateFinding = (c: Candidate, entry: QueryFilter, ask: EntryAsk & { sp
 	const who = c.name ?? c.location?.piece ?? "?";
 	if (!speakOnce(spoken, who)) return;
 	const report = resolvePlace(reportOf(entry) ?? inv.report ?? null, ctx);
-	sink.out.push(sink.findingFrom({ key: "infer", report, line: c.lines?.[0] ?? 1 }, "rule", ctx.rel, `rule:${inv.id}:infer:${who}`, candidateVars(c, filter, scope, ctx)));
+	sink.out.push(
+		sink.findingFrom(
+			{ key: "infer", report, line: c.lines?.[0] ?? 1 },
+			"rule",
+			ctx.rel,
+			`rule:${inv.id}:infer:${who}`,
+			candidateVars(c, filter, scope, ctx),
+		),
+	);
 };
 
 // One infer entry, asked of the file first, then of every candidate. A filter
 // that answers for the file is a finding about the file; one that only answers
 // for a declaration is a finding about that declaration. No list of "which
 // facts exist where" is needed — the facts answer for themselves.
- 
-const checkEntry = (entry: QueryFilter, inv: Rule, ctx: FileContext, run: { spoken: Set<string>; sink: Sink }): void => {
+
+const checkEntry = (
+	entry: QueryFilter,
+	inv: Rule,
+	ctx: FileContext,
+	run: { spoken: Set<string>; sink: Sink },
+): void => {
 	const facts = ctx.facts;
 	if (!facts) return;
 	const filter = filterOf(entry);
@@ -222,7 +256,7 @@ const checkInfer = (inv: Rule, ctx: FileContext, sink: Sink): void => {
 
 // Does this filter read a declaration's `resolution` fact? Then the lazy
 // resolution must be materialised before the filter is asked.
- 
+
 const namesResolution = (filter: QueryFilter): boolean => {
 	if (isList(filter)) return filter.some(namesResolution);
 	if (!isObj(filter)) return false;
@@ -233,7 +267,7 @@ const namesResolution = (filter: QueryFilter): boolean => {
 // The code-entity slugs a filter names — `{ entity: { <slug>: … } }` (the keys
 // of the `entity` object are slugs) or a `$entity.<slug>` reference. These
 // are the entities whose object literals resolution resolves against.
- 
+
 const entitySlugs = (filter: QueryFilter, out: Set<string>): void => {
 	if (typeof filter === "string") {
 		const match = /\$entity\.([\w-]+)/.exec(filter);
@@ -261,16 +295,36 @@ const ruleObjectSlugs = (inv: Rule): string[] => {
 	return [...slugs];
 };
 
+// The slugs the whole config asks the project-wide `entity` scope for: the same
+// `when`/`infer` walk that decides whether the scope is read at all, children
+// included. A `where` gate asks the candidate, never the scope, so it names no
+// slug here.
+const namedEntitySlugs = (invs: readonly Rule[], out: Set<string> = new Set()): Set<string> => {
+	for (const inv of invs) {
+		if (inv.when != null) entitySlugs(inv.when, out);
+		for (const entry of inv.infer) entitySlugs(entry, out);
+		namedEntitySlugs(inv.children, out);
+	}
+
+	return out;
+};
+
 // Every css template the file's candidates carry.
-const templatesOf = (ctx: FileContext): { declarations?: FieldValue }[] => (ctx.facts?.candidates ?? []).flatMap((candidate) => candidate.css?.templates ?? []);
+const templatesOf = (ctx: FileContext): { declarations?: FieldValue }[] =>
+	(ctx.facts?.candidates ?? []).flatMap((candidate) => candidate.css?.templates ?? []);
 
 // Materialise `resolution` on the file's css templates for a rule that
 // reads it. The objects are the literals of the entities the rule NAMES — a
 // filter that references no entity gets no objects (reported as such, never
 // silently resolved against a project-wide scan).
+//
+// NO OBJECT SOURCE means the file was not read this run: its templates carry the
+// resolutions the run that wrote the record already materialised, and resolving
+// them again against nothing would replace the answer with an empty one.
 const materialiseRuleResolution = (inv: Rule, ctx: FileContext): void => {
 	if (!(namesResolution(inv.when ?? null) || inv.infer.some(namesResolution))) return;
-	const objects = ctx.objectsFor ? ctx.objectsFor(ruleObjectSlugs(inv)) : [];
+	if (!ctx.objectsFor) return;
+	const objects = ctx.objectsFor(ruleObjectSlugs(inv));
 	for (const template of templatesOf(ctx)) materialiseResolution(template, objects);
 };
 
@@ -290,15 +344,19 @@ const checkRule = (inv: Rule, ctx: FileContext, sink: Sink): void => {
 	// only against the object entities that rule names.
 	materialiseRuleResolution(inv, ctx);
 	if (!inv.infer.length && inv.report) {
-		sink.out.push(sink.findingFrom({ key: null, report: inv.report }, "rule", ctx.rel, `root:${inv.id}`, enrichedVars(ctx)));
+		sink.out.push(
+			sink.findingFrom({ key: null, report: inv.report }, "rule", ctx.rel, `root:${inv.id}`, enrichedVars(ctx)),
+		);
 	}
 	checkInfer(inv, ctx, sink);
 	for (const child of inv.children) checkRule(child, ctx, sink);
 };
 
-const checkRules = (...args: [rules: Rule[], ctx: FileContext, out: Finding[], findingFrom: FindingFrom, dedupe?: SeenStore]): void => {
+const checkRules = (
+	...args: [rules: Rule[], ctx: FileContext, out: Finding[], findingFrom: FindingFrom, dedupe?: SeenStore]
+): void => {
 	const [rules, ctx, out, findingFrom, dedupe] = args;
 	for (const inv of rules) checkRule(inv, ctx, { out, findingFrom, dedupe });
 };
 
-export { checkRules };
+export { checkRules, namedEntitySlugs };

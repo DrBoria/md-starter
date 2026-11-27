@@ -9,9 +9,9 @@ import styled from "styled-components";
  * is now one shared muted line for every theme (documented deviation).
  */
 export const Separator = styled.div`
-  width: 100%;
-  height: 0;
-  border-top: ${({ theme }) => theme.border.size} solid
-    color-mix(in srgb, ${({ theme }) => theme.colors.sectionContent} 25%, transparent);
-  margin: ${({ theme }) => theme.offsets.section} 0;
+	width: 100%;
+	height: 0;
+	border-top: ${({ theme }) => theme.border.size} solid
+		color-mix(in srgb, ${({ theme }) => theme.colors.sectionContent} 25%, transparent);
+	margin: ${({ theme }) => theme.offsets.section} 0;
 `;

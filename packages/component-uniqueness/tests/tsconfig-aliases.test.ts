@@ -23,7 +23,7 @@ const writeTree = () => {
 	);
 	fs.writeFileSync(
 		path.join(root, "src", "ui", "button.tsx"),
-		'export function Button(props: { label: string }) {\n\treturn <button>{props.label}</button>;\n}\n',
+		"export function Button(props: { label: string }) {\n\treturn <button>{props.label}</button>;\n}\n",
 		"utf8",
 	);
 	fs.writeFileSync(
@@ -61,7 +61,10 @@ describe("tsconfig aliases", () => {
 		fs.copyFileSync(path.join(root, "tsconfig.json"), explicit);
 		fs.rmSync(path.join(root, "tsconfig.json"));
 		try {
-			const [card] = parseComponents(path.join(root, "src", "card.tsx"), new Set(), { root, tsconfig: "tsconfig.app.json" });
+			const [card] = parseComponents(path.join(root, "src", "card.tsx"), new Set(), {
+				root,
+				tsconfig: "tsconfig.app.json",
+			});
 			expect(viaOf(card?.tree)).toContain("Button");
 		} finally {
 			fs.copyFileSync(explicit, path.join(root, "tsconfig.json"));

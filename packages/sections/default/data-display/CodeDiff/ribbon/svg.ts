@@ -4,8 +4,8 @@ import type { Positioned } from "./hooks/position.js";
 import type { ThemeInterface } from "@md/styles/types";
 import type { RibbonContext } from "./context.js";
 import type { Scene } from "./scene.js";
-import { blockGroups, paintedBlocks, paintGroups } from "./plateau.js";
-import { paintGroup, pathOf, SVG_NS } from "./paint.js";
+import { blockGroups, cutGroups, paintedBlocks, paintGroups } from "./plateau.js";
+import { paintGroup, pathOf, silhouettePaths, SVG_NS } from "./paint.js";
 import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
 
 /**
@@ -46,7 +46,10 @@ export const groupHintPath = (ctx: RibbonContext, key: string): SVGElement | nul
 	const { x1, x2 } = hintEdges(ctx, column, colBox);
 	const mx = (x1 + x2) / 2;
 	const { top, bottom } = box;
-	const path = pathOf(`M ${x1} ${top} C ${mx} ${top}, ${mx} ${top}, ${x2} ${top} L ${x2} ${bottom} C ${mx} ${bottom}, ${mx} ${bottom}, ${x1} ${bottom} Z`, color.fill);
+	const path = pathOf(
+		`M ${x1} ${top} C ${mx} ${top}, ${mx} ${top}, ${x2} ${top} L ${x2} ${bottom} C ${mx} ${bottom}, ${mx} ${bottom}, ${x1} ${bottom} Z`,
+		color.fill,
+	);
 	path.setAttribute("data-group-hint", key);
 	return path;
 };
@@ -98,6 +101,24 @@ export interface CommitLayers {
 	readonly captions: SVGGElement | null;
 }
 
+/** ONE cut: a LUMINANCE mask that keeps the group's OWN silhouette white and
+ *  punches the winner's silhouette black. A mask (not a clip path) is what
+ *  makes a hole safe — a chain's own fans overlap, and an even-odd clip would
+ *  cancel them and re-open the hole it just cut.
+ *
+ *  The white canvas IS the group's own geometry, never a bounding rectangle:
+ *  a rect would have to be sized in SVG user units the model does not know (a
+ *  region too small silently HIDES paint outside it), while the group paints
+ *  nothing outside its own shapes — so keeping exactly those is both enough and
+ *  exact. `maskContentUnits` is user space so the paths land where they paint. */
+const cutMask = (id: string, keep: readonly string[], cut: readonly string[]): SVGMaskElement => {
+	const mask = document.createElementNS(SVG_NS, "mask");
+	mask.setAttribute("id", id);
+	mask.setAttribute("maskContentUnits", "userSpaceOnUse");
+	mask.append(...keep.map((d) => pathOf(d, "#fff")), ...cut.map((d) => pathOf(d, "#000")));
+	return mask;
+};
+
 export interface CommitArgs {
 	readonly svg: SVGSVGElement;
 	readonly layers: CommitLayers;
@@ -109,7 +130,13 @@ export interface CommitArgs {
 /** Commit a whole scene: hints, then ONE group per COLOUR (the bodies and
  *  sleeves of every block of that colour at its single alpha), then captions in
  *  a TOP layer. */
-export const commitScene = ({ svg, layers, scene, ctx, theme }: CommitArgs): { hints: SVGGElement; blocks: SVGGElement; captions: SVGGElement } => {
+export const commitScene = ({
+	svg,
+	layers,
+	scene,
+	ctx,
+	theme,
+}: CommitArgs): { hints: SVGGElement; blocks: SVGGElement; captions: SVGGElement } => {
 	const hints = layerGroup(svg, layers.hints);
 	hints.replaceChildren(...scene.hints);
 	const byId = new Map(scene.measured.map((entry) => [entry.ribbon.id, entry]));
@@ -121,12 +148,32 @@ export const commitScene = ({ svg, layers, scene, ctx, theme }: CommitArgs): { h
 	const blocks = layerGroup(svg, layers.blocks);
 	// ONE unit hover lights ONE unit; only a hover on a block's body/caption
 	// lights the whole block (`hotBlock`). The hot unit is split into its own
-	// node so it can take the hot alpha without dragging its block along — and
-	// it keeps a lane of ONE row through the shared body it no longer owns.
+	// node so it can take the hot alpha without dragging its block along — and it
+	// burns WHOLE: its own row on both sides, its connectors, its waist, its
+	// plateau (see `paintedBlocks`).
 	const hot = { hotRibbon: ctx.hotRibbon, hotBlock: ctx.hotBlock };
 	const paint = paintGroups(paintedBlocks(blockGroups(scene.measured, hot), hot), { tone: ctx.tone, ...hot });
-	blocks.replaceChildren(...paint.map((group) => paintGroup({ group, unitsOf, ...hot, rowHeight: ctx.rowHeight })));
+	const nodes = paint.map((group) => paintGroup({ group, unitsOf, ...hot }));
+	// ONE COLOUR NEVER MEETS ITSELF AT TWO ALPHAS: the hot group of a colour owns
+	// its silhouette, and every other group of that colour is painted with it cut
+	// out — so a fan the two share shows ONE tone, never a composite of both.
+	const occluders = cutGroups(paint);
+	const defs = document.createElementNS(SVG_NS, "defs");
+	defs.setAttribute("data-paint-cuts", "true");
+	paint.forEach((group, at) => {
+		const cutter = occluders.get(group.color);
+		const winner = cutter === undefined ? undefined : paint[cutter];
+		if (winner === undefined || cutter === at) return;
+		const id = `md-code-cut-${at}`;
+		defs.append(cutMask(id, silhouettePaths(group, unitsOf), silhouettePaths(winner, unitsOf)));
+		nodes[at]?.setAttribute("mask", `url(#${id})`);
+	});
+	blocks.replaceChildren(defs, ...nodes);
 	const captions = layerGroup(svg, layers.captions);
-	captions.replaceChildren(...scene.measured.map(({ shape }) => captionGroup({ shape, theme })).filter((node): node is SVGElement => node !== null));
+	captions.replaceChildren(
+		...scene.measured
+			.map(({ shape }) => captionGroup({ shape, theme }))
+			.filter((node): node is SVGElement => node !== null),
+	);
 	return { hints, blocks, captions };
 };

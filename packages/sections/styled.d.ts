@@ -1,5 +1,5 @@
-import 'styled-components';
-import type { ThemeInterface } from '@md/styles';
+import "styled-components";
+import type { ThemeInterface } from "@md/styles";
 
 /*
  * DefaultTheme IS the @md contract. The code-diff board no longer carries a
@@ -8,8 +8,8 @@ import type { ThemeInterface } from '@md/styles';
  * `useTheme()` inside the board resolves to the nearest zone theme (a consumer's
  * pair theme or the section's `codeBoard`).
  */
-declare module 'styled-components' {
-    export interface DefaultTheme extends ThemeInterface {
-        _brand?: 'sections';
-    }
+declare module "styled-components" {
+	export interface DefaultTheme extends ThemeInterface {
+		_brand?: "sections";
+	}
 }

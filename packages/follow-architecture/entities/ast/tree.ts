@@ -6,8 +6,14 @@
 // speaks exactly the vocabulary of the parser.
 
 import { SyntaxKind as SK, Node, type SourceFile } from "ts-morph";
-import { notice } from "../../report/notices";
-import type { Descriptor, DescendantFact, MemberFact, KindFact, Initializer } from "../facts";
+import { notice } from "@md-code/follow-architecture/report/notices.js";
+import type {
+	Descriptor,
+	DescendantFact,
+	MemberFact,
+	KindFact,
+	Initializer,
+} from "@md-code/follow-architecture/entities/facts.js";
 import type { LooseNode } from "./loose";
 
 // Declarations that ARE an import: the parser's own names for the three forms.
@@ -54,25 +60,111 @@ const fileDescendants = (sf: SourceFile): Node[] => {
 	return list;
 };
 
-// A node's start/end line, memoised per node: the line of a node is asked for by
-// its own descriptor and by every candidate whose descendant list contains it, so
-// the same lookup would otherwise repeat across overlapping walks.
-const START_LINE = new WeakMap<Node, number>();
-const END_LINE = new WeakMap<Node, number>();
+// Give back everything this module remembers about ONE file, and hand back the
+// nodes it remembered it for.
+//
+// The descendant list is the only STRONG reference to a file's node wrappers:
+// while it lives, every wrapper stays reachable, and so does every value a
+// node-keyed memo hangs off it (line, text, depth, and through them the
+// candidate facts built for that file). A run that is done with a file's syntax
+// — the project-wide index, once the file's facts are extracted — calls this, so
+// a whole-repo pass holds one file's wrappers, not every file's. The compiler
+// AST itself is untouched: re-reading the file re-creates wrappers on demand.
+const releaseTree = (sf: SourceFile): Node[] => {
+	const cached = FILE_DESCENDANTS.get(sf);
+	FILE_DESCENDANTS.delete(sf);
+	FILE_MEMOS.delete(sf);
+	LINE_STARTS.delete(sf);
 
-// A node's source text, memoised per node. A candidate's `kind.descendants` lists
-// every node below it, so a deeply nested declaration hands the SAME node to
-// every enclosing candidate's list — without this cache the text of a nested node
-// is extracted once per ancestor, turning the walk quadratic. One extraction per
-// node makes it linear.
-const NODE_TEXT = new WeakMap<Node, string>();
-const textOf = (node: Node): string => {
-	const cached = NODE_TEXT.get(node);
-	if (cached !== undefined) return cached;
-	const text = node.getText();
-	NODE_TEXT.set(node, text);
+	return cached?.list ?? [];
+};
 
-	return text;
+// What this module memoises about ONE file's nodes: a start line, an end line, a
+// node's type, its depth. Held PER FILE, not per node.
+//
+// A node-keyed WeakMap with a `delete` per node (what this used to be) leaves the
+// deleted slots in the table: a whole-repo pass walks 1.3M nodes five times over,
+// and the tables grow to hold every slot ever used, none of it reclaimable before
+// the run ends. A plain Map inside the file's record is dropped in ONE step when
+// the file is released, so nothing is left behind — and a lookup costs one map
+// read of the file's record plus one read of the map, like before.
+type FileMemos = {
+	startLine: Map<Node, number>;
+	endLine: Map<Node, number>;
+	type: Map<Node, string | null>;
+	depth: Map<Node, number>;
+};
+
+// The memos belong to the TEXT they were computed from, exactly like the line
+// table below: a SourceFile wrapper is reused when the file is overwritten in
+// place, and a memo answered for the previous text would be a stale number in a
+// long-lived process (the ESLint server). The text is compared by reference with
+// `getFullText()`, which returns the same string for an unchanged file.
+const FILE_MEMOS = new WeakMap<SourceFile, { text: string; memos: FileMemos }>();
+
+const memosOf = (node: Node): FileMemos => {
+	const sf = node.getSourceFile();
+	const text = sf.getFullText();
+	const known = FILE_MEMOS.get(sf);
+	if (known && known.text === text) return known.memos;
+	const created: FileMemos = {
+		startLine: new Map(),
+		endLine: new Map(),
+		type: new Map(),
+		depth: new Map(),
+	};
+	FILE_MEMOS.set(sf, { text, memos: created });
+
+	return created;
+};
+
+// Where each line of a file begins, built ONCE per file. The parser's own
+// position lookup (`getLineAndColumnAtPos`) walks the text from the start of the
+// file for every question, twice — once for the line and once for the column —
+// and a whole-repo pass asks it a million times. One scan per file plus a binary
+// search answers the same numbers in a few steps.
+//
+// A file's record is keyed by the text it was built from: the SourceFile wrapper
+// is REUSED when a file is overwritten in place, so a table outliving one version
+// of the text would answer for another.
+const LINE_STARTS = new WeakMap<SourceFile, { text: string; starts: Int32Array }>();
+
+const lineStartsOf = (sf: SourceFile): Int32Array => {
+	const text = sf.getFullText();
+	const known = LINE_STARTS.get(sf);
+	if (known && known.text === text) return known.starts;
+
+	// The five line breaks the parser counts (and `getLineNumberAtPos` counts):
+	// `\n`, `\r`, `\r\n` as ONE break, U+2028 and U+2029. A table built from `\n`
+	// alone would number the lines of a CRLF file differently from every other
+	// reader of the same file.
+	const starts: number[] = [0];
+	for (let i = 0; i < text.length; i += 1) {
+		const code = text.charCodeAt(i);
+		if (code === 13) {
+			const paired = text.charCodeAt(i + 1) === 10;
+			starts.push(paired ? i + 2 : i + 1);
+			if (paired) i += 1;
+		} else if (code === 10 || code === 0x2028 || code === 0x2029) starts.push(i + 1);
+	}
+	const built = Int32Array.from(starts);
+	LINE_STARTS.set(sf, { text, starts: built });
+
+	return built;
+};
+
+// The 1-based line of a position — the same number the parser reports.
+const lineAt = (sf: SourceFile, pos: number): number => {
+	const starts = lineStartsOf(sf);
+	let low = 0;
+	let high = starts.length - 1;
+	while (low < high) {
+		const mid = (low + high + 1) >> 1;
+		if (starts[mid] <= pos) low = mid;
+		else high = mid - 1;
+	}
+
+	return low + 1;
 };
 
 // A node's text as an IDENTITY, not as formatting. A fact is compared to what
@@ -87,7 +179,8 @@ const textOf = (node: Node): string => {
 //   • everything else is its spelling with the whitespace removed — whitespace
 //     can never sit inside an identifier, a dot or `[0]`.
 const QUOTED_OR_SPACE = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\s+/g;
-const stripLayout = (text: string): string => text.replace(QUOTED_OR_SPACE, (match: string) => (/^["'`]/.test(match) ? match : ""));
+const stripLayout = (text: string): string =>
+	text.replace(QUOTED_OR_SPACE, (match: string) => (/^["'`]/.test(match) ? match : ""));
 const nodeText = (node: LooseNode | null): string => {
 	if (!node) return "";
 	const value = typeof node.getLiteralText === "function" ? node.getLiteralText() : null;
@@ -126,14 +219,14 @@ const unwrapParens = (node: Node): Node => {
 // single most expensive fact a scan produces, and the same member node is
 // reached from more than one walk (a candidate's descendant list, its
 // initializer's members), so the answer is memoised per node for the run.
-const TYPE_TEXT = new WeakMap<Node, string | null>();
 const typeText = (node: Node): string | null => {
-	const cached = TYPE_TEXT.get(node);
+	const memos = memosOf(node);
+	const cached = memos.type.get(node);
 	if (cached !== undefined) return cached;
 	try {
 		const t = node.getType();
 		const text = t.isAny() ? "any" : t.getText();
-		TYPE_TEXT.set(node, text);
+		memos.type.set(node, text);
 
 		return text;
 	} catch (error) {
@@ -144,7 +237,7 @@ const typeText = (node: Node): string | null => {
 		const file = node.getSourceFile?.()?.getFilePath?.() ?? "?";
 		const e: { message?: string } = error;
 		notice(`a type could not be read (${file})`, e.message ?? String(e));
-		TYPE_TEXT.set(node, null);
+		memos.type.set(node, null);
 
 		return null;
 	}
@@ -200,11 +293,12 @@ const isMeaningful = (d: Node): boolean => {
 const startLine = (n: Node): number => {
 	// The SourceFile wrapper is REUSED when a file is overwritten in place, so its
 	// line span is not cached (its children are new wrappers and cache safely).
-	if (n.getKind() === SK.SourceFile) return n.getSourceFile().getLineAndColumnAtPos(n.getStart()).line;
-	const cached = START_LINE.get(n);
+	if (n.getKind() === SK.SourceFile) return lineAt(n.getSourceFile(), n.getStart());
+	const memos = memosOf(n);
+	const cached = memos.startLine.get(n);
 	if (cached !== undefined) return cached;
-	const line = n.getSourceFile().getLineAndColumnAtPos(n.getStart()).line;
-	START_LINE.set(n, line);
+	const line = lineAt(n.getSourceFile(), n.getStart());
+	memos.startLine.set(n, line);
 
 	return line;
 };
@@ -215,7 +309,8 @@ const startLine = (n: Node): number => {
 // fact that points at a piece can point at this instead of at a name that
 // aliases.
 const selfOf = (rel: string, sf: SourceFile, pos: number): string => {
-	const { line, column } = sf.getLineAndColumnAtPos(pos);
+	const line = lineAt(sf, pos);
+	const column = pos - lineStartsOf(sf)[line - 1] + 1;
 
 	return `${rel ?? ""}:${line}:${column}`;
 };
@@ -236,13 +331,13 @@ const depthOf = (n: Node, root: Node): number => {
 // memoised per node. For a TRUE descendant of `root`, `depthOf` is the difference
 // of two absolute depths — a subtraction instead of a fresh parent walk per
 // descendant. Only used where the node is known to descend from the root.
-const FILE_DEPTH = new WeakMap<Node, number>();
 const depthFromFile = (n: Node): number => {
-	const cached = FILE_DEPTH.get(n);
+	const memos = memosOf(n);
+	const cached = memos.depth.get(n);
 	if (cached !== undefined) return cached;
 	const parent = n.getParent();
 	const depth = parent ? depthFromFile(parent) + 1 : 0;
-	FILE_DEPTH.set(n, depth);
+	memos.depth.set(n, depth);
 
 	return depth;
 };
@@ -274,10 +369,7 @@ const descriptor = (node: LooseNode): Descriptor => ({
 // candidate). `nested` is set on function-like / loop nodes: true when another
 // function-like node sits between the node and `root`.
 const descendantFact = (d: LooseNode, root: Node, depth = 0): DescendantFact => {
-	// The snippet is the node's text; a nested node is reached from every enclosing
-	// candidate, so the text is memoised (`textOf`) instead of re-extracted.
-	const text = textOf(d).trim();
-	const f: DescendantFact = { ...descriptor(d), depth, snippet: text.slice(0, 120) };
+	const f: DescendantFact = { ...descriptor(d), depth };
 	if (d.getKind() === SK.AsExpression) {
 		// The cast target as written; "is it `unknown`?" is the rule's question.
 		f.type = d.getTypeNode()?.getText() ?? null;
@@ -303,11 +395,12 @@ const isNestedIn = (fn: Node, candidate: Node): boolean => {
 // `lines[lines.length - 1]` where it ends, and everything the node contains is
 // between them. A line count is `lines.length` — there is no second field for it.
 const endLine = (n: Node): number => {
-	if (n.getKind() === SK.SourceFile) return n.getSourceFile().getLineAndColumnAtPos(n.getEnd()).line;
-	const cached = END_LINE.get(n);
+	if (n.getKind() === SK.SourceFile) return lineAt(n.getSourceFile(), n.getEnd());
+	const memos = memosOf(n);
+	const cached = memos.endLine.get(n);
 	if (cached !== undefined) return cached;
-	const line = n.getSourceFile().getLineAndColumnAtPos(n.getEnd()).line;
-	END_LINE.set(n, line);
+	const line = lineAt(n.getSourceFile(), n.getEnd());
+	memos.endLine.set(n, line);
 
 	return line;
 };
@@ -329,7 +422,11 @@ const linesOf = (node: Node): number[] => rangeLines(startLine(node), endLine(no
 const isExported = (node: Node): boolean => {
 	let target: LooseNode = node;
 	while (target.getParent) {
-		if (typeof target.getModifiers === "function" && target.getModifiers().some((m) => m.getKind() === SK.ExportKeyword)) return true;
+		if (
+			typeof target.getModifiers === "function" &&
+			target.getModifiers().some((m) => m.getKind() === SK.ExportKeyword)
+		)
+			return true;
 		const parent = target.getParent();
 		if (!parent || parent.getKind() === SK.Block || parent.getKind() === SK.SourceFile) break;
 		target = parent;
@@ -441,7 +538,12 @@ const ancestorsOf = (n: LooseNode): Descriptor[] => {
 const initializerFact = (initializer: Initializer | null): Initializer | null => {
 	if (!initializer) return null;
 
-	return { is: initializer.is, origin: initializer.origin, members: initializer.members ?? [], ...(initializer.value !== undefined ? { value: initializer.value } : {}) };
+	return {
+		is: initializer.is,
+		origin: initializer.origin,
+		members: initializer.members ?? [],
+		...(initializer.value !== undefined ? { value: initializer.value } : {}),
+	};
 };
 
 const kindFact = (n: LooseNode, initializer: Initializer | null = null): KindFact => {
@@ -458,4 +560,31 @@ const kindFact = (n: LooseNode, initializer: Initializer | null = null): KindFac
 	};
 };
 
-export { SK, kindName, fileDescendants, isImportDecl, nameOfNode, nodeText, isFunctionNode, isCallNode, isClassNode, inThisPiece, unwrapParens, typeText, memberFacts, isMeaningful, startLine, selfOf, linesOf, rangeLines, isExported, isMutable, depthOf, descriptor, descendantFact, descendantsOf, kindFact };
+export {
+	SK,
+	kindName,
+	fileDescendants,
+	releaseTree,
+	isImportDecl,
+	nameOfNode,
+	nodeText,
+	isFunctionNode,
+	isCallNode,
+	isClassNode,
+	inThisPiece,
+	unwrapParens,
+	typeText,
+	memberFacts,
+	isMeaningful,
+	startLine,
+	selfOf,
+	linesOf,
+	rangeLines,
+	isExported,
+	isMutable,
+	depthOf,
+	descriptor,
+	descendantFact,
+	descendantsOf,
+	kindFact,
+};

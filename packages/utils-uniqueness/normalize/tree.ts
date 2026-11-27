@@ -1,7 +1,13 @@
 "use strict";
 
 import { pipe, map } from "remeda";
-import { STRUCTURAL_KINDS, DECLARING_KINDS, RENAMED_KINDS, SIDE_EFFECTS, STRUCTURE_BY_SIZE_NODES } from "../constants";
+import {
+	STRUCTURAL_KINDS,
+	DECLARING_KINDS,
+	RENAMED_KINDS,
+	SIDE_EFFECTS,
+	STRUCTURE_BY_SIZE_NODES,
+} from "@md-code/utils-uniqueness/constants.js";
 
 // ── THE TREE, READ FOUR WAYS ───────────────────────────────────────────────
 //
@@ -90,7 +96,10 @@ const normalizeTree = (tree) => {
 	return {
 		kind,
 		label: outLabel,
-		children: pipe(children || [], map((child) => normalizeTree(child))),
+		children: pipe(
+			children || [],
+			map((child) => normalizeTree(child)),
+		),
 		start: tree.start,
 		end: tree.end,
 		// The 1-based column the node starts at, and — for a binding pattern — where it
@@ -139,7 +148,10 @@ const CATEGORY_OF_SYNTAX = Object.freeze({
 // are ONE category — `prop` next to `property assignments` named the same thing twice.
 const wordsOf = (syntax) => {
 	const name = CATEGORY_OF_SYNTAX[syntax] ?? syntax;
-	const text = String(name ?? "").replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase().trim();
+	const text = String(name ?? "")
+		.replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+		.toLowerCase()
+		.trim();
 	if (text === "") return null;
 
 	return text.endsWith("s") ? text : `${text}s`;
@@ -149,7 +161,13 @@ const names = (tree, out = []) => {
 	if (!tree) return out;
 	const label = typeof tree.label === "string" ? tree.label.trim() : "";
 	if (label && DECLARING_KINDS.has(tree.kind)) {
-		out.push({ name: label, kind: tree.kind, label: wordsOf(tree.syntax) ?? tree.kind, line: tree.start ?? null, column: tree.column ?? null });
+		out.push({
+			name: label,
+			kind: tree.kind,
+			label: wordsOf(tree.syntax) ?? tree.kind,
+			line: tree.start ?? null,
+			column: tree.column ?? null,
+		});
 	}
 	for (const child of tree.children || []) names(child, out);
 

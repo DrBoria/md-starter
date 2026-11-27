@@ -1,5 +1,3 @@
 {
-   "packages": [
-    "styled-components"
-   ]
+	"packages": ["styled-components"]
 }

@@ -1,28 +1,15 @@
 {
-  "extends": "@md/tsconfig/react-native.json",
-  "compilerOptions": {
-    "outDir": "./dist",
-    "rootDir": ".",
-    "baseUrl": ".",
-    "paths": {
-      "@md/native/*": [
-        "./*"
-      ],
-      "@md/styles": [
-        "../styles"
-      ],
-      "@md/styles/*": [
-        "../styles/*"
-      ]
-    }
-  },
-  "include": [
-    "**/*.ts",
-    "**/*.tsx",
-    "styled.d.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist"
-  ]
+	"extends": "@md/tsconfig/react-native.json",
+	"compilerOptions": {
+		"outDir": "./dist",
+		"rootDir": ".",
+		"baseUrl": ".",
+		"paths": {
+			"@md/native/*": ["./*"],
+			"@md/styles": ["../styles"],
+			"@md/styles/*": ["../styles/*"]
+		}
+	},
+	"include": ["**/*.ts", "**/*.tsx", "styled.d.ts"],
+	"exclude": ["node_modules", "dist"]
 }

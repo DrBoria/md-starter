@@ -9,7 +9,7 @@
 
 import { SK, inThisPiece } from "./tree";
 import type { Node } from "ts-morph";
-import type { BranchFact } from "../facts";
+import type { BranchFact } from "@md-code/follow-architecture/entities/facts.js";
 
 const CONTROL_KINDS = new Map([
 	[SK.IfStatement, "IfStatement"],

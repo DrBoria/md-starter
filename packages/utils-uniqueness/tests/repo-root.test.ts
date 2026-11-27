@@ -45,7 +45,9 @@ describe("pickRepoRoot anchors on the config file, not the tool's own .git", () 
 	});
 
 	it("an explicit --repo-root always wins", () => {
-		expect(pickRepoRoot({ cwd: toolDir, configSource: configInConsumer, explicitRepoRoot: consumerRoot })).toBe(consumerRoot);
+		expect(pickRepoRoot({ cwd: toolDir, configSource: configInConsumer, explicitRepoRoot: consumerRoot })).toBe(
+			consumerRoot,
+		);
 	});
 
 	it("a config source in the tool tree does not escape the tool root", () => {

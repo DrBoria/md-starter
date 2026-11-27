@@ -15,7 +15,9 @@ const Row = styled.div<{ $depth: number; $selected?: boolean }>`
 	overflow: hidden;
 	cursor: pointer;
 	background: ${(p) => (p.$selected ? "rgba(110,168,254,0.15)" : "transparent")};
-	&:hover { background: ${(p) => (p.$selected ? "rgba(110,168,254,0.2)" : "rgba(255,255,255,0.04)")}; }
+	&:hover {
+		background: ${(p) => (p.$selected ? "rgba(110,168,254,0.2)" : "rgba(255,255,255,0.04)")};
+	}
 `;
 
 const Chevron = styled.span<{ $open?: boolean }>`

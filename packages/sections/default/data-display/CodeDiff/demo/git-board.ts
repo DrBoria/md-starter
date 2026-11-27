@@ -6,7 +6,14 @@
  * those unconnected runs itself.
  */
 import { diffLines } from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
-import type { Column, Row, RowTextSpan, ExplanationNote, Ribbon, RibbonEnd } from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
+import type {
+	Column,
+	Row,
+	RowTextSpan,
+	ExplanationNote,
+	Ribbon,
+	RibbonEnd,
+} from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
 
 type Cell = { text?: string; words?: readonly { text: string; changed: boolean }[] } | null;
 
@@ -27,10 +34,17 @@ const explanationOf = (type: string, a: Cell, b: Cell): ExplanationNote | undefi
 	if (type === "add") return { text: "added", tone: "added" };
 	if (type === "remove") return { text: "removed", tone: "removed" };
 	if (type !== "change") return undefined;
-	const removed = (a?.words ?? []).filter((w) => w.changed).map((w) => w.text.trim()).filter(Boolean);
-	const added = (b?.words ?? []).filter((w) => w.changed).map((w) => w.text.trim()).filter(Boolean);
+	const removed = (a?.words ?? [])
+		.filter((w) => w.changed)
+		.map((w) => w.text.trim())
+		.filter(Boolean);
+	const added = (b?.words ?? [])
+		.filter((w) => w.changed)
+		.map((w) => w.text.trim())
+		.filter(Boolean);
 	const quote = (parts: string[]): string => parts.map((p) => `\`${p}\``).join(" ");
-	if (removed.length > 0 && added.length > 0) return { text: `replaced ${quote(removed)} with ${quote(added)}`, tone: "changed" };
+	if (removed.length > 0 && added.length > 0)
+		return { text: `replaced ${quote(removed)} with ${quote(added)}`, tone: "changed" };
 	if (added.length > 0) return { text: `added ${quote(added)}`, tone: "added" };
 	if (removed.length > 0) return { text: `removed ${quote(removed)}`, tone: "removed" };
 	const from = textOf(a).trim();
@@ -46,7 +60,11 @@ export interface GitBoard {
 }
 
 export const gitBoard = (before: string, after: string): GitBoard => {
-	const { rows, counts } = diffLines({ startLine: 1, lines: before.split("\n") }, { startLine: 1, lines: after.split("\n") }, { context: 0 });
+	const { rows, counts } = diffLines(
+		{ startLine: 1, lines: before.split("\n") },
+		{ startLine: 1, lines: after.split("\n") },
+		{ context: 0 },
+	);
 	const left: Row[] = [];
 	const right: Row[] = [];
 	const ribbons: Ribbon[] = [];
@@ -83,8 +101,22 @@ export const gitBoard = (before: string, after: string): GitBoard => {
 		}
 		const tone = row.type === "add" ? "added" : row.type === "remove" ? "removed" : "changed";
 		const note = explanationOf(row.type, a, b);
-		if (a) left.push({ id: lid, plate: String(a.no), tone, spans: spansOf(a), ...(note === undefined ? {} : { explanation: note }) });
-		if (b) right.push({ id: rid, plate: String(b.no), tone, spans: spansOf(b), ...(note === undefined ? {} : { explanation: note }) });
+		if (a)
+			left.push({
+				id: lid,
+				plate: String(a.no),
+				tone,
+				spans: spansOf(a),
+				...(note === undefined ? {} : { explanation: note }),
+			});
+		if (b)
+			right.push({
+				id: rid,
+				plate: String(b.no),
+				tone,
+				spans: spansOf(b),
+				...(note === undefined ? {} : { explanation: note }),
+			});
 		if (hunk === null) hunk = { left: [], right: [], tone };
 		if (a) hunk.left.push(lid);
 		if (b) hunk.right.push(rid);

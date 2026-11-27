@@ -12,7 +12,7 @@ import { Node } from "ts-morph";
 import { SK, kindName, memberFacts } from "./tree";
 import { leftmostOrigin } from "./properties";
 import type { LooseNode } from "./loose";
-import type { Initializer, Assertion } from "../facts";
+import type { Initializer, Assertion } from "@md-code/follow-architecture/entities/facts.js";
 
 // A STATIC STRING keeps its text — a quoted string and a backtick string without
 // substitutions are both static. The ONE reading of "a literal's own text",

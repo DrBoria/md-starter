@@ -18,11 +18,7 @@ const ARCH = JSON.stringify({
 			slug: "feature",
 			name: "{kebab-case}",
 			parent: "src",
-			children: [
-				{ name: "store.ts", required: true },
-				{ name: "actions", required: true },
-				"**/*.ts",
-			],
+			children: [{ name: "store.ts", required: true }, { name: "actions", required: true }, "**/*.ts"],
 		},
 	],
 	entities: [],
@@ -68,14 +64,30 @@ const run = (argv) => {
 
 describe("required children", () => {
 	it("reports a folder that is missing what makes it that node", () => {
-		const { printed, code } = run(["--config", path.join(root, "architecture.json"), "--check", "--files", "src/stray/one.ts", "--files", "src/stray/two.ts"]);
+		const { printed, code } = run([
+			"--config",
+			path.join(root, "architecture.json"),
+			"--check",
+			"--files",
+			"src/stray/one.ts",
+			"--files",
+			"src/stray/two.ts",
+		]);
 		expect(code).toBe(1);
 		expect(printed).toContain("`src/stray` is not a `feature`");
 		expect(printed).toContain("`store.ts`");
 	});
 
 	it("reports each missing child, but each folder only once", () => {
-		const { printed } = run(["--config", path.join(root, "architecture.json"), "--check", "--files", "src/stray/one.ts", "--files", "src/stray/two.ts"]);
+		const { printed } = run([
+			"--config",
+			path.join(root, "architecture.json"),
+			"--check",
+			"--files",
+			"src/stray/one.ts",
+			"--files",
+			"src/stray/two.ts",
+		]);
 		// two files, two missing children -> two findings, not four
 		const hits = printed.match(/is not a `feature`/g) ?? [];
 		expect(hits).toHaveLength(2);
@@ -83,7 +95,15 @@ describe("required children", () => {
 	});
 
 	it("stays silent about the required children of a folder that has them", () => {
-		const { printed, code } = run(["--config", path.join(root, "architecture.json"), "--check", "--files", "src/alpha/store.ts", "--files", "src/alpha/actions/go.ts"]);
+		const { printed, code } = run([
+			"--config",
+			path.join(root, "architecture.json"),
+			"--check",
+			"--files",
+			"src/alpha/store.ts",
+			"--files",
+			"src/alpha/actions/go.ts",
+		]);
 		expect(printed).not.toContain("is not a");
 	});
 });

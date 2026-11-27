@@ -5,7 +5,13 @@ import { describe, it, expect } from "vitest";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { createTsProject, loadSourceFile, importNameModules, collectCandidates, collectFileFacts } from "../../entities/ast";
+import {
+	createTsProject,
+	loadSourceFile,
+	importNameModules,
+	collectCandidates,
+	collectFileFacts,
+} from "../../entities/ast";
 import { EDGE_FACTS } from "../../entities/kinds";
 
 // `export` is EVERY way code leaves a module — the modern spellings, the legacy
@@ -24,7 +30,8 @@ const parse = (text, siblings = []) => {
 	return collectFileFacts(sf, { rel: "a.ts", repoFiles, aliases: {}, repoRoot: root, candidates, scopeAccessors: [] });
 };
 
-const exportsOf = (text, siblings) => EDGE_FACTS.export(parse(text, siblings)).map((e) => ({ line: e.line, piece: e.piece, path: e.path, what: e.what }));
+const exportsOf = (text, siblings) =>
+	EDGE_FACTS.export(parse(text, siblings)).map((e) => ({ line: e.line, piece: e.piece, path: e.path, what: e.what }));
 
 describe("export — every spelling the language has", () => {
 	it("covers a declaration written with `export`", () => {
@@ -50,7 +57,11 @@ describe("export — every spelling the language has", () => {
 	it("covers CommonJS: `module.exports`, `module.exports.x`, `exports.x`", () => {
 		const edges = exportsOf("module.exports = 1;\nmodule.exports.extra = 2;\nexports.more = 3;\n");
 		expect(edges).toHaveLength(3);
-		expect(edges.map((e) => e.what)).toEqual(["is exported through CommonJS", "exports `extra` through CommonJS", "exports `more` through CommonJS"]);
+		expect(edges.map((e) => e.what)).toEqual([
+			"is exported through CommonJS",
+			"exports `extra` through CommonJS",
+			"exports `more` through CommonJS",
+		]);
 	});
 
 	it("covers `require` inside a function as that PIECE's import", () => {

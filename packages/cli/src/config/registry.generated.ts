@@ -338,6 +338,15 @@ export const GENERATED_COMPONENTS: ComponentDef[] = [
         "group": "molecules"
     },
     {
+        "id": "molecules-CodeView",
+        "label": "CodeView",
+        "files": [
+            "components/molecules/CodeView"
+        ],
+        "dependencies": [],
+        "group": "molecules"
+    },
+    {
         "id": "molecules-HtmlEditor",
         "label": "Rich Text Editor",
         "files": [
@@ -404,6 +413,15 @@ export const GENERATED_COMPONENTS: ComponentDef[] = [
         "group": "shared"
     },
     {
+        "id": "shared-report-ui",
+        "label": "report-ui",
+        "files": [
+            "components/shared/report-ui"
+        ],
+        "dependencies": [],
+        "group": "shared"
+    },
+    {
         "id": "shared-toasts",
         "label": "toasts",
         "files": [
@@ -433,6 +451,36 @@ export const GENERATED_COMPONENTS: ComponentDef[] = [
 ];
 
 export const GENERATED_SECTIONS: ComponentDef[] = [
+    {
+        "id": "default-data-display-CodeDiff",
+        "label": "CodeDiff",
+        "files": [
+            "sections/default/data-display/CodeDiff"
+        ],
+        "dependencies": [],
+        "group": "default",
+        "category": "data-display"
+    },
+    {
+        "id": "default-data-display-ConnectionsGraph",
+        "label": "ConnectionsGraph",
+        "files": [
+            "sections/default/data-display/ConnectionsGraph"
+        ],
+        "dependencies": [],
+        "group": "default",
+        "category": "data-display"
+    },
+    {
+        "id": "default-data-display-FolderStructure",
+        "label": "FolderStructure",
+        "files": [
+            "sections/default/data-display/FolderStructure"
+        ],
+        "dependencies": [],
+        "group": "default",
+        "category": "data-display"
+    },
     {
         "id": "default-feedback-NotFoundSection",
         "label": "NotFoundSection",

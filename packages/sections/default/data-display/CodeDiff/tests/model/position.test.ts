@@ -22,14 +22,32 @@ const columns: RibbonColumnBox[] = [
 ];
 
 // Four lanes over the SAME two rows — the crowded-corridor case.
-const lookup: AnchorLookup = (column, id) => (id === "1" || id === "2" ? box((Number(id) - 1) * ROW, column === "0" ? 0 : 200, column === "0" ? 100 : 300) : null);
+const lookup: AnchorLookup = (column, id) =>
+	id === "1" || id === "2" ? box((Number(id) - 1) * ROW, column === "0" ? 0 : 200, column === "0" ? 100 : 300) : null;
 
-const lane = (id: string): Ribbon => ({ id, label: id, tone: "duplicate", ends: [{ column: "0", rows: ["1", "2"] }, { column: "1", rows: ["1", "2"] }] });
+const lane = (id: string): Ribbon => ({
+	id,
+	label: id,
+	tone: "duplicate",
+	ends: [
+		{ column: "0", rows: ["1", "2"] },
+		{ column: "1", rows: ["1", "2"] },
+	],
+});
 
 const measure = (ribbon: Ribbon, shift: number, thickness?: number, plateau?: number) =>
-	measureRibbon({ ribbon, columns, lookup, rowHeight: ROW, shift, ...(thickness === undefined ? {} : { thickness }), ...(plateau === undefined ? {} : { plateau }) });
+	measureRibbon({
+		ribbon,
+		columns,
+		lookup,
+		rowHeight: ROW,
+		shift,
+		...(thickness === undefined ? {} : { thickness }),
+		...(plateau === undefined ? {} : { plateau }),
+	});
 
-const overlaps = (a: { top: number; bottom: number }, b: { top: number; bottom: number }): boolean => a.top < b.bottom && b.top < a.bottom;
+const overlaps = (a: { top: number; bottom: number }, b: { top: number; bottom: number }): boolean =>
+	a.top < b.bottom && b.top < a.bottom;
 
 describe("positionRibbons (slot allocation)", () => {
 	const ribbons = [lane("a"), lane("b"), lane("c"), lane("d")];
@@ -59,7 +77,11 @@ describe("positionRibbons (slot allocation)", () => {
 		for (const p of placed) {
 			for (const connector of p.shape.connectors) {
 				const ys = connector.path.split(/[MCZL]\s*/).flatMap((piece) => {
-					const parts = piece.trim().split(/[\s,]+/).map(Number).filter((n) => Number.isFinite(n));
+					const parts = piece
+						.trim()
+						.split(/[\s,]+/)
+						.map(Number)
+						.filter((n) => Number.isFinite(n));
 					return parts.length >= 2 ? [parts[1] ?? 0] : [];
 				});
 				// Ends stay on their rows; a packed plateau may sit at most one
@@ -80,26 +102,41 @@ describe("positionRibbons (slot allocation)", () => {
 	});
 
 	it("a lone lane keeps its natural position (shift 0)", () => {
-		const single = positionRibbons([{ ribbon: lane("solo"), shape: measure(lane("solo"), 0)! }], measure, ROW, undefined, () => []);
+		const single = positionRibbons(
+			[{ ribbon: lane("solo"), shape: measure(lane("solo"), 0)! }],
+			measure,
+			ROW,
+			undefined,
+			() => [],
+		);
 		expect(single[0]?.shift).toBe(0);
 	});
 });
 
 /** Split an SVG path into (x,y) coordinate pairs (per command piece). */
 const pointsOf = (path: string): { x: number; y: number }[] =>
-	path
-		.split(/[MCZL]\s*/)
-		.flatMap((piece) => {
-			const parts = piece.trim().split(/[\s,]+/).map(Number).filter((n) => Number.isFinite(n));
-			const out: { x: number; y: number }[] = [];
-			for (let i = 0; i + 1 < parts.length; i += 2) out.push({ x: parts[i] ?? 0, y: parts[i + 1] ?? 0 });
-			return out;
-		});
+	path.split(/[MCZL]\s*/).flatMap((piece) => {
+		const parts = piece
+			.trim()
+			.split(/[\s,]+/)
+			.map(Number)
+			.filter((n) => Number.isFinite(n));
+		const out: { x: number; y: number }[] = [];
+		for (let i = 0; i + 1 < parts.length; i += 2) out.push({ x: parts[i] ?? 0, y: parts[i + 1] ?? 0 });
+		return out;
+	});
 
 describe("(a) 6 lanes on the same two rows get 6 disjoint, bounded slots", () => {
 	// Unlabeled (red) lanes: thickness 6, so six of them fit the two rows plus
 	// one rowHeight of headroom. The OLD allocator staircased them far below.
-	const plain = (id: string): Ribbon => ({ id, tone: "duplicate", ends: [{ column: "0", rows: ["1", "2"] }, { column: "1", rows: ["1", "2"] }] });
+	const plain = (id: string): Ribbon => ({
+		id,
+		tone: "duplicate",
+		ends: [
+			{ column: "0", rows: ["1", "2"] },
+			{ column: "1", rows: ["1", "2"] },
+		],
+	});
 	const ribbons = Array.from({ length: 6 }, (_, i) => plain(`p${i}`));
 	const natural = ribbons.map((ribbon) => ({ ribbon, shape: measure(ribbon, 0)! }));
 	const placed = positionRibbons(natural, measure, ROW, undefined, () => []);
@@ -130,12 +167,38 @@ describe("(c) a crowded corridor fits inside the band — never displaces lanes 
 	// 140px: they fit once the 2px gaps close, so the one fit law keeps every
 	// caption and sacrifices only the gaps. The band never grows.
 	const CROWD_ROW = 14;
-	const rowBox = (top: number, column: string): Box => ({ top, bottom: top + CROWD_ROW - 2, left: column === "0" ? 0 : 200, right: column === "0" ? 100 : 300 });
-	const crowdLookup: AnchorLookup = (column, id) => (id === "1" && column === "0" ? rowBox(0, "0") : column === "1" && Number(id) >= 1 && Number(id) <= 8 ? rowBox((Number(id) - 1) * CROWD_ROW, "1") : null);
-	const labelled = (id: string, right: string): Ribbon => ({ id, label: id, tone: "duplicate", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: [right] }] });
+	const rowBox = (top: number, column: string): Box => ({
+		top,
+		bottom: top + CROWD_ROW - 2,
+		left: column === "0" ? 0 : 200,
+		right: column === "0" ? 100 : 300,
+	});
+	const crowdLookup: AnchorLookup = (column, id) =>
+		id === "1" && column === "0"
+			? rowBox(0, "0")
+			: column === "1" && Number(id) >= 1 && Number(id) <= 8
+				? rowBox((Number(id) - 1) * CROWD_ROW, "1")
+				: null;
+	const labelled = (id: string, right: string): Ribbon => ({
+		id,
+		label: id,
+		tone: "duplicate",
+		ends: [
+			{ column: "0", rows: ["1"] },
+			{ column: "1", rows: [right] },
+		],
+	});
 	const ribbons = Array.from({ length: 10 }, (_, i) => labelled(`c${i}`, String((i % 8) + 1)));
 	const crowdMeasure = (ribbon: Ribbon, shift: number, thickness?: number, plateau?: number) =>
-		measureRibbon({ ribbon, columns, lookup: crowdLookup, rowHeight: CROWD_ROW, shift, ...(thickness === undefined ? {} : { thickness }), ...(plateau === undefined ? {} : { plateau }) });
+		measureRibbon({
+			ribbon,
+			columns,
+			lookup: crowdLookup,
+			rowHeight: CROWD_ROW,
+			shift,
+			...(thickness === undefined ? {} : { thickness }),
+			...(plateau === undefined ? {} : { plateau }),
+		});
 	const natural = ribbons.map((ribbon) => ({ ribbon, shape: crowdMeasure(ribbon, 0)! }));
 	const spanTop = 0;
 	const spanBottom = 7 * CROWD_ROW + (CROWD_ROW - 2); // 110
@@ -169,7 +232,14 @@ describe("(c) a crowded corridor fits inside the band — never displaces lanes 
 });
 
 describe("(d) the plateau spans the middle 60% of the corridor", () => {
-	const labelled: Ribbon = { id: "mid", label: "mid", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: ["1"] }] };
+	const labelled: Ribbon = {
+		id: "mid",
+		label: "mid",
+		ends: [
+			{ column: "0", rows: ["1"] },
+			{ column: "1", rows: ["1"] },
+		],
+	};
 	const shape = measure(labelled, 0);
 	const points = pointsOf(shape?.connectors[0]?.path ?? "");
 	// The corridor is ax..bx = 100..200 → 100px wide; the middle 60% is 60px.
@@ -194,13 +264,34 @@ describe("(e) a crowded corridor near the board top never escapes above/below th
 	// headroom would make that worse. The board bounds must HARD-CLAMP the span
 	// so no slot's top dips below the first row and none dips below the last.
 	const SMALL_ROW = 14;
-	const boardBox = (top: number, column: string): Box => ({ top, bottom: top + SMALL_ROW - 2, left: column === "0" ? 0 : 200, right: column === "0" ? 100 : 300 });
+	const boardBox = (top: number, column: string): Box => ({
+		top,
+		bottom: top + SMALL_ROW - 2,
+		left: column === "0" ? 0 : 200,
+		right: column === "0" ? 100 : 300,
+	});
 	// Three rows visible; the lanes hug the FIRST row only.
 	const topLookup: AnchorLookup = (column, id) => (id === "1" ? boardBox(0, column) : null);
-	const nearTop = (id: string): Ribbon => ({ id, label: id, tone: "duplicate", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: ["1"] }] });
+	const nearTop = (id: string): Ribbon => ({
+		id,
+		label: id,
+		tone: "duplicate",
+		ends: [
+			{ column: "0", rows: ["1"] },
+			{ column: "1", rows: ["1"] },
+		],
+	});
 	const bounds = { top: 0, bottom: 3 * SMALL_ROW };
 	const topMeasure = (ribbon: Ribbon, shift: number, thickness?: number, plateau?: number) =>
-		measureRibbon({ ribbon, columns, lookup: topLookup, rowHeight: SMALL_ROW, shift, ...(thickness === undefined ? {} : { thickness }), ...(plateau === undefined ? {} : { plateau }) });
+		measureRibbon({
+			ribbon,
+			columns,
+			lookup: topLookup,
+			rowHeight: SMALL_ROW,
+			shift,
+			...(thickness === undefined ? {} : { thickness }),
+			...(plateau === undefined ? {} : { plateau }),
+		});
 
 	it("with board bounds, no slot.top < firstRowTop and no slot.bottom > lastRowBottom", () => {
 		const ribbons = [nearTop("a"), nearTop("b")];
@@ -229,15 +320,36 @@ describe("(f) the band NEVER grows: 12 labeled lanes, 148px of rows → one fit 
 	const TOP = 360;
 	const BOTTOM = 508;
 	const bounds = { top: TOP, bottom: BOTTOM };
-	const bbox = (top: number, column: string): Box => ({ top, bottom: top + BROW - 2, left: column === "0" ? 0 : 200, right: column === "0" ? 100 : 300 });
+	const bbox = (top: number, column: string): Box => ({
+		top,
+		bottom: top + BROW - 2,
+		left: column === "0" ? 0 : 200,
+		right: column === "0" ? 100 : 300,
+	});
 	const bLookup: AnchorLookup = (column, id) => {
 		const n = Number(id);
 		return n >= 1 && n <= 6 ? bbox(TOP + (n - 1) * BROW, column) : null;
 	};
-	const labelled = (id: string, row: string): Ribbon => ({ id, label: id, tone: "duplicate", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: [row] }] });
+	const labelled = (id: string, row: string): Ribbon => ({
+		id,
+		label: id,
+		tone: "duplicate",
+		ends: [
+			{ column: "0", rows: ["1"] },
+			{ column: "1", rows: [row] },
+		],
+	});
 	const ribbons = Array.from({ length: 12 }, (_, i) => labelled(`u${i}`, String((i % 6) + 1)));
 	const bMeasure = (ribbon: Ribbon, shift: number, thickness?: number, plateau?: number) =>
-		measureRibbon({ ribbon, columns, lookup: bLookup, rowHeight: BROW, shift, ...(thickness === undefined ? {} : { thickness }), ...(plateau === undefined ? {} : { plateau }) });
+		measureRibbon({
+			ribbon,
+			columns,
+			lookup: bLookup,
+			rowHeight: BROW,
+			shift,
+			...(thickness === undefined ? {} : { thickness }),
+			...(plateau === undefined ? {} : { plateau }),
+		});
 	const natural = ribbons.map((ribbon) => ({ ribbon, shape: bMeasure(ribbon, 0)! }));
 	const placed = positionRibbons(natural, bMeasure, BROW, bounds, () => []);
 
@@ -279,15 +391,36 @@ describe("(g) a crowded corridor keeps captions READABLE inside the real rows (b
 	const BROW = 14;
 	const BOTTOM = 148;
 	const bounds = { top: 0, bottom: BOTTOM };
-	const cbox = (top: number, column: string): Box => ({ top, bottom: top + BROW - 2, left: column === "0" ? 0 : 200, right: column === "0" ? 100 : 300 });
+	const cbox = (top: number, column: string): Box => ({
+		top,
+		bottom: top + BROW - 2,
+		left: column === "0" ? 0 : 200,
+		right: column === "0" ? 100 : 300,
+	});
 	const cLookup: AnchorLookup = (column, id) => {
 		const n = Number(id);
 		return n >= 1 && n <= 6 ? cbox(30 + (n - 1) * BROW, column) : null;
 	};
-	const labelled = (id: string, row: string): Ribbon => ({ id, label: id, tone: "duplicate", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: [row] }] });
+	const labelled = (id: string, row: string): Ribbon => ({
+		id,
+		label: id,
+		tone: "duplicate",
+		ends: [
+			{ column: "0", rows: ["1"] },
+			{ column: "1", rows: [row] },
+		],
+	});
 	const ribbons = Array.from({ length: 12 }, (_, i) => labelled(`u${i}`, String((i % 6) + 1)));
 	const cMeasure = (ribbon: Ribbon, shift: number, thickness?: number, plateau?: number) =>
-		measureRibbon({ ribbon, columns, lookup: cLookup, rowHeight: BROW, shift, ...(thickness === undefined ? {} : { thickness }), ...(plateau === undefined ? {} : { plateau }) });
+		measureRibbon({
+			ribbon,
+			columns,
+			lookup: cLookup,
+			rowHeight: BROW,
+			shift,
+			...(thickness === undefined ? {} : { thickness }),
+			...(plateau === undefined ? {} : { plateau }),
+		});
 	const natural = ribbons.map((ribbon) => ({ ribbon, shape: cMeasure(ribbon, 0)! }));
 	const placed = positionRibbons(natural, cMeasure, BROW, bounds, () => []);
 
@@ -323,15 +456,36 @@ describe("(i) W1a-contain: 10 labeled lanes over 5 rows (90px band) stay inside 
 	const ROWS = 5;
 	const LAST_ROW_BOTTOM = FIRST + ROWS * BROW - 2;
 	const bounds = { top: FIRST, bottom: LAST_ROW_BOTTOM };
-	const ibox = (top: number, column: string): Box => ({ top, bottom: top + BROW - 2, left: column === "0" ? 0 : 200, right: column === "0" ? 100 : 300 });
+	const ibox = (top: number, column: string): Box => ({
+		top,
+		bottom: top + BROW - 2,
+		left: column === "0" ? 0 : 200,
+		right: column === "0" ? 100 : 300,
+	});
 	const iLookup: AnchorLookup = (column, id) => {
 		const n = Number(id);
 		return n >= 1 && n <= ROWS ? ibox(FIRST + (n - 1) * BROW, column) : null;
 	};
-	const labelled = (id: string, row: string): Ribbon => ({ id, label: id, tone: "duplicate", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: [row] }] });
+	const labelled = (id: string, row: string): Ribbon => ({
+		id,
+		label: id,
+		tone: "duplicate",
+		ends: [
+			{ column: "0", rows: ["1"] },
+			{ column: "1", rows: [row] },
+		],
+	});
 	const ribbons = Array.from({ length: 10 }, (_, i) => labelled(`n${i}`, String((i % ROWS) + 1)));
 	const iMeasure = (ribbon: Ribbon, shift: number, thickness?: number, plateau?: number) =>
-		measureRibbon({ ribbon, columns, lookup: iLookup, rowHeight: BROW, shift, ...(thickness === undefined ? {} : { thickness }), ...(plateau === undefined ? {} : { plateau }) });
+		measureRibbon({
+			ribbon,
+			columns,
+			lookup: iLookup,
+			rowHeight: BROW,
+			shift,
+			...(thickness === undefined ? {} : { thickness }),
+			...(plateau === undefined ? {} : { plateau }),
+		});
 	const natural = ribbons.map((ribbon) => ({ ribbon, shape: iMeasure(ribbon, 0)! }));
 	const placed = positionRibbons(natural, iMeasure, BROW, bounds, () => []);
 
@@ -375,8 +529,24 @@ describe("(j) blocks of one wall with coinciding ranges divide the wall evenly",
 		return n >= 1 && n <= 3 ? box((n - 1) * ROW, column === "0" ? 0 : 200, column === "0" ? 100 : 300) : null;
 	};
 	const wallMeasure = (ribbon: Ribbon, shift: number, thickness?: number, plateau?: number) =>
-		measureRibbon({ ribbon, columns, lookup: wallLookup, rowHeight: ROW, shift, ...(thickness === undefined ? {} : { thickness }), ...(plateau === undefined ? {} : { plateau }) });
-	const block = (id: string): Ribbon => ({ id, label: id, tone: "duplicate", ends: [{ column: "0", rows: ["1", "2", "3"] }, { column: "1", rows: ["1", "2", "3"] }] });
+		measureRibbon({
+			ribbon,
+			columns,
+			lookup: wallLookup,
+			rowHeight: ROW,
+			shift,
+			...(thickness === undefined ? {} : { thickness }),
+			...(plateau === undefined ? {} : { plateau }),
+		});
+	const block = (id: string): Ribbon => ({
+		id,
+		label: id,
+		tone: "duplicate",
+		ends: [
+			{ column: "0", rows: ["1", "2", "3"] },
+			{ column: "1", rows: ["1", "2", "3"] },
+		],
+	});
 	const ribbons = [block("a"), block("b")];
 	const natural = ribbons.map((ribbon) => ({ ribbon, shape: wallMeasure(ribbon, 0)! }));
 	const placed = positionRibbons(natural, wallMeasure, ROW, undefined, () => []);
@@ -411,18 +581,40 @@ describe("(k) the caption budget counts BOTH gap futures (a gap is a luxury, a c
 	const BROW = 14;
 	const FLOOR_CASE = { top: 0, bottom: 72 };
 	const ROOMY_CASE = { top: 0, bottom: 120 };
-	const kbox = (top: number, column: string): Box => ({ top, bottom: top + BROW - 2, left: column === "0" ? 0 : 200, right: column === "0" ? 100 : 300 });
+	const kbox = (top: number, column: string): Box => ({
+		top,
+		bottom: top + BROW - 2,
+		left: column === "0" ? 0 : 200,
+		right: column === "0" ? 100 : 300,
+	});
 	const kLookup: AnchorLookup = (column, id) => {
 		if (column === "0") return id === "1" ? kbox(0, "0") : null;
 		const n = Number(id);
 		return n >= 1 && n <= 5 ? kbox((n - 1) * BROW, "1") : null;
 	};
-	const wallBlock = (id: string, row: string): Ribbon => ({ id, label: id, tone: "duplicate", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: [row] }] });
+	const wallBlock = (id: string, row: string): Ribbon => ({
+		id,
+		label: id,
+		tone: "duplicate",
+		ends: [
+			{ column: "0", rows: ["1"] },
+			{ column: "1", rows: [row] },
+		],
+	});
 	const ribbons = Array.from({ length: 5 }, (_, i) => wallBlock(`k${i}`, String(i + 1)));
 	const kMeasure = (ribbon: Ribbon, shift: number, thickness?: number, plateau?: number) =>
-		measureRibbon({ ribbon, columns, lookup: kLookup, rowHeight: BROW, shift, ...(thickness === undefined ? {} : { thickness }), ...(plateau === undefined ? {} : { plateau }) });
+		measureRibbon({
+			ribbon,
+			columns,
+			lookup: kLookup,
+			rowHeight: BROW,
+			shift,
+			...(thickness === undefined ? {} : { thickness }),
+			...(plateau === undefined ? {} : { plateau }),
+		});
 	const natural = ribbons.map((ribbon) => ({ ribbon, shape: kMeasure(ribbon, 0)! }));
-	const placedIn = (bounds: { top: number; bottom: number }) => positionRibbons(natural, kMeasure, BROW, bounds, () => []);
+	const placedIn = (bounds: { top: number; bottom: number }) =>
+		positionRibbons(natural, kMeasure, BROW, bounds, () => []);
 
 	it("5 labeled blocks in a 72px band keep ALL FIVE captions (gap closes, captions stay)", () => {
 		const placed = placedIn(FLOOR_CASE);

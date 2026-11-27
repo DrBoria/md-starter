@@ -32,8 +32,25 @@ export interface VirtualListProps extends VirtualArgs {
 }
 
 /** Renders only the window's rows, spacing the rest with measured-height gaps. */
-export const VirtualList = ({ count, rowHeight, overscan, fullMount, maxHeight, rubber, cap, bounded, renderRow, onWindow }: VirtualListProps): ReactElement => {
-	const { range, offsets, scroller, content, observeSlot } = useVirtualList({ count, rowHeight, overscan, fullMount, onWindow });
+export const VirtualList = ({
+	count,
+	rowHeight,
+	overscan,
+	fullMount,
+	maxHeight,
+	rubber,
+	cap,
+	bounded,
+	renderRow,
+	onWindow,
+}: VirtualListProps): ReactElement => {
+	const { range, offsets, scroller, content, observeSlot } = useVirtualList({
+		count,
+		rowHeight,
+		overscan,
+		fullMount,
+		onWindow,
+	});
 	const { chrome } = useBoard();
 
 	// Every mounted slot is observed for its REAL height; the window re-decides
@@ -55,7 +72,18 @@ export const VirtualList = ({ count, rowHeight, overscan, fullMount, maxHeight, 
 	const bottomSpace = Math.max(0, (offsets[count] ?? 0) - (offsets[range.end] ?? 0));
 
 	return (
-		<Scroller ref={scroller} $rubber={rubber} $cap={cap} $maxHeight={maxHeight} $bounded={bounded} $scroll={SCROLLBAR_SIZE} $thumbRadius={THUMB_RADIUS} $thumbBorder={THUMB_BORDER} $edge={chrome.edge} $faint={chrome.faint}>
+		<Scroller
+			ref={scroller}
+			$rubber={rubber}
+			$cap={cap}
+			$maxHeight={maxHeight}
+			$bounded={bounded}
+			$scroll={SCROLLBAR_SIZE}
+			$thumbRadius={THUMB_RADIUS}
+			$thumbBorder={THUMB_BORDER}
+			$edge={chrome.edge}
+			$faint={chrome.faint}
+		>
 			<Content ref={content} $rubber={rubber}>
 				<div style={{ height: topSpace }} />
 				{rows}

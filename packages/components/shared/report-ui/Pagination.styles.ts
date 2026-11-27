@@ -23,11 +23,16 @@ export const PageStep = styled.button`
 	cursor: pointer;
 	color: ${(p) => p.theme.colors.status?.dim?.content ?? p.theme.colors.sectionContent};
 	background: ${(p) => p.theme.colors.overlay};
-	border: ${(p) => p.theme.border.size} solid ${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted};
-	&:hover:not(:disabled) { color: ${(p) => p.theme.colors.sectionContent}; }
+	border: ${(p) => p.theme.border.size} solid
+		${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted};
+
 	&:disabled {
 		opacity: 0.4;
 		cursor: default;
+	}
+
+	&:hover:not(:disabled) {
+		color: ${(p) => p.theme.colors.sectionContent};
 	}
 `;
 

@@ -20,11 +20,23 @@ const N = 120;
 describe("perf — utils scan and per-save match", () => {
 	it("scans a corpus and matches one changed file within generous budgets", { timeout: 120_000 }, async () => {
 		const corpus = ensureCorpus(path.join(os.tmpdir(), "uu-perf-bench"), N);
-		const config = normalizeOptions({ root: corpus, utilsFolder: ["src/gen"], parts: false, thresholds: { error: 0.6, warn: 0.3 } });
+		const config = normalizeOptions({
+			root: corpus,
+			utilsFolder: ["src/gen"],
+			parts: false,
+			thresholds: { error: 0.6, warn: 0.3 },
+		});
 		await whenReady(config);
 
 		const started = Date.now();
-		const comp = await main.buildUtilsReport({ appRoots: ["src/gen"], minCluster: 3, verbose: false, parts: false }, corpus, ["src/gen"], config, null, []);
+		const comp = await main.buildUtilsReport(
+			{ appRoots: ["src/gen"], minCluster: 3, verbose: false, parts: false },
+			corpus,
+			["src/gen"],
+			config,
+			null,
+			[],
+		);
 		const scanMs = Date.now() - started;
 
 		expect(comp.canonUtils.length).toBeGreaterThan(50);

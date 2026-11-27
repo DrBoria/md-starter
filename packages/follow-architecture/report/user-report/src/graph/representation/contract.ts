@@ -8,11 +8,11 @@
 // The picture's arrows are a DIAGRAM, not the access graph: they carry only
 // what a drawing needs (from, to, the word on the line, broken/option flags).
 
-import type { Story } from "../../../../../entities/story";
-import type { AccessEdge } from "../../../../../entities/overview/graph";
-import type { Repair } from "../../../../../entities/repair";
-import type { EnrichedFinding } from "../../../../../entities/overview/finding";
-import type { NodeSummary } from "../../../../../entities/overview/summaries";
+import type { Story } from "@md-code/follow-architecture/entities/story.js";
+import type { AccessEdge } from "@md-code/follow-architecture/entities/overview/graph.js";
+import type { Repair } from "@md-code/follow-architecture/entities/repair.js";
+import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding.js";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
 
 // One arrow of the problem picture: the access-graph edge narrowed to what a
 // drawing states (the pair, the word on the line, the verdict flags).

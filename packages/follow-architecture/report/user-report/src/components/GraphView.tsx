@@ -18,11 +18,14 @@ import React, { useMemo } from "react";
 import { ThemeProvider, useTheme } from "styled-components";
 import { ConnectionsGraph } from "@md-code/sections/connections-graph";
 import type { Box, BoxTone, EdgeKind, GraphEdge, GraphNode } from "@md-code/sections/connections-graph/model";
-import { theme as reportTheme } from "../theme";
-import type { AccessEdge, EntityNode } from "../../../../entities/overview/graph";
-import type { NodeSummary } from "../../../../entities/overview/summaries";
-import type { Mark, ProblemEdge } from "../graph/representation/contract";
-import type { ViewNode } from "../graph/decision";
+import { theme as reportTheme } from "@md-code/follow-architecture/report/user-report/src/theme.js";
+import type { AccessEdge, EntityNode } from "@md-code/follow-architecture/entities/overview/graph.js";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import type {
+	Mark,
+	ProblemEdge,
+} from "@md-code/follow-architecture/report/user-report/src/graph/representation/contract.js";
+import type { ViewNode } from "@md-code/follow-architecture/report/user-report/src/graph/decision.js";
 
 // A box the report may draw: the declared tree's node, an entity box, or a box
 // the finding picture invented. All three carry `slug`/`name`/`paths`; only some
@@ -35,7 +38,15 @@ type ArrowEdge = AccessEdge | ProblemEdge;
 
 // The glyph in front of a repair's word — the box never shows a "split" sign
 // next to the word "declare".
-const GLYPH: Record<string, string> = { delete: "✕", split: "⑂", rewrite: "✎", merge: "⊕", declare: "◇", create: "＋", move: "→" };
+const GLYPH: Record<string, string> = {
+	delete: "✕",
+	split: "⑂",
+	rewrite: "✎",
+	merge: "⊕",
+	declare: "◇",
+	create: "＋",
+	move: "→",
+};
 
 // The verdict paints: wrong (red cross), right (green tick). The same table the
 // old local box used, now handed to the section as a `tone`.
@@ -61,7 +72,7 @@ export type GraphScene = {
 
 // A field only some of the box shapes carry.
 const placesOf = (node: BoxNode): readonly string[] => ("places" in node && node.places ? node.places : []);
-const noteOf = (node: BoxNode): string | null => ("note" in node ? node.note ?? null : null);
+const noteOf = (node: BoxNode): string | null => ("note" in node ? (node.note ?? null) : null);
 const actionOf = (node: BoxNode): string | undefined => ("action" in node && node.action ? node.action : undefined);
 
 // The title and the places listed under it (an entity is ONE thing with several
@@ -107,7 +118,9 @@ const toGraphEdge = (edge: ArrowEdge): GraphEdge => ({
 // The drawing under the report's own status map: one `content`-only pair per
 // action kind, so the section resolves each arrow's colour by key.
 const zoneOf = (kindColors: Record<string, string>): typeof reportTheme => {
-	const status = Object.fromEntries(Object.entries(kindColors ?? {}).map(([kind, color]) => [kind, { background: color, content: color }]));
+	const status = Object.fromEntries(
+		Object.entries(kindColors ?? {}).map(([kind, color]) => [kind, { background: color, content: color }]),
+	);
 	return { ...reportTheme, colors: { ...reportTheme.colors, status: { ...reportTheme.colors.status, ...status } } };
 };
 
@@ -133,7 +146,16 @@ const PlacesList = ({ node, onClose }: { node: DrawnNode; onClose: () => void })
 			<button
 				type="button"
 				onClick={onClose}
-				style={{ marginLeft: "auto", background: "transparent", border: `1px solid ${theme.color.border}`, borderRadius: 6, color: theme.color.textDim, cursor: "pointer", padding: "1px 8px", font: "inherit" }}
+				style={{
+					marginLeft: "auto",
+					background: "transparent",
+					border: `1px solid ${theme.color.border}`,
+					borderRadius: 6,
+					color: theme.color.textDim,
+					cursor: "pointer",
+					padding: "1px 8px",
+					font: "inherit",
+				}}
 			>
 				close
 			</button>
@@ -146,17 +168,33 @@ const PlacesList = ({ node, onClose }: { node: DrawnNode; onClose: () => void })
 const sentenceOf = (edge: GraphEdge): React.JSX.Element => (
 	<span style={{ color: "#c3ccd9", marginRight: 8 }}>
 		{edge.fromLabel} <span style={{ color: "#6b7788" }}>may {edge.kind}</span> {edge.toLabel}
-		{edge.via?.length ? <span style={{ color: "#56c8a8" }}> · without an import, via {edge.via.join(" · ")}</span> : null}
+		{edge.via?.length ? (
+			<span style={{ color: "#56c8a8" }}> · without an import, via {edge.via.join(" · ")}</span>
+		) : null}
 	</span>
 );
 
 // The drawing itself: the report's scene mapped onto the section's vocabulary.
 const GraphView = React.memo(function GraphView({ scene }: { scene: GraphScene }): React.JSX.Element {
-	const { nodes, edges, kindColors, focus = null, onFocus = null, height = 320, showAll = false, growOnWide = false, marks = {}, keep = [] } = scene;
+	const {
+		nodes,
+		edges,
+		kindColors,
+		focus = null,
+		onFocus = null,
+		height = 320,
+		showAll = false,
+		growOnWide = false,
+		marks = {},
+		keep = [],
+	} = scene;
 	const zone = useMemo(() => zoneOf(kindColors), [kindColors]);
 	const graphNodes = useMemo(() => nodes.map((node) => toGraphNode(node, marks[node.slug] ?? null)), [nodes, marks]);
 	const graphEdges = useMemo(() => edges.map(toGraphEdge), [edges]);
-	const edgeKinds = useMemo<EdgeKind[]>(() => Object.keys(kindColors ?? {}).map((key) => ({ key, tone: key })), [kindColors]);
+	const edgeKinds = useMemo<EdgeKind[]>(
+		() => Object.keys(kindColors ?? {}).map((key) => ({ key, tone: key })),
+		[kindColors],
+	);
 
 	return (
 		<ThemeProvider theme={zone}>
@@ -172,7 +210,15 @@ const GraphView = React.memo(function GraphView({ scene }: { scene: GraphScene }
 				keep={keep}
 				renderNodeExtra={(node: DrawnNode, box: Box) =>
 					marks[node.id] ? (
-						<text x={box.x + box.w - 10} y={box.y + box.h - 7} fill={VERDICT[marks[node.id]].stroke} fontSize="12" fontWeight="700" textAnchor="end" fontFamily="monospace">
+						<text
+							x={box.x + box.w - 10}
+							y={box.y + box.h - 7}
+							fill={VERDICT[marks[node.id]].stroke}
+							fontSize="12"
+							fontWeight="700"
+							textAnchor="end"
+							fontFamily="monospace"
+						>
 							{marks[node.id] === "wrong" ? "✕" : "✓"}
 						</text>
 					) : null

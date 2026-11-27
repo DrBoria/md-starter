@@ -25,7 +25,15 @@ const build = async () => {
 
 	const shouldSkip = (abs: string) => isIgnored(relPosix(abs), [], config.exclude);
 
-	return main.buildComponentReport({ appRoots: APP_ROOTS, minCluster: 3, verbose: false, rawHtml: true, parts: true }, pluginDir, CANON_ROOTS, shouldSkip, config, null, []);
+	return main.buildComponentReport(
+		{ appRoots: APP_ROOTS, minCluster: 3, verbose: false, rawHtml: true, parts: true },
+		pluginDir,
+		CANON_ROOTS,
+		shouldSkip,
+		config,
+		null,
+		[],
+	);
 };
 
 describe("fan-out guard", () => {
@@ -57,7 +65,9 @@ describe("fan-out guard", () => {
 
 	it("a generic block does not flood the potentially-missing clusters", async () => {
 		const comp = await build();
-		const genericInClusters = comp.missingClusters.flatMap((c: any) => c.matches.filter((m: any) => m.app.name === "GenericBlock"));
+		const genericInClusters = comp.missingClusters.flatMap((c: any) =>
+			c.matches.filter((m: any) => m.app.name === "GenericBlock"),
+		);
 
 		expect(genericInClusters.length).toBeLessThanOrEqual(2);
 	}, 120000);

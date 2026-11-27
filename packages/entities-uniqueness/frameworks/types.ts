@@ -7,7 +7,8 @@
 
 import { SyntaxKind } from "ts-morph";
 
-const call = (node, method, ...args) => (node && typeof node[method] === "function" ? node[method](...args) : undefined);
+const call = (node, method, ...args) =>
+	node && typeof node[method] === "function" ? node[method](...args) : undefined;
 
 const PRIMITIVE_BUILDERS = new Set(["boolean", "string", "number", "Date", "integer"]);
 
@@ -49,7 +50,8 @@ const canonicalMemberType = (initializer) => {
 				const body = call(innerNode, "getBody");
 				innerNode = body && body.getKind() === SyntaxKind.Identifier ? body : innerNode;
 			}
-			const inner = innerNode.getKind() === SyntaxKind.Identifier ? innerNode.getText() : canonicalMemberType(innerNode);
+			const inner =
+				innerNode.getKind() === SyntaxKind.Identifier ? innerNode.getText() : canonicalMemberType(innerNode);
 
 			return UNARY_BUILDERS.get(name)(inner || "object");
 		}

@@ -48,7 +48,11 @@ const cand = (name: string, bodyTree: any, params: any[] = [{ name: "set" }]) =>
 	bodyTree,
 });
 
-const member = (prop: string) => ({ kind: "member", label: prop, children: [{ kind: "ident", label: "v", children: [] }] });
+const member = (prop: string) => ({
+	kind: "member",
+	label: prop,
+	children: [{ kind: "ident", label: "v", children: [] }],
+});
 const eq = (a: any, b: any) => ({ kind: "bin", label: "===", children: [a, b] });
 const str = (text: string) => ({ kind: "lit", label: text, children: [] });
 
@@ -119,7 +123,11 @@ describe("trashScore — pure scoring of the Trash category", () => {
 
 	it("does NOT score a multi-field predicate (kind !== X && category !== null) as trash", () => {
 		const { trashScore, TRASH_THRESHOLD } = require("../dist/decision-maker.js");
-		const kind = (v: string) => ({ kind: "member", label: v, children: [{ kind: "ident", label: "row", children: [] }] });
+		const kind = (v: string) => ({
+			kind: "member",
+			label: v,
+			children: [{ kind: "ident", label: "row", children: [] }],
+		});
 		const body = {
 			kind: "bin",
 			label: "&&",
@@ -137,7 +145,11 @@ describe("trashScore — pure scoring of the Trash category", () => {
 
 	it("does NOT score a multi-field || validation rule as trash", () => {
 		const { trashScore, TRASH_THRESHOLD } = require("../dist/decision-maker.js");
-		const field = (v: string) => ({ kind: "member", label: v, children: [{ kind: "ident", label: "input", children: [] }] });
+		const field = (v: string) => ({
+			kind: "member",
+			label: v,
+			children: [{ kind: "ident", label: "input", children: [] }],
+		});
 		const body = {
 			kind: "bin",
 			label: "||",
@@ -158,7 +170,14 @@ describe("trashScore — pure scoring of the Trash category", () => {
 			kind: "bin",
 			label: "&&",
 			children: [
-				{ kind: "bin", label: "InstanceOfToken", children: [{ kind: "ident", label: "err", children: [] }, { kind: "ident", label: "Error", children: [] }] },
+				{
+					kind: "bin",
+					label: "InstanceOfToken",
+					children: [
+						{ kind: "ident", label: "err", children: [] },
+						{ kind: "ident", label: "Error", children: [] },
+					],
+				},
 				{ kind: "bin", label: "==", children: [code, str("404")] },
 			],
 		};
@@ -195,10 +214,13 @@ describe("splitTrashClusters — all-trash clusters move to the trash side", () 
 	it("keeps a cluster with at least one non-trash member", () => {
 		const { splitTrashClusters } = require("../dist/filter/trash.js");
 		const guard = { name: "isAnnotated", path: "a.ts", line: 1, bodyTree: eq(member("status"), str("x")) };
-		const real = { name: "summarizeAllergies", path: "b.ts", line: 1, bodyTree: { kind: "for-of", label: "for-of", children: [] } };
-		const { keep, trash } = splitTrashClusters([
-			{ name: "Shared", members: [guard, real], confidence: 0.9 },
-		]);
+		const real = {
+			name: "summarizeAllergies",
+			path: "b.ts",
+			line: 1,
+			bodyTree: { kind: "for-of", label: "for-of", children: [] },
+		};
+		const { keep, trash } = splitTrashClusters([{ name: "Shared", members: [guard, real], confidence: 0.9 }]);
 
 		expect(keep.length).toBe(1);
 		expect(trash.length).toBe(0);
@@ -208,8 +230,22 @@ describe("splitTrashClusters — all-trash clusters move to the trash side", () 
 describe("collectTrashClusters — singletons stay visible", () => {
 	it("keeps a singleton trash function in the result, flagged as singleton", () => {
 		const { collectTrashClusters } = require("../dist/filter/trash.js");
-		const guard = (name: string, lit: string) => ({ name, path: "a.ts", line: 1, bodyTree: eq(member("status"), str(lit)) });
-		const lone = { name: "isAmended", path: "b.ts", line: 9, bodyTree: { kind: "bin", label: "||", children: [eq(member("status"), str("amended")), eq(member("status"), str("corrected"))] } };
+		const guard = (name: string, lit: string) => ({
+			name,
+			path: "a.ts",
+			line: 1,
+			bodyTree: eq(member("status"), str(lit)),
+		});
+		const lone = {
+			name: "isAmended",
+			path: "b.ts",
+			line: 9,
+			bodyTree: {
+				kind: "bin",
+				label: "||",
+				children: [eq(member("status"), str("amended")), eq(member("status"), str("corrected"))],
+			},
+		};
 
 		const clusters = collectTrashClusters([guard("isRemoved", "x"), guard("isAnnotated", "y"), lone]);
 
@@ -225,7 +261,12 @@ describe("collectTrashClusters — singletons stay visible", () => {
 
 	it("does not flag a size-2 shape cluster as singleton", () => {
 		const { collectTrashClusters } = require("../dist/filter/trash.js");
-		const guard = (name: string, lit: string) => ({ name, path: "a.ts", line: 1, bodyTree: eq(member("status"), str(lit)) });
+		const guard = (name: string, lit: string) => ({
+			name,
+			path: "a.ts",
+			line: 1,
+			bodyTree: eq(member("status"), str(lit)),
+		});
 
 		const clusters = collectTrashClusters([guard("isRemoved", "x"), guard("isAnnotated", "y")]);
 
@@ -265,8 +306,20 @@ describe("matchAppPairs — §6 one-trash rule", () => {
 	it("drops a pair where exactly one side is trash (not a partial duplicate)", () => {
 		const { matchAppPairs } = main;
 		const config = buildConfig();
-		const guard = { name: "isRemoved", path: "a.ts", line: 1, params: [{ name: "set" }], bodyTree: eq(member("status"), str("entered-in-error")) };
-		const real = { name: "summarizeAllergies", path: "b.ts", line: 1, params: [{ name: "items" }], bodyTree: { kind: "for-of", label: "for-of", children: [] } };
+		const guard = {
+			name: "isRemoved",
+			path: "a.ts",
+			line: 1,
+			params: [{ name: "set" }],
+			bodyTree: eq(member("status"), str("entered-in-error")),
+		};
+		const real = {
+			name: "summarizeAllergies",
+			path: "b.ts",
+			line: 1,
+			params: [{ name: "items" }],
+			bodyTree: { kind: "for-of", label: "for-of", children: [] },
+		};
 
 		// Exactly one side is trash → the pair is dropped before any matching.
 		expect(matchAppPairs([guard, real], config, new Set([guard]))).toHaveLength(0);
@@ -274,6 +327,9 @@ describe("matchAppPairs — §6 one-trash rule", () => {
 });
 
 describe("buildUtilsReport — Trash category (integration)", () => {
+	// Full-report integration runs: the whole fixture corpus is parsed through
+	// the O(n²) pipeline and under CPU load takes >15s (observed 19-22s), so the
+	// explicit per-test timeout is 60s.
 	it("routes the status-guard cluster to trashClusters, not appClusters", async () => {
 		const comp = await run();
 
@@ -293,17 +349,18 @@ describe("buildUtilsReport — Trash category (integration)", () => {
 		expect(inTrash.has("isCorrected")).toBe(true);
 		expect(inTrash.has("isAmended")).toBe(true);
 		expect(inTrash.has("vitalType")).toBe(false);
-	}, 15000);
+	}, 60000);
 
 	it("keeps the real cross-file twin in appClusters", async () => {
 		const comp = await run();
-		const cluster = (comp.appClusters || []).find((c: any) =>
-			c.members.some((m: any) => m.name === "summarizeAllergies") &&
-			c.members.some((m: any) => m.name === "summarizeReviews"),
+		const cluster = (comp.appClusters || []).find(
+			(c: any) =>
+				c.members.some((m: any) => m.name === "summarizeAllergies") &&
+				c.members.some((m: any) => m.name === "summarizeReviews"),
 		);
 
 		expect(cluster).toBeTruthy();
-	}, 15000);
+	}, 60000);
 
 	it("does NOT route an ANONYMOUS valueless callback to Trash, but the matcher still clusters it as a copy", async () => {
 		// anonCallbacks.ts holds two functions whose anonymous `.some()` callback
@@ -321,5 +378,5 @@ describe("buildUtilsReport — Trash category (integration)", () => {
 			return anons.length >= 2;
 		});
 		expect(anonCopy).toBeTruthy();
-	}, 15000);
+	}, 60000);
 });

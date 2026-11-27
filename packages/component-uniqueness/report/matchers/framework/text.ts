@@ -12,7 +12,8 @@ const text = (model) => {
 	const lines = [head];
 	if (shared.length > 0) lines.push(`shared  ${shared.join(", ")}`);
 	const withProps = model.rows.filter((r) => r.shared && (r.sharedProps ?? []).length > 0);
-	if (withProps.length > 0) lines.push(`passed props  ${withProps.map((r) => `${r.name}: ${r.sharedProps.join(", ")}`).join("  ·  ")}`);
+	if (withProps.length > 0)
+		lines.push(`passed props  ${withProps.map((r) => `${r.name}: ${r.sharedProps.join(", ")}`).join("  ·  ")}`);
 	const onlyA = model.rows.filter((r) => r.left && !r.right).map((r) => r.name);
 	const onlyB = model.rows.filter((r) => r.right && !r.left).map((r) => r.name);
 	if (onlyA.length > 0) lines.push(`only local  ${onlyA.join(", ")}`);

@@ -18,8 +18,17 @@
 //                 relations those actions form are produced in entities/kinds.js.
 
 import { Node, type SourceFile } from "ts-morph";
-import { SK, isFunctionNode, isClassNode, linesOf, isExported, isMutable, fileDescendants } from "./tree";
-import { createTsProject, loadSourceFile, importNameModules, collectFileFacts, repoRelative } from "./file";
+import {
+	SK,
+	isFunctionNode,
+	isClassNode,
+	linesOf,
+	isExported,
+	isMutable,
+	fileDescendants,
+	releaseTree,
+} from "./tree";
+import { createTsProject, loadSourceFile, importNameModules, collectFileFacts, releaseFileFacts, repoRelative } from "./file";
 import { callsFact } from "./calls";
 import { returnsFact, parametersFact, nameOf, nearestFunction } from "./functions";
 import { branchesFact } from "./branches";
@@ -30,10 +39,12 @@ import { typeFact, isTypeNode } from "./types";
 import { enumFact, isEnumNode } from "./enums";
 import { kindOf } from "./kind";
 import { usageFact } from "./usage";
-import { commentsOf } from "./comments";
+import { usageFromIndex } from "../../usage-index";
+import { usageMode } from "../../usage-mode";
+import { commentsOf, releaseComments } from "./comments";
 import type { LooseNode } from "./loose";
-import type { Candidate } from "../facts";
-import type { FacetContext } from "../../frameworks/facet";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
+import type { FacetContext } from "@md-code/follow-architecture/frameworks/facet.js";
 
 type ImportMap = ReadonlyMap<string, string>;
 
@@ -45,8 +56,26 @@ type CandidateCtx = Required<Pick<FacetContext, "sf" | "rel" | "repoRoot">> & { 
 // ts-morph beyond the tree: who USES the name, and who implements the shape.
 // Asked only for published names — a local binding's reach is its own file. The
 // paths a use lives in are repo-relative, so a rule can ask WHERE it is used.
-const usageOf = (node: LooseNode, sf: SourceFile, repoRoot: string, usage: boolean): { references: Candidate["references"]; implementations: Candidate["implementations"] } =>
-	usage ? usageFact(node, sf, { exported: isExported(node), relOf: (p) => repoRelative(p, repoRoot) ?? p }) : { references: null, implementations: null };
+const usageOf = (
+	node: LooseNode,
+	sf: SourceFile,
+	repoRoot: string,
+	usage: boolean,
+	name: string | null = null,
+): { references: Candidate["references"]; implementations: Candidate["implementations"] } => {
+	if (!usage) return { references: null, implementations: null };
+	// The cheap source counts occurrences of the NAME in the repo's text; the exact
+	// one asks the checker. Both answer only for a published name.
+	if (usageMode() === "index") {
+		const rel = repoRelative(sf.getFilePath(), repoRoot) ?? sf.getBaseName();
+
+		const declared = name ?? nameOf(node);
+
+		return { references: usageFromIndex(declared, rel, isExported(node), node.getKindName()), implementations: null };
+	}
+
+	return usageFact(node, sf, { exported: isExported(node), relOf: (p) => repoRelative(p, repoRoot) ?? p });
+};
 
 // The name a candidate carries: a function-like node answers its own (an arrow
 // takes its binding's name); anything else is its declaration's name.
@@ -97,9 +126,12 @@ const collectCandidateFacts = (node: LooseNode, { sf, importMap, rel, repoRoot, 
 // publishes a value with no binding of its own (`export default { … }`;
 // `export default name` publishes an EXISTING piece, already a candidate).
 const isCandidateNode = (n: Node): boolean => {
-	if (n.getKind() === SK.ExportAssignment) return Node.isExportAssignment(n) && n.getExpression()?.getKind() !== SK.Identifier;
+	if (n.getKind() === SK.ExportAssignment)
+		return Node.isExportAssignment(n) && n.getExpression()?.getKind() !== SK.Identifier;
 
-	return isFunctionNode(n) || n.getKind() === SK.VariableDeclaration || isTypeNode(n) || isClassNode(n) || isEnumNode(n);
+	return (
+		isFunctionNode(n) || n.getKind() === SK.VariableDeclaration || isTypeNode(n) || isClassNode(n) || isEnumNode(n)
+	);
 };
 
 // One declaration's facts: a class/type/enum adds only what its syntax has;
@@ -129,6 +161,10 @@ const declarationCandidate = (n: Node, ctx: CandidateCtx): Candidate => {
 		// An export assignment has no name node; the file's default export is
 		// what a reader (and an import map) calls it.
 		if (n.getKind() === SK.ExportAssignment && !base.name) base.name = "default";
+		// Where the node sits: a record carries no syntax, so the pair `at`/`len`
+		// is how the checks find this declaration again on the whole-repo project.
+		base.at = n.getStart();
+		base.len = n.getWidth();
 		BASE_CANDIDATE.set(n, base);
 	}
 	// A fresh top-level object per call: the pipeline and the facets attach fields
@@ -136,7 +172,10 @@ const declarationCandidate = (n: Node, ctx: CandidateCtx): Candidate => {
 	// two consumers must never share the mutable shell — only its facts are one.
 	if (!ctx.usage) return { ...base };
 
-	return { ...base, ...usageOf(n, ctx.sf, ctx.repoRoot, true) };
+	// The name the record already carries is the one the checker keys a reference by
+	// and the one the occurrence index counts — not `nameOf`, which answers for
+	// function-like pieces only.
+	return { ...base, ...usageOf(n, ctx.sf, ctx.repoRoot, true, base.name) };
 };
 
 // Every classification candidate in the file (function-like nodes, variable
@@ -148,7 +187,9 @@ const declarationCandidate = (n: Node, ctx: CandidateCtx): Candidate => {
 // may sit outside an action. Those are the same questions `location`, `lines`
 // and `kind` already answer for code, so nothing new is invented for it: it is
 // collected as a candidate and the YAML gives it an entity like anything else.
-const collectCandidates = (...args: [sf: SourceFile, importMap: ImportMap, rel: string | null, repoRoot: string, opts?: { usage?: boolean }]): Candidate[] => {
+const collectCandidates = (
+	...args: [sf: SourceFile, importMap: ImportMap, rel: string | null, repoRoot: string, opts?: { usage?: boolean }]
+): Candidate[] => {
 	const [sf, importMap, rel, repoRoot, opts] = args;
 	const ctx: CandidateCtx = { sf, importMap, rel, repoRoot, usage: opts?.usage !== false };
 	const declarations = fileDescendants(sf)
@@ -160,4 +201,14 @@ const collectCandidates = (...args: [sf: SourceFile, importMap: ImportMap, rel: 
 	return [...declarations, ...comments].sort((a, b) => (a.lines?.[0] ?? 0) - (b.lines?.[0] ?? 0));
 };
 
-export { createTsProject, loadSourceFile, importNameModules, collectFileFacts, collectCandidates };
+// Give back everything this layer memoised for ONE file: the descendant list, the
+// node-keyed memos under it (line, text, depth), the base candidate of every
+// declaration, and the cached comment/fact lists. The facts a caller already got
+// are plain data and stay valid.
+const releaseFile = (sf: SourceFile): void => {
+	for (const node of releaseTree(sf)) BASE_CANDIDATE.delete(node);
+	releaseComments(sf);
+	releaseFileFacts(sf);
+};
+
+export { createTsProject, loadSourceFile, importNameModules, collectFileFacts, collectCandidates, releaseFile };

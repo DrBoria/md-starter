@@ -19,7 +19,8 @@ import styled from "styled-components";
 // caller passes `$accent` (used to mark the finding under inspection).
 export const Panel = styled.section<{ $accent?: string }>`
 	background: ${(p) => p.theme.colors.section};
-	border: ${(p) => p.theme.border.size} solid ${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted};
+	border: ${(p) => p.theme.border.size} solid
+		${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted};
 	border-radius: ${(p) => p.theme.border.radius};
 	padding: ${(p) => p.theme.offsets.section};
 	min-width: 0;
@@ -78,8 +79,10 @@ export const BadgeBox = styled.span<{ $color?: string; $nowrap?: boolean }>`
 	white-space: ${(p) => (p.$nowrap ? "nowrap" : "normal")};
 	max-width: 100%;
 	color: ${(p) => p.$color ?? p.theme.colors.status?.dim?.content ?? p.theme.colors.sectionContent};
-	background: ${(p) => (p.$color ? `${p.$color}1f` : `${p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted}88`)};
-	border: ${(p) => p.theme.border.size} solid ${(p) => (p.$color ? `${p.$color}55` : p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted)};
+	background: ${(p) =>
+		p.$color ? `${p.$color}1f` : `${p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted}88`};
+	border: ${(p) => p.theme.border.size} solid
+		${(p) => (p.$color ? `${p.$color}55` : (p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted))};
 `;
 
 // The filter input: full width, overlay fill, and the focus ring read from the
@@ -87,14 +90,21 @@ export const BadgeBox = styled.span<{ $color?: string; $nowrap?: boolean }>`
 export const SearchInput = styled.input`
 	width: 100%;
 	background: ${(p) => p.theme.colors.overlay};
-	border: ${(p) => p.theme.border.size} solid ${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted};
+	border: ${(p) => p.theme.border.size} solid
+		${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted};
 	border-radius: ${(p) => p.theme.border.radius};
 	color: ${(p) => p.theme.colors.sectionContent};
 	padding: 8px 11px;
 	font-size: 13px;
 	outline: none;
-	&:focus { border-color: ${(p) => p.theme.colors.highlighted}; }
-	&::placeholder { color: ${(p) => p.theme.colors.status?.faint?.content ?? p.theme.colors.sectionContent}; }
+
+	&:focus {
+		border-color: ${(p) => p.theme.colors.highlighted};
+	}
+
+	&::placeholder {
+		color: ${(p) => p.theme.colors.status?.faint?.content ?? p.theme.colors.sectionContent};
+	}
 `;
 
 // The stat strip: as many equal cells as fit, so the summary reflows on narrow
@@ -108,7 +118,8 @@ export const StatGrid = styled.div`
 // One stat cell: an overlay tile so a number reads as its own surface.
 export const StatCell = styled.div`
 	background: ${(p) => p.theme.colors.overlay};
-	border: ${(p) => p.theme.border.size} solid ${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted};
+	border: ${(p) => p.theme.border.size} solid
+		${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted};
 	border-radius: ${(p) => p.theme.border.radius};
 	padding: 10px 12px;
 `;
@@ -134,7 +145,8 @@ export const Row = styled.div`
 // 28px vertical breathing room is `section + betweenElements`; the horizontal is
 // one `elementContent`.
 export const EmptyBox = styled.div`
-	padding: calc(${(p) => p.theme.offsets.section} + ${(p) => p.theme.offsets.betweenElements}) ${(p) => p.theme.offsets.elementContent};
+	padding: calc(${(p) => p.theme.offsets.section} + ${(p) => p.theme.offsets.betweenElements})
+		${(p) => p.theme.offsets.elementContent};
 	text-align: center;
 	color: ${(p) => p.theme.colors.status?.faint?.content ?? p.theme.colors.sectionContent};
 	font-size: 13px;

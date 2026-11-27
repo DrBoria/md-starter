@@ -82,7 +82,11 @@ const WORD_TOKEN = /[A-Za-z0-9_$]+/g;
  * the extreme case.
  */
 const stringSimilarity = (left: unknown, right: unknown): number => {
-	const normalize = (value: unknown): string => String(value ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+	const normalize = (value: unknown): string =>
+		String(value ?? "")
+			.replace(/\s+/g, " ")
+			.trim()
+			.toLowerCase();
 	const a = normalize(left);
 	const b = normalize(right);
 	if (a === b) return 1;

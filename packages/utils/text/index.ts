@@ -1,7 +1,11 @@
-export { lowerCaseFirstLetter } from './lowerCaseFirstLetter.js';
-export { toKebabCase } from './toKebabCase.js';
-export { toPlural } from './toPlural.js';
-export { toReadablePascalCase } from './toReadablePascalCase.js';
-export { transformPathToReadableFormat } from './transformPathToReadableFormat.js';
-export { upperCaseFirstLetter } from './upperCaseFirstLetter.js';
-export { transformToReadableFormat } from './transformToReadableFormat.js';
+// Working with written text: letter case, plurals, word breaks.
+
+export { lowerCaseFirstLetter } from "./lowerCaseFirstLetter.js";
+export { offsetAfterKey } from "./offsetAfterKey.js";
+export { splitWords } from "./splitWords.js";
+export type { WordsRule } from "./splitWords.js";
+export { titleCase } from "./titleCase.js";
+export { toKebabCase } from "./toKebabCase.js";
+export { toPlural } from "./toPlural.js";
+export { toReadablePascalCase } from "./toReadablePascalCase.js";
+export { upperCaseFirstLetter } from "./upperCaseFirstLetter.js";

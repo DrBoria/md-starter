@@ -1,135 +1,137 @@
 {
-  "name": "@md-code/sections",
-  "version": "0.0.1",
-  "private": false,
-  "type": "module",
-  "files": [
-    "dist",
-    "README.md",
-    "CHANGELOG.md"
-  ],
-  "sideEffects": false,
-  "exports": {
-    "./not-found-section": {
-      "types": "./dist/types/default/feedback/NotFoundSection/index.d.ts",
-      "import": "./dist/not-found-section.js",
-      "default": "./dist/not-found-section.js"
-    },
-    "./hamburger-menu": {
-      "types": "./dist/types/default/navigation/HamburgerMenu/index.d.ts",
-      "import": "./dist/hamburger-menu.js",
-      "default": "./dist/hamburger-menu.js"
-    },
-    "./code-diff": {
-      "types": "./dist/types/default/data-display/CodeDiff/index.d.ts",
-      "import": "./dist/code-diff.js",
-      "default": "./dist/code-diff.js"
-    },
-    "./code-diff/board": {
-      "types": "./dist/types/default/data-display/CodeDiff/board/index.d.ts",
-      "import": "./dist/code-diff-board.js",
-      "default": "./dist/code-diff-board.js"
-    },
-    "./code-diff/model": {
-      "types": "./dist/types/default/data-display/CodeDiff/model/index.d.ts",
-      "import": "./dist/code-diff-model.js",
-      "default": "./dist/code-diff-model.js"
-    },
-    "./code-diff/interface": {
-      "types": "./dist/types/default/data-display/CodeDiff/interface/index.d.ts",
-      "import": "./dist/code-diff-interface.js",
-      "default": "./dist/code-diff-interface.js"
-    },
-    "./connections-graph": {
-      "types": "./dist/types/default/data-display/ConnectionsGraph/index.d.ts",
-      "import": "./dist/connections-graph.js",
-      "default": "./dist/connections-graph.js"
-    },
-    "./connections-graph/model": {
-      "types": "./dist/types/default/data-display/ConnectionsGraph/model/index.d.ts",
-      "import": "./dist/connections-graph-model.js",
-      "default": "./dist/connections-graph-model.js"
-    },
-    "./folder-structure": {
-      "types": "./dist/types/default/data-display/FolderStructure/index.d.ts",
-      "import": "./dist/folder-structure.js",
-      "default": "./dist/folder-structure.js"
-    }
-  },
-  "typesVersions": {
-    "*": {
-      "not-found-section": [
-        "./dist/types/default/feedback/NotFoundSection/index.d.ts"
-      ],
-      "hamburger-menu": [
-        "./dist/types/default/navigation/HamburgerMenu/index.d.ts"
-      ],
-      "code-diff": [
-        "./dist/types/default/data-display/CodeDiff/index.d.ts"
-      ],
-      "code-diff/board": [
-        "./dist/types/default/data-display/CodeDiff/board/index.d.ts"
-      ],
-      "code-diff/model": [
-        "./dist/types/default/data-display/CodeDiff/model/index.d.ts"
-      ],
-      "code-diff/interface": [
-        "./dist/types/default/data-display/CodeDiff/interface/index.d.ts"
-      ],
-      "connections-graph": [
-        "./dist/types/default/data-display/ConnectionsGraph/index.d.ts"
-      ],
-      "connections-graph/model": [
-        "./dist/types/default/data-display/ConnectionsGraph/model/index.d.ts"
-      ],
-      "folder-structure": [
-        "./dist/types/default/data-display/FolderStructure/index.d.ts"
-      ]
-    }
-  },
-  "description": "",
-  "scripts": {
-    "test": "vitest run",
-    "lint": "eslint . && stylelint '**/*.{css,ts,tsx}' && tsc --noEmit",
-    "lint:fix": "eslint . --fix && stylelint '**/*.{css,ts,tsx}' --fix",
-    "build": "vite build && tsc -p tsconfig.build.json"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "@md-code/components": "^0.0.1"
-  },
-  "devDependencies": {
-    "@eslint/eslintrc": "^3.3.0",
-    "@eslint/js": "^9.9.1",
-    "@md-code/components": "workspace:*",
-    "@md/eslint": "workspace:*",
-    "@md/styles": "workspace:*",
-    "@md/tsconfig": "workspace:*",
-    "@md/types": "workspace:*",
-    "@testing-library/react": "^16.3.3",
-    "@types/node": "22.13.10",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@typescript-eslint/eslint-plugin": "^7.18.0",
-    "@typescript-eslint/parser": "^7.18.0",
-    "eslint": "^9.9.1",
-    "eslint-plugin-import": "^2.30.0",
-    "eslint-plugin-jsx-a11y": "^6.0.0",
-    "eslint-plugin-react": "^7.0.0",
-    "eslint-plugin-react-hooks": "^4.0.0",
-    "prettier": "^3.3.3",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "styled-components": "^6.6.0",
-    "typescript": "^5.5.4",
-    "vite": "^8.3.8",
-    "vitest": "^4.1.0"
-  },
-  "peerDependencies": {
-    "react": ">=18 <20",
-    "react-dom": ">=18 <20",
-    "styled-components": ">=6 <7"
-  }
+	"name": "@md-code/sections",
+	"version": "0.0.1",
+	"private": false,
+	"type": "module",
+	"files": [
+		"dist",
+		"README.md",
+		"CHANGELOG.md"
+	],
+	"sideEffects": false,
+	"exports": {
+		"./not-found-section": {
+			"types": "./dist/types/default/feedback/NotFoundSection/index.d.ts",
+			"import": "./dist/not-found-section.js",
+			"default": "./dist/not-found-section.js"
+		},
+		"./hamburger-menu": {
+			"types": "./dist/types/default/navigation/HamburgerMenu/index.d.ts",
+			"import": "./dist/hamburger-menu.js",
+			"default": "./dist/hamburger-menu.js"
+		},
+		"./code-diff": {
+			"types": "./dist/types/default/data-display/CodeDiff/index.d.ts",
+			"import": "./dist/code-diff.js",
+			"default": "./dist/code-diff.js"
+		},
+		"./code-diff/board": {
+			"types": "./dist/types/default/data-display/CodeDiff/board/index.d.ts",
+			"import": "./dist/code-diff-board.js",
+			"default": "./dist/code-diff-board.js"
+		},
+		"./code-diff/model": {
+			"types": "./dist/types/default/data-display/CodeDiff/model/index.d.ts",
+			"import": "./dist/code-diff-model.js",
+			"default": "./dist/code-diff-model.js"
+		},
+		"./code-diff/interface": {
+			"types": "./dist/types/default/data-display/CodeDiff/interface/index.d.ts",
+			"import": "./dist/code-diff-interface.js",
+			"default": "./dist/code-diff-interface.js"
+		},
+		"./connections-graph": {
+			"types": "./dist/types/default/data-display/ConnectionsGraph/index.d.ts",
+			"import": "./dist/connections-graph.js",
+			"default": "./dist/connections-graph.js"
+		},
+		"./connections-graph/model": {
+			"types": "./dist/types/default/data-display/ConnectionsGraph/model/index.d.ts",
+			"import": "./dist/connections-graph-model.js",
+			"default": "./dist/connections-graph-model.js"
+		},
+		"./folder-structure": {
+			"types": "./dist/types/default/data-display/FolderStructure/index.d.ts",
+			"import": "./dist/folder-structure.js",
+			"default": "./dist/folder-structure.js"
+		}
+	},
+	"typesVersions": {
+		"*": {
+			"not-found-section": [
+				"./dist/types/default/feedback/NotFoundSection/index.d.ts"
+			],
+			"hamburger-menu": [
+				"./dist/types/default/navigation/HamburgerMenu/index.d.ts"
+			],
+			"code-diff": [
+				"./dist/types/default/data-display/CodeDiff/index.d.ts"
+			],
+			"code-diff/board": [
+				"./dist/types/default/data-display/CodeDiff/board/index.d.ts"
+			],
+			"code-diff/model": [
+				"./dist/types/default/data-display/CodeDiff/model/index.d.ts"
+			],
+			"code-diff/interface": [
+				"./dist/types/default/data-display/CodeDiff/interface/index.d.ts"
+			],
+			"connections-graph": [
+				"./dist/types/default/data-display/ConnectionsGraph/index.d.ts"
+			],
+			"connections-graph/model": [
+				"./dist/types/default/data-display/ConnectionsGraph/model/index.d.ts"
+			],
+			"folder-structure": [
+				"./dist/types/default/data-display/FolderStructure/index.d.ts"
+			]
+		}
+	},
+	"description": "",
+	"scripts": {
+		"typecheck": "tsc -p tsconfig.json --noEmit",
+		"format": "prettier --write \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
+		"format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
+		"test": "vitest run",
+		"lint": "eslint . && stylelint '**/*.{css,ts,tsx}' && tsc --noEmit",
+		"lint:fix": "eslint . --fix && stylelint '**/*.{css,ts,tsx}' --fix",
+		"build": "vite build && tsc -p tsconfig.build.json"
+	},
+	"keywords": [],
+	"author": "",
+	"license": "ISC",
+	"dependencies": {
+		"@md-code/components": "workspace:*"
+	},
+	"devDependencies": {
+		"@eslint/eslintrc": "^3.3.0",
+		"@eslint/js": "^9.9.1",
+		"@md-code/components": "workspace:*",
+		"@md/styles": "workspace:*",
+		"@md/tsconfig": "workspace:*",
+		"@md/types": "workspace:*",
+		"@testing-library/react": "^16.3.3",
+		"@types/node": "22.13.10",
+		"@types/react": "^19.3.0",
+		"@types/react-dom": "^19.3.0",
+		"@typescript-eslint/eslint-plugin": "^7.18.0",
+		"@typescript-eslint/parser": "^7.18.0",
+		"eslint": "^9.9.1",
+		"eslint-plugin-import": "^2.30.0",
+		"eslint-plugin-jsx-a11y": "^6.0.0",
+		"eslint-plugin-react": "^7.0.0",
+		"eslint-plugin-react-hooks": "^4.0.0",
+		"prettier": "^3.3.3",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"styled-components": "^6.6.0",
+		"typescript": "^5.5.4",
+		"vite": "^8.3.8",
+		"vitest": "^4.1.0"
+	},
+	"peerDependencies": {
+		"react": ">=18 <20",
+		"react-dom": ">=18 <20",
+		"styled-components": ">=6 <7"
+	}
 }

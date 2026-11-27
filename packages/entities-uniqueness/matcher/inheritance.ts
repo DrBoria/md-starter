@@ -70,4 +70,4 @@ const score = (a, b, opts: any = {}) => {
 	};
 };
 
-export {  score, aliasFact  };
+export { score, aliasFact };

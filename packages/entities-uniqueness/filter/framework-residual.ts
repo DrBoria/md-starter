@@ -8,7 +8,7 @@
 // a 2-property zod schema paired with another 2-property zod schema is dropped
 // while a 10-property pair is kept.
 
-import { DEFAULT_TUNING } from "../tuning";
+import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning.js";
 
 const meat = (e) => (e.properties?.length || 0) + (e.methods?.length || 0);
 
@@ -22,7 +22,8 @@ const makeTest = (tuning) => {
 		const b = match.b;
 		if (!a || !b) return null;
 		if (!a.framework || a.framework !== b.framework) return null;
-		if (meat(a) + meat(b) < minMeat) return `framework-residual: ${a.framework} entities with ${meat(a) + meat(b)} members`;
+		if (meat(a) + meat(b) < minMeat)
+			return `framework-residual: ${a.framework} entities with ${meat(a) + meat(b)} members`;
 
 		return null;
 	};

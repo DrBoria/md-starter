@@ -1,28 +1,24 @@
 {
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "noEmit": false,
-    "emitDeclarationOnly": true,
-    "declaration": true,
-    "outDir": "./dist/types",
-    "rootDir": "."
-  },
-  "include": [
-    "atoms/**/*.ts",
-    "atoms/**/*.tsx",
-    "molecules/**/*.ts",
-    "molecules/**/*.tsx",
-    "shared/**/*.ts",
-    "shared/**/*.tsx",
-    "textures/**/*.ts",
-    "textures/**/*.tsx",
-    "global.d.ts",
-    "styled.d.ts",
-    "images.d.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "vite.config.ts"
-  ]
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"noEmit": false,
+		"emitDeclarationOnly": true,
+		"declaration": true,
+		"outDir": "./dist/types",
+		"rootDir": "."
+	},
+	"include": [
+		"atoms/**/*.ts",
+		"atoms/**/*.tsx",
+		"molecules/**/*.ts",
+		"molecules/**/*.tsx",
+		"shared/**/*.ts",
+		"shared/**/*.tsx",
+		"textures/**/*.ts",
+		"textures/**/*.tsx",
+		"global.d.ts",
+		"styled.d.ts",
+		"images.d.ts"
+	],
+	"exclude": ["node_modules", "dist", "vite.config.ts"]
 }

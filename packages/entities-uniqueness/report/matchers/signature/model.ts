@@ -7,10 +7,10 @@
 // separate Name group). One row per corresponding method, `same` when the
 // canonical shape key matches.
 
-import { score, sigKey, shapesAgree, signatureFacts } from "../../../matcher/signature";
-import { correspondMethods } from "../../../matcher/method-pairs";
-import { score as nameScore, tokenize } from "../../../matcher/name";
-import { ignoredOf } from "../effective";
+import { score, sigKey, shapesAgree, signatureFacts } from "@md-code/entities-uniqueness/matcher/signature.js";
+import { correspondMethods } from "@md-code/entities-uniqueness/matcher/method-pairs.js";
+import { score as nameScore, tokenize } from "@md-code/entities-uniqueness/matcher/name.js";
+import { ignoredOf } from "@md-code/entities-uniqueness/report/matchers/effective.js";
 
 const byName = (methods, ignored: Set<string>) => {
 	const map = new Map();
@@ -38,8 +38,20 @@ const build = (left, right, opts = {}) => {
 
 		return {
 			name: p.left,
-			left: { key: ka, params: a.params ?? [], paramTypes: a.paramTypes ?? [], returnType: a.returnType ?? "", ...(a.line ? { line: a.line } : {}) },
-			right: { key: kb, params: b.params ?? [], paramTypes: b.paramTypes ?? [], returnType: b.returnType ?? "", ...(b.line ? { line: b.line } : {}) },
+			left: {
+				key: ka,
+				params: a.params ?? [],
+				paramTypes: a.paramTypes ?? [],
+				returnType: a.returnType ?? "",
+				...(a.line ? { line: a.line } : {}),
+			},
+			right: {
+				key: kb,
+				params: b.params ?? [],
+				paramTypes: b.paramTypes ?? [],
+				returnType: b.returnType ?? "",
+				...(b.line ? { line: b.line } : {}),
+			},
 			// Per-parameter-position agreement + the return verdict, one fact each.
 			paramFacts: facts.params,
 			returnSame: facts.returnType.same,
@@ -75,4 +87,4 @@ const build = (left, right, opts = {}) => {
 	};
 };
 
-export {  build  };
+export { build };

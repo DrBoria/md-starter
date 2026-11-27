@@ -1,7 +1,7 @@
 // Slug → the path a reader recognises. The node list is the overview's own
 // summaries (folder boxes or entity boxes — both carry slug/name/paths).
-import type { NodeSummary } from "../../../../entities/overview/summaries";
-import type { EntityNode } from "../../../../entities/overview/graph";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import type { EntityNode } from "@md-code/follow-architecture/entities/overview/graph.js";
 
 type Named = Pick<NodeSummary, "slug" | "name" | "paths"> | EntityNode;
 
@@ -16,7 +16,11 @@ export const words = (text: string | null | undefined): string =>
 		.replace(/([a-z0-9])([A-Z])/g, "$1 $2")
 		.toLowerCase();
 
-export const listOf = (nodes: readonly Named[] | null | undefined, slugs: readonly string[] | null | undefined, limit = 3): string => {
+export const listOf = (
+	nodes: readonly Named[] | null | undefined,
+	slugs: readonly string[] | null | undefined,
+	limit = 3,
+): string => {
 	const names = (slugs ?? []).map((s) => nameOf(nodes, s));
 	if (names.length <= limit) return names.join(", ");
 	return `${names.slice(0, limit).join(", ")} +${names.length - limit}`;

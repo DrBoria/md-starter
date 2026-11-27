@@ -1,33 +1,8 @@
 "use strict";
 
-import * as fs from "node:fs";
 import * as path from "node:path";
-import { DEFAULT_EXTS, DEFAULT_IGNORE_DIRS } from "./config";
-
-const walk = (dir, exts = DEFAULT_EXTS, ignoreDirs = DEFAULT_IGNORE_DIRS) => {
-	const extSet = new Set(exts);
-	const ignoreSet = new Set(ignoreDirs);
-	const out = [];
-	const visit = (d) => {
-		let list;
-		try {
-			list = fs.readdirSync(d, { withFileTypes: true });
-		} catch {
-			return;
-		}
-		for (const entry of list) {
-			if (entry.name.startsWith(".") || ignoreSet.has(entry.name)) continue;
-			const full = path.join(d, entry.name);
-			if (entry.isDirectory()) {
-				visit(full);
-			} else if ([...extSet].some((e) => entry.name.endsWith(e))) {
-				out.push(full);
-			}
-		}
-	};
-	visit(dir);
-	return out;
-};
+import { walk } from "@md-code/utils/node/files";
+import { writeJson as writeEnvelope } from "@md-code/utils/node/json";
 
 // Strip the heavy, non-serializable internals before a candidate is written to
 // the catalog or compared for freshness. bodyTree is kept: it is plain and
@@ -48,13 +23,18 @@ const dedupeAndSort = (records) => {
 		seen.add(key);
 		out.push(r);
 	}
-	out.sort((a, b) => (a.path !== b.path ? a.path.localeCompare(b.path) : a.line !== b.line ? a.line - b.line : a.name.localeCompare(b.name)));
+	out.sort((a, b) =>
+		a.path !== b.path
+			? a.path.localeCompare(b.path)
+			: a.line !== b.line
+				? a.line - b.line
+				: a.name.localeCompare(b.name),
+	);
 	return out;
 };
 
 const writeCatalog = (outPath, records) => {
-	fs.mkdirSync(path.dirname(outPath), { recursive: true });
-	fs.writeFileSync(outPath, JSON.stringify({ generatedAt: new Date().toISOString(), utils: records }, null, 2) + "\n", "utf8");
+	writeEnvelope(outPath, { generatedAt: new Date().toISOString(), utils: records });
 };
 
-export {  walk, slimRecord, dedupeAndSort, writeCatalog  };
+export { walk, slimRecord, dedupeAndSort, writeCatalog, writeEnvelope };

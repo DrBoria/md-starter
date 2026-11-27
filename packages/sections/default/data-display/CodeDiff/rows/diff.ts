@@ -7,8 +7,8 @@
  */
 import { lcsOps } from "./lcs.js";
 import type { Op } from "./lcs.js";
-import { DIFF, ROW, WORD_TOKEN_RE } from "../constants.js";
-import type { RowType } from "../constants.js";
+import { DIFF, ROW, WORD_TOKEN_RE } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
+import type { RowType } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
 
 // The row vocabulary and the diff limits have ONE home (`../constants.ts`); they
 // are re-exported so this module's own importers keep reading them from here.
@@ -63,9 +63,16 @@ const applyWordOp = (op: Op, { a, b, first, second }: WordDiff): void => {
 };
 
 /** Over the token budget the whole line is one changed run on each side. */
-const wholeRuns = (first: string, second: string): readonly [readonly Word[], readonly Word[]] => [[{ text: String(first ?? ""), changed: true }], [{ text: String(second ?? ""), changed: true }]];
+const wholeRuns = (first: string, second: string): readonly [readonly Word[], readonly Word[]] => [
+	[{ text: String(first ?? ""), changed: true }],
+	[{ text: String(second ?? ""), changed: true }],
+];
 
-export const diffWords = (first: string, second: string, maxWordTokens: number = DIFF.MaxWordTokens): readonly [readonly Word[], readonly Word[]] => {
+export const diffWords = (
+	first: string,
+	second: string,
+	maxWordTokens: number = DIFF.MaxWordTokens,
+): readonly [readonly Word[], readonly Word[]] => {
 	const a = splitTokens(first);
 	const b = splitTokens(second);
 	if (Math.max(a.length, b.length) > maxWordTokens) return wholeRuns(first, second);
@@ -100,7 +107,14 @@ interface RowSource {
 }
 
 const equalRow = (op: Op, src: RowSource): LineRow =>
-	buildRow(ROW.Equal, [cellOf((op.a ?? 0) + src.startA, src.a[op.a ?? 0] ?? ""), cellOf((op.b ?? 0) + src.startB, src.b[op.b ?? 0] ?? "")], src.maxWordTokens);
+	buildRow(
+		ROW.Equal,
+		[
+			cellOf((op.a ?? 0) + src.startA, src.a[op.a ?? 0] ?? ""),
+			cellOf((op.b ?? 0) + src.startB, src.b[op.b ?? 0] ?? ""),
+		],
+		src.maxWordTokens,
+	);
 
 /** Paired remove+add rows are changes. */
 const changedRows = (removes: readonly Op[], adds: readonly Op[], src: RowSource): LineRow[] => {
@@ -108,7 +122,13 @@ const changedRows = (removes: readonly Op[], adds: readonly Op[], src: RowSource
 	for (let n = 0; n < Math.min(removes.length, adds.length); n += 1) {
 		const ra = removes[n]?.a ?? 0;
 		const ab = adds[n]?.b ?? 0;
-		rows.push(buildRow(ROW.Change, [cellOf(ra + src.startA, src.a[ra] ?? ""), cellOf(ab + src.startB, src.b[ab] ?? "")], src.maxWordTokens));
+		rows.push(
+			buildRow(
+				ROW.Change,
+				[cellOf(ra + src.startA, src.a[ra] ?? ""), cellOf(ab + src.startB, src.b[ab] ?? "")],
+				src.maxWordTokens,
+			),
+		);
 	}
 	return rows;
 };
@@ -163,7 +183,11 @@ const toRows = (ops: readonly Op[], src: RowSource): LineRow[] => {
 /** One equal run: kept whole when short, else context + a fold + context. */
 const foldRun = (run: readonly LineRow[], context: number): LineRow[] => {
 	if (run.length <= context * 2 + 1) return [...run];
-	return [...run.slice(0, context), { type: ROW.Fold, cells: [], rows: run.slice(context, run.length - context) }, ...run.slice(run.length - context)];
+	return [
+		...run.slice(0, context),
+		{ type: ROW.Fold, cells: [], rows: run.slice(context, run.length - context) },
+		...run.slice(run.length - context),
+	];
 };
 
 const foldEqualRuns = (rows: readonly LineRow[], context: number): LineRow[] => {
@@ -190,8 +214,18 @@ const countRows = (rows: readonly LineRow[]): Record<RowType, number> => {
 	return counts;
 };
 
-export const diffLines = (first: Span, second: Span, options: DiffOptions = {}): { rows: readonly LineRow[]; counts: Record<RowType, number> } => {
-	const src: RowSource = { a: first.lines, b: second.lines, startA: first.startLine, startB: second.startLine, maxWordTokens: options.maxWordTokens ?? DIFF.MaxWordTokens };
+export const diffLines = (
+	first: Span,
+	second: Span,
+	options: DiffOptions = {},
+): { rows: readonly LineRow[]; counts: Record<RowType, number> } => {
+	const src: RowSource = {
+		a: first.lines,
+		b: second.lines,
+		startA: first.startLine,
+		startB: second.startLine,
+		maxWordTokens: options.maxWordTokens ?? DIFF.MaxWordTokens,
+	};
 	const rows = toRows(lcsOps(first.lines, second.lines), src);
 	return { rows: foldEqualRuns(rows, options.context ?? DIFF.Context), counts: countRows(rows) };
 };

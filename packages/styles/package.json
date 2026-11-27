@@ -1,91 +1,93 @@
 {
-  "name": "@md/styles",
-  "version": "0.0.0",
-  "private": false,
-  "type": "module",
-  "description": "> Here lies global definition for styles in application and ThemeProviderWrapper > All global/reusable styles should be placed in this folder.",
-  "main": "./dist/index.js",
-  "types": "./dist/types/index.d.ts",
-  "files": [
-    "dist"
-  ],
-  "sideEffects": false,
-  "exports": {
-    ".": {
-      "types": "./dist/types/index.d.ts",
-      "import": "./dist/index.js",
-      "default": "./dist/index.js"
-    },
-    "./types": {
-      "types": "./dist/types/types.d.ts",
-      "import": "./dist/types.js",
-      "default": "./dist/types.js"
-    },
-    "./themes": {
-      "types": "./dist/types/themes/index.d.ts",
-      "import": "./dist/themes.js",
-      "default": "./dist/themes.js"
-    },
-    "./themes/colors": {
-      "types": "./dist/types/themes/colors.d.ts",
-      "import": "./dist/themes/colors.js",
-      "default": "./dist/themes/colors.js"
-    },
-    "./themes/types": {
-      "types": "./dist/types/themes/types.d.ts",
-      "import": "./dist/themes/types.js",
-      "default": "./dist/themes/types.js"
-    }
-  },
-  "typesVersions": {
-    "*": {
-      "types": [
-        "./dist/types/types.d.ts"
-      ],
-      "themes": [
-        "./dist/types/themes/index.d.ts"
-      ],
-      "themes/colors": [
-        "./dist/types/themes/colors.d.ts"
-      ],
-      "themes/types": [
-        "./dist/types/themes/types.d.ts"
-      ]
-    }
-  },
-  "scripts": {
-    "test": "echo \"no tests\"",
-    "lint": "eslint . && stylelint '**/*.{css,ts,tsx}' && tsc --noEmit",
-    "lint:fix": "eslint . --fix && stylelint '**/*.{css,ts,tsx}' --fix",
-    "build": "vite build && tsc -p tsconfig.build.json"
-  },
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "styled-reset": "^4.5.2"
-  },
-  "devDependencies": {
-    "@eslint/eslintrc": "^3.3.0",
-    "@eslint/js": "^9.9.1",
-    "@md/eslint": "workspace:*",
-    "@md/tsconfig": "workspace:*",
-    "@md/types": "workspace:*",
-    "@types/node": "22.13.10",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
-    "@typescript-eslint/eslint-plugin": "^7.18.0",
-    "@typescript-eslint/parser": "^7.18.0",
-    "eslint": "^9.9.1",
-    "eslint-plugin-import": "^2.30.0",
-    "prettier": "^3.3.3",
-    "react": "^19.3.1",
-    "styled-components": "^6.6.0",
-    "stylelint": "^16.0.0",
-    "typescript": "^5.5.4",
-    "vite": "^8.3.8"
-  },
-  "peerDependencies": {
-    "react": ">=18 <20",
-    "styled-components": ">=6 <7"
-  }
+	"name": "@md/styles",
+	"version": "0.0.0",
+	"private": false,
+	"type": "module",
+	"description": "> Here lies global definition for styles in application and ThemeProviderWrapper > All global/reusable styles should be placed in this folder.",
+	"main": "./dist/index.js",
+	"types": "./dist/types/index.d.ts",
+	"files": [
+		"dist"
+	],
+	"sideEffects": false,
+	"exports": {
+		".": {
+			"types": "./dist/types/index.d.ts",
+			"import": "./dist/index.js",
+			"default": "./dist/index.js"
+		},
+		"./types": {
+			"types": "./dist/types/types.d.ts",
+			"import": "./dist/types.js",
+			"default": "./dist/types.js"
+		},
+		"./themes": {
+			"types": "./dist/types/themes/index.d.ts",
+			"import": "./dist/themes.js",
+			"default": "./dist/themes.js"
+		},
+		"./themes/colors": {
+			"types": "./dist/types/themes/colors.d.ts",
+			"import": "./dist/themes/colors.js",
+			"default": "./dist/themes/colors.js"
+		},
+		"./themes/types": {
+			"types": "./dist/types/types.d.ts",
+			"import": "./dist/types.js",
+			"default": "./dist/types.js"
+		}
+	},
+	"typesVersions": {
+		"*": {
+			"types": [
+				"./dist/types/types.d.ts"
+			],
+			"themes": [
+				"./dist/types/themes/index.d.ts"
+			],
+			"themes/colors": [
+				"./dist/types/themes/colors.d.ts"
+			],
+			"themes/types": [
+				"./dist/types/types.d.ts"
+			]
+		}
+	},
+	"scripts": {
+		"typecheck": "tsc -p tsconfig.json --noEmit",
+		"format": "prettier --write \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
+		"format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
+		"test": "echo \"no tests\"",
+		"lint": "eslint . && stylelint '**/*.{css,ts,tsx}' && tsc --noEmit",
+		"lint:fix": "eslint . --fix && stylelint '**/*.{css,ts,tsx}' --fix",
+		"build": "vite build && tsc -p tsconfig.build.json"
+	},
+	"author": "",
+	"license": "ISC",
+	"dependencies": {
+		"styled-reset": "^4.5.2"
+	},
+	"devDependencies": {
+		"@eslint/eslintrc": "^3.3.0",
+		"@eslint/js": "^9.9.1",
+		"@md/tsconfig": "workspace:*",
+		"@md/types": "workspace:*",
+		"@types/node": "22.13.10",
+		"@types/react": "^19.3.0",
+		"@types/react-dom": "^19.3.0",
+		"@typescript-eslint/eslint-plugin": "^7.18.0",
+		"@typescript-eslint/parser": "^7.18.0",
+		"eslint": "^9.9.1",
+		"eslint-plugin-import": "^2.30.0",
+		"prettier": "^3.3.3",
+		"react": "^19.3.1",
+		"styled-components": "^6.6.0",
+		"stylelint": "^16.0.0",
+		"typescript": "^5.5.4",
+		"vite": "^8.3.8"
+	},
+	"peerDependencies": {
+		"react": ">=18 <20",
+		"styled-components": ">=6 <7"
+	}
 }

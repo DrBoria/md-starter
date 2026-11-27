@@ -4,8 +4,8 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { nodePathRe } from "../../nodes/children";
-import type { Arch, ArchChild, ArchNode } from "../architecture";
+import { nodePathRe } from "@md-code/follow-architecture/nodes/children.js";
+import type { Arch, ArchChild, ArchNode } from "@md-code/follow-architecture/entities/architecture.js";
 
 // One variant's captures: the placeholder name → the segment it matched.
 type Caps = Record<string, string | undefined>;
@@ -15,10 +15,14 @@ const matchNode = (node: ArchNode, relPath: string): NodeMatch | null => {
 	for (const v of node.variants) {
 		const m = v.re.exec(relPath);
 		if (!m) continue;
-		const claim = v.claims?.find((c) => (v.names[c.index] != null) && m[c.index + 1] === c.value);
+		const claim = v.claims?.find((c) => v.names[c.index] != null && m[c.index + 1] === c.value);
 		if (claim) continue;
 		const seg = v.isFile ? relPath.split("/").pop() : m[v.names.length + 1];
-		return { node: { ...node, path: v.path, prefixRe: v.re, prefixNames: v.names, literalLen: v.literalLen, isFile: v.isFile }, seg, caps: Object.fromEntries(v.names.map((nm, i) => [nm, m[i + 1]])) };
+		return {
+			node: { ...node, path: v.path, prefixRe: v.re, prefixNames: v.names, literalLen: v.literalLen, isFile: v.isFile },
+			seg,
+			caps: Object.fromEntries(v.names.map((nm, i) => [nm, m[i + 1]])),
+		};
 	}
 	return null;
 };
@@ -139,5 +143,14 @@ const targetCapsFor = (relPath: string, arch: Arch): Caps => {
 	return caps;
 };
 
-export { matchNode, deepestMatch, folderOwner, instanceAt, ancestorsAreReal, placeholderPositions, targetCapsFor, allMatches };
+export {
+	matchNode,
+	deepestMatch,
+	folderOwner,
+	instanceAt,
+	ancestorsAreReal,
+	placeholderPositions,
+	targetCapsFor,
+	allMatches,
+};
 export type { NodeMatch, Caps };

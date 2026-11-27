@@ -81,7 +81,7 @@ const levenshtein = (a, b) => {
 			curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
 		}
 		// eslint-disable-next-line no-multi-assign
-		([prev, curr] = [curr, prev]);
+		[prev, curr] = [curr, prev];
 	}
 	return prev[n];
 };
@@ -110,4 +110,4 @@ const buildAst = (descriptor) => {
 	};
 };
 
-export {  buildAst, subtreeMultiset, multisetJaccard, structureSequence, sequenceSimilarity, levenshtein, simpleHash  };
+export { buildAst, subtreeMultiset, multisetJaccard, structureSequence, sequenceSimilarity, levenshtein, simpleHash };

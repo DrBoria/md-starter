@@ -16,11 +16,19 @@ import { isDirective, functionValue } from "./block";
 import { conditionalValue } from "./conditional";
 import { binaryValue } from "./arithmetic";
 import { mapValues, joinValue } from "./map";
-import { pathValue } from "../object";
-import { literalTextOf, unwrap } from "../object/node";
-import { NO_BINDINGS, oneValue, noValue, blockResult, type Bindings, type ObjectReading, type ValueResult } from "../pieces";
-import type { Scope } from "../scope";
-import { firstLine } from "../../../utils/text";
+import { pathValue } from "@md-code/follow-architecture/css/value/object/index.js";
+import { literalTextOf, unwrap } from "@md-code/follow-architecture/css/value/object/node.js";
+import {
+	NO_BINDINGS,
+	oneValue,
+	noValue,
+	blockResult,
+	type Bindings,
+	type ObjectReading,
+	type ValueResult,
+} from "@md-code/follow-architecture/css/value/pieces.js";
+import type { Scope } from "@md-code/follow-architecture/css/value/scope.js";
+import { firstLine } from "@md-code/follow-architecture/utils/text.js";
 
 // Fold a template literal that is itself an expression (`` `${n}px` ``): every
 // quoted expression is resolved, then the values are concatenated. A span that
@@ -32,10 +40,19 @@ const templateExpressionValue = (node: Node, scope: Scope, bindings: Bindings): 
 	const problems = [];
 	for (const span of node.getTemplateSpans()) {
 		const reading = expressionValue(span.getExpression(), scope, bindings);
-		if (!reading.values.length) return noValue(reading.problems[0] ?? { kind: "unresolved-expr", text: firstLine(span.getExpression().getText()) });
+		if (!reading.values.length)
+			return noValue(
+				reading.problems[0] ?? { kind: "unresolved-expr", text: firstLine(span.getExpression().getText()) },
+			);
 		problems.push(...reading.problems);
 		const literal = span.getLiteral().getLiteralText();
-		values = values.flatMap((left) => reading.values.map((right) => ({ text: left.text + right.text + literal, origin: left.origin ?? right.origin, dynamic: left.dynamic || right.dynamic })));
+		values = values.flatMap((left) =>
+			reading.values.map((right) => ({
+				text: left.text + right.text + literal,
+				origin: left.origin ?? right.origin,
+				dynamic: left.dynamic || right.dynamic,
+			})),
+		);
 	}
 
 	return { values, problems, dynamic: values.some((value) => value.dynamic) ? true : undefined };
@@ -59,7 +76,8 @@ const branchValue = (node: Node, scope: Scope, bindings: Bindings): ValueResult 
 const expressionValue = (node: Node, scope: Scope, bindings: Bindings = NO_BINDINGS): ValueResult => {
 	const current = unwrap(node);
 	if (isDirective(current)) return blockResult();
-	if (Node.isArrowFunction(current) || Node.isFunctionExpression(current)) return functionValue(current, scope, bindings);
+	if (Node.isArrowFunction(current) || Node.isFunctionExpression(current))
+		return functionValue(current, scope, bindings);
 	const literal = literalTextOf(current);
 	if (literal !== null) return oneValue(literal);
 

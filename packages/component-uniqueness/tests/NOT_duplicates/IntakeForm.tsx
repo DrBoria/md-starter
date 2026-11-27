@@ -1,6 +1,12 @@
 import React from "react";
 
-const IntakeForm = ({ onSubmit, onChange }: { onSubmit: () => void; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void }) => {
+const IntakeForm = ({
+	onSubmit,
+	onChange,
+}: {
+	onSubmit: () => void;
+	onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+}) => {
 	return (
 		<form className="flex flex-col gap-4 rounded-lg border border-gray-200 bg-gray-50 p-6" onSubmit={onSubmit}>
 			<label className="flex flex-col gap-1 text-sm font-medium text-gray-700">

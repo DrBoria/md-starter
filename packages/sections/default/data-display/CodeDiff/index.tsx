@@ -1,10 +1,10 @@
-import type { ReactElement } from 'react';
-import { ThemeProvider } from 'styled-components';
+import type { ReactElement } from "react";
+import { ThemeProvider } from "styled-components";
 
-import { codeBoard } from '@md/styles/themes';
+import { codeBoard } from "@md/styles/themes";
 
-import { Board } from './board/index.js';
-import type { BoardProps } from './board/types.js';
+import { Board } from "./board/index.js";
+import type { BoardProps } from "./board/types.js";
 
 /**
  * `CodeDiff` — the code-diff SECTION, living fully on the `@md` styles contract.
@@ -25,11 +25,11 @@ export const CodeDiff = (props: BoardProps): ReactElement => (
 
 // The raw board and the board's public atoms stay available for consumers that
 // own their palette explicitly (standalone use, exactly like the original).
-export { Board } from './board/index.js';
-export { Actions } from './components/Actions.js';
-export { Chip, Toolbar, Legend } from './components/atoms.js';
-export { Typography } from './components/styles.js';
-export type { BoardProps, BoardState, BoardConfig } from './board/types.js';
-export type { Column, Row, Ribbon } from './model/index.js';
+export { Board } from "./board/index.js";
+export { Actions } from "./components/Actions.js";
+export { Chip, Toolbar, Legend } from "./components/atoms.js";
+export { Typography } from "./components/styles.js";
+export type { BoardProps, BoardState, BoardConfig } from "./board/types.js";
+export type { Column, Row, Ribbon } from "./model/index.js";
 
 export default CodeDiff;

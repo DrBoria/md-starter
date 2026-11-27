@@ -14,4 +14,4 @@ const PHRASES = Object.freeze({
 	empty: "no constructs",
 });
 
-export {  PHRASES  };
+export { PHRASES };

@@ -25,7 +25,13 @@ const manyRibbons = (count: number): Ribbon[] =>
 	}));
 
 const renderTallBoard = (count: number) =>
-	render(renderBoard({ columns: [codeColumn("0", ["a", "b", "c"]), codeColumn("1", ["a", "b", "c"])], ribbons: manyRibbons(count), config: { boardHeight: "300px", foldUnconnected: false } }));
+	render(
+		renderBoard({
+			columns: [codeColumn("0", ["a", "b", "c"]), codeColumn("1", ["a", "b", "c"])],
+			ribbons: manyRibbons(count),
+			config: { boardHeight: "300px", foldUnconnected: false },
+		}),
+	);
 
 describe("the backdrop has NO scroll container of its own", () => {
 	it("renders no [data-sync-pane]: the only scrollers are the code columns", () => {

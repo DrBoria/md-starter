@@ -4,7 +4,11 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { ThemeProvider } from "styled-components";
 import { codeBoard } from "@md/styles/themes";
 import { ConnectionsGraph } from "@md-code/sections/default/data-display/ConnectionsGraph/index.js";
-import type { GraphNode, GraphEdge, EdgeKind } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
+import type {
+	GraphNode,
+	GraphEdge,
+	EdgeKind,
+} from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
 
 // A synthetic PROJECT-DEPENDENCY graph — non-FA data — proving the section is
 // generic. The kinds map onto status tones the `codeBoard` zone declares.

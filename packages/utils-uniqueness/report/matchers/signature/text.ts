@@ -8,7 +8,7 @@
 // twice.
 
 import { PHRASES } from "./phrases";
-import { fill } from "../../errorTypes/vocabulary/phrases";
+import { fill } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/phrases.js";
 
 // ` · 67%` while the piece does not fully correspond, nothing when it does —
 // a piece that corresponds exactly has no number to show.
@@ -37,36 +37,44 @@ const text = (model) => {
 	const notes = [];
 	for (const row of model.params) {
 		if (row.same) continue;
-		if (row.left && row.right) notes.push(fill(PHRASES.roleNote, { index: row.index + 1, left: row.left.role, right: row.right.role }));
+		if (row.left && row.right)
+			notes.push(fill(PHRASES.roleNote, { index: row.index + 1, left: row.left.role, right: row.right.role }));
 		else {
 			const one = row.left ?? row.right;
-			notes.push(fill(PHRASES.onlyNote, { index: row.index + 1, name: one?.name ?? "?", side: row.left ? "local" : "canonical" }));
+			notes.push(
+				fill(PHRASES.onlyNote, {
+					index: row.index + 1,
+					name: one?.name ?? "?",
+					side: row.left ? "local" : "canonical",
+				}),
+			);
 		}
 	}
 	lines_.push([fill(PHRASES.params, { percent: shareOf(same, model.params.length) }), ...notes].join("  "));
 
-		// THE TYPES, position by position: `types 3/4`, with the position that differs.
-		const typeNotes = [];
-		let sameTypes = 0;
-		for (const row of model.params) {
-			if (!row.left || !row.right) continue;
-			const leftType = row.left.type || "?";
-			const rightType = row.right.type || "?";
-			if (leftType === rightType) sameTypes += 1;
-			else typeNotes.push(fill(PHRASES.typeNote, { index: row.index + 1, left: leftType, right: rightType }));
-		}
-		if (model.params.length > 0) lines_.push([fill(PHRASES.types, { percent: shareOf(sameTypes, model.params.length) }), ...typeNotes].join("  "));
+	// THE TYPES, position by position: `types 3/4`, with the position that differs.
+	const typeNotes = [];
+	let sameTypes = 0;
+	for (const row of model.params) {
+		if (!row.left || !row.right) continue;
+		const leftType = row.left.type || "?";
+		const rightType = row.right.type || "?";
+		if (leftType === rightType) sameTypes += 1;
+		else typeNotes.push(fill(PHRASES.typeNote, { index: row.index + 1, left: leftType, right: rightType }));
+	}
+	if (model.params.length > 0)
+		lines_.push([fill(PHRASES.types, { percent: shareOf(sameTypes, model.params.length) }), ...typeNotes].join("  "));
 
-		// THE WORDS the two FUNCTION names share — the same words the board paints.
-		const wordSets = model.names.words ?? { left: [], right: [], common: [] };
-		if (wordSets.common.length > 0) {
-			lines_.push(
-				fill(PHRASES.nameWords, {
-					percent: shareOf(wordSets.common.length, Math.max(wordSets.left.length, wordSets.right.length)),
-					common: wordSets.common.join(","),
-				}),
-			);
-		}
+	// THE WORDS the two FUNCTION names share — the same words the board paints.
+	const wordSets = model.names.words ?? { left: [], right: [], common: [] };
+	if (wordSets.common.length > 0) {
+		lines_.push(
+			fill(PHRASES.nameWords, {
+				percent: shareOf(wordSets.common.length, Math.max(wordSets.left.length, wordSets.right.length)),
+				common: wordSets.common.join(","),
+			}),
+		);
+	}
 	// Names are POSITIONS and nothing else — the same ones the board paints. A list
 	// of words would be a second vocabulary the reader has to search the text for,
 	// and the page could not draw it. Kinds on the SAME lines are merged: `function`
@@ -103,4 +111,4 @@ const text = (model) => {
 	return lines_;
 };
 
-export {  text  };
+export { text };

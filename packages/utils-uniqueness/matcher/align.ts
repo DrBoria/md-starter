@@ -15,7 +15,7 @@
 // not a correspondence: two `var:const` with different content are two pieces,
 // not one broken piece.
 
-import { flowRarity, isInterchangeable } from "../constants";
+import { flowRarity, isInterchangeable } from "@md-code/utils-uniqueness/constants.js";
 
 /** What makes two nodes the same CONSTRUCT (`var:const`, `call:log`). */
 const formOf = (node) => `${node.kind}:${node.keyword ?? node.label ?? ""}`;
@@ -64,7 +64,8 @@ const orderedLeftovers = (left, right, usedLeft, usedRight) => {
 	const value = Array.from({ length: rows }, () => new Array(cols).fill(0));
 	for (let i = 1; i < rows; i += 1) {
 		for (let j = 1; j < cols; j += 1) {
-			value[i][j] = forms.left[i - 1] === forms.right[j - 1] ? value[i - 1][j - 1] + 1 : Math.max(value[i - 1][j], value[i][j - 1]);
+			value[i][j] =
+				forms.left[i - 1] === forms.right[j - 1] ? value[i - 1][j - 1] + 1 : Math.max(value[i - 1][j], value[i][j - 1]);
 		}
 	}
 	const pairs = [];

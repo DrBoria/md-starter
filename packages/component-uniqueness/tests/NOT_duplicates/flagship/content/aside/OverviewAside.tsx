@@ -11,11 +11,7 @@ type OverviewAsideProps = {
 export function OverviewAside({ inviteEmail, onInviteEmailChange, onInvite }: OverviewAsideProps) {
 	return (
 		<aside className="flex w-[300px] flex-col gap-[24px]">
-			<InviteTeammate
-				inviteEmail={inviteEmail}
-				onInviteEmailChange={onInviteEmailChange}
-				onInvite={onInvite}
-			/>
+			<InviteTeammate inviteEmail={inviteEmail} onInviteEmailChange={onInviteEmailChange} onInvite={onInvite} />
 			<ActivityFeed />
 			<TeamRoster />
 		</aside>

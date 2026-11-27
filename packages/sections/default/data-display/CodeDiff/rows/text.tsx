@@ -12,7 +12,12 @@ export function RowText({ spans, paint }: { spans: readonly RowTextSpan[]; paint
 				const ink = span.ink === undefined ? undefined : { color: span.ink };
 				if (span.paint === true) {
 					return (
-						<Paint key={at} $strong={span.strong === true} {...(paint === undefined ? {} : { $paint: paint })} style={ink}>
+						<Paint
+							key={at}
+							$strong={span.strong === true}
+							{...(paint === undefined ? {} : { $paint: paint })}
+							style={ink}
+						>
 							{span.text}
 						</Paint>
 					);

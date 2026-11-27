@@ -9,4 +9,4 @@ const PHRASES = Object.freeze({
 	empty: "no shared block",
 });
 
-export {  PHRASES  };
+export { PHRASES };

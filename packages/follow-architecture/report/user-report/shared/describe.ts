@@ -13,14 +13,15 @@
 //   setValue  the text an `is set` operator prints; `undefined` keeps the value
 //             the query carries (the browser reader), `""` blanks it (Node side)
 
-import { CONTAINERS, QUANTIFIERS, SCALAR_OPS } from "../../../entities/operators";
-import { isObj, isList, type FieldValue } from "../../../utils/field";
-import { dispatchOn } from "../../../utils/dispatch";
+import { CONTAINERS, QUANTIFIERS, SCALAR_OPS } from "@md-code/follow-architecture/entities/operators.js";
+import { isObj, isList, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import { dispatchOn } from "@md-code/follow-architecture/utils/dispatch.js";
 
 // One condition line: a path, an operator, and the value it demands.
 type Condition = { path: string; op: string; value: string };
 
-const fmt = (v: FieldValue): string => (typeof v === "string" || typeof v === "number" || typeof v === "boolean" ? String(v) : JSON.stringify(v));
+const fmt = (v: FieldValue): string =>
+	typeof v === "string" || typeof v === "number" || typeof v === "boolean" ? String(v) : JSON.stringify(v);
 
 // The presentation options: which keys are prose, and what `is set` prints.
 type DescribeOptions = { ignore?: readonly string[]; setValue?: string };
@@ -47,7 +48,6 @@ const walkAt = (child: FieldValue, trail: string[], state: Walk): void => {
 // The scalar operator a key names, if it is one (the table is the engine's own).
 const scalarOpOf = (key: string): string | undefined => Object.entries(SCALAR_OPS).find(([k]) => k === key)?.[1];
 
- 
 const walkEntry = (key: string, child: FieldValue, state: Walk): void => {
 	if (state.ignore.has(key)) return;
 	if (key === "at") {

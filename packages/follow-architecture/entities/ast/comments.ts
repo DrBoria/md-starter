@@ -17,7 +17,7 @@ import type { SourceFile, CommentRange, Node } from "ts-morph";
 import { SK, isFunctionNode, isClassNode, kindFact, rangeLines, fileDescendants } from "./tree";
 import { spelled } from "./kind";
 import { nameOf } from "./functions";
-import type { Candidate, KindFact } from "../facts";
+import type { Candidate, KindFact } from "@md-code/follow-architecture/entities/facts.js";
 
 // The three forms the language distinguishes. The doc form is not a separate
 // trivia kind to the compiler — it is a block comment whose text opens with
@@ -44,7 +44,13 @@ const rangesOf = (sf: SourceFile, descendants: readonly Node[]): CommentSpan[] =
 		for (const range of ranges) if (!byPos.has(range.getPos())) byPos.set(range.getPos(), range);
 	}
 
-	return [...byPos.values()].sort((a, b) => a.getPos() - b.getPos()).map((range) => ({ pos: range.getPos(), end: range.getEnd(), kind: kindOf(range, text.slice(range.getPos(), range.getEnd())) }));
+	return [...byPos.values()]
+		.sort((a, b) => a.getPos() - b.getPos())
+		.map((range) => ({
+			pos: range.getPos(),
+			end: range.getEnd(),
+			kind: kindOf(range, text.slice(range.getPos(), range.getEnd())),
+		}));
 };
 
 // A comment is TRIVIA — text between tokens — but the parser still builds a node
@@ -87,13 +93,19 @@ const pieceAt = (pos: number, pieces: readonly Node[]): Node | null => {
 // The comment's `kind`: its own syntactic form, and — when the parser has a
 // node for it — the node's whole neighbourhood and subtree, read through `is`
 // like any other code.
-const commentKind = (node: Node | undefined, kind: string): KindFact => (node ? { ...kindFact(node), ...spelled(kind), own: { is: kind } } : spelled(kind));
+const commentKind = (node: Node | undefined, kind: string): KindFact =>
+	node ? { ...kindFact(node), ...spelled(kind), own: { is: kind } } : spelled(kind);
 
 // The candidates. Each one carries the same facts every other candidate carries
 // (where it is, the lines it spans, what kind it is) plus what only a comment
 // has: its text, markers included — the markers are what tells a doc block from
 // a plain block, and stripping them would throw that away.
-const commentCandidate = (sf: SourceFile, rel: string | null, view: { nodes: ReadonlyMap<number, Node>; pieces: readonly Node[] }, span: CommentSpan): Candidate => {
+const commentCandidate = (
+	sf: SourceFile,
+	rel: string | null,
+	view: { nodes: ReadonlyMap<number, Node>; pieces: readonly Node[] },
+	span: CommentSpan,
+): Candidate => {
 	const piece = pieceAt(span.pos, view.pieces);
 
 	return {
@@ -128,11 +140,22 @@ const commentsOf = (sf: SourceFile, rel: string | null): Candidate[] => {
 	const cached = COMMENTS.get(sf);
 	if (cached && cached.text === text) return cached.list.map((c) => ({ ...c }));
 	const descendants = fileDescendants(sf);
-	const view = { nodes: nodesByPos(descendants), pieces: descendants.filter((n) => isFunctionNode(n) || isClassNode(n)) };
+	const view = {
+		nodes: nodesByPos(descendants),
+		pieces: descendants.filter((n) => isFunctionNode(n) || isClassNode(n)),
+	};
 	const list = rangesOf(sf, descendants).map((span) => commentCandidate(sf, rel, view, span));
 	COMMENTS.set(sf, { text, list });
 
 	return list.map((c) => ({ ...c }));
 };
 
-export { commentsOf };
+// Drop this file's cached comment candidates. A run that is done with a file's
+// syntax releases them with the rest of the file (see `entities/ast/tree.ts`):
+// the list is plain data, but it is derived from the file and must not outlive
+// the walk that needed it.
+const releaseComments = (sf: SourceFile): void => {
+	COMMENTS.delete(sf);
+};
+
+export { commentsOf, releaseComments };

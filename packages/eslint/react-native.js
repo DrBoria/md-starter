@@ -10,9 +10,9 @@ const baseConfig = require("./base.js");
 // });
 
 module.exports = [
-  ...baseConfig,
-  // ...compat.extends("@react-native-community"),
-  {
-    files: ["**/*.ts", "**/*.tsx"],
-  },
+	...baseConfig,
+	// ...compat.extends("@react-native-community"),
+	{
+		files: ["**/*.ts", "**/*.tsx"],
+	},
 ];

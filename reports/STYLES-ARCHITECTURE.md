@@ -213,9 +213,10 @@ YAML, движок о них не знает.
   `packages/eslint` package.json;
 - `packages/eslint/architecture.js` — единый wiring: конфиг
   `architecture.yaml` от корня (по `__dirname`), skip-list, opt-in overview
-  (`ARCH_OVERVIEW=1 pnpm lint`);
-- подключён в `packages/styles/eslint.config.js` и
-  `packages/components/eslint.config.js`.
+  (`LINT_OVERVIEW=1 pnpm lint:overview`);
+- подключён ОДИН раз — `packages/follow-architecture/eslint.products.config.mjs`
+  (общий процесс на весь репо, turbo-задача `lint:products`); в пакетных
+  конфигах (`styles`, `components`, `sections`, uu/eu/cu) его больше нет.
 
 Реальный прогон: `npx eslint themes/viking.ts themes/types.ts` в styles —
 9 errors с именами токенов; `npx eslint default/overlays/Modals/styles.ts`

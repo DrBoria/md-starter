@@ -4,17 +4,17 @@
 // pointing along the dependency (from the code that is imported/used INTO the
 // code that imports/uses it). Mirrored pairs are drawn once, into the container.
 
-import { accessorLabel, labelOf } from "../../../entities/location";
-import { speakOnce } from "../../../utils/speak";
+import { accessorLabel, labelOf } from "@md-code/follow-architecture/entities/location.js";
+import { speakOnce } from "@md-code/follow-architecture/utils/speak.js";
 import { sameInstance, homesOf } from "./graph-helpers";
-import type { Arch, ActionDef, WhereEntry } from "../../../entities/architecture";
-import type { NodeSummary } from "../../../entities/overview/summaries";
-import type { AccessEdge, Unplaceable, Mention } from "../../../entities/overview/graph";
+import type { Arch, ActionDef, WhereEntry } from "@md-code/follow-architecture/entities/architecture.js";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import type { AccessEdge, Unplaceable, Mention } from "@md-code/follow-architecture/entities/overview/graph.js";
 
 // The scope chains carried on an edge: how the code is reached WITHOUT an
 // import. An import edge carries none (the import IS the way in).
 const scopeOf = (entry: WhereEntry, action: ActionDef): string[] =>
-	(entry.via === "import" ? [] : action.scopeAccess ?? []).map(accessorLabel);
+	(entry.via === "import" ? [] : (action.scopeAccess ?? [])).map(accessorLabel);
 
 // The sources an entry names: an entity's homes, or one node. A glob/filter names
 // no folder.
@@ -28,7 +28,15 @@ const sourcesOf = (entry: WhereEntry, arch: Arch, bySlug: Map<string, NodeSummar
 };
 
 // One edge, built from the actor/subject pair the rule names.
-const edgeOf = (args: { kind: string; entry: WhereEntry; action: ActionDef; actor: NodeSummary; subject: NodeSummary; targetSlug: string; entitiesAt: Map<string, string[]> }): AccessEdge => {
+const edgeOf = (args: {
+	kind: string;
+	entry: WhereEntry;
+	action: ActionDef;
+	actor: NodeSummary;
+	subject: NodeSummary;
+	targetSlug: string;
+	entitiesAt: Map<string, string[]>;
+}): AccessEdge => {
 	const { kind, entry, action, actor, subject, targetSlug, entitiesAt } = args;
 	return {
 		kind,
@@ -41,7 +49,7 @@ const edgeOf = (args: { kind: string; entry: WhereEntry; action: ActionDef; acto
 		actor: actor.slug,
 		actorPath: actor.paths[0],
 		actorEntities: entitiesAt.get(actor.slug) ?? [],
-		actorEntity: entry.type === "entity" ? entry.entity ?? null : null,
+		actorEntity: entry.type === "entity" ? (entry.entity ?? null) : null,
 		subject: subject.slug,
 		subjectPath: subject.paths[0],
 		fromEntities: entitiesAt.get(subject.slug) ?? [],
@@ -52,7 +60,18 @@ const edgeOf = (args: { kind: string; entry: WhereEntry; action: ActionDef; acto
 };
 
 // The edges one action declares, plus the rules it cannot place.
-type ActionAsk = { kind: string; action: ActionDef; targetSlug: string; targets: NodeSummary[]; arch: Arch; bySlug: Map<string, NodeSummary>; entitiesAt: Map<string, string[]>; seen: Set<string>; unplaceable: Unplaceable[]; mentions: Record<string, Mention[]> };
+type ActionAsk = {
+	kind: string;
+	action: ActionDef;
+	targetSlug: string;
+	targets: NodeSummary[];
+	arch: Arch;
+	bySlug: Map<string, NodeSummary>;
+	entitiesAt: Map<string, string[]>;
+	seen: Set<string>;
+	unplaceable: Unplaceable[];
+	mentions: Record<string, Mention[]>;
+};
 
 // A rule that names no folder: say so, and remember the entity it names as actor.
 const noteUnplaceable = (entry: WhereEntry, ask: ActionAsk): void => {

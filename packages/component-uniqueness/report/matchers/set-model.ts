@@ -41,4 +41,4 @@ const buildSet = (signal, leftTokens, rightTokens) => {
 	};
 };
 
-export {  rowsOf, buildSet  };
+export { rowsOf, buildSet };

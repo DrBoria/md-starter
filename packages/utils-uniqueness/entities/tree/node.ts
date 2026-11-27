@@ -9,14 +9,20 @@
 // never compute a position or a name in two slightly different ways.
 
 import { ts } from "ts-morph";
-import { TREE_KIND as K } from "../../constants";
-import { columnAt, siteOf } from "../../normalize/node-position";
+import { TREE_KIND as K } from "@md-code/utils-uniqueness/constants.js";
+import { columnAt, siteOf } from "@md-code/utils-uniqueness/normalize/node-position.js";
 
 const SK = ts.SyntaxKind;
 
 // Parentheses, casts and non-null assertions are SPELLING, not structure:
 // `() => ({...})` is an object literal with an opinion about how it is written.
-const UNWRAPPED = new Set([SK.ParenthesizedExpression, SK.AsExpression, SK.TypeAssertionExpression, SK.NonNullExpression, SK.SatisfiesExpression]);
+const UNWRAPPED = new Set([
+	SK.ParenthesizedExpression,
+	SK.AsExpression,
+	SK.TypeAssertionExpression,
+	SK.NonNullExpression,
+	SK.SatisfiesExpression,
+]);
 
 const unwrap = (node) => {
 	let current = node;
@@ -40,7 +46,8 @@ const nameOfNode = (node) => {
 // The expression a call is made on: `s.split(…)` → `s`.
 const receiverOf = (call) => {
 	const expr = unwrap(call.getExpression ? call.getExpression() : null);
-	if (expr && (expr.getKind() === SK.PropertyAccessExpression || expr.getKind() === SK.ElementAccessExpression)) return expr.getExpression();
+	if (expr && (expr.getKind() === SK.PropertyAccessExpression || expr.getKind() === SK.ElementAccessExpression))
+		return expr.getExpression();
 
 	return null;
 };
@@ -52,7 +59,8 @@ const calleeNameNode = (node) => {
 	if (!expr) return null;
 	if (expr.getKind() === SK.Identifier) return expr;
 	if (expr.getKind() === SK.PropertyAccessExpression) return expr.getNameNode();
-	if (expr.getKind() === SK.ElementAccessExpression) return expr.getExpression() ? calleeNameNode({ getExpression: () => expr.getExpression() }) : null;
+	if (expr.getKind() === SK.ElementAccessExpression)
+		return expr.getExpression() ? calleeNameNode({ getExpression: () => expr.getExpression() }) : null;
 
 	return null;
 };
@@ -72,7 +80,8 @@ const calleeName = (call) => {
 	if (!expr) return "?";
 	if (expr.getKind() === SK.Identifier) return expr.getText();
 	if (expr.getKind() === SK.PropertyAccessExpression) return expr.getName();
-	if (expr.getKind() === SK.ElementAccessExpression) return expr.getExpression() ? calleeName({ getExpression: () => expr.getExpression() }) : "?";
+	if (expr.getKind() === SK.ElementAccessExpression)
+		return expr.getExpression() ? calleeName({ getExpression: () => expr.getExpression() }) : "?";
 
 	return "?";
 };
@@ -100,7 +109,10 @@ const assignTarget = (left) => {
 };
 
 // A template's static text, as a `lit` node (the text is logic, not formatting).
-const templatePart = (literal) => (literal && typeof literal.getLiteralText === "function" ? { kind: K.Lit, label: literal.getLiteralText(), children: [] } : null);
+const templatePart = (literal) =>
+	literal && typeof literal.getLiteralText === "function"
+		? { kind: K.Lit, label: literal.getLiteralText(), children: [] }
+		: null;
 
 const opOf = (token) => {
 	if (!token) return "?";
@@ -117,7 +129,8 @@ const opOf = (token) => {
 // answer it, so every construct that exists is paintable.
 const labelTokenNode = (node) => {
 	const kind = node.getKind();
-	if (kind === SK.CallExpression || kind === SK.NewExpression || kind === SK.TaggedTemplateExpression) return calleeNameNode(node);
+	if (kind === SK.CallExpression || kind === SK.NewExpression || kind === SK.TaggedTemplateExpression)
+		return calleeNameNode(node);
 	if (kind === SK.AssignmentExpression) return targetNameNode(node);
 
 	const first = node.getChildren ? node.getChildren()[0] : null;

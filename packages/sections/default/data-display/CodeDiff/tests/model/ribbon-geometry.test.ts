@@ -32,24 +32,36 @@ const columns: RibbonColumnBox[] = [
 	{ id: "1", box: { top: 0, bottom: 1000, left: 200, right: 300 } },
 ];
 
-const lookupOf = (positions: Record<string, Record<string, number>>): AnchorLookup => (column, id) => {
-	const row = positions[column]?.[id];
-	return row === undefined ? null : box(row * ROW, column === "0" ? 0 : 200, column === "0" ? 100 : 300);
-};
+const lookupOf =
+	(positions: Record<string, Record<string, number>>): AnchorLookup =>
+	(column, id) => {
+		const row = positions[column]?.[id];
+		return row === undefined ? null : box(row * ROW, column === "0" ? 0 : 200, column === "0" ? 100 : 300);
+	};
 
 const measure = (ribbon: Ribbon, lookup: AnchorLookup, shift = 0, thickness?: number, plateau?: number) =>
-	measureRibbon({ ribbon, columns, lookup, rowHeight: ROW, shift, ...(thickness === undefined ? {} : { thickness }), ...(plateau === undefined ? {} : { plateau }) });
+	measureRibbon({
+		ribbon,
+		columns,
+		lookup,
+		rowHeight: ROW,
+		shift,
+		...(thickness === undefined ? {} : { thickness }),
+		...(plateau === undefined ? {} : { plateau }),
+	});
 
 /** Split an SVG path into (x,y) coordinate pairs (per command piece). */
 const pointsOf = (path: string): { x: number; y: number }[] =>
-	path
-		.split(/[MCZL]\s*/)
-		.flatMap((piece) => {
-			const parts = piece.trim().split(/[\s,]+/).map(Number).filter((n) => Number.isFinite(n));
-			const out: { x: number; y: number }[] = [];
-			for (let i = 0; i + 1 < parts.length; i += 2) out.push({ x: parts[i] ?? 0, y: parts[i + 1] ?? 0 });
-			return out;
-		});
+	path.split(/[MCZL]\s*/).flatMap((piece) => {
+		const parts = piece
+			.trim()
+			.split(/[\s,]+/)
+			.map(Number)
+			.filter((n) => Number.isFinite(n));
+		const out: { x: number; y: number }[] = [];
+		for (let i = 0; i + 1 < parts.length; i += 2) out.push({ x: parts[i] ?? 0, y: parts[i + 1] ?? 0 });
+		return out;
+	});
 
 const pathShape = (path: string): { moves: number; curves: number; closes: number } => ({
 	moves: (path.match(/M/g) ?? []).length,
@@ -75,7 +87,13 @@ describe("(a) one-ended ribbon is measured by the SAME pipeline", () => {
 		expect(shape).not.toBeNull();
 		expect(shape?.box).not.toBeNull();
 		expect(shape?.swept).not.toBeNull();
-		const placed = positionRibbons([{ ribbon, shape: shape! }], (r, shift, thickness, plateau) => measure(r, lookup, shift, thickness, plateau), ROW, undefined, () => []);
+		const placed = positionRibbons(
+			[{ ribbon, shape: shape! }],
+			(r, shift, thickness, plateau) => measure(r, lookup, shift, thickness, plateau),
+			ROW,
+			undefined,
+			() => [],
+		);
 		expect(placed.length).toBe(1);
 		expect(placed[0]?.shape.box).not.toBeNull();
 		// A slot was allocated for it — it spans a real vertical band.
@@ -98,8 +116,20 @@ describe("(a) one-ended ribbon is measured by the SAME pipeline", () => {
 });
 
 describe("(b) one-ended path uses the same waist curve as a two-ended one", () => {
-	const twoEnded: Ribbon = { id: "two", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: ["1"] }] };
-	const gapEnded: Ribbon = { id: "one", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: [], gap: { after: "2" } }] };
+	const twoEnded: Ribbon = {
+		id: "two",
+		ends: [
+			{ column: "0", rows: ["1"] },
+			{ column: "1", rows: ["1"] },
+		],
+	};
+	const gapEnded: Ribbon = {
+		id: "one",
+		ends: [
+			{ column: "0", rows: ["1"] },
+			{ column: "1", rows: [], gap: { after: "2" } },
+		],
+	};
 	const lookup = lookupOf({ "0": { "1": 0 }, "1": { "1": 0, "2": 1 } });
 
 	it("emits one closed path with the same cubic waist structure", () => {
@@ -120,7 +150,14 @@ describe("(b) one-ended path uses the same waist curve as a two-ended one", () =
 
 describe("(c) captions are clamped to the corridor", () => {
 	const label = "x".repeat(60); // 60 chars ≈ 360px in a 100px corridor
-	const ribbon: Ribbon = { id: "cap", label, ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: ["1"] }] };
+	const ribbon: Ribbon = {
+		id: "cap",
+		label,
+		ends: [
+			{ column: "0", rows: ["1"] },
+			{ column: "1", rows: ["1"] },
+		],
+	};
 	const lookup = lookupOf({ "0": { "1": 0 }, "1": { "1": 0 } });
 
 	it("truncates an over-wide label with … and keeps the full text as a title", () => {
@@ -149,7 +186,10 @@ describe("(d) slot allocation packs disjoint plateau bands", () => {
 	const lookup = lookupOf({ "0": { "1": 0 }, "1": { a: 0, b: 1, c: 2, d: 3 } });
 	const lane = (id: string, right: string): Ribbon => ({
 		id,
-		ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: [right] }],
+		ends: [
+			{ column: "0", rows: ["1"] },
+			{ column: "1", rows: [right] },
+		],
 	});
 	const ribbons = [lane("A", "a"), lane("B", "b"), lane("C", "c"), lane("D", "d")];
 
@@ -166,7 +206,13 @@ describe("(d) slot allocation packs disjoint plateau bands", () => {
 
 	it("the reserved swept slots are pairwise disjoint", () => {
 		const natural = ribbons.map((ribbon) => ({ ribbon, shape: measure(ribbon, lookup)! }));
-		const placed = positionRibbons(natural, (ribbon, shift, thickness, plateau) => measure(ribbon, lookup, shift, thickness, plateau), ROW, undefined, () => []);
+		const placed = positionRibbons(
+			natural,
+			(ribbon, shift, thickness, plateau) => measure(ribbon, lookup, shift, thickness, plateau),
+			ROW,
+			undefined,
+			() => [],
+		);
 		const slots = placed.map((p) => p.slot);
 		for (let i = 0; i < slots.length; i += 1) {
 			for (let j = i + 1; j < slots.length; j += 1) {
@@ -201,7 +247,9 @@ describe("(f) a green gap lane rides its gap Y, never below the code", () => {
 
 	it("the thin tip's centre equals the gap Y", () => {
 		const path = measure(ribbon, lookup)?.connectors[0]?.path ?? "";
-		const inOpposite = pointsOf(path).filter((p) => p.x >= 200).map((p) => p.y);
+		const inOpposite = pointsOf(path)
+			.filter((p) => p.x >= 200)
+			.map((p) => p.y);
 		const tipY = (Math.max(...inOpposite) + Math.min(...inOpposite)) / 2;
 		expect(Math.abs(tipY - gapY)).toBeLessThanOrEqual(0.5);
 	});
@@ -227,13 +275,17 @@ describe("(g) a lone member hugs the opposite block via the placed map", () => {
 
 	it("also hugs without a block when placed is absent (own row bottom)", () => {
 		const alone = measureRibbon({ ribbon: lone, columns, lookup, rowHeight: ROW });
-		const inOpp = pointsOf(alone?.connectors[0]?.path ?? "").filter((p) => p.x >= 200).map((p) => p.y);
+		const inOpp = pointsOf(alone?.connectors[0]?.path ?? "")
+			.filter((p) => p.x >= 200)
+			.map((p) => p.y);
 		const tipY = (Math.max(...inOpp) + Math.min(...inOpp)) / 2;
 		expect(Math.abs(tipY - ((lookup("0", "5")?.bottom ?? 0) + 1))).toBeLessThanOrEqual(0.5);
 	});
 
 	it("the thin tip lands in the gap immediately under the block", () => {
-		const inOpp = pointsOf(shape?.connectors[0]?.path ?? "").filter((p) => p.x >= 200).map((p) => p.y);
+		const inOpp = pointsOf(shape?.connectors[0]?.path ?? "")
+			.filter((p) => p.x >= 200)
+			.map((p) => p.y);
 		const tipY = (Math.max(...inOpp) + Math.min(...inOpp)) / 2;
 		expect(Math.abs(tipY - (lastBottom + 1))).toBeLessThanOrEqual(0.5);
 	});
@@ -245,12 +297,24 @@ describe("(g) a lone member hugs the opposite block via the placed map", () => {
 
 describe("(e) captions commit after all ribbon paths", () => {
 	const colour = { fill: "rgba(1,2,3,0.2)", hot: "rgba(1,2,3,0.4)" };
-	const tone: ToneApi = { toneOf: () => "duplicate", colorOfKey: () => colour, fillOf: () => colour.fill, hotOf: () => colour.hot };
+	const tone: ToneApi = {
+		toneOf: () => "duplicate",
+		colorOfKey: () => colour,
+		fillOf: () => colour.fill,
+		hotOf: () => colour.hot,
+	};
 	const cols: Column[] = [
 		{ id: "0", rows: [{ id: "1", text: "a" }] },
 		{ id: "1", rows: [{ id: "1", text: "a" }] },
 	];
-	const labelled: Ribbon = { id: "lab", label: "dup", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: ["1"] }] };
+	const labelled: Ribbon = {
+		id: "lab",
+		label: "dup",
+		ends: [
+			{ column: "0", rows: ["1"] },
+			{ column: "1", rows: ["1"] },
+		],
+	};
 	const ctx: RibbonContext = {
 		ribbons: [labelled],
 		columns: cols,
@@ -268,7 +332,13 @@ describe("(e) captions commit after all ribbon paths", () => {
 	it("a separate caption layer is the LAST child of the SVG", () => {
 		const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
 		const scene: Scene = sceneOf(ctx);
-		const layers = commitScene({ svg, layers: { hints: null, blocks: null, captions: null }, scene, ctx, theme: codeBoard });
+		const layers = commitScene({
+			svg,
+			layers: { hints: null, blocks: null, captions: null },
+			scene,
+			ctx,
+			theme: codeBoard,
+		});
 		expect(svg.lastElementChild).toBe(layers.captions);
 		expect(layers.captions.contains(layers.blocks)).toBe(false);
 		expect(layers.captions.querySelectorAll("[data-caption]").length).toBe(1);

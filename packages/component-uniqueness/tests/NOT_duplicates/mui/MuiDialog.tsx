@@ -1,12 +1,5 @@
 import React from "react";
-import {
-	Dialog,
-	DialogTitle,
-	DialogContent,
-	DialogContentText,
-	DialogActions,
-	Button,
-} from "@mui/material";
+import { Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, Button } from "@mui/material";
 
 interface MuiDialogProps {
 	title: string;
@@ -23,9 +16,7 @@ const MuiDialog = ({ title, children, footer, open, onClose }: MuiDialogProps) =
 			<DialogContent>
 				<DialogContentText>{children}</DialogContentText>
 			</DialogContent>
-			{footer && (
-				<DialogActions>{footer}</DialogActions>
-			)}
+			{footer && <DialogActions>{footer}</DialogActions>}
 		</Dialog>
 	);
 };

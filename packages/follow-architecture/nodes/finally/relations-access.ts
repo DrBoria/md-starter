@@ -5,13 +5,13 @@
 // own — the engine only reads which accessors an entity declares and which names
 // an import takes out.
 
-import { hitOf } from "../../entities/queries";
-import { homesOf } from "../../entities/location";
-import { RELATION } from "../../entities/kinds";
-import { SCOPE } from "../../code-entities/entities";
-import type { Arch, ActionDef, QueryFilter } from "../../entities/architecture";
-import type { FileContext } from "../../entities/context";
-import type { ImportFact } from "../../entities/facts";
+import { hitOf } from "@md-code/follow-architecture/entities/queries.js";
+import { homesOf } from "@md-code/follow-architecture/entities/location.js";
+import { RELATION } from "@md-code/follow-architecture/entities/kinds.js";
+import { SCOPE } from "@md-code/follow-architecture/code-entities/entities.js";
+import type { Arch, ActionDef, QueryFilter } from "@md-code/follow-architecture/entities/architecture.js";
+import type { FileContext } from "@md-code/follow-architecture/entities/context.js";
+import type { ImportFact } from "@md-code/follow-architecture/entities/facts.js";
 import type { Violation } from "./violation";
 
 // The function-scope accessors an entity declares — the only names it is handed
@@ -27,11 +27,20 @@ const ownFilesOf = (arch: Arch, entitySlug: string): string[] =>
 		.filter((t) => !/[*{]/.test(t));
 
 // One entity's accessor rule, asked of the file's imports.
- 
-const checkEntityAccess = (ctx: FileContext, entitySlug: string, accessors: string[], violations: Violation[]): void => {
+
+const checkEntityAccess = (
+	ctx: FileContext,
+	entitySlug: string,
+	accessors: string[],
+	violations: Violation[],
+): void => {
 	const arch = ctx.arch;
 	const ownFile = ownFilesOf(arch, entitySlug);
-	const importFilter: QueryFilter = { resolved: { in: ownFile }, typeOnly: { equals: false }, named: { any: { not: { in: accessors } } } };
+	const importFilter: QueryFilter = {
+		resolved: { in: ownFile },
+		typeOnly: { equals: false },
+		named: { any: { not: { in: accessors } } },
+	};
 	const repoImports: ImportFact[] = ctx.facts?.imports ?? [];
 	const scope = { arch, fileRel: ctx.rel };
 	for (const imp of hitOf(repoImports, { any: importFilter }, scope)) {
@@ -45,7 +54,12 @@ const checkEntityAccess = (ctx: FileContext, entitySlug: string, accessors: stri
 	}
 };
 
-const checkAccessorImports = (ctx: FileContext, arch: Arch, declared: Map<string, Map<string, ActionDef>>, violations: Violation[]): void => {
+const checkAccessorImports = (
+	ctx: FileContext,
+	arch: Arch,
+	declared: Map<string, Map<string, ActionDef>>,
+	violations: Violation[],
+): void => {
 	for (const entitySlug of Object.keys(arch.entities ?? {})) {
 		const accessors = accessorsOf(declared.get(RELATION.CALL)?.get(entitySlug));
 		if (!accessors.length) continue;

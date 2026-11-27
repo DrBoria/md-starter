@@ -35,7 +35,14 @@ interface MuiFormOverrideProps {
 
 const MuiFormOverride = ({ onSubmit }: MuiFormOverrideProps) => {
 	return (
-		<CardForm component="form" maxWidth="md" onSubmit={(e: React.FormEvent) => { e.preventDefault(); onSubmit(); }}>
+		<CardForm
+			component="form"
+			maxWidth="md"
+			onSubmit={(e: React.FormEvent) => {
+				e.preventDefault();
+				onSubmit();
+			}}
+		>
 			<Typography variant="h6" component="h2">
 				Workspace settings
 			</Typography>

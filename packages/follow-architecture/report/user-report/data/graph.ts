@@ -7,21 +7,28 @@
 // Data in, data out — no DOM, no React. Every number is computed here from the
 // architecture and the findings, so the picture never invents a rule.
 
-import { deepestMatch } from "../../../entities/tree";
-import { distinctFlat } from "../../../utils/distinct";
+import { deepestMatch } from "@md-code/follow-architecture/entities/tree/index.js";
+import { distinctFlat } from "@md-code/follow-architecture/utils/distinct.js";
 import { actionKinds, homesOf, entitiesAtNode } from "./graph-helpers";
 import { actionEdges, withoutMirrored } from "./graph-edges";
 import { entityNodes, entityEdges } from "./graph-entities";
-import type { Arch } from "../../../entities/architecture";
-import type { NodeSummary } from "../../../entities/overview/summaries";
-import type { EnrichedFinding } from "../../../entities/overview/finding";
-import type { AccessGraph, AccessEdge, Unplaceable, Mention, GraphViolation, Adjacency } from "../../../entities/overview/graph";
+import type { Arch } from "@md-code/follow-architecture/entities/architecture.js";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding.js";
+import type {
+	AccessGraph,
+	AccessEdge,
+	Unplaceable,
+	Mention,
+	GraphViolation,
+	Adjacency,
+} from "@md-code/follow-architecture/entities/overview/graph.js";
 
 // What is actually broken: a finding that names both the folder the file sits
 // in and the folder it reached. A refused relation's target is a ENTITY, resolved
 // to the node its path lands in.
 const slugOfPath = (path: string | null | undefined, arch: Arch): string | null =>
-	path ? deepestMatch(String(path), arch)?.node?.slug ?? null : null;
+	path ? (deepestMatch(String(path), arch)?.node?.slug ?? null) : null;
 
 const violationOf = (f: EnrichedFinding, arch: Arch): GraphViolation => ({
 	kind: f.violation?.kind ?? "",
@@ -45,7 +52,12 @@ const markBroken = (edges: readonly AccessEdge[], violations: readonly GraphViol
 	}
 	return edges.map((e) => {
 		const broken = brokenBy.get(`${e.kind}|${e.from}|${e.to}`) ?? null;
-		return { ...e, kinds: [e.kind], scope: [...(e.scope ?? [])], ...(broken ? { broken: true, brokenCount: broken.length } : {}) };
+		return {
+			...e,
+			kinds: [e.kind],
+			scope: [...(e.scope ?? [])],
+			...(broken ? { broken: true, brokenCount: broken.length } : {}),
+		};
 	});
 };
 
@@ -66,7 +78,11 @@ const entityKinds = (edges: readonly AccessEdge[]): string[] => distinctFlat(edg
 type GraphAsk = { arch: Arch; nodes: NodeSummary[]; findings: EnrichedFinding[] };
 
 // Every declared action, walked entity by entity into folder→folder edges.
-const collectEdges = (ask: GraphAsk, entitiesAt: Map<string, string[]>, bySlug: Map<string, NodeSummary>): { edges: AccessEdge[]; unplaceable: Unplaceable[]; mentions: Record<string, Mention[]> } => {
+const collectEdges = (
+	ask: GraphAsk,
+	entitiesAt: Map<string, string[]>,
+	bySlug: Map<string, NodeSummary>,
+): { edges: AccessEdge[]; unplaceable: Unplaceable[]; mentions: Record<string, Mention[]> } => {
 	const { arch } = ask;
 	const unplaceable: Unplaceable[] = [];
 	const mentions: Record<string, Mention[]> = {};
@@ -75,7 +91,9 @@ const collectEdges = (ask: GraphAsk, entitiesAt: Map<string, string[]>, bySlug: 
 	for (const [targetSlug, def] of Object.entries(arch.entities)) {
 		const targets = homesOf(targetSlug, arch, bySlug);
 		for (const [kind, action] of Object.entries(def.actions ?? {})) {
-			edges.push(...actionEdges({ kind, action, targetSlug, targets, arch, bySlug, entitiesAt, seen, unplaceable, mentions }));
+			edges.push(
+				...actionEdges({ kind, action, targetSlug, targets, arch, bySlug, entitiesAt, seen, unplaceable, mentions }),
+			);
 		}
 	}
 	return { edges, unplaceable, mentions };
@@ -102,7 +120,7 @@ const buildAccessGraph = (input: GraphAsk): AccessGraph => {
 		mentions,
 		byNode: adjacencyOf(nodes, merged),
 		entityNodes: entityNodes(entities, arch),
-		entityEdges: entityEdges(edges, violations),
+		entityEdges: entityEdges(edges, violations, mentions),
 	};
 };
 

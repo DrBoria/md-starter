@@ -4,6 +4,7 @@ import path from "node:path";
 
 const require = createRequire(import.meta.url);
 const main = require("../dist/main.js");
+const { severityOfTier } = require("../dist/constants.js");
 
 const pluginDir = path.resolve(__dirname, "..");
 const ENTITIES_ROOT = "tests/duplicates";
@@ -46,13 +47,16 @@ describe("entities pipeline", () => {
 		expect(propNames).toEqual(["id", "name", "email", "age", "roles"]);
 	});
 
-	it("flags true duplicate classes as the duplicate tier", () => {
+	it("flags true duplicate classes as extract, at error tier", () => {
 		const config = buildConfig();
 		const result = main.run(config);
 
+		// One pair, one verdict: the copy is also an extraction fact, and extract
+		// outranks duplicate (owner's rule). Its severity is still error.
 		const dup = result.matches.find((m) => pairNames(m) === "UserAccountService|UserService");
 		expect(dup).toBeTruthy();
-		expect(dup.tier).toBe("error");
+		expect(dup.tier).toBe("extract");
+		expect(severityOfTier(dup.tier)).toBe("error");
 		expect(dup.decision.confidence).toBeGreaterThanOrEqual(0.85);
 		// reason must expose every signal
 		expect(dup.decision.reason).toMatch(/properties/);
@@ -62,13 +66,14 @@ describe("entities pipeline", () => {
 		expect(dup.decision.reason).toMatch(/inheritance/);
 	});
 
-	it("flags near-identical zod schemas as duplicates", () => {
+	it("flags near-identical zod schemas as extract, at error tier", () => {
 		const config = buildConfig();
 		const result = main.run(config);
 
+		// A pair with an extract fact is reported as extract, at error tier.
 		const dup = result.matches.find((m) => pairNames(m) === "accountSchema|userSchema");
 		expect(dup).toBeTruthy();
-		expect(dup.tier).toBe("error");
+		expect(dup.tier).toBe("extract");
 	});
 
 	it("clusters similar entities and suggests the extraction they need", () => {
@@ -198,8 +203,9 @@ describe("entities pipeline", () => {
 		const result = main.run(config);
 
 		const pair = result.matches.find((m) => pairNames(m) === "CATEGORIES|FLOW");
-		// Either not reported at all, or at most weakly similar.
-		if (pair) expect(pair.tier).toBe("warn");
+		// Either not reported at all, or not a duplicate: numeric keys may make the
+		// pair a weak/extract candidate, never a duplicate.
+		if (pair) expect(pair.tier).not.toBe("error");
 	});
 
 	it("discounts the properties signal when shared keys have different value types", () => {
@@ -286,8 +292,13 @@ describe("entities pipeline", () => {
 		// The consolidated fixture root also carries the adversarial traps (e07,
 		// e11), the enum shapes, identical-objects, values and trees-orient — all
 		// of which contribute their own forced duplicates (15 pairs total).
-		const dups = result.matches.filter((m) => m.tier === "error");
-		expect(dups.map(pairNames).sort()).toEqual([
+		// One pair, one verdict: extract outranks duplicate, so the surviving pairs
+		// split into 6 duplicates (no extraction fact) and 9 extraction candidates —
+		// together exactly the 15 error-tier pairs. Names are compared unordered
+		// inside the pair, so a pair is the same pair whichever side came first.
+		const errorPairs = result.matches.filter((m) => severityOfTier(m.tier) === "error");
+		const byName = (m) => [m.a.name, m.b.name].sort().join("|");
+		expect(errorPairs.map(byName).sort()).toEqual([
 			"DAY_PALETTE|THEME_LIGHT",
 			"DocumentData|DocumentStoreModel",
 			"DrParent|Parent",
@@ -304,6 +315,8 @@ describe("entities pipeline", () => {
 			"stylingA|stylingB",
 			"stylingB|stylingB",
 		]);
+		expect(result.matches.filter((m) => m.tier === "error")).toHaveLength(6);
+		expect(result.matches.filter((m) => m.tier === "extract")).toHaveLength(9);
 	});
 
 	it("honors ignoredMembers (ignoring shared members lowers similarity)", () => {
@@ -327,7 +340,11 @@ describe("entities pipeline", () => {
 		// The consumer config (eslint.config.js) supplies the noise list under
 		// `ignoredProperties`; the framework must accept that key and apply it
 		// exactly as given — no invented defaults.
-		const config = main.buildConfig(pluginDir, { options: { ignoredProperties: ["id", "name", "email"] } }, { roots: [ENTITIES_ROOT] });
+		const config = main.buildConfig(
+			pluginDir,
+			{ options: { ignoredProperties: ["id", "name", "email"] } },
+			{ roots: [ENTITIES_ROOT] },
+		);
 
 		expect(config.ignoredMembers).toEqual(["id", "name", "email"]);
 
@@ -339,7 +356,11 @@ describe("entities pipeline", () => {
 	it("honors ignoredProperties from rule options end-to-end", () => {
 		const base = main.run(buildConfig());
 		const withIgnored = main.run(
-			main.buildConfig(pluginDir, { options: { ignoredProperties: ["id", "name", "email"] } }, { roots: [ENTITIES_ROOT] })
+			main.buildConfig(
+				pluginDir,
+				{ options: { ignoredProperties: ["id", "name", "email"] } },
+				{ roots: [ENTITIES_ROOT] },
+			),
 		);
 
 		const find = (r) => {

@@ -13,10 +13,10 @@
 // of overflow.
 
 import { Node, type ObjectLiteralExpression } from "ts-morph";
-import { SK } from "../../../entities/ast/tree";
+import { SK } from "@md-code/follow-architecture/entities/ast/tree.js";
 import { chainPath, initializerOf, keyOf, literalTextOf, rootIdentifierOf, unwrap } from "./node";
-import type { Scope, ObjectLiteral } from "../scope";
-import type { ObjectReading, ObjectRead } from "../pieces";
+import type { Scope, ObjectLiteral } from "@md-code/follow-architecture/css/value/scope.js";
+import type { ObjectReading, ObjectRead } from "@md-code/follow-architecture/css/value/pieces.js";
 
 // Two numeric arrays are folded by the operator table below; anything not in it
 // is left to the walkers.
@@ -35,7 +35,11 @@ const numericOperand = (node: Node, seen: Set<Node>): number | null => {
 	return Number.isFinite(value) ? value : null;
 };
 
-const combineOperands = (combine: (left: number, right: number) => number, binary: Node, seen: Set<Node>): string | null => {
+const combineOperands = (
+	combine: (left: number, right: number) => number,
+	binary: Node,
+	seen: Set<Node>,
+): string | null => {
 	if (!Node.isBinaryExpression(binary)) return null;
 	const left = numericOperand(binary.getLeft(), seen);
 	const right = numericOperand(binary.getRight(), seen);
@@ -88,8 +92,10 @@ const leafValueOf = (node: Node, seen: Set<Node>): string | null => valueTextOf(
 // is not a named property: it is followed and the SAME path is searched there
 // (`{...base, colors}` keeps the base's values).
 const propertyValueOf = (property: Node, path: readonly string[], seen: Set<Node>): string | null => {
-	if (Node.isPropertyAssignment(property) && keyOf(property.getName()) === path[0]) return pathValueOf(property.getInitializer(), path.slice(1), seen);
-	if (Node.isShorthandPropertyAssignment(property) && keyOf(property.getName()) === path[0]) return pathValueOf(property.getNameNode(), path.slice(1), seen);
+	if (Node.isPropertyAssignment(property) && keyOf(property.getName()) === path[0])
+		return pathValueOf(property.getInitializer(), path.slice(1), seen);
+	if (Node.isShorthandPropertyAssignment(property) && keyOf(property.getName()) === path[0])
+		return pathValueOf(property.getNameNode(), path.slice(1), seen);
 	if (Node.isSpreadAssignment(property)) return pathValueOf(property.getExpression(), path, seen);
 
 	return null;
@@ -110,7 +116,8 @@ type PathReader = (node: Node, path: readonly string[], seen: Set<Node>) => stri
 
 const leafReader: PathReader = (node, _path, seen) => leafValueOf(node, seen);
 
-const objectReader: PathReader = (node, path, seen) => (Node.isObjectLiteralExpression(node) ? objectValueOf(node, path, seen) : null);
+const objectReader: PathReader = (node, path, seen) =>
+	Node.isObjectLiteralExpression(node) ? objectValueOf(node, path, seen) : null;
 
 const chainReader: PathReader = (node, path, seen) => chainedValueOf(node, path, seen);
 
@@ -140,17 +147,34 @@ const pathValueOf = (node: Node | null | undefined, path: readonly string[], see
 const pathReadings = (path: readonly string[], scope: Scope): ObjectRead | null => {
 	for (let start = 0; start < path.length; start += 1) {
 		const suffix = path.slice(start);
-		const hits = scope.objects.map((object: ObjectLiteral) => ({ name: object.name, value: pathValueOf(object.node, suffix, new Set()) }));
+		const hits = scope.objects.map((object: ObjectLiteral) => ({
+			name: object.name,
+			value: pathValueOf(object.node, suffix, new Set()),
+		}));
 		const present = hits.filter((hit): hit is { name: string; value: string } => hit.value !== null);
 		if (!present.length) continue;
 		const absent = hits.filter((hit) => hit.value === null).map((hit) => hit.name);
 		const distinct = [...new Map(present.map((hit) => [hit.value, hit])).values()];
 
-		return { readings: distinct.map((hit) => ({ text: hit.value, origin: distinct.length > 1 ? hit.name : null })), absent };
+		return {
+			readings: distinct.map((hit) => ({ text: hit.value, origin: distinct.length > 1 ? hit.name : null })),
+			absent,
+		};
 	}
 
 	return null;
 };
 
-export { unwrap, valueTextOf, leafValueOf, pathValueOf, pathReadings, initializerOf, chainPath, rootIdentifierOf, literalTextOf, keyOf };
+export {
+	unwrap,
+	valueTextOf,
+	leafValueOf,
+	pathValueOf,
+	pathReadings,
+	initializerOf,
+	chainPath,
+	rootIdentifierOf,
+	literalTextOf,
+	keyOf,
+};
 export type { ObjectReading };

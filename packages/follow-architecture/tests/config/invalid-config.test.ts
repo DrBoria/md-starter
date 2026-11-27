@@ -119,12 +119,18 @@ const BROKEN = [
 	},
 	{
 		what: "scopeAccess names a scope that is not one",
-		run: () => normalizeEntities([{ slug: "r", actions: { call: { where: ["**/*.ts"], scopeAccess: [{ scope: "weird", segments: ["a"] }] } } }]),
+		run: () =>
+			normalizeEntities([
+				{ slug: "r", actions: { call: { where: ["**/*.ts"], scopeAccess: [{ scope: "weird", segments: ["a"] }] } } },
+			]),
 		says: [/scopeAccess/, /function \| object \| method/, /weird/],
 	},
 	{
 		what: "scopeAccess spells a root with no segments",
-		run: () => normalizeEntities([{ slug: "r", actions: { call: { where: ["**/*.ts"], scopeAccess: [{ scope: "function", segments: [] }] } } }]),
+		run: () =>
+			normalizeEntities([
+				{ slug: "r", actions: { call: { where: ["**/*.ts"], scopeAccess: [{ scope: "function", segments: [] }] } } },
+			]),
 		says: [/scopeAccess/, /segments/, /`function`/],
 	},
 	{
@@ -186,7 +192,7 @@ describe("config — the file it came from is named", () => {
 		fs.writeFileSync(file, text);
 		return file;
 	};
-	
+
 	it("a failure from a YAML on disk says which file to open", () => {
 		const file = write("architecture.yaml", "nodes:\n  - slug: a\n    name: a\n    kind: x\n");
 		const error = messageOf(() => loadArchitecture(file));
@@ -254,7 +260,7 @@ describe("config — the CLI prints the sentence, not a stack", () => {
 
 describe("config — the editor gets the same sentence as the CLI", () => {
 	it("the ESLint rule REPORTS a broken config instead of throwing a stack at it", () => {
-				const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fa-rule-"));
+		const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fa-rule-"));
 		fs.writeFileSync(path.join(dir, "architecture.yaml"), "nodes:\n  - slug: a\n    name: a\n    kind: x\n");
 		fs.mkdirSync(path.join(dir, "src"));
 		const filename = path.join(dir, "src", "a.ts");
@@ -274,7 +280,7 @@ describe("config — the editor gets the same sentence as the CLI", () => {
 	});
 
 	it("a bug in the engine is still thrown — it is not a sentence", () => {
-				const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fa-rule-crash-"));
+		const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fa-rule-crash-"));
 		fs.writeFileSync(path.join(dir, "architecture.yaml"), "nodes:\n  - slug: a\n    name: a\n");
 		const filename = path.join(dir, "nowhere.ts");
 		const error = messageOf(() =>
@@ -312,10 +318,12 @@ describe("config — a config may be called anything, and it anchors the repo", 
 	};
 
 	it("the ESLint rule anchors on the file it was given", () => {
-				const { dir, repo } = makeRepo();
+		const { dir, repo } = makeRepo();
 		const filename = path.join(repo, "src", "a.ts");
 		const visitors = plugin.rules["follow-architecture"].create({
-			options: [{ config: "arch.custom.yaml", exportPath: false }],
+			// The subject is WHICH file the run anchors on, not the index: no index, so
+			// the cold gate cannot answer first.
+			options: [{ config: "arch.custom.yaml", exportPath: false, indexPath: false }],
 			filename,
 			report: () => {},
 			getFilename: () => filename,
@@ -330,10 +338,14 @@ describe("config — a config may be called anything, and it anchors the repo", 
 	it("the CLI counts paths from the folder that holds the config", () => {
 		const { dir, repo } = makeRepo();
 		const printed = String(
-			execFileSync(process.execPath, [path.join(ROOT, "dist", "bin", "follow-architecture.js"), "--config", path.join("repo", "arch.custom.yaml")], {
-				cwd: dir,
-				encoding: "utf8",
-			}),
+			execFileSync(
+				process.execPath,
+				[path.join(ROOT, "dist", "bin", "follow-architecture.js"), "--config", path.join("repo", "arch.custom.yaml")],
+				{
+					cwd: dir,
+					encoding: "utf8",
+				},
+			),
 		);
 		// `--config repo/arch.custom.yaml`, run from the parent: the report is about
 		// `repo`, not about where the shell happened to be.
@@ -343,10 +355,20 @@ describe("config — a config may be called anything, and it anchors the repo", 
 	it("an explicit --cwd still decides where the scan starts", () => {
 		const { dir } = makeRepo();
 		const printed = String(
-			execFileSync(process.execPath, [path.join(ROOT, "dist", "bin", "follow-architecture.js"), "--config", path.join("repo", "arch.custom.yaml"), "--cwd", dir], {
-				cwd: dir,
-				encoding: "utf8",
-			}),
+			execFileSync(
+				process.execPath,
+				[
+					path.join(ROOT, "dist", "bin", "follow-architecture.js"),
+					"--config",
+					path.join("repo", "arch.custom.yaml"),
+					"--cwd",
+					dir,
+				],
+				{
+					cwd: dir,
+					encoding: "utf8",
+				},
+			),
 		);
 		expect(printed).toContain(`Generated against \`${dir}\``);
 	});
@@ -368,7 +390,16 @@ describe("config — the schema and the sentences cannot drift", () => {
 		const accepted = {
 			entity: normalizeEntities([{ slug: "r", name: "R", infer: [], report: { message: "m" }, actions: {} }]),
 			node: buildTree([{ slug: "a", name: "a", children: [], report: { message: "m" } }]),
-			rule: normalizeRule({ id: "x", where: [], ignore: [], when: [], infer: [], report: { message: "m" }, dedupeBy: { node: "a" }, children: [] }),
+			rule: normalizeRule({
+				id: "x",
+				where: [],
+				ignore: [],
+				when: [],
+				infer: [],
+				report: { message: "m" },
+				dedupeBy: { node: "a" },
+				children: [],
+			}),
 			top: buildArchitecture({ nodes: [{ slug: "a", name: "a" }], entities: [], rules: [], aliases: {} }),
 		};
 		expect(accepted.entity).toBeTruthy();
@@ -393,7 +424,9 @@ describe("config — the schema and the sentences cannot drift", () => {
 			.filter((f) => f !== path.join(ROOT, "report", "configErrors.js"))
 			.map((f) => fs.readFileSync(f, "utf8"))
 			.join("\n");
-		const unused = names.filter((name) => !source.includes(`configError.${name}(`) && !source.includes(`configErrors.${name}(`));
+		const unused = names.filter(
+			(name) => !source.includes(`configError.${name}(`) && !source.includes(`configErrors.${name}(`),
+		);
 		expect(unused).toEqual([]);
 	});
 

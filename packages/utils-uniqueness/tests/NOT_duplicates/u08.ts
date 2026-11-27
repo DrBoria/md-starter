@@ -1,9 +1,6 @@
 // u08 canon — recursive merge of two plain-object records.
 
-export function deepMerge(
-	target: Record<string, unknown>,
-	source: Record<string, unknown>,
-): Record<string, unknown> {
+export function deepMerge(target: Record<string, unknown>, source: Record<string, unknown>): Record<string, unknown> {
 	const out: Record<string, unknown> = { ...target };
 	for (const key of Object.keys(source)) {
 		const incoming = source[key];

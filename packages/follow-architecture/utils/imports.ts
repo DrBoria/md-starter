@@ -13,7 +13,7 @@
 
 import * as path from "node:path";
 import { ts, type Project, type SourceFile } from "ts-morph";
-import { notice } from "../report/notices";
+import { notice } from "@md-code/follow-architecture/report/notices.js";
 import { resolveReference } from "./resolve";
 
 // The `aliases` map of the architecture: alias → folder or entry file.
@@ -100,28 +100,75 @@ interface ResolveContext {
 	repoFiles?: readonly string[];
 }
 
+// The resolver's own setup, built ONCE per project and file list: the scanned-file
+// set, the compiler options and the host are identical for every import in a run.
+// Rebuilding them per import made resolution quadratic in the file count — a fresh
+// `Set` of every scanned path for each of tens of thousands of imports.
+interface ResolveSetup {
+	repoRoot: string;
+	repoFiles: readonly string[];
+	aliases?: Aliases;
+	scanned: Set<string>;
+	options: ts.CompilerOptions;
+	host: ts.ModuleResolutionHost;
+}
+const setups = new WeakMap<Project, ResolveSetup>();
+// The setup is keyed by the ARRAY the caller passes: the same reference means the
+// same scanned set (the caller must not mutate an array it handed in). A default
+// `[]` would be a fresh reference per call and would miss the cache every time,
+// so the empty case has one constant.
+const NO_FILES: readonly string[] = [];
+const setupOf = (
+	project: Project,
+	repoRoot: string,
+	aliases?: Aliases,
+	repoFiles: readonly string[] = NO_FILES,
+): ResolveSetup => {
+	const cached = setups.get(project);
+	if (cached && cached.repoFiles === repoFiles && cached.repoRoot === repoRoot && cached.aliases === aliases)
+		return cached;
+
+	const setup: ResolveSetup = {
+		repoRoot,
+		repoFiles,
+		aliases,
+		scanned: new Set(repoFiles),
+		options: {
+			baseUrl: repoRoot,
+			paths: pathsOf(aliases),
+			moduleResolution: ts.ModuleResolutionKind.Node10,
+			allowJs: true,
+		},
+		host: resolutionHost(project, repoRoot, repoFiles),
+	};
+	setups.set(project, setup);
+
+	return setup;
+};
+
 // Resolve an import source (relative path or alias) to a repo-relative file.
 // A resolution that lands outside the scanned set (a `.d.ts`, a file in an
 // ignored folder) is not a relation the architecture can talk about → null.
 // The walk (reference → target → answer) is the shared `resolveReference`; the
 // compiler lookup and the scanned-set verdict are this reader's own.
-const resolveImport = (sf: SourceFile, source: string, { repoRoot, aliases, repoFiles }: ResolveContext): string | null =>
-	resolveReference(
+const resolveImport = (
+	sf: SourceFile,
+	source: string,
+	{ repoRoot, aliases, repoFiles }: ResolveContext,
+): string | null => {
+	const setup = setupOf(sf.getProject(), repoRoot, aliases, repoFiles);
+
+	return resolveReference(
 		source || null,
-		(specifier) =>
-			ts.resolveModuleName(
-				specifier,
-				sf.getFilePath(),
-				{ baseUrl: repoRoot, paths: pathsOf(aliases), moduleResolution: ts.ModuleResolutionKind.Node10, allowJs: true },
-				resolutionHost(sf.getProject(), repoRoot, repoFiles ?? []),
-			).resolvedModule,
+		(specifier) => ts.resolveModuleName(specifier, sf.getFilePath(), setup.options, setup.host).resolvedModule,
 		(resolved) => {
 			const rel = toRel(repoRoot, resolved.resolvedFileName);
-			if (repoFiles && !repoFiles.includes(rel)) return null;
+			if (repoFiles && !setup.scanned.has(rel)) return null;
 
 			return rel;
 		},
 	);
+};
 
 export { resolveImport, toRel, pathsOf };
 export type { ResolveContext };

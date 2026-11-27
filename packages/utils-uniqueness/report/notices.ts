@@ -8,7 +8,7 @@
 // a warning the report never shows is a warning the reader never sees.
 
 import { render } from "./errorTypes/codes";
-import { CODE } from "../constants";
+import { CODE } from "@md-code/utils-uniqueness/constants.js";
 
 const NOTICES = [];
 
@@ -41,4 +41,4 @@ const resetNotices = () => {
 	NOTICES.length = 0;
 };
 
-export {  notice, noticed, takeNotices, peekNotices, resetNotices  };
+export { notice, noticed, takeNotices, peekNotices, resetNotices };

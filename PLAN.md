@@ -5,7 +5,7 @@
 ## Цель
 
 Монорепозиторий с групповыми пакетами (`styles`, `utils`, `components`, `sections`),
-subpath-импорты вида `@md/components/button`, полный tree shaking (главный критерий —
+subpath-импорты вида `@md-code/components/button`, полный tree shaking (главный критерий —
 итоговый production bundle потребителя, а не размер node_modules), публикация в npm.
 Закон стилей — `packages/styles/README.md`: компоненты максимально переиспользуемые,
 агностические к темам, инверсия тем работает без правок компонентов.
@@ -20,7 +20,7 @@ subpath-импорты вида `@md/components/button`, полный tree shaki
 | code-diff | Переписывается из git-репозитория в обычную **секцию** внутри `packages/sections` |
 | Движки | `follow-architecture`, `entities-uniqueness`, `component-uniqueness`, `utils-uniqueness` кладутся прямо в `packages/*` как обычные пакеты (будущие npm-пакеты). Оригинальные репозитории не меняются — работаем с копиями |
 | Сборка | **Полностью Vite** Library Mode (multi-entry, ESM, Rolldown через `build.rolldownOptions`); tsc только для деклараций (`dist/types`). Next-приложения остаются на Next |
-| Subpaths | Плоские per-component: `@md/components/button`, `/dropdown`, … Без обязательного корневого barrel |
+| Subpaths | Плоские per-component: `@md-code/components/button`, `/dropdown`, … Без обязательного корневого barrel |
 | Репорты тулз | Пребилд HTML при публикации (рантайм-esbuild убирается) → react/components/esbuild = devDependencies eslint-пакетов |
 | peerDeps | `react/react-dom >=18 <20`, `styled-components >=6 <7` — одна копия у потребителя |
 | utils | Один пакет: чистые subpaths (`/text`, `/date`, …) + `/hooks`; moment заменяется при переписывании |
@@ -36,7 +36,7 @@ subpath-импорты вида `@md/components/button`, полный tree shaki
    сборки tsc зелёные.
 2. Вынести `components/keystone` → `apps/_template-keystone`.
 3. Вынести keystone/graphql-связанные секции → `apps/_template-keystone`.
-4. Почистить deps `@md/components` и `@md/sections` от keystone-пакетов.
+4. Почистить deps `@md-code/components` и `@md-code/sections` от keystone-пакетов.
 5. Починить wiring линта (`require` ESM-движка падает `Unexpected token 'export'`).
 
 ### Фаза B — структура и Vite
@@ -55,9 +55,9 @@ subpath-импорты вида `@md/components/button`, полный tree shaki
 
 ### Фаза D — тулзы
 13. Копии движков → `packages/*`; code-diff → секция в `packages/sections`.
-14. Пребилд репортов; UI репортов на `@md/components` + собственная тема
+14. Пребилд репортов; UI репортов на `@md-code/components` + собственная тема
     (доказательство внешней темы).
-15. Дедуп утилит тулз → `@md/utils`.
+15. Дедуп утилит тулз → `@md-code/utils`.
 
 ### Фаза E — публикация
 16. Changesets (независимые версии), CI: typecheck/lint/test/build/exports-check.

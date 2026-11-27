@@ -20,7 +20,12 @@ const decl = (name: string, line: number, extra: unknown[] = []) => ({
 	start: line,
 	children: [{ kind: "var-decl", label: "v", start: line, children: [ident(name, line), ...extra] }],
 });
-const call = (name: string, line: number) => ({ kind: "call", label: name, start: line, children: [ident(name, line)] });
+const call = (name: string, line: number) => ({
+	kind: "call",
+	label: name,
+	start: line,
+	children: [ident(name, line)],
+});
 
 describe("alignWeighed — content wins over order", () => {
 	it("pairs reordered declarations with their real duplicates", () => {
@@ -35,7 +40,11 @@ describe("alignWeighed — content wins over order", () => {
 	it("keeps the ordered pairing for an in-order body", () => {
 		const left = [decl("a", 1), decl("b", 2), decl("c", 3)];
 		const right = [decl("a", 1), decl("b", 2), decl("c", 3)];
-		expect(alignWeighed(left, right)).toEqual([[0, 0], [1, 1], [2, 2]]);
+		expect(alignWeighed(left, right)).toEqual([
+			[0, 0],
+			[1, 1],
+			[2, 2],
+		]);
 	});
 
 	it("does not pair same-form pieces with different content below the floor", () => {
@@ -62,16 +71,39 @@ describe("alignForms — the plain ordered pass", () => {
 	it("aligns same forms in order", () => {
 		const left = [decl("a", 1), decl("b", 2)];
 		const right = [decl("a", 1), decl("b", 2)];
-		expect(alignForms(left, right)).toEqual([[0, 0], [1, 1]]);
+		expect(alignForms(left, right)).toEqual([
+			[0, 0],
+			[1, 1],
+		]);
 	});
 });
 
 describe("matchBlocks — the u16 regression", () => {
 	it("a reordered declaration is a FULL duplicate of its real twin, not 12%", () => {
-		const leftBody = { kind: "block", label: "block", start: 10, children: [decl("isAdult", 11), decl("initials", 12, [call("toUpperCase", 12)]), decl("displayName", 13, [call("trim", 13)])] };
-		const rightBody = { kind: "block", label: "block", start: 8, children: [decl("displayName", 9, [call("trim", 9)]), decl("initials", 10, [call("toUpperCase", 10)]), decl("isAdult", 11)] };
+		const leftBody = {
+			kind: "block",
+			label: "block",
+			start: 10,
+			children: [
+				decl("isAdult", 11),
+				decl("initials", 12, [call("toUpperCase", 12)]),
+				decl("displayName", 13, [call("trim", 13)]),
+			],
+		};
+		const rightBody = {
+			kind: "block",
+			label: "block",
+			start: 8,
+			children: [
+				decl("displayName", 9, [call("trim", 9)]),
+				decl("initials", 10, [call("toUpperCase", 10)]),
+				decl("isAdult", 11),
+			],
+		};
 		const m = matchBlocks(leftBody, rightBody);
-		const byLine = new Map(m.blocks.map((b: { left: { start: number }; right: { start: number } }) => [b.left.start, b.right.start]));
+		const byLine = new Map(
+			m.blocks.map((b: { left: { start: number }; right: { start: number } }) => [b.left.start, b.right.start]),
+		);
 		expect(byLine.get(12)).toBe(10); // initials ↔ initials
 		expect(byLine.get(13)).toBe(9); // displayName ↔ displayName
 		expect(byLine.get(11)).toBe(11); // isAdult ↔ isAdult

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import plugin from "../../dist/index.js";
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
-const options = { root: dir, utilsFolder: ["canon/"], exportPath: "reports/utils-catalog.json", cache: true, thresholds: { error: 0.9, warn: 0.3 } };
+const options = { indexPath: "off", root: dir, utilsFolder: ["canon/"], exportPath: "reports/utils-catalog.json", cache: true, thresholds: { error: 0.9, warn: 0.3 } };
 
 export default [
 	{

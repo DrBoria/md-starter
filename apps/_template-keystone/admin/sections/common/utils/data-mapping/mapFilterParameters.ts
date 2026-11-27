@@ -1,4 +1,5 @@
-import { upperCaseFirstLetter, transformToReadableFormat, lowerCaseFirstLetter } from "@md-code/utils";
+import { upperCaseFirstLetter, lowerCaseFirstLetter } from "@md-code/utils";
+import { transformToReadableFormat } from "@/admin/sections/common/utils/readable-label";
 
 export type ConditionType =
   // TEXT

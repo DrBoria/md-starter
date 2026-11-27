@@ -10,8 +10,8 @@
 // every function and proves little, a `try`/`catch` or a `var-destr` is rare and
 // proves a lot.
 
-import { weightsOf, alignSteps, keysOf } from "../../../matcher/control-flow";
-import { RELIABILITY, saturate, combine } from "../../../evidence";
+import { weightsOf, alignSteps, keysOf } from "@md-code/utils-uniqueness/matcher/control-flow.js";
+import { RELIABILITY, saturate, combine } from "@md-code/utils-uniqueness/evidence.js";
 
 const build = (leftCandidate, rightCandidate) => {
 	if (!leftCandidate || !rightCandidate) return null;
@@ -56,4 +56,4 @@ const build = (leftCandidate, rightCandidate) => {
 	};
 };
 
-export {  build  };
+export { build };

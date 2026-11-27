@@ -54,4 +54,4 @@ const build = (left, right, signal) => {
 	};
 };
 
-export {  build  };
+export { build };

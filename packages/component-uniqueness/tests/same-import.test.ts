@@ -27,7 +27,15 @@ describe("usage of the same imported component is not a duplicate", () => {
 		await whenReady(config);
 
 		const shouldSkip = (abs: string) => isIgnored(relPosix(abs), [], config.exclude);
-		const comp = await main.buildComponentReport({ appRoots: APP_ROOTS, minCluster: 3, verbose: false }, pluginDir, CANON_ROOTS, shouldSkip, config, null, []);
+		const comp = await main.buildComponentReport(
+			{ appRoots: APP_ROOTS, minCluster: 3, verbose: false },
+			pluginDir,
+			CANON_ROOTS,
+			shouldSkip,
+			config,
+			null,
+			[],
+		);
 
 		// Two menu entries built from the SAME imported MenuRow (one under an
 		// alias) are usages of it — they never reach the report.
@@ -35,7 +43,10 @@ describe("usage of the same imported component is not a duplicate", () => {
 		expect(appNames.has("DesktopMenuItem")).toBe(false);
 		expect(appNames.has("DesktopMenuSubItem")).toBe(false);
 
-		const droppedMenu = comp.dropped.filter((d: { match: { app: { name: string } } }) => d.match.app.name === "DesktopMenuItem" || d.match.app.name === "DesktopMenuSubItem");
+		const droppedMenu = comp.dropped.filter(
+			(d: { match: { app: { name: string } } }) =>
+				d.match.app.name === "DesktopMenuItem" || d.match.app.name === "DesktopMenuSubItem",
+		);
 		expect(droppedMenu.length).toBeGreaterThanOrEqual(1);
 		expect(droppedMenu.every((d: { filter: string }) => d.filter === "drop-same-import")).toBe(true);
 
@@ -47,25 +58,52 @@ describe("usage of the same imported component is not a duplicate", () => {
 	}, 120000);
 
 	it("stamps the resolved import identity on the parsed candidates", () => {
-		const menu = reactPlayground.parseComponents(path.join(pluginDir, "tests/same-import/app/desktop-menu.tsx"), null, {});
+		const menu = reactPlayground.parseComponents(
+			path.join(pluginDir, "tests/same-import/app/desktop-menu.tsx"),
+			null,
+			{},
+		);
 		const menuPaths = new Set(menu.map((c: { name: string }) => c.name));
 
 		expect(menuPaths.has("DesktopMenuItem")).toBe(true);
 		expect(menuPaths.has("DesktopMenuSubItem")).toBe(true);
 		for (const c of menu) {
-			expect(c.resolvedFrom).toEqual({ kind: "workspace", file: path.resolve(pluginDir, "tests/same-import/shared/menu-row.tsx"), name: "MenuRow", member: null });
+			expect(c.resolvedFrom).toEqual({
+				kind: "workspace",
+				file: path.resolve(pluginDir, "tests/same-import/shared/menu-row.tsx"),
+				name: "MenuRow",
+				member: null,
+			});
 		}
 
-		const plain = reactPlayground.parseComponents(path.join(pluginDir, "tests/same-import/app/panel-copy.tsx"), null, {});
+		const plain = reactPlayground.parseComponents(
+			path.join(pluginDir, "tests/same-import/app/panel-copy.tsx"),
+			null,
+			{},
+		);
 		expect(plain.length).toBeGreaterThan(0);
 		for (const c of plain) expect(c.resolvedFrom).toBeNull();
 	});
 
 	it("identifies a package import by specifier + export (+ member path)", () => {
-		const parsed = reactPlayground.parseComponents(path.join(pluginDir, "tests/same-import/units/package-panel.tsx"), null, {});
+		const parsed = reactPlayground.parseComponents(
+			path.join(pluginDir, "tests/same-import/units/package-panel.tsx"),
+			null,
+			{},
+		);
 		const byName = (name: string) => parsed.find((c: { name: string }) => c.name === name);
 
-		expect(byName("PackagePanel").resolvedFrom).toEqual({ kind: "package", spec: "@mui/material", exported: "Box", member: null });
-		expect(byName("PackageTooltipTrigger").resolvedFrom).toEqual({ kind: "package", spec: "@radix-ui/react-tooltip", exported: "Tooltip", member: "Trigger" });
+		expect(byName("PackagePanel").resolvedFrom).toEqual({
+			kind: "package",
+			spec: "@mui/material",
+			exported: "Box",
+			member: null,
+		});
+		expect(byName("PackageTooltipTrigger").resolvedFrom).toEqual({
+			kind: "package",
+			spec: "@radix-ui/react-tooltip",
+			exported: "Tooltip",
+			member: "Trigger",
+		});
 	});
 });

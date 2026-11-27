@@ -13,10 +13,10 @@
 //
 // A new kind of finding is one entry here — not a sentence in five files.
 
-import { PHRASES, fill } from "../vocabulary/phrases";
-import { MESSAGES } from "../vocabulary/messages";
-import { kindOf } from "../vocabulary/labels";
-import { CODE, KIND } from "../../../constants";
+import { PHRASES, fill } from "@md-code/entities-uniqueness/report/errorTypes/vocabulary/phrases.js";
+import { MESSAGES } from "@md-code/entities-uniqueness/report/errorTypes/vocabulary/messages.js";
+import { kindOf } from "@md-code/entities-uniqueness/report/errorTypes/vocabulary/labels.js";
+import { CODE, KIND } from "@md-code/entities-uniqueness/constants.js";
 
 // `kind` is the finding class the code belongs to (it decides the colour and the
 // grouping in both reports). `sentence` turns parameters into the one wording.
@@ -60,4 +60,4 @@ const kindOfCode = (code) => CODES[code]?.kind ?? null;
 // The finding class for a code, with the shared label/colour of that class.
 const metaOfCode = (code) => kindOf(kindOfCode(code) ?? KIND.Similar);
 
-export {  CODES, render, kindOfCode, metaOfCode  };
+export { CODES, render, kindOfCode, metaOfCode };

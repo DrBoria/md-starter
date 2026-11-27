@@ -7,7 +7,7 @@
 // camelCase / snake_case / punctuation so `user_profile` and `UserProfile`
 // compare on the same tokens.
 
-import { DEFAULT_TUNING } from "../tuning";
+import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning.js";
 
 const tokenize = (name) => {
 	const s = String(name || "")
@@ -71,7 +71,11 @@ const score = (a, b, opts: any = {}) => {
 	const t = tokenSimilarity(an, bn);
 	const value = T.levenshteinWeight * l + T.tokenWeight * t;
 
-	return { score: value, hasEvidence, evidence: { levenshtein: round(l), tokens: round(t), aTokens: tokenize(an), bTokens: tokenize(bn) } };
+	return {
+		score: value,
+		hasEvidence,
+		evidence: { levenshtein: round(l), tokens: round(t), aTokens: tokenize(an), bTokens: tokenize(bn) },
+	};
 };
 
-export {  score, tokenize, levenshtein  };
+export { score, tokenize, levenshtein };

@@ -23,7 +23,11 @@ interface MuiButtonOverrideDupProps {
 
 const MuiButtonOverrideDup = ({ children, onClick, variant = "primary" }: MuiButtonOverrideDupProps) => {
 	return (
-		<RoundAction variant={variant === "primary" ? "contained" : "outlined"} color={variant === "primary" ? "primary" : "default"} onClick={onClick}>
+		<RoundAction
+			variant={variant === "primary" ? "contained" : "outlined"}
+			color={variant === "primary" ? "primary" : "default"}
+			onClick={onClick}
+		>
 			{children}
 		</RoundAction>
 	);

@@ -117,10 +117,11 @@ describe("full pipeline over the new fixtures", () => {
 		expect(copyDup.decision.confidence).toBeGreaterThanOrEqual(0.85);
 	});
 
-	it("flags the apollo-style identical type shapes as duplicates", () => {
+	it("reports the apollo-style identical type shapes as extract, at error tier", () => {
+		// One pair, one verdict: an extraction fact outranks duplicate.
 		const dup = result.matches.find((m) => pairNames(m) === "TokenQuery|TokenQueryCopy");
 		expect(dup).toBeTruthy();
-		expect(dup.tier).toBe("error");
+		expect(dup.tier).toBe("extract");
 	});
 
 	it("does not flag the two keystone list() schemas as duplicates of each other", () => {

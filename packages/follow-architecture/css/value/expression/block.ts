@@ -8,9 +8,14 @@
 // a concatenation), never a block.
 
 import { Node, type Block } from "ts-morph";
-import { chainPath, initializerOf, rootIdentifierOf, unwrap } from "../object/node";
-import { noValue, type Bindings, type ValueResult } from "../pieces";
-import type { Scope } from "../scope";
+import {
+	chainPath,
+	initializerOf,
+	rootIdentifierOf,
+	unwrap,
+} from "@md-code/follow-architecture/css/value/object/node.js";
+import { noValue, type Bindings, type ValueResult } from "@md-code/follow-architecture/css/value/pieces.js";
+import type { Scope } from "@md-code/follow-architecture/css/value/scope.js";
 import { expressionValue } from "./index";
 
 const firstReturnExpression = (body: Block): Node | undefined => {
@@ -25,7 +30,8 @@ const firstReturnExpression = (body: Block): Node | undefined => {
 const blockValue = (body: Block, scope: Scope, bindings: Bindings): ValueResult => {
 	const expression = firstReturnExpression(body);
 	if (!expression) return noValue({ kind: "no-return" });
-	if (Node.isTemplateExpression(expression) || Node.isNoSubstitutionTemplateLiteral(expression)) return noValue({ kind: "template-block" });
+	if (Node.isTemplateExpression(expression) || Node.isNoSubstitutionTemplateLiteral(expression))
+		return noValue({ kind: "template-block" });
 
 	return expressionValue(expression, scope, bindings);
 };
@@ -70,7 +76,8 @@ const directiveOfBinary = (node: Node, seen: Set<Node>): boolean => {
 };
 
 const directiveOfConditional = (node: Node, seen: Set<Node>): boolean =>
-	Node.isConditionalExpression(node) && (isDirective(node.getWhenTrue(), seen) || isDirective(node.getWhenFalse(), seen));
+	Node.isConditionalExpression(node) &&
+	(isDirective(node.getWhenTrue(), seen) || isDirective(node.getWhenFalse(), seen));
 
 const directiveOfName = (node: Node, seen: Set<Node>): boolean => {
 	const root = nameRootOf(node);

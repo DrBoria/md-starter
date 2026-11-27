@@ -10,15 +10,15 @@ import { LucideIcon } from "@md-code/components/icons";
  * surface: on viking that equals the page, on glass it is the glass surface.
  */
 export const BreadcrumbContainer = styled.div`
-  display: flex;
-  align-items: center;
-  font-size: ${({ theme }) => theme.font.sizes.regular};
-  font-family: ${({ theme }) => theme.font.family.text};
-  text-transform: ${({ theme }) => theme.font.transform.text};
-  color: ${({ theme }) => theme.colors.sectionContent};
-  gap: ${({ theme }) => theme.offsets.betweenElements};
-  background: ${({ theme }) => theme.colors.section};
-  border-radius: ${({ theme }) => theme.border.radius};
+	display: flex;
+	align-items: center;
+	font-size: ${({ theme }) => theme.font.sizes.regular};
+	font-family: ${({ theme }) => theme.font.family.text};
+	text-transform: ${({ theme }) => theme.font.transform.text};
+	color: ${({ theme }) => theme.colors.sectionContent};
+	gap: ${({ theme }) => theme.offsets.betweenElements};
+	background: ${({ theme }) => theme.colors.section};
+	border-radius: ${({ theme }) => theme.border.radius};
 `;
 
 /**
@@ -26,12 +26,12 @@ export const BreadcrumbContainer = styled.div`
  * hover state (proper-naming exempts `*:*` selectors, README §4.3).
  */
 export const BreadcrumbLink = styled(Link)`
-  color: ${({ theme }) => theme.colors.sectionContent};
-  text-decoration: none;
+	color: ${({ theme }) => theme.colors.sectionContent};
+	text-decoration: none;
 
-  &:hover {
-    color: ${({ theme }) => theme.colors.highlighted};
-  }
+	&:hover {
+		color: ${({ theme }) => theme.colors.highlighted};
+	}
 `;
 
 /**
@@ -41,12 +41,12 @@ export const BreadcrumbLink = styled(Link)`
  * accent survives only as the theme's content shadow (documented deviation).
  */
 export const ActiveBreadcrumb = styled.div`
-  color: ${({ theme }) => theme.colors.sectionContent};
-  font-weight: ${({ theme }) => theme.font.weight.title};
-  text-shadow: ${({ theme }) => theme.shadows.content};
-  padding: ${({ theme }) => theme.offsets.elementContent};
-  background-color: ${({ theme }) => theme.colors.overlay};
-  border-radius: ${({ theme }) => theme.border.radius};
+	color: ${({ theme }) => theme.colors.sectionContent};
+	font-weight: ${({ theme }) => theme.font.weight.title};
+	text-shadow: ${({ theme }) => theme.shadows.content};
+	padding: ${({ theme }) => theme.offsets.elementContent};
+	background-color: ${({ theme }) => theme.colors.overlay};
+	border-radius: ${({ theme }) => theme.border.radius};
 `;
 
 /**
@@ -55,15 +55,15 @@ export const ActiveBreadcrumb = styled.div`
  * longer end in `…Content` and would fail proper-naming.
  */
 export const ChevronIcon = styled(LucideIcon)`
-  width: ${({ theme }) => theme.elements.icons.width};
-  height: ${({ theme }) => theme.elements.icons.height};
-  color: ${({ theme }) => theme.colors.sectionContent};
-  opacity: 0.5;
+	width: ${({ theme }) => theme.elements.icons.width};
+	height: ${({ theme }) => theme.elements.icons.height};
+	color: ${({ theme }) => theme.colors.sectionContent};
+	opacity: 0.5;
 `;
 
 /** The home glyph at the start of the trail; a glyph reads the content colour. */
 export const HomeIcon = styled(LucideIcon)`
-  width: ${({ theme }) => theme.elements.icons.width};
-  height: ${({ theme }) => theme.elements.icons.height};
-  color: ${({ theme }) => theme.colors.sectionContent};
+	width: ${({ theme }) => theme.elements.icons.width};
+	height: ${({ theme }) => theme.elements.icons.height};
+	color: ${({ theme }) => theme.colors.sectionContent};
 `;

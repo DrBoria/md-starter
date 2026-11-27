@@ -88,7 +88,10 @@ describe("a library specifier is a module fact", () => {
 	});
 
 	it("a component calling a repo data hook stays a component", () => {
-		write("src/data.ts", 'import { useQuery } from "@apollo/client";\nexport function useCardData() {\n  return useQuery(QUERY);\n}\n');
+		write(
+			"src/data.ts",
+			'import { useQuery } from "@apollo/client";\nexport function useCardData() {\n  return useQuery(QUERY);\n}\n',
+		);
 		const candidates = entitiesOf(
 			"src/CardView.tsx",
 			'import { useCardData } from "./data";\nexport function CardView() {\n  const data = useCardData();\n  return <div>{String(data)}</div>;\n}\n',

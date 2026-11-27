@@ -30,7 +30,17 @@ const candidateOf = (file: string, name: string) => {
 	return { ...buildCandidate(descriptor, {}), path: rel(file) };
 };
 
-const pairOf = ({ leftFile, rightFile, leftName, rightName }: { leftFile: string; rightFile: string; leftName: string; rightName: string }) => {
+const pairOf = ({
+	leftFile,
+	rightFile,
+	leftName,
+	rightName,
+}: {
+	leftFile: string;
+	rightFile: string;
+	leftName: string;
+	rightName: string;
+}) => {
 	const leftCandidate = candidateOf(leftFile, leftName);
 	const rightCandidate = candidateOf(rightFile, rightName);
 	const finding = {
@@ -138,12 +148,18 @@ describe("marks are one channel for every lane", () => {
 describe("cluster findings get diff pairs", () => {
 	it("builds a pair per member and links the cluster row to its first pair", async () => {
 		await whenReady({});
-		const first = writeFixture(`export function copyOne(value: string): string {
+		const first = writeFixture(
+			`export function copyOne(value: string): string {
 	return value.trim().toLowerCase();
-}`, "one.ts");
-		const second = writeFixture(`export function copyTwo(value: string): string {
+}`,
+			"one.ts",
+		);
+		const second = writeFixture(
+			`export function copyTwo(value: string): string {
 	return value.trim().toLowerCase();
-}`, "two.ts");
+}`,
+			"two.ts",
+		);
 		const one = candidateOf(first, "copyOne");
 		const two = candidateOf(second, "copyTwo");
 		const cluster = {
@@ -168,12 +184,18 @@ describe("cluster findings get diff pairs", () => {
 
 	it("attaches the body of a trash one-liner so it opens without a second side", async () => {
 		await whenReady({});
-		const file = writeFixture(`export function isPositive(n: number): boolean {
+		const file = writeFixture(
+			`export function isPositive(n: number): boolean {
 	return n > 0;
-}`, "trash.ts");
+}`,
+			"trash.ts",
+		);
 		const candidate = candidateOf(file, "isPositive");
 		const data = collectOverviewData({
-			comp: { trashClusters: [{ name: "Positive", members: [{ ...candidate, trashScore: 95 }] }], appUtils: [candidate] },
+			comp: {
+				trashClusters: [{ name: "Positive", members: [{ ...candidate, trashScore: 95 }] }],
+				appUtils: [candidate],
+			},
 			repoRoot: os.tmpdir(),
 			config: {},
 		});

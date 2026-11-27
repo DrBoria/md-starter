@@ -77,7 +77,13 @@ const findings = (printed) => {
 
 describe("entity home check", () => {
 	it("flags an entity candidate sitting in a feature folder but outside its home subfolder", () => {
-		const { printed, code } = run(["--config", path.join(root, "architecture.json"), "--check", "--files", "src/alpha/store.ts"]);
+		const { printed, code } = run([
+			"--config",
+			path.join(root, "architecture.json"),
+			"--check",
+			"--files",
+			"src/alpha/store.ts",
+		]);
 		expect(code).toBe(1);
 		// the concrete resolved home is in the message, and so is the candidate
 		expect(printed).toContain("belongs in `src/alpha/actions`");
@@ -85,12 +91,24 @@ describe("entity home check", () => {
 	});
 
 	it("does not flag an entity candidate inside its home folder", () => {
-		const { printed, code } = run(["--config", path.join(root, "architecture.json"), "--check", "--files", "src/alpha/actions/go.ts"]);
+		const { printed, code } = run([
+			"--config",
+			path.join(root, "architecture.json"),
+			"--check",
+			"--files",
+			"src/alpha/actions/go.ts",
+		]);
 		expect(code).toBe(0);
 	});
 
 	it("does not flag a file that is not inside any feature folder instance", () => {
-		const { printed, code } = run(["--config", path.join(root, "architecture.json"), "--check", "--files", "src/beta/model.ts"]);
+		const { printed, code } = run([
+			"--config",
+			path.join(root, "architecture.json"),
+			"--check",
+			"--files",
+			"src/beta/model.ts",
+		]);
 		// `n` IS a declaration, and declaring is a relation — the architecture says
 		// nothing about it, so it is reported as such. What this test guards is that
 		// it is never called a misplaced `probe`.
@@ -99,4 +117,3 @@ describe("entity home check", () => {
 		expect(printed).toContain("has no entity");
 	});
 });
-

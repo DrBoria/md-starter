@@ -11,7 +11,7 @@ import { SIGNALS } from "./vocabulary/labels";
 import { PHRASES, fill } from "./vocabulary/phrases";
 import { num, pct, showValue } from "./vocabulary/format";
 import { labelOfEvidence } from "./vocabulary/evidence";
-import { GATE_LIMITS, KIND, SIGNAL, TIER, TONE, VETO } from "../constants";
+import { GATE_LIMITS, KIND, SIGNAL, TIER, TONE, VETO } from "@md-code/component-uniqueness/constants.js";
 
 // A gate's sentence. The floors are read from the constants so the wording can
 // never quote a number the engine no longer uses.
@@ -22,7 +22,9 @@ const VETO_PHRASES = Object.freeze({
 
 const vetoText = (veto) => {
 	const phrase = VETO_PHRASES[veto];
-	return phrase ? phrase({ pieces: GATE_LIMITS.MIN_EVIDENCE_PIECES, nodes: GATE_LIMITS.MIN_SIGNIFICANT_DOM_NODES }) : null;
+	return phrase
+		? phrase({ pieces: GATE_LIMITS.MIN_EVIDENCE_PIECES, nodes: GATE_LIMITS.MIN_SIGNIFICANT_DOM_NODES })
+		: null;
 };
 
 const chips = (evidence) =>
@@ -91,14 +93,18 @@ const explain = (decision) => {
 		verdict,
 		thresholds: decision.thresholds ?? {},
 		weights: decision.weights ?? {},
-			vetoes: decision.vetoes ?? [],
+		vetoes: decision.vetoes ?? [],
 		signals: rows,
 		why,
 		headline: (() => {
 			const top = [...rows].sort((a, b) => b.contribution - a.contribution)[0];
-			return fill(PHRASES.headline, { confidence: num(decision.confidence), top: top ? top.label : "—", share: pct(top ? top.contribution : 0) });
+			return fill(PHRASES.headline, {
+				confidence: num(decision.confidence),
+				top: top ? top.label : "—",
+				share: pct(top ? top.contribution : 0),
+			});
 		})(),
 	};
 };
 
-export {  explain  };
+export { explain };

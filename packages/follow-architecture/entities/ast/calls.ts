@@ -4,12 +4,19 @@
 // shapes: what is called, what it acts on, which module it comes from, and
 // whether it hands the caller's own parameters straight through.
 
-import { Node, type SourceFile, type TypeChecker, type CallExpression, type NewExpression, type TaggedTemplateExpression } from "ts-morph";
+import {
+	Node,
+	type SourceFile,
+	type TypeChecker,
+	type CallExpression,
+	type NewExpression,
+	type TaggedTemplateExpression,
+} from "ts-morph";
 import { SK, kindName, isCallNode, nodeText } from "./tree";
 import { isPurePropertyPath, leftmostOrigin, lastMemberName, importModuleOf } from "./properties";
 import { declaredFileOfExpr, inRepo } from "./resolve";
 import type { LooseNode } from "./loose";
-import type { ArgumentFact, CallFact } from "../facts";
+import type { ArgumentFact, CallFact } from "@md-code/follow-architecture/entities/facts.js";
 
 type CallNode = CallExpression | NewExpression | TaggedTemplateExpression;
 type ImportMap = ReadonlyMap<string, string>;
@@ -53,7 +60,8 @@ const handoversOf = (arg: Node): Handover[] => {
 
 		return spreads.map(spreadHandover);
 	}
-	if (kind === "SpreadElement" && Node.isSpreadElement(arg)) return [{ node: arg.getExpression(), text: `...${arg.getExpression().getText()}` }];
+	if (kind === "SpreadElement" && Node.isSpreadElement(arg))
+		return [{ node: arg.getExpression(), text: `...${arg.getExpression().getText()}` }];
 	if (ARGUMENTLESS.has(kind)) return [];
 
 	return [{ node: arg, text: arg.getText() }];
@@ -61,11 +69,22 @@ const handoversOf = (arg: Node): Handover[] => {
 
 // One argument fact, when the checker can name the repo file declaring its
 // type; a literal (no such file) is not listed.
-const argumentFact = (entry: Handover, position: number, checker: TypeChecker, repoRoot: string): ArgumentFact | null => {
+const argumentFact = (
+	entry: Handover,
+	position: number,
+	checker: TypeChecker,
+	repoRoot: string,
+): ArgumentFact | null => {
 	const file = declaredFileOfExpr(entry.node, checker, repoRoot)?.file ?? null;
 	if (!file || !inRepo(file, repoRoot)) return null;
 
-	return { index: position, text: entry.text, kind: kindName(entry.node), root: leftmostOrigin(entry.node), type: file };
+	return {
+		index: position,
+		text: entry.text,
+		kind: kindName(entry.node),
+		root: leftmostOrigin(entry.node),
+		type: file,
+	};
 };
 
 // The arguments a call hands over; a tagged template's are its template's.
@@ -80,7 +99,6 @@ const argumentsOf = (call: CallNode, checker: TypeChecker, repoRoot: string): Ar
 		.flatMap(handoversOf)
 		.map((entry, position) => argumentFact(entry, position, checker, repoRoot))
 		.filter((a): a is ArgumentFact => a != null);
-
 
 // origin = the base of the chain, action = the member actually invoked:
 // `store.doX()` → origin "store", action "doX";
@@ -129,7 +147,16 @@ const callFactOf = (c: CallNode, importMap: ImportMap, checker: TypeChecker, rep
 	// nothing about where the member is declared.
 	const target = module && origin === action ? { path: module, name: action } : null;
 
-	return { kind: kindName(c), origin, action, module, target, receiverOnly: isReceiverOnly(c), bare: origin === action, arguments: argumentsOf(c, checker, repoRoot) };
+	return {
+		kind: kindName(c),
+		origin,
+		action,
+		module,
+		target,
+		receiverOnly: isReceiverOnly(c),
+		bare: origin === action,
+		arguments: argumentsOf(c, checker, repoRoot),
+	};
 };
 
 const callsFact = (node: LooseNode, importMap: ImportMap, sf: SourceFile | null, repoRoot: string): CallFact[] => {
@@ -139,7 +166,9 @@ const callsFact = (node: LooseNode, importMap: ImportMap, sf: SourceFile | null,
 	return node
 		.getDescendants()
 		.filter(isCallNode)
-		.filter((c): c is CallNode => Node.isCallExpression(c) || Node.isNewExpression(c) || Node.isTaggedTemplateExpression(c))
+		.filter(
+			(c): c is CallNode => Node.isCallExpression(c) || Node.isNewExpression(c) || Node.isTaggedTemplateExpression(c),
+		)
 		.map((c) => callFactOf(c, importMap, checker, repoRoot));
 };
 
@@ -153,7 +182,10 @@ const isReceiverOnly = (call: Node): boolean => {
 	const kind = parent.getKind();
 	if (kind !== SK.PropertyAccessExpression && kind !== SK.ElementAccessExpression) return false;
 
-	return (Node.isPropertyAccessExpression(parent) || Node.isElementAccessExpression(parent)) && parent.getExpression() === call;
+	return (
+		(Node.isPropertyAccessExpression(parent) || Node.isElementAccessExpression(parent)) &&
+		parent.getExpression() === call
+	);
 };
 
 export { callsFact };

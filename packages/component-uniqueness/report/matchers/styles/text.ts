@@ -26,12 +26,16 @@ const text = (model) => {
 	for (const [tag, props] of byTag) lines.push(`${tag}  ${[...props].join(", ")}`);
 	const differing = model.rows.filter((r) => !r.same && r.left && r.right);
 	if (differing.length > 0) {
-		lines.push(`differ  ${differing.map((r) => `${r.tag} ${r.name}: ${valueOf(r.left)} ≠ ${valueOf(r.right)}`).join(", ")}`);
+		lines.push(
+			`differ  ${differing.map((r) => `${r.tag} ${r.name}: ${valueOf(r.left)} ≠ ${valueOf(r.right)}`).join(", ")}`,
+		);
 	}
 	const onlyA = model.rows.filter((r) => r.left && !r.right);
 	const onlyB = model.rows.filter((r) => r.right && !r.left);
-	if (onlyA.length > 0) lines.push(`only local  ${onlyA.map((r) => `${r.tag} ${r.name}: ${valueOf(r.left)}`).join(", ")}`);
-	if (onlyB.length > 0) lines.push(`only canonical  ${onlyB.map((r) => `${r.tag} ${r.name}: ${valueOf(r.right)}`).join(", ")}`);
+	if (onlyA.length > 0)
+		lines.push(`only local  ${onlyA.map((r) => `${r.tag} ${r.name}: ${valueOf(r.left)}`).join(", ")}`);
+	if (onlyB.length > 0)
+		lines.push(`only canonical  ${onlyB.map((r) => `${r.tag} ${r.name}: ${valueOf(r.right)}`).join(", ")}`);
 
 	return lines;
 };

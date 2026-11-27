@@ -96,7 +96,11 @@ const typeText = (node) => {
 			// type is a child node (the non-bracket child for `T[]`).
 			let el = call(node, "getElementType");
 			if (!el && typeof node.getChildren === "function") {
-				el = node.getChildren().find((c) => c.getKind() !== SyntaxKind.OpenBracketToken && c.getKind() !== SyntaxKind.CloseBracketToken) || null;
+				el =
+					node
+						.getChildren()
+						.find((c) => c.getKind() !== SyntaxKind.OpenBracketToken && c.getKind() !== SyntaxKind.CloseBracketToken) ||
+					null;
 			}
 			return `${el ? typeText(el) : "unknown"}[]`;
 		}
@@ -146,7 +150,10 @@ const typeText = (node) => {
 
 // `Array<T>` is a TypeReference with typeName "Array" and one type argument —
 // normalize it to the `T[]` spelling so both spellings collide.
-const canonicalize = (raw) => String(raw || "unknown").replace(/\bArray<([^>]*)>\b/g, "$1[]").replace(/\bReadonlyArray<([^>]*)>\b/g, "$1[]");
+const canonicalize = (raw) =>
+	String(raw || "unknown")
+		.replace(/\bArray<([^>]*)>\b/g, "$1[]")
+		.replace(/\bReadonlyArray<([^>]*)>\b/g, "$1[]");
 
 const canonicalType = (node) => {
 	if (!node) return "unknown";
@@ -154,4 +161,4 @@ const canonicalType = (node) => {
 	return canonicalize(typeText(node));
 };
 
-export {  canonicalType, typeText, NULLISH  };
+export { canonicalType, typeText, NULLISH };

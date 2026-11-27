@@ -7,31 +7,42 @@
 // network, no sidecar files.
 
 import * as path from "node:path";
-import * as pkg from "../../../package.json";
-import { DEFAULT_WEIGHTS, DEFAULT_THRESHOLDS } from "../../../decision-maker";
+import * as pkg from "@md-code/utils-uniqueness/package.json";
+import { DEFAULT_WEIGHTS, DEFAULT_THRESHOLDS } from "@md-code/utils-uniqueness/decision-maker.js";
 
-import { describeComp } from "../../errorTypes";
-import { findingText } from "../../cli-report";
-import { SIGNALS, kindOf, severityBadge } from "../../errorTypes/vocabulary/labels";
+import { describeComp } from "@md-code/utils-uniqueness/report/errorTypes/index.js";
+import { findingText } from "@md-code/utils-uniqueness/report/cli-report.js";
+import { SIGNALS, kindOf, severityBadge } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/labels.js";
 import { buildGroups } from "./groups";
 import { buildFolders } from "./folders";
 import { buildIndex, entryOf, expansionsFor } from "./calls";
 import * as source from "./source";
 import * as diff from "./diff";
 import { annotate } from "./annotate";
-import { analyze } from "../../matchers";
-import { percentOf, pieceWord } from "../../../evidence";
-import { alignSteps, weightsOf } from "../../../matcher/control-flow";
-import { sitesByKind } from "../../../normalize/tree";
-import { candidateIndex, lookupCandidate } from "../../../normalize/candidate";
-import { countLabel } from "../../matchers/structure/count";
-import { wordOf } from "./word";
-import { FLOW_KINDS, flowRarity, flowWord } from "../../../constants";
-import { declarationOf } from "../../matchers/signature/declaration";
-import { KIND, ROW, MAX_EXPANSIONS_PER_PAIR, EXPANSION_MIN_CONFIDENCE, STRUCTURAL_KINDS, severityOf } from "../../../constants";
+import { analyze } from "@md-code/utils-uniqueness/report/matchers/index.js";
+import { alignSteps, weightsOf } from "@md-code/utils-uniqueness/matcher/control-flow.js";
+import { sitesByKind } from "@md-code/utils-uniqueness/normalize/tree.js";
+import { candidateIndex, lookupCandidate } from "@md-code/utils-uniqueness/normalize/candidate.js";
+import { countLabel } from "@md-code/utils-uniqueness/report/matchers/structure/count.js";
+import { FLOW_KINDS, flowRarity, flowWord } from "@md-code/utils-uniqueness/constants.js";
+import { declarationOf } from "@md-code/utils-uniqueness/report/matchers/signature/declaration.js";
+import {
+	KIND,
+	ROW,
+	MAX_EXPANSIONS_PER_PAIR,
+	EXPANSION_MIN_CONFIDENCE,
+	STRUCTURAL_KINDS,
+	severityOf,
+} from "@md-code/utils-uniqueness/constants.js";
 // W2R — the ONE gluing law lives in the owner (code-diff / sections); this data
 // feed only emits facts. `segmentPairs` / `pairLinesByText` are its implementation.
-import { segmentPairs, pairLinesByText, type RowTexts } from "@md-code/sections/code-diff/model";
+import { segmentPairs, type RowTexts } from "@md-code/sections/code-diff/model";
+import { buildNameLanes } from "./lanes/names";
+import { buildReturnLanes } from "./lanes/returns";
+import { buildParamTypeLanes } from "./lanes/param-types";
+import { buildReturnTypeLanes } from "./lanes/return-type";
+import { countBy } from "@md-code/utils/collection";
+import { segmentsToEnds, stubConnection } from "./lanes/lane-data.js";
 
 // A filtered-out pair is informational: the decision panel explains why, and a
 // side-by-side of rows a filter has already dismissed would only inflate the
@@ -67,22 +78,6 @@ const annotateRows = (list) => annotate(list);
 // W2R — THE GLUING LAW LIVES IN THE OWNER (sections / code-diff), not here.
 // `segmentPairs`, `pairLinesByText` and `normRowText` are imported; this data feed
 // only produces FACTS. One implementation, consumed everywhere.
-const uniqueSortedLines = (lines) => [...new Set(lines.filter((line) => line !== null && line !== undefined))].sort((a, b) => Number(a) - Number(b)).map(String);
-
-// The flat union every legacy reader still wants. Derived FROM the segments, so
-// the two can never disagree about which rows a lane covers.
-const segmentsToEnds = (segments) => [
-	{ column: "0", items: uniqueSortedLines(segments.flatMap((segment) => segment.left)) },
-	{ column: "1", items: uniqueSortedLines(segments.flatMap((segment) => segment.right)) },
-];
-
-// A one-sided member is a green STUB: one end, the other empty. The board draws
-// it as a short ribbon ending mid-corridor (the legend's promise).
-const stubConnection = (connectionId, label, column, line) => {
-	const segments = [column === "0" ? { left: [String(line)], right: [] } : { left: [], right: [String(line)] }];
-
-	return { connectionId, label, tone: "diff", segments, ends: segmentsToEnds(segments) };
-};
 
 // One pair = one diff. The two sides are resolved from the finding's places;
 // when a side has no line (a canonical named only by path) the function index
@@ -91,12 +86,17 @@ const stubConnection = (connectionId, label, column, line) => {
 // The payload carries the CODE ONCE: the rows hold the text, so a side is only
 // `{ name, path, startLine, endLine }`. Keeping a second copy of every line made
 // a real run's page 35 MB, most of it the same characters twice.
-const side = (span) => ({ name: span.name ?? null, path: span.path, line: span.line ?? span.startLine, startLine: span.startLine, endLine: span.endLine });
+const side = (span) => ({
+	name: span.name ?? null,
+	path: span.path,
+	line: span.line ?? span.startLine,
+	startLine: span.startLine,
+	endLine: span.endLine,
+});
 
 // A nested callee diff is evidence, not the finding: four of them already prove
 // the sameness continues, and a pair that is barely similar does not deserve
 // any.
-
 
 // The candidate two of the graphics draw: the EXACT one a finding place names.
 // `path#name` is not unique (two anonymous arrows on one line share a name), so
@@ -129,12 +129,21 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 	// one line does not resolve to the wrong body.
 	if (rightPlace && rightPlace.path && (!rightPlace.line || rightPlace.column == null)) {
 		const entry = entryOf(index, rightPlace);
-		if (entry) rightPlace = { ...rightPlace, line: rightPlace.line ?? entry.line, endLine: rightPlace.endLine ?? entry.endLine, column: rightPlace.column ?? entry.column };
+		if (entry)
+			rightPlace = {
+				...rightPlace,
+				line: rightPlace.line ?? entry.line,
+				endLine: rightPlace.endLine ?? entry.endLine,
+				column: rightPlace.column ?? entry.column,
+			};
 	}
 	const right = spanForPlace(repoRoot, rightPlace);
 	if (!left || !right || left.missing || right.missing) return null;
 
-	const compared = diff.diffSpans({ startLine: left.startLine, lines: left.lines }, { startLine: right.startLine, lines: right.lines });
+	const compared = diff.diffSpans(
+		{ startLine: left.startLine, lines: left.lines },
+		{ startLine: right.startLine, lines: right.lines },
+	);
 	const annotated = annotateRows(compared.rows);
 	// WHICH rows are NOT shown on the board: everything folded behind a `fold` row.
 	// Gluing is decided on what the reader SEES, so a gap made entirely of these rows is
@@ -163,7 +172,9 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 	// 2-column source schema (`left`/`right`) is known; everything downstream —
 	// the adapter and code-diff — addresses columns by INDEX ("0","1",…).
 	const withCells = (row) =>
-		row.type === "fold" && Array.isArray(row.rows) ? { ...row, rows: row.rows.map(withCells) } : { ...row, cells: [row.left, row.right] };
+		row.type === "fold" && Array.isArray(row.rows)
+			? { ...row, rows: row.rows.map(withCells) }
+			: { ...row, cells: [row.left, row.right] };
 	const columns = [{ path: finding.left.path }, { path: finding.right?.path }];
 	// Which part of the declaration each row is — named here, once, so the page
 	// prints a label instead of inventing one from the row text.
@@ -172,10 +183,16 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 	// matcher's business, and putting them in this list mixed two groups inside
 	// one tab: the signature scores parameter roles, the return kind and the name
 	// words — it never looks at a `try`.
-	const texts = (pick) => annotated.rows.map((row) => (row[pick]?.words ? row[pick].words.map((word) => word.text).join("") : (row[pick]?.text ?? "")));
+	const texts = (pick) =>
+		annotated.rows.map((row) =>
+			row[pick]?.words ? row[pick].words.map((word) => word.text).join("") : (row[pick]?.text ?? ""),
+		);
 	const declaration = declarationOf({ left: texts("left"), right: texts("right") });
 	const wanted = (finding.confidence ?? 0) >= EXPANSION_MIN_CONFIDENCE ? MAX_EXPANSIONS_PER_PAIR : 0;
-	const analysis: any = analyze(candidateOf(candidates, finding.left, expectedReturnType(finding, 0)), candidateOf(candidates, finding.right, expectedReturnType(finding, 1)));
+	const analysis: any = analyze(
+		candidateOf(candidates, finding.left, expectedReturnType(finding, 0)),
+		candidateOf(candidates, finding.right, expectedReturnType(finding, 1)),
+	);
 
 	// STRUCTURE and CONTROL FLOW also get lanes: a lane per kind of node that both
 	// sides write on some line. Structure reads every kind of the body, control flow
@@ -190,7 +207,8 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 		const lineTexts: RowTexts = [0, 1].map((column) => {
 			const map = new Map();
 			// A cell is either plain `text` or a word diff (`words`); both expose the text.
-			const textOfCell = (cell) => (cell == null ? "" : cell.words ? cell.words.map((word) => word.text).join("") : (cell.text ?? ""));
+			const textOfCell = (cell) =>
+				cell == null ? "" : cell.words ? cell.words.map((word) => word.text).join("") : (cell.text ?? "");
 			for (const row of annotated.rows) {
 				const cell = row.cells?.[column] ?? (column === 0 ? row.left : row.right);
 				if (cell && cell.no != null) map.set(String(cell.no), textOfCell(cell));
@@ -250,8 +268,10 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 		// side only is never invisible on the board.
 		const stubsOf = (kind, leftItems, rightItems, pairedCount, word) => {
 			const stubs = [];
-			for (const site of leftItems.slice(pairedCount)) stubs.push(stubConnection(`${group}:${kind}:stub:0:${site.line}`, word, "0", site.line));
-			for (const site of rightItems.slice(pairedCount)) stubs.push(stubConnection(`${group}:${kind}:stub:1:${site.line}`, word, "1", site.line));
+			for (const site of leftItems.slice(pairedCount))
+				stubs.push(stubConnection(`${group}:${kind}:stub:0:${site.line}`, word, "0", site.line));
+			for (const site of rightItems.slice(pairedCount))
+				stubs.push(stubConnection(`${group}:${kind}:stub:1:${site.line}`, word, "1", site.line));
 
 			return stubs;
 		};
@@ -271,7 +291,12 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 				if (kind === "var-destr" || kind === "object" || kind === "array") {
 					const braces = [{ column: index, line, from: site.column - 1, to: site.column }];
 					if (typeof site.columnEnd === "number") {
-						braces.push({ column: index, line: String(site.endLine ?? site.line), from: site.columnEnd - 1, to: site.columnEnd });
+						braces.push({
+							column: index,
+							line: String(site.endLine ?? site.line),
+							from: site.columnEnd - 1,
+							to: site.columnEnd,
+						});
 					}
 
 					return braces;
@@ -313,17 +338,22 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 			// SAME-TEXT pairs glue into segments while a gap (or another text) splits them.
 			// One lane, one label, many segments: unmatched rows between two matches are
 			// never spanned, and a row whose twin's text differs is never glued to it.
-			const segments = segmentPairs(paired.map(([left, right]) => ({ left: left.line, right: right.line })), {}, lineTexts);
-			if (segments.length > 0) lanes.push({
-				connectionId: `${group}:${kind}:1`,
-				// The caption is the piece, and its share ONLY when it differs: `call · 38%`,
-				// plain `call` at an exact match. One source for the board and the CLI.
-				label: countLabel(flowWord(kind), leftItems.length, rightItems.length),
-				tone: "same",
-				segments,
-				ends: segmentsToEnds(segments),
-				marks: paired.flatMap(([left, right]) => [...marksOf(left, "0"), ...marksOf(right, "1")]),
-			});
+			const segments = segmentPairs(
+				paired.map(([left, right]) => ({ left: left.line, right: right.line })),
+				{},
+				lineTexts,
+			);
+			if (segments.length > 0)
+				lanes.push({
+					connectionId: `${group}:${kind}:1`,
+					// The caption is the piece, and its share ONLY when it differs: `call · 38%`,
+					// plain `call` at an exact match. One source for the board and the CLI.
+					label: countLabel(flowWord(kind), leftItems.length, rightItems.length),
+					tone: "same",
+					segments,
+					ends: segmentsToEnds(segments),
+					marks: paired.flatMap(([left, right]) => [...marksOf(left, "0"), ...marksOf(right, "1")]),
+				});
 		}
 
 		return lanes;
@@ -349,7 +379,8 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 	// or a mark is addressed by a COLUMN, so an index is expanded to the columns the row
 	// really occupies (the board renders a tab as 2 columns).
 	const TAB = 2;
-	const textOfCell = (cell) => (cell == null ? "" : cell.words ? cell.words.map((word) => word.text).join("") : (cell.text ?? ""));
+	const textOfCell = (cell) =>
+		cell == null ? "" : cell.words ? cell.words.map((word) => word.text).join("") : (cell.text ?? "");
 	const lineTexts: RowTexts = [0, 1].map((column) => {
 		const map = new Map();
 		for (const row of annotated.rows) {
@@ -369,8 +400,11 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 		const empty = () => ({ 0: {}, 1: {} });
 		const structure = empty();
 		const controlFlow = empty();
-		for (const [candidate, column] of [[leftCandidate, 0], [rightCandidate, 1]]) {
-			const calls = candidate?.tree ? sitesByKind(candidate.tree, new Set(["call"])).get("call") ?? [] : [];
+		for (const [candidate, column] of [
+			[leftCandidate, 0],
+			[rightCandidate, 1],
+		]) {
+			const calls = candidate?.tree ? (sitesByKind(candidate.tree, new Set(["call"])).get("call") ?? []) : [];
 			for (const site of calls) {
 				if (site.column === null || site.column === undefined) continue;
 				// Only a call that actually PASSES something: `f()` and `f(a)` say nothing a
@@ -401,7 +435,10 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 	// So the numbering covers the common run and stops at the first step that does not
 	// match — a step that only one side has gives neither a number nor a ribbon.
 	const flowNumbers = (() => {
-		const stepsOf = (candidate) => [...(candidate?.controlFlow?.sequenceSites ?? [])].sort((a, b) => a.line - b.line || (a.column ?? 0) - (b.column ?? 0));
+		const stepsOf = (candidate) =>
+			[...(candidate?.controlFlow?.sequenceSites ?? [])].sort(
+				(a, b) => a.line - b.line || (a.column ?? 0) - (b.column ?? 0),
+			);
 		const leftSteps = stepsOf(leftCandidate);
 		const rightSteps = stepsOf(rightCandidate);
 		// THE SAME WALK THE SCORE USES (`alignSteps`), WITH THE SAME RARITY WEIGHTS: a
@@ -476,564 +513,38 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 	// Nothing here groups ids, splits runs or knows how many rows a block covers —
 	// that is the view's business. The words for a kind come with each site, from
 	// the syntax kind that produced it — there is no table to keep in sync.
-	const names = analysis?.signature?.names;
 	const connections = [];
+	const namesLanes = buildNameLanes(analysis, lineTexts, hidden);
+	connections.push(...namesLanes.connections);
 	// WHICH ROWS BREAK a lane, per column: `differs` on the row, `same` (absent) on
 	// the rest of it. The row's own tone, so the board paints it without being told
 	// about a second list of ids.
-	let rowTones = [];
-	if (names) {
-		names.byColumn = [names.sites?.left ?? [], names.sites?.right ?? []];
-		// Shared words of each function name, WITH their columns. Always an array;
-		// one name can contribute 1 word, or several.
-		names.byColumnWords = [names.wordSites?.left ?? [], names.wordSites?.right ?? []];
-
-		// THE DECLARATION HEAD, per column: the row(s) the function's own signature is
-		// written on (its name, parameters, return type). W2R removed the head-as-wall
-		// hack: per-name lanes never span the head and the body because they name ONE
-		// name's own rows, and the owner's text law splits anything that differs.
-
-		// connectionId → column → ids of the places that declare a shared name.
-		// EVERY place the name is written is an id, not just the first one: a name used
-		// twice (`type:` in two entries of the same array) is the same name twice, and
-		// dropping the second occurrence hid a whole matched block.
-		//
-		// The label states WHAT the rows are AND what this category gives the verdict — the
-		// same arithmetic the matcher uses, so a caption never promises a share the score
-		// does not count. A site without a label (a key read from the tree) must not turn
-		// `property assignments` into `prop`.
-		const siteBag = (column, kind) => {
-			const bag = new Map();
-			for (const site of names.byColumn[column] ?? []) {
-				if (site.kind !== kind || site.line == null) continue;
-				bag.set(site.name, (bag.get(site.name) ?? 0) + 1);
-			}
-
-			return bag;
-		};
-		// A name is still paired with its twin — `actionName` never joins `cb` — but
-		// `historyCapacity` and `changeLogCapacity` are written one under the other, so
-		// they are ONE block, not two lanes with the same caption. Two blocks with rows
-		// between them (44–45 and 52–54 here) stay two: the gap is the difference.
-		const named = [];
-		// WHICH NAMES ACTUALLY GOT A LANE. A name both sides declare is not the same thing as
-		// a name both sides declare AS THE SAME KIND: `entries` is a property on one side and
-		// a parameter on the other, so it has no lane — and painting it was a match the board
-		// claimed without drawing it.
-		const matchedNames = new Set();
-		for (const name of names.common) {
-			const perColumn = names.byColumn.map((sites) => (sites ?? []).filter((site) => site.name === name && site.line != null));
-			if (perColumn.some((sites) => sites.length === 0)) continue;
-			// The category both sides declare the name as — `parameters`, `variable declarations`.
-			const kinds = [...new Set(perColumn[0].map((site) => site.kind).filter((kind) => perColumn.every((sites) => sites.some((site) => site.kind === kind))))];
-			for (const kind of kinds) {
-				const ends = perColumn.map((sites, column) => ({
-					column: String(column),
-					items: [...new Set(sites.filter((site) => site.kind === kind).map((site) => String(site.line)))].sort((a, b) => Number(a) - Number(b)),
-				}));
-				if (ends.some((end) => end.items.length === 0)) continue;
-				// The label says WHAT the rows are — a site without one (a key read from the
-				// tree) must not turn `property assignments` into `prop`. The PERCENT is not
-				// computed here: it belongs to the lane it is printed on, never to the category.
-				const text = perColumn.flat().find((site) => site.kind === kind && site.label)?.label ?? kind;
-				named.push({ connectionId: `same:${kind}:${name}`, kind, text, name, ends });
-				matchedNames.add(name);
-			}
-		}
-		// Row order, so "next to" means what the reader sees, not the alphabet.
-		named.sort((a, b) => Number(a.ends[0].items[0]) - Number(b.ends[0].items[0]));
-		// WHERE a correspondence is BROKEN, per kind and per column: the occurrences one
-		// side declares and the other does not (`pixels` in a parameter list). They are part
-		// of the SAME lane — a lane's percent is matched/total, so the rows that make up the
-		// denominator have to be on the board — and they are painted `differs`.
-		const orphansOf = (kind) => {
-			const byColumn = new Map();
-			for (let column = 0; column < names.byColumn.length; column += 1) {
-				const perName = new Map();
-				for (const site of names.byColumn[column] ?? []) {
-					if (site.kind !== kind || site.line == null) continue;
-					const list = perName.get(site.name) ?? [];
-					list.push(Number(site.line));
-					perName.set(site.name, list);
-				}
-				byColumn.set(column, perName);
-			}
-			// The occurrences BEYOND what the other side has: the surplus is the break.
-			const lines = new Map();
-			for (const [column, perName] of byColumn) {
-				const broken = new Map();
-				for (const [name, where] of perName) {
-					const twin = byColumn.get(names.byColumn.length - 1 - column)?.get(name) ?? [];
-					if (where.length <= twin.length) continue;
-					for (const line of [...where].sort((a, b) => a - b).slice(twin.length)) broken.set(line, name);
-				}
-				lines.set(column, broken);
-			}
-
-			return lines;
-		};
-		// The same place the board paints it: the row that breaks the lane.
-		rowTones = names.byColumn.map(() => ({}));
-		// W2R — ONE LANE PER NAME. `const sign`, `const abs`, `const rounded` are THREE
-		// names, so they are THREE lanes, each with its own connectionId / label /
-		// ribbon(s) — never one "variable declarations" lane fusing them. The gluing
-		// LAW (identical TEXT only, never category adjacency) is the OWNER's.
-		const glued: any[] = named.map((lane) => ({
-			connectionId: lane.connectionId,
-			kind: lane.kind,
-			text: lane.text,
-			names: new Set([lane.name]),
-			ends: lane.ends.map((end) => ({ column: end.column, items: [...end.items] })),
-		}));
-		// THE BREAKS JOIN THE LANE THEY BELONG TO — the rows between its matches, painted
-		// `differs`, so the lane's percent can be checked on the board and not only trusted.
-		for (const lane of glued) {
-			if (lane.kind === undefined) continue;
-			const orphans = orphansOf(lane.kind);
-			// The rows this lane MATCHED, before its break rows are appended: the
-			// correspondence is the k-th paired with the k-th, cut into segments.
-			const matchedLines = lane.ends.map((end) => [...end.items]);
-			lane.stubLines = [];
-			lane.ends = lane.ends.map((end) => {
-				const column = Number(end.column);
-				const numbers = end.items.map(Number).filter((number) => Number.isFinite(number));
-				if (numbers.length === 0) return end;
-				const from = Math.min(...numbers);
-				const to = Math.max(...numbers);
-				const extra = [];
-				for (const [line, name] of orphans.get(column) ?? []) {
-					if (line < from || line > to) continue;
-					extra.push(String(line));
-					lane.stubLines.push({ column: end.column, line: String(line) });
-					lane.names.add(name);
-				}
-			// A partial lane is STILL a duplicate (red) at its percent — the break
-			// rows join the lane's ends but carry no tone of their own, so the
-			// ribbon keeps its `same` colour and the caption carries the %.
-			// Green is reserved for a member that exists on ONE side only.
-
-				return { column: end.column, items: [...new Set([...end.items, ...extra])].sort((a, b) => Number(a) - Number(b)) };
-			});
-			// THE MATCHED CORRESPONDENCE AS SEGMENTS. The lane keeps ONE label; the
-			// ribbons are one per contiguous SAME-TEXT run, so a gap between two matched
-			// rows — or a neighbour of a DIFFERENT text — is never painted as matched.
-			// LEFT pairs with RIGHT by TEXT identity, never by the k-th position: two
-			// variable declarations written on different rows are paired by their text.
-			const matchedPairs = pairLinesByText(matchedLines[0], matchedLines[1], lineTexts);
-			lane.segments = segmentPairs(matchedPairs, hidden, lineTexts);
-			// THE LANE'S OWN NUMBER: the share of what this lane shows. A lane of one name that
-			// matched is 100% and prints nothing — the category's share is not its business.
-			const leftBag = siteBag(0, lane.kind);
-			const rightBag = siteBag(1, lane.kind);
-			let matched = 0;
-			let total = 0;
-			for (const name of lane.names) {
-				matched += Math.min(leftBag.get(name) ?? 0, rightBag.get(name) ?? 0);
-				total += Math.max(leftBag.get(name) ?? 0, rightBag.get(name) ?? 0);
-			}
-			const share = total === 0 ? 1 : matched / total;
-			// The caption names the piece in the NUMBER it has: one row is one `parameter`,
-			// one shared name is one `function name`.
-			const text = wordOf(lane.text, lane.names.size);
-			lane.label = share >= 1 ? text : `${text} · ${percentOf(share)}%`;
-			// A name only ONE side declares is a green stub at its own row.
-			for (const stub of lane.stubLines) connections.push(stubConnection(`${lane.connectionId}:stub:${stub.column}:${stub.line}`, lane.label, stub.column, stub.line));
-		}
-		glued.sort((a, b) => Number(a.ends[0].items[0]) - Number(b.ends[0].items[0]));
-		connections.push(...glued);
-		// The view paints a name because the DATA says it has a lane, never because it happens
-		// to sit on a row some other lane selected.
-		names.matched = [...matchedNames];
-
-		// THE FUNCTION NAME ITSELF, word by word. `createPlainAdapter` and
-		// `createDifficultAdapter` share `create` and `Adapter` — that is a partial
-		// match, so the two rows are ONE lane and only the words both names have are
-		// painted (the view paints `wordSites` by column, never by searching the text).
-		const wordLines = (sites) => [...new Set((sites ?? []).filter((word) => word.line != null).map((word) => String(word.line)))].sort((a, b) => Number(a) - Number(b));
-		const leftWords = wordLines(names.wordSites?.left);
-		const rightWords = wordLines(names.wordSites?.right);
-		// THE SHARED WORD RANGE, per side, as ONE CONTINUOUS range per row: from the
-		// first shared word's start to the last shared word's end. Two shared words
-		// with an unshared word between them (`create|Plain|Adapter`) are ONE range, so
-		// the ribbon runs continuously through the matched words — it never breaks.
-		const wordRangesOf = (sites) => {
-			const byLine = new Map();
-			for (const word of sites ?? []) {
-				if (word.line == null) continue;
-				const line = Number(word.line);
-				const from = word.column - 1;
-				const to = from + String(word.name).length;
-				const current = byLine.get(line);
-				byLine.set(line, current ? { from: Math.min(current.from, from), to: Math.max(current.to, to) } : { from, to });
-			}
-
-			return byLine;
-		};
-		const wordMarks = (sites, column) => [...wordRangesOf(sites)].map(([line, range]) => ({ column: String(column), line: String(line), from: range.from, to: range.to }));
-		if (names.words?.common?.length > 0 && leftWords.length > 0 && rightWords.length > 0) {
-			const words = Math.max(names.words.left.length, names.words.right.length);
-			const share = words === 0 ? 0 : names.words.common.length / words;
-			// The NAME rows correspond by NAME identity (a function name is ONE row), not
-			// by full-row text: `fetchUserById` and `loadUser` are DIFFERENT text but the
-			// SAME word `user`. So this lane pairs its name rows by k-th position (one row
-			// each side) — that IS word-identity — and the shared-word RANGES below carry
-			// the exact columns. The continuity lives in the range, never in a line zip.
-			const count = Math.min(leftWords.length, rightWords.length);
-			const pairs = Array.from({ length: count }, (_, index) => ({ left: leftWords[index], right: rightWords[index] }));
-			const segments = segmentPairs(pairs, hidden);
-			connections.push({
-				connectionId: "same:name-word",
-				// The names correspond word for word — no number. A partial one prints its
-				// intersection, never `2/3`. It is ONE name on each side, so the caption says
-				// `function name`.
-				label: (() => {
-					const text = wordOf("function names", 1);
-
-					return share >= 1 ? text : `${text} · ${percentOf(share)}%`;
-				})(),
-				tone: "same",
-				segments,
-				ends: segmentsToEnds(segments),
-				// The exact shared-word ranges, emitted HERE from the data's own word sites so
-				// the board underlines them instead of reconstructing ranges from marks.
-				marks: [...wordMarks(names.wordSites?.left, 0), ...wordMarks(names.wordSites?.right, 1)],
-			});
-		}
-
-		// The RETURN itself. A name says which keys an object has; it says nothing about
-		// handing that object back. The two `return` lines are the same value and belong
-		// together, so they are a connection like any other.
-		const returns = analysis?.signature?.returnValues;
-		if (returns && ((returns.left?.length ?? 0) > 0 || (returns.right?.length ?? 0) > 0)) {
-			const same = returns.pairs.filter((pair) => pair.same);
-
-			// THE EXPRESSIONS COMPARED, AS MARKS OF THE LANE. A word-level diff of the
-			// two returned expressions, addressed by the columns the parser reported.
-			// Changed runs are the SAME hue held stronger (`strong` outline), never the
-			// green DIFF hue over a red row: colour is not the only channel.
-			const expressionMarks = [];
-			const addRun = (column, line, from, to, _changed) => {
-				if (to <= from) return;
-				// `strong` is the board's HOVER-ONLY channel (it adds it itself on focus):
-				// baking it into the static data painted every changed range permanently.
-				// The MARKS stay — they feed hover and the twin chain; only the flag goes.
-				expressionMarks.push({ column, line: String(line), from, to });
-			};
-			const addSide = (column, value, runs) => {
-				const headLine = Number(value.expressionLine ?? value.line);
-				const endLine = Number(value.endLine ?? value.line);
-				// A MULTI-LINE expression (a `.then` chain, an object literal written over
-				// several rows) is marked on its HEAD LINE only: the lines below belong to the
-				// constructs written there, not to the `return` lane. Hovering a word inside a
-				// callback must light that construct, never the return.
-				const multi = endLine > headLine || String(value.text ?? "").includes("\n");
-				const headText = lineTexts[Number(column)]?.get(String(headLine)) ?? "";
-				let line = headLine;
-				let at = (value.column ?? 1) - 1;
-				for (const run of runs ?? []) {
-					const parts = String(run.text ?? "").split("\n");
-					parts.forEach((part, index) => {
-						if (index > 0) {
-							line += 1;
-							at = 0;
-						}
-						if (part.length === 0) return;
-						if (multi) {
-							if (line !== headLine) {
-								at += part.length;
-
-								return;
-							}
-							// `expressionLine, column-1 .. end of that line` — the head of the
-							// expression, clipped to the row it starts on.
-							addRun(column, line, at, Math.min(at + part.length, headText.length), run.changed === true);
-						} else {
-							addRun(column, line, at, at + part.length, run.changed === true);
-						}
-						at += part.length;
-					});
-				}
-			};
-			for (const entry of same) {
-				const left = entry?.left;
-				const right = entry?.right;
-				if (typeof left?.text !== "string" || typeof right?.text !== "string") continue;
-				if (left.text === "" || right.text === "") continue;
-				const words = diff.diffWords(left.text, right.text);
-				addSide("0", left, words.left);
-				addSide("1", right, words.right);
-			}
-
-			// A lane EXISTS only for a value both sides hand back. Two different returns are
-			// evidence of the opposite, and drawing a ribbon at 0% claimed a correspondence
-			// that is not there.
-			if (same.length > 0) {
-				// ONE connection, its matched rows grouped into MAXIMAL CONTIGUOUS
-				// SEGMENTS per side. `segments` is the shape EVERY lane uses: a ribbon
-				// per segment, so an unmatched run between two returns is never painted.
-				// Gluing honours the text law: two returns on adjacent rows glue only when
-				// the rows share one text; a differing return is its own segment.
-				const segments = segmentPairs(same.map((pair) => ({ left: pair.left, right: pair.right })), hidden, lineTexts);
-				const ends = segmentsToEnds(segments);
-				if (segments.length > 0 && ends.every((end) => end.items.length > 0)) {
-					// The lane's number is the CORRESPONDENCE of the returns — the same shape is
-					// 100% and prints nothing, a partial one prints its share. An evidence
-					// coefficient here read as "36% similar" over identical returns.
-					const share = same.length / returns.pairs.length;
-					const text = wordOf("returns", same.length);
-					connections.push({ connectionId: "same:return", label: share >= 1 ? text : `${text} · ${percentOf(share)}%`, tone: "same", ends, segments, marks: expressionMarks });
-				}
-			}
-
-			// RETURNS WITH NO COUNTERPART are one-sided members: a green stub at the row
-			// they are written on. A PAIRED return that DEEP-DIFFERS is a scored
-			// denominator fact too — it gets a stub on each side (the red lane is only
-			// for values that actually correspond). The lane's denominator has to be
-			// visible.
-			const pairs = returns.pairs ?? [];
-			const usedLeft = new Set(pairs.map((pair) => Number(pair.left?.line)));
-			const usedRight = new Set(pairs.map((pair) => Number(pair.right?.line)));
-			for (const pair of pairs) {
-				if (pair.same) continue;
-				if (pair.left?.line != null) connections.push(stubConnection(`same:return:stub:0:${pair.left.line}`, wordOf("returns", 1), "0", pair.left.line));
-				if (pair.right?.line != null) connections.push(stubConnection(`same:return:stub:1:${pair.right.line}`, wordOf("returns", 1), "1", pair.right.line));
-			}
-			for (const value of returns.left ?? []) {
-				if (value?.line == null || usedLeft.has(Number(value.line))) continue;
-				connections.push(stubConnection(`same:return:stub:0:${value.line}`, wordOf("returns", 1), "0", value.line));
-			}
-			for (const value of returns.right ?? []) {
-				if (value?.line == null || usedRight.has(Number(value.line))) continue;
-				connections.push(stubConnection(`same:return:stub:1:${value.line}`, wordOf("returns", 1), "1", value.line));
-			}
-		}
-
-		// ── THE REST OF THE SIGNATURE SCORE, ON THE BOARD ──────────────────────
-		//
-		// The name lanes and the returns lane are not the whole signature score: the
-		// POSITIONAL PARAMETER TYPES and the DECLARED RETURN TYPE count too. They are
-		// drawn with the SAME machinery — a segment pair, marks where the type sits —
-		// so the reader can point at every percent instead of trusting the CLI text.
-		//
-		// The matcher scores INFERRED types (the checker resolved them from a
-		// contextual position) as facts, so they must be drawn too. When a type has
-		// no WRITTEN range, the fact is anchored to the nearest written anchor the
-		// parser always has: the parameter NAME, or the declaration HEAD row.
-		//
-		// Whether two types matched is the MATCHER'S answer (`typeSame` / `same`),
-		// never a second text comparison: a deep-equal inferred `boolean` counted in
-		// the numerator must draw as a lane, not as a mismatch.
-
-		// WHERE a parameter's TYPE is written. Measured from the position the parser
-		// reported for the parameter (its line and column) and the type text itself —
-		// no word is searched for. `null` when the type is INFERRED.
-		const writtenTypeRangeOfParam = (param, column) => {
-			if (!param || param.line == null || param.column == null) return null;
-			if (param.name == null || param.name === "?" || !param.type) return null;
-			const text = lineTexts[Number(column)]?.get(String(param.line)) ?? "";
-			const start = Number(param.column) - 1;
-			if (start < 0 || start >= text.length) return null;
-			const name = String(param.name);
-			let at = start;
-			if (text.slice(start, start + name.length) === name) at = start + name.length;
-			const colon = text.indexOf(":", at);
-			if (colon < 0) return null;
-			let from = colon + 1;
-			while (/\s/.test(text[from] ?? "")) from += 1;
-			let to = from + String(param.type).length;
-			if (to > text.length) to = text.length;
-			if (to <= from) return null;
-
-			return { column: String(column), line: String(param.line), from, to };
-		};
-		// The parameter NAME — the nearest anchor the parser always has. An inferred
-		// type has no written range, so the fact is drawn at the name it belongs to.
-		const nameRangeOfParam = (param, column) => {
-			if (!param || param.line == null || param.column == null) return null;
-			const text = lineTexts[Number(column)]?.get(String(param.line)) ?? "";
-			const start = Number(param.column) - 1;
-			if (start < 0 || start >= text.length) return null;
-			const name = String(param.name ?? "");
-			const length = name === "" || name === "?" ? 1 : Math.min(name.length, text.length - start);
-
-			return { column: String(column), line: String(param.line), from: start, to: start + length };
-		};
-		// A parameter's fact anchor: the written type range when there is one, else
-		// its name. A scored fact is never invisible just because the type was inferred.
-		const paramAnchor = (param, column) => writtenTypeRangeOfParam(param, column) ?? nameRangeOfParam(param, column);
-		const typeInferred = (param, column) => {
-			if (!param) return false;
-			const type = String(param.type ?? "").trim();
-			if (!type || type === "?") return false;
-
-			return writtenTypeRangeOfParam(param, column) === null;
-		};
-		// The caption says WHAT the rows are — category only. The two types a reader can
-		// already see in the code were printed as `boolean ≡ boolean`; that is a type dump
-		// the code shows, so it is gone. `(inferred)` stays: that fact is NOT in the code.
-		const paramTypeLabel = (inferred) => (inferred ? "parameter type (inferred)" : "parameter type");
-
-		const leftRawParams = leftCandidate?.params ?? [];
-		const rightRawParams = rightCandidate?.params ?? [];
-		const paramWidth = Math.max(leftRawParams.length, rightRawParams.length);
-		const paramFacts = analysis?.signature?.params ?? [];
-		for (let at = 0; at < paramWidth; at += 1) {
-			const leftParam = leftRawParams[at] ?? null;
-			const rightParam = rightRawParams[at] ?? null;
-			const fact = paramFacts[at] ?? null;
-			const leftAnchor = paramAnchor(leftParam, 0);
-			const rightAnchor = paramAnchor(rightParam, 1);
-			const inferred = typeInferred(leftParam, 0) || typeInferred(rightParam, 1);
-			// The score's own deep answer (`typeSame`), never a second text comparison.
-			if (leftParam && rightParam && fact?.typeSame) {
-				const label = paramTypeLabel(inferred);
-				if (leftAnchor && rightAnchor) {
-					const segments = segmentPairs([{ left: leftParam.line, right: rightParam.line }]);
-					connections.push({
-						connectionId: `same:param-type:${at + 1}`,
-						label,
-						tone: "same",
-						segments,
-						ends: segmentsToEnds(segments),
-						marks: [{ ...leftAnchor, twin: { column: "1", line: rightAnchor.line, from: rightAnchor.from, to: rightAnchor.to } }, { ...rightAnchor, twin: { column: "0", line: leftAnchor.line, from: leftAnchor.from, to: leftAnchor.to } }],
-					});
-				} else if (leftAnchor && leftParam.line != null) connections.push(stubConnection(`same:param-type:${at + 1}:stub:0`, label, "0", leftParam.line));
-				else if (rightAnchor && rightParam.line != null) connections.push(stubConnection(`same:param-type:${at + 1}:stub:1`, label, "1", rightParam.line));
-			} else {
-				// UNMATCHED, or a position only ONE side declares: a green stub on each
-				// side that carries the fact. The fact was scored, so it is drawn.
-				const label = paramTypeLabel(inferred);
-				if (leftParam && leftParam.line != null) connections.push(stubConnection(`same:param-type:${at + 1}:stub:0`, label, "0", leftParam.line));
-				if (rightParam && rightParam.line != null) connections.push(stubConnection(`same:param-type:${at + 1}:stub:1`, label, "1", rightParam.line));
-			}
-		}
-
-		// The DECLARED RETURN TYPE. When it is WRITTEN, its range is the text after
-		// the closing `)` of the head row. When it is INFERRED (an arrow with no
-		// annotation), the matcher still scored it — so anchor it to the head row
-		// itself: the `=>` of an arrow, or the function name.
-		const writtenReturnRange = (candidate, column) => {
-			const rawType = String(candidate?.returnType ?? "").trim();
-			if (!rawType || rawType === "?") return null;
-			const row = annotated.rows[declaration.end];
-			const cell = row?.cells?.[column] ?? (column === 0 ? row?.left : row?.right);
-			if (!cell) return null;
-			const text = textOfCell(cell);
-			const close = text.lastIndexOf(")");
-			const at = text.indexOf(rawType, close >= 0 ? close : 0);
-			if (at < 0) return null;
-
-			return { column: String(column), line: String(cell.no), from: at, to: at + rawType.length };
-		};
-		// The declaration HEAD row — the one anchor an inferred return type has.
-		const headRangeOf = (column) => {
-			const row = annotated.rows[declaration.end];
-			const cell = row?.cells?.[column] ?? (column === 0 ? row?.left : row?.right);
-			if (!cell) return null;
-			const text = textOfCell(cell);
-			const arrow = text.indexOf("=>");
-			if (arrow >= 0) return { column: String(column), line: String(cell.no), from: arrow, to: arrow + 2 };
-			const named = /\bfunction\b\s*\*?\s*([A-Za-z_$][\w$]*)/.exec(text);
-			if (named) {
-				const at = text.indexOf(named[1], named.index);
-
-				return { column: String(column), line: String(cell.no), from: at, to: at + named[1].length };
-			}
-			const from = text.search(/\S/);
-			if (from < 0) return null;
-
-			return { column: String(column), line: String(cell.no), from, to: from + 1 };
-		};
-		const returnFact = analysis?.signature?.returnType ?? null;
-		const writtenLeftReturn = writtenReturnRange(leftCandidate, 0);
-		const writtenRightReturn = writtenReturnRange(rightCandidate, 1);
-		const leftReturn = writtenLeftReturn ?? headRangeOf(0);
-		const rightReturn = writtenRightReturn ?? headRangeOf(1);
-		// The RETURN ROLE is its OWN scored fact (`returnRoleMatch`), so it gets its
-		// OWN ribbon — never appended to the return-type caption. Its degree is the
-		// generic piece rule: same role = 1 (bare word), a differing role = the
-		// partial tier (50%). It anchors on the RETURN EXPRESSION range (the value
-		// the body hands back), falling back to the return-type anchor when a side
-		// has no return expression.
-		const leftRole = analysis?.signature?.left?.returns?.role ?? null;
-		const rightRole = analysis?.signature?.right?.returns?.role ?? null;
-		// The return expression's written range: the first returned value's span.
-		const returnExpressionRange = (candidate, column) => {
-			const values = candidate?.signature?.returns?.values ?? [];
-			const first = values.find((value) => value && value.line != null);
-			if (!first) return null;
-			const lineNo = Number(first.line);
-			const text = lineTexts[Number(column)]?.get(String(lineNo)) ?? "";
-			const from = Math.max(0, Number(first.column ?? 1) - 1);
-			const end = first.columnEnd != null ? Number(first.columnEnd) : from + String(first.text ?? "").length;
-			const to = Math.min(Math.max(end, from + 1), text.length > from ? text.length : end);
-
-			return { column: String(column), line: String(lineNo), from, to };
-		};
-		// A fact is INFERRED when it exists but has no written range on that side.
-		const leftReturnInferred = Boolean(returnFact?.leftPresent) && writtenLeftReturn === null;
-		const rightReturnInferred = Boolean(returnFact?.rightPresent) && writtenRightReturn === null;
-		const returnInferred = leftReturnInferred || rightReturnInferred;
-		// Category + the COMPUTED degree. The two types were dumped as
-		// `promise<{…}> ≡ promise<{…}>` — the code already shows them; the percent
-		// says how far the two written types agree (exact = bare word).
-		const returnTypeWord = returnInferred ? "return type (inferred)" : "return type";
-		const returnTypeLabel = (degree) => pieceWord(returnTypeWord, degree, 1);
-		const leftReturnPresent = Boolean(returnFact?.leftPresent);
-		const rightReturnPresent = Boolean(returnFact?.rightPresent);
-		if (leftReturnPresent && rightReturnPresent) {
-			const degree = typeof returnFact?.degree === "number" ? returnFact.degree : returnFact?.same ? 1 : 0;
-			const label = returnTypeLabel(degree);
-			if (leftReturn && rightReturn) {
-				const segments = segmentPairs([{ left: leftReturn.line, right: rightReturn.line }]);
-				connections.push({
-					connectionId: "same:return-type",
-					label,
-					tone: "same",
-					segments,
-					ends: segmentsToEnds(segments),
-					marks: [{ ...leftReturn, twin: { column: "1", line: rightReturn.line, from: rightReturn.from, to: rightReturn.to } }, { ...rightReturn, twin: { column: "0", line: leftReturn.line, from: leftReturn.from, to: leftReturn.to } }],
-				});
-			} else if (leftReturn) connections.push(stubConnection("same:return-type:stub:0", label, "0", leftReturn.line));
-			else if (rightReturn) connections.push(stubConnection("same:return-type:stub:1", label, "1", rightReturn.line));
-		} else {
-			// Present on one side only: a green stub on the side that carries the
-			// fact. Scored, so drawn.
-			const label = returnTypeLabel(1);
-			if (leftReturnPresent && leftReturn) connections.push(stubConnection("same:return-type:stub:0", label, "0", leftReturn.line));
-			if (rightReturnPresent && rightReturn) connections.push(stubConnection("same:return-type:stub:1", label, "1", rightReturn.line));
-		}
-
-		// The ROLE ribbon, on the return expression range both sides.
-		const roleWord = "return role";
-		const roleDegree = leftRole === rightRole ? 1 : 0.5;
-		const roleLabel = pieceWord(roleWord, roleDegree, 1);
-		const leftRoleAnchor = returnExpressionRange(leftCandidate, 0) ?? leftReturn;
-		const rightRoleAnchor = returnExpressionRange(rightCandidate, 1) ?? rightReturn;
-		if (leftRole != null && rightRole != null) {
-			if (leftRoleAnchor && rightRoleAnchor) {
-				const segments = segmentPairs([{ left: Number(leftRoleAnchor.line), right: Number(rightRoleAnchor.line) }]);
-				if (segments.length > 0) {
-					connections.push({
-						connectionId: "same:return-role",
-						label: roleLabel,
-						tone: "same",
-						segments,
-						ends: segmentsToEnds(segments),
-						marks: [
-							{ ...leftRoleAnchor, twin: { column: "1", line: rightRoleAnchor.line, from: rightRoleAnchor.from, to: rightRoleAnchor.to } },
-							{ ...rightRoleAnchor, twin: { column: "0", line: leftRoleAnchor.line, from: leftRoleAnchor.from, to: leftRoleAnchor.to } },
-						],
-					});
-				}
-			} else if (leftRoleAnchor) connections.push(stubConnection("same:return-role:stub:0", roleWord, "0", leftRoleAnchor.line));
-			else if (rightRoleAnchor) connections.push(stubConnection("same:return-role:stub:1", roleWord, "1", rightRoleAnchor.line));
-		}
-	}
-	const leftText = left.lines.map((l) => l.text).join("\n");	const expansions = wanted
-		? expansionsFor({ leftPath: finding.left.path, rightPath: finding.right?.path, leftText, index, source, repoRoot, diff })
+	const rowTones = namesLanes.rowTones;
+	connections.push(...buildReturnLanes(analysis, lineTexts, hidden).connections);
+	connections.push(...buildParamTypeLanes(analysis, leftCandidate, rightCandidate, lineTexts).connections);
+	connections.push(
+		...buildReturnTypeLanes(analysis, leftCandidate, rightCandidate, lineTexts, annotated, declaration).connections,
+	);
+	const leftText = left.lines.map((l) => l.text).join("\n");
+	const expansions = wanted
+		? expansionsFor({
+				leftPath: finding.left.path,
+				rightPath: finding.right?.path,
+				leftText,
+				index,
+				source,
+				repoRoot,
+				diff,
+			})
 				.slice(0, wanted)
-				.map((ex) => ({ name: ex.name, identical: ex.identical, counts: ex.counts, left: side(ex.left), right: side(ex.right), rows: annotateRows(ex.rows).rows.map(withCells) }))
+				.map((ex) => ({
+					name: ex.name,
+					identical: ex.identical,
+					counts: ex.counts,
+					left: side(ex.left),
+					right: side(ex.right),
+					rows: annotateRows(ex.rows).rows.map(withCells),
+				}))
 		: [];
 
 	// THE CONSOLE BLOCK for this finding, verbatim: the same string `cli-report`
@@ -1074,13 +585,6 @@ const buildPair = ({ finding, index, repoRoot, candidates }) => {
 		declaration,
 		expansions,
 	};
-};
-
-const countBy = (findings, key) => {
-	const map = new Map();
-	for (const finding of findings) map.set(finding[key], (map.get(finding[key]) ?? 0) + 1);
-
-	return [...map.entries()].map(([value, count]) => ({ value, count }));
 };
 
 const collectOverviewData = ({ comp, repoRoot, config = {}, catalogPath = null, notices = [], generatedAt }: any) => {
@@ -1155,8 +659,20 @@ const collectOverviewData = ({ comp, repoRoot, config = {}, catalogPath = null, 
 				confidence: Number.isFinite(confidence) ? confidence : null,
 				message: `cross-file copy in cluster \`${cluster.name}\``,
 				fix: { text: "" },
-				left: { name: representative.name ?? null, path: representative.path, line: representative.line ?? null, endLine: representative.endLine ?? representative.line ?? null, column: representative.column ?? null },
-				right: { name: member.name ?? null, path: member.path, line: member.line ?? null, endLine: member.endLine ?? member.line ?? null, column: member.column ?? null },
+				left: {
+					name: representative.name ?? null,
+					path: representative.path,
+					line: representative.line ?? null,
+					endLine: representative.endLine ?? representative.line ?? null,
+					column: representative.column ?? null,
+				},
+				right: {
+					name: member.name ?? null,
+					path: member.path,
+					line: member.line ?? null,
+					endLine: member.endLine ?? member.line ?? null,
+					column: member.column ?? null,
+				},
 			};
 			const pair = buildPair({ finding, index, repoRoot, candidates });
 			if (!pair) continue;
@@ -1169,11 +685,15 @@ const collectOverviewData = ({ comp, repoRoot, config = {}, catalogPath = null, 
 
 	// A cluster finding names no place of its own; its number is the WEAKEST link of its
 	// members, so the Findings list can print a real confidence for the row.
-	const clusterConfidenceOf = (finding) => (Array.isArray(finding.members) && finding.members.length > 0 ? finding.members.reduce((min, member) => Math.min(min, member.confidence ?? 1), 1) : null);
+	const clusterConfidenceOf = (finding) =>
+		Array.isArray(finding.members) && finding.members.length > 0
+			? finding.members.reduce((min, member) => Math.min(min, member.confidence ?? 1), 1)
+			: null;
 	const withPair = [
 		...findings.map((finding) => {
 			const isCluster = finding.kind === KIND.Cluster;
-			const representative = isCluster && Array.isArray(finding.members) && finding.members.length > 0 ? finding.members[0] : null;
+			const representative =
+				isCluster && Array.isArray(finding.members) && finding.members.length > 0 ? finding.members[0] : null;
 			return {
 				...finding,
 				// A cluster names no place of its own: its LEFT side is the representative
@@ -1263,4 +783,4 @@ const collectOverviewData = ({ comp, repoRoot, config = {}, catalogPath = null, 
 	};
 };
 
-export {  collectOverviewData, spanForPlace, annotateRows, segmentPairs, segmentsToEnds  };
+export { collectOverviewData, spanForPlace, annotateRows, segmentPairs, segmentsToEnds };

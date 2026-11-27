@@ -9,8 +9,5 @@ export function tallyPaidOrders(rows: LineItem[]): number {
 	const keep = (row: LineItem) => row.status === "paid" && row.total > 0;
 	const amount = (row: LineItem) => row.total;
 	const add = (acc: number, value: number) => acc + value;
-	return rows
-		.filter(keep)
-		.map(amount)
-		.reduce(add, 0);
+	return rows.filter(keep).map(amount).reduce(add, 0);
 }

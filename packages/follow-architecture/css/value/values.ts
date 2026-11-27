@@ -41,7 +41,8 @@ const emptyParts = (): ValueParts => ({ literals: [], vars: [], functions: [], i
 //   number + unit       a dimension
 //   name(               a call, name as written
 //   "…" / '…'           a string literal
-const TOKEN_RE = /#\{[^}]*\}|[A-Za-z_][\w-]*(?:\.[A-Za-z_][\w-]*)*\(|(?:\d*\.\d+|\d+)(?:%|[a-zA-Z]+)?|\$[\w-]+|--[\w-]+|#[\da-fA-F]{3,8}\b|"[^"]*"|'[^']*'/g;
+const TOKEN_RE =
+	/#\{[^}]*\}|[A-Za-z_][\w-]*(?:\.[A-Za-z_][\w-]*)*\(|(?:\d*\.\d+|\d+)(?:%|[a-zA-Z]+)?|\$[\w-]+|--[\w-]+|#[\da-fA-F]{3,8}\b|"[^"]*"|'[^']*'/g;
 
 const NUMBER_RE = /^(?:\d*\.\d+|\d+)(?:%|[a-zA-Z]+)?$/;
 const UNIT_RE = /(%|[a-zA-Z]+)$/;
@@ -104,7 +105,8 @@ const callFact = (node: CssNode, text: string, line: number | null, out: ValuePa
 	if (!node.children?.first || node.name === undefined) return;
 	const name = node.name;
 	const first = node.children.first;
-	if (name.toLowerCase() === "var" && first?.type === "Identifier" && first.name !== undefined) out.vars.push(first.name);
+	if (name.toLowerCase() === "var" && first?.type === "Identifier" && first.name !== undefined)
+		out.vars.push(first.name);
 	else out.functions.push({ name, text, line });
 };
 

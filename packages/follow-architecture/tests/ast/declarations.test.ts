@@ -2,7 +2,13 @@ import { createRequire } from "node:module";
 import { describe, expect, it, beforeAll } from "vitest";
 
 const require = createRequire(import.meta.url);
-import { createTsProject, loadSourceFile, collectFileFacts, collectCandidates, importNameModules } from "../../entities/ast";
+import {
+	createTsProject,
+	loadSourceFile,
+	collectFileFacts,
+	collectCandidates,
+	importNameModules,
+} from "../../entities/ast";
 
 let project;
 
@@ -28,7 +34,10 @@ describe("enum declarations are candidates", () => {
 		const level = cand(facts, "Level");
 
 		expect(level.kind.own.is).toBe("EnumDeclaration");
-		expect(level.members.map((m) => [m.name, m.value])).toEqual([["Low", "1"], ["High", null]]);
+		expect(level.members.map((m) => [m.name, m.value])).toEqual([
+			["Low", "1"],
+			["High", null],
+		]);
 		expect(level.kind.modifiers).toContain("const");
 		expect(level.exported).toBe(true);
 	});
@@ -55,7 +64,9 @@ describe("declarations that carry more than their shape", () => {
 	});
 
 	it("`using` makes the binding disposable", () => {
-		const { facts } = factsFor("declare function open(): { [Symbol.dispose](): void };\nexport function f() {\n\tusing h = open();\n\treturn h;\n}\n");
+		const { facts } = factsFor(
+			"declare function open(): { [Symbol.dispose](): void };\nexport function f() {\n\tusing h = open();\n\treturn h;\n}\n",
+		);
 		const h = cand(facts, "h");
 
 		expect(h.kind.disposable).toBe(true);
@@ -73,7 +84,9 @@ describe("declarations that carry more than their shape", () => {
 	});
 
 	it("a class member says what it is: static, readonly, #private", () => {
-		const { facts } = factsFor("export abstract class A {\n\tstatic count = 0;\n\treadonly id: string = '';\n\t#secret = 1;\n\tstatic { A.count = 0; }\n}\n");
+		const { facts } = factsFor(
+			"export abstract class A {\n\tstatic count = 0;\n\treadonly id: string = '';\n\t#secret = 1;\n\tstatic { A.count = 0; }\n}\n",
+		);
 		const a = facts.candidates.find((c) => c.kind.own.is === "ClassDeclaration");
 		const byName = Object.fromEntries(a.members.map((m) => [m.name, m]));
 
@@ -97,7 +110,9 @@ describe("CommonJS spellings of a dependency", () => {
 
 describe("ts-morph beyond the tree", () => {
 	it("a published name counts the uses OUTSIDE its own file", () => {
-		const { facts } = factsFor("export function shared(): number { return 1; }\n", "a/x.ts", { "b/y.ts": "import { shared } from '../a/x';\nexport const n = shared();\n" });
+		const { facts } = factsFor("export function shared(): number { return 1; }\n", "a/x.ts", {
+			"b/y.ts": "import { shared } from '../a/x';\nexport const n = shared();\n",
+		});
 		const shared = cand(facts, "shared");
 
 		expect(shared.references.outside).toBeGreaterThanOrEqual(1);

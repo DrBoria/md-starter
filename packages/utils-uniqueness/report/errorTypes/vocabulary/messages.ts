@@ -18,7 +18,12 @@ const MESSAGES = Object.freeze({
 	unknownArgument: "unknown argument: {arg} (see --help)",
 
 	// ── Preconditions ───────────────────────────────────────────────────────
-	noScanRoots: "no scan roots: pass --roots <dir1>:<dir2> or set utilsFolder in the rule options (eslint.config.js / md-code-utils-uniqueness.config.js)",
+	noScanRoots:
+		"no scan roots: pass --roots <dir1>:<dir2> or set utilsFolder in the rule options (eslint.config.js / md-code-utils-uniqueness.config.js)",
+	rootsMissing: "roots not found: {roots} — check utilsFolder in the rule options or pass --roots",
+	noFilesFound: "no files found under {roots} (0 file(s) scanned) — check the folder, exts and ignoreDirs",
+	repoRootConflict:
+		"--repo-root {flag} conflicts with the rule root {config} from {configSource}; pass one of them",
 	catalogStale: "catalog is out of date ({count} util(s) expected at {path}); regenerate it (node main.js)",
 
 	// ── Files the run could not read ────────────────────────────────────────
@@ -30,6 +35,11 @@ const MESSAGES = Object.freeze({
 	// ── Caches the run could not finish ─────────────────────────────────────
 	catalogWriteFailed: "self-catalog: could not write {path}: {reason}",
 	catalogBudget: "self-catalog: budget exhausted, catalog may be partially stale",
+	indexWriteFailed: "file index: could not write {path}: {reason} — results are unaffected",
+	// The records DID land: only the compaction the write triggered did not run, so the
+	// file keeps the padding it carried. Saying "could not write" here would be a lie
+	// about results the run then uses.
+	indexCompactionDeferred: "file index: {path}: compaction deferred: {reason} — the file keeps its size",
 	libRegistryUnavailable: "lib-registry: ts-morph/typescript unavailable: {reason}",
 	libRegistryBudget: "lib-registry: budget exhausted, remaining libs will be parsed on the next lint",
 
@@ -37,4 +47,4 @@ const MESSAGES = Object.freeze({
 	crash: "utils-uniqueness: the run failed for a reason that is not in the code\n{detail}",
 });
 
-export {  MESSAGES  };
+export { MESSAGES };

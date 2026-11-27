@@ -20,22 +20,31 @@
 // root IS (`function` / `object` / `method`), `segments` says how it is
 // spelled (`getRoot`, `self.root`, `parent.get`).
 
-import { parseWhere, toList } from "../entities/location";
-import { FACT_KINDS } from "../entities/kinds";
-import { SCHEMA } from "../entities/schema";
-import { isObj, fieldOf, type FieldValue } from "../utils/field";
-import { keyedDefs } from "../utils/keyed";
-import { typedField } from "../utils/typed-field";
-import { mapRecord } from "../utils/map-record";
-import * as configError from "../report/configErrors";
-import type { ActionDef, Entities, QueryFilter, RawEntities, RawEntity, EntityDef, ScopeAccessor } from "../entities/architecture";
+import { parseWhere, toList } from "@md-code/follow-architecture/entities/location.js";
+import { FACT_KINDS } from "@md-code/follow-architecture/entities/kinds.js";
+import { SCHEMA } from "@md-code/follow-architecture/entities/schema.js";
+import { isObj, fieldOf, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import { keyedDefs } from "@md-code/follow-architecture/utils/keyed.js";
+import { typedField } from "@md-code/follow-architecture/utils/typed-field.js";
+import { mapRecord } from "@md-code/follow-architecture/utils/map-record.js";
+import * as configError from "@md-code/follow-architecture/report/configErrors.js";
+import type {
+	ActionDef,
+	Entities,
+	QueryFilter,
+	RawEntities,
+	RawEntity,
+	EntityDef,
+	ScopeAccessor,
+} from "@md-code/follow-architecture/entities/architecture.js";
 
 // Keys of an entity that describe the entity itself, not an action on it.
 const ENTITY_KEYS = new Set(SCHEMA.entity);
 
 // `infer` entries: a bare string is a REFERENCE to another entity ("this is code
 // that already got that entity"), which is how entities compose.
-const parseInfer = (entry: FieldValue): QueryFilter => (typeof entry === "string" ? { entity: { equals: entry } } : entry);
+const parseInfer = (entry: FieldValue): QueryFilter =>
+	typeof entry === "string" ? { entity: { equals: entry } } : entry;
 
 // What a chain root IS. `scope`, not `kind`: this entry describes a place code
 // is reached from, and `kind` already means "the ts-morph kind of a node"
@@ -89,7 +98,10 @@ const readScopeAccess = (value: FieldValue): ScopeAccessor[] | null => {
 // so both point at the same parser instead of a copy of it. This map IS the
 // validation: a key that is not here is a rule the YAML believes it made, and
 // is rejected by name.
-type ActionReader = (value: FieldValue, entities: Set<string> | null) => FieldValue | ActionDef["where"] | ScopeAccessor[] | null;
+type ActionReader = (
+	value: FieldValue,
+	entities: Set<string> | null,
+) => FieldValue | ActionDef["where"] | ScopeAccessor[] | null;
 const ACTION_KEYS: Record<string, ActionReader> = {
 	where: (value, entities) => parseWhere(value, entities),
 	except: (value, entities) => parseWhere(value, entities),
@@ -97,7 +109,11 @@ const ACTION_KEYS: Record<string, ActionReader> = {
 	scopeAccess: (value) => readScopeAccess(value),
 };
 
-const normalizeAction = (name: string, spec: { readonly [key: string]: FieldValue }, entities: Set<string> | null): ActionDef => {
+const normalizeAction = (
+	name: string,
+	spec: { readonly [key: string]: FieldValue },
+	entities: Set<string> | null,
+): ActionDef => {
 	for (const key of Object.keys(spec)) {
 		if (!(key in ACTION_KEYS)) {
 			throw configError.unknownActionKey({ name, key });
@@ -156,7 +172,9 @@ const actionsOf = (def: RawEntity, entitySlugs: Set<string>): Record<string, Act
 
 	// `declare` is the entity's own `where` — one statement, not two. The
 	// entry-by-entry walk is the shared `mapRecord` core.
-	return mapRecord(declared, (kind, spec) => normalizeAction(`${def.slug}.actions.${kind}`, actionSpecOf(def, kind, spec), entitySlugs));
+	return mapRecord(declared, (kind, spec) =>
+		normalizeAction(`${def.slug}.actions.${kind}`, actionSpecOf(def, kind, spec), entitySlugs),
+	);
 };
 
 const checkEntityKeys = (def: RawEntity): void => {

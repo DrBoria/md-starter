@@ -21,7 +21,11 @@ const touchingOf = (plans: readonly Plan[]): Map<string, number> => {
 };
 
 // The height of one box: its text block, its ports, and the column minimum.
-const heightMaker = (nodes: readonly GraphNode[], plans: readonly Plan[], loopsOf: (id: string) => number): ((id: string) => number) => {
+const heightMaker = (
+	nodes: readonly GraphNode[],
+	plans: readonly Plan[],
+	loopsOf: (id: string) => number,
+): ((id: string) => number) => {
 	const touching = touchingOf(plans);
 	const labelH = plans.length ? Math.max(...plans.map((p) => pillSize(p.edge).h)) : 12;
 	const nodeById = new Map(nodes.map((n) => [n.id, n]));
@@ -34,7 +38,11 @@ const heightMaker = (nodes: readonly GraphNode[], plans: readonly Plan[], loopsO
 };
 
 // The band's geometry: the free space above and below (lanes + label room).
-const bandSpace = (plans: readonly Plan[], above: readonly Plan[], below: readonly Plan[]): { topSpace: number; bottomSpace: number } => {
+const bandSpace = (
+	plans: readonly Plan[],
+	above: readonly Plan[],
+	below: readonly Plan[],
+): { topSpace: number; bottomSpace: number } => {
 	const labelPad = plans.length ? Math.max(...plans.map((p) => pillSize(p.edge).h)) + 14 : 0;
 	const topSpace = Math.max(above.length ? PAD * 2 + (above.length - 1) * LANE : PAD, labelPad);
 	const bottomSpace = Math.max(below.length ? PAD * 2 + (below.length - 1) * LANE : PAD, labelPad);
@@ -42,7 +50,12 @@ const bandSpace = (plans: readonly Plan[], above: readonly Plan[], below: readon
 };
 
 // Place every box: columns centred in the band, rows stacked with the gap.
-export const positionsOf = (columns: Map<number, GraphNode[]>, heightOf: (id: string) => number, gap: number, topSpace: number): { positions: Map<string, Box>; band: number; top: number } => {
+export const positionsOf = (
+	columns: Map<number, GraphNode[]>,
+	heightOf: (id: string) => number,
+	gap: number,
+	topSpace: number,
+): { positions: Map<string, Box>; band: number; top: number } => {
 	const columnHeights = new Map<number, number>();
 	for (const [r, list] of [...columns.entries()].sort((a, b) => a[0] - b[0])) {
 		const totalH = list.reduce((sum, n) => sum + heightOf(n.id), 0) + (list.length - 1) * COL.gapY;

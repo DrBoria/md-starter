@@ -8,7 +8,7 @@ import { Node } from "ts-morph";
 import { SK, startLine } from "./tree";
 import { lastMemberName } from "./properties";
 import type { LooseNode } from "./loose";
-import type { DecoratorFact } from "../facts";
+import type { DecoratorFact } from "@md-code/follow-architecture/entities/facts.js";
 
 // A variable's words live on the STATEMENT that declares it: `export const x`
 // and `declare const x` are written on `VariableStatement`, and the declaration
@@ -17,9 +17,7 @@ import type { DecoratorFact } from "../facts";
 // The declaration sits inside a `VariableDeclarationList`, and the list inside the
 // statement — so the owner is a grandparent, not a parent.
 const spelledBy = (node: LooseNode): LooseNode =>
-	node.getKind?.() === SK.VariableDeclaration
-		? (node.getFirstAncestorByKind?.(SK.VariableStatement) ?? node)
-		: node;
+	node.getKind?.() === SK.VariableDeclaration ? (node.getFirstAncestorByKind?.(SK.VariableStatement) ?? node) : node;
 
 // `modifiersOf` answers with the words as written, in source order.
 const modifiersOf = (node: LooseNode): string[] => {
@@ -33,7 +31,9 @@ const modifiersOf = (node: LooseNode): string[] => {
 const decoratorsOf = (node: LooseNode): DecoratorFact[] =>
 	(typeof node.getDecorators === "function" ? node.getDecorators() : []).map((d) => {
 		const expr = d.getExpression();
-		const name = Node.isCallExpression(expr) ? (lastMemberName(expr.getExpression()) ?? expr.getExpression().getText()) : (lastMemberName(expr) ?? expr.getText());
+		const name = Node.isCallExpression(expr)
+			? (lastMemberName(expr.getExpression()) ?? expr.getExpression().getText())
+			: (lastMemberName(expr) ?? expr.getText());
 
 		return { name, full: expr.getText(), line: startLine(d) };
 	});

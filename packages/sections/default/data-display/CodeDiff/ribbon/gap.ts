@@ -33,8 +33,10 @@ export const columnRowIds = (rows: readonly MarkRow[], column: number): string[]
 	return out;
 };
 
-const maxId = (ids: readonly string[], fallback: string): string => ids.reduce((best, id) => (Number(id) > Number(best) ? id : best), ids[0] ?? fallback);
-const minId = (ids: readonly string[], fallback: string): string => ids.reduce((best, id) => (Number(id) < Number(best) ? id : best), ids[0] ?? fallback);
+const maxId = (ids: readonly string[], fallback: string): string =>
+	ids.reduce((best, id) => (Number(id) > Number(best) ? id : best), ids[0] ?? fallback);
+const minId = (ids: readonly string[], fallback: string): string =>
+	ids.reduce((best, id) => (Number(id) < Number(best) ? id : best), ids[0] ?? fallback);
 
 export interface GapTargetArgs {
 	readonly ownLine: string;
@@ -51,14 +53,19 @@ export const gapEndFor = ({ ownLine, placedOwn, placedOther, otherColumn }: GapT
 	if (placedOther.length === 0) return null;
 	const lastOwn = maxId(placedOwn, ownLine);
 	const firstOwn = minId(placedOwn, ownLine);
-	if (Number(ownLine) >= Number(lastOwn)) return { column: otherColumn, rows: [], gap: { after: maxId(placedOther, "") } };
-	if (Number(ownLine) <= Number(firstOwn)) return { column: otherColumn, rows: [], gap: { before: minId(placedOther, "") } };
+	if (Number(ownLine) >= Number(lastOwn))
+		return { column: otherColumn, rows: [], gap: { after: maxId(placedOther, "") } };
+	if (Number(ownLine) <= Number(firstOwn))
+		return { column: otherColumn, rows: [], gap: { before: minId(placedOther, "") } };
 
 	return null;
 };
 
 /** The line a resolved lane places in one column (empty when none). */
-export const placedIn = (lane: { link: MemberLink; left: Located | null; right: Located | null }, column: string): string[] => {
+export const placedIn = (
+	lane: { link: MemberLink; left: Located | null; right: Located | null },
+	column: string,
+): string[] => {
 	if (lane.link.leftColumn === column && lane.left !== null) return [lane.left.line];
 	if (lane.link.rightColumn === column && lane.right !== null) return [lane.right.line];
 
@@ -106,4 +113,3 @@ export const gapYOf = (end: RibbonEnd, lookup: AnchorLookup): number | null => {
 	}
 	return null;
 };
-

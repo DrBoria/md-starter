@@ -96,7 +96,16 @@ const check = (rel) => run(["--config", path.join(root, "architecture.json"), "-
 
 describe("the seven relations", () => {
 	it("is the closed vocabulary: import, export, declare, call, mutate, assign, read, typeImport", () => {
-		expect([...FACT_KINDS].sort()).toEqual(["assign", "call", "declare", "export", "import", "mutate", "read", "typeImport"]);
+		expect([...FACT_KINDS].sort()).toEqual([
+			"assign",
+			"call",
+			"declare",
+			"export",
+			"import",
+			"mutate",
+			"read",
+			"typeImport",
+		]);
 	});
 });
 

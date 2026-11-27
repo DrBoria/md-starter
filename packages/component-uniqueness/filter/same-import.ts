@@ -19,7 +19,10 @@ const identityKey = (identity) => {
 	return null;
 };
 
-const labelOf = (identity) => (identity.kind === "package" ? `${identity.spec}#${identity.exported}${memberPath(identity)}` : `${identity.name}${memberPath(identity)}`);
+const labelOf = (identity) =>
+	identity.kind === "package"
+		? `${identity.spec}#${identity.exported}${memberPath(identity)}`
+		: `${identity.name}${memberPath(identity)}`;
 
 const test = (match) => {
 	const app = match && match.app ? match.app.resolvedFrom : null;

@@ -1,6 +1,6 @@
 "use strict";
 
-import { KIND_LIST } from "../../../constants";
+import { KIND_LIST } from "@md-code/component-uniqueness/constants.js";
 
 // The report BY FOLDER. Findings are rolled up into the directory tree they live
 // in — every folder carries the count of each kind of finding BELOW it. Only the
@@ -44,7 +44,9 @@ const bump = (tree, dirPath, kind) => {
 	if (tree.counts[kind] != null) tree.counts[kind] += 1;
 	tree.counts.total += 1;
 	let walked = "";
-	for (const part of String(dirPath).split("/").filter((p) => p && p !== ".")) {
+	for (const part of String(dirPath)
+		.split("/")
+		.filter((p) => p && p !== ".")) {
 		walked = walked ? `${walked}/${part}` : part;
 		const node = ensureNode(tree, walked);
 		if (node.counts[kind] != null) node.counts[kind] += 1;
@@ -78,4 +80,4 @@ const buildFolders = (findings) => {
 	return walk(root) ?? { ...root, children: [] };
 };
 
-export {  buildFolders, dirOf  };
+export { buildFolders, dirOf };

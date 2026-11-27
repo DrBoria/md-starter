@@ -2,12 +2,24 @@
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import { renderBoard, codeColumn } from "./helpers.js";
-import { layoutColumn, layoutLookup, layoutRowBoxes } from "@md-code/sections/default/data-display/CodeDiff/surface/measure.js";
+import {
+	layoutColumn,
+	layoutLookup,
+	layoutRowBoxes,
+} from "@md-code/sections/default/data-display/CodeDiff/surface/measure.js";
 import { anchorKey } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
-import type { AnchorLookup, FoldBox, SurfaceLayout } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
+import type {
+	AnchorLookup,
+	FoldBox,
+	SurfaceLayout,
+} from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
 import { measureRibbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure.js";
 import type { RibbonColumnBox } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure.js";
-import type { MeasuredRibbon, Ribbon, RibbonConnector } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
+import type {
+	MeasuredRibbon,
+	Ribbon,
+	RibbonConnector,
+} from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
 import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
 
 // ── FOLLOW: THE BACKDROP HAS NO SCROLL OF ITS OWN, IT FOLLOWS EVERY COLUMN ─
@@ -40,9 +52,18 @@ const surfaceOf = (): SurfaceLayout => ({
 });
 
 /** The columns' extents as the ribbon measure wants them, read from the layout. */
-const ribbonColumnsOf = (layout: SurfaceLayout): RibbonColumnBox[] => [...layout.columns.entries()].map(([id, column]) => ({ id, box: column }));
+const ribbonColumnsOf = (layout: SurfaceLayout): RibbonColumnBox[] =>
+	[...layout.columns.entries()].map(([id, column]) => ({ id, box: column }));
 
-const LONE: Ribbon = { id: "r", label: "x", tone: "duplicate", ends: [{ column: "0", rows: ["r1"] }, { column: "1", rows: ["r1"] }] };
+const LONE: Ribbon = {
+	id: "r",
+	label: "x",
+	tone: "duplicate",
+	ends: [
+		{ column: "0", rows: ["r1"] },
+		{ column: "1", rows: ["r1"] },
+	],
+};
 
 const measuredOf = (lookup: AnchorLookup, columns: readonly RibbonColumnBox[]): MeasuredRibbon => {
 	const measured = measureRibbon({ ribbon: LONE, columns, lookup, rowHeight: ROW_HEIGHT });
@@ -65,7 +86,10 @@ interface Pt {
  *  so every second number (from index 1) is a y-coordinate. Command letters are
  *  dropped by `Number` (they read as NaN). */
 const pointsOf = (d: string): Pt[] => {
-	const numbers = d.split(/\s+/).map(Number).filter((n) => !Number.isNaN(n));
+	const numbers = d
+		.split(/\s+/)
+		.map(Number)
+		.filter((n) => !Number.isNaN(n));
 	const points: Pt[] = [];
 	for (let i = 0; i + 1 < numbers.length; i += 2) {
 		const x = numbers[i];
@@ -112,10 +136,24 @@ const panesOf = (container: HTMLElement): HTMLElement[] =>
 
 describe("scroll follow: the backdrop has no scroll of its own and follows every column", () => {
 	const ribbonsOf = (count: number): Ribbon[] =>
-		Array.from({ length: count }, (_, i) => ({ id: `r${i}`, label: `lane ${i}`, tone: "duplicate", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: ["1"] }] }));
+		Array.from({ length: count }, (_, i) => ({
+			id: `r${i}`,
+			label: `lane ${i}`,
+			tone: "duplicate",
+			ends: [
+				{ column: "0", rows: ["1"] },
+				{ column: "1", rows: ["1"] },
+			],
+		}));
 
 	const renderTwoColumns = (count: number) =>
-		render(renderBoard({ columns: [codeColumn("0", ["a", "b", "c"]), codeColumn("1", ["a", "b", "c"])], ribbons: ribbonsOf(count), config: { boardHeight: "300px", foldUnconnected: false } }));
+		render(
+			renderBoard({
+				columns: [codeColumn("0", ["a", "b", "c"]), codeColumn("1", ["a", "b", "c"])],
+				ribbons: ribbonsOf(count),
+				config: { boardHeight: "300px", foldUnconnected: false },
+			}),
+		);
 
 	it("A1 — the frame hosts no backdrop scroll container: no sync pane, no scroll backdrop, hidden overflow, SVG as a direct child", () => {
 		const { container } = renderTwoColumns(4);
@@ -140,7 +178,13 @@ describe("scroll follow: the backdrop has no scroll of its own and follows every
 
 	it("B1 — each end is shifted by ITS OWN column's scrollTop (40 → y 60, 90 → y 10)", () => {
 		const layout = surfaceOf();
-		const lookup = layoutLookup(layout, new Map([["0", 40], ["1", 90]]));
+		const lookup = layoutLookup(
+			layout,
+			new Map([
+				["0", 40],
+				["1", 90],
+			]),
+		);
 		expect(lookup("0", "r1")).toEqual(box(60, 76, 0, 200));
 		expect(lookup("1", "r1")).toEqual(box(10, 26, 300, 500));
 		const points = pointsOf(connectorOf(measuredOf(lookup, ribbonColumnsOf(layout))).path);
@@ -151,7 +195,13 @@ describe("scroll follow: the backdrop has no scroll of its own and follows every
 
 	it("B2 — with both panes unscrolled every end sits on its own row (100..116)", () => {
 		const layout = surfaceOf();
-		const lookup = layoutLookup(layout, new Map([["0", 0], ["1", 0]]));
+		const lookup = layoutLookup(
+			layout,
+			new Map([
+				["0", 0],
+				["1", 0],
+			]),
+		);
 		const points = pointsOf(connectorOf(measuredOf(lookup, ribbonColumnsOf(layout))).path);
 		expect(points[0]).toEqual({ x: 0, y: 100 });
 		expect(endSpread(points, "left")).toEqual({ min: 100, max: 116 });
@@ -160,7 +210,13 @@ describe("scroll follow: the backdrop has no scroll of its own and follows every
 
 	it("B3 — the board's row bounds are the SHIFTED row boxes, while a column box stays the whole pane", () => {
 		const layout = surfaceOf();
-		const boxes = layoutRowBoxes(layout, new Map([["0", 40], ["1", 90]]));
+		const boxes = layoutRowBoxes(
+			layout,
+			new Map([
+				["0", 40],
+				["1", 90],
+			]),
+		);
 		expect(boxes.map((b) => b.top).sort((a, b) => a - b)).toEqual([10, 60]);
 		expect(boxes.map((b) => b.bottom).sort((a, b) => a - b)).toEqual([26, 76]);
 		expect(layoutColumn(layout, "0")).toEqual(box(0, 1000, 0, 200));
@@ -171,7 +227,13 @@ describe("scroll follow: the backdrop has no scroll of its own and follows every
 		const layout = surfaceOf();
 		const columns = ribbonColumnsOf(layout);
 		for (const scrollTop of [0, 17, 250]) {
-			const lookup = layoutLookup(layout, new Map([["0", scrollTop], ["1", scrollTop]]));
+			const lookup = layoutLookup(
+				layout,
+				new Map([
+					["0", scrollTop],
+					["1", scrollTop],
+				]),
+			);
 			const points = pointsOf(connectorOf(measuredOf(lookup, columns)).path);
 			expect(endSpread(points, "left").min).toBe(100 - scrollTop);
 			expect(endSpread(points, "right").min).toBe(100 - scrollTop);

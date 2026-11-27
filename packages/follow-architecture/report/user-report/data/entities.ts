@@ -4,15 +4,20 @@
 // unwrapped to the two sentence fields the card shows, what may be DONE with
 // code of this entity, where it may live, and the real examples from this repo.
 
-import { labelOf } from "../../../entities/location";
-import { keyedDefs } from "../../../utils/keyed";
-import { fieldOf, isObj, type FieldValue } from "../../../utils/field";
-import { stringField } from "../../../utils/read-field";
-import { readWhen } from "../../../utils/read-when";
+import { labelOf } from "@md-code/follow-architecture/entities/location.js";
+import { keyedDefs } from "@md-code/follow-architecture/utils/keyed.js";
+import { fieldOf, isObj, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import { stringField } from "@md-code/follow-architecture/utils/read-field.js";
+import { readWhen } from "@md-code/follow-architecture/utils/read-when.js";
 import { collectExamples } from "./entity-examples";
-import type { Arch, RawEntity, EntityDef } from "../../../entities/architecture";
-import type { NodeSummary, EntitySummary, EntityHome, EntityAction } from "../../../entities/overview/summaries";
-import type { OverviewInput } from "../../../entities/overview/input";
+import type { Arch, RawEntity, EntityDef } from "@md-code/follow-architecture/entities/architecture.js";
+import type {
+	NodeSummary,
+	EntitySummary,
+	EntityHome,
+	EntityAction,
+} from "@md-code/follow-architecture/entities/overview/summaries.js";
+import type { OverviewInput } from "@md-code/follow-architecture/entities/overview/input.js";
 
 // The entities section as written: a list of `{ slug, … }` or a map keyed by
 // slug — the ONE keyed-section reader answers both.
@@ -29,7 +34,12 @@ const rawEntities = (raw: Arch["raw"]["entities"]): Map<string, RawEntity> => {
 
 // The report as written: a sentence, or `{ description | message, fix }`.
 const messageOf = (report: FieldValue): string | null =>
-	readWhen(report, isObj, (r) => stringField(r, "description", stringField(r, "message")) || null, typeof report === "string" ? report : null);
+	readWhen(
+		report,
+		isObj,
+		(r) => stringField(r, "description", stringField(r, "message")) || null,
+		typeof report === "string" ? report : null,
+	);
 
 const reportOf = (rawDef: FieldValue): EntitySummary["report"] => {
 	const report = fieldOf(rawDef, "report");
@@ -63,12 +73,26 @@ const homesOf = (slug: string, arch: Arch, nodeBySlug: Map<string, NodeSummary>)
 			continue;
 		}
 		const node = h.node ? nodeBySlug.get(h.node) : undefined;
-		homes.push({ slug: h.node ?? "", paths: node?.paths ?? [], label: h.template, labels: h.template ? [h.template] : [] });
+		homes.push({
+			slug: h.node ?? "",
+			paths: node?.paths ?? [],
+			label: h.template,
+			labels: h.template ? [h.template] : [],
+		});
 	}
 	return homes;
 };
 
-const entitySummary = (slug: string, def: EntityDef, ask: { arch: Arch; raw: Map<string, RawEntity>; examples: ReturnType<typeof collectExamples>; nodeBySlug: Map<string, NodeSummary> }): EntitySummary => {
+const entitySummary = (
+	slug: string,
+	def: EntityDef,
+	ask: {
+		arch: Arch;
+		raw: Map<string, RawEntity>;
+		examples: ReturnType<typeof collectExamples>;
+		nodeBySlug: Map<string, NodeSummary>;
+	},
+): EntitySummary => {
 	const rawDef = ask.raw.get(slug) ?? {};
 	const bucket = ask.examples.get(slug) ?? { list: [], overflow: 0 };
 	return {
@@ -83,14 +107,18 @@ const entitySummary = (slug: string, def: EntityDef, ask: { arch: Arch; raw: Map
 	};
 };
 
-type EntitiesAsk = Pick<OverviewInput, "arch" | "files" | "repoRoot" | "repoFiles" | "project"> & { nodes?: NodeSummary[] };
+type EntitiesAsk = Pick<OverviewInput, "arch" | "files" | "repoRoot" | "repoFiles" | "project"> & {
+	nodes?: NodeSummary[];
+};
 
 const buildEntities = (ask: EntitiesAsk): EntitySummary[] => {
 	const { arch, nodes } = ask;
 	const raw = rawEntities(arch.raw?.entities);
 	const examples = collectExamples(ask);
 	const nodeBySlug = new Map((nodes ?? []).map((n) => [n.slug, n]));
-	return Object.entries(arch.entities ?? {}).map(([slug, def]) => entitySummary(slug, def, { arch, raw, examples, nodeBySlug }));
+	return Object.entries(arch.entities ?? {}).map(([slug, def]) =>
+		entitySummary(slug, def, { arch, raw, examples, nodeBySlug }),
+	);
 };
 
 export { buildEntities };

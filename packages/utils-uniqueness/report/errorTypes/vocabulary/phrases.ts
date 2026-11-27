@@ -16,8 +16,10 @@ const PHRASES = {
 	duplicate: "{left} repeats the canonical {right} — {confidence} confidence that this is the same logic.",
 	similar: "{left} looks like the canonical {right}, but not closely enough to call it a copy — {confidence}.",
 	partDuplicate: "This block inside {left} repeats {right} — {confidence}.",
-	missing: "{count} utils all matched {right}. They are close to one another but none is a clean copy — a shared {name} is missing.",
-	cluster: "{count} cross-file copies of the same logic. Nothing canonical exists yet, so the fix is one shared util — weakest link {confidence}.",
+	missing:
+		"{count} utils all matched {right}. They are close to one another but none is a clean copy — a shared {name} is missing.",
+	cluster:
+		"{count} cross-file copies of the same logic. Nothing canonical exists yet, so the fix is one shared util — weakest link {confidence}.",
 	trash: "{name} carries no value of its own: {why} Inline it at the call site.",
 
 	// ── Why it matched ──────────────────────────────────────────────────────
@@ -27,12 +29,13 @@ const PHRASES = {
 	signalOff: "{label} is not applicable to this pair, its weight was dropped.",
 
 	// ── Why it did NOT become a duplicate ───────────────────────────────────
-	vetoAst: "The bodies do not look alike: AST {score} is below the {floor} veto floor, so the coarse signals cannot promote this to a duplicate.",
+	vetoAst:
+		"The bodies do not look alike: AST {score} is below the {floor} veto floor, so the coarse signals cannot promote this to a duplicate.",
 	vetoReturn: "The two return different kinds of value, so they are inverse operations rather than copies.",
 	vetoSmall: "The body is too small ({nodes} nodes) to be called a duplicate on shape alone.",
-	vetoInterface: "The interfaces share nothing (signature {score}) and the body is small — a shape coincidence, not a copy.",
+	vetoInterface:
+		"The interfaces share nothing (signature {score}) and the body is small — a shape coincidence, not a copy.",
 	vetoFloor: "Confidence {confidence} is under the {threshold} floor for the tier.",
-
 
 	// ── The number itself ───────────────────────────────────────────────────
 	// ONE sentence for "why this confidence", used by the ESLint message, the
@@ -58,4 +61,4 @@ const PHRASES = {
 	noCatalog: "No catalog at {path} — only live pairs were compared.",
 };
 
-export {  PHRASES, fill  };
+export { PHRASES, fill };

@@ -15,7 +15,11 @@ const markAt = (marks: readonly TextRangeHighlight[], at: number): TextRangeHigh
 	return found;
 };
 
-export const buildSpans = (text: string, tokens: readonly Token[], marks: readonly TextRangeHighlight[]): readonly RowTextSpan[] => {
+export const buildSpans = (
+	text: string,
+	tokens: readonly Token[],
+	marks: readonly TextRangeHighlight[],
+): readonly RowTextSpan[] => {
 	const out: RowTextSpan[] = [];
 	let at = 0;
 	let run = "";

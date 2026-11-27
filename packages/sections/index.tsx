@@ -1,5 +1,5 @@
-export { HamburgerMenu } from './default';
+export { HamburgerMenu } from "./default";
 
-import type { baseTheme } from '@md/styles/themes';
+import type { baseTheme } from "@md/styles/themes";
 
 export type TTheme = typeof baseTheme;

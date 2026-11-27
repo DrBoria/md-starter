@@ -27,8 +27,7 @@ export const enumKeys = <T extends object>(e: T): (keyof T & string)[] =>
 	Object.keys(e).filter((key) => Number.isNaN(Number(key))) as (keyof T & string)[];
 
 /** Member values of a TypeScript enum, in declaration order. */
-export const enumValues = <T extends object>(e: T): T[keyof T & string][] =>
-	enumKeys(e).map((key) => e[key]);
+export const enumValues = <T extends object>(e: T): T[keyof T & string][] => enumKeys(e).map((key) => e[key]);
 
 // Ground truth from core/ehr/allergens/parsers.ts:157 — dedupe rows by a key
 // into a Map, preserving first-seen order. In the real run a renamed copy

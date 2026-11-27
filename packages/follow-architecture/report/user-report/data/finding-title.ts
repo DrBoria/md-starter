@@ -19,7 +19,13 @@ const firstSentence = (text: string | null | undefined, max = 72): string => {
 	return cut.length > max ? `${cut.slice(0, max - 1).trim()}…` : cut;
 };
 
-type TitleArgs = { ruleId: string | null; entity: string | null; node: string | null | undefined; rule: string; message: string };
+type TitleArgs = {
+	ruleId: string | null;
+	entity: string | null;
+	node: string | null | undefined;
+	rule: string;
+	message: string;
+};
 
 // The id-based title when the engine sent no sentence: the rule, the entity,
 // the node — whichever the finding names first.

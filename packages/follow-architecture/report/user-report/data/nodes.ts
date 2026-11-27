@@ -7,14 +7,14 @@
 // children are what give an entity a home, so they are shown here.
 
 import * as path from "node:path";
-import { deepestMatch } from "../../../entities/tree";
-import { missingRequiredChild } from "../../../nodes/finally";
+import { deepestMatch } from "@md-code/follow-architecture/entities/tree/index.js";
+import { missingRequiredChild } from "@md-code/follow-architecture/nodes/finally/index.js";
 import { lineCount, snippet } from "./scan";
-import { keyedDefs } from "../../../utils/keyed";
-import { isObj, toList } from "../../../utils/field";
-import { stringField } from "../../../utils/read-field";
-import type { Arch, ArchNode, RawChild, RawNode } from "../../../entities/architecture";
-import type { NodeSummary } from "../../../entities/overview/summaries";
+import { keyedDefs } from "@md-code/follow-architecture/utils/keyed.js";
+import { isObj, toList } from "@md-code/follow-architecture/utils/field.js";
+import { stringField } from "@md-code/follow-architecture/utils/read-field.js";
+import type { Arch, ArchNode, RawChild, RawNode } from "@md-code/follow-architecture/entities/architecture.js";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
 
 // The nodes section as a list — the shared list-or-map walk, the same one the
 // tree builder reads. A map value that is not a record is dropped (null).
@@ -22,7 +22,7 @@ const rawList = (raw: Arch["raw"]["nodes"]): RawNode[] => keyedDefs(raw).filter(
 
 const childName = (c: RawChild): string => {
 	if (typeof c === "string") return c;
-	const base = c.node ? `→ ${c.node}` : c.name ?? JSON.stringify(c);
+	const base = c.node ? `→ ${c.node}` : (c.name ?? JSON.stringify(c));
 	const entities = toList(c.entity).filter((r): r is string => typeof r === "string");
 	return entities.length ? `${base} → ${entities.join(", ")}` : base;
 };

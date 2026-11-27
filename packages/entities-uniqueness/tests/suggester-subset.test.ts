@@ -53,7 +53,10 @@ describe("subset-extraction suggestion quality floor", () => {
 		// LinearIssueDemoProps is just {className} — extracting it "into its own
 		// type" is noise, not a refactor. A 1-field entity must never be a subset.
 		const cluster = {
-			members: [ent("LinearIssueDemoProps", ["className"]), ent("SimpleCardProps", ["className", "title", "description", "children"])],
+			members: [
+				ent("LinearIssueDemoProps", ["className"]),
+				ent("SimpleCardProps", ["className", "title", "description", "children"]),
+			],
 		};
 		expect(subsets(suggest([cluster]))).toHaveLength(0);
 	});
@@ -62,7 +65,10 @@ describe("subset-extraction suggestion quality floor", () => {
 		// AnimatedTextProps {children, className} ⊂ ScrollButtonProps — both fields
 		// are universal component boilerplate, so the extraction is still noise.
 		const cluster = {
-			members: [ent("AnimatedTextProps", ["children", "className"]), ent("ScrollButtonProps", ["targetId", "children", "className", "onClick"])],
+			members: [
+				ent("AnimatedTextProps", ["children", "className"]),
+				ent("ScrollButtonProps", ["targetId", "children", "className", "onClick"]),
+			],
 		};
 		expect(subsets(suggest([cluster]))).toHaveLength(0);
 	});
@@ -71,7 +77,10 @@ describe("subset-extraction suggestion quality floor", () => {
 		// HistoryCancelled {type,taskId,requestId} ⊂ HistoryChunk — a real, useful
 		// extraction (3+ distinct fields).
 		const cluster = {
-			members: [ent("HistoryCancelled", ["type", "taskId", "requestId"]), ent("HistoryChunk", ["type", "taskId", "requestId", "chunkIndex", "items"])],
+			members: [
+				ent("HistoryCancelled", ["type", "taskId", "requestId"]),
+				ent("HistoryChunk", ["type", "taskId", "requestId", "chunkIndex", "items"]),
+			],
 		};
 		const found = subsets(suggest([cluster]));
 		expect(found).toHaveLength(1);
@@ -82,7 +91,10 @@ describe("subset-extraction suggestion quality floor", () => {
 		// The same HistoryCancelled ⊂ HistoryChunk pair legitimately lands in more
 		// than one cluster (transitive linking). Suggesting the extraction twice is
 		// pure noise — one suggestion per (subset, superset) pair.
-		const pair = [ent("HistoryCancelled", ["type", "taskId", "requestId"]), ent("HistoryChunk", ["type", "taskId", "requestId", "chunkIndex", "items"])];
+		const pair = [
+			ent("HistoryCancelled", ["type", "taskId", "requestId"]),
+			ent("HistoryChunk", ["type", "taskId", "requestId", "chunkIndex", "items"]),
+		];
 		// Unrelated carries no subset relationship to the pair, so each cluster
 		// contributes exactly the one HistoryCancelled ⊂ HistoryChunk suggestion.
 		const unrelated = ent("Unrelated", ["alpha", "beta", "gamma", "delta"]);

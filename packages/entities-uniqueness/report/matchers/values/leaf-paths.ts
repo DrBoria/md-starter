@@ -25,7 +25,8 @@ const walkLeaves = (node, prefix, out) => {
 		return out;
 	}
 	if (node.kind === "object") {
-		for (const [key, value] of Object.entries(node.entries || {})) walkLeaves(value, prefix ? `${prefix}.${key}` : key, out);
+		for (const [key, value] of Object.entries(node.entries || {}))
+			walkLeaves(value, prefix ? `${prefix}.${key}` : key, out);
 	}
 
 	return out;

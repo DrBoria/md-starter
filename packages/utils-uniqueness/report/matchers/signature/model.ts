@@ -18,9 +18,15 @@
 //   * the counts are the arrays themselves (`params.length`), not copies;
 //   * `same*` flags are gone — a reader compares two values, the code does too.
 
-import { diffWords } from "../../user-report/data/diff";
-import { nameSimilarity, namesOf, bagSimilarity, commonNames, wordSites } from "../../../normalize/words";
-import { returnsSimOf, signatureFacts } from "../../../matcher/signature";
+import { diffWords } from "@md-code/utils-uniqueness/report/user-report/data/diff.js";
+import {
+	nameSimilarity,
+	namesOf,
+	bagSimilarity,
+	commonNames,
+	wordSites,
+} from "@md-code/utils-uniqueness/normalize/words.js";
+import { returnsSimOf, signatureFacts } from "@md-code/utils-uniqueness/matcher/signature.js";
 
 const sideOf = (signature, fallbackName) => ({
 	name: signature?.name ?? fallbackName ?? "",
@@ -73,7 +79,8 @@ const build = (leftCandidate, rightCandidate) => {
 	// The name is the candidate's OWN name, and `candidate.nameSite` is the position
 	// the decision maker read it from — it is handed over, not searched for. A
 	// candidate that predates `nameSite` falls back to its declared sites.
-	const nameSite = (candidate, name) => candidate?.nameSite ?? (candidate?.names ?? []).find((site) => site.name === name) ?? null;
+	const nameSite = (candidate, name) =>
+		candidate?.nameSite ?? (candidate?.names ?? []).find((site) => site.name === name) ?? null;
 	const wordSitesOf = (name, candidate) => {
 		const site = nameSite(candidate, name);
 		if (!site || site.column == null || site.line == null) return [];
@@ -134,4 +141,4 @@ const build = (leftCandidate, rightCandidate) => {
 	return { left, right, params, names, returnValues, returnType };
 };
 
-export {  build  };
+export { build };

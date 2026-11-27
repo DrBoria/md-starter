@@ -1,7 +1,7 @@
 "use strict";
 
-import { STRUCTURAL_KINDS, EVIDENCE_LIMITS, isInterchangeable, baseKind } from "../constants";
-import { RELIABILITY, GROUP_WEIGHT, clamp01, coverageScore, runPieces } from "../evidence";
+import { STRUCTURAL_KINDS, EVIDENCE_LIMITS, isInterchangeable, baseKind } from "@md-code/utils-uniqueness/constants.js";
+import { RELIABILITY, GROUP_WEIGHT, clamp01, coverageScore, runPieces } from "@md-code/utils-uniqueness/evidence.js";
 
 // ---------------------------------------------------------------------------
 // Group 2 — Structure.
@@ -71,6 +71,20 @@ const countAgreement = (left, right) => {
 
 const sumOf = (pieces) => pieces.reduce((sum, piece) => sum + piece, 0);
 
+// The side-effect KEYS of one side depend on that side only (and the same side is
+// compared against every candidate), so the set is built once per side.
+const effectsCache = new WeakMap();
+const EMPTY_KEYS = new Set();
+const effectsOf = (list) => {
+	if (!list || list.length === 0) return EMPTY_KEYS;
+	const cached = effectsCache.get(list);
+	if (cached) return cached;
+	const value = new Set(list.map((effect) => effect.key));
+	effectsCache.set(list, value);
+
+	return value;
+};
+
 // A candidate's structural sites depend only on its own tree, never on the pair
 // it is scored in. `matchStructure` used to re-walk both trees for every pair
 // (O(n²) walks); the sites and the per-kind counts are memoised per tree object.
@@ -97,6 +111,22 @@ const countsCached = (tree) => {
 	return value;
 };
 
+// The interchangeable partners of one structural kind, ascending — the list the
+// leftover pairing walks instead of re-sorting both maps for every pair.
+const partnerLists = new Map();
+const partnersFor = (kind) => {
+	let list = partnerLists.get(kind);
+	if (!list) {
+		const base = baseKind(kind);
+		list = Array.from(STRUCTURAL_KINDS)
+			.filter((other) => other !== kind && isInterchangeable(base, baseKind(other)))
+			.sort();
+		partnerLists.set(kind, list);
+	}
+
+	return list;
+};
+
 // WEIGHTED COVERAGE. Every structural fact is counted exactly once: a matched
 // fact fills the numerator, an unmatched fact only lengthens the larger side's
 // denominator. There is no separate "contra" set — the uncovered remainder of the
@@ -109,12 +139,13 @@ const matchStructure = (candidate, canon, opts: any = {}) => {
 	const limits: any = opts.limits ?? {};
 	const leftSites = sitesCached(candidate.tree);
 	const rightSites = sitesCached(canon.tree);
-	const sizeOf = (sites) => new Map([...sites.entries()].map(([kind, list]) => [kind, list.length]));
-	const left = sizeOf(leftSites);
-	const right = sizeOf(rightSites);
-	const effects = (list) => new Set((list ?? []).map((effect) => effect.key));
-	const leftEffects = effects(candidate.sideEffects);
-	const rightEffects = effects(canon.sideEffects);
+	// The per-kind COUNTS are the same numbers `sitesCached` would produce
+	// (`countsOf` and `sitesOf` dedupe on the same `(kind, start)` key), and they
+	// are already memoised per tree: no Map is rebuilt per pair.
+	const left = countsCached(candidate.tree);
+	const right = countsCached(canon.tree);
+	const leftEffects = effectsOf(candidate.sideEffects);
+	const rightEffects = effectsOf(canon.sideEffects);
 	const effectKeys = new Set([...leftEffects, ...rightEffects]);
 	const effectsShared = [...leftEffects].filter((key) => rightEffects.has(key)).length;
 
@@ -126,7 +157,8 @@ const matchStructure = (candidate, canon, opts: any = {}) => {
 	const frequencyOf = (kind) => (left.get(kind) ?? 0) + (right.get(kind) ?? 0);
 	// A kind's rarity inside THIS pair: `total / frequency` (a `var` occurs often
 	// and scores low, a `try` occurs once and scores up to the gain ceiling).
-	const rarityOf = (kind) => Math.max(rarityFloor, clamp01(total / Math.max(1, frequencyOf(kind)) / raritySpread) * rarityGain);
+	const rarityOf = (kind) =>
+		Math.max(rarityFloor, clamp01(total / Math.max(1, frequencyOf(kind)) / raritySpread) * rarityGain);
 	const worth = (kind) => clamp01((reliability[kind] ?? RELIABILITY[kind] ?? GROUP_WEIGHT.structure) * rarityOf(kind));
 
 	let matchedWeight = 0;
@@ -160,11 +192,16 @@ const matchStructure = (candidate, canon, opts: any = {}) => {
 	// pairs with the k-th leftover of an interchangeable kind on the other. A
 	// rewrite is a MATCHED fact — credited to the numerator, never a refutation.
 	const pairLeftovers = (from: Map<string, number>, to: Map<string, number>) => {
-		for (const [kind, count] of [...from.entries()].sort()) {
+		for (const kind of [...from.keys()].sort()) {
+			const count = from.get(kind) ?? 0;
 			if (count <= 0) continue;
-			const partner = [...to.entries()].sort().find(([other, otherCount]) => otherCount > 0 && other !== kind && isInterchangeable(baseKind(kind), baseKind(other)));
-			if (!partner) continue;
-			const [other, otherCount] = partner;
+			// The partner LIST of a kind is the same for every pair — it is the shared
+			// vocabulary, read once. `partnersFor` returns the interchangeable kinds in
+			// ascending order, so "the first one that still has a leftover" is exactly
+			// what scanning the sorted `to` entries found.
+			const other = partnersFor(kind).find((candidateKind) => (to.get(candidateKind) ?? 0) > 0);
+			if (other === undefined) continue;
+			const otherCount = to.get(other) ?? 0;
 			const pairs = Math.min(count, otherCount);
 			matchedWeight += pairs * Math.min(worth(kind), worth(other));
 			rewriteMatched += pairs;

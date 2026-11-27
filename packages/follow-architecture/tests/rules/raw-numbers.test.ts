@@ -42,7 +42,12 @@ const runOn = (fact) => {
 		},
 	};
 	const out = [];
-	checkRules([properValues], { rel: "packages/components/x/styles.ts", dir: "packages/components/x", basename: "styles.ts", facts }, out, findingFrom);
+	checkRules(
+		[properValues],
+		{ rel: "packages/components/x/styles.ts", dir: "packages/components/x", basename: "styles.ts", facts },
+		out,
+		findingFrom,
+	);
 
 	return out;
 };

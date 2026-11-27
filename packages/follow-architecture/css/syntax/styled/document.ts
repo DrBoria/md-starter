@@ -20,12 +20,12 @@
 import * as postcss from "postcss";
 import type { Root, Rule, Declaration, Comment, Node } from "postcss";
 import selectorParser from "postcss-selector-parser";
-import { classifyValue, type ValueParts } from "../../value/values";
-import { piecesOfRange, type Piece } from "../../value/pieces";
-import type { ValueResolution } from "../../value/resolve";
-import { notice } from "../../../report/notices";
-import { reasonOf } from "../../../utils/reason";
-import { readOrFallback } from "../../../utils/try-read";
+import { classifyValue, type ValueParts } from "@md-code/follow-architecture/css/value/values.js";
+import { piecesOfRange, type Piece } from "@md-code/follow-architecture/css/value/pieces.js";
+import type { ValueResolution } from "@md-code/follow-architecture/css/value/resolve.js";
+import { notice } from "@md-code/follow-architecture/report/notices.js";
+import { reasonOf } from "@md-code/follow-architecture/utils/reason.js";
+import { readOrFallback } from "@md-code/follow-architecture/utils/try-read.js";
 import type { TemplateExpr, CommentFact } from "./template";
 
 // A parser handed in by a language; the default reads plain CSS.
@@ -179,7 +179,9 @@ const valueFromOf = (decl: Declaration, exprs: readonly TemplateExpr[]): number 
 	// would fall outside the value range and be silently dropped. The recorded
 	// expression offset is the true start then.
 	const firstExpression = exprs
-		.filter((expr) => expr.offset >= start + decl.prop.length && expr.offset < (decl.source?.end?.offset ?? expr.offset + 1))
+		.filter(
+			(expr) => expr.offset >= start + decl.prop.length && expr.offset < (decl.source?.end?.offset ?? expr.offset + 1),
+		)
 		.sort((a, b) => a.offset - b.offset)[0];
 
 	return firstExpression && firstExpression.offset < afterProp ? firstExpression.offset : afterProp;
@@ -187,12 +189,14 @@ const valueFromOf = (decl: Declaration, exprs: readonly TemplateExpr[]): number 
 
 const endOffsetOf = (decl: Declaration): number => decl.source?.end?.offset ?? decl.source?.start?.offset ?? 0;
 const semicolonLength = (decl: Declaration, text: string): number => (text[endOffsetOf(decl) - 1] === ";" ? 1 : 0);
-const importantLength = (decl: Declaration): number => (decl.important ? (decl.raws?.important ?? "!important").length : 0);
+const importantLength = (decl: Declaration): number =>
+	decl.important ? (decl.raws?.important ?? "!important").length : 0;
 
 // Where the value ENDS: postcss's declaration end includes the `;` and (when
 // present) `!important`, neither of which is part of the value. Only those two
 // are trimmed — the blank placeholders an expression left are part of the value.
-const valueToOf = (decl: Declaration, text: string): number => endOffsetOf(decl) - semicolonLength(decl, text) - importantLength(decl);
+const valueToOf = (decl: Declaration, text: string): number =>
+	endOffsetOf(decl) - semicolonLength(decl, text) - importantLength(decl);
 
 // The media query a declaration is scoped to, as a fact: the nearest enclosing
 // `@media` block, its params verbatim. A variable declared once inside a media
@@ -215,7 +219,12 @@ const mediaOf = (decl: Declaration): string | null => {
 	return null;
 };
 
-const declarationFact = (decl: Declaration, exprs: readonly TemplateExpr[], text: string, variableNameOf: (prop: string) => string | null): DeclarationFact => {
+const declarationFact = (
+	decl: Declaration,
+	exprs: readonly TemplateExpr[],
+	text: string,
+	variableNameOf: (prop: string) => string | null,
+): DeclarationFact => {
 	const value = String(decl.value);
 	const classification = classifyValue(value, decl.source?.start?.line ?? null);
 	const { from, to } = spanOf(decl);
@@ -247,7 +256,12 @@ const declarationFact = (decl: Declaration, exprs: readonly TemplateExpr[], text
 // language's own rule for "is this declaration a variable, and under what name"
 // — the reader never inspects the spelling itself, so a new syntax adds a rule,
 // not a branch.
-type DocumentOptions = { exprs?: TemplateExpr[]; parse?: ParseFn; syntax?: string; variableNameOf?: (prop: string) => string | null };
+type DocumentOptions = {
+	exprs?: TemplateExpr[];
+	parse?: ParseFn;
+	syntax?: string;
+	variableNameOf?: (prop: string) => string | null;
+};
 
 // THE document fact set — the base shape every language produces. A
 // multi-producer contract, so it stays explicit; a language that enriches it
@@ -264,14 +278,27 @@ type DocumentFacts = {
 	exprs: TemplateExpr[];
 };
 
-const documentFacts = (text: string, { exprs = [], parse, syntax = "css", variableNameOf = () => null }: DocumentOptions = {}): DocumentFacts => {
+const documentFacts = (
+	text: string,
+	{ exprs = [], parse, syntax = "css", variableNameOf = () => null }: DocumentOptions = {},
+): DocumentFacts => {
 	const root = parseOf(text, parse);
 	const quoted = exprs ?? [];
 
 	// A document the parser REJECTS is not CSS: the facts are empty, and `parsed`
 	// says so. Reading it anyway would report declarations nobody wrote.
 	if (!root) {
-		return { syntax, parsed: false, rules: [], declarations: [], comments: [], leading: null, literals: [], vars: [], exprs: quoted };
+		return {
+			syntax,
+			parsed: false,
+			rules: [],
+			declarations: [],
+			comments: [],
+			leading: null,
+			literals: [],
+			vars: [],
+			exprs: quoted,
+		};
 	}
 
 	const comments: CommentFact[] = [];

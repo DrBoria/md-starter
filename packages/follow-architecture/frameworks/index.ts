@@ -12,12 +12,12 @@
 // Facets never edit core facts. A facet that throws is isolated and reported — a
 // broken reader must not take the analysis of a file down with it.
 
-import { notice } from "../report/notices";
-import { reasonOf } from "../utils/reason";
+import { notice } from "@md-code/follow-architecture/report/notices.js";
+import { reasonOf } from "@md-code/follow-architecture/utils/reason.js";
 import * as react from "./react";
 import * as vue from "./vue";
 import * as angular from "./angular";
-import type { Candidate } from "../entities/facts";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
 import type { FacetContext, FrameworkFacet } from "./facet";
 
 // The built-in facets, by id. Adding a framework is a module plus an entry here —
@@ -31,7 +31,8 @@ const REGISTRY: Record<string, () => FrameworkFacet> = {
 let cache: FrameworkFacet[] | null = null;
 const warned = new Set<string>();
 
-const isFacet = (facet: FrameworkFacet): boolean => Boolean(facet.id) && typeof facet.applies === "function" && typeof facet.enrich === "function";
+const isFacet = (facet: FrameworkFacet): boolean =>
+	Boolean(facet.id) && typeof facet.applies === "function" && typeof facet.enrich === "function";
 
 const facets = (): FrameworkFacet[] => {
 	if (cache) return cache;

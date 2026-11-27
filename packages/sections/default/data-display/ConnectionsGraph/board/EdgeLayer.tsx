@@ -11,16 +11,30 @@ import type { Box, Link } from "@md-code/sections/default/data-display/Connectio
 
 // The label lines of one edge: the kinds (crossed when broken), then the reach
 // mechanisms in the `via` colour.
-const linesOf = (edge: Link["edge"], broken: boolean, color: string, viaColor: string): { text: string; fill: string }[] => {
+const linesOf = (
+	edge: Link["edge"],
+	broken: boolean,
+	color: string,
+	viaColor: string,
+): { text: string; fill: string }[] => {
 	const { kinds, via } = edgeLines(edge);
-	return [...kinds.map((k) => ({ text: broken ? `✕ ${k}` : k, fill: color })), ...via.map((v) => ({ text: v, fill: viaColor }))];
+	return [
+		...kinds.map((k) => ({ text: broken ? `✕ ${k}` : k, fill: color })),
+		...via.map((v) => ({ text: v, fill: viaColor })),
+	];
 };
 
 // A label ON a box is unreadable: whatever the layout decides, a pill whose
 // rectangle touches a box is not drawn.
-const overBoxOf = (spot: { lx: number; ly: number; pill: number; lineCount: number }, boxes: readonly Box[]): boolean => {
+const overBoxOf = (
+	spot: { lx: number; ly: number; pill: number; lineCount: number },
+	boxes: readonly Box[],
+): boolean => {
 	const { lx, ly, pill, lineCount } = spot;
-	return boxes.some((b) => lx - pill / 2 < b.x + b.w && lx + pill / 2 > b.x && ly - 8.5 < b.y + b.h && ly - 8.5 + lineCount * 11 + 2 > b.y);
+	return boxes.some(
+		(b) =>
+			lx - pill / 2 < b.x + b.w && lx + pill / 2 > b.x && ly - 8.5 < b.y + b.h && ly - 8.5 + lineCount * 11 + 2 > b.y,
+	);
 };
 
 // The wire's stroke: a broken arrow is thick and fully opaque, a hovered one
@@ -44,7 +58,17 @@ type EdgeProps = {
 };
 
 // One arrow: its wire, its label pill (when it has a legal spot), its hit path.
-const Edge = ({ link, boxes, colorOf, brokenColor, viaColor, pillBg, fontFamily, active, onHover }: EdgeProps): ReactElement => {
+const Edge = ({
+	link,
+	boxes,
+	colorOf,
+	brokenColor,
+	viaColor,
+	pillBg,
+	fontFamily,
+	active,
+	onHover,
+}: EdgeProps): ReactElement => {
 	const { edge, path, lx, ly } = link;
 	const broken = edge.broken === true;
 	const color = broken ? brokenColor : colorOf(edge.kind);
@@ -54,12 +78,37 @@ const Edge = ({ link, boxes, colorOf, brokenColor, viaColor, pillBg, fontFamily,
 	const overBox = lx != null && overBoxOf({ lx, ly: ly ?? 0, pill, lineCount: lines.length }, boxes);
 	return (
 		<g data-edge={edge.from + "->" + edge.to} onMouseEnter={() => onHover(edge)} onMouseLeave={() => onHover(null)}>
-			<path d={path} fill="none" stroke={color} strokeWidth={stroke.width} strokeOpacity={stroke.opacity} strokeDasharray={broken ? "7 5" : undefined} markerEnd={`url(#cg-arrow-${broken ? "broken" : edge.kind})`} />
+			<path
+				d={path}
+				fill="none"
+				stroke={color}
+				strokeWidth={stroke.width}
+				strokeOpacity={stroke.opacity}
+				strokeDasharray={broken ? "7 5" : undefined}
+				markerEnd={`url(#cg-arrow-${broken ? "broken" : edge.kind})`}
+			/>
 			{lx != null && !overBox ? (
 				<>
-					<rect x={lx - pill / 2} y={(ly ?? 0) - 8.5} width={pill} height={lines.length * 11 + 2} rx={3} fill={pillBg} stroke={color} strokeOpacity={broken ? 0.95 : 0.4} />
+					<rect
+						x={lx - pill / 2}
+						y={(ly ?? 0) - 8.5}
+						width={pill}
+						height={lines.length * 11 + 2}
+						rx={3}
+						fill={pillBg}
+						stroke={color}
+						strokeOpacity={broken ? 0.95 : 0.4}
+					/>
 					{lines.map((l, n) => (
-						<text key={`${l.text}-${n}`} x={lx} y={(ly ?? 0) + n * 11} fill={l.fill} fontSize="9" textAnchor="middle" fontFamily={fontFamily}>
+						<text
+							key={`${l.text}-${n}`}
+							x={lx}
+							y={(ly ?? 0) + n * 11}
+							fill={l.fill}
+							fontSize="9"
+							textAnchor="middle"
+							fontFamily={fontFamily}
+						>
 							{l.text}
 						</text>
 					))}
@@ -73,11 +122,28 @@ const Edge = ({ link, boxes, colorOf, brokenColor, viaColor, pillBg, fontFamily,
 // The arrowhead markers: one per kind colour, plus the broken one.
 const ArrowDefs = ({ colors, broken }: { colors: Readonly<Record<string, string>>; broken: string }): ReactElement => (
 	<defs>
-		<marker id="cg-arrow-broken" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+		<marker
+			id="cg-arrow-broken"
+			viewBox="0 0 10 10"
+			refX="9"
+			refY="5"
+			markerWidth="7"
+			markerHeight="7"
+			orient="auto-start-reverse"
+		>
 			<path d="M 0 0 L 10 5 L 0 10 z" fill={broken} />
 		</marker>
 		{Object.entries(colors).map(([kind, color]) => (
-			<marker key={kind} id={`cg-arrow-${kind}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+			<marker
+				key={kind}
+				id={`cg-arrow-${kind}`}
+				viewBox="0 0 10 10"
+				refX="9"
+				refY="5"
+				markerWidth="7"
+				markerHeight="7"
+				orient="auto-start-reverse"
+			>
 				<path d="M 0 0 L 10 5 L 0 10 z" fill={color} />
 			</marker>
 		))}

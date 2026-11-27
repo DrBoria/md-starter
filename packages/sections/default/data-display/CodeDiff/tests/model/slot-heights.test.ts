@@ -18,7 +18,10 @@ describe("prefix sums with measured heights", () => {
 	});
 
 	it("keeps later offsets shifted by the extra height", () => {
-		const heights = new Map([[0, 40], [2, 30]]);
+		const heights = new Map([
+			[0, 40],
+			[2, 30],
+		]);
 		expect(prefixSums(4, heights, 18)).toEqual([0, 40, 58, 88, 106]);
 	});
 });

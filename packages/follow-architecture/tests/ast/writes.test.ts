@@ -2,7 +2,13 @@ import { createRequire } from "node:module";
 import { describe, expect, it, beforeAll } from "vitest";
 
 const require = createRequire(import.meta.url);
-import { createTsProject, loadSourceFile, collectFileFacts, collectCandidates, importNameModules } from "../../entities/ast";
+import {
+	createTsProject,
+	loadSourceFile,
+	collectFileFacts,
+	collectCandidates,
+	importNameModules,
+} from "../../entities/ast";
 import { relationOf } from "../../entities/ast/assignments";
 
 // A WRITE is not only `=`: any method that changes the value it is called on is
@@ -105,7 +111,7 @@ describe("writes: a mutating method is a write, whatever the receiver is", () =>
 // writes it at all is the fact's own `performed` — set where the shape of the
 // write is recognised (`plainAssignments`, `collectMutations`, `taggedWrites`).
 describe("relationOf — the one word a write gets", () => {
-		const rel = "src/app.ts";
+	const rel = "src/app.ts";
 
 	it("a direct assignment into another module's value is a mutation", () => {
 		expect(relationOf({ via: "assign", performed: true, module: "src/store.ts" }, rel)).toBe("mutate");

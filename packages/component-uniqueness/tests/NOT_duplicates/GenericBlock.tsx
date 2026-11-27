@@ -6,7 +6,11 @@ interface GenericBlockProps {
 }
 
 const GenericBlock = ({ children, onClick }: GenericBlockProps) => {
-	return <div className="pb-2 pl-4" onClick={onClick}>{children}</div>;
+	return (
+		<div className="pb-2 pl-4" onClick={onClick}>
+			{children}
+		</div>
+	);
 };
 
 export default GenericBlock;

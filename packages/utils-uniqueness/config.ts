@@ -4,26 +4,26 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { pathToFileURL } from "node:url";
 import { minimatch } from "minimatch";
+import { findRepoRoot } from "@md-code/utils/node/files";
+import { canonicalRoot } from "@md-code/utils/node/index-cache";
 
 import { notice } from "./report/notices";
 import { render } from "./report/errorTypes/codes";
 import {
-        DEFAULT_EXTS,
-        DEFAULT_IGNORE_DIRS,
-        DEFAULT_ROOT_MARKERS,
-        DEFAULT_TEST_EXCLUDES,
-        RULE_NAME,
-        RULE_SHORT,
-        FLAT_CANDIDATES,
-        LEGACY_CANDIDATES,
-        THRESHOLD_KEY_MEANINGS,
-        CODE,
+	DEFAULT_EXTS,
+	DEFAULT_IGNORE_DIRS,
+	DEFAULT_ROOT_MARKERS,
+	DEFAULT_TEST_EXCLUDES,
+	RULE_NAME,
+	RULE_SHORT,
+	FLAT_CANDIDATES,
+	LEGACY_CANDIDATES,
+	THRESHOLD_KEY_MEANINGS,
+	CODE,
 } from "./constants";
 // "out" is the default VS Code extension build dir (vsce pack / F5); "coverage"
 // is the standard test-output dir. The walker does not read .gitignore, so
 // common build-artifact names must be listed here explicitly.
-
-
 
 // Test files are not production utils: scanning them recommends "extract to
 // shared util" for test helpers (seedPatient ×3, row ×3, …) — pure noise in
@@ -40,26 +40,16 @@ import {
 // their filename (e.g. `core/e2e/coverage.ts` is not named *.e2e.*). Excluded
 // like other test code.
 
-
-// A package.json without a marker (the tool's own dir) is NOT the repo root —
-// keep walking up until a marker dir is found, no matter how many nested
-// package.json dirs sit between startDir and the repo root.
-const findRepoRoot = (startDir, markers = DEFAULT_ROOT_MARKERS) => {
-	const markerSet = new Set(markers);
-	let dir = path.resolve(startDir);
-	for (;;) {
-		if (fs.existsSync(dir) && fs.readdirSync(dir).some((name) => markerSet.has(name))) return dir;
-		const parent = path.dirname(dir);
-		if (parent === dir) return null;
-		dir = parent;
-	}
-};
-
 // The tool can live in its OWN git repo (a nested .git), so walking up from the
 // cwd finds the tool's root, not the consumer project's. When a config file is
 // loaded, that file sits in the consumer's tree — anchor on its directory first,
 // then fall back to the cwd. An explicit --repo-root always wins.
-const pickRepoRoot = ({ cwd, configSource = null, explicitRepoRoot = null, rootMarkers = DEFAULT_ROOT_MARKERS }: any = {}) => {
+const pickRepoRoot = ({
+	cwd,
+	configSource = null,
+	explicitRepoRoot = null,
+	rootMarkers = DEFAULT_ROOT_MARKERS,
+}: any = {}) => {
 	if (explicitRepoRoot) return path.resolve(cwd, explicitRepoRoot);
 	const anchors = [];
 	if (configSource) anchors.push(path.dirname(path.resolve(configSource)));
@@ -89,20 +79,33 @@ const assertThresholdKeys = (thresholds) => {
 	if (typeof thresholds !== "object" || Array.isArray(thresholds)) {
 		throw new Error("[utils-uniqueness] `thresholds` must be an object like { error: 0.75, warn: 0.65 }");
 	}
-	const unknown = Object.keys(thresholds).filter((key) => !Object.prototype.hasOwnProperty.call(THRESHOLD_KEY_MEANINGS, key));
+	const unknown = Object.keys(thresholds).filter(
+		(key) => !Object.prototype.hasOwnProperty.call(THRESHOLD_KEY_MEANINGS, key),
+	);
 	if (unknown.length === 0) return;
 	const available = Object.entries(THRESHOLD_KEY_MEANINGS)
 		.map(([key, meaning]) => `  ${key}: ${meaning}`)
 		.join("\n");
 	throw new Error(
-		`[utils-uniqueness] unknown thresholds key(s): ${unknown.join(", ")}.\n` + `Available thresholds keys:\n${available}`,
+		`[utils-uniqueness] unknown thresholds key(s): ${unknown.join(", ")}.\n` +
+			`Available thresholds keys:\n${available}`,
 	);
 };
 
-const normalizeOptions = (opts) => {
+// `anchorFile` is the file this run is ABOUT: the linted file for the rule, the
+// config file for the CLI. The canon root is discovered from it, never from
+// process.cwd() — in the editor the cwd is wherever the ESLint server happened to
+// be started, which is not the project the reported file belongs to.
+const normalizeOptions = (opts, anchorFile = null) => {
 	const o = opts && typeof opts === "object" ? opts : {};
 	const rootMarkers = o.rootMarkers || DEFAULT_ROOT_MARKERS;
-	const root = o.root || findRepoRoot(process.cwd(), rootMarkers);
+	const anchor = anchorFile ? findRepoRoot(path.dirname(path.resolve(anchorFile)), rootMarkers) : null;
+	// A consumer project need not be a git checkout: the marker walk can find
+	// nothing, and a rule that then resolves `path.relative(null, …)` dies on the
+	// first file. cwd is the last resort — in a project it IS the root.
+	// Canonicalised: the shared index is keyed by the root, and `/home/…` and
+	// `/var/home/…` are two spellings of one repo (index-cache, canonicalRoot).
+	const root = canonicalRoot(o.root || anchor || findRepoRoot(process.cwd(), rootMarkers) || process.cwd());
 	assertThresholdKeys(o.thresholds);
 
 	return {
@@ -119,6 +122,10 @@ const normalizeOptions = (opts) => {
 		// `exportPath` is THE name for "where this rule writes its catalog",
 		// shared by every rule in the family; `catalogPath` is its old name.
 		exportPath: o.exportPath || o.catalogPath || "reports/utils-catalog.json",
+		// The overview page this rule writes when the run asks for one
+		// (`pnpm lint:overview` turns it on for the whole workspace). `null` —
+		// the plain `pnpm lint` case — means no page, no report layer loaded.
+		overviewPath: typeof o.overviewPath === "string" && o.overviewPath.length > 0 ? o.overviewPath : null,
 		parts: o.parts === true,
 		weights: o.weights && typeof o.weights === "object" ? o.weights : null,
 		// The evidence arithmetic LIMITS (see `constants.EVIDENCE_LIMITS`): overridable
@@ -135,6 +142,14 @@ const normalizeOptions = (opts) => {
 		compareAll: o.compareAll === true,
 		proposeFromLib: o.proposeFromLib === true,
 		cache: o.cache !== false,
+		// Whether a rule that finds the shared index cold may ask for a background
+		// warm of the workspace (`requestWarm`). On by default: without it a cold
+		// workspace stays cold until somebody runs the script by hand.
+		warmIndex: o.warmIndex !== false,
+		// The shared file index the per-file facts come from. `null` — the default —
+		// is `<root>/.turbo/md-code/file-index.jsonl`; `"off"` parses every file on
+		// every run, exactly as before.
+		index: o.indexPath === undefined ? null : o.indexPath,
 	};
 };
 
@@ -201,12 +216,6 @@ const isIgnored = (relPath, include, exclude) => {
 	return false;
 };
 
-
-
-
-
-
-
 const loadModule = (file) => {
 	const src = fs.readFileSync(file, "utf8");
 	if (file.endsWith(".json")) return Promise.resolve(JSON.parse(src));
@@ -229,7 +238,9 @@ const pickOptions = (v) => {
 	return {};
 };
 
-const isRuleKey = (key) => typeof key === "string" && (key === RULE_NAME || key === RULE_SHORT || key === "utils-uniqueness" || key.endsWith("/utils-uniqueness"));
+const isRuleKey = (key) =>
+	typeof key === "string" &&
+	(key === RULE_NAME || key === RULE_SHORT || key === "utils-uniqueness" || key.endsWith("/utils-uniqueness"));
 
 const ruleValue = (rules) => {
 	for (const [key, v] of Object.entries(rules)) {

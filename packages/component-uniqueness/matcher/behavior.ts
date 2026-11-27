@@ -1,6 +1,5 @@
 "use strict";
 
-
 const jaccard = (a, b) => {
 	if (a.size === 0 || b.size === 0) return 0;
 	let inter = 0;
@@ -28,4 +27,4 @@ const matchBehavior = (candidate, canon) => {
 	};
 };
 
-export {  matchBehavior  };
+export { matchBehavior };

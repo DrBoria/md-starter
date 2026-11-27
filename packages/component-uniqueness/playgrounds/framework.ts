@@ -1,9 +1,9 @@
 "use strict";
 
 import { createRequire } from "node:module";
-import { normalizeOptions } from "../config.js";
+import { normalizeOptions } from "@md-code/component-uniqueness/config.js";
 import { buildStylesheet } from "./style.js";
-import { buildStyledResolver } from "../normalize/resolver.js";
+import { buildStyledResolver } from "@md-code/component-uniqueness/normalize/resolver.js";
 
 let styledResolver = null;
 const withStyledResolver = (opts) => {

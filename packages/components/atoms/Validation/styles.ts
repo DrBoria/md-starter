@@ -7,10 +7,10 @@ import styled, { css } from "styled-components";
  * status vocabulary, it only names the key the application supplies).
  */
 export const StyledErrorValidationMessage = styled.div`
-  color: ${({ theme }) => theme.colors.status?.failed?.content ?? theme.colors.sectionContent};
-  font-size: ${({ theme }) => theme.font.sizes.small};
-  font-weight: ${({ theme }) => theme.font.weight.text};
-  margin-top: ${({ theme }) => theme.offsets.elementContent};
+	color: ${({ theme }) => theme.colors.status?.failed?.content ?? theme.colors.sectionContent};
+	font-size: ${({ theme }) => theme.font.sizes.small};
+	font-weight: ${({ theme }) => theme.font.weight.text};
+	margin-top: ${({ theme }) => theme.offsets.elementContent};
 `;
 
 /*
@@ -18,8 +18,7 @@ export const StyledErrorValidationMessage = styled.div`
  * surface colour, or the content colour when the theme declares no such status.
  */
 const errorRule = css`
-  border-bottom-color: ${({ theme }) =>
-    theme.colors.status?.failed?.background ?? theme.colors.sectionContent};
+	border-bottom-color: ${({ theme }) => theme.colors.status?.failed?.background ?? theme.colors.sectionContent};
 `;
 
 /**
@@ -31,7 +30,7 @@ const errorRule = css`
  * deviation).
  */
 export const StyledErrorValidationContainer = styled.div<{ $isError: boolean }>`
-  border-bottom: ${({ theme }) => theme.border.size} solid transparent;
+	border-bottom: ${({ theme }) => theme.border.size} solid transparent;
 
-  ${({ $isError }) => $isError && errorRule}
+	${({ $isError }) => $isError && errorRule}
 `;

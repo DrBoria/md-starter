@@ -20,9 +20,7 @@ type QuoteCardProps = {
 export function QuoteCard({ quote, author, jobTitle }: QuoteCardProps) {
 	return (
 		<Surface className="rounded-[4px] border border-[#c7d2fe] bg-[#eef2ff] p-[8px]">
-			<blockquote className="m-[0px] text-[15px] italic leading-[24px] text-[#1e1b4b]">
-				{quote}
-			</blockquote>
+			<blockquote className="m-[0px] text-[15px] italic leading-[24px] text-[#1e1b4b]">{quote}</blockquote>
 			<footer className="mt-[12px] text-[12px] font-medium text-[#4338ca]">
 				{author} · <span className="font-normal text-[#6366f1]">{jobTitle}</span>
 			</footer>

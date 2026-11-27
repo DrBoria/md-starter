@@ -23,7 +23,11 @@ interface MuiButtonOverrideProps {
 
 const MuiButtonOverride = ({ children, onClick, variant = "primary" }: MuiButtonOverrideProps) => {
 	return (
-		<PillButton variant={variant === "primary" ? "contained" : "outlined"} color={variant === "primary" ? "primary" : "default"} onClick={onClick}>
+		<PillButton
+			variant={variant === "primary" ? "contained" : "outlined"}
+			color={variant === "primary" ? "primary" : "default"}
+			onClick={onClick}
+		>
 			{children}
 		</PillButton>
 	);

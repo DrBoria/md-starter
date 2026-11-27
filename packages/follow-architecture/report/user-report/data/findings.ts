@@ -4,19 +4,24 @@
 // helpers (title, plan, boundary) live in sibling modules; this file assembles
 // the enriched finding the browser renders.
 
-import { deepestMatch } from "../../../entities/tree";
-import { describe } from "../../errorTypes";
-import { fieldOf, isObj, type FieldValue } from "../../../utils/field";
-import { stringField, recordListField, numberField } from "../../../utils/read-field";
+import { deepestMatch } from "@md-code/follow-architecture/entities/tree/index.js";
+import { describe } from "@md-code/follow-architecture/report/errorTypes/index.js";
+import { fieldOf, isObj, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import { stringField, recordListField, numberField } from "@md-code/follow-architecture/utils/read-field.js";
 import { titleFor, categoryOf } from "./finding-title";
 import { buildPlan } from "./finding-plan";
 import { boundaryDetail } from "./finding-boundary";
-import type { Arch, ArchNode } from "../../../entities/architecture";
-import type { Finding } from "../../../entities/findings";
-import type { NodeSummary } from "../../../entities/overview/summaries";
-import type { EnrichedFinding, Plan, FindingViolation, FindingHighlight } from "../../../entities/overview/finding";
-import type { Story } from "../../../entities/story";
-import type { Repair } from "../../../entities/repair";
+import type { Arch, ArchNode } from "@md-code/follow-architecture/entities/architecture.js";
+import type { Finding } from "@md-code/follow-architecture/entities/findings.js";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import type {
+	EnrichedFinding,
+	Plan,
+	FindingViolation,
+	FindingHighlight,
+} from "@md-code/follow-architecture/entities/overview/finding.js";
+import type { Story } from "@md-code/follow-architecture/entities/story.js";
+import type { Repair } from "@md-code/follow-architecture/entities/repair.js";
 
 // The violation a finding carries: the first with a kind AND a target path,
 // else the first, else none.
@@ -81,7 +86,11 @@ const rankOf = (f: EnrichedFinding): number => {
 	return f.category === "entity" ? 1 : 2;
 };
 
-const destinationOf = (relation: FindingViolation | null, violation: FindingViolation | null, byPath: (rel: string) => ArchNode | null): ArchNode | null => {
+const destinationOf = (
+	relation: FindingViolation | null,
+	violation: FindingViolation | null,
+	byPath: (rel: string) => ArchNode | null,
+): ArchNode | null => {
 	if (relation) return null;
 	return violation?.destination ? byPath(violation.destination) : null;
 };
@@ -97,15 +106,28 @@ const subjectOf = (f: Finding): { dedupeKey: string; entity: string | null; rule
 	};
 };
 
-const targetNodeOf = (relation: FindingViolation | null, violation: FindingViolation | null, bySlug: Map<string, NodeSummary>): NodeSummary | null => {
+const targetNodeOf = (
+	relation: FindingViolation | null,
+	violation: FindingViolation | null,
+	bySlug: Map<string, NodeSummary>,
+): NodeSummary | null => {
 	if (!relation && violation?.targetNode) return bySlug.get(violation.targetNode) ?? null;
 	return null;
 };
 
-const boundaryTargetOf = (targetNode: NodeSummary | null, relation: FindingViolation | null, bySlug: Map<string, NodeSummary>): NodeSummary | null =>
-	targetNode ?? (relation?.targetNode ? bySlug.get(relation.targetNode) ?? null : null);
+const boundaryTargetOf = (
+	targetNode: NodeSummary | null,
+	relation: FindingViolation | null,
+	bySlug: Map<string, NodeSummary>,
+): NodeSummary | null => targetNode ?? (relation?.targetNode ? (bySlug.get(relation.targetNode) ?? null) : null);
 
-const resolveFinding = (args: { f: Finding; arch: Arch; nodes: readonly NodeSummary[]; bySlug: Map<string, NodeSummary>; byPath: (rel: string) => ArchNode | null }) => {
+const resolveFinding = (args: {
+	f: Finding;
+	arch: Arch;
+	nodes: readonly NodeSummary[];
+	bySlug: Map<string, NodeSummary>;
+	byPath: (rel: string) => ArchNode | null;
+}) => {
 	const { f, arch, nodes, bySlug, byPath } = args;
 	const file = stringField(f, "file");
 	const ownerNode = byPath(file);
@@ -116,7 +138,17 @@ const resolveFinding = (args: { f: Finding; arch: Arch; nodes: readonly NodeSumm
 	const destination = destinationOf(relation, violation, byPath);
 	const plan = buildPlan({ entity, ownerNode, destination, targetNode, arch });
 	const boundaryTarget = boundaryTargetOf(targetNode, relation, bySlug);
-	const meta = describe({ finding: f, file, key: dedupeKey, violation, ownerNode, plan, nodes: [...nodes], arch, rule: ruleId });
+	const meta = describe({
+		finding: f,
+		file,
+		key: dedupeKey,
+		violation,
+		ownerNode,
+		plan,
+		nodes: [...nodes],
+		arch,
+		rule: ruleId,
+	});
 	return { f, file, ownerNode, dedupeKey, entity, ruleId, violation, relation, boundaryTarget, meta, nodes, plan };
 };
 
@@ -130,7 +162,13 @@ const planOf = (resolved: ReturnType<typeof resolveFinding>): Plan => {
 	return withPiece(next, stringField(f, "what") || null, file);
 };
 
-const enrichOne = (args: { f: Finding; arch: Arch; nodes: readonly NodeSummary[]; bySlug: Map<string, NodeSummary>; byPath: (rel: string) => ArchNode | null }): EnrichedFinding => {
+const enrichOne = (args: {
+	f: Finding;
+	arch: Arch;
+	nodes: readonly NodeSummary[];
+	bySlug: Map<string, NodeSummary>;
+	byPath: (rel: string) => ArchNode | null;
+}): EnrichedFinding => {
 	const resolved = resolveFinding(args);
 	const { f, file, ownerNode, dedupeKey, entity, ruleId, violation, boundaryTarget, meta } = resolved;
 	const story = meta.story;
@@ -163,7 +201,9 @@ const enrichOne = (args: { f: Finding; arch: Arch; nodes: readonly NodeSummary[]
 	};
 };
 
-const ownerFields = (ownerNode: ArchNode | null): { ownerNode: string | null; nodeEntities: string[]; ownerPaths: string[] } => ({
+const ownerFields = (
+	ownerNode: ArchNode | null,
+): { ownerNode: string | null; nodeEntities: string[]; ownerPaths: string[] } => ({
 	ownerNode: ownerNode?.slug ?? null,
 	nodeEntities: ownerNode?.entities ?? [],
 	ownerPaths: ownerNode ? [ownerNode.path] : [],
@@ -171,7 +211,7 @@ const ownerFields = (ownerNode: ArchNode | null): { ownerNode: string | null; no
 
 // The span the finding named inside a value — the exact text the browser
 // highlights. Null when the finding named no span.
- 
+
 const highlightOf = (f: Finding): FindingHighlight | null => {
 	const highlight = fieldOf(f, "highlight");
 	if (!isObj(highlight)) return null;
@@ -183,7 +223,11 @@ const highlightOf = (f: Finding): FindingHighlight | null => {
 	return { text, start, end, kind: stringField(highlight, "kind", "problem") };
 };
 
-const enrichFindings = (args: { findings: readonly Finding[]; arch: Arch; nodes: readonly NodeSummary[] }): EnrichedFinding[] => {
+const enrichFindings = (args: {
+	findings: readonly Finding[];
+	arch: Arch;
+	nodes: readonly NodeSummary[];
+}): EnrichedFinding[] => {
 	const { findings, arch, nodes } = args;
 	const bySlug = new Map(nodes.map((n) => [n.slug, n]));
 	const byPath = (rel: string): ArchNode | null => deepestMatch(rel, arch)?.node ?? null;

@@ -3,9 +3,9 @@
 // Turn violations into findings: drop the call/declare duplicate, then one
 // finding per decision.
 
-import type { ArchNode } from "../../entities/architecture";
-import type { FileContext } from "../../entities/context";
-import type { Finding, FindingFrom } from "../../entities/findings";
+import type { ArchNode } from "@md-code/follow-architecture/entities/architecture.js";
+import type { FileContext } from "@md-code/follow-architecture/entities/context.js";
+import type { Finding, FindingFrom } from "@md-code/follow-architecture/entities/findings.js";
 import type { Violation } from "./violation";
 
 // A `declare` violation on a line that also carries a `call` to the same
@@ -19,9 +19,14 @@ const withoutDeclareDuplicates = (violations: Violation[]): Violation[] => {
 // Same entity, several functions: one sentence naming all of them.
 const entitySentence = (v: Violation): Violation => {
 	const names = (v.names ?? []).filter(Boolean);
-	const shown = names.slice(0, 4).map((n) => `\`${n}\``).join(", ");
+	const shown = names
+		.slice(0, 4)
+		.map((n) => `\`${n}\``)
+		.join(", ");
 	const rest = names.length > 4 ? ` and ${names.length - 4} more` : "";
-	const tail = v.where ? `they belong in ${v.where}` : `${v.owning ?? "this folder"} declares no home for a \`${v.entity}\``;
+	const tail = v.where
+		? `they belong in ${v.where}`
+		: `${v.owning ?? "this folder"} declares no home for a \`${v.entity}\``;
 	const move = v.where ? `Move ${shown}${rest} to ${v.where}.` : null;
 
 	return { ...v, fix: move, text: `This file declares \`${v.entity}\` functions (${shown}${rest}): ${tail}.` };
@@ -48,10 +53,23 @@ const decisionsOf = (violations: Violation[]): Violation[] => {
 // draws, with the target it names.
 const evidenceOf = (v: Violation): Finding["data"] =>
 	v.kind && v.targetNode
-		? { violations: [{ kind: v.kind, targetNode: v.targetNode, targetPath: v.targetPath ?? null, line: v.line, destination: v.destination ?? null, token: v.token ?? null }] }
+		? {
+				violations: [
+					{
+						kind: v.kind,
+						targetNode: v.targetNode,
+						targetPath: v.targetPath ?? null,
+						line: v.line,
+						destination: v.destination ?? null,
+						token: v.token ?? null,
+					},
+				],
+			}
 		: {};
 
-const emitFindings = (...args: [violations: Violation[], ctx: FileContext, node: ArchNode, out: Finding[], findingFrom: FindingFrom]): void => {
+const emitFindings = (
+	...args: [violations: Violation[], ctx: FileContext, node: ArchNode, out: Finding[], findingFrom: FindingFrom]
+): void => {
 	const [violations, ctx, node, out, findingFrom] = args;
 	const kept = withoutDeclareDuplicates(violations);
 	violations.length = 0;

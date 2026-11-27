@@ -26,7 +26,11 @@ type Misfit = { name: string; line: number };
 const misfitEntityOf = (c: Candidate, arch: Arch, rel: string): string | null =>
 	answerWhenAllPass(
 		c,
-		[(x) => Boolean(x.entity && arch.entities?.[x.entity] && x.name), (x) => homesOf(arch, x.entity ?? "").length > 0, (x) => !fitsEntity(x.entity ?? "", arch, rel)],
+		[
+			(x) => Boolean(x.entity && arch.entities?.[x.entity] && x.name),
+			(x) => homesOf(arch, x.entity ?? "").length > 0,
+			(x) => !fitsEntity(x.entity ?? "", arch, rel),
+		],
 		(x) => x.entity ?? null,
 	);
 
@@ -46,13 +50,19 @@ const misfitsOf = (withEntities: readonly Candidate[], arch: Arch, rel: string):
 // The reason a misfit is a misfit: the entity's own wording when the config has
 // one (a clause, not a sentence — the subject and the place are the frame's
 // job), else the plain statement of what the code is and what to fill in.
-const whyOf = (entity: string, names: readonly string[], place: { path: string; concrete: boolean } | null, arch: Arch): string => {
+const whyOf = (
+	entity: string,
+	names: readonly string[],
+	place: { path: string; concrete: boolean } | null,
+	arch: Arch,
+): string => {
 	const own = arch.entities[entity].report;
 	const ownMessage = typeof own === "object" && own !== null ? own.message : null;
 	if (ownMessage) return ownMessage;
 	// An entity with NO place for this file must not reach `place.path`: widening the
 	// rules to `packages` put such a file in front of this line and it crashed.
-	const fill = !place || place.concrete ? "" : `; fill ${placeholdersOf(place.path)} for the instance this code belongs to`;
+	const fill =
+		!place || place.concrete ? "" : `; fill ${placeholdersOf(place.path)} for the instance this code belongs to`;
 
 	return `${names.length > 1 ? "They are" : "It is"} \`${entity}\` code${fill}.`;
 };
@@ -87,7 +97,8 @@ const misfitFinding = (entity: string, found: readonly Misfit[], ctx: FileContex
 };
 
 const checkEntityHomes = (withEntities: readonly Candidate[], ctx: FileContext, arch: Arch, out: Finding[]): void => {
-	for (const [entity, found] of misfitsOf(withEntities, arch, ctx.rel)) out.push(misfitFinding(entity, found, ctx, arch));
+	for (const [entity, found] of misfitsOf(withEntities, arch, ctx.rel))
+		out.push(misfitFinding(entity, found, ctx, arch));
 };
 
 export { checkEntityHomes };

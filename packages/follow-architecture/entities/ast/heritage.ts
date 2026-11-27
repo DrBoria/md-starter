@@ -9,7 +9,7 @@ import { startLine } from "./tree";
 import { declaredFileOfType, inRepo, repoRelative } from "./file";
 import type { SourceFile, TypeChecker } from "ts-morph";
 import type { LooseNode } from "./loose";
-import type { ImportFact } from "../facts";
+import type { ImportFact } from "@md-code/follow-architecture/entities/facts.js";
 
 const heritageClauses = (decl: LooseNode): LooseNode[] =>
 	[decl.getExtends?.(), ...(decl.getImplements?.() ?? [])].flat().filter((c): c is LooseNode => c != null);
@@ -34,7 +34,15 @@ const heritageOf = (sf: SourceFile, checker: TypeChecker, repoRoot: string, rel:
 			if (file === rel) continue;
 			if (!inRepo(file, repoRoot)) continue;
 			const name = (clause.getExpression?.() ?? clause).getText();
-			out.push({ form: "heritage", source: name, typeOnly: true, named: [name], line: startLine(clause), piece: null, resolved: file });
+			out.push({
+				form: "heritage",
+				source: name,
+				typeOnly: true,
+				named: [name],
+				line: startLine(clause),
+				piece: null,
+				resolved: file,
+			});
 		}
 	}
 

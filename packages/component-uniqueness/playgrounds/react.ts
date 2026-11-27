@@ -5,9 +5,14 @@ import * as path from "node:path";
 import { createRequire } from "node:module";
 import * as ts from "typescript";
 import { entries } from "remeda";
-import * as style from "../normalize/style.js";
-import { styleObjectToCssText, isPascalCase, isHtmlTag, INTERACTIVE_TAGS } from "../normalize/dom.js";
-import { knownRenderTag, externalTagOf } from "../normalize/external-html.js";
+import * as style from "@md-code/component-uniqueness/normalize/style.js";
+import {
+	styleObjectToCssText,
+	isPascalCase,
+	isHtmlTag,
+	INTERACTIVE_TAGS,
+} from "@md-code/component-uniqueness/normalize/dom.js";
+import { knownRenderTag, externalTagOf } from "@md-code/component-uniqueness/normalize/external-html.js";
 
 const MAX_UNFOLD_DEPTH = 12;
 const MAX_TREE_NODES = 1500;
@@ -123,7 +128,8 @@ const styleObjectStyles = (expr, sf) => {
 const dottedName = (name) => {
 	if (ts.isIdentifier(name)) return name.text;
 	if (name && name.kind === ts.SyntaxKind.QualifiedName) return `${dottedName(name.left)}.${name.right.text}`;
-	if (name && name.kind === ts.SyntaxKind.PropertyAccessExpression) return `${dottedName(name.expression)}.${name.name.text}`;
+	if (name && name.kind === ts.SyntaxKind.PropertyAccessExpression)
+		return `${dottedName(name.expression)}.${name.name.text}`;
 	return null;
 };
 
@@ -169,7 +175,8 @@ const variantConfigOf = (call) => {
 	const defaultsProp = member("defaultVariants");
 	if (defaultsProp && ts.isObjectLiteralExpression(defaultsProp.initializer)) {
 		for (const d of defaultsProp.initializer.properties as any[]) {
-			if (ts.isPropertyAssignment(d) && ts.isStringLiteral(d.initializer)) defaults[propName(d.name)] = d.initializer.text;
+			if (ts.isPropertyAssignment(d) && ts.isStringLiteral(d.initializer))
+				defaults[propName(d.name)] = d.initializer.text;
 		}
 	}
 	const base = [];
@@ -187,8 +194,10 @@ const selectedVariantStrings = (call, sf, props) => {
 	if (arg && ts.isObjectLiteralExpression(arg)) {
 		for (const p of arg.properties) {
 			if (ts.isShorthandPropertyAssignment(p)) given[p.name.text] = props ? props[p.name.text] : undefined;
-			else if (ts.isPropertyAssignment(p) && ts.isStringLiteral(p.initializer)) given[propName(p.name)] = p.initializer.text;
-			else if (ts.isPropertyAssignment(p) && ts.isIdentifier(p.initializer)) given[propName(p.name)] = props ? props[p.initializer.text] : undefined;
+			else if (ts.isPropertyAssignment(p) && ts.isStringLiteral(p.initializer))
+				given[propName(p.name)] = p.initializer.text;
+			else if (ts.isPropertyAssignment(p) && ts.isIdentifier(p.initializer))
+				given[propName(p.name)] = props ? props[p.initializer.text] : undefined;
 		}
 	}
 	const out = [...config.base];
@@ -256,7 +265,11 @@ const moduleBindings = (sf) => {
 	return map;
 };
 
-const isSourceFile = (file) => !!file && !/\.d\.ts$/.test(file) && !/[\\/]node_modules[\\/]/.test(file) && !/\.(stories|test|spec)\.[a-z]+$/.test(file);
+const isSourceFile = (file) =>
+	!!file &&
+	!/\.d\.ts$/.test(file) &&
+	!/[\\/]node_modules[\\/]/.test(file) &&
+	!/\.(stories|test|spec)\.[a-z]+$/.test(file);
 
 const optionsCache = new Map();
 let fallbackConfigPath = null;
@@ -272,7 +285,11 @@ const readCompilerOptions = (configPath) => {
 	if (optionsCache.has(configPath)) return optionsCache.get(configPath);
 	let options = { allowJs: true };
 	try {
-		const parsed = ts.getParsedCommandLineOfConfigFile(configPath, {}, { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => undefined });
+		const parsed = ts.getParsedCommandLineOfConfigFile(
+			configPath,
+			{},
+			{ ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => undefined },
+		);
 		if (parsed) options = { ...parsed.options, allowJs: true };
 	} catch {
 		options = { allowJs: true };
@@ -329,7 +346,8 @@ const exportSpecs = (sf) => {
 			continue;
 		}
 		if (!ts.isNamedExports(stmt.exportClause)) continue;
-		for (const el of stmt.exportClause.elements) specs.push({ spec, exported: el.name.text, local: (el.propertyName || el.name).text });
+		for (const el of stmt.exportClause.elements)
+			specs.push({ spec, exported: el.name.text, local: (el.propertyName || el.name).text });
 	}
 	return specs;
 };
@@ -338,7 +356,13 @@ const localExportNames = (sf) => {
 	const names = new Set();
 	for (const stmt of sf.statements) {
 		if (ts.isExportAssignment(stmt) && ts.isIdentifier(stmt.expression)) names.add(stmt.expression.text);
-		if (!ts.isExportDeclaration(stmt) || stmt.moduleSpecifier || !stmt.exportClause || !ts.isNamedExports(stmt.exportClause)) continue;
+		if (
+			!ts.isExportDeclaration(stmt) ||
+			stmt.moduleSpecifier ||
+			!stmt.exportClause ||
+			!ts.isNamedExports(stmt.exportClause)
+		)
+			continue;
 		for (const el of stmt.exportClause.elements) names.add((el.propertyName || el.name).text);
 	}
 	return names;
@@ -349,13 +373,15 @@ const findExportFile = (fileAbs, name, seen) => {
 	seen.add(fileAbs);
 	const sf = sourceFileOf(fileAbs);
 	const listed = localExportNames(sf);
-	if (iterateDeclarations(sf).some((item) => item.name === name && (isExported(item.node, sf) || listed.has(name)))) return { file: fileAbs, name };
+	if (iterateDeclarations(sf).some((item) => item.name === name && (isExported(item.node, sf) || listed.has(name))))
+		return { file: fileAbs, name };
 	// A STyled declaration (`export const X = styled.div\`…\``) is an export too,
 	// even though it is not a function component — resolve it where it is declared.
 	for (const stmt of sf.statements) {
 		if (!ts.isVariableStatement(stmt)) continue;
 		for (const d of stmt.declarationList.declarations) {
-			if (ts.isIdentifier(d.name) && d.name.text === name && (isExported(stmt, sf) || listed.has(name))) return { file: fileAbs, name };
+			if (ts.isIdentifier(d.name) && d.name.text === name && (isExported(stmt, sf) || listed.has(name)))
+				return { file: fileAbs, name };
 		}
 	}
 	// A re-exported IMPORT alias (`import { StyledInput as Input } from './styles';
@@ -425,7 +451,12 @@ const importIdentityOf = (tag: string, sf: ts.SourceFile): ImportIdentity | null
 		const imported = resolveModuleFile(sf.fileName, binding.spec);
 		if (imported) {
 			const located = findExportFile(imported, binding.exported, new Set());
-			identity = { kind: "workspace", file: path.resolve(located ? located.file : imported), name: located ? located.name : binding.exported, member };
+			identity = {
+				kind: "workspace",
+				file: path.resolve(located ? located.file : imported),
+				name: located ? located.name : binding.exported,
+				member,
+			};
 		} else {
 			identity = { kind: "package", spec: binding.spec, exported: binding.exported, member };
 		}
@@ -439,17 +470,34 @@ const memberTarget = (sf, head, prop) => {
 	const fromObject = (obj) => {
 		for (const p of obj.properties) {
 			if (ts.isShorthandPropertyAssignment(p) && p.name.text === prop) return prop;
-			if (ts.isPropertyAssignment(p) && propName(p.name) === prop && ts.isIdentifier(p.initializer)) return p.initializer.text;
+			if (ts.isPropertyAssignment(p) && propName(p.name) === prop && ts.isIdentifier(p.initializer))
+				return p.initializer.text;
 		}
 
 		return null;
 	};
 	const visit = (n) => {
 		if (found) return;
-		if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.name.text === head && n.initializer && ts.isCallExpression(n.initializer)) {
-			for (const arg of n.initializer.arguments) if (!found && ts.isObjectLiteralExpression(arg)) found = fromObject(arg);
+		if (
+			ts.isVariableDeclaration(n) &&
+			ts.isIdentifier(n.name) &&
+			n.name.text === head &&
+			n.initializer &&
+			ts.isCallExpression(n.initializer)
+		) {
+			for (const arg of n.initializer.arguments)
+				if (!found && ts.isObjectLiteralExpression(arg)) found = fromObject(arg);
 		}
-		if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isPropertyAccessExpression(n.left) && ts.isIdentifier(n.left.expression) && n.left.expression.text === head && n.left.name.text === prop && ts.isIdentifier(n.right)) found = n.right.text;
+		if (
+			ts.isBinaryExpression(n) &&
+			n.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+			ts.isPropertyAccessExpression(n.left) &&
+			ts.isIdentifier(n.left.expression) &&
+			n.left.expression.text === head &&
+			n.left.name.text === prop &&
+			ts.isIdentifier(n.right)
+		)
+			found = n.right.text;
 		ts.forEachChild(n, visit);
 	};
 	visit(sf);
@@ -458,7 +506,9 @@ const memberTarget = (sf, head, prop) => {
 };
 
 const resolveTag = (name, fileAbs, depth, props, styledResolver) => {
-	const staticProps = Object.entries(props || {}).filter(([, v]) => typeof v === "string").sort();
+	const staticProps = Object.entries(props || {})
+		.filter(([, v]) => typeof v === "string")
+		.sort();
 	const key = `${fileAbs}::${name}::${JSON.stringify(staticProps)}`;
 	if (resolvedTags.has(key)) return resolvedTags.get(key);
 	if (depth > MAX_UNFOLD_DEPTH) return null;
@@ -484,7 +534,15 @@ const resolveTag = (name, fileAbs, depth, props, styledResolver) => {
 		if (!styledInfo) return null;
 		resolvedTags.set(key, null);
 		const usage = { tag: name, spread: false, attrs: Object.fromEntries(staticProps), className: null, children: [] };
-		const built = styledNode(declName, styledInfo, usage, [], targetSf, { bodies: localComponentBodies(targetSf), depth: depth + 1, nodes: 0, props: {}, local: false, styledResolver, resolveTag: (tag, nested) => resolveTag(tag, located.file, depth + 1, nested, styledResolver) });
+		const built = styledNode(declName, styledInfo, usage, [], targetSf, {
+			bodies: localComponentBodies(targetSf),
+			depth: depth + 1,
+			nodes: 0,
+			props: {},
+			local: false,
+			styledResolver,
+			resolveTag: (tag, nested) => resolveTag(tag, located.file, depth + 1, nested, styledResolver),
+		});
 		// The caller grafts the USAGE children onto this tree; keep the declaration's
 		// own children (a styled wrapper may render its own markup around the slot).
 		const tree = built && { ...built, children: built.children && built.children.length > 0 ? built.children : [] };
@@ -494,7 +552,15 @@ const resolveTag = (name, fileAbs, depth, props, styledResolver) => {
 	const inner = firstComponentNodeIn(decl.body);
 	if (!inner) return null;
 	resolvedTags.set(key, null);
-	const built = buildTree(inner, targetSf, { bodies: localComponentBodies(targetSf), depth: depth + 1, nodes: 0, props: Object.fromEntries(staticProps), local: false, styledResolver, resolveTag: (tag, nested) => resolveTag(tag, located.file, depth + 1, nested, styledResolver) });
+	const built = buildTree(inner, targetSf, {
+		bodies: localComponentBodies(targetSf),
+		depth: depth + 1,
+		nodes: 0,
+		props: Object.fromEntries(staticProps),
+		local: false,
+		styledResolver,
+		resolveTag: (tag, nested) => resolveTag(tag, located.file, depth + 1, nested, styledResolver),
+	});
 	const rawVia = [declName, ...(built?.via || [])];
 	const tree = built && { ...built, via: rawVia.filter((n, i) => i === 0 || n !== rawVia[i - 1]) };
 	resolvedTags.set(key, tree);
@@ -514,19 +580,30 @@ const localComponentBodies = (sf) => {
 const jsxNodesIn = (expr) => {
 	if (!expr) return [];
 	if (isJsxNode(expr) || ts.isJsxFragment(expr)) return [expr];
-	if (ts.isJsxExpression(expr) || ts.isParenthesizedExpression(expr) || ts.isAsExpression(expr) || ts.isTypeAssertionExpression(expr) || ts.isSatisfiesExpression(expr) || ts.isNonNullExpression(expr)) return jsxNodesIn(expr.expression);
+	if (
+		ts.isJsxExpression(expr) ||
+		ts.isParenthesizedExpression(expr) ||
+		ts.isAsExpression(expr) ||
+		ts.isTypeAssertionExpression(expr) ||
+		ts.isSatisfiesExpression(expr) ||
+		ts.isNonNullExpression(expr)
+	)
+		return jsxNodesIn(expr.expression);
 	if (ts.isConditionalExpression(expr)) return [...jsxNodesIn(expr.whenTrue), ...jsxNodesIn(expr.whenFalse)];
 	if (ts.isBinaryExpression(expr)) {
 		const op = expr.operatorToken.kind;
 		if (op === ts.SyntaxKind.AmpersandAmpersandToken) return jsxNodesIn(expr.right);
-		if (op === ts.SyntaxKind.BarBarToken || op === ts.SyntaxKind.QuestionQuestionToken) return [...jsxNodesIn(expr.left), ...jsxNodesIn(expr.right)];
+		if (op === ts.SyntaxKind.BarBarToken || op === ts.SyntaxKind.QuestionQuestionToken)
+			return [...jsxNodesIn(expr.left), ...jsxNodesIn(expr.right)];
 
 		return [];
 	}
 	if (ts.isArrayLiteralExpression(expr)) return expr.elements.flatMap((el) => jsxNodesIn(el));
 	if (ts.isCallExpression(expr)) return expr.arguments.flatMap((arg) => jsxNodesIn(arg));
-	if (ts.isArrowFunction(expr) || ts.isFunctionExpression(expr) || ts.isFunctionDeclaration(expr)) return jsxNodesIn(expr.body);
-	if (ts.isBlock(expr)) return expr.statements.filter((stmt) => ts.isReturnStatement(stmt)).flatMap((stmt) => jsxNodesIn(stmt.expression));
+	if (ts.isArrowFunction(expr) || ts.isFunctionExpression(expr) || ts.isFunctionDeclaration(expr))
+		return jsxNodesIn(expr.body);
+	if (ts.isBlock(expr))
+		return expr.statements.filter((stmt) => ts.isReturnStatement(stmt)).flatMap((stmt) => jsxNodesIn(stmt.expression));
 
 	return [];
 };
@@ -539,7 +616,10 @@ const buildTree = (node, sf, ctx) => {
 	ctx.nodes += 1;
 	const opening = openingOf(node);
 	const rawTag = tagOf(opening.tagName);
-	const tag = rawTag && !isHtmlTag(rawTag) ? stringBranchOf(ts.isIdentifier(opening.tagName) ? opening.tagName : null, sf) || rawTag : rawTag;
+	const tag =
+		rawTag && !isHtmlTag(rawTag)
+			? stringBranchOf(ts.isIdentifier(opening.tagName) ? opening.tagName : null, sf) || rawTag
+			: rawTag;
 	if (!tag) return null;
 	const attrs = {};
 	let className = null;
@@ -650,26 +730,38 @@ const childTrees = (node, sf, ctx) => {
 				const t = buildTree(inner, sf, ctx);
 				if (t) children.push(t);
 			}
-			if (found.length === 0 && child.expression && ts.isIdentifier(child.expression) && child.expression.text === "children") {
+			if (
+				found.length === 0 &&
+				child.expression &&
+				ts.isIdentifier(child.expression) &&
+				child.expression.text === "children"
+			) {
 				children.push({ tag: "children", attrs: {}, className: null, style: null, cssText: "", children: [] });
 			}
 		} else if (ts.isJsxText(child)) {
 			const text = child.text.replace(/\s+/g, " ").trim();
-			if (text) children.push({ tag: "text", text, attrs: {}, className: null, style: null, cssText: "", children: [] });
+			if (text)
+				children.push({ tag: "text", text, attrs: {}, className: null, style: null, cssText: "", children: [] });
 		}
 	}
 	return children;
 };
 
-const mergeClass = (a, b) => [...new Set([...(a ? a.split(/\s+/) : []), ...(b ? b.split(/\s+/) : [])])].sort().join(" ") || null;
+const mergeClass = (a, b) =>
+	[...new Set([...(a ? a.split(/\s+/) : []), ...(b ? b.split(/\s+/) : [])])].sort().join(" ") || null;
 
 const fillSlot = (node, children) => {
 	const kids = node.children || [];
 	const index = kids.findIndex((child) => child.tag === "children");
-	if (index >= 0) return { node: { ...node, children: [...kids.slice(0, index), ...children, ...kids.slice(index + 1)] }, done: true };
+	if (index >= 0)
+		return {
+			node: { ...node, children: [...kids.slice(0, index), ...children, ...kids.slice(index + 1)] },
+			done: true,
+		};
 	for (let i = 0; i < kids.length; i += 1) {
 		const filled = fillSlot(kids[i], children);
-		if (filled.done) return { node: { ...node, children: [...kids.slice(0, i), filled.node, ...kids.slice(i + 1)] }, done: true };
+		if (filled.done)
+			return { node: { ...node, children: [...kids.slice(0, i), filled.node, ...kids.slice(i + 1)] }, done: true };
 	}
 
 	return { node, done: false };
@@ -719,14 +811,20 @@ const graftChildren = (resolved, children, usage) => {
 	// declared: carry the usage line so the snapshot anchors on `<Button …>` here.
 	// via is a CHAIN from the root usage down to the producer; the first name is the
 	// root-file component the reader wrote, the rest is the internal expansion path.
-	const rawVia = usage.tag ? [usage.tag, ...(resolved.via || [])] : (resolved.via || []);
+	const rawVia = usage.tag ? [usage.tag, ...(resolved.via || [])] : resolved.via || [];
 	const via = rawVia.filter((name, i) => i === 0 || name !== rawVia[i - 1]);
 	if (resolved.tag === "fragment") {
 		const node = children.length > 0 ? fillSlot(resolved, children).node : resolved;
 
 		return stampLine({ ...node, via }, usage.line, usage.tag);
 	}
-	const clone = { ...resolved, spread: usage.spread === true, attrs: { ...(resolved.attrs || {}), ...(usage.attrs || {}) }, className: mergeClass(resolved.className, usage.className), via };
+	const clone = {
+		...resolved,
+		spread: usage.spread === true,
+		attrs: { ...(resolved.attrs || {}), ...(usage.attrs || {}) },
+		className: mergeClass(resolved.className, usage.className),
+		via,
+	};
 	const filled = fillSlot(clone, children);
 	// No `{children}` slot in the wrapper: the usage children ARE its content
 	// (a styled.fieldset wraps whatever is written inside it). Never drop them.
@@ -743,7 +841,8 @@ const graftChildren = (resolved, children, usage) => {
 		// name as the via head. Restore both so the ribbon anchors on `Input`/`Button`
 		// at the line they were written, not on the wrapper that contains them.
 		if (child.__local === true && child.line != null) return stampLine(child, child.line, child.codeName ?? child.tag);
-		if (child.__usageLine != null && child.__usageName) return stampLine({ ...child, line: child.__usageLine }, child.__usageLine, child.__usageName);
+		if (child.__usageLine != null && child.__usageName)
+			return stampLine({ ...child, line: child.__usageLine }, child.__usageLine, child.__usageName);
 		return stampLine(child, stamped.line, stamped.codeName);
 	});
 
@@ -763,7 +862,12 @@ const styledNode = (tag, info, usage, children, sf, ctx) => {
 	if (base) {
 		const merged = { ...(base.style || {}) };
 		for (const [k, v] of Object.entries(info.styleObj || {})) merged[k] = v;
-		const clone = { ...base, style: Object.keys(merged).length > 0 ? merged : null, cssText: styleObjectToCssText(merged), via: [tag, ...(base.via || [])] };
+		const clone = {
+			...base,
+			style: Object.keys(merged).length > 0 ? merged : null,
+			cssText: styleObjectToCssText(merged),
+			via: [tag, ...(base.via || [])],
+		};
 		return graftChildren(clone, children, usage);
 	}
 	return {
@@ -860,7 +964,14 @@ const isExported = (node, sf) => {
 
 const unwrap = (expr) => {
 	let current = expr;
-	while (current && (ts.isParenthesizedExpression(current) || ts.isAsExpression(current) || ts.isTypeAssertionExpression(current) || ts.isSatisfiesExpression(current))) current = current.expression;
+	while (
+		current &&
+		(ts.isParenthesizedExpression(current) ||
+			ts.isAsExpression(current) ||
+			ts.isTypeAssertionExpression(current) ||
+			ts.isSatisfiesExpression(current))
+	)
+		current = current.expression;
 	return current;
 };
 
@@ -878,10 +989,18 @@ const componentBody = (expr, sf) => {
 	}
 	if (ts.isParenthesizedExpression(expr)) return componentBody(expr.expression, sf);
 	if (ts.isObjectLiteralExpression(expr)) {
-		const rendering: any = expr.properties.find((prop) => ts.isPropertyAssignment(prop) && ts.isIdentifier(prop.name) && prop.name.text === "body");
+		const rendering: any = expr.properties.find(
+			(prop) => ts.isPropertyAssignment(prop) && ts.isIdentifier(prop.name) && prop.name.text === "body",
+		);
 		if (rendering) return componentBody(rendering.initializer, sf);
-		if (expr.properties.some((prop) => ts.isMethodDeclaration(prop) && ts.isIdentifier(prop.name) && prop.name.text === "body")) {
-			const method: any = expr.properties.find((prop) => ts.isMethodDeclaration(prop) && (prop.name as any).text === "body");
+		if (
+			expr.properties.some(
+				(prop) => ts.isMethodDeclaration(prop) && ts.isIdentifier(prop.name) && prop.name.text === "body",
+			)
+		) {
+			const method: any = expr.properties.find(
+				(prop) => ts.isMethodDeclaration(prop) && (prop.name as any).text === "body",
+			);
 
 			return unwrap(method.body);
 		}
@@ -941,12 +1060,26 @@ const parseElements = (fileAbs, canonicalNames, opts) => {
 			const opening = openingOf(n);
 			const tag = tagOf(opening.tagName);
 			if (tag && isHtmlTag(tag)) {
-				const tree = buildTree(n, sf, { bodies, depth: 0, nodes: 0, props: {}, styledResolver: opts.styledResolver, resolveTag: (name, props) => resolveTag(name, fileAbs, 0, props, opts.styledResolver) });
+				const tree = buildTree(n, sf, {
+					bodies,
+					depth: 0,
+					nodes: 0,
+					props: {},
+					styledResolver: opts.styledResolver,
+					resolveTag: (name, props) => resolveTag(name, fileAbs, 0, props, opts.styledResolver),
+				});
 				if (tree) {
 					const a11y = new Set();
 					a11yOfOpening(opening, sf, a11y);
 					const pos = sf.getLineAndCharacterOfPosition(opening.getStart(sf));
-					out.push({ name: tag, line: pos.line + 1, column: pos.character, tree: { ...tree, children: [] }, rootTags: [tag], a11y: [...a11y].sort() });
+					out.push({
+						name: tag,
+						line: pos.line + 1,
+						column: pos.character,
+						tree: { ...tree, children: [] },
+						rootTags: [tag],
+						a11y: [...a11y].sort(),
+					});
 				}
 			}
 		}
@@ -970,7 +1103,11 @@ const jsxCount = (node) => {
 	return count;
 };
 
-const treeSize = (tree) => (tree ? (tree.tag === "fragment" || tree.tag === "children" ? 0 : 1) + (tree.children || []).reduce((sum, child) => sum + treeSize(child), 0) : 0);
+const treeSize = (tree) =>
+	tree
+		? (tree.tag === "fragment" || tree.tag === "children" ? 0 : 1) +
+			(tree.children || []).reduce((sum, child) => sum + treeSize(child), 0)
+		: 0;
 
 const parseParts = (fileAbs, canonicalNames, opts) => {
 	useConfig(opts);
@@ -985,7 +1122,14 @@ const parseParts = (fileAbs, canonicalNames, opts) => {
 			if (n !== root && isJsxNode(n)) {
 				const size = jsxCount(n);
 				if (size >= MIN_PART_NODES && size <= MAX_PART_NODES) {
-					const tree = buildTree(n, sf, { bodies, depth: 0, nodes: 0, props: {}, styledResolver: opts.styledResolver, resolveTag: (name, props) => resolveTag(name, fileAbs, 0, props, opts.styledResolver) });
+					const tree = buildTree(n, sf, {
+						bodies,
+						depth: 0,
+						nodes: 0,
+						props: {},
+						styledResolver: opts.styledResolver,
+						resolveTag: (name, props) => resolveTag(name, fileAbs, 0, props, opts.styledResolver),
+					});
 					if (tree && treeSize(tree) >= MIN_PART_NODES) {
 						const rootTag = tagOf(openingOf(n).tagName);
 						const a11y = new Set();
@@ -1004,7 +1148,10 @@ const parseParts = (fileAbs, canonicalNames, opts) => {
 							endLine: end.line + 1,
 							tree,
 							rootTags: [rootTag],
-							a11y: [...a11y].sort(),						partial: true,							usesCanonical: names.size > 0 ? [...new Set([...canonicalTagsUsed(n, names), ...viaNames(tree, names)])].sort() : [],
+							a11y: [...a11y].sort(),
+							partial: true,
+							usesCanonical:
+								names.size > 0 ? [...new Set([...canonicalTagsUsed(n, names), ...viaNames(tree, names)])].sort() : [],
 						});
 					}
 				}
@@ -1064,7 +1211,15 @@ const parseComponents = (fileAbs, canonicalNames, opts) => {
 	for (const d of decls) {
 		if (!hasComponentMarkup(d.body)) continue;
 		const root = firstComponentNodeIn(d.body);
-		const tree = root ? buildTree(root, sf, { bodies, depth: 0, nodes: 0, styledResolver: opts.styledResolver, resolveTag: (tag, props) => resolveTag(tag, fileAbs, 0, props, opts.styledResolver) }) : null;
+		const tree = root
+			? buildTree(root, sf, {
+					bodies,
+					depth: 0,
+					nodes: 0,
+					styledResolver: opts.styledResolver,
+					resolveTag: (tag, props) => resolveTag(tag, fileAbs, 0, props, opts.styledResolver),
+				})
+			: null;
 		const rawTree = root ? buildTree(root, sf, { bodies, depth: 0, nodes: 0, noUnfold: true }) : null;
 		// WHICH imported declaration this component's ROOT usage is (null for plain
 		// HTML roots and for components declared in this very file). Two components
@@ -1085,7 +1240,10 @@ const parseComponents = (fileAbs, canonicalNames, opts) => {
 			rootTags: [...rootTagsOf(d.body, sf)].sort(),
 			actions: [],
 			a11y: [...a11y].sort(),
-			usesCanonical: canonNameSet.size > 0 ? [...new Set([...canonicalTagsUsed(d.body, canonNameSet), ...viaNames(tree, canonNameSet)])].sort() : [],
+			usesCanonical:
+				canonNameSet.size > 0
+					? [...new Set([...canonicalTagsUsed(d.body, canonNameSet), ...viaNames(tree, canonNameSet)])].sort()
+					: [],
 		});
 	}
 	return out;
@@ -1158,7 +1316,7 @@ const buildDom = (tree, doc) => {
 		if (node) el.appendChild(node);
 	}
 	return el;
-};;
+};
 
 const nodesOf = (el, win, baselineOf) => {
 	const kids = [...el.children].flatMap((child) => nodesOf(child, win, baselineOf));
@@ -1172,8 +1330,17 @@ const nodesOf = (el, win, baselineOf) => {
 		if (value && value !== base.getPropertyValue(prop).trim()) css[prop] = value;
 	}
 	const tag = compTag || el.tagName.toLowerCase();
-	const interactive = INTERACTIVE_TAGS.has(tag) || el.getAttribute("role") === "button" || el.getAttribute("role") === "link" || [...el.attributes].some((attr) => /^(on|@)/.test(attr.name));
-	const text = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue).join("").replace(/\s+/g, " ").trim();
+	const interactive =
+		INTERACTIVE_TAGS.has(tag) ||
+		el.getAttribute("role") === "button" ||
+		el.getAttribute("role") === "link" ||
+		[...el.attributes].some((attr) => /^(on|@)/.test(attr.name));
+	const text = [...el.childNodes]
+		.filter((n) => n.nodeType === 3)
+		.map((n) => n.nodeValue)
+		.join("")
+		.replace(/\s+/g, " ")
+		.trim();
 
 	return [{ tag, css, interactive, text: text || undefined, children: kids }];
 };

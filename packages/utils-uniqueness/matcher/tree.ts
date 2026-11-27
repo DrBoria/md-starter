@@ -1,8 +1,8 @@
 "use strict";
 
 import { matchBlocks, massOf, isPiece, weightOf } from "./blocks";
-import { signatureOf } from "../normalize/subtree";
-import { coverageScore } from "../evidence";
+import { signatureOf } from "@md-code/utils-uniqueness/normalize/subtree.js";
+import { coverageScore } from "@md-code/utils-uniqueness/evidence.js";
 
 // Leaves and glue inside an otherwise matched block: `return iso` vs `return raw`,
 // a different literal, a different property. They are not pieces of their own, and

@@ -20,7 +20,16 @@ describe("signature must not saturate to 1.0 on a single shared method", () => {
 		// trivial `dispose`. One shared method is a weak "same signature" estimate —
 		// the ratio is binary (0 or 1) and reads as a perfect 1.00 even when the
 		// entities are otherwise unrelated.
-		const a = ent("SettingsService", ["getAllowList", "getSettings", "getUserSettings", "getUserFeatures", "getUserSettingsConfig", "updateUserSettings", "isTaskSyncEnabled", "dispose"]);
+		const a = ent("SettingsService", [
+			"getAllowList",
+			"getSettings",
+			"getUserSettings",
+			"getUserFeatures",
+			"getUserSettingsConfig",
+			"updateUserSettings",
+			"isTaskSyncEnabled",
+			"dispose",
+		]);
 		const b = ent("DisposableLike", ["dispose"]);
 		const sig = signature.score(a, b);
 		expect(sig.hasEvidence).toBe(true);
@@ -41,7 +50,16 @@ describe("signature must not saturate to 1.0 on a single shared method", () => {
 		// The real-world pair: SettingsService <-> DisposableLike. With the
 		// saturated signature (1.0) this lands in extract at ~0.597; with the
 		// discount it must fall back to similar.
-		const a = ent("SettingsService", ["getAllowList", "getSettings", "getUserSettings", "getUserFeatures", "getUserSettingsConfig", "updateUserSettings", "isTaskSyncEnabled", "dispose"]);
+		const a = ent("SettingsService", [
+			"getAllowList",
+			"getSettings",
+			"getUserSettings",
+			"getUserFeatures",
+			"getUserSettingsConfig",
+			"updateUserSettings",
+			"isTaskSyncEnabled",
+			"dispose",
+		]);
 		const b = ent("DisposableLike", ["dispose"]);
 		const signals = matchSignals(a, b, {});
 		const decision = decisionMaker.decide(a, b, { signals });

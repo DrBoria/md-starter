@@ -15,8 +15,7 @@ const ARCH = JSON.stringify({
 		// The probe entity's home is `src/probes`, so a probe candidate in `src/`
 		// is a misfit and its top-level report fires.
 		src: { slug: "src", name: "src", children: ["**/*.ts", "probes"] },
-		probes: { slug: "probes",
-		entity: "probe", name: "probes", parent: "src", children: ["**/*.ts"] },
+		probes: { slug: "probes", entity: "probe", name: "probes", parent: "src", children: ["**/*.ts"] },
 	},
 	entities: [
 		{
@@ -62,7 +61,13 @@ const run = (argv) => {
 
 describe("entity top-level report", () => {
 	it("emits the entity report for every classified candidate, named and lined", () => {
-		const { printed, code } = run(["--config", path.join(root, "architecture.json"), "--check", "--files", "src/hit.ts"]);
+		const { printed, code } = run([
+			"--config",
+			path.join(root, "architecture.json"),
+			"--check",
+			"--files",
+			"src/hit.ts",
+		]);
 		expect(code).toBe(1);
 		expect(printed).toContain("probe hit: go");
 	});
@@ -73,4 +78,3 @@ describe("entity top-level report", () => {
 		expect(printed).not.toContain("probe hit");
 	});
 });
-

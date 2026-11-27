@@ -23,14 +23,22 @@ const REPORTED_LOAD_FAILURES = 10;
 // The load failures a run states: the first few by name, the rest as a count.
 // A run with no failures states nothing — the notice is the failures' own.
 const failureText = (failed: readonly string[]): string => {
-	const shown = failed.slice(0, REPORTED_LOAD_FAILURES).map((f) => `\n  ${f}`).join("");
+	const shown = failed
+		.slice(0, REPORTED_LOAD_FAILURES)
+		.map((f) => `\n  ${f}`)
+		.join("");
 	const rest = failed.length - REPORTED_LOAD_FAILURES;
 
 	return `${shown}${rest > 0 ? `\n  … and ${rest} more` : ""}`;
 };
 
 const failureNotice = (failed: readonly string[]): { subject: string; reason: string } | null =>
-	failed.length ? { subject: `${failed.length} file(s) are not part of the project, so no repo-wide answer (who calls a name, what a type is) includes them`, reason: failureText(failed) } : null;
+	failed.length
+		? {
+				subject: `${failed.length} file(s) are not part of the project, so no repo-wide answer (who calls a name, what a type is) includes them`,
+				reason: failureText(failed),
+			}
+		: null;
 
 const reportLoadFailures = (failed: readonly string[]): void => {
 	const stated = failureNotice(failed);

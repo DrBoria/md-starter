@@ -6,7 +6,7 @@ import { DUPLICATE_GATES, GATE_LIMITS, SIMILAR_GATES, VETO } from "./constants";
 import { hasEnoughEvidence, significantDomNodeCount, structureMass, structureMeasured } from "./evidence";
 
 const DEFAULT_WEIGHTS = {
-	name: 0.10,
+	name: 0.1,
 	structure: 0.4,
 	styles: 0.15,
 	behavior: 0.15,
@@ -45,16 +45,23 @@ const applicableOf = (candidate) => ({
 	name: false,
 	behavior: candidate.framework.events.length > 0,
 	a11y: tokensOf(candidate, "a11y").size > 0,
-	structure: !!candidate.dom.tree && (Object.keys(candidate.dom.tree.css).length > 0 || !NON_SEMANTIC_TAGS.has(candidate.dom.tree.tag)),
+	structure:
+		!!candidate.dom.tree &&
+		(Object.keys(candidate.dom.tree.css).length > 0 || !NON_SEMANTIC_TAGS.has(candidate.dom.tree.tag)),
 	styles: !!candidate.dom.tree,
 	framework: candidate.framework.props.length > 0 || candidate.framework.events.length > 0,
 });
 
-const applicableWeights = (weights, applicable) => Object.fromEntries(Object.entries(weights).map(([key, w]) => [key, applicable[key] === false ? 0 : w]));
+const applicableWeights = (weights, applicable) =>
+	Object.fromEntries(Object.entries(weights).map(([key, w]) => [key, applicable[key] === false ? 0 : w]));
 
 const decide = (candidate, canon, ctx) => {
 	const o: any = ctx || {};
-	const flagged = Object.fromEntries(Object.entries(o.signals || {}).filter(([, s]: [string, any]) => s && s.applicable === false).map(([key]) => [key, false]));
+	const flagged = Object.fromEntries(
+		Object.entries(o.signals || {})
+			.filter(([, s]: [string, any]) => s && s.applicable === false)
+			.map(([key]) => [key, false]),
+	);
 	// A candidate of two real DOM nodes (a single span, a lone div) cannot be a
 	// copy of a component. For it the denominators stay FULL: zeroing the groups
 	// it has no signal for would renormalize the two remaining groups up to 1 and
@@ -72,7 +79,8 @@ const decide = (candidate, canon, ctx) => {
 		signals[key] = { score: s ? clamp01(s.score) : 0, evidence: s && s.evidence ? s.evidence : {} };
 	}
 
-	const totalW = weights.name + weights.structure + weights.styles + weights.behavior + weights.a11y + weights.framework;
+	const totalW =
+		weights.name + weights.structure + weights.styles + weights.behavior + weights.a11y + weights.framework;
 	const weighted =
 		weights.name * signals.name.score +
 		weights.structure * signals.structure.score +
@@ -92,7 +100,8 @@ const decide = (candidate, canon, ctx) => {
 	const mass = structureMass(structureEvidence);
 	const vetoes = [];
 	if (tooSmall) vetoes.push(VETO.SmallDom);
-	if (structureMeasured(structureEvidence) && !hasEnoughEvidence(mass, GATE_LIMITS.MIN_EVIDENCE_PIECES)) vetoes.push(VETO.ThinEvidence);
+	if (structureMeasured(structureEvidence) && !hasEnoughEvidence(mass, GATE_LIMITS.MIN_EVIDENCE_PIECES))
+		vetoes.push(VETO.ThinEvidence);
 	const canDuplicate = !vetoes.some((veto) => DUPLICATE_GATES.includes(veto));
 	const canBeSimilar = !vetoes.some((veto) => SIMILAR_GATES.includes(veto));
 	// When the two thresholds are equal every finding that passes IS an error.
@@ -111,7 +120,12 @@ const decide = (candidate, canon, ctx) => {
 	// styles / behavior / a11y must not carry the pair to a duplicate verdict:
 	// pixel-identical widgets that announce different things, or filter panels
 	// with different contents, are similar at most.
-	const structureWeak = o.signals && o.signals.structure && o.signals.structure.applicable !== false && typeof structureEvidence.similarity === "number" && structureEvidence.similarity < 0.5;
+	const structureWeak =
+		o.signals &&
+		o.signals.structure &&
+		o.signals.structure.applicable !== false &&
+		typeof structureEvidence.similarity === "number" &&
+		structureEvidence.similarity < 0.5;
 	if (isError && structureWeak) {
 		isError = false;
 		tier = demoted();
@@ -125,13 +139,21 @@ const decide = (candidate, canon, ctx) => {
 	// most similar — shared pixels do not overrule a different screen-reader
 	// contract.
 	const a11yEvidence = signals.a11y.evidence || {};
-	const a11yContradicts = a11yEvidence.form === "semantic" && Array.isArray(a11yEvidence.candidateAnnouncements) && a11yEvidence.candidateAnnouncements.length > 0 && Array.isArray(a11yEvidence.canonicalAnnouncements) && a11yEvidence.canonicalAnnouncements.length > 0 && (a11yEvidence.a11ySimilarity ?? 1) < 0.5;
+	const a11yContradicts =
+		a11yEvidence.form === "semantic" &&
+		Array.isArray(a11yEvidence.candidateAnnouncements) &&
+		a11yEvidence.candidateAnnouncements.length > 0 &&
+		Array.isArray(a11yEvidence.canonicalAnnouncements) &&
+		a11yEvidence.canonicalAnnouncements.length > 0 &&
+		(a11yEvidence.a11ySimilarity ?? 1) < 0.5;
 	if (isError && a11yContradicts) {
 		isError = false;
 		tier = demoted();
 	}
 
-	const parts = ["name", "structure", "styles", "behavior", "a11y", "framework"].map((key) => `${key} ${signals[key].score.toFixed(2)}`);
+	const parts = ["name", "structure", "styles", "behavior", "a11y", "framework"].map(
+		(key) => `${key} ${signals[key].score.toFixed(2)}`,
+	);
 	const reason = `confidence ${confidence.toFixed(2)} (${parts.join(", ")})`;
 
 	return {
@@ -153,7 +175,12 @@ const nodeCount = (node) => (node ? 1 + (node.children || []).reduce((sum, child
 const tagCount = (match) => nodeCount(match.canon.dom && match.canon.dom.tree);
 
 const bestOf = (matches) =>
-	[...matches].sort((a, b) => b.decision.confidence - a.decision.confidence || tagCount(a) - tagCount(b) || a.canon.name.localeCompare(b.canon.name))[0] || null;
+	[...matches].sort(
+		(a, b) =>
+			b.decision.confidence - a.decision.confidence ||
+			tagCount(a) - tagCount(b) ||
+			a.canon.name.localeCompare(b.canon.name),
+	)[0] || null;
 
 export {
 	decide,
@@ -161,6 +188,7 @@ export {
 	resolveWeights,
 	resolveThresholds,
 	clamp01,
+	applicableOf,
 	DEFAULT_WEIGHTS,
 	DEFAULT_THRESHOLDS,
 };

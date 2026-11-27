@@ -5,6 +5,6 @@
 // or a hover does not re-align the spans.
 
 import { useMemo } from "react";
-import { buildBoard } from "../domain/board";
+import { buildBoard } from "@md-code/component-uniqueness/report/user-report/src/domain/board.js";
 
 export const usePairBoard = (pair, signal) => useMemo(() => (pair ? buildBoard(pair, signal) : null), [pair, signal]);

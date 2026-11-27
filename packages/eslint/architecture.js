@@ -13,48 +13,34 @@ const followArchitecture = require("@md-code/follow-architecture");
 // about where the consumer's architecture.yaml is.
 const ARCH_CONFIG_FILE = "architecture.yaml";
 
-// Scan scope for the architecture rule. The rule builds a ts-morph project from
-// every file it finds, so anything that is not project source must be skipped
-// or a single lint run pays for thousands of generated declaration files.
-// The trailing entries are build/test artifacts, not project code:
-// `.artifacts` (packed tarballs + their `.d.ts`), `screenshots` (capture
-// tooling and its installed test app), `.agent`, `.changeset` and `.github`
-// (tooling/config, no source under the architecture contract).
-const ARCH_IGNORED_DIRS = [
-  "node_modules",
-  "dist",
-  ".next",
-  ".keystone",
-  "reports",
-  ".turbo",
-  "out",
-  "build",
-  "coverage",
-  ".artifacts",
-  "screenshots",
-  ".agent",
-  ".changeset",
-  ".github",
-];
+// Scan scope for the architecture rule: the folders the tool never scans. The
+// list is FA's own (`@md-code/follow-architecture/ignore`), so the rule and the
+// CLI look at the same files — a second copy here would be a second scan scope,
+// and a lint run paid for files a scan run skips. The rule ADDS `ignoreDirs` to
+// that list, so this option states the contract instead of restating it.
+const { IGNORE_DIRS: ARCH_IGNORED_DIRS } = require("@md-code/follow-architecture/ignore.js");
 
 module.exports = [
-  {
-    files: ["**/*.ts", "**/*.tsx"],
-    plugins: { "md-code": followArchitecture },
-    rules: {
-      "md-code/follow-architecture": [
-        "error",
-        {
-          config: ARCH_CONFIG_FILE,
-          ignoreDirs: ARCH_IGNORED_DIRS,
-          // The overview HTML is opt-in: ARCH_OVERVIEW=1 pnpm lint.
-          exportPath: process.env.ARCH_OVERVIEW
-            ? process.env.ARCH_OVERVIEW === "1"
-              ? "reports/architecture-overview.html"
-              : process.env.ARCH_OVERVIEW
-            : false,
-        },
-      ],
-    },
-  },
+	{
+		files: ["**/*.ts", "**/*.tsx"],
+		plugins: { "md-code": followArchitecture },
+		rules: {
+			"md-code/follow-architecture": [
+				"error",
+				{
+					config: ARCH_CONFIG_FILE,
+					ignoreDirs: ARCH_IGNORED_DIRS,
+					// The overview HTML is opt-in: `pnpm lint:overview`. The root script
+					// runs the products pass with LINT_OVERVIEW=1, and the flag is part of
+					// the turbo task hash, so a cached plain-lint result is never replayed
+					// for an overview run.
+					exportPath: process.env.LINT_OVERVIEW
+						? process.env.LINT_OVERVIEW === "1"
+							? "reports/architecture-overview.html"
+							: process.env.LINT_OVERVIEW
+						: false,
+				},
+			],
+		},
+	},
 ];

@@ -16,10 +16,7 @@ export function TeamMember({ member }: { member: OverviewMember }) {
 				<span className="text-[12px] font-medium text-[#0f172a]">{member.name}</span>
 				<span className="text-[11px] text-[#94a3b8]">{member.role}</span>
 			</div>
-			<Link
-				href={`/team/${member.id}`}
-				className="text-[11px] font-medium text-[#4f46e5] hover:underline"
-			>
+			<Link href={`/team/${member.id}`} className="text-[11px] font-medium text-[#4f46e5] hover:underline">
 				Profile
 			</Link>
 		</li>

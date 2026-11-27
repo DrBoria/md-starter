@@ -19,8 +19,7 @@ export const pct = (amount: number, digits = 0): string => {
 
 // Same one-liner ternary shape as `moneyOrNone` (guard + template), but it
 // extracts a year, not a currency string.
-export const yearOf = (d: Date | undefined): number | undefined =>
-	d === undefined ? undefined : d.getFullYear();
+export const yearOf = (d: Date | undefined): number | undefined => (d === undefined ? undefined : d.getFullYear());
 
 // Same one-liner ternary + `$` template shape as `moneyOrNone`, but it formats
 // a monthly rate, not a currency value.

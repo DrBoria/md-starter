@@ -5,10 +5,18 @@
 // capture groups; `nodePrefixRe` turns a node path into a prefix matcher.
 // Both live here because they are node-specific, not shared machinery.
 
-import { patternBody, PLACEHOLDER, compilePattern } from "../utils/pattern";
-import { SCHEMA } from "../entities/schema";
-import * as configError from "../report/configErrors";
-import type { Arch, ArchChild, ArchNode, ArchVariant, RawChild, RawChildSpec, RawNode } from "../entities/architecture";
+import { patternBody, PLACEHOLDER, compilePattern } from "@md-code/follow-architecture/utils/pattern.js";
+import { SCHEMA } from "@md-code/follow-architecture/entities/schema.js";
+import * as configError from "@md-code/follow-architecture/report/configErrors.js";
+import type {
+	Arch,
+	ArchChild,
+	ArchNode,
+	ArchVariant,
+	RawChild,
+	RawChildSpec,
+	RawNode,
+} from "@md-code/follow-architecture/entities/architecture.js";
 
 // A regex that never matches: the placeholder `re` of a `{ node }` child before
 // `buildTree` gives it the referenced node's own pattern. It is always replaced
@@ -20,7 +28,9 @@ const DETACHED = /(?!)/;
 // that node?" question is answered from it.
 type FolderContents = { present: Set<string>; declared: ArchChild[]; anyDeclared: boolean; missing: ArchChild[] };
 const folderContents = (owner: ArchNode, folder: string, repoFiles: string[] | null | undefined): FolderContents => {
-	const present = new Set((repoFiles ?? []).filter((f) => f.startsWith(`${folder}/`)).map((f) => f.slice(folder.length + 1).split("/")[0]));
+	const present = new Set(
+		(repoFiles ?? []).filter((f) => f.startsWith(`${folder}/`)).map((f) => f.slice(folder.length + 1).split("/")[0]),
+	);
 	const declared = owner.children ?? [];
 	const has = (child: ArchChild) => [...present].some((name) => child.re.test(name));
 
@@ -38,7 +48,11 @@ const folderContents = (owner: ArchNode, folder: string, repoFiles: string[] | n
 const ancestorChain = (node: ArchNode, arch: Arch): ArchNode[] => {
 	const chain: ArchNode[] = [];
 	const seen = new Set<string>();
-	for (let cur: ArchNode | null = node; cur && !seen.has(cur.slug); cur = cur.parents.length === 1 ? arch.nodes.bySlug[cur.parents[0] ?? ""] ?? null : null) {
+	for (
+		let cur: ArchNode | null = node;
+		cur && !seen.has(cur.slug);
+		cur = cur.parents.length === 1 ? (arch.nodes.bySlug[cur.parents[0] ?? ""] ?? null) : null
+	) {
 		seen.add(cur.slug);
 		chain.push(cur);
 	}
@@ -92,7 +106,18 @@ const entitiesOf = (spec: { entity?: string | string[] | null } | null | undefin
 };
 
 // `{ node: slug }` — the child IS another declared node.
-const referencedChild = (spec: RawChildSpec): ArchChild => ({ nodeSlug: String(spec.node), name: null, re: DETACHED, captures: [], folder: true, required: Boolean(spec.required), forbidden: Boolean(spec.forbidden), query: null, report: spec.report ?? null, entities: entitiesOf(spec) });
+const referencedChild = (spec: RawChildSpec): ArchChild => ({
+	nodeSlug: String(spec.node),
+	name: null,
+	re: DETACHED,
+	captures: [],
+	folder: true,
+	required: Boolean(spec.required),
+	forbidden: Boolean(spec.forbidden),
+	query: null,
+	report: spec.report ?? null,
+	entities: entitiesOf(spec),
+});
 
 // A child named by a pattern: a FILE child (extension) or a FOLDER child.
 const childOf = (rawName: string, spec: RawChildSpec | null): ArchChild => {

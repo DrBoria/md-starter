@@ -7,10 +7,7 @@ import { TileDelta } from "./TileDelta";
 export function VelocityTile({ points, trend }: { points: string; trend: string }) {
 	return (
 		<TileFrame>
-			<TileHeading
-				glyph={<Activity className="h-[14px] w-[14px]" aria-hidden="true" />}
-				label="Velocity"
-			/>
+			<TileHeading glyph={<Activity className="h-[14px] w-[14px]" aria-hidden="true" />} label="Velocity" />
 			<TileValue>{points}</TileValue>
 			<TileDelta tone="positive">{trend}</TileDelta>
 		</TileFrame>

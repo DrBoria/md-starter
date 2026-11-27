@@ -21,8 +21,8 @@
 // structure ONLY in how it COUNTS the chain (longest/heaviest ordered).
 // ---------------------------------------------------------------------------
 
-import { coverageScore, runPieces } from "../evidence";
-import { flowRarity, isInterchangeable, baseKind } from "../constants";
+import { coverageScore, runPieces } from "@md-code/utils-uniqueness/evidence.js";
+import { flowRarity, isInterchangeable, baseKind } from "@md-code/utils-uniqueness/constants.js";
 
 // Rarer kind → heavier edge. The ORDER is the vocabulary's (`constants →
 // FLOW_RARITY`), not something read off these two bodies: the same step must
@@ -39,7 +39,26 @@ const weightsOf = (left, right) => {
 // shared vocabulary structure and AST already read. No private "which kinds are
 // the same" rule lives here: `var:const` is compared as `var`, and a `.then` call
 // against an `await` is the same mechanism.
-const stepsMatch = (a, b) => a === b || isInterchangeable(baseKind(a), baseKind(b));
+// ...AND THE ANSWER IS MEMOISED. `alignSteps` asks this question once per cell
+// of its DP matrix — for a pair of ~15-step bodies that is ~225 asks, and every
+// pair in a repo run asks again. The answer depends on the two kinds ONLY, and
+// there are a few dozen kinds, so a two-level map turns it into one lookup: the
+// memo never holds more than |kinds|² entries. Results are identical by
+// construction — the memo stores the value of the expression below.
+const stepMatchMemo = new Map();
+const stepsMatch = (a, b) => {
+	let row = stepMatchMemo.get(a);
+	if (!row) {
+		row = new Map();
+		stepMatchMemo.set(a, row);
+	}
+	const hit = row.get(b);
+	if (hit !== undefined) return hit;
+	const matched = a === b || isInterchangeable(baseKind(a), baseKind(b));
+	row.set(b, matched);
+
+	return matched;
+};
 
 // The weight ONE correspondence proves: a full match is the step's own weight, a
 // rewrite the WEAKER of the two mechanisms (a `call` for a `for` proves as much as
@@ -58,12 +77,17 @@ const alignSteps = (left, right, weight = null) => {
 	const rows = left.length + 1;
 	const cols = right.length + 1;
 	const worth = (kind) => (weight ? (weight.get(kind) ?? 1) : 1);
-	const value = Array.from({ length: rows }, () => new Array(cols).fill(0));
+	// ONE flat Float64Array instead of `rows` row arrays: the cell values are
+	// WEIGHTS (fractions of a step's weight), so they are floats, not integers —
+	// and the flat buffer is one allocation per pair instead of `rows` of them.
+	// The arithmetic is cell-for-cell the same expression, in the same order.
+	const value = new Float64Array(rows * cols);
+	const cell = (i, j) => i * cols + j;
 	for (let i = 1; i < rows; i += 1) {
 		for (let j = 1; j < cols; j += 1) {
-			value[i][j] = stepsMatch(left[i - 1], right[j - 1])
-				? value[i - 1][j - 1] + pairWorth(left[i - 1], right[j - 1], worth)
-				: Math.max(value[i - 1][j], value[i][j - 1]);
+			value[cell(i, j)] = stepsMatch(left[i - 1], right[j - 1])
+				? value[cell(i - 1, j - 1)] + pairWorth(left[i - 1], right[j - 1], worth)
+				: Math.max(value[cell(i - 1, j)], value[cell(i, j - 1)]);
 		}
 	}
 	const pairs = [];
@@ -76,7 +100,7 @@ const alignSteps = (left, right, weight = null) => {
 			j -= 1;
 			continue;
 		}
-		if (value[i - 1][j] >= value[i][j - 1]) i -= 1;
+		if (value[cell(i - 1, j)] >= value[cell(i, j - 1)]) i -= 1;
 		else j -= 1;
 	}
 
@@ -86,11 +110,23 @@ const alignSteps = (left, right, weight = null) => {
 // The SAME list the board numbers: the sites, in row order. The KEY is the bare
 // step kind (`var:const`, `call`) — the same fact identity structure uses; the
 // site's `path` is display context and never enters the match.
+// The keys depend on ONE side only, so the sorted list is kept per side: the
+// same candidate is aligned against every canonical util, and the sort (plus the
+// copy of the site list) was being redone for each of them.
+const keysCache = new WeakMap();
 const keysOf = (source) => {
-	const sites = [...(source?.controlFlow?.sequenceSites ?? [])].sort((a, b) => (a.line ?? 0) - (b.line ?? 0) || (a.column ?? 0) - (b.column ?? 0));
+	const flow = source?.controlFlow;
+	if (!flow) return [];
+	const cached = keysCache.get(flow);
+	if (cached) return cached;
+	const sites = [...(flow.sequenceSites ?? [])].sort(
+		(a, b) => (a.line ?? 0) - (b.line ?? 0) || (a.column ?? 0) - (b.column ?? 0),
+	);
 	const keys = sites.map((site) => site.kind);
+	const value = keys.length > 0 ? keys : [...(flow.sequence ?? [])];
+	keysCache.set(flow, value);
 
-	return keys.length > 0 ? keys : [...(source?.controlFlow?.sequence ?? [])];
+	return value;
 };
 
 const sumOf = (pieces) => pieces.reduce((sum, piece) => sum + piece, 0);
@@ -114,7 +150,23 @@ const discountedWeight = (observations, limits) => {
 
 // One ordered side's steps as discount observations, positioned by their index and
 // formed by their kind so adjacent identical constructs decay.
-const sideObservations = (keys, weight) => keys.map((kind, at) => ({ position: at, form: kind, weight: weight.get(kind) ?? 1 }));
+const sideObservations = (keys, weight) =>
+	keys.map((kind, at) => ({ position: at, form: kind, weight: weight.get(kind) ?? 1 }));
+
+// …and one side's DISCOUNTED WEIGHT depends on that side only (its kinds, their
+// rarity and the limits), not on the pair. The candidate side is the same object
+// in every pair of a scan, so it is computed once per side instead of twice per
+// pair. The cache is keyed by the side's flow object and validated against the
+// LIMITS object, which the matcher hands down unchanged for a whole run.
+const sideWeightCache = new WeakMap();
+const sideWeight = (keys, weight, limits, flow) => {
+	const cached = flow ? sideWeightCache.get(flow) : null;
+	if (cached && cached.limits === limits && cached.size === keys.length) return cached.value;
+	const value = discountedWeight(sideObservations(keys, weight), limits);
+	if (flow) sideWeightCache.set(flow, { limits, size: keys.length, value });
+
+	return value;
+};
 
 // ── THE CONTROL-FLOW GROUP · WEIGHTED COVERAGE (CHAIN / LARGER-SIDE, DISCOUNTED) ─
 //
@@ -149,8 +201,8 @@ const matchControlFlow = (candidate, canon, opts: any = {}) => {
 		};
 	});
 	const runWeight = discountedWeight(chainObservations, limits);
-	const leftWeight = discountedWeight(sideObservations(left, weight), limits);
-	const rightWeight = discountedWeight(sideObservations(right, weight), limits);
+	const leftWeight = sideWeight(left, weight, limits, candidate?.controlFlow);
+	const rightWeight = sideWeight(right, weight, limits, canon?.controlFlow);
 	const denominator = candidate.partial ? leftWeight : Math.max(leftWeight, rightWeight);
 	const rewriteSteps = pairs.filter(([at, other]) => left[at] !== right[other]).length;
 	// Every step of both sides is either in the run or a one-sided leftover; the

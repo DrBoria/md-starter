@@ -25,12 +25,12 @@ export const Article = list(
 		withPublishing: true,
 		withTimestamps: true,
 		fields: { title: text(), body: text() },
-	})
+	}),
 );
 
 export const Category = list(
 	createListConfig({
 		withTimestamps: true,
 		fields: { name: text(), description: text() },
-	})
+	}),
 );

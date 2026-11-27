@@ -5,10 +5,10 @@
 // the hook and the two panels only.
 
 import React, { useMemo } from "react";
-import { buildProblemView } from "../../graph";
+import { buildProblemView } from "@md-code/follow-architecture/report/user-report/src/graph/index.js";
 import { StatementPanel, PicturePanel } from "./detail-panels";
-import type { EnrichedFinding } from "../../../../../entities/overview/finding";
-import type { RuleSummary, NodeSummary } from "../../../../../entities/overview/summaries";
+import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding.js";
+import type { RuleSummary, NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
 
 type FindingDetailProps = {
 	current: EnrichedFinding | null;
@@ -19,7 +19,14 @@ type FindingDetailProps = {
 	onToggleGraph: () => void;
 };
 
-export const FindingDetail = ({ current, rule, nodes, graphKinds, showGraph, onToggleGraph }: FindingDetailProps): React.JSX.Element | null => {
+export const FindingDetail = ({
+	current,
+	rule,
+	nodes,
+	graphKinds,
+	showGraph,
+	onToggleGraph,
+}: FindingDetailProps): React.JSX.Element | null => {
 	const view = useMemo(
 		() => (current ? buildProblemView({ finding: current, story: current.story, nodes }) : null),
 		[current, nodes],
@@ -29,7 +36,13 @@ export const FindingDetail = ({ current, rule, nodes, graphKinds, showGraph, onT
 	return (
 		<div data-testid="finding-detail" style={{ display: "grid", gap: 16 }}>
 			<StatementPanel current={current} rule={rule} />
-			<PicturePanel view={view} current={current} graphKinds={graphKinds} showGraph={showGraph} onToggleGraph={onToggleGraph} />
+			<PicturePanel
+				view={view}
+				current={current}
+				graphKinds={graphKinds}
+				showGraph={showGraph}
+				onToggleGraph={onToggleGraph}
+			/>
 		</div>
 	);
 };

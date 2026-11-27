@@ -14,10 +14,18 @@ import { placeLabel } from "./layout/label-search";
 import type { GraphNode, GraphEdge, Box, Link } from "./layout/types";
 
 // The routed links: one per plan, through its ports and lanes.
-type RouteCtx = { positions: Map<string, Box>; ports: ReturnType<typeof portsOf>; laneAt: ReturnType<typeof lanesOf>; bottomLaneY: number };
+type RouteCtx = {
+	positions: Map<string, Box>;
+	ports: ReturnType<typeof portsOf>;
+	laneAt: ReturnType<typeof lanesOf>;
+	bottomLaneY: number;
+};
 
 // The x where an arrow leaves/enters its box, and the y of its ports.
-const endsOf = (p: ReturnType<typeof plansOf>[number], ctx: RouteCtx): { exitX: number; entryX: number; y1: number; y2: number } => {
+const endsOf = (
+	p: ReturnType<typeof plansOf>[number],
+	ctx: RouteCtx,
+): { exitX: number; entryX: number; y1: number; y2: number } => {
 	const { positions, ports } = ctx;
 	const a = positions.get(p.edge.from) ?? { x: 0, y: 0, w: 0, h: 0 };
 	const b = positions.get(p.edge.to) ?? { x: 0, y: 0, w: 0, h: 0 };
@@ -29,19 +37,31 @@ const endsOf = (p: ReturnType<typeof plansOf>[number], ctx: RouteCtx): { exitX: 
 };
 
 // One plan's geometry: its ends, its lane positions, and its channel height.
-const geoOf = (p: ReturnType<typeof plansOf>[number], ctx: RouteCtx): { exitX: number; entryX: number; y1: number; y2: number; vOut: number; vIn: number; laneY: number } => {
+const geoOf = (
+	p: ReturnType<typeof plansOf>[number],
+	ctx: RouteCtx,
+): { exitX: number; entryX: number; y1: number; y2: number; vOut: number; vIn: number; laneY: number } => {
 	const { laneAt, bottomLaneY } = ctx;
 	const { exitX, entryX, y1, y2 } = endsOf(p, ctx);
 	const vOut = laneAt(exitX, p.forward ? 1 : -1, `out|${Math.round(exitX)}`);
 	const vIn = laneAt(entryX, p.forward ? -1 : 1, `in|${Math.round(entryX)}`);
-	const laneY = p.side === "above" ? p.lane ?? 0 : bottomLaneY + (p.lane ?? 0);
+	const laneY = p.side === "above" ? (p.lane ?? 0) : bottomLaneY + (p.lane ?? 0);
 	return { exitX, entryX, y1, y2, vOut, vIn, laneY };
 };
 
-const linksOf = (plans: ReturnType<typeof plansOf>, ctx: RouteCtx): Link[] => plans.map((p) => linkOf(p, geoOf(p, ctx)));
+const linksOf = (plans: ReturnType<typeof plansOf>, ctx: RouteCtx): Link[] =>
+	plans.map((p) => linkOf(p, geoOf(p, ctx)));
 
 // The laid-out graph: boxes, links (with labels), and the canvas size.
-type Graph = { positions: Map<string, Box>; width: number; height: number; columns: Map<number, GraphNode[]>; links: Link[]; loops: never[]; rank: Map<string, number> };
+type Graph = {
+	positions: Map<string, Box>;
+	width: number;
+	height: number;
+	columns: Map<number, GraphNode[]>;
+	links: Link[];
+	loops: never[];
+	rank: Map<string, number>;
+};
 
 // Every label placed off boxes, arrows and other labels (the grid remembers).
 const placeLabels = (links: readonly Link[], width: number, height: number, positions: Map<string, Box>): void => {
@@ -50,10 +70,16 @@ const placeLabels = (links: readonly Link[], width: number, height: number, posi
 };
 
 // The strip between two columns must fit the widest label that lives in it.
-const stripGap = (plans: ReturnType<typeof plansOf>): number => Math.max(COL.gapX, ...plans.map((p) => pillSize(p.edge).w + 26));
+const stripGap = (plans: ReturnType<typeof plansOf>): number =>
+	Math.max(COL.gapX, ...plans.map((p) => pillSize(p.edge).w + 26));
 
 // The placed boxes and routed links for one set of columns and plans.
-const routeAll = (scene: { nodes: readonly GraphNode[]; columns: Map<number, GraphNode[]>; plans: ReturnType<typeof plansOf>; loopsOf: (id: string) => number }): { positions: Map<string, Box>; links: Link[]; band: number; top: number; gap: number; bottomSpace: number } => {
+const routeAll = (scene: {
+	nodes: readonly GraphNode[];
+	columns: Map<number, GraphNode[]>;
+	plans: ReturnType<typeof plansOf>;
+	loopsOf: (id: string) => number;
+}): { positions: Map<string, Box>; links: Link[]; band: number; top: number; gap: number; bottomSpace: number } => {
 	const { nodes, columns, plans, loopsOf } = scene;
 	const { above, below } = assignLanes(plans);
 	const gap = stripGap(plans);
@@ -66,10 +92,19 @@ const routeAll = (scene: { nodes: readonly GraphNode[]; columns: Map<number, Gra
 	return { positions, links, band, top, gap, bottomSpace };
 };
 
-const buildGraph = (nodes: readonly GraphNode[], edges: readonly GraphEdge[], options: { loopsOf?: (id: string) => number } = {}): Graph => {
+const buildGraph = (
+	nodes: readonly GraphNode[],
+	edges: readonly GraphEdge[],
+	options: { loopsOf?: (id: string) => number } = {},
+): Graph => {
 	const { columns, rank } = columnsOf(nodes, edges);
 	const plans = plansOf(nodes, edges, rank);
-	const { positions, links, band, top, gap, bottomSpace } = routeAll({ nodes, columns, plans, loopsOf: options.loopsOf ?? (() => 0) });
+	const { positions, links, band, top, gap, bottomSpace } = routeAll({
+		nodes,
+		columns,
+		plans,
+		loopsOf: options.loopsOf ?? (() => 0),
+	});
 
 	const width = (Math.max(...[...columns.keys()], 0) + 1) * (COL.width + gap) - gap;
 	const height = top + band + bottomSpace;
@@ -92,7 +127,13 @@ const withNeighbours = (keep: Set<string>, focus: string, edges: readonly GraphE
 	return keep;
 };
 
-const visibleIds = (ask: { edges: readonly GraphEdge[]; focus: string | null; showAll: boolean; nodes: readonly GraphNode[]; keep?: string[] }): Set<string> => {
+const visibleIds = (ask: {
+	edges: readonly GraphEdge[];
+	focus: string | null;
+	showAll: boolean;
+	nodes: readonly GraphNode[];
+	keep?: string[];
+}): Set<string> => {
 	const { edges, focus, showAll, nodes, keep: wanted = [] } = ask;
 	if (showAll) return new Set(nodes.map((n) => n.id));
 	const keep = new Set(wanted ?? []);

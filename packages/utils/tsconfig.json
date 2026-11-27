@@ -1,18 +1,9 @@
 {
-    "extends": "@md/tsconfig/react.json",
-    "compilerOptions": {
-        "outDir": "./dist",
-        "rootDir": "."
-    },
-    "include": [
-        "**/*.ts",
-        "**/*.tsx"
-    ],
-    "exclude": [
-        "node_modules",
-        "dist",
-        "tests",
-        "vite.config.ts",
-        "vitest.config.ts"
-    ]
+	"extends": "@md/tsconfig/react.json",
+	"compilerOptions": {
+		"outDir": "./dist",
+		"rootDir": "."
+	},
+	"include": ["**/*.ts", "**/*.tsx"],
+	"exclude": ["node_modules", "dist", "tests", "vite.config.ts", "vitest.config.ts"]
 }

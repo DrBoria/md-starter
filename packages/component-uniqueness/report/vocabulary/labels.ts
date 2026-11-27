@@ -1,6 +1,6 @@
 "use strict";
 
-import { SIGNAL, KIND, TIER } from "../../constants";
+import { SIGNAL, KIND, KIND_LIST, TIER, severityOf } from "@md-code/component-uniqueness/constants.js";
 
 // The words the report uses for the five comparison groups. A signal is named
 // once here and read back by the terminal report, the HTML page and the log, so
@@ -58,18 +58,24 @@ const signalOf = (key) => SIGNALS.find((s) => s.key === key) ?? SIGNALS[0];
 
 const signalColor = (key) => signalOf(key).color;
 
-// What each KIND of finding IS. The label keeps the KIND's own name (duplicate,
-// similar, missing, …) — it never becomes a severity word. KIND and SEVERITY are
-// two axes: the KIND chip names what the finding is; a small SEVERITY badge sits
-// beside it (see SEVERITY_BADGE). The colour is the KIND's own colour.
+// What each KIND of finding IS. KIND and SEVERITY are two axes: the KIND chip
+// names what the finding is; a small SEVERITY badge sits beside it (see
+// SEVERITY_BADGE). Two kinds are the exception: `duplicate` and `similar` ARE
+// their severity words (X-K: duplicate→error, similar→warn), so they carry no
+// KIND chip — the severity badge already says it. They stay in the domain
+// (`KIND`, `KIND_LIST`, `KIND_SEVERITY`) so counting keeps working; only this
+// chip vocabulary omits them.
 const KINDS = {
-	[KIND.Duplicate]: { label: "Duplicate", color: "#6ea8fe", action: "use the canonical component" },
-	[KIND.Similar]: { label: "Similar", color: "#f0a35e", action: "consider unifying" },
 	[KIND.Missing]: { label: "Missing component", color: "#56c8a8", action: "extract a shared component" },
 	[KIND.RawHtml]: { label: "Raw HTML", color: "#e879a0", action: "replace with the canonical component" },
 	[KIND.Part]: { label: "Copied part", color: "#b48ef0", action: "reuse the canonical component" },
 	[KIND.Dropped]: { label: "Filtered out", color: "#6b7788", action: "none — a filter explained it away" },
 };
+
+// The finding kinds that still get a KIND chip, in the domain's order. Used by
+// the kind filter and any place that enumerates chips; `duplicate` / `similar`
+// are intentionally absent (they are only ever the severity badge).
+const KIND_CHIPS = Object.freeze(KIND_LIST.filter((k) => k !== KIND.Duplicate && k !== KIND.Similar));
 
 // SEVERITY is the separate axis (how loud). It is a small badge next to the KIND
 // word, never a replacement for it. Only the ESLint console prints the raw
@@ -82,13 +88,17 @@ const SEVERITY_BADGE = Object.freeze({
 
 const severityBadge = (severity) => SEVERITY_BADGE[severity] ?? SEVERITY_BADGE.off;
 
-const kindOf = (key) => KINDS[key] ?? KINDS[KIND.Similar];
+const kindOf = (key) => KINDS[key] ?? { label: "", color: "", action: "" };
 
-// The same kinds as a COUNTABLE list — every tile keeps the KIND's own name so
-// the summary counts findings by WHAT they are, not by how loud they are.
+// The colour a kind chip is painted with. Chip-less kinds (duplicate/similar)
+// fall back to their severity colour so the kind filter still reads as the
+// Error/Warn it maps to.
+const chipColorOf = (key) => kindOf(key).color || severityBadge(severityOf(key)).color;
+
+// The chip kinds as a COUNTABLE list for the summary tiles. `duplicate` and
+// `similar` are counted by the Errors / Warnings stats at the top instead, so
+// they are not tiles here.
 const KIND_TILES = Object.freeze([
-	{ key: KIND.Duplicate, label: "Duplicates" },
-	{ key: KIND.Similar, label: "Similar" },
 	{ key: KIND.Missing, label: "Missing components" },
 	{ key: KIND.RawHtml, label: "Raw HTML" },
 	{ key: KIND.Part, label: "Copied parts" },
@@ -101,4 +111,17 @@ const TIER_LABEL = {
 	none: "Below every threshold",
 };
 
-export {  SIGNALS, SIGNAL_KEYS, signalOf, signalColor, KINDS, kindOf, SEVERITY_BADGE, severityBadge, KIND_TILES, TIER_LABEL  };
+export {
+	SIGNALS,
+	SIGNAL_KEYS,
+	signalOf,
+	signalColor,
+	KINDS,
+	kindOf,
+	chipColorOf,
+	KIND_CHIPS,
+	SEVERITY_BADGE,
+	severityBadge,
+	KIND_TILES,
+	TIER_LABEL,
+};

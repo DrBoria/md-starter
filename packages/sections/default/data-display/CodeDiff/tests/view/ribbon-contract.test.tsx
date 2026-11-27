@@ -10,11 +10,32 @@ import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/mod
 // highlight on the code.
 
 const ribbons: Ribbon[] = [
-	{ id: "m1", tone: "duplicate", ends: [{ column: "0", rows: ["1"] }, { column: "1", rows: ["1"] }] },
-	{ id: "m2", tone: "duplicate", ends: [{ column: "0", rows: ["2"] }, { column: "1", rows: ["2"] }] },
+	{
+		id: "m1",
+		tone: "duplicate",
+		ends: [
+			{ column: "0", rows: ["1"] },
+			{ column: "1", rows: ["1"] },
+		],
+	},
+	{
+		id: "m2",
+		tone: "duplicate",
+		ends: [
+			{ column: "0", rows: ["2"] },
+			{ column: "1", rows: ["2"] },
+		],
+	},
 ];
 
-const board = () => render(renderBoard({ columns: [codeColumn("0", ["a", "b", "c"]), codeColumn("1", ["a", "b", "c"])], ribbons, config: { foldUnconnected: false } }));
+const board = () =>
+	render(
+		renderBoard({
+			columns: [codeColumn("0", ["a", "b", "c"]), codeColumn("1", ["a", "b", "c"])],
+			ribbons,
+			config: { foldUnconnected: false },
+		}),
+	);
 
 describe("one-entity ribbon DOM", () => {
 	it("each ribbon is exactly ONE path; no data-band elements exist", () => {
@@ -40,7 +61,8 @@ describe("one-entity ribbon DOM", () => {
 		// THE LAW: the alpha lives on the COLOUR group, once. A hovered block takes
 		// the hot fill's alpha (hence its own group); a standing block keeps the
 		// standing one — same colour, different alpha, therefore different group.
-		const paintOf = (id: string): Element | null | undefined => document.querySelector(`[data-block="${id}"]`)?.closest("[data-paint]");
+		const paintOf = (id: string): Element | null | undefined =>
+			document.querySelector(`[data-block="${id}"]`)?.closest("[data-paint]");
 		expect(Number(paintOf("m2")?.getAttribute("opacity"))).toBeCloseTo(0.34, 9);
 		expect(Number(paintOf("m1")?.getAttribute("opacity"))).toBeCloseTo(0.16, 9);
 		// The paths themselves carry no alpha: the colour is bare, the group decides.
@@ -51,7 +73,13 @@ describe("one-entity ribbon DOM", () => {
 
 	it("a one-sided member is ONE path (row + tongue), no second element", () => {
 		const oneSided: Ribbon[] = [{ id: "solo", tone: "unique", ends: [{ column: "0", rows: ["1"] }] }];
-		render(renderBoard({ columns: [codeColumn("0", ["a", "b"]), codeColumn("1", ["a", "b"])], ribbons: oneSided, config: { foldUnconnected: false } }));
+		render(
+			renderBoard({
+				columns: [codeColumn("0", ["a", "b"]), codeColumn("1", ["a", "b"])],
+				ribbons: oneSided,
+				config: { foldUnconnected: false },
+			}),
+		);
 		const g = document.querySelector('[data-ribbon="solo"]') as SVGGElement;
 		expect(g).toBeTruthy();
 		expect(g.querySelectorAll("path").length).toBe(1);

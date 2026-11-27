@@ -38,7 +38,16 @@ const accessibleNameOf = (node) => {
 };
 
 // The ARIA states a screen reader reports (expanded / checked / disabled / …).
-const STATE_ATTRS = ["aria-expanded", "aria-checked", "aria-selected", "aria-disabled", "aria-hidden", "aria-pressed", "aria-required", "aria-invalid"];
+const STATE_ATTRS = [
+	"aria-expanded",
+	"aria-checked",
+	"aria-selected",
+	"aria-disabled",
+	"aria-hidden",
+	"aria-pressed",
+	"aria-required",
+	"aria-invalid",
+];
 const statesOf = (node) => {
 	const attrs = node.attrs || {};
 	const out = [];
@@ -127,7 +136,7 @@ const snapshotOf = (candidate, span) => {
 		// component the reader wrote in THIS file (`Button`); the rest is the internal
 		// expansion path (`Loader`). The code anchor is that root name on the usage line,
 		// so a ribbon always reaches a word the reader can see in the code column.
-		const chain = node.via && node.via.length > 0 ? node.via : (via || []);
+		const chain = node.via && node.via.length > 0 ? node.via : via || [];
 		const fromVia = chain.length > 0 ? chain[chain.length - 1] : null;
 		// The code anchor is the ROOT usage name the parser stamped (the component the
 		// reader wrote in THIS file), falling back to the chain head / the tag itself.
@@ -150,7 +159,20 @@ const snapshotOf = (candidate, span) => {
 		// renderer from `depth` (one clear level per nest), not baked into the text, so
 		// a parent and its children read as a tree at a glance.
 		const viaLabel = codeName && codeName !== node.tag ? `  ← ${codeName}` : "";
-		html.push({ id, text: `<${node.tag}>${viaLabel}`, line, tag: node.tag, via: fromVia, viaChain: chain, codeName, codeLine: line, depth, css, role, name });
+		html.push({
+			id,
+			text: `<${node.tag}>${viaLabel}`,
+			line,
+			tag: node.tag,
+			via: fromVia,
+			viaChain: chain,
+			codeName,
+			codeLine: line,
+			depth,
+			css,
+			role,
+			name,
+		});
 
 		// The screen-reader row: only nodes that announce something. A silent
 		// container is skipped, but its children are still walked.
@@ -161,7 +183,21 @@ const snapshotOf = (candidate, span) => {
 			if (name) parts.push(`"${name}"`);
 			if (states.length > 0) parts.push(states.join(" "));
 			if (testId) parts.push(`testid=${testId}`);
-			reader.push({ id, text: parts.join(" · "), line, tag: node.tag, via: fromVia, viaChain: chain, codeName, codeLine: line, depth, role, name, states, testId });
+			reader.push({
+				id,
+				text: parts.join(" · "),
+				line,
+				tag: node.tag,
+				via: fromVia,
+				viaChain: chain,
+				codeName,
+				codeLine: line,
+				depth,
+				role,
+				name,
+				states,
+				testId,
+			});
 		}
 
 		for (const child of node.children || []) walk(child, depth + 1, node.via || via);

@@ -64,7 +64,10 @@ const pairWithin = <T extends RangedMark>(marks: TwinnedMark<T>[]): void => {
  * with one from a DIFFERENT segment; pairing by the segment's own rows is exact
  * (`segment.left[k]` ↔ `segment.right[k]`).
  */
-export const segmentMarksOf = <T extends RangedMark>(marks: readonly T[], segments: readonly SegmentSpan[]): TwinnedMark<T>[][] =>
+export const segmentMarksOf = <T extends RangedMark>(
+	marks: readonly T[],
+	segments: readonly SegmentSpan[],
+): TwinnedMark<T>[][] =>
 	segments.map((segment) => {
 		const rows = rowsOf(segment);
 		const own: TwinnedMark<T>[] = marks

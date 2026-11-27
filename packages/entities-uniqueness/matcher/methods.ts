@@ -5,11 +5,12 @@
 // Method *names* drive the score; whether shared methods agree on signature is
 // a separate signal (see ./signature.js). `ignoredMembers` is config-supplied.
 
-import { DEFAULT_TUNING } from "../tuning";
+import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning.js";
 import { correspondMethods, pairedWeight, pairMethods } from "./method-pairs";
 import { ignoredOf } from "./properties";
 
-const nameSet = (methods, ignored): Set<string> => new Set((methods || []).map((m) => m.name).filter((n) => n && n !== "new" && n !== "call" && !ignored.has(n)));
+const nameSet = (methods, ignored): Set<string> =>
+	new Set((methods || []).map((m) => m.name).filter((n) => n && n !== "new" && n !== "call" && !ignored.has(n)));
 
 // The method-name set depends only on the entity and the ignore list, never on
 // the pair — memoised per entity so a full scan builds it O(n) times, not O(n²).
@@ -76,7 +77,18 @@ const score = (a, b, opts: any = {}) => {
 	}
 	const value = T.jaccardWeight * j + T.overlapWeight * o;
 
-	return { score: value, hasEvidence, evidence: { jaccard: round(j), overlap: round(o), aCount: A.size, bCount: B.size, ...(prefixNote ? { sharedPrefix: prefixNote } : {}), ...(nearMiss > 0 ? { nearMiss } : {}) } };
+	return {
+		score: value,
+		hasEvidence,
+		evidence: {
+			jaccard: round(j),
+			overlap: round(o),
+			aCount: A.size,
+			bCount: B.size,
+			...(prefixNote ? { sharedPrefix: prefixNote } : {}),
+			...(nearMiss > 0 ? { nearMiss } : {}),
+		},
+	};
 };
 
 export { score, pairMethods, correspondMethods };

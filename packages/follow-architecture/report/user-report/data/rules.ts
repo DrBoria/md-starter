@@ -2,13 +2,13 @@
 
 // The entry labeller is the engine's — a `where` reads the same in the report as
 // it does in the rule.
-import { labelOf } from "../../../entities/location";
-import { describeQuery } from "../shared/describe";
-import { isObj, fieldOf, type FieldValue } from "../../../utils/field";
-import { stringField } from "../../../utils/read-field";
-import type { Arch, Rule, ReportValue, WhereEntry } from "../../../entities/architecture";
-import type { Finding } from "../../../entities/findings";
-import type { RuleSummary, RuleCondition } from "../../../entities/overview/summaries";
+import { labelOf } from "@md-code/follow-architecture/entities/location.js";
+import { describeQuery } from "@md-code/follow-architecture/report/user-report/shared/describe.js";
+import { isObj, fieldOf, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import { stringField } from "@md-code/follow-architecture/utils/read-field.js";
+import type { Arch, Rule, ReportValue, WhereEntry } from "@md-code/follow-architecture/entities/architecture.js";
+import type { Finding } from "@md-code/follow-architecture/entities/findings.js";
+import type { RuleSummary, RuleCondition } from "@md-code/follow-architecture/entities/overview/summaries.js";
 
 // Rule summaries: the YAML `infer` block is a nested query object.
 // The overview turns each one into a short, readable condition so a reader can

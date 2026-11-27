@@ -12,7 +12,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { collectOverviewData } from "./data/collect";
 import { renderHtml } from "./html/shell";
-import type { OverviewData } from "../../entities/overview/data";
+import type { OverviewData } from "@md-code/follow-architecture/entities/overview/data.js";
 
 const renderOverview = (data: OverviewData): string => renderHtml(data);
 

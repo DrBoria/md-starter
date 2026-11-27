@@ -9,21 +9,33 @@
 import { Node, type BinaryExpression } from "ts-morph";
 import { isFunctionNode, inThisPiece } from "./tree";
 import { importModuleOf, isThisChain } from "./properties";
-import { VIA } from "../kinds";
+import { VIA } from "@md-code/follow-architecture/entities/kinds.js";
 import { rootNameOf, callRootOf, isLocalTarget, type ImportMap } from "./assignments-nodes";
-import type { AssignmentFact } from "../facts";
+import type { AssignmentFact } from "@md-code/follow-architecture/entities/facts.js";
 
 // Plain `=` assignments inside a candidate: the target, whether it is local,
 // and the module it came from (an imported binding is somebody else's value).
 const plainAssignments = (node: Node, importMap: ImportMap): AssignmentFact[] =>
 	node
 		.getDescendants()
-		.filter((d): d is BinaryExpression => Node.isBinaryExpression(d) && d.getOperatorToken().getText() === "=" && inThisPiece(node, d))
+		.filter(
+			(d): d is BinaryExpression =>
+				Node.isBinaryExpression(d) && d.getOperatorToken().getText() === "=" && inThisPiece(node, d),
+		)
 		.map((a) => {
 			const lhs = a.getLeft();
 			const fn = isFunctionNode(node) ? node : null;
 
-			return { line: lhs.getStartLineNumber(), target: lhs.getText(), via: VIA.ASSIGN, performed: true, value: rootNameOf(lhs), local: fn ? isLocalTarget(lhs, fn) : false, module: importModuleOf(lhs, importMap), onThis: isThisChain(lhs) };
+			return {
+				line: lhs.getStartLineNumber(),
+				target: lhs.getText(),
+				via: VIA.ASSIGN,
+				performed: true,
+				value: rootNameOf(lhs),
+				local: fn ? isLocalTarget(lhs, fn) : false,
+				module: importModuleOf(lhs, importMap),
+				onThis: isThisChain(lhs),
+			};
 		});
 
 // The write a `delete imported.x` makes, if it lands in another module.
@@ -31,8 +43,24 @@ const deleteWrite = (d: Node, importMap: ImportMap): AssignmentFact | null => {
 	if (!Node.isDeleteExpression(d)) return null;
 	const expr = d.getExpression();
 	const module = importModuleOf(expr, importMap);
-	if (module) return { line: d.getStartLineNumber(), target: expr.getText(), via: VIA.DELETE, performed: true, value: rootNameOf(expr), module };
-	if (isThisChain(expr)) return { line: d.getStartLineNumber(), target: expr.getText(), via: VIA.DELETE, performed: true, value: rootNameOf(expr), onThis: true };
+	if (module)
+		return {
+			line: d.getStartLineNumber(),
+			target: expr.getText(),
+			via: VIA.DELETE,
+			performed: true,
+			value: rootNameOf(expr),
+			module,
+		};
+	if (isThisChain(expr))
+		return {
+			line: d.getStartLineNumber(),
+			target: expr.getText(),
+			via: VIA.DELETE,
+			performed: true,
+			value: rootNameOf(expr),
+			onThis: true,
+		};
 
 	return null;
 };
@@ -48,7 +76,16 @@ const freezeWrite = (d: Node, importMap: ImportMap): AssignmentFact | null => {
 	if (!arg) return null;
 	const module = importModuleOf(arg, importMap);
 
-	return module ? { line: d.getStartLineNumber(), target: arg.getText(), via: fnName, performed: true, value: rootNameOf(arg), module } : null;
+	return module
+		? {
+				line: d.getStartLineNumber(),
+				target: arg.getText(),
+				via: fnName,
+				performed: true,
+				value: rootNameOf(arg),
+				module,
+			}
+		: null;
 };
 
 // The assignment a `=` makes when it lands in another module's value, or in
@@ -57,11 +94,35 @@ const assignWrite = (d: Node, importMap: ImportMap): AssignmentFact | null => {
 	if (!Node.isBinaryExpression(d) || d.getOperatorToken().getText() !== "=") return null;
 	const lhs = d.getLeft();
 	const module = importModuleOf(lhs, importMap);
-	if (module) return { line: d.getStartLineNumber(), target: lhs.getText(), via: VIA.ASSIGN, performed: true, value: rootNameOf(lhs), module };
-	if (isThisChain(lhs)) return { line: d.getStartLineNumber(), target: lhs.getText(), via: VIA.ASSIGN, performed: true, value: rootNameOf(lhs), onThis: true };
+	if (module)
+		return {
+			line: d.getStartLineNumber(),
+			target: lhs.getText(),
+			via: VIA.ASSIGN,
+			performed: true,
+			value: rootNameOf(lhs),
+			module,
+		};
+	if (isThisChain(lhs))
+		return {
+			line: d.getStartLineNumber(),
+			target: lhs.getText(),
+			via: VIA.ASSIGN,
+			performed: true,
+			value: rootNameOf(lhs),
+			onThis: true,
+		};
 	const call = callRootOf(lhs);
 	const calleeModule = call ? importModuleOf(call.getExpression(), importMap) : null;
-	if (calleeModule) return { line: d.getStartLineNumber(), target: lhs.getText(), via: VIA.ASSIGN, performed: true, value: rootNameOf(lhs), module: calleeModule };
+	if (calleeModule)
+		return {
+			line: d.getStartLineNumber(),
+			target: lhs.getText(),
+			via: VIA.ASSIGN,
+			performed: true,
+			value: rootNameOf(lhs),
+			module: calleeModule,
+		};
 
 	return null;
 };

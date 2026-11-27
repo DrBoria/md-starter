@@ -7,10 +7,10 @@
 // per-side path, so a renamed right side anchors on its own rows.
 
 import { wordOf } from "./word";
-import { findKeyColon } from "@md-code/report-shared/fact-links";
-import { pieceWord } from "@md-code/utils/evidence/display";
+import { findKeyColon } from "./fact-links";
+import { pieceWord } from "@md-code/entities-uniqueness/evidence.js";
 import { stringSimilarity } from "@md-code/utils/similarity/type-similarity";
-import { sourceText } from "../../matchers/values/leaf-paths";
+import { sourceText } from "@md-code/entities-uniqueness/report/matchers/values/leaf-paths.js";
 
 // Find a value's text at or after the cursor. A value repeated on one line
 // (`["a", "a"]`) advances the column, not the line.
@@ -42,8 +42,10 @@ const linesOfLeaves = (tree, span) => {
 		cursor.col = hit.to;
 	};
 	const valueText = (node) => sourceText(node.kind === "primitive" ? node.value : node.text);
-	const isContainer = (node) => node != null && typeof node === "object" && (node.kind === "array" || node.kind === "object");
-	const isLeafValue = (node) => node != null && typeof node === "object" && (node.kind === "primitive" || node.kind === "opaque");
+	const isContainer = (node) =>
+		node != null && typeof node === "object" && (node.kind === "array" || node.kind === "object");
+	const isLeafValue = (node) =>
+		node != null && typeof node === "object" && (node.kind === "primitive" || node.kind === "opaque");
 	const visit = (node, prefix) => {
 		if (node == null || typeof node !== "object") return;
 		if (node.kind === "object") {
@@ -99,7 +101,11 @@ const anchorOf = (side, row, lines) => {
 	const path = (side === "left" ? row.leftPath : row.rightPath) ?? row.name;
 	const at = lines.get(path);
 
-	return { name: text, key: `${path}:${side}`, ...(at === undefined ? {} : { line: at.line, from: at.from, to: at.to }) };
+	return {
+		name: text,
+		key: `${path}:${side}`,
+		...(at === undefined ? {} : { line: at.line, from: at.from, to: at.to }),
+	};
 };
 
 /** One link per leaf of the Values model, anchored on the value text. A shared
@@ -125,7 +131,15 @@ const valuesLinks = (model, leftSpan, rightSpan) => {
 		// A one-sided leaf keeps ONLY its own end: the absent side must not
 		// borrow the present end's anchor (that would locate a false twin and
 		// hide the inter-line continuation). resolveLanes adds the gap end.
-		links.push({ connectionId: `same:value:${row.name}`, label, tone: shared ? "same" : "differs", leftColumn: "0", rightColumn: "1", left, right });
+		links.push({
+			connectionId: `same:value:${row.name}`,
+			label,
+			tone: shared ? "same" : "differs",
+			leftColumn: "0",
+			rightColumn: "1",
+			left,
+			right,
+		});
 	}
 
 	return links;

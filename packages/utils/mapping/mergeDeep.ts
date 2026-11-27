@@ -4,7 +4,7 @@
  * @returns {boolean}
  */
 export function isObject(obj: unknown): boolean {
-  return obj !== null && typeof obj === 'object';
+	return obj !== null && typeof obj === "object";
 }
 
 /**
@@ -15,27 +15,24 @@ export function isObject(obj: unknown): boolean {
  * @returns {T} New object with merged key/values
  */
 export function mergeDeep<T = Record<string, unknown>>(...objects: Record<string, unknown>[]): T {
-  return objects.reduce((prev: Record<string, unknown>, obj: Record<string, unknown>) => {
-    if (!obj) {
-      return prev;
-    }
+	return objects.reduce((prev: Record<string, unknown>, obj: Record<string, unknown>) => {
+		if (!obj) {
+			return prev;
+		}
 
-    Object.keys(obj).forEach((key) => {
-      const pVal = prev[key];
-      const oVal = obj[key];
+		Object.keys(obj).forEach((key) => {
+			const pVal = prev[key];
+			const oVal = obj[key];
 
-      if (Array.isArray(pVal) && Array.isArray(oVal)) {
-        prev[key] = pVal.concat(...oVal);
-      } else if (isObject(pVal) && isObject(oVal)) {
-        prev[key] = mergeDeep(
-          pVal as Record<string, unknown>,
-          oVal as Record<string, unknown>,
-        );
-      } else {
-        prev[key] = oVal;
-      }
-    });
+			if (Array.isArray(pVal) && Array.isArray(oVal)) {
+				prev[key] = pVal.concat(...oVal);
+			} else if (isObject(pVal) && isObject(oVal)) {
+				prev[key] = mergeDeep(pVal as Record<string, unknown>, oVal as Record<string, unknown>);
+			} else {
+				prev[key] = oVal;
+			}
+		});
 
-    return prev;
-  }, {}) as T;
+		return prev;
+	}, {}) as T;
 }

@@ -40,6 +40,7 @@ export const Cell = styled.div<{ $cap: boolean; $bounded: boolean; $zPlate: numb
 export const Corridor = styled.div`
 	min-width: 0;
 	position: relative;
+
 	/* The corridor must NOT block the ribbon beneath it: the SVG layer (z-index 1)
 	   owns hover/click on the band. Only the action holders inside re-enable
 	   pointer events, so the ribbon stays interactive everywhere else. */

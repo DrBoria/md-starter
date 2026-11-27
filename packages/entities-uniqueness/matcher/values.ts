@@ -16,8 +16,9 @@
 // evidence and the decision-maker redistributes the weight.
 
 const round = (n) => Math.round(n * 1000) / 1000;
-import { DEFAULT_TUNING } from "../tuning";
-import { effectiveMass, hasEnoughEvidence } from "@md-code/utils/evidence";
+import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning.js";
+import { effectiveMass } from "@md-code/utils/evidence";
+import { atLeast } from "@md-code/utils/math";
 
 // A reference that could not be resolved to a value carries NO value evidence:
 // it is skipped by the walk, never matched by its ref-name text, and never
@@ -26,7 +27,8 @@ const UNRESOLVED_KIND = "unresolved";
 const isUnresolved = (node) => node != null && typeof node === "object" && node.kind === UNRESOLVED_KIND;
 // A REAL leaf: something the walk can compare by its own value (a primitive, or
 // a legacy opaque text leaf).
-const isRealLeaf = (node) => node != null && typeof node === "object" && (node.kind === "primitive" || node.kind === "opaque");
+const isRealLeaf = (node) =>
+	node != null && typeof node === "object" && (node.kind === "primitive" || node.kind === "opaque");
 const hasRealValueLeaf = (node) => {
 	if (node == null || typeof node !== "object") return false;
 	if (isRealLeaf(node)) return true;
@@ -116,7 +118,12 @@ const walk = (a, b, acc, path = "") => {
 		// value leaf: a pair of ref-only / function-only trees has nothing to
 		// positionally compare, and pairing their unresolved refs would invent a
 		// copy that does not exist.
-		const renamed = keysA.length === keysB.length && keysA.length > 0 && sharedKeys.length * 2 < keysA.length && hasRealValueLeaf(a) && hasRealValueLeaf(b);
+		const renamed =
+			keysA.length === keysB.length &&
+			keysA.length > 0 &&
+			sharedKeys.length * 2 < keysA.length &&
+			hasRealValueLeaf(a) &&
+			hasRealValueLeaf(b);
 		if (renamed) {
 			let all = true;
 			for (let i = 0; i < keysA.length; i += 1) {
@@ -148,7 +155,8 @@ const countNodes = (node) => {
 	if (node == null || typeof node !== "object") return 0;
 	if (isUnresolved(node)) return 0;
 	if (node.kind === "array") return 1 + (node.items || []).reduce((s: number, x) => s + countNodes(x), 0);
-	if (node.kind === "object") return 1 + Object.values(node.entries || {}).reduce<number>((s, x) => s + countNodes(x), 0);
+	if (node.kind === "object")
+		return 1 + Object.values(node.entries || {}).reduce<number>((s, x) => s + countNodes(x), 0);
 
 	return 1;
 };
@@ -175,8 +183,8 @@ const treeScore = (ta, tb) => {
 	// matched VALUES (a leaf per distinct path — two leaves are never enough,
 	// however perfectly they agree). Unresolved refs and function markers do not
 	// add mass, so a ref-only pair can never take the identical fast path.
-	const mass = effectiveMass(acc.observations);
-	const identical = rawIdentical && hasEnoughEvidence(mass, DEFAULT_TUNING.values.minTreeNodes);
+	const mass = effectiveMass(acc.observations, DEFAULT_TUNING.values.runDecay);
+	const identical = rawIdentical && atLeast(mass, DEFAULT_TUNING.values.minTreeNodes);
 
 	return { score: identical ? 1 : round(acc.matched / total), identical, matched: acc.matched, total, mass };
 };
@@ -192,7 +200,18 @@ const score = (a, b, opts: any = {}) => {
 	if (setA.length && setB.length) {
 		const s = setScore(setA, setB);
 
-		return { score: s.score, hasEvidence: true, evidence: { form: "set", identical: s.identical, aCount: setA.length, bCount: setB.length, matched: s.shared, total: Math.max(setA.length, setB.length) } };
+		return {
+			score: s.score,
+			hasEvidence: true,
+			evidence: {
+				form: "set",
+				identical: s.identical,
+				aCount: setA.length,
+				bCount: setB.length,
+				matched: s.shared,
+				total: Math.max(setA.length, setB.length),
+			},
+		};
 	}
 
 	// Deep initializer trees on both sides: the tree decides. A tree with too few
@@ -200,12 +219,17 @@ const score = (a, b, opts: any = {}) => {
 	if (ta != null && tb != null) {
 		const t = treeScore(ta, tb);
 		const valueNodes = Math.max(countValueNodes(ta), countValueNodes(tb));
-		if (valueNodes < T.minTreeNodes) return { score: 0, hasEvidence: false, evidence: { form: "tree", identical: false, matched: 0, total: t.total } };
+		if (valueNodes < T.minTreeNodes)
+			return { score: 0, hasEvidence: false, evidence: { form: "tree", identical: false, matched: 0, total: t.total } };
 
-		return { score: t.score, hasEvidence: true, evidence: { form: "tree", identical: t.identical, matched: t.matched, total: t.total, mass: t.mass } };
+		return {
+			score: t.score,
+			hasEvidence: true,
+			evidence: { form: "tree", identical: t.identical, matched: t.matched, total: t.total, mass: t.mass },
+		};
 	}
 
 	return { score: 0, hasEvidence: false, evidence: { form: null, identical: false, matched: 0, total: 0 } };
 };
 
-export {  score, countNodes, treeScore, setScore  };
+export { score, countNodes, treeScore, setScore };

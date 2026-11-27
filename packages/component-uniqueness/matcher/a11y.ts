@@ -98,9 +98,23 @@ const INPUT_ROLE = {
 	text: "textbox",
 };
 
-const STATE_ATTRS = ["aria-expanded", "aria-checked", "aria-selected", "aria-disabled", "aria-pressed", "aria-required", "aria-invalid", "aria-current", "aria-level"];
+const STATE_ATTRS = [
+	"aria-expanded",
+	"aria-checked",
+	"aria-selected",
+	"aria-disabled",
+	"aria-pressed",
+	"aria-required",
+	"aria-invalid",
+	"aria-current",
+	"aria-level",
+];
 
-const norm = (v) => String(v ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+const norm = (v) =>
+	String(v ?? "")
+		.toLowerCase()
+		.replace(/\s+/g, " ")
+		.trim();
 
 const roleOf = (node) => {
 	const attrs = node.attrs || {};
@@ -125,17 +139,65 @@ const textOf = (node) =>
 // wraps — only an explicit aria-label / aria-labelledby / title names it. Letting
 // containers inherit descendant text invents announcements ("dl named 'amount
 // due'") that no screen reader makes.
-const NAME_FROM_CONTENT = new Set(["button", "a", "h1", "h2", "h3", "h4", "h5", "h6", "label", "legend", "option", "summary", "figcaption", "caption", "th", "td", "dt", "dd", "p", "span", "strong", "em", "b", "i", "code", "pre", "blockquote", "q", "cite", "abbr", "mark", "small", "sub", "sup", "u", "s", "kbd", "samp", "var", "time", "data", "output", "progress", "meter", "li"]);
+const NAME_FROM_CONTENT = new Set([
+	"button",
+	"a",
+	"h1",
+	"h2",
+	"h3",
+	"h4",
+	"h5",
+	"h6",
+	"label",
+	"legend",
+	"option",
+	"summary",
+	"figcaption",
+	"caption",
+	"th",
+	"td",
+	"dt",
+	"dd",
+	"p",
+	"span",
+	"strong",
+	"em",
+	"b",
+	"i",
+	"code",
+	"pre",
+	"blockquote",
+	"q",
+	"cite",
+	"abbr",
+	"mark",
+	"small",
+	"sub",
+	"sup",
+	"u",
+	"s",
+	"kbd",
+	"samp",
+	"var",
+	"time",
+	"data",
+	"output",
+	"progress",
+	"meter",
+	"li",
+]);
 
 const nameOf = (node, byId) => {
 	const attrs = node.attrs || {};
 	if (attrs["aria-label"]) return norm(attrs["aria-label"]);
 	if (attrs["aria-labelledby"]) {
 		const ids = String(attrs["aria-labelledby"]).split(/\s+/).filter(Boolean);
-		const parts = ids.map((id) => {
-			const target = byId.get(id);
-			return target ? textOf(target) || nameOf(target, byId) : "";
-		}).filter(Boolean);
+		const parts = ids
+			.map((id) => {
+				const target = byId.get(id);
+				return target ? textOf(target) || nameOf(target, byId) : "";
+			})
+			.filter(Boolean);
 		if (parts.length > 0) return norm(parts.join(" "));
 	}
 	if (attrs.alt) return norm(attrs.alt);
@@ -167,7 +229,12 @@ const statesOf = (node) => {
 
 const isSilent = (node) => {
 	const attrs = node.attrs || {};
-	return attrs["aria-hidden"] === true || attrs["aria-hidden"] === "true" || norm(attrs.role) === "presentation" || norm(attrs.role) === "none";
+	return (
+		attrs["aria-hidden"] === true ||
+		attrs["aria-hidden"] === "true" ||
+		norm(attrs.role) === "presentation" ||
+		norm(attrs.role) === "none"
+	);
 };
 
 // Flatten the expanded tree into announced entries: { role, name, states, tag }.
@@ -193,7 +260,8 @@ const announcementsOf = (tree) => {
 			const role = roleOf(n);
 			const name = nameOf(n, byId);
 			const states = statesOf(n);
-			if (role || name || states.length > 0) out.push({ role: role || "", name: name || "", states, tag: String(n.tag || "") });
+			if (role || name || states.length > 0)
+				out.push({ role: role || "", name: name || "", states, tag: String(n.tag || "") });
 		}
 		for (const c of n.children || []) walk(c);
 	};
@@ -284,9 +352,15 @@ const matchA11y = (candidate, canon) => {
 		form,
 		...(form === "semantic"
 			? {
-				candidateAnnouncements: candAnn.map((e) => `${e.role || e.tag}${e.name ? ` "${e.name}"` : ""}${e.states.length ? ` [${e.states.join(",")}]` : ""}`),
-				canonicalAnnouncements: canonAnn.map((e) => `${e.role || e.tag}${e.name ? ` "${e.name}"` : ""}${e.states.length ? ` [${e.states.join(",")}]` : ""}`),
-			}
+					candidateAnnouncements: candAnn.map(
+						(e) =>
+							`${e.role || e.tag}${e.name ? ` "${e.name}"` : ""}${e.states.length ? ` [${e.states.join(",")}]` : ""}`,
+					),
+					canonicalAnnouncements: canonAnn.map(
+						(e) =>
+							`${e.role || e.tag}${e.name ? ` "${e.name}"` : ""}${e.states.length ? ` [${e.states.join(",")}]` : ""}`,
+					),
+				}
 			: {}),
 	};
 

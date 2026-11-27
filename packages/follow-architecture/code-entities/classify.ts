@@ -13,10 +13,10 @@
 // File-level `when` filters consume `ctx.facts` (which already includes
 // `entities` and `candidates`), so no separate predicate language is needed.
 import { enrichWithEntities } from "./connector";
-import { definitionsOf, firstMatch } from "../utils/classify";
-import { readWhen } from "../utils/read-when";
-import type { Arch, Entities } from "../entities/architecture";
-import type { Candidate, FileFacts } from "../entities/facts";
+import { definitionsOf, firstMatch } from "@md-code/follow-architecture/utils/classify.js";
+import { readWhen } from "@md-code/follow-architecture/utils/read-when.js";
+import type { Arch, Entities } from "@md-code/follow-architecture/entities/architecture.js";
+import type { Candidate, FileFacts } from "@md-code/follow-architecture/entities/facts.js";
 
 // A file with NO code candidates (a barrel of re-exports, a file of imports)
 // still has a nature an entity may describe: the file's own facts are asked
@@ -26,8 +26,17 @@ import type { Candidate, FileFacts } from "../entities/facts";
 // shape (`kind.own`) simply does not match the file, so nothing changes for
 // files that hold code. The qualified read is the shared `readWhen`: only a
 // file that is there is asked.
-const fileEntityOf = (fileFacts: FileFacts | null | undefined, entities: Entities | null | undefined, arch?: Arch | null): string | null =>
-	readWhen(fileFacts, (f) => f != null, (f) => firstMatch(f, definitionsOf(entities), { ...f, arch }), null);
+const fileEntityOf = (
+	fileFacts: FileFacts | null | undefined,
+	entities: Entities | null | undefined,
+	arch?: Arch | null,
+): string | null =>
+	readWhen(
+		fileFacts,
+		(f) => f != null,
+		(f) => firstMatch(f, definitionsOf(entities), { ...f, arch }),
+		null,
+	);
 
 const classifyEntities = (
 	candidates: Candidate[] | null | undefined,

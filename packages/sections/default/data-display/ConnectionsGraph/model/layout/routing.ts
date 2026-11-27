@@ -30,7 +30,11 @@ const sideOf = (ca: number, cb: number): string => {
 };
 
 // The route plans for the drawable edges (both ends present, not a self-loop).
-export const plansOf = (nodes: readonly { id: string }[], edges: readonly GraphEdge[], rank: Map<string, number>): Plan[] => {
+export const plansOf = (
+	nodes: readonly { id: string }[],
+	edges: readonly GraphEdge[],
+	rank: Map<string, number>,
+): Plan[] => {
 	const ids = new Set(nodes.map((n) => n.id));
 	const drawable = edges.filter((e) => e.from && e.to && e.from !== e.to && ids.has(e.from) && ids.has(e.to));
 	return drawable.map((edge) => {
@@ -81,7 +85,10 @@ export const rounded = (points: Point[], r = 11): string => {
 
 // The corners of one plan: a gap arrow turns in the strip; a channel arrow
 // runs out to its lane, across, and back in.
-export const pointsOf = (p: Plan, geo: { exitX: number; entryX: number; y1: number; y2: number; vOut: number; vIn: number; laneY: number }): Point[] => {
+export const pointsOf = (
+	p: Plan,
+	geo: { exitX: number; entryX: number; y1: number; y2: number; vOut: number; vIn: number; laneY: number },
+): Point[] => {
 	if (p.side === "gap" || p.side === "gap-back") {
 		return [
 			[geo.exitX, geo.y1],
@@ -101,7 +108,10 @@ export const pointsOf = (p: Plan, geo: { exitX: number; entryX: number; y1: numb
 };
 
 // One routed link from a plan and its geometry.
-export const linkOf = (p: Plan, geo: { exitX: number; entryX: number; y1: number; y2: number; vOut: number; vIn: number; laneY: number }): Link => {
+export const linkOf = (
+	p: Plan,
+	geo: { exitX: number; entryX: number; y1: number; y2: number; vOut: number; vIn: number; laneY: number },
+): Link => {
 	const points = pointsOf(p, geo);
 	return { edge: p.edge, kind: p.side, points, path: rounded(points) };
 };

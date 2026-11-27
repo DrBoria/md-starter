@@ -6,10 +6,7 @@ type BillingRegionProps = {
 /** Region named through aria-labelledby pointing at its own heading. */
 export function BillingRegion({ total, dueOn }: BillingRegionProps) {
 	return (
-		<section
-			aria-labelledby="billing-heading"
-			className="rounded-[8px] border border-[#e2e8f0] bg-[#ffffff] p-[20px]"
-		>
+		<section aria-labelledby="billing-heading" className="rounded-[8px] border border-[#e2e8f0] bg-[#ffffff] p-[20px]">
 			<h2 id="billing-heading" className="text-[15px] font-semibold text-[#0f172a]">
 				Billing
 			</h2>

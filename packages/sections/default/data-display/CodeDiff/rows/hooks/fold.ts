@@ -10,9 +10,16 @@ import type { Row, RowId } from "@md-code/sections/default/data-display/CodeDiff
  */
 
 /** One display slot: a real row, or a folded run of hidden rows. */
-export type RowSlot = { kind: "row"; row: Row; index: number } | { kind: "fold"; count: number; ids: readonly RowId[]; index: number };
+export type RowSlot =
+	| { kind: "row"; row: Row; index: number }
+	| { kind: "fold"; count: number; ids: readonly RowId[]; index: number };
 
-export const useRowFold = (column: Column, connected: ReadonlySet<RowId> | undefined, revealed: boolean, foldEnabled: boolean): readonly RowSlot[] =>
+export const useRowFold = (
+	column: Column,
+	connected: ReadonlySet<RowId> | undefined,
+	revealed: boolean,
+	foldEnabled: boolean,
+): readonly RowSlot[] =>
 	useMemo(() => {
 		const rows = column.rows ?? [];
 		const foldHere = foldEnabled && (column.fold ?? true);
@@ -37,7 +44,10 @@ export const useRowFold = (column: Column, connected: ReadonlySet<RowId> | undef
 	}, [column, connected, revealed, foldEnabled]);
 
 /** Which row ids per column take part in at least one ribbon. */
-export const connectedMapOf = (_columns: readonly Column[], ribbonEnds: readonly { column: string; rows: readonly RowId[] }[]): ConnectedMap => {
+export const connectedMapOf = (
+	_columns: readonly Column[],
+	ribbonEnds: readonly { column: string; rows: readonly RowId[] }[],
+): ConnectedMap => {
 	const map = new Map<string, Set<RowId>>();
 	for (const end of ribbonEnds) {
 		const set = map.get(end.column) ?? new Set<RowId>();

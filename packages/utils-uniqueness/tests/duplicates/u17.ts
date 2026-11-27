@@ -2,9 +2,7 @@
 // bodies equal the canon body: cleanRecord does validate + clamp,
 // formatGrade does grade + render.
 
-export function cleanRecord(
-	raw: { name?: unknown; score?: unknown },
-): { name: string; bounded: number } | null {
+export function cleanRecord(raw: { name?: unknown; score?: unknown }): { name: string; bounded: number } | null {
 	const name = typeof raw.name === "string" ? raw.name.trim() : "";
 	if (name === "") return null;
 	const score = typeof raw.score === "number" && Number.isFinite(raw.score) ? raw.score : 0;

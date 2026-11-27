@@ -26,18 +26,19 @@
 // so a declaration value can be reported as "read from an object" or "typed by
 // hand".
 
-import type { SourceFile, TaggedTemplateExpression } from "ts-morph";
-import { SK } from "../entities/ast/tree";
-import type { Candidate } from "../entities/facts";
-import * as configError from "../report/configErrors";
+import * as path from "node:path";
+import { type Project, type SourceFile, type TaggedTemplateExpression } from "ts-morph";
+import { SK } from "@md-code/follow-architecture/entities/ast/tree.js";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
+import * as configError from "@md-code/follow-architecture/report/configErrors.js";
 import { attachClasses } from "./syntax/styled/markup";
-import { tokenize } from "../utils/tokenize";
-import { hostOf } from "../utils/host";
+import { tokenize } from "@md-code/follow-architecture/utils/tokenize.js";
+import { hostOf } from "@md-code/follow-architecture/utils/host.js";
 import { templateSource, expressionNodesOf, leadingCommentOf, type LeadingComment } from "./syntax/styled/template";
 import type { DocumentFacts } from "./syntax/styled/document";
 import { resolveDeclaration, type ResolveContext } from "./value/resolve";
 import { scopeFromFacts, scopeFromProject, withObjects, type ObjectLiteral } from "./value/scope";
-import { isList, isObj, type FieldValue } from "../utils/field";
+import { isList, isObj, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
 import { isStylesheet } from "./syntax/css/gate";
 import * as syntax from "./syntax/language";
 import type { StyleLanguage } from "./syntax/language";
@@ -57,22 +58,31 @@ const cssLanguage = (): StyleLanguage => {
 // and what could not be read. Nothing is dropped silently.
 const withResolutions = (facts: DocumentFacts, context: ResolveContext): DocumentFacts => ({
 	...facts,
-	declarations: facts.declarations.map((declaration) => ({ ...declaration, resolution: resolveDeclaration(declaration, context) })),
+	declarations: facts.declarations.map((declaration) => ({
+		...declaration,
+		resolution: resolveDeclaration(declaration, context),
+	})),
 });
 
 // A template fact may be RESOLVED later, when a rule asks about
 // `resolution` and names the object entity to resolve against. The recompute
 // capability and its per-set cache live off the plain-data fact (a WeakMap), so
 // the fact stays plain data and nothing resolves until asked.
-type ResolutionEntry = { resolve: (objects: readonly ObjectLiteral[]) => DocumentFacts; cache: Map<string, DocumentFacts> };
+type ResolutionEntry = {
+	resolve: (objects: readonly ObjectLiteral[]) => DocumentFacts;
+	cache: Map<string, DocumentFacts>;
+};
 const RESOLUTIONS = new WeakMap<object, ResolutionEntry>();
 
-const objectSignature = (objects: readonly ObjectLiteral[]): string => objects.map((object) => `${object.name}|${object.node.getSourceFile().getFilePath()}|${object.node.getStart()}`).join(",");
+const objectSignature = (objects: readonly ObjectLiteral[]): string =>
+	objects
+		.map((object) => `${object.name}|${object.node.getSourceFile().getFilePath()}|${object.node.getStart()}`)
+		.join(",");
 
 // Resolve one template fact against an explicit object set (cached by that set)
 // and write the readings onto the fact's declarations — the fact a rule's
 // filter reads. Idempotent: asking twice reuses the cached readings.
- 
+
 const materialiseResolution = (template: { declarations?: FieldValue }, objects: readonly ObjectLiteral[]): void => {
 	const entry = RESOLUTIONS.get(template);
 	if (!entry) return;
@@ -97,7 +107,52 @@ const materialiseResolution = (template: { declarations?: FieldValue }, objects:
 // it, so it is attached only when a rule asks (`materialiseResolution`). A
 // caller that already knows its objects (a unit test) may pass them to resolve
 // eagerly.
-const templateFacts = (node: TaggedTemplateExpression, options?: { objects?: readonly ObjectLiteral[] }): DocumentFacts & { tag: string; line: number | null; startLine: number | null; comment: LeadingComment } => {
+// The resolution capability, registered for a template FACT: recompute the
+// declarations against an explicit object set, caching each set. Kept beside the
+// fact (a WeakMap), so the fact itself stays plain data.
+const registerResolution = (
+	fact: DocumentFacts,
+	sourceFile: SourceFile,
+	expressions: ReturnType<typeof expressionNodesOf>,
+): void => {
+	const resolve = (objects: readonly ObjectLiteral[]): DocumentFacts =>
+		withResolutions(fact, {
+			scope: withObjects(scopeFromProject(sourceFile), objects),
+			expression: (index) => expressions[index] ?? null,
+		});
+	RESOLUTIONS.set(fact, { resolve, cache: new Map() });
+};
+
+// A template fact that came back from a RECORD carries no capability (a record
+// is data). The node is the one thing a record cannot hold, so it is found by
+// the position the fact kept: the same template, the same expressions.
+// The fact arrives as an opaque object (a record is JSON, not a class): the two
+// things this needs — its position and proof that it is a document fact — are
+// read with checks, so nothing is asserted into existence.
+const startOf = (fact: object): number | undefined => {
+	const start = "start" in fact ? fact.start : undefined;
+
+	return typeof start === "number" ? start : undefined;
+};
+
+const isDocumentFacts = (fact: object): fact is DocumentFacts =>
+	"syntax" in fact && "parsed" in fact && "declarations" in fact;
+
+const restoreResolution = (fact: object, rel: string, project: Project): void => {
+	const start = startOf(fact);
+	if (start === undefined || RESOLUTIONS.has(fact) || !isDocumentFacts(fact)) return;
+	const sourceFile = project.getSourceFile(path.resolve(project.getCompilerOptions().baseUrl ?? ".", rel));
+	// `start` is the template's first character, which sits on its tag — walking
+	// up from there lands on the template itself, the node `templateFacts` read.
+	const found = sourceFile?.getDescendantAtPos(start)?.getFirstAncestorByKind(SK.TaggedTemplateExpression);
+	if (!sourceFile || !found || found.getStart() !== start) return;
+	registerResolution(fact, sourceFile, expressionNodesOf(found.getTemplate()));
+};
+
+const templateFacts = (
+	node: TaggedTemplateExpression,
+	options?: { objects?: readonly ObjectLiteral[]; record?: boolean },
+): DocumentFacts & { tag: string; line: number | null; startLine: number | null; comment: LeadingComment } => {
 	const { text, exprs } = templateSource(node);
 	const facts = cssLanguage().facts(text, { exprs });
 	// The expressions the template quoted, by index — the way a blank in the
@@ -109,10 +164,21 @@ const templateFacts = (node: TaggedTemplateExpression, options?: { objects?: rea
 	// template's own line in the FILE, so a consumer can place any declaration
 	// on the file's line grid: startLine + decl.line - 1.
 	const startLine = node.getStartLineNumber();
-	const fact = { tag: node.getTag().getText(), line: startLine, startLine, comment: leadingCommentOf(node), ...facts };
-	const resolve = (objects: readonly ObjectLiteral[]): DocumentFacts =>
-		withResolutions(facts, { scope: withObjects(scopeFromProject(sourceFile), objects), expression: (index) => expressions[index] ?? null });
-	RESOLUTIONS.set(fact, { resolve, cache: new Map() });
+	const fact = {
+		tag: node.getTag().getText(),
+		line: startLine,
+		startLine,
+		// The template's own position: the ONE thing a record needs to get the
+		// node back, and the reason `restoreResolution` can exist at all.
+		start: node.getStart(),
+		comment: leadingCommentOf(node),
+		...facts,
+	};
+	// A fact read FOR A RECORD is plain data and outlives the project that read it:
+	// the capability holds the `SourceFile`, so registering it would keep a whole
+	// project alive through one string of JSON. The check restores it by position,
+	// and only when a rule actually asks (`restoreResolution`).
+	if (!options?.record) registerResolution(fact, sourceFile, expressions);
 	if (options?.objects) materialiseResolution(fact, options.objects);
 
 	return fact;
@@ -143,8 +209,11 @@ const styledTemplates = (sf: SourceFile): TaggedTemplateExpression[] =>
 // The one entry point the pipeline calls: attach `css.*` to the candidates —
 // templates first, then the class lists (CSS written in an attribute rather than
 // in a template). Same facet, same call: a caller attaches `css.*` once.
-const attachToCandidates = (candidates: Candidate[], { sf }: { sf: SourceFile }): Candidate[] => {
-	for (const template of styledTemplates(sf).map((node) => templateFacts(node))) {
+const attachToCandidates = (
+	candidates: Candidate[],
+	{ sf, record = false }: { sf: SourceFile; record?: boolean },
+): Candidate[] => {
+	for (const template of styledTemplates(sf).map((node) => templateFacts(node, { record }))) {
 		const host = hostOf(candidates, template.line);
 		if (!host) continue;
 		host.css = host.css && Array.isArray(host.css.templates) ? host.css : { templates: [] };
@@ -155,9 +224,28 @@ const attachToCandidates = (candidates: Candidate[], { sf }: { sf: SourceFile })
 	return candidates;
 };
 
+// A checked file's templates need their capability no longer: the check has
+// already written every reading onto the fact. The capability is a closure over
+// the live source (a record cannot hold a node), so keeping it after the check is
+// what pins the file's whole project in memory for the rest of the run.
+const forgetResolutions = (candidates: readonly Candidate[]): void => {
+	for (const candidate of candidates)
+		for (const template of candidate.css?.templates ?? []) RESOLUTIONS.delete(template);
+};
+
 // The surface the rest of the tool uses — nothing else. The readers themselves are
 // modules (`syntax/*`, `value/*`, `styled/markup`, `styled/template`, `host`); a
 // consumer that needs one imports its module directly, so there is no second
 // "public" API to keep in step with the first.
-export { attachToCandidates, stylesheetFacts, templateFacts, materialiseResolution, hostOf, tokenize, syntax };
+export {
+	attachToCandidates,
+	stylesheetFacts,
+	templateFacts,
+	materialiseResolution,
+	restoreResolution,
+	forgetResolutions,
+	hostOf,
+	tokenize,
+	syntax,
+};
 export type { TemplateFact };

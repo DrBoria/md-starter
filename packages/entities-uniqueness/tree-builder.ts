@@ -58,4 +58,4 @@ const buildTrees = (facts, entities) => {
 	return { trees, extracts };
 };
 
-export {  buildTrees  };
+export { buildTrees };

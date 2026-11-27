@@ -4,11 +4,12 @@
 // The value model is the engine's own (`utils/field`): plain data, read through
 // the shared guards, never re-typed.
 
-import { isList, isObj, type FieldValue } from "../../../../utils/field";
+import { isList, isObj, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
 
 const isScalar = (v: FieldValue): boolean => v === null || ["string", "number", "boolean"].includes(typeof v);
 const isFlatArray = (v: FieldValue): boolean => isList(v) && v.every(isScalar);
-const isFlowCandidate = (v: FieldValue): boolean => isObj(v) && Object.values(v).every((x) => isScalar(x) || isFlatArray(x));
+const isFlowCandidate = (v: FieldValue): boolean =>
+	isObj(v) && Object.values(v).every((x) => isScalar(x) || isFlatArray(x));
 
 const scalar = (v: FieldValue): string => {
 	if (isFlatArray(v) && isList(v)) return `[${v.map(scalar).join(", ")}]`;
@@ -17,7 +18,9 @@ const scalar = (v: FieldValue): string => {
 };
 
 const flow = (obj: { readonly [key: string]: FieldValue }): string =>
-	`{ ${Object.entries(obj).map(([k, v]) => `${k}: ${scalar(v)}`).join(", ")} }`;
+	`{ ${Object.entries(obj)
+		.map(([k, v]) => `${k}: ${scalar(v)}`)
+		.join(", ")} }`;
 
 // One record entry: a flow scalar when it fits on one line, a nested block else.
 const recordEntry = (k: string, v: FieldValue, pad: string, indent: number): string => {
@@ -35,7 +38,10 @@ const listEntry = (item: FieldValue, pad: string, indent: number): string => {
 
 const emit = (value: FieldValue, indent: number): string => {
 	const pad = " ".repeat(indent);
-	if (isObj(value)) return Object.entries(value).map(([k, v]) => recordEntry(k, v, pad, indent)).join("\n");
+	if (isObj(value))
+		return Object.entries(value)
+			.map(([k, v]) => recordEntry(k, v, pad, indent))
+			.join("\n");
 	if (isList(value)) return value.map((item) => listEntry(item, pad, indent)).join("\n");
 	return `${pad}${scalar(value)}`;
 };

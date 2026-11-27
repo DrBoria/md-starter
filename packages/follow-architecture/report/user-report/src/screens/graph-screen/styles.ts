@@ -16,7 +16,9 @@ const Layout = styled.div`
 	align-items: start;
 	width: 100%;
 	min-width: 0;
-	@media (max-width: 820px) { grid-template-columns: minmax(0, 1fr); }
+	@media (max-width: 820px) {
+		grid-template-columns: minmax(0, 1fr);
+	}
 `;
 
 // One grid cell that cannot grow past its column.
@@ -52,7 +54,9 @@ const EntityRow = styled.div<{ $active?: boolean }>`
 	cursor: pointer;
 	border: 1px solid ${(p) => (p.$active ? "#6ea8fe88" : "transparent")};
 	background: ${(p) => (p.$active ? "rgba(110,168,254,0.12)" : "transparent")};
-	&:hover { background: rgba(255, 255, 255, 0.04); }
+	&:hover {
+		background: rgba(255, 255, 255, 0.04);
+	}
 `;
 
 const Scroll = styled.div`
@@ -90,7 +94,10 @@ const KindButton = styled.button<{ $active?: boolean; $color?: string }>`
 	color: ${(p) => p.$color ?? p.theme.color.text};
 	background: ${(p) => (p.$active ? `${p.$color}2e` : `${p.$color}14`)};
 	border: 1px solid ${(p) => (p.$active ? `${p.$color}cc` : `${p.$color}55`)};
-	&:hover { border-color: ${(p) => p.$color}; background: ${(p) => `${p.$color}24`}; }
+	&:hover {
+		border-color: ${(p) => p.$color};
+		background: ${(p) => `${p.$color}24`};
+	}
 `;
 
 export { Layout, Cell, Dash, DashHead, EntityRow, Scroll, Bar, KindButton };

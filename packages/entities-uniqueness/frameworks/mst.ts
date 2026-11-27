@@ -39,7 +39,7 @@ const mstImportName = (sourceFile) => {
 		if (clause) {
 			for (const spec of call(clause, "getNamedImports") || []) {
 				// `import { types as t }` — the alias is the local name.
-					const alias = call(spec, "getAliasNode");
+				const alias = call(spec, "getAliasNode");
 				return alias ? call(alias, "getText") : call(spec, "getName");
 			}
 		}
@@ -48,7 +48,8 @@ const mstImportName = (sourceFile) => {
 	return null;
 };
 
-const call = (node, method, ...args) => (node && typeof node[method] === "function" ? node[method](...args) : undefined);
+const call = (node, method, ...args) =>
+	node && typeof node[method] === "function" ? node[method](...args) : undefined;
 
 const lineOf = (node, sourceFile, atEnd = false) => {
 	const pos = atEnd ? node.getEnd() : node.getStart();
@@ -74,7 +75,12 @@ const findModels = (sourceFile) => {
 		// import is not visible, e.g. re-exported helpers).
 		if (owner && owner.getKind() === SyntaxKind.Identifier && modName && owner.getText() !== modName) return;
 		const args = call(node, "getArguments") || [];
-		if (args.length < 2 || args[0].getKind() !== SyntaxKind.StringLiteral || args[1].getKind() !== SyntaxKind.ObjectLiteralExpression) return;
+		if (
+			args.length < 2 ||
+			args[0].getKind() !== SyntaxKind.StringLiteral ||
+			args[1].getKind() !== SyntaxKind.ObjectLiteralExpression
+		)
+			return;
 
 		let parent = node;
 		let varName = null;
@@ -112,10 +118,18 @@ const findComposes = (sourceFile) => {
 		if (owner && owner.getKind() === SyntaxKind.Identifier && modName && owner.getText() !== modName) return;
 		const args = call(node, "getArguments") || [];
 		const nameArg = args[0] && args[0].getKind() === SyntaxKind.StringLiteral ? args[0] : null;
-		const bases = args.slice(nameArg ? 1 : 0).filter((a) => a.getKind() === SyntaxKind.Identifier).map((a) => a.getText());
+		const bases = args
+			.slice(nameArg ? 1 : 0)
+			.filter((a) => a.getKind() === SyntaxKind.Identifier)
+			.map((a) => a.getText());
 		const varName = boundName(node);
 		if (!varName || bases.length === 0) return;
-		out.push({ name: varName, modelName: nameArg ? nameArg.getText().replace(/^["']|["']$/g, "") : varName, bases, node });
+		out.push({
+			name: varName,
+			modelName: nameArg ? nameArg.getText().replace(/^["']|["']$/g, "") : varName,
+			bases,
+			node,
+		});
 	});
 
 	return out;
@@ -244,7 +258,8 @@ const normalize = (entities, ctx) => {
 		for (const arg of args) {
 			if (arg.getKind() !== SyntaxKind.CallExpression) continue;
 			const expr = call(arg, "getExpression");
-			if (!expr || expr.getKind() !== SyntaxKind.PropertyAccessExpression || call(expr, "getName") !== "model") continue;
+			if (!expr || expr.getKind() !== SyntaxKind.PropertyAccessExpression || call(expr, "getName") !== "model")
+				continue;
 			// `types.model({...})` (one arg) or `types.model("Name", {...})` (two).
 			const modelArgs = call(arg, "getArguments") || [];
 			const shape = modelArgs.find((a) => a.getKind() === SyntaxKind.ObjectLiteralExpression);

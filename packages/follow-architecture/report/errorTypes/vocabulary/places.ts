@@ -6,10 +6,15 @@
 // and `pathOf` used to be spelled again here, in a second wording, next to the
 // real ones in `entities/location.js` — the report and the engine then disagreed
 // about where an entity lives. This file only NAMES things now.
-import { homesOf, entitiesAtPath as entitiesDeclaredAt, homeForEntity, boxOfPlace } from "../../../entities/location";
-import type { Arch } from "../../../entities/architecture";
-import type { NodeSummary } from "../../../entities/overview/summaries";
-import type { Places } from "../../../entities/overview/decision";
+import {
+	homesOf,
+	entitiesAtPath as entitiesDeclaredAt,
+	homeForEntity,
+	boxOfPlace,
+} from "@md-code/follow-architecture/entities/location.js";
+import type { Arch } from "@md-code/follow-architecture/entities/architecture.js";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import type { Places } from "@md-code/follow-architecture/entities/overview/decision.js";
 
 const make = ({ nodes, arch }: { nodes: NodeSummary[]; arch: Arch }): Places => {
 	const folderOf = (slug: string | null | undefined): string | null => {
@@ -21,8 +26,8 @@ const make = ({ nodes, arch }: { nodes: NodeSummary[]; arch: Arch }): Places => 
 	// A node slug as the path a human recognises.
 	const pathOf = (slug: string): string => nodes.find((n) => n.slug === slug)?.paths?.[0] ?? slug;
 
-	// EVERY entity that declares a place — the candidate set a destination decision
-	// may choose from ("какие есть").
+	// EVERY entity that declares a place — the set a destination decision chooses
+	// from: everything the tree says could be here.
 	const entities = (): string[] => Object.keys(arch.nodes.entityHomes);
 
 	// Entities whose declared home covers this path, most specific first: what this

@@ -11,7 +11,7 @@
 // counted per ROW. Each kind also carries the lines it is written on, per side,
 // because a count a reader cannot locate is not evidence.
 
-import { STRUCTURAL_KINDS } from "../../../constants";
+import { STRUCTURAL_KINDS } from "@md-code/utils-uniqueness/constants.js";
 
 const sitesOf = (tree, out = new Map()) => {
 	if (!tree) return out;
@@ -68,4 +68,4 @@ const kindsOf = (tree, set = new Set()) => {
 	return set;
 };
 
-export {  build, kindsOf, sitesOf  };
+export { build, kindsOf, sitesOf };

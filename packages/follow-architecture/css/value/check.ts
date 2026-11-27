@@ -20,7 +20,7 @@
 // different from "wrong".
 
 import { createRequire } from "node:module";
-import { firstLine } from "../../utils/text";
+import { firstLine } from "@md-code/follow-architecture/utils/text.js";
 import type { Span } from "./pieces";
 
 // A node's position in the source, when parsed with `positions: true`. The
@@ -139,7 +139,9 @@ const referencesCalcSum = (node: TypeSyntaxNode, seen: Set<TypeSyntaxNode> = new
 	seen.add(node);
 	if (node.type === "Type" && node.name === "calc-sum") return true;
 
-	return [node.term, node.syntax, ...(node.terms ?? [])].some((child) => child !== undefined && referencesCalcSum(child, seen));
+	return [node.term, node.syntax, ...(node.terms ?? [])].some(
+		(child) => child !== undefined && referencesCalcSum(child, seen),
+	);
 };
 
 // The math function names, read once from the grammar's type dictionary.
@@ -215,7 +217,8 @@ const checkValue = (property: string, value: string): Verdict => {
 		const match = cssTree.lexer.matchProperty(property, text);
 		if (!match.error) return { valid: true, problems: [] };
 		const detail = firstLine(match.error.message ?? "");
-		if (/unknown property|not applicable/i.test(detail)) return { valid: null, problems: [{ kind: "unknown", span: wholeValue(text), detail }] };
+		if (/unknown property|not applicable/i.test(detail))
+			return { valid: null, problems: [{ kind: "unknown", span: wholeValue(text), detail }] };
 
 		return { valid: false, problems: [{ kind: "property", span: mismatchSpan(match.error, text), detail }] };
 	} catch (error) {
@@ -226,4 +229,18 @@ const checkValue = (property: string, value: string): Verdict => {
 };
 
 export { cssTree, checkValue };
-export type { CssNode, CssLocation, MatchError, TypeDefinition, TypeSyntaxNode, PropertyResult, ParseOptions, WalkOptions, CssTree, Span, ProblemKind, ValueProblem, Verdict };
+export type {
+	CssNode,
+	CssLocation,
+	MatchError,
+	TypeDefinition,
+	TypeSyntaxNode,
+	PropertyResult,
+	ParseOptions,
+	WalkOptions,
+	CssTree,
+	Span,
+	ProblemKind,
+	ValueProblem,
+	Verdict,
+};

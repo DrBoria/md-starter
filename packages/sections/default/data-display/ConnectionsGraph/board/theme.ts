@@ -66,7 +66,11 @@ export interface EdgeColors {
  * `content` as the edge ink. A kind with no tone (or a theme without that key)
  * falls back to the zone's `dim`. Pure — a new kind is a new `EdgeKind` entry.
  */
-export const edgeColorsOf = (theme: ThemeInterface, edgeKinds: readonly EdgeKind[], chrome: GraphChrome): EdgeColors => {
+export const edgeColorsOf = (
+	theme: ThemeInterface,
+	edgeKinds: readonly EdgeKind[],
+	chrome: GraphChrome,
+): EdgeColors => {
 	const byKey = new Map(edgeKinds.map((k) => [k.key, k] as const));
 	const resolve = (kind: string): string => {
 		const tone = byKey.get(kind)?.tone;

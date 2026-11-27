@@ -29,7 +29,10 @@ const rel = (abs) => path.relative(repoRoot, abs).split(path.sep).join("/");
 // files.
 const buildCatalog = () => {
 	const utils = [];
-	for (const name of fs.readdirSync(canonDir).filter((f) => f.endsWith(".ts")).sort()) {
+	for (const name of fs
+		.readdirSync(canonDir)
+		.filter((f) => f.endsWith(".ts"))
+		.sort()) {
 		const abs = path.join(canonDir, name);
 		for (const d of parseFunctions(abs)) {
 			utils.push({ ...buildCandidate(d, {}), path: rel(abs) });
@@ -124,7 +127,9 @@ describe("ESLint rule (createRule) — the path no CLI test covers", () => {
 		// of the canonical.
 		const messages = runRule("tests/duplicates/nestedAnonDups.ts", baseOptions({ parts: true }));
 
-		const part = messages.find((m) => m.message.includes("repeats") && m.message.includes("`formatMoney`") && m.message.includes("block inside"));
+		const part = messages.find(
+			(m) => m.message.includes("repeats") && m.message.includes("`formatMoney`") && m.message.includes("block inside"),
+		);
 		expect(part).toBeDefined();
 	});
 

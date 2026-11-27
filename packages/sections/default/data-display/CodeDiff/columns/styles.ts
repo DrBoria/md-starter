@@ -35,23 +35,50 @@ export const FoldText = styled.span`
 `;
 
 /** The scrolling viewport: horizontal pan plus a themed thin scrollbar. */
-export const Scroller = styled.div<{ $rubber: boolean; $cap: boolean; $maxHeight: string; $bounded: boolean; $scroll: number; $thumbRadius: number; $thumbBorder: number; $edge: string; $faint: string }>`
-	overflow-x: ${({ $rubber }) => ($rubber ? "hidden" : "auto")};
-	overflow-y: auto;
-	height: ${({ $bounded }) => ($bounded ? "100%" : "auto")};
-	max-height: ${({ $cap, $bounded, $maxHeight }) => ($cap || $bounded ? "100%" : $maxHeight)};
+export const Scroller = styled.div<{
+	$rubber: boolean;
+	$cap: boolean;
+	$maxHeight: string;
+	$bounded: boolean;
+	$scroll: number;
+	$thumbRadius: number;
+	$thumbBorder: number;
+	$edge: string;
+	$faint: string;
+}>`
+	overflow: ${({ $rubber }) => ($rubber ? "hidden" : "auto")} auto;
+	${({ $bounded }) => `height: ${$bounded ? "100%" : "auto"};`}
+	${({ $cap, $bounded, $maxHeight }) => `max-height: ${$cap || $bounded ? "100%" : $maxHeight};`}
 	scrollbar-width: thin;
 	scrollbar-color: ${({ $edge }) => $edge} transparent;
-	&::-webkit-scrollbar { width: ${({ $scroll }) => $scroll}px; height: ${({ $scroll }) => $scroll}px; }
-	&::-webkit-scrollbar-track { background: transparent; }
-	&::-webkit-scrollbar-thumb { background: ${({ $edge }) => $edge}; border-radius: ${({ $thumbRadius }) => $thumbRadius}px; border: ${({ $thumbBorder }) => $thumbBorder}px solid ${({ theme }) => theme.colors.section}; }
-	&::-webkit-scrollbar-thumb:hover { background: ${({ $faint }) => $faint}; }
-	&::-webkit-scrollbar-corner { background: transparent; }
+
+	&::-webkit-scrollbar {
+		width: ${({ $scroll }) => $scroll}px;
+		height: ${({ $scroll }) => $scroll}px;
+	}
+
+	&::-webkit-scrollbar-track {
+		background: transparent;
+	}
+
+	&::-webkit-scrollbar-thumb {
+		background: ${({ $edge }) => $edge};
+		border-radius: ${({ $thumbRadius }) => $thumbRadius}px;
+		border: ${({ $thumbBorder }) => $thumbBorder}px solid ${({ theme }) => theme.colors.section};
+	}
+
+	&::-webkit-scrollbar-thumb:hover {
+		background: ${({ $faint }) => $faint};
+	}
+
+	&::-webkit-scrollbar-corner {
+		background: transparent;
+	}
 `;
 
 /** The scrolled content rail: full width when rubber, else its rows' max width. */
 export const Content = styled.div<{ $rubber: boolean }>`
-	width: ${({ $rubber }) => ($rubber ? "100%" : "max-content")};
+	${({ $rubber }) => `width: ${$rubber ? "100%" : "max-content"};`}
 	min-width: 100%;
 `;
 

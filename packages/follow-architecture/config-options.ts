@@ -22,6 +22,16 @@ type RuleOptions = Partial<RawArch> & {
 	ignoreDirs?: string[];
 	ignores?: string[];
 	exportPath?: string | false;
+	// Where the shared repo index lives for this rule, or `false` to run without
+	// one. Same values as `--index` on the command line: a path (absolute or
+	// repo-relative) or an off switch. Absent = the shared default.
+	indexPath?: string | false;
+	// Who answers `references`: the type checker (default, exact) or the occurrence
+	// index (cheap, approximate). The same choice as `--usage` on the command line.
+	usage?: "checker" | "index";
+	// Whether a cold index may start the one background warm of this workspace.
+	// `false` is the documented way out for a machine that must not spawn anything.
+	warmIndex?: boolean;
 };
 
 // The schema ESLint validates the options against. `exportPath` is the one
@@ -44,7 +54,23 @@ const RULE_SCHEMA = [
 					ignores: { type: "array" },
 					exportPath: {
 						anyOf: [{ type: "string" }, { type: "boolean" }],
-						description: "Where the HTML overview is written, relative to the repo root. Default `reports/architecture-overview.html`. `false` turns it off.",
+						description:
+							"Where the HTML overview is written, relative to the repo root. Default `reports/architecture-overview.html`. `false` turns it off.",
+					},
+					indexPath: {
+						anyOf: [{ type: "string" }, { type: "boolean" }],
+						description:
+							"Where the shared repo index lives, relative to the repo root. Default `.turbo/md-code/file-index.jsonl`. `false` turns the index off.",
+					},
+					usage: {
+						enum: ["checker", "index"],
+						description:
+							"Who answers `references`: `checker` (default) asks the type checker on a project over the whole repository — exact; `index` counts identifier occurrences in the repo's text — faster and smaller, and wrong where two modules share a name.",
+					},
+					warmIndex: {
+						type: "boolean",
+						description:
+							"Whether a cold index may start the one background warm of this workspace (`pnpm index:warm`). Default `true`; `false` never spawns a run.",
 					},
 				},
 				additionalProperties: false,
@@ -54,7 +80,8 @@ const RULE_SCHEMA = [
 ];
 
 // The option as written: a bare string is a config path.
-const optionsOf = (raw: string | RuleOptions | undefined): RuleOptions => (typeof raw === "string" ? { config: raw } : (raw ?? {}));
+const optionsOf = (raw: string | RuleOptions | undefined): RuleOptions =>
+	typeof raw === "string" ? { config: raw } : (raw ?? {});
 
 export { RULE_SCHEMA, optionsOf };
 export type { RuleOptions };

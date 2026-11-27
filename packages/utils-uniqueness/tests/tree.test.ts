@@ -8,7 +8,8 @@ const require = createRequire(import.meta.url);
 const { whenReady, parseFunctions } = require("../dist/playgrounds/typescript.js");
 const { buildAst, multisetJaccard, sequenceSimilarity } = require("../dist/normalize/ast.js");
 
-const countNodes = (n: any): number => (n ? 1 + (n.children || []).reduce((s: number, c: any) => s + countNodes(c), 0) : 0);
+const countNodes = (n: any): number =>
+	n ? 1 + (n.children || []).reduce((s: number, c: any) => s + countNodes(c), 0) : 0;
 
 // Write a temp TS file and parse a named function's body tree.
 const parseBody = async (fnName: string, source: string) => {
@@ -24,10 +25,7 @@ const parseBody = async (fnName: string, source: string) => {
 describe("toPlainTree — call receiver chain is preserved", () => {
 	it("a chained method call is deeper than a bare 2-node tree", async () => {
 		await whenReady({});
-		const tree = await parseBody(
-			"f",
-			`export const f = (s: string): string => s.split("-").map((w) => w).join(" ");`,
-		);
+		const tree = await parseBody("f", `export const f = (s: string): string => s.split("-").map((w) => w).join(" ");`);
 
 		// The receiver chain (s.split(...).map(...)) must be captured, so the
 		// tree is far more than call -> lit.
@@ -62,7 +60,10 @@ describe("toPlainTree — literal VALUES are part of the body fingerprint", () =
 	it("two guards differing only in a string constant are NOT identical", async () => {
 		await whenReady({});
 		const a = await parseBody("a", `export const a = (r: { status: string }): boolean => r.status === "active";`);
-		const b = await parseBody("b", `export const b = (r: { status: string }): boolean => r.status === "entered-in-error";`);
+		const b = await parseBody(
+			"b",
+			`export const b = (r: { status: string }): boolean => r.status === "entered-in-error";`,
+		);
 
 		const { score } = multisetJaccard(buildAst({ bodyTree: a }).subtreeHashes, buildAst({ bodyTree: b }).subtreeHashes);
 		expect(score).toBeLessThan(1);
@@ -91,8 +92,14 @@ describe("toPlainTree — literal VALUES are part of the body fingerprint", () =
 		// RXNORM_SYSTEM vs SNOMED_SYSTEM are identifiers -> positionally renamed
 		// to `v` -> equal. This is the legitimate "same logic, different name"
 		// twin (real-run cluster 13: atc/rx/sct coding builders).
-		const a = await parseBody("a", `export const a = (code: string, display: string) => ({ system: RXNORM_SYSTEM, code, display });`);
-		const b = await parseBody("b", `export const b = (code: string, display: string) => ({ system: SNOMED_SYSTEM, code, display });`);
+		const a = await parseBody(
+			"a",
+			`export const a = (code: string, display: string) => ({ system: RXNORM_SYSTEM, code, display });`,
+		);
+		const b = await parseBody(
+			"b",
+			`export const b = (code: string, display: string) => ({ system: SNOMED_SYSTEM, code, display });`,
+		);
 
 		const { score } = multisetJaccard(buildAst({ bodyTree: a }).subtreeHashes, buildAst({ bodyTree: b }).subtreeHashes);
 		expect(score).toBe(1);
@@ -113,9 +120,12 @@ describe("toPlainTree — literal VALUES are part of the body fingerprint", () =
 	it("a multi-line template (file stub) differs from a short URL template", async () => {
 		await whenReady({});
 		const a = await parseBody("a", `export const a = (patientId: string) => \`/patients/\${patientId}?module=notes\`;`);
-		const b = await parseBody("b", `export const b = (name: string, patientId: string) => \`// core/ehr/_db/migrations/\${name}.ts
+		const b = await parseBody(
+			"b",
+			`export const b = (name: string, patientId: string) => \`// core/ehr/_db/migrations/\${name}.ts
 export const migration = { name, up: async () => { }, down: async () => { } };
-\`;`);
+\`;`,
+		);
 
 		// Both are template[ident] in SHAPE, but the stub's static text
 		// (the whole file body) must now be a lit child, so the trees are no
@@ -279,7 +289,10 @@ export const panelB = ({ title }: { title: string }) => (
 		const b = parsed.find((p) => p.name === "panelB");
 		if (!a || !b) throw new Error("panelA/panelB not found");
 
-		const { score } = multisetJaccard(buildAst({ bodyTree: a.bodyTree }).subtreeHashes, buildAst({ bodyTree: b.bodyTree }).subtreeHashes);
+		const { score } = multisetJaccard(
+			buildAst({ bodyTree: a.bodyTree }).subtreeHashes,
+			buildAst({ bodyTree: b.bodyTree }).subtreeHashes,
+		);
 		expect(score).toBeLessThan(1);
 	});
 });

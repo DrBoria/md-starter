@@ -21,9 +21,9 @@
 
 import { kindOf, severityBadge } from "./vocabulary/labels";
 import { render, kindOfCode } from "./codes";
-import { CODE, KIND, SIDE, TIER, severityOf } from "../../constants";
-import { explain } from "../../decision-maker";
-import * as asks from "../asks";
+import { CODE, KIND, SIDE, TIER, severityOf } from "@md-code/utils-uniqueness/constants.js";
+import { explain } from "@md-code/utils-uniqueness/decision-maker.js";
+import * as asks from "@md-code/utils-uniqueness/report/asks.js";
 
 const place = (item) => ({
 	name: item?.name ?? null,
@@ -39,7 +39,19 @@ const place = (item) => ({
 const conf = (value) => (Number.isFinite(value) ? value.toFixed(2) : "n/a");
 const pct = (value) => (Number.isFinite(value) ? `${Math.round(value * 100)}%` : "n/a");
 
-const finding = ({ id, code, params, left, right = null, fix, decision = null, evidence = {}, dropped = null, members = null, suffix = "" }) => {
+const finding = ({
+	id,
+	code,
+	params,
+	left,
+	right = null,
+	fix,
+	decision = null,
+	evidence = {},
+	dropped = null,
+	members = null,
+	suffix = "",
+}) => {
 	const kind = kindOfCode(code) ?? KIND.Similar;
 	const meta = kindOf(kind);
 	// KIND names WHAT the finding is; SEVERITY (a separate axis) is the small
@@ -136,8 +148,22 @@ const partFinding = (row, index, { inLayer }) => {
 			right: `\`${best.util}\` from \`${best.path}\``,
 			confidence: `${conf(best.confidence)} (${pct(best.confidence)})`,
 		},
-		left: { name: `${row.owner} › <${row.tag}>`, path: row.path, line: row.line, endLine: row.endLine, column: row.column ?? null, side: inLayer ? SIDE.Utils : SIDE.App },
-		right: { name: best.util, path: best.path, line: null, endLine: null, column: best.column ?? null, side: SIDE.Utils },
+		left: {
+			name: `${row.owner} › <${row.tag}>`,
+			path: row.path,
+			line: row.line,
+			endLine: row.endLine,
+			column: row.column ?? null,
+			side: inLayer ? SIDE.Utils : SIDE.App,
+		},
+		right: {
+			name: best.util,
+			path: best.path,
+			line: null,
+			endLine: null,
+			column: best.column ?? null,
+			side: SIDE.Utils,
+		},
 		fix: asks.useCanonical({ name: best.util, path: best.path }),
 		evidence: { suggestions: row.suggestions, alternatives },
 	});
@@ -157,9 +183,21 @@ const missingFinding = (cluster, index) => {
 			confidence: `${conf(weakest)}–${conf(strongest)}`,
 		},
 		left: null,
-		right: { name: cluster.canon.name, path: cluster.canon.path, line: null, endLine: null, column: cluster.canon.column ?? null, side: SIDE.Utils },
+		right: {
+			name: cluster.canon.name,
+			path: cluster.canon.path,
+			line: null,
+			endLine: null,
+			column: cluster.canon.column ?? null,
+			side: SIDE.Utils,
+		},
 		fix: asks.moveToUtils(cluster.name, []),
-		members: cluster.matches.map((m) => ({ ...place(m.app), side: SIDE.App, confidence: m.decision.confidence, reason: m.decision.reason })),
+		members: cluster.matches.map((m) => ({
+			...place(m.app),
+			side: SIDE.App,
+			confidence: m.decision.confidence,
+			reason: m.decision.reason,
+		})),
 	});
 };
 
@@ -213,4 +251,15 @@ const describeComp = (comp) => {
 	return out;
 };
 
-export {  describeComp, pairFinding, partFinding, missingFinding, clusterFinding, trashFinding, droppedFinding, place, conf, pct  };
+export {
+	describeComp,
+	pairFinding,
+	partFinding,
+	missingFinding,
+	clusterFinding,
+	trashFinding,
+	droppedFinding,
+	place,
+	conf,
+	pct,
+};

@@ -14,7 +14,7 @@ const { compareObjects } = require("../dist/normalize/object.js");
 const { INTERCHANGEABLE_KINDS } = require("../dist/constants.js");
 const { parseFunctions, parseParts, setTsConfig, whenReady } = require("../dist/playgrounds/typescript.js");
 const { buildCandidate, buildPartCandidate } = require("../dist/normalize/candidate.js");
-const { matchSignals } = require("../dist/matcher/index.js");
+const { matchSignalsReference } = require("../dist/matcher/index.js");
 const { decide } = require("../dist/decision-maker.js");
 
 // ── THE WEIGHTED-COVERAGE MODEL ─────────────────────────────────────────────
@@ -26,7 +26,8 @@ const asCandidate = (tree: any) => ({ tree, sideEffects: [], nodes: 20 });
 const treeOf = (children: any[]) => ({ kind: "block", label: "block", start: 0, children });
 // PLAIN declarations: one form (`var-decl` with no distinguishing label), the cheap
 // fact the calibration is about. Identical adjacent ones decay (diversity > quantity).
-const decls = (from: number, count: number) => Array.from({ length: count }, (_, at) => node("var-decl", "", from + at));
+const decls = (from: number, count: number) =>
+	Array.from({ length: count }, (_, at) => node("var-decl", "", from + at));
 
 describe("coverageScore — the raw weighted ratio", () => {
 	it("(c) 4 matched of 4 equal-weight facts → 1.0", () => {
@@ -133,7 +134,10 @@ describe("control flow — weighted coverage", () => {
 	});
 
 	it("an identical non-empty run is fully covered", () => {
-		const mk = (keys: string[]) => ({ controlFlow: { sequence: keys, sequenceSites: keys.map((kind, at) => ({ path: "root", kind, line: at + 1 })) } }) as any;
+		const mk = (keys: string[]) =>
+			({
+				controlFlow: { sequence: keys, sequenceSites: keys.map((kind, at) => ({ path: "root", kind, line: at + 1 })) },
+			}) as any;
 		const a = mk(["call", "return"]);
 		expect(matchControlFlow(a, a).score).toBeCloseTo(1, 6);
 	});
@@ -161,8 +165,12 @@ describe("control flow — nested callback steps enter the parent sequence", () 
 		setTsConfig(null);
 		await whenReady({});
 		const root = path.resolve(__dirname, "..");
-		const app = parseFunctions(path.join(root, "tests/duplicates/u09.ts")).find((entry: any) => entry.name === "fetchUserById");
-		const canon = parseFunctions(path.join(root, "tests/NOT_duplicates/u09.ts")).find((entry: any) => entry.name === "loadUser");
+		const app = parseFunctions(path.join(root, "tests/duplicates/u09.ts")).find(
+			(entry: any) => entry.name === "fetchUserById",
+		);
+		const canon = parseFunctions(path.join(root, "tests/NOT_duplicates/u09.ts")).find(
+			(entry: any) => entry.name === "loadUser",
+		);
 		expect(app).toBeTruthy();
 		expect(canon).toBeTruthy();
 		const appCandidate = buildCandidate(app, {});
@@ -212,13 +220,17 @@ describe("end-to-end — notice vs mergeDeep stays below the similar floor", () 
 	it("scores below 0.65 and is not tiered", async () => {
 		await whenReady({});
 		setTsConfig("/home/legion/Documents/fun/md-starter/packages/follow-architecture/tsconfig.json");
-		const notice = parseFunctions("/home/legion/Documents/fun/md-starter/packages/utils-uniqueness/report/notices.ts").find((entry: any) => entry.name === "notice");
-		const reducer = parseFunctions("/home/legion/Documents/fun/md-starter/packages/utils/mapping/mergeDeep.ts").find((entry: any) => entry.name === "mergeDeep#anon@18");
+		const notice = parseFunctions(
+			"/home/legion/Documents/fun/md-starter/packages/utils-uniqueness/report/notices.ts",
+		).find((entry: any) => entry.name === "notice");
+		const reducer = parseFunctions("/home/legion/Documents/fun/md-starter/packages/utils/mapping/mergeDeep.ts").find(
+			(entry: any) => entry.name === "mergeDeep#anon@18",
+		);
 		expect(notice).toBeTruthy();
 		expect(reducer).toBeTruthy();
 		const app = buildCandidate(notice, {});
 		const canon = buildCandidate(reducer, {});
-		const signals = matchSignals(app, canon, {});
+		const signals = matchSignalsReference(app, canon, {});
 		const decision = decide(app, canon, { signals });
 		expect(decision.confidence).toBeLessThan(0.5);
 		expect(decision.tier).toBeNull();
@@ -262,10 +274,13 @@ export const aggregateRows = (rows: number[][]) => {
 		);
 
 		const parsed = parseFunctions(file);
-		const canon = buildCandidate(parsed.find((entry: any) => entry.name === "sumValues"), {});
+		const canon = buildCandidate(
+			parsed.find((entry: any) => entry.name === "sumValues"),
+			{},
+		);
 		const parts = parseParts(file).map((part: any) => buildPartCandidate(part, {}));
 		const scored = parts.map((part: any) => {
-			const signals = matchSignals(part, canon, {});
+			const signals = matchSignalsReference(part, canon, {});
 			return { part, decision: decide(part, canon, { signals }) };
 		});
 		const best = scored.sort((a: any, b: any) => b.decision.confidence - a.decision.confidence)[0];

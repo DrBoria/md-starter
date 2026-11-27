@@ -11,9 +11,9 @@
 //   • the BUILT model (`Arch`, `ArchNode`, `ArchVariant`, `ArchChild`, …) — what
 //     the tree, the entities and the rules actually hand to the engine.
 
-import type { FieldValue } from "../utils/field";
+import type { FieldValue } from "@md-code/follow-architecture/utils/field.js";
 import type { DepthCache } from "./ast/depth";
-import type { SimilarCache } from "../nodes/similar";
+import type { SimilarCache } from "@md-code/follow-architecture/nodes/similar.js";
 
 // A filter/query in the shared filter language. Structurally it is plain data —
 // objects of operators, lists of filters, scalars — so the fact value model is
@@ -113,7 +113,9 @@ type ArchClaim = { index: number; value: string };
 type ArchVariant = {
 	path: string;
 	re: RegExp;
-	names: string[];
+	// Handed out by `patternBody`, which memoises the arrays: one caller must not
+	// edit another's captures.
+	names: readonly string[];
 	literalLen: number;
 	isFile: boolean;
 	claims?: ArchClaim[];
@@ -124,7 +126,7 @@ type ArchChild = {
 	nodeSlug: string | null;
 	name: string | null;
 	re: RegExp;
-	captures: string[];
+	captures: readonly string[];
 	folder: boolean;
 	required: boolean;
 	forbidden: boolean;
@@ -148,7 +150,7 @@ type ArchNode = {
 	path: string;
 	re: RegExp;
 	prefixRe: RegExp;
-	prefixNames: string[];
+	prefixNames: readonly string[];
 	literalLen: number;
 	isFile: boolean;
 };

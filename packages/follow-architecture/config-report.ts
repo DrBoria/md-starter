@@ -12,7 +12,9 @@
 // the readable one with the tree, the graph and every finding.
 
 import * as path from "node:path";
+import * as fs from "node:fs";
 import { notice } from "./report/notices";
+import { wholeRepoProject } from "./scan-run";
 import { reasonOf } from "./utils/reason";
 import { fieldOf } from "./utils/field";
 import { collectOverviewData as collectRaw, writeOverview as writeRaw } from "./report/user-report";
@@ -37,7 +39,9 @@ type ReportBucket = {
 	timer: ReturnType<typeof setTimeout> | null;
 	dirty: boolean;
 	arch: Arch;
-	project: Project;
+	// Opened when the overview is actually built: a lint run that writes no report
+	// never parses the repo, and the overview is the only reader here.
+	project: () => Project;
 	repoFiles: string[];
 	architecturePath: string | null;
 };
@@ -59,9 +63,14 @@ const writeBucket = (bucket: ReportBucket): void => {
 		repoFiles: bucket.repoFiles,
 		repoRoot: bucket.repoRoot,
 		architecturePath: bucket.architecturePath,
-		project: bucket.project,
+		project: bucket.project(),
 	});
-	writeOverview(data, bucket.outPath);
+	// Written to a temp file in the same folder and renamed into place: a reader
+	// opening the page mid-write, or a second run replacing it, never sees half a
+	// document.
+	const temp = `${bucket.outPath}.tmp`;
+	writeOverview(data, temp);
+	fs.renameSync(temp, bucket.outPath);
 	bucket.dirty = false;
 };
 
@@ -93,8 +102,23 @@ const installExitHook = (): void => {
 };
 
 // A new bucket for one (repoRoot, outPath) pair, remembered for the next lint.
-const newBucket = (repoRoot: string, outPath: string, state: RuleState, architecturePath: string | null): ReportBucket => {
-	const bucket: ReportBucket = { repoRoot, outPath, files: new Map(), timer: null, dirty: false, arch: state.arch, project: state.project, repoFiles: state.repoFiles, architecturePath };
+const newBucket = (
+	repoRoot: string,
+	outPath: string,
+	state: RuleState,
+	architecturePath: string | null,
+): ReportBucket => {
+	const bucket: ReportBucket = {
+		repoRoot,
+		outPath,
+		files: new Map(),
+		timer: null,
+		dirty: false,
+		arch: state.arch,
+		project: wholeRepoProject,
+		repoFiles: state.repoFiles,
+		architecturePath,
+	};
 	reportBuckets.set(`${repoRoot}\u0000${outPath}`, bucket);
 	installExitHook();
 	return bucket;
@@ -112,7 +136,8 @@ const reportFor = (repoRoot: string, out: string, state: RuleState, architecture
 // of that file, so a long-lived ESLint server (the editor) never accumulates
 // findings for code that has already been fixed. The identity is read through
 // the plain-data field reader — a finding is an opaque bag.
-const identityOf = (f: Finding): string => `${fieldOf(f, "pos.line")}\u0000${fieldOf(f, "pos.column")}\u0000${fieldOf(f, "message")}`;
+const identityOf = (f: Finding): string =>
+	`${fieldOf(f, "pos.line")}\u0000${fieldOf(f, "pos.column")}\u0000${fieldOf(f, "message")}`;
 
 const recordFindings = (bucket: ReportBucket, file: string, findings: readonly Finding[]): void => {
 	const perFile = new Map<string, Finding>();

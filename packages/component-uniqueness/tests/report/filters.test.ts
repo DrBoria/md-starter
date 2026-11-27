@@ -62,7 +62,12 @@ describe("passesFilters: signal floors", () => {
 
 	it("every raised floor must be met, not just one", () => {
 		const finding: FilterableFinding = {
-			decision: { signals: [{ key: FIRST, score: 0.9 }, { key: SIGNALS[1].key, score: 0.1 }] },
+			decision: {
+				signals: [
+					{ key: FIRST, score: 0.9 },
+					{ key: SIGNALS[1].key, score: 0.1 },
+				],
+			},
 		};
 		expect(passesFilters(finding, { ...noFilters, floors: { [FIRST]: 0.5, [SIGNALS[1].key]: 0.5 } })).toBe(false);
 	});

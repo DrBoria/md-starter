@@ -10,7 +10,12 @@ interface MuiButtonProps {
 
 const MuiButton = ({ children, onClick, variant = "primary", disabled }: MuiButtonProps) => {
 	return (
-		<MuiButtonBase variant={variant === "primary" ? "contained" : "outlined"} color={variant === "primary" ? "primary" : "default"} onClick={onClick} disabled={disabled}>
+		<MuiButtonBase
+			variant={variant === "primary" ? "contained" : "outlined"}
+			color={variant === "primary" ? "primary" : "default"}
+			onClick={onClick}
+			disabled={disabled}
+		>
 			{children}
 		</MuiButtonBase>
 	);

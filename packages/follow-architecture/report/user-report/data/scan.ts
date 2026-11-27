@@ -6,8 +6,8 @@
 // once no matter how many entities/examples point at it.
 
 import * as fs from "node:fs";
-import { readOrFallback } from "../../../utils/try-read";
-import type { Snippet } from "../../../entities/overview/summaries";
+import { readOrFallback } from "@md-code/follow-architecture/utils/try-read.js";
+import type { Snippet } from "@md-code/follow-architecture/entities/overview/summaries.js";
 
 const textCache = new Map<string, string>();
 
@@ -24,7 +24,11 @@ const readText = (abs: string): string => {
 
 // A code window starting at `line` (1-based). `max` caps the height so a huge
 // function does not blow up the payload; `before` adds leading context.
-const snippet = (abs: string, line: number | null | undefined, opts: { before?: number; max?: number } = {}): Snippet | null => {
+const snippet = (
+	abs: string,
+	line: number | null | undefined,
+	opts: { before?: number; max?: number } = {},
+): Snippet | null => {
 	const { before = 0, max = 14 } = opts;
 	return readOrFallback(
 		abs,

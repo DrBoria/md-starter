@@ -8,7 +8,15 @@
 //   • `./file-facts`  — fact collection: the whole file's imports/exports/reads.
 
 export { createTsProject, loadSourceFile } from "./project";
-export { importNameModules, declaredFileOfNode, declaredFileOf, declaredFileOfType, declaredFileOfExpr, repoRelative, inRepo } from "./resolve";
-export { collectFileFacts } from "./file-facts";
+export {
+	importNameModules,
+	declaredFileOfNode,
+	declaredFileOf,
+	declaredFileOfType,
+	declaredFileOfExpr,
+	repoRelative,
+	inRepo,
+} from "./resolve";
+export { collectFileFacts, releaseFileFacts } from "./file-facts";
 export type { DeclInfo } from "./resolve";
 export type { AliasMap } from "./project";

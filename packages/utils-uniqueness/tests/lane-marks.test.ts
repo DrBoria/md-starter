@@ -28,7 +28,10 @@ const threeReturnMarks = [
 ];
 
 const covering = (anchors, column, line, char) =>
-	anchors.find((anchor) => anchor.column === column && String(anchor.line) === String(line) && anchor.from <= char && char < anchor.to);
+	anchors.find(
+		(anchor) =>
+			anchor.column === column && String(anchor.line) === String(line) && anchor.from <= char && char < anchor.to,
+	);
 
 describe("segmentMarksOf — each segment ribbon carries ONLY its own row's ranges", () => {
 	const perSegment = segmentMarksOf(threeReturnMarks, threeReturnSegments);

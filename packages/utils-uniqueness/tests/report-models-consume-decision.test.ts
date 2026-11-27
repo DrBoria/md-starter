@@ -23,7 +23,8 @@ const pluginDir = path.resolve(__dirname, "..");
 describe("utils report numbers are the decision's own", () => {
 	it("explain() echoes every signal score straight from the decision", () => {
 		const signals: Record<string, { score: number; evidence: unknown }> = {};
-		for (const signal of SIGNALS) signals[signal.key] = { score: 0.1 + SIGNALS.indexOf(signal) / 10, evidence: { marker: signal.key } };
+		for (const signal of SIGNALS)
+			signals[signal.key] = { score: 0.1 + SIGNALS.indexOf(signal) / 10, evidence: { marker: signal.key } };
 		const decision = {
 			confidence: 0.55,
 			tier: "warn",

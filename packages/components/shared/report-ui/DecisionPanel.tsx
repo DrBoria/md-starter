@@ -2,16 +2,7 @@ import React from "react";
 
 import { Badge } from "./ui";
 import { Panel, PanelHead, Subtle, Title } from "./ui.styles";
-import {
-	Bar,
-	Chip,
-	ChipRow,
-	Fill,
-	FixMark,
-	Track,
-	Why,
-	WhyLine,
-} from "./DecisionPanel.styles";
+import { Bar, Chip, ChipRow, Fill, FixMark, Track, Why, WhyLine } from "./DecisionPanel.styles";
 
 // The decision-maker's answer, drawn.
 //
@@ -27,12 +18,10 @@ import {
 // carries no dependency on a report's `utils/format`.
 
 /** Format a 0..1 confidence to two decimals (`—` when not finite). */
-const conf = (value: number): string =>
-	Number.isFinite(value) ? value.toFixed(2) : "—";
+const conf = (value: number): string => (Number.isFinite(value) ? value.toFixed(2) : "—");
 
 /** Format a 0..1 share as a whole percent (`—` when not finite). */
-const pct = (value: number): string =>
-	Number.isFinite(value) ? `${Math.round(value * 100)}%` : "—";
+const pct = (value: number): string => (Number.isFinite(value) ? `${Math.round(value * 100)}%` : "—");
 
 /** One piece of raw evidence shown as a chip under a signal row. */
 export interface SignalEvidence {
@@ -102,12 +91,7 @@ export interface DecisionPanelProps {
 }
 
 /** The verdict panel: every signal's score/weight/share, its evidence and why. */
-export const DecisionPanel = ({
-	decision,
-	fix,
-	title = "Why this verdict",
-	accent,
-}: DecisionPanelProps) => {
+export const DecisionPanel = ({ decision, fix, title = "Why this verdict", accent }: DecisionPanelProps) => {
 	if (!decision) return null;
 
 	return (
@@ -118,26 +102,18 @@ export const DecisionPanel = ({
 					confidence {conf(decision.confidence)} ({pct(decision.confidence)})
 				</Badge>
 				<Subtle>
-					duplicate ≥ {conf(decision.thresholds.duplicate)} · similar ≥{" "}
-					{conf(decision.thresholds.similar)}
+					duplicate ≥ {conf(decision.thresholds.duplicate)} · similar ≥ {conf(decision.thresholds.similar)}
 				</Subtle>
 			</PanelHead>
 			{(decision.signals ?? []).map((signal) => (
 				<div key={signal.key}>
 					<Bar title={signal.what}>
-						<span style={{ color: signal.color, fontWeight: 600 }}>
-							{signal.label}
-						</span>
+						<span style={{ color: signal.color, fontWeight: 600 }}>{signal.label}</span>
 						<Track>
-							<Fill
-								$score={signal.score}
-								$color={signal.color}
-								$applied={signal.applied}
-							/>
+							<Fill $score={signal.score} $color={signal.color} $applied={signal.applied} />
 						</Track>
 						<Subtle>
-							{conf(signal.score)} · w {pct(signal.weight)} ·{" "}
-							{pct(signal.contribution)}
+							{conf(signal.score)} · w {pct(signal.weight)} · {pct(signal.contribution)}
 						</Subtle>
 					</Bar>
 					{signal.evidence?.length ? (

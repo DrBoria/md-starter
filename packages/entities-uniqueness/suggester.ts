@@ -16,7 +16,8 @@ const sharedMethodNames = (members) => {
 	const sets = members.map((m) => new Set((m.methods || []).map((x) => x.name)));
 	if (sets.length === 0) return [];
 	const common = [...sets[0]];
-	for (const set of sets.slice(1)) for (let i = common.length - 1; i >= 0; i -= 1) if (!set.has(common[i])) common.splice(i, 1);
+	for (const set of sets.slice(1))
+		for (let i = common.length - 1; i >= 0; i -= 1) if (!set.has(common[i])) common.splice(i, 1);
 
 	return common;
 };
@@ -25,7 +26,8 @@ const sharedPropertyNames = (members) => {
 	const sets = members.map((m) => new Set((m.properties || []).map((x) => x.name)));
 	if (sets.length === 0) return [];
 	const common = [...sets[0]];
-	for (const set of sets.slice(1)) for (let i = common.length - 1; i >= 0; i -= 1) if (!set.has(common[i])) common.splice(i, 1);
+	for (const set of sets.slice(1))
+		for (let i = common.length - 1; i >= 0; i -= 1) if (!set.has(common[i])) common.splice(i, 1);
 
 	return common;
 };
@@ -68,7 +70,11 @@ const suggest = (clusters, opts: any = {}) => {
 			continue;
 		}
 
-		if (members.length >= T.propertyOverlapMinEntities && properties.length >= T.propertyOverlapMinFields && methods.length === 0) {
+		if (
+			members.length >= T.propertyOverlapMinEntities &&
+			properties.length >= T.propertyOverlapMinFields &&
+			methods.length === 0
+		) {
 			emit({
 				type: "shared-type",
 				entities: members.map((m) => m.name),
@@ -97,4 +103,4 @@ const suggest = (clusters, opts: any = {}) => {
 	return out;
 };
 
-export {  suggest  };
+export { suggest };

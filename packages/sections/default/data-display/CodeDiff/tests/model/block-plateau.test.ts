@@ -38,7 +38,8 @@ const columns: RibbonColumnBox[] = [
 	{ id: "1", box: { top: 0, bottom: 1000, left: CORRIDOR_RIGHT, right: 300 } },
 ];
 
-const columnBoxOf = (column: string): Box => columns.find((entry) => entry.id === column)?.box ?? { top: 0, bottom: 0, left: 0, right: 0 };
+const columnBoxOf = (column: string): Box =>
+	columns.find((entry) => entry.id === column)?.box ?? { top: 0, bottom: 0, left: 0, right: 0 };
 
 /** Row `n` (1-based) sits at `(n − 1) * ROW`; every column spans its own box. */
 const rowBox = (row: number, column: string): Box => {
@@ -63,7 +64,15 @@ const unit = (i: number): Ribbon => ({
 });
 
 const measure = (ribbon: Ribbon, shift: number, thickness?: number, plateau?: number) =>
-	measureRibbon({ ribbon, columns, lookup, rowHeight: ROW, shift, ...(thickness === undefined ? {} : { thickness }), ...(plateau === undefined ? {} : { plateau }) });
+	measureRibbon({
+		ribbon,
+		columns,
+		lookup,
+		rowHeight: ROW,
+		shift,
+		...(thickness === undefined ? {} : { thickness }),
+		...(plateau === undefined ? {} : { plateau }),
+	});
 
 const ribbons = Array.from({ length: UNITS }, (_, i) => unit(i));
 const natural = ribbons.map((ribbon) => ({ ribbon, shape: measure(ribbon, 0)! }));
@@ -71,7 +80,10 @@ const placed = positionRibbons(natural, measure, ROW, undefined, () => []);
 
 type Point = { x: number; y: number };
 
-const lerp = (from: Point, to: Point, t: number): Point => ({ x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t });
+const lerp = (from: Point, to: Point, t: number): Point => ({
+	x: from.x + (to.x - from.x) * t,
+	y: from.y + (to.y - from.y) * t,
+});
 
 const cubicAt = (from: Point, c1: Point, c2: Point, to: Point, t: number): Point => {
 	const u = 1 - t;
@@ -82,7 +94,8 @@ const cubicAt = (from: Point, c1: Point, c2: Point, to: Point, t: number): Point
 	return { x: a * from.x + b * c1.x + c * c2.x + d * to.x, y: a * from.y + b * c1.y + c * c2.y + d * to.y };
 };
 
-const sampled = (pointAt: (t: number) => Point): Point[] => Array.from({ length: STEPS_PER_SEGMENT }, (_, i) => pointAt((i + 1) / STEPS_PER_SEGMENT));
+const sampled = (pointAt: (t: number) => Point): Point[] =>
+	Array.from({ length: STEPS_PER_SEGMENT }, (_, i) => pointAt((i + 1) / STEPS_PER_SEGMENT));
 
 /** Every point ALONG a path (lines and cubics sampled, not just vertices). */
 const sampledPoints = (path: string): Point[] => {

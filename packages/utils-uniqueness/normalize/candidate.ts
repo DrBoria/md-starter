@@ -35,7 +35,10 @@ const candidateKey = (item) => `${item?.path ?? ""}#${item?.name ?? ""}@${item?.
 // this file and name.
 const candidateNameKey = (item) => `${item?.path ?? ""}#${item?.name ?? ""}`;
 
-const flatType = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
+const flatType = (value) =>
+	String(value ?? "")
+		.replace(/\s+/g, " ")
+		.trim();
 
 // Build the two maps every lookup needs in one pass: the unique key, and the
 // path#name bucket the column-less fallback scans.
@@ -124,4 +127,4 @@ const buildCandidate = (descriptor, config) => {
 // a partial duplicate — the matchers restrict the canonical side to the part.
 const buildPartCandidate = (part, config) => buildCandidate({ ...part, partial: true }, config);
 
-export {  buildCandidate, buildPartCandidate, candidateKey, candidateNameKey, candidateIndex, lookupCandidate  };
+export { buildCandidate, buildPartCandidate, candidateKey, candidateNameKey, candidateIndex, lookupCandidate };

@@ -22,8 +22,30 @@ const hunk = (id: string): Ribbon => ({
 const MergeController = ({ onApply }: { onApply: (hunk: string, side: "left" | "right") => void }) => {
 	const [result, setResult] = useState("base");
 	const actions: BoardAction[] = [
-		{ id: "apply-left", label: "Apply left", entity: "ribbon", placement: "connector", onClick: (p) => { if (p.ribbon) { onApply(p.ribbon.id, "left"); setResult("left-value"); } } },
-		{ id: "apply-right", label: "Apply right", entity: "ribbon", placement: "connector", onClick: (p) => { if (p.ribbon) { onApply(p.ribbon.id, "right"); setResult("right-value"); } } },
+		{
+			id: "apply-left",
+			label: "Apply left",
+			entity: "ribbon",
+			placement: "connector",
+			onClick: (p) => {
+				if (p.ribbon) {
+					onApply(p.ribbon.id, "left");
+					setResult("left-value");
+				}
+			},
+		},
+		{
+			id: "apply-right",
+			label: "Apply right",
+			entity: "ribbon",
+			placement: "connector",
+			onClick: (p) => {
+				if (p.ribbon) {
+					onApply(p.ribbon.id, "right");
+					setResult("right-value");
+				}
+			},
+		},
 	];
 	return renderBoard({
 		columns: [codeColumn("left", ["left-value"]), codeColumn("result", [result]), codeColumn("right", ["right-value"])],

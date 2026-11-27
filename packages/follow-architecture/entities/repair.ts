@@ -20,7 +20,18 @@
 // The repair codes the report knows. A producer may state its own (`rewrite`,
 // `merge`, `split`, `delete`, `declare`, `create`, `rules`); the picture maps
 // each to a word, so the list here is the COMMON core, not a closed vocabulary.
-type RepairCode = "move" | "remove" | "entity" | "add" | "split" | "rewrite" | "merge" | "delete" | "declare" | "create" | "rules";
+type RepairCode =
+	| "move"
+	| "remove"
+	| "entity"
+	| "add"
+	| "split"
+	| "rewrite"
+	| "merge"
+	| "delete"
+	| "declare"
+	| "create"
+	| "rules";
 
 type Repair = {
 	code: RepairCode | string;
@@ -39,12 +50,19 @@ type StatedRepair = Partial<Repair> & { ask?: string | null; fix?: string | null
 // type cannot reintroduce a second format. A bare string is the rule's own
 // words (`rules`, no destination); an object keeps the fields it states and
 // defaults the rest. An option with no text is dropped — it says nothing.
-const fromString = (text: string): Repair | null => (text ? { code: "rules", to: [], from: null, path: null, text } : null);
+const fromString = (text: string): Repair | null =>
+	text ? { code: "rules", to: [], from: null, path: null, text } : null;
 
 const fromObject = (option: StatedRepair): Repair | null => {
 	const text = String(option.text ?? option.fix ?? "");
 	if (!text) return null;
-	return { code: option.code ?? option.ask ?? "rules", to: option.to ?? [], from: option.from ?? null, path: option.path ?? null, text };
+	return {
+		code: option.code ?? option.ask ?? "rules",
+		to: option.to ?? [],
+		from: option.from ?? null,
+		path: option.path ?? null,
+		text,
+	};
 };
 
 const normalizeRepair = (option: string | StatedRepair | null | undefined): Repair | null => {

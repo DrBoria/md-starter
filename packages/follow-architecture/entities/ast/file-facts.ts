@@ -11,9 +11,9 @@ import { readsFact } from "./properties";
 import { importNameModules } from "./resolve";
 import { importsOf } from "./file-imports";
 import { exportsOf } from "./file-exports";
-import { placeOf } from "../location";
+import { placeOf } from "@md-code/follow-architecture/entities/location.js";
 import type { AliasMap } from "./project";
-import type { FileFacts, Candidate } from "../facts";
+import type { FileFacts, Candidate } from "@md-code/follow-architecture/entities/facts.js";
 
 // Raw facts about a whole file. `repoFiles` is the repo-relative file list used
 // to compute the folder facts.
@@ -73,5 +73,11 @@ const collectFileFacts = (sf: SourceFile, options: CollectOptions): FileFacts =>
 	return { ...facts };
 };
 
-export { collectFileFacts };
+// Drop this file's cached facts, for the same reason as the comment cache: they
+// are derived from a syntax tree the run has finished with.
+const releaseFileFacts = (sf: SourceFile): void => {
+	FILE_FACTS.delete(sf);
+};
+
+export { collectFileFacts, releaseFileFacts };
 export type { CollectOptions };

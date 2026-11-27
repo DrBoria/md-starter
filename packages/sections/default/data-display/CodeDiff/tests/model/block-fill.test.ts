@@ -40,7 +40,8 @@ const columns: RibbonColumnBox[] = [
 	{ id: "1", box: { top: 0, bottom: 1000, left: CORRIDOR_RIGHT, right: 300 } },
 ];
 
-const columnBoxOf = (column: string): Box => columns.find((entry) => entry.id === column)?.box ?? { top: 0, bottom: 0, left: 0, right: 0 };
+const columnBoxOf = (column: string): Box =>
+	columns.find((entry) => entry.id === column)?.box ?? { top: 0, bottom: 0, left: 0, right: 0 };
 
 /** Row `n` (1-based) sits at `(n − 1) * ROW`; every column spans its own box. */
 const rowBox = (row: number, column: string): Box => {
@@ -65,13 +66,23 @@ const unit = (i: number): Ribbon => ({
 });
 
 const measure = (ribbon: Ribbon, shift: number, thickness?: number, plateau?: number): MeasuredRibbon | null =>
-	measureRibbon({ ribbon, columns, lookup, rowHeight: ROW, shift, ...(thickness === undefined ? {} : { thickness }), ...(plateau === undefined ? {} : { plateau }) });
+	measureRibbon({
+		ribbon,
+		columns,
+		lookup,
+		rowHeight: ROW,
+		shift,
+		...(thickness === undefined ? {} : { thickness }),
+		...(plateau === undefined ? {} : { plateau }),
+	});
 
 const ribbons = Array.from({ length: UNITS }, (_, i) => unit(i));
 
 const placedOf = (source: readonly Ribbon[]): Positioned[] =>
 	positionRibbons(
-		source.map((ribbon) => ({ ribbon, shape: measure(ribbon, 0) })).filter((entry): entry is { ribbon: Ribbon; shape: MeasuredRibbon } => entry.shape !== null),
+		source
+			.map((ribbon) => ({ ribbon, shape: measure(ribbon, 0) }))
+			.filter((entry): entry is { ribbon: Ribbon; shape: MeasuredRibbon } => entry.shape !== null),
 		measure,
 		ROW,
 		undefined,
@@ -86,7 +97,11 @@ type Point = { readonly x: number; readonly y: number };
 const verticesOf = (path: string): Point[] => {
 	const points: Point[] = [];
 	for (const piece of path.split(/[MCZL]/)) {
-		const parts = piece.trim().split(/[\s,]+/).map(Number).filter((n) => Number.isFinite(n));
+		const parts = piece
+			.trim()
+			.split(/[\s,]+/)
+			.map(Number)
+			.filter((n) => Number.isFinite(n));
 		for (let i = 0; i + 1 < parts.length; i += 2) points.push({ x: parts[i] ?? 0, y: parts[i + 1] ?? 0 });
 	}
 	return points;
@@ -130,14 +145,14 @@ describe("a block paints ONE body and each unit only its sleeves", () => {
 		expect(solo[0]?.shape.sleeves).not.toBeNull();
 	});
 
-	it('keeps the block standing when a MEMBER is the chain under the pointer', () => {
+	it("keeps the block standing when a MEMBER is the chain under the pointer", () => {
 		// THE LAW: a unit hover lights that ONE unit; only a body/caption hover
 		// (`hotBlock`) burns the whole block.
-		expect(blockPlateaus(placed, { hotRibbon: 'x3', hotBlock: null })[0]?.hot).toBe(false);
+		expect(blockPlateaus(placed, { hotRibbon: "x3", hotBlock: null })[0]?.hot).toBe(false);
 	});
 
-	it('marks the block hot when its body is the thing under the pointer', () => {
-		const blocks = blockPlateaus(placed, { hotRibbon: 'x3', hotBlock: 'x3' });
+	it("marks the block hot when its body is the thing under the pointer", () => {
+		const blocks = blockPlateaus(placed, { hotRibbon: "x3", hotBlock: "x3" });
 		expect(blocks.length).toBe(1);
 		expect(blocks[0]?.hot).toBe(true);
 	});
@@ -145,8 +160,16 @@ describe("a block paints ONE body and each unit only its sleeves", () => {
 
 describe("committed scene: one plateau element, six sleeve paths", () => {
 	const colour = { fill: "rgba(255,107,107,0.16)", hot: "rgba(255,107,107,0.5)" };
-	const tone: ToneApi = { toneOf: () => "duplicate", colorOfKey: () => colour, fillOf: () => colour.fill, hotOf: () => colour.hot };
-	const cols: Column[] = columns.map((column) => ({ id: column.id, rows: column.id === "0" ? ribbons.map((_, i) => ({ id: String(i + 1), text: `row ${i + 1}` })) : [] }));
+	const tone: ToneApi = {
+		toneOf: () => "duplicate",
+		colorOfKey: () => colour,
+		fillOf: () => colour.fill,
+		hotOf: () => colour.hot,
+	};
+	const cols: Column[] = columns.map((column) => ({
+		id: column.id,
+		rows: column.id === "0" ? ribbons.map((_, i) => ({ id: String(i + 1), text: `row ${i + 1}` })) : [],
+	}));
 
 	const ctx: RibbonContext = {
 		ribbons,
@@ -171,7 +194,9 @@ describe("committed scene: one plateau element, six sleeve paths", () => {
 		expect(svg.querySelectorAll("[data-ribbon]").length).toBe(UNITS);
 		const bodies = svg.querySelectorAll("[data-block-plateau]");
 		expect(bodies.length).toBe(1);
-		expect(bodies[0]?.getAttribute("d")).toBe(`M ${PLATEAU_X1} ${PLATEAU_TOP} L ${PLATEAU_X2} ${PLATEAU_TOP} L ${PLATEAU_X2} ${PLATEAU_BOTTOM} L ${PLATEAU_X1} ${PLATEAU_BOTTOM} Z`);
+		expect(bodies[0]?.getAttribute("d")).toBe(
+			`M ${PLATEAU_X1} ${PLATEAU_TOP} L ${PLATEAU_X2} ${PLATEAU_TOP} L ${PLATEAU_X2} ${PLATEAU_BOTTOM} L ${PLATEAU_X1} ${PLATEAU_BOTTOM} Z`,
+		);
 		for (const group of [...svg.querySelectorAll("[data-ribbon]")]) {
 			const path = group.querySelector("path");
 			expect(path).not.toBeNull();

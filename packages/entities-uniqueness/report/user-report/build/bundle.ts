@@ -31,7 +31,8 @@ const nodeRequire = createRequire(__filename);
 // levels below the package root); from source it is report/user-report/build
 // (three levels). Try both so the bundle works in either layout.
 const candidateRoots = [path.resolve(__dirname, "..", "..", "..", ".."), path.resolve(__dirname, "..", "..", "..")];
-const PKG_ROOT = candidateRoots.find((r) => fs.existsSync(path.join(r, "report", "user-report", "src"))) ?? candidateRoots[0];
+const PKG_ROOT =
+	candidateRoots.find((r) => fs.existsSync(path.join(r, "report", "user-report", "src"))) ?? candidateRoots[0];
 const SRC_DIR = path.join(PKG_ROOT, "report", "user-report", "src");
 const ENTRY = path.join(SRC_DIR, "main.tsx");
 const CACHE_DIR = path.join(os.tmpdir(), "entities-uniqueness-overview");
@@ -187,4 +188,4 @@ const getBundle = () => {
 	return bundle;
 };
 
-export {  getBundle, readPrebuiltBundle  };
+export { getBundle, readPrebuiltBundle };

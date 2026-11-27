@@ -13,22 +13,22 @@ import "prismjs/components/prism-json";
  * contract has no separate `code` family.
  */
 export const CodeBlock = styled.pre`
-  margin: 0;
-  background: ${({ theme }) => theme.colors.section};
-  height: 100%;
-  overflow: auto;
-  white-space: pre-wrap;
-  overflow-wrap: break-word;
+	margin: 0;
+	background: ${({ theme }) => theme.colors.section};
+	height: 100%;
+	overflow: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
 
-  code {
-    font-family: ${({ theme }) => theme.font.family.text};
-    font-size: ${({ theme }) => theme.font.sizes.regular};
-    line-height: 1.5;
-    white-space: pre-wrap;
-    overflow-wrap: break-word;
-    display: block;
-    height: 100%;
-  }
+	code {
+		font-family: ${({ theme }) => theme.font.family.text};
+		font-size: ${({ theme }) => theme.font.sizes.regular};
+		line-height: 1.5;
+		white-space: pre-wrap;
+		overflow-wrap: break-word;
+		display: block;
+		height: 100%;
+	}
 `;
 
 /**
@@ -38,19 +38,19 @@ export const CodeBlock = styled.pre`
  * `rawValue` (nothing renders when it is empty) and an optional `className`.
  */
 export const CodePreview: React.FC<{ rawValue?: string | object; className?: string }> = ({ rawValue, className }) => {
-  useEffect(() => {
-    Prism.highlightAll();
-  }, [rawValue]);
+	useEffect(() => {
+		Prism.highlightAll();
+	}, [rawValue]);
 
-  if (!rawValue) return null;
+	if (!rawValue) return null;
 
-  return (
-    <ThemeProvider theme={codeEditor}>
-      <CodeBlock className={className}>
-        <code className="language-json">
-          {typeof rawValue === "string" ? rawValue : JSON.stringify(rawValue, null, 2)}
-        </code>
-      </CodeBlock>
-    </ThemeProvider>
-  );
+	return (
+		<ThemeProvider theme={codeEditor}>
+			<CodeBlock className={className}>
+				<code className="language-json">
+					{typeof rawValue === "string" ? rawValue : JSON.stringify(rawValue, null, 2)}
+				</code>
+			</CodeBlock>
+		</ThemeProvider>
+	);
 };

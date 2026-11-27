@@ -24,7 +24,6 @@ const ARCH = JSON.stringify({
 			name: "actions",
 			parent: ["alpha", "beta"],
 			children: ["**/*.ts"],
-
 		},
 	],
 	entities: [
@@ -40,7 +39,11 @@ const ARCH = JSON.stringify({
 		},
 		// The model the actions hang off: a declaration of its own, and it has to be
 		// described too — a declaration is a relation like any other.
-		{ slug: "model", infer: [{ name: { equals: "M" } }], actions: { declare: { where: ["**/*.ts"] }, export: { where: ["**/*.ts"] } } },
+		{
+			slug: "model",
+			infer: [{ name: { equals: "M" } }],
+			actions: { declare: { where: ["**/*.ts"] }, export: { where: ["**/*.ts"] } },
+		},
 	],
 	rules: [],
 });

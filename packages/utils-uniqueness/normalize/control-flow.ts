@@ -5,7 +5,7 @@ import { pipe, map } from "remeda";
 // The kinds that form the control-flow sequence — the ordered skeleton of the
 // body (branch / loop / return / throw / call / assign / await / yield). The list
 // is vocabulary: see ../constants section 5c.
-import { FLOW_KINDS } from "../constants";
+import { FLOW_KINDS } from "@md-code/utils-uniqueness/constants.js";
 
 // ---------------------------------------------------------------------------
 // Control-flow sequence: an ordered, name-independent trace of the structural
@@ -29,7 +29,15 @@ const flowSteps = (tree, stack = [], out = []) => {
 	// the parent's sequence and made a `.then` copy look like it did almost nothing.
 	const isFlow = FLOW_KINDS.has(tree.kind);
 	const kind = stepKindOf(tree);
-	if (isFlow) out.push({ kind, path: stack.join(">"), line: tree.start ?? null, column: tree.column ?? null, columnEnd: tree.columnEnd ?? null, endLine: tree.endLine ?? null });
+	if (isFlow)
+		out.push({
+			kind,
+			path: stack.join(">"),
+			line: tree.start ?? null,
+			column: tree.column ?? null,
+			columnEnd: tree.columnEnd ?? null,
+			endLine: tree.endLine ?? null,
+		});
 	const isScope = tree.kind === "func";
 	const next = isFlow ? [...stack, kind] : isScope ? [...stack, "fn"] : stack;
 	for (const child of tree.children ?? []) flowSteps(child, next, out);
@@ -173,4 +181,4 @@ const buildControlFlow = (descriptor) => {
 	};
 };
 
-export {  buildControlFlow, flowSteps, flowSequence, flowSites, buildCfg, defUseSummary  };
+export { buildControlFlow, flowSteps, flowSequence, flowSites, buildCfg, defUseSummary };

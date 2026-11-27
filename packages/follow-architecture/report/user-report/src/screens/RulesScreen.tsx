@@ -1,19 +1,30 @@
 import React, { useState } from "react";
 import styled from "styled-components";
-import { Badge, Panel, PanelHead, SearchBox, Title } from "../components/ui";
-import { navigate } from "../utils/router";
-import { matchesText } from "../utils/format";
-import { isObj, type FieldValue } from "../../../../utils/field";
-import { stringField } from "../../../../utils/read-field";
-import { readWhen } from "../../../../utils/read-when";
+import {
+	Badge,
+	Panel,
+	PanelHead,
+	SearchBox,
+	Title,
+} from "@md-code/follow-architecture/report/user-report/src/components/ui.js";
+import { navigate } from "@md-code/follow-architecture/report/user-report/src/utils/router.js";
+import { matchesText } from "@md-code/follow-architecture/report/user-report/src/utils/format.js";
+import { isObj, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import { stringField } from "@md-code/follow-architecture/utils/read-field.js";
+import { readWhen } from "@md-code/follow-architecture/utils/read-when.js";
 import type { ScreenProps } from "./contract";
-import type { RuleSummary } from "../../../../entities/overview/summaries";
+import type { RuleSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
 
 // `fix` and `message` come from the config as either a string or `{ message }`.
 // Rendering the object itself is what made this screen blank (React #31), so both
 // shapes are unwrapped in ONE place.
 const text = (value: FieldValue): string =>
-	readWhen(value, isObj, (v) => stringField(v, "message", stringField(v, "description")), typeof value === "string" ? value : "");
+	readWhen(
+		value,
+		isObj,
+		(v) => stringField(v, "message", stringField(v, "description")),
+		typeof value === "string" ? value : "",
+	);
 
 const Cond = styled.li`
 	font-family: ${(p) => p.theme.font.mono};
@@ -21,7 +32,10 @@ const Cond = styled.li`
 	color: ${(p) => p.theme.color.textDim};
 	list-style: none;
 	padding: 1px 0;
-	&::before { content: "▸ "; color: ${(p) => p.theme.color.rule}; }
+	&::before {
+		content: "▸ ";
+		color: ${(p) => p.theme.color.rule};
+	}
 `;
 
 const GoButton = styled.button<{ $count?: boolean }>`
@@ -32,7 +46,9 @@ const GoButton = styled.button<{ $count?: boolean }>`
 	padding: 4px 10px;
 	font-size: 12px;
 	cursor: pointer;
-	&:hover { border-color: ${(p) => p.theme.color.borderStrong}; }
+	&:hover {
+		border-color: ${(p) => p.theme.color.borderStrong};
+	}
 `;
 
 // One rule = the rule as declared: what it forbids, where it applies,
@@ -83,10 +99,12 @@ const RuleCard = ({ inv }: { inv: RuleSummary }): React.JSX.Element => (
 						<Cond key={j}>{c}</Cond>
 					))}
 				</ul>
-				{rule.message ? <div style={{ marginTop: 8, fontSize: 12.5, color: "#c3ccd9" }}>{text(rule.message)}</div> : null}
+				{rule.message ? (
+					<div style={{ marginTop: 8, fontSize: 12.5, color: "#c3ccd9" }}>{text(rule.message)}</div>
+				) : null}
 				{rule.fix ? <div style={{ marginTop: 6, fontSize: 12.5, color: "#8ce6a8" }}>{text(rule.fix)}</div> : null}
-					</div>
-				))}
+			</div>
+		))}
 	</Panel>
 );
 

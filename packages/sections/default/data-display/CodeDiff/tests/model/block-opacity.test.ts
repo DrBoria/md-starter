@@ -41,7 +41,8 @@ const columns: RibbonColumnBox[] = [
 	{ id: "1", box: { top: 0, bottom: 1000, left: CORRIDOR_RIGHT, right: 300 } },
 ];
 
-const columnBoxOf = (column: string): Box => columns.find((entry) => entry.id === column)?.box ?? { top: 0, bottom: 0, left: 0, right: 0 };
+const columnBoxOf = (column: string): Box =>
+	columns.find((entry) => entry.id === column)?.box ?? { top: 0, bottom: 0, left: 0, right: 0 };
 
 /** Row `n` (1-based) sits at `(n − 1) * ROW`; every column spans its own box. */
 const rowBox = (row: number, column: string): Box => {
@@ -49,10 +50,12 @@ const rowBox = (row: number, column: string): Box => {
 	return { top: (row - 1) * ROW, bottom: (row - 1) * ROW + ROW_BODY, left: columnBox.left, right: columnBox.right };
 };
 
-const lookupOf = (count: number): AnchorLookup => (column, id) => {
-	const row = Number(id);
-	return Number.isInteger(row) && row >= 1 && row <= count ? rowBox(row, column) : null;
-};
+const lookupOf =
+	(count: number): AnchorLookup =>
+	(column, id) => {
+		const row = Number(id);
+		return Number.isInteger(row) && row >= 1 && row <= count ? rowBox(row, column) : null;
+	};
 
 /** Unit `i` ties row `i + 1` on both columns — one label, one tone, one block. */
 const unit = (i: number): Ribbon => ({
@@ -66,7 +69,12 @@ const unit = (i: number): Ribbon => ({
 });
 
 const colour = { fill: FILL, hot: HOT };
-const tone: ToneApi = { toneOf: () => "duplicate", colorOfKey: () => colour, fillOf: () => colour.fill, hotOf: () => colour.hot };
+const tone: ToneApi = {
+	toneOf: () => "duplicate",
+	colorOfKey: () => colour,
+	fillOf: () => colour.fill,
+	hotOf: () => colour.hot,
+};
 
 /** Measure `count` units of one block, allocate their ONE slot and commit it. */
 type Fixture = { readonly svg: SVGSVGElement; readonly placed: readonly Positioned[] };
@@ -74,15 +82,28 @@ const committing = (count: number, hotRibbon: string | null, hotBlock: string | 
 	const ribbons = Array.from({ length: count }, (_, i) => unit(i));
 	const lookup = lookupOf(count);
 	const measure = (ribbon: Ribbon, shift: number, thickness?: number, plateau?: number): MeasuredRibbon | null =>
-		measureRibbon({ ribbon, columns, lookup, rowHeight: ROW, shift, ...(thickness === undefined ? {} : { thickness }), ...(plateau === undefined ? {} : { plateau }) });
+		measureRibbon({
+			ribbon,
+			columns,
+			lookup,
+			rowHeight: ROW,
+			shift,
+			...(thickness === undefined ? {} : { thickness }),
+			...(plateau === undefined ? {} : { plateau }),
+		});
 	const placed = positionRibbons(
-		ribbons.map((ribbon) => ({ ribbon, shape: measure(ribbon, 0) })).filter((entry): entry is { ribbon: Ribbon; shape: MeasuredRibbon } => entry.shape !== null),
+		ribbons
+			.map((ribbon) => ({ ribbon, shape: measure(ribbon, 0) }))
+			.filter((entry): entry is { ribbon: Ribbon; shape: MeasuredRibbon } => entry.shape !== null),
 		measure,
 		ROW,
 		undefined,
 		() => [],
 	);
-	const ctxColumns: Column[] = columns.map((column) => ({ id: column.id, rows: column.id === "0" ? ribbons.map((_, i) => ({ id: String(i + 1), text: `row ${i + 1}` })) : [] }));
+	const ctxColumns: Column[] = columns.map((column) => ({
+		id: column.id,
+		rows: column.id === "0" ? ribbons.map((_, i) => ({ id: String(i + 1), text: `row ${i + 1}` })) : [],
+	}));
 	const ctx: RibbonContext = {
 		ribbons,
 		columns: ctxColumns,
@@ -97,7 +118,13 @@ const committing = (count: number, hotRibbon: string | null, hotBlock: string | 
 		foldsOf: () => [],
 	};
 	const svg = document.createElementNS(SVG_NS, "svg");
-	commitScene({ svg, layers: { hints: null, blocks: null, captions: null }, scene: sceneOf(ctx), ctx, theme: codeBoard });
+	commitScene({
+		svg,
+		layers: { hints: null, blocks: null, captions: null },
+		scene: sceneOf(ctx),
+		ctx,
+		theme: codeBoard,
+	});
 	return { svg, placed };
 };
 
@@ -141,7 +168,9 @@ describe("a block is ONE compositing group with ONE alpha", () => {
 		if (plateau === null || plateau === undefined) return;
 		const body = svg.querySelector("[data-block-plateau]");
 		expect(body?.getAttribute("data-ribbon-members")).toBe(placed.map((entry) => entry.ribbon.id).join(" "));
-		expect(body?.getAttribute("d")).toBe(`M ${PLATEAU_X1} ${plateau.top} L ${PLATEAU_X2} ${plateau.top} L ${PLATEAU_X2} ${plateau.bottom} L ${PLATEAU_X1} ${plateau.bottom} Z`);
+		expect(body?.getAttribute("d")).toBe(
+			`M ${PLATEAU_X1} ${plateau.top} L ${PLATEAU_X2} ${plateau.top} L ${PLATEAU_X2} ${plateau.bottom} L ${PLATEAU_X1} ${plateau.bottom} Z`,
+		);
 	});
 
 	it("leaves the standing alpha alone on a unit's own group", () => {
@@ -153,17 +182,21 @@ describe("a unit hover lights ONE unit, not its block", () => {
 	const HOT_ID = "x3";
 	const { svg } = committing(6, HOT_ID, null);
 
-	it("splits the colour into a standing group and a ONE-unit hot one (lane + sleeve)", () => {
+	it("splits the colour into a standing group and a ONE-unit hot one (body + sleeve)", () => {
 		const groups = [...svg.querySelectorAll("[data-paint]")];
 		expect(groups.map(alphaOf).sort((a, b) => a - b)).toEqual([FILL_ALPHA, HOT_ALPHA]);
 		expect(groups.find((group) => alphaOf(group) === HOT_ALPHA)?.querySelectorAll("path").length).toBe(2);
 	});
 
-	it("marks ONLY the hot unit and leaves the block body standing", () => {
-		const hot = [...svg.querySelectorAll('[data-ribbon][data-hot="true"]')].map((group) => group.getAttribute("data-ribbon"));
+	it("marks ONLY the hot unit, and the body burns with it (the chain is whole)", () => {
+		const hot = [...svg.querySelectorAll('[data-ribbon][data-hot="true"]')].map((group) =>
+			group.getAttribute("data-ribbon"),
+		);
 		expect(hot).toEqual([HOT_ID]);
 		expect(svg.querySelectorAll("[data-unit-hot]").length).toBe(1);
-		for (const body of [...svg.querySelectorAll("[data-block-plateau]")]) expect(alphaOf(body.closest("[data-paint]"))).toBeCloseTo(FILL_ALPHA, 9);
+		const bodies = [...svg.querySelectorAll("[data-block-plateau]")];
+		expect(bodies.length).toBe(1);
+		for (const body of bodies) expect(alphaOf(body.closest("[data-paint]"))).toBeCloseTo(HOT_ALPHA, 9);
 	});
 });
 

@@ -1,6 +1,6 @@
 "use strict";
 
-import { KIND, KIND_LIST } from "../../../constants";
+import { KIND, KIND_LIST } from "@md-code/entities-uniqueness/constants.js";
 
 // The report BY FOLDER.
 //
@@ -13,8 +13,6 @@ import { KIND, KIND_LIST } from "../../../constants";
 // Only the LOCAL side of a finding counts here (the canonical util is the
 // answer, not the problem) — and a finding that sits in a utils folder counts
 // for that folder like any other.
-
-
 
 const emptyCounts = () => Object.fromEntries([...KIND_LIST.map((k) => [k, 0]), ["total", 0]]);
 
@@ -53,7 +51,9 @@ const bump = (tree, dirPath, kind) => {
 	if (tree.counts[kind] != null) tree.counts[kind] += 1;
 	tree.counts.total += 1;
 	let walked = "";
-	for (const part of String(dirPath).split("/").filter((p) => p && p !== ".")) {
+	for (const part of String(dirPath)
+		.split("/")
+		.filter((p) => p && p !== ".")) {
 		walked = walked ? `${walked}/${part}` : part;
 		const node = ensureNode(tree, walked);
 		if (node.counts[kind] != null) node.counts[kind] += 1;
@@ -96,4 +96,4 @@ const buildFolders = (findings) => {
 	return pruned ?? { ...root, children: [] };
 };
 
-export {  buildFolders, dirOf, KIND_LIST  };
+export { buildFolders, dirOf, KIND_LIST };

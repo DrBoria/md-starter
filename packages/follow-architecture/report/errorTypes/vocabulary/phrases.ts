@@ -5,10 +5,16 @@
 // the ONE spelling the text and the picture read. Every field is read through
 // the shared field readers — a fact is plain data, never an `any`.
 
-import { RELATION } from "../../../entities/kinds";
-import { fieldOf, isObj, type FieldValue } from "../../../utils/field";
-import { stringField, stringListField, recordField, recordListField, booleanField } from "../../../utils/read-field";
-import { article } from "../../../utils/article";
+import { RELATION } from "@md-code/follow-architecture/entities/kinds.js";
+import { fieldOf, isObj, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import {
+	stringField,
+	stringListField,
+	recordField,
+	recordListField,
+	booleanField,
+} from "@md-code/follow-architecture/utils/read-field.js";
+import { article } from "@md-code/follow-architecture/utils/article.js";
 
 const q = (s: FieldValue): string => (s == null ? "—" : `\`${s}\``);
 const list = (xs: readonly FieldValue[]): string => xs.map(q).join(", ");
@@ -38,7 +44,8 @@ const pluralize = (text: string): string => {
 // The export forms that read as a re-export of a whole module / a default.
 const exportFormText = (fact: FieldValue): string | null => {
 	const form = stringField(fact, "form");
-	if (form === "namespace") return `re-exports ${q(fieldOf(fact, "source"))} as ${q(stringListField(fact, "names")[0] ?? fieldOf(fact, "name"))}`;
+	if (form === "namespace")
+		return `re-exports ${q(fieldOf(fact, "source"))} as ${q(stringListField(fact, "names")[0] ?? fieldOf(fact, "name"))}`;
 	if (form === "star") return `re-exports ${q(fieldOf(fact, "source"))}`;
 	if (form === "default") return "is exported as its default";
 	if (form === "equals") return "is exported with `export =`";
@@ -79,7 +86,8 @@ const callText = (fact: FieldValue): string =>
 const mutateText = (fact: FieldValue): string => {
 	if (booleanField(fact, "onThis")) return `changes ${q(fieldOf(fact, "target"))} of its own file`;
 	const ownerEntity = fieldOf(fact, "ownerEntity");
-	if (ownerEntity) return `changes ${q(fieldOf(fact, "target"))} of the ${q(ownerEntity)} (${q(fieldOf(fact, "module"))})`;
+	if (ownerEntity)
+		return `changes ${q(fieldOf(fact, "target"))} of the ${q(ownerEntity)} (${q(fieldOf(fact, "module"))})`;
 	return `changes ${q(fieldOf(fact, "target"))} of ${q(fieldOf(fact, "module"))}`;
 };
 
@@ -90,7 +98,9 @@ const declareText = (fact: FieldValue): string => {
 };
 
 const importText = (fact: FieldValue): string =>
-	stringField(fact, "form") === "statement" ? `imports ${q(fieldOf(fact, "resolved"))}` : `requires ${q(fieldOf(fact, "source"))}`;
+	stringField(fact, "form") === "statement"
+		? `imports ${q(fieldOf(fact, "resolved"))}`
+		: `requires ${q(fieldOf(fact, "source"))}`;
 
 const assignText = (fact: FieldValue): string => {
 	const method = fieldOf(fact, "method");
@@ -142,7 +152,9 @@ const whyText = (why: FieldValue): string => {
 	// An entity the rule limits to the SAME feature instance says so: without the
 	// limit the sentence reads as "this entity may not do it at all", which is the
 	// opposite of what the architecture declares.
-	const entities = stringListField(why, "entities").filter(Boolean).map((r) => (same.has(r) ? `${q(r)} in the same feature` : q(r)));
+	const entities = stringListField(why, "entities")
+		.filter(Boolean)
+		.map((r) => (same.has(r) ? `${q(r)} in the same feature` : q(r)));
 	// The entity DOES allow the call — what it refuses is the value handed over.
 	if (booleanField(why, "outward")) return "that value may not be handed to it";
 	if (!entities.length) return stringField(why, "code") === "nobody" ? "no code may do it" : "it is not allowed";

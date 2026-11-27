@@ -12,7 +12,11 @@ export interface RibbonEventsApi {
 	readonly click: (ribbon: Ribbon) => void;
 }
 
-export const useRibbonEvents = (emit: Emitter["emit"], setFocused: (id: string | null) => void, focused: string | null): RibbonEventsApi => ({
+export const useRibbonEvents = (
+	emit: Emitter["emit"],
+	setFocused: (id: string | null) => void,
+	focused: string | null,
+): RibbonEventsApi => ({
 	hover: useCallback(
 		(ribbon) => {
 			if (ribbon === null) emit("ribbon:mouseLeave", { ribbon: null });

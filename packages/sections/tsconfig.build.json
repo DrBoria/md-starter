@@ -1,23 +1,12 @@
 {
-  "extends": "./tsconfig.json",
-  "compilerOptions": {
-    "noEmit": false,
-    "emitDeclarationOnly": true,
-    "declaration": true,
-    "outDir": "./dist/types",
-    "rootDir": "."
-  },
-  "include": [
-    "default/**/*.ts",
-    "default/**/*.tsx",
-    "styled.d.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "vite.config.ts",
-    "vitest.config.ts",
-    "default/**/tests/**",
-    "default/**/demo/**"
-  ]
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"noEmit": false,
+		"emitDeclarationOnly": true,
+		"declaration": true,
+		"outDir": "./dist/types",
+		"rootDir": "."
+	},
+	"include": ["default/**/*.ts", "default/**/*.tsx", "styled.d.ts"],
+	"exclude": ["node_modules", "dist", "vite.config.ts", "vitest.config.ts", "default/**/tests/**", "default/**/demo/**"]
 }

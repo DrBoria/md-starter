@@ -4,9 +4,9 @@
 // pair of sentence templates (message + fix) over the SAME facts the tree check
 // states; `choose` picks the code by the facts, `render` fills the templates.
 
-import { leafOf } from "../../../entities/location";
+import { leafOf } from "@md-code/follow-architecture/entities/location.js";
 
-import type { StructureFacts } from "../../../entities/structure-facts";
+import type { StructureFacts } from "@md-code/follow-architecture/entities/structure-facts.js";
 
 type StructureCode = { ask: string; message: (f: StructureFacts) => string; fix: (f: StructureFacts) => string };
 
@@ -27,7 +27,8 @@ const CODES: Record<string, StructureCode> = {
 	// A DIRECTORY: its contents have a home, the directory itself does not.
 	"structure.directory": {
 		ask: "move",
-		message: (f) => `\`{basename}\` is not an entry this folder declares.${f.seen ?? ""}${f.held?.length ? ` What it holds is \`${f.held[0]}\` code.` : ""}`,
+		message: (f) =>
+			`\`{basename}\` is not an entry this folder declares.${f.seen ?? ""}${f.held?.length ? ` What it holds is \`${f.held[0]}\` code.` : ""}`,
 		fix: (f) =>
 			`Move what \`{basename}/\` holds ${f.dest ? `into \`${f.dest}\`` : `into the files this folder declares (${f.named})`}, then delete the directory.`,
 	},
@@ -64,8 +65,10 @@ const CODES: Record<string, StructureCode> = {
 
 	"structure.contents": {
 		ask: "move",
-		message: (f) => `\`{basename}\` is not an entry this folder declares.${f.seen ?? ""} Nothing in it belongs to an entity this folder holds.`,
-		fix: (f) => `Move what \`{basename}\` holds into the files this folder declares (${f.named}), then delete \`{basename}\`.`,
+		message: (f) =>
+			`\`{basename}\` is not an entry this folder declares.${f.seen ?? ""} Nothing in it belongs to an entity this folder holds.`,
+		fix: (f) =>
+			`Move what \`{basename}\` holds into the files this folder declares (${f.named}), then delete \`{basename}\`.`,
 	},
 };
 

@@ -50,13 +50,20 @@ const groupRowsOf = (hoverRow: RowRef | null, groups: RowGroups, columns: readon
 };
 
 /** The text ranges of the active chain, per column and row. */
-const highlightsOf = (active: Chain | null): ReadonlyMap<string, ReadonlyMap<string, readonly TextRangeHighlight[]>> => {
+const highlightsOf = (
+	active: Chain | null,
+): ReadonlyMap<string, ReadonlyMap<string, readonly TextRangeHighlight[]>> => {
 	const map = new Map<string, Map<string, TextRangeHighlight[]>>();
 	if (active === null) return map;
 	for (const anchor of active.anchors) {
 		const rows = map.get(anchor.column) ?? new Map<string, TextRangeHighlight[]>();
 		const list = rows.get(anchor.line) ?? [];
-		list.push({ from: anchor.from, to: anchor.to, strong: true, ...(anchor.ink === undefined ? {} : { ink: anchor.ink }) });
+		list.push({
+			from: anchor.from,
+			to: anchor.to,
+			strong: true,
+			...(anchor.ink === undefined ? {} : { ink: anchor.ink }),
+		});
 		rows.set(anchor.line, list);
 		map.set(anchor.column, rows);
 	}
@@ -97,5 +104,18 @@ export const useBoardFocus = ({ ribbons, columns, chain, groups, pickedRibbon }:
 	const highlightsChain = hoverBlock !== null ? null : hoverChain;
 	const highlights = useMemo(() => highlightsOf(highlightsChain), [highlightsChain]);
 
-	return { hoverRibbon, setHoverRibbon, hoverBlock, setHoverBlock, hoverRow, setHoverRow, setHoverChar, hotRibbon, hotBlock, hotRows, connected, highlights };
+	return {
+		hoverRibbon,
+		setHoverRibbon,
+		hoverBlock,
+		setHoverBlock,
+		hoverRow,
+		setHoverRow,
+		setHoverChar,
+		hotRibbon,
+		hotBlock,
+		hotRows,
+		connected,
+		highlights,
+	};
 };

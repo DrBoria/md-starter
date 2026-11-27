@@ -40,7 +40,13 @@ const node = (tag: string, css: Record<string, string> = {}, text?: string, chil
 // can differ between the candidate (a literal placeholder) and the canonical. That
 // makes the AVERAGE per-node similarity ("quality") high while the MINIMUM is low.
 const rowPair = (candidateStrongText: string, canonStrongText: string) => {
-	const rowCss = { display: "flex", "align-items": "center", "justify-content": "space-between", border: "1px solid #ddd", padding: "8px 12px" };
+	const rowCss = {
+		display: "flex",
+		"align-items": "center",
+		"justify-content": "space-between",
+		border: "1px solid #ddd",
+		padding: "8px 12px",
+	};
 	const minWCss = { "min-width": "0" };
 	const titleCss = { "font-size": "14px", "font-weight": "600" };
 	const detailCss = { "font-size": "12px", color: "#6b7280", overflow: "hidden" };
@@ -102,9 +108,7 @@ describe("partial-duplicate false positives", () => {
 		// placeholder text. Under the old (average-only) logic it scored ~0.92 against
 		// MatchList — a false "duplicate". The min per-node similarity floor must drop
 		// it, so no part of it should be suggested at the similar tier.
-		const allSuggestions = comp.parts.flatMap((p: any) =>
-			p.suggestions.map((s: any) => ({ owner: p.owner, ...s })),
-		);
+		const allSuggestions = comp.parts.flatMap((p: any) => p.suggestions.map((s: any) => ({ owner: p.owner, ...s })));
 		for (const s of allSuggestions) {
 			expect(
 				s.confidence,

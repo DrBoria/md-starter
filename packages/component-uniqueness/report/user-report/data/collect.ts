@@ -9,19 +9,19 @@
 // self-contained: openable from disk, no server, no network, no sidecar files.
 
 import * as path from "node:path";
-import * as pkg from "../../../package.json";
-import { DEFAULT_WEIGHTS, DEFAULT_THRESHOLDS } from "../../../decision-maker";
+import * as pkg from "@md-code/component-uniqueness/package.json";
+import { DEFAULT_WEIGHTS, DEFAULT_THRESHOLDS } from "@md-code/component-uniqueness/decision-maker.js";
 
-import { describeComp } from "../../errorTypes";
-import { findingText } from "../../cli-report";
-import { SIGNALS } from "../../vocabulary/labels";
+import { describeComp } from "@md-code/component-uniqueness/report/errorTypes/index.js";
+import { findingText } from "@md-code/component-uniqueness/report/cli-report.js";
+import { SIGNALS } from "@md-code/component-uniqueness/report/vocabulary/labels.js";
 import { buildGroups } from "./groups";
 import { buildFolders } from "./folders";
 import * as source from "./source";
-import { analyze } from "../../matchers";
+import { analyze } from "@md-code/component-uniqueness/report/matchers/index.js";
 import { linksBySignal } from "./links";
 import { snapshotOf } from "./snapshot";
-import { KIND } from "../../../constants";
+import { KIND } from "@md-code/component-uniqueness/constants.js";
 
 // A pair (duplicate/similar) and a copied part are shown side-by-side; a missing
 // cluster, raw-html element and filtered-out pair are informational rows.
@@ -33,7 +33,15 @@ const spanForPlace = (repoRoot, item) => {
 	if (!item || !item.path) return null;
 	const span = source.spanOf(abs(repoRoot, item.path), item.line, item.endLine ?? item.line);
 
-	return { name: item.name ?? null, path: item.path, line: item.line ?? span.startLine, startLine: span.startLine, endLine: span.endLine, lines: span.lines.map((l) => l.text), missing: span.missing };
+	return {
+		name: item.name ?? null,
+		path: item.path,
+		line: item.line ?? span.startLine,
+		startLine: span.startLine,
+		endLine: span.endLine,
+		lines: span.lines.map((l) => l.text),
+		missing: span.missing,
+	};
 };
 
 // The CLI block for a pair: the single string the terminal prints for it.
@@ -134,4 +142,4 @@ const collectOverviewData = ({ comp, repoRoot, config = {}, candidates = [], gen
 	};
 };
 
-export {  collectOverviewData, spanForPlace  };
+export { collectOverviewData, spanForPlace };

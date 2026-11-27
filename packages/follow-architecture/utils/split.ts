@@ -8,10 +8,24 @@
 
 type Parts = { all: string[]; head: string[]; last: string };
 
-const partsOf = (text: string | null | undefined, separator: string): Parts => {
-	const all = String(text ?? "").split(separator);
+// The same handful of paths is cut over and over — every finding names a file,
+// every rule names a folder — so the split is memoised per separator. The parts
+// are read-only: a reader that needs a derived array (filtered segments) makes
+// one, and nothing here is ever mutated.
+// Module-wide, keyed by separator + text: it grows to the paths split in one run
+// (bounded by the working tree — a CLI run dies with it).
+const memo = new Map<string, Parts>();
 
-	return { all, head: all.slice(0, -1), last: all[all.length - 1] ?? "" };
+const partsOf = (text: string | null | undefined, separator: string): Parts => {
+	const key = `${separator}\u0000${text ?? ""}`;
+	const cached = memo.get(key);
+	if (cached) return cached;
+
+	const all = String(text ?? "").split(separator);
+	const parts: Parts = { all, head: all.slice(0, -1), last: all[all.length - 1] ?? "" };
+	memo.set(key, parts);
+
+	return parts;
 };
 
 export { partsOf };

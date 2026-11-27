@@ -1,6 +1,6 @@
 "use strict";
 
-import * as configError from "../report/configErrors";
+import * as configError from "@md-code/follow-architecture/report/configErrors.js";
 
 // The closed vocabulary of file→file relations: one producer per relation,
 // turning raw AST facts into `{ path, line, piece, entity, what }` edges.
@@ -54,10 +54,12 @@ type EdgeInput = Omit<Edge, "entity">;
 type EdgeProducer = (facts: Facts) => Edge[];
 
 // The entity of the piece of code a fact belongs to, by the piece's name.
-const entityOfPiece = (facts: Facts, piece: string | null): string | null => (piece ? ((facts.candidates ?? []).find((c) => c.name === piece && c.entity)?.entity ?? null) : null);
+const entityOfPiece = (facts: Facts, piece: string | null): string | null =>
+	piece ? ((facts.candidates ?? []).find((c) => c.name === piece && c.entity)?.entity ?? null) : null;
 
 // Is a module path a FILE of this repo?
-const isRepoModule = (facts: Facts, module: string | null | undefined): boolean => Boolean(module) && (facts.repoFiles ?? []).includes(module ?? "");
+const isRepoModule = (facts: Facts, module: string | null | undefined): boolean =>
+	Boolean(module) && (facts.repoFiles ?? []).includes(module ?? "");
 
 // The line a candidate starts on.
 const lineOf = (c: Candidate): number => c.lines?.[0] ?? 1;
@@ -70,15 +72,17 @@ const callsOf = (facts: Facts): Edge[] =>
 	(facts.candidates ?? []).flatMap((c) =>
 		(c.calls ?? [])
 			.filter((call) => call.module && !call.receiverOnly)
-			.map((call): EdgeInput => ({
-				path: call.module,
-				line: lineOf(c),
-				action: call.action,
-				piece: c.name ?? null,
-				external: !isRepoModule(facts, call.module),
-				fact: { kind: "call", action: call.action ?? null, module: call.module, with: call.arguments ?? [] },
-				what: `calls \`${call.action}\` of \`${call.module}\``,
-			}))
+			.map(
+				(call): EdgeInput => ({
+					path: call.module,
+					line: lineOf(c),
+					action: call.action,
+					piece: c.name ?? null,
+					external: !isRepoModule(facts, call.module),
+					fact: { kind: "call", action: call.action ?? null, module: call.module, with: call.arguments ?? [] },
+					what: `calls \`${call.action}\` of \`${call.module}\``,
+				}),
+			)
 			.map((edge) => edgeOf(facts, edge)),
 	);
 
@@ -97,7 +101,13 @@ const readsOf = (facts: Facts): Edge[] =>
 // EVERY write, split by the RELATION it forms — the split itself lives on the
 // fact (`assignments[].relation`).
 // How a write reads: mutate vs. own-value, on `this` vs. another module.
-type WriteInfo = { target: string; module: string | null | undefined; method: string | null | undefined; onThis: boolean; mutate: boolean };
+type WriteInfo = {
+	target: string;
+	module: string | null | undefined;
+	method: string | null | undefined;
+	onThis: boolean;
+	mutate: boolean;
+};
 const writeWhat = ({ target, module, method, onThis, mutate }: WriteInfo): string => {
 	if (!mutate) return `writes into \`${target}\`${method ? ` through \`${method}()\`` : ""}`;
 	return onThis ? `changes \`${target}\` of its own file` : `changes \`${target}\` of \`${module}\``;
@@ -105,10 +115,11 @@ const writeWhat = ({ target, module, method, onThis, mutate }: WriteInfo): strin
 
 const writePath = (facts: Facts, a: AssignmentFact, mutate: boolean): string | null => {
 	if (!mutate) return facts.location.path;
-	return a.onThis ? facts.location.path : a.module ?? null;
+	return a.onThis ? facts.location.path : (a.module ?? null);
 };
 
-const writeExternal = (facts: Facts, a: AssignmentFact, mutate: boolean): boolean => (mutate && !a.onThis ? !isRepoModule(facts, a.module) : false);
+const writeExternal = (facts: Facts, a: AssignmentFact, mutate: boolean): boolean =>
+	mutate && !a.onThis ? !isRepoModule(facts, a.module) : false;
 
 const assignmentEdge = (facts: Facts, c: Candidate, a: AssignmentFact, mutate: boolean): Edge =>
 	edgeOf(facts, {
@@ -117,7 +128,13 @@ const assignmentEdge = (facts: Facts, c: Candidate, a: AssignmentFact, mutate: b
 		piece: c.name ?? null,
 		external: writeExternal(facts, a, mutate),
 		// THE FACT — what the code did, as data.
-		fact: { kind: mutate ? RELATION.MUTATE : RELATION.ASSIGN, target: a.target ?? null, module: a.module ?? null, method: a.method ?? null, onThis: Boolean(a.onThis) },
+		fact: {
+			kind: mutate ? RELATION.MUTATE : RELATION.ASSIGN,
+			target: a.target ?? null,
+			module: a.module ?? null,
+			method: a.method ?? null,
+			onThis: Boolean(a.onThis),
+		},
 		what: writeWhat({ target: a.target, module: a.module, method: a.method, onThis: Boolean(a.onThis), mutate }),
 	});
 
@@ -149,9 +166,24 @@ const exportPiece = (facts: Facts, exp: ExportFact, names: string[]): string | n
 const exportFromEdges = (facts: Facts): Edge[] =>
 	(facts.exports ?? []).map((exp) => {
 		const names = exp.named ?? [];
-		const fact = { kind: "export", form: exp.form ?? "named", names, name: exp.name ?? null, source: exp.source ?? null, resolved: exp.from ?? null, reExport: Boolean(exp.from) };
+		const fact = {
+			kind: "export",
+			form: exp.form ?? "named",
+			names,
+			name: exp.name ?? null,
+			source: exp.source ?? null,
+			resolved: exp.from ?? null,
+			reExport: Boolean(exp.from),
+		};
 
-		return edgeOf(facts, { path: exp.from ?? facts.location.path, line: exp.line ?? 1, piece: exportPiece(facts, exp, names), external: exp.from ? !isRepoModule(facts, exp.from) : false, fact, what: exportWhat(exp, names) });
+		return edgeOf(facts, {
+			path: exp.from ?? facts.location.path,
+			line: exp.line ?? 1,
+			piece: exportPiece(facts, exp, names),
+			external: exp.from ? !isRepoModule(facts, exp.from) : false,
+			fact,
+			what: exportWhat(exp, names),
+		});
 	});
 
 const declaredExportEdges = (facts: Facts): Edge[] =>
@@ -163,7 +195,14 @@ const declaredExportEdges = (facts: Facts): Edge[] =>
 				line: lineOf(c),
 				piece: c.name ?? null,
 				external: false,
-				fact: { kind: "export", form: "declared", names: c.name ? [c.name] : [], name: c.name ?? null, source: null, reExport: false },
+				fact: {
+					kind: "export",
+					form: "declared",
+					names: c.name ? [c.name] : [],
+					name: c.name ?? null,
+					source: null,
+					reExport: false,
+				},
 				what: "is exported",
 			}),
 		);

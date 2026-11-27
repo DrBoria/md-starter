@@ -55,7 +55,11 @@ describe("perf — entities scan stays near-quadratic, not cubic", () => {
 		const first = result.entities[0];
 		const others = result.entities.filter((e) => e.sourceFile !== first.sourceFile);
 		const saveStart = Date.now();
-		const live = main.extractEntities([{ file: path.join(corpus, first.sourceFile), rel: first.sourceFile }], config, {});
+		const live = main.extractEntities(
+			[{ file: path.join(corpus, first.sourceFile), rel: first.sourceFile }],
+			config,
+			{},
+		);
 		for (const e of live) main.matchEntityAgainst(e, others, config);
 		const saveMs = Date.now() - saveStart;
 

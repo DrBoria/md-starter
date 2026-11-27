@@ -79,14 +79,18 @@ describe("ground truth — real-run findings, replicated in test data", () => {
 	it("does NOT report isTerminalStatus as similar to celsiusToFahrenheit (FP, 0.55 in the real run)", async () => {
 		const comp = await run();
 
-		const hit = comp.matches.find((m: any) => m.app.name === "isTerminalStatus" && m.canon.name === "celsiusToFahrenheit");
+		const hit = comp.matches.find(
+			(m: any) => m.app.name === "isTerminalStatus" && m.canon.name === "celsiusToFahrenheit",
+		);
 		expect(hit).toBeUndefined();
 	});
 
 	it("does NOT report zero-arg one-liners as similar to deprecated throw-stubs (FP, 0.53 in the real run)", async () => {
 		const comp = await run();
 
-		const hits = comp.matches.filter((m: any) => m.app.name === "todayIso" && (m.canon.name === "date" || m.canon.name === "datetime"));
+		const hits = comp.matches.filter(
+			(m: any) => m.app.name === "todayIso" && (m.canon.name === "date" || m.canon.name === "datetime"),
+		);
 		expect(hits).toEqual([]);
 	});
 });

@@ -4,16 +4,16 @@
 // must not make them look identical.
 
 export const UNIT_DEFAULTS = {
-  queryOptions: () => ({
-    queryKey: ["vitals", "unitDefaults"],
-    queryFn: () => null,
-    initialData: { weight: "lb" },
-  }),
+	queryOptions: () => ({
+		queryKey: ["vitals", "unitDefaults"],
+		queryFn: () => null,
+		initialData: { weight: "lb" },
+	}),
 };
 
 export const CALLER = {
-  queryOptions: () => ({
-    queryKey: ["vitals", "caller"],
-    queryFn: () => null,
-  }),
+	queryOptions: () => ({
+		queryKey: ["vitals", "caller"],
+		queryFn: () => null,
+	}),
 };

@@ -24,10 +24,31 @@ const DOT_SIZE = ATOM.DotSize;
 const DOT_MARGIN = ATOM.DotMargin;
 
 /** A toggle chip: a pill button whose palette reflects its `on` state. */
-export const Chip = ({ on, onClick, children, title }: { on?: boolean; onClick?: () => void; children: ReactNode; title?: string }): ReactElement => {
+export const Chip = ({
+	on,
+	onClick,
+	children,
+	title,
+}: {
+	on?: boolean;
+	onClick?: () => void;
+	children: ReactNode;
+	title?: string;
+}): ReactElement => {
 	const { chrome, theme } = useBoard();
 	return (
-		<ChipButton type="button" $on={on} $padY={CHIP_PAD_Y} $padX={CHIP_PAD_X} $radius={CHIP_RADIUS} $lineHeight={CHIP_LINE_HEIGHT} $edge={chrome.edge} $ink={on === true ? theme.colors.sectionContent : chrome.dim} onClick={onClick} title={title}>
+		<ChipButton
+			type="button"
+			$on={on}
+			$padY={CHIP_PAD_Y}
+			$padX={CHIP_PAD_X}
+			$radius={CHIP_RADIUS}
+			$lineHeight={CHIP_LINE_HEIGHT}
+			$edge={chrome.edge}
+			$ink={on === true ? theme.colors.sectionContent : chrome.dim}
+			onClick={onClick}
+			title={title}
+		>
 			{children}
 		</ChipButton>
 	);
@@ -36,15 +57,30 @@ export const Chip = ({ on, onClick, children, title }: { on?: boolean; onClick?:
 /** A toolbar strip: wraps a row's action children on the panel surface. */
 export const Toolbar = ({ children }: { children: ReactNode }): ReactElement => {
 	const { chrome } = useBoard();
-	return <Bar data-toolbar $gap={BAR_GAP} $padY={BAR_PAD_Y} $padX={BAR_PAD_X} $edge={chrome.edge}>{children}</Bar>;
+	return (
+		<Bar data-toolbar $gap={BAR_GAP} $padY={BAR_PAD_Y} $padX={BAR_PAD_X} $edge={chrome.edge}>
+			{children}
+		</Bar>
+	);
 };
 
 /** A legend generated from the theme's semantic keys — it can never disagree
  *  with what the board paints, because both read the same theme. */
-export function Legend({ entries }: { entries: readonly { key: string; label: string; color: string }[] }): ReactElement {
+export function Legend({
+	entries,
+}: {
+	entries: readonly { key: string; label: string; color: string }[];
+}): ReactElement {
 	const { chrome } = useBoard();
 	return (
-		<LegendRow data-legend $gap={LEGEND_GAP} $padY={LEGEND_PAD_Y} $padX={LEGEND_PAD_X} $edge={chrome.edge} $ink={chrome.dim}>
+		<LegendRow
+			data-legend
+			$gap={LEGEND_GAP}
+			$padY={LEGEND_PAD_Y}
+			$padX={LEGEND_PAD_X}
+			$edge={chrome.edge}
+			$ink={chrome.dim}
+		>
 			{entries.map((entry) => (
 				<span key={entry.key}>
 					<Dot $c={entry.color} $size={DOT_SIZE} $margin={DOT_MARGIN} />

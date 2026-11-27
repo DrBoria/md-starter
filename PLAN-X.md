@@ -258,3 +258,113 @@ README.md — библия, всего хватает. Решения прини
 6:  X-M shared-перенос + self-scan всех папок + фикс конфликтов (волнами по 2)
 7:  X-F бенчмарки → X-G оптимизация (eu O(n³), FA refs/slim, префильтры, catalog memo)
 После каждой волны: личная верификация A/B/C + rebuild sections→bundles→overviews + коммит.
+
+## §X-N. Скрипты, качество и кеш (W4)
+
+Цель: ДВЕ команды линта (`pnpm lint` — ошибки в консоль, `pnpm lint:overview` — то же самое
+плюс четыре HTML-страницы) и честный кеш turbo. Ниже — что реализовано, что осталось.
+Статус `[x]` — проверено на стенде вне репо (копия без `apps/`, `.next`, `.keystone`, `dist`,
+`reports`), `[ ]` — открыто. Правки только в корне (`package.json`, `turbo.json`, `.gitignore`)
+и в `packages/**`. Правил линта не изобретаем: стандарт в `packages/eslint/base.js`
+(`no-explicit-any: "error"`, запрет `eslint-disable*`).
+
+### N1 — `pnpm lint`: два прохода turbo, четыре продукта как eslint-правила
+- [x] Ровно две корневые команды: `pnpm lint` и `pnpm lint:overview`. Обе гоняют весь линт воркспейса.
+- [x] Фаза 1 — `turbo run lint --continue`: обычные правила пакетов (`eslint .`, у
+      `components`/`sections`/`styles` ещё `stylelint` + `tsc --noEmit`). Продуктовых правил здесь НЕТ.
+- [x] Фаза 2 — `turbo run lint:products --filter=@md-code/follow-architecture`: ОДИН eslint-процесс
+      на весь репо с четырьмя продуктами как правилами (`md-code/follow-architecture`,
+      `md-code-utils/utils-uniqueness`, `md-code-entities/entities-uniqueness`,
+      `md-code-components/component-uniqueness`).
+- [x] Почему два прохода, а не одна инвокация: правило FA строит состояние от корня репо
+      (~13 ГБ, ~22 мин на полном репо). В одной задаче оно шло бы параллельно с восемью пакетными
+      линтами (`concurrency: "4"`), а раньше — семь раз сразу (по одному на каждый пакетный конфиг,
+      куда был вписан `packages/eslint/architecture.js`).
+- [x] Конфиг продуктов — `packages/follow-architecture/eslint.products.config.mjs`: он берёт
+      правило FA из `packages/eslint/architecture.js` и продукты из devDeps FA, поэтому lockfile не меняется.
+      `--filter` обязателен: без него turbo создаёт задачу `lint:products` в КАЖДОМ пакете.
+- [x] Из пакетных конфигов (`components`, `sections`, `styles`, `uu`, `eu`, `cu`) и из
+      `packages/follow-architecture/eslint.config.mjs` правило FA убрано: пакетный линт больше не сканирует репо.
+- [x] Опции правил = прежние опции `scan`: uu `utilsFolder: ["packages/utils"]`,
+      cu `componentsFolder: ["packages/components/atoms","packages/components/molecules","packages/sections"]`,
+      eu `roots: ["."]` (весь репо, как `--roots .` у старого скана). Парсер без type-aware режима:
+      правила разбирают исходники сами.
+- [x] Удалено: задача turbo `scan`, скрипты `scan` в четырёх продуктах, корневой `reports`,
+      `scripts/scan-artifact.mjs`, `scripts/lint-overview.mjs`. CLI (`bin`) продуктов остались —
+      это движок, но в lint-конвейере их нет.
+- [x] Выход: находка в ЛЮБОЙ из двух фаз → ненулевой код у обеих команд (один и тот же скрипт,
+      код первой упавшей фазы). Чистый репо → 0.
+- [ ] Легаси-долг самого репо (~941 находка на момент разведки, из них ~305 «has no entity») —
+      отдельная задача; `pnpm lint` на текущем коде красный по этой причине.
+
+### N2 — Prettier везде
+- [ ] `.prettierrc` в корне репо + `.prettierignore` (`node_modules`, `dist`, `.turbo`, `reports`,
+      `coverage`, `*.bundle.*`, снапшоты/фикстуры с намеренным форматированием).
+- [ ] `pnpm format` = `prettier --write .` по ВСЕМУ репо.
+- [ ] `pnpm format:check` = `prettier --check .`; в `check:all` входит, в `lint` — нет.
+- [ ] prettier-скрипты и конфиг во ВСЕХ пакетах; версию не бампать.
+
+### N3 — `check:all`: одна команда
+- [ ] `pnpm check:all` = ОДНА инвокация turbo: `turbo run build typecheck lint lint:products format:check test`.
+- [ ] объявить в `turbo.json` отсутствующие задачи: `typecheck`, `format:check` (`lint` и
+      `lint:products` есть); `lint` кешируется без `outputs` — только логи.
+- [ ] кеш ПО КАЖДОМУ ПАКЕТУ: `inputs` задачи = файлы пакета + workspace-зависимости (`^build`),
+      из `inputs` исключить `reports/`, `dist/`, `.turbo/`, `*.html`-артефакты.
+- [ ] `check:all` при падении любого гейта возвращает ≠0 и печатает, какой пакет/задача упала.
+
+### N4 — `lint:overview`: HTML рисует САМО правило, а не CLI
+- [x] `pnpm lint:overview` — те же две фазы, вторая — `turbo run lint:products:overview`.
+- [x] Переключатель — переменная `LINT_OVERVIEW` (`0`/`1`), ЗАШИТА в текст двух скриптов
+      `packages/follow-architecture/package.json`. Поэтому она попадает в хеш задачи turbo вместе
+      с именем задачи: у `lint:products` и `lint:products:overview` разные хеши, кеш не смешивается.
+- [x] HTML пишется из правила, без CLI и без внешних скриптов:
+      FA — `packages/follow-architecture/config-report.ts` (уже было), uu/eu/cu — новые
+      `packages/{utils-uniqueness,entities-uniqueness,component-uniqueness}/overview.ts`, которые
+      копят находки по файлам и на выходе из линта отдают их в `report/user-report` продукта. Запись атомарная
+      (`<path>.tmp` + `rename`), поэтому параллельные прогоны не оставляют обрезанный файл.
+- [x] Файлы — в корне `reports/`:
+      `reports/utils-overview.html`, `reports/entities-overview.html`,
+      `reports/component-overview.html`, `reports/architecture-overview.html`.
+      При повторном запуске заменяются. `reports/*-overview.html` и `reports/*-catalog.json`
+      в `.gitignore` (трекнутые файлы в `reports/` не тронуты).
+- [x] JSON-каталоги продуктов (`reports/{utils,entities,component}-catalog.json`) пишутся и в
+      обычном режиме (правило обновляет каталог, чтобы сравнение было по свежим данным) и
+      объявлены в `outputs` ОБЕИХ задач.
+- [x] eu-страница (`entities-overview.html`) подключена тем же способом (подтверждение владельца
+      получено после EU-FINISH): `packages/entities-uniqueness/overview.ts` + `overviewPath` в
+      опциях правила. Ограничение: правило eu отдаёт наружу только `confidence`/`tier`/`reason`
+      пары, поэтому на странице нет разбивки по сигналам (`decision.signals`), которая есть у
+      CLI-отчёта, — это отдельная задача (прокинуть decision в comp).
+
+### N5 — кеш turbo и инкрементальность
+Критерии приёмки и что проверено на стенде:
+- [x] **(а)** повторный прогон `lint:products:overview` — `cache hit`, `FULL TURBO`, ~30 мс.
+- [x] **(б)** `outputs` объявлены честно и восстанавливаются из кеша: удалили весь `reports/` →
+      `cache hit` → четыре HTML и три каталога вернулись на место (29-31 мс).
+- [x] **(в)** переключатель HTML участвует в ключе: `lint:products` (консоль) и
+      `lint:products:overview` имеют РАЗНЫЕ хеши; консольный кеш восстанавливает ТОЛЬКО каталоги, без HTML.
+- [x] **(г)** изменение одного файла в `apps/**` меняет хеш задачи продуктов (пересчёт), возврат
+      файла в исходное состояние — снова `cache hit`. `inputs` задач: `$TURBO_ROOT$/packages/**`,
+      `$TURBO_ROOT$/apps/**`, `architecture.yaml`, `pnpm-workspace.yaml`, минус `dist`, `node_modules`,
+      `reports`, `tests` внутри пакетов.
+- [x] `turbo.json` `build.outputs` включает `dist/**` — иначе сборка из кеша оставляла бы пустой
+      `dist` и продуктовый eslint не смог бы загрузить плагины.
+- [ ] каталоги продуктов содержат `generatedAt` (`new Date().toISOString()`), то есть байт-в-байт
+      стабильными не являются. На кеш это не влияет (восстанавливается ровно закешированный файл),
+      но критерий «каталог стабилен при прогоне без изменений» требует убрать volatile-поле —
+      отдельная задача (uu `utils.ts writeCatalog`, проверить eu/cu).
+
+### N6 — приёмка (exit-коды и тайминги)
+
+| команда | ожидание |
+|---|---|
+| `pnpm lint` | находки в консоль; на текущем (легаси) репо exit ≠ 0; на чистом стенде exit 0 |
+| `pnpm lint:overview` | то же + HTML в `reports/`; при находках exit ≠ 0 |
+| `pnpm lint` / `pnpm lint:overview` (второй прогон) | задачи из кеша, `FULL TURBO`; HTML восстанавливаются |
+| изменение одного файла | пересчитывается только задача продуктов; пакетные линты — `cache hit` |
+| `pnpm check:all` | exit 0 (build+typecheck+lint+lint:products+format:check+test) — после N2/N3 |
+
+- [x] тайминги стенда: фаза 1 (пакетные линты) ~20-26 с, фаза 2 на полном стенде ~6.5 мин
+      (правило FA — доминанта), повторный прогон каждой задачи — из кеша.
+- [ ] `--max-old-space-size=13312` в двух продуктовых скриптах — ВРЕМЕННО, пока FA не перестанет
+      строить состояние на весь репо; после работ по памяти (`X-G`) убрать.

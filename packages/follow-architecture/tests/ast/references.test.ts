@@ -19,8 +19,14 @@ beforeAll(() => {
 	fs.mkdirSync(path.join(root, "a"), { recursive: true });
 	fs.mkdirSync(path.join(root, "b"), { recursive: true });
 	fs.writeFileSync(path.join(root, "a", "helper.ts"), "export function helper() {\n\treturn 1;\n}\n");
-	fs.writeFileSync(path.join(root, "b", "caller.ts"), 'import { helper } from "../a/helper";\nexport const run = () => helper();\n');
-	fs.writeFileSync(path.join(root, "b", "aliased.ts"), 'import { helper } from "@app/helper";\nexport const use = () => helper();\n');
+	fs.writeFileSync(
+		path.join(root, "b", "caller.ts"),
+		'import { helper } from "../a/helper";\nexport const run = () => helper();\n',
+	);
+	fs.writeFileSync(
+		path.join(root, "b", "aliased.ts"),
+		'import { helper } from "@app/helper";\nexport const use = () => helper();\n',
+	);
 });
 
 afterAll(() => {
@@ -37,11 +43,16 @@ const factsOf = (project, rel, files = FILES) => {
 	return collectFileFacts(sf, { rel, repoFiles: files, aliases: {}, repoRoot: root, candidates });
 };
 
-const referencesOf = (facts, name) => facts.candidates.find((c) => c.name === name && c.kind.own.is !== "VariableDeclaration").references;
+const referencesOf = (facts, name) =>
+	facts.candidates.find((c) => c.name === name && c.kind.own.is !== "VariableDeclaration").references;
 
 describe("ast — references are a project fact", () => {
 	it("sees a use in a file the reader has not opened yet", () => {
-		const project = openProject(root, FILES.map((rel) => path.join(root, rel)), {});
+		const project = openProject(
+			root,
+			FILES.map((rel) => path.join(root, rel)),
+			{},
+		);
 		const helper = referencesOf(factsOf(project, "a/helper.ts"), "helper");
 
 		// The files, not a count: `total` counts nodes (the import specifier is a
@@ -60,7 +71,11 @@ describe("ast — references are a project fact", () => {
 	});
 
 	it("loading the same file twice does not duplicate the project entry", () => {
-		const project = openProject(root, FILES.map((rel) => path.join(root, rel)), {});
+		const project = openProject(
+			root,
+			FILES.map((rel) => path.join(root, rel)),
+			{},
+		);
 		factsOf(project, "b/caller.ts");
 		expect(project.getSourceFiles()).toHaveLength(FILES.length);
 	});
@@ -71,7 +86,11 @@ describe("ast — references are a project fact", () => {
 		// where it is actually used — and the RULE decides which one it needs.
 		fs.writeFileSync(path.join(root, "b", "barrel.ts"), 'export { helper } from "../a/helper";\n');
 		const files = [...FILES, "b/barrel.ts"];
-		const project = openProject(root, files.map((rel) => path.join(root, rel)), {});
+		const project = openProject(
+			root,
+			files.map((rel) => path.join(root, rel)),
+			{},
+		);
 		const helper = referencesOf(factsOf(project, "a/helper.ts", files), "helper");
 
 		expect([...helper.files].sort()).toEqual(["b/barrel.ts", "b/caller.ts"]);
@@ -83,7 +102,11 @@ describe("ast — references are a project fact", () => {
 		// and TS only resolves it when the project knows the same aliases the
 		// facts do. Without this a helper half the features call reads as unused.
 		const withAlias = [...FILES, "b/aliased.ts"];
-		const project = openProject(root, withAlias.map((rel) => path.join(root, rel)), { aliases: { "@app": "a" } });
+		const project = openProject(
+			root,
+			withAlias.map((rel) => path.join(root, rel)),
+			{ aliases: { "@app": "a" } },
+		);
 		const helper = referencesOf(factsOf(project, "a/helper.ts", withAlias), "helper");
 
 		expect([...helper.files].sort()).toEqual(["b/aliased.ts", "b/caller.ts"]);

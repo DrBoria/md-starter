@@ -5,7 +5,7 @@ import path from "node:path";
 
 import { analyze } from "../../report/matchers/index";
 import { propertyLinks } from "../../report/user-report/data/links";
-import type { SourceSpan } from "@md-code/report-shared/fact-links";
+import type { SourceSpan } from "@md-code/entities-uniqueness/report/user-report/data/fact-links.js";
 
 const require = createRequire(import.meta.url);
 const normalizer = require("../../dist/normalizer/index.js");
@@ -14,7 +14,10 @@ const { normalizeEntities } = require("../../dist/frameworks/entrypoint.js");
 const pluginDir = path.resolve(__dirname, "..", "..");
 const FIXTURE = path.join("tests", "duplicates", "mst", "document-type.ts");
 
-const sourceSpan = (): SourceSpan => ({ startLine: 1, lines: fs.readFileSync(path.join(pluginDir, FIXTURE), "utf8").split(/\r?\n/) });
+const sourceSpan = (): SourceSpan => ({
+	startLine: 1,
+	lines: fs.readFileSync(path.join(pluginDir, FIXTURE), "utf8").split(/\r?\n/),
+});
 
 const entitiesOf = () => {
 	const ctx = normalizer.parseAndExtract(path.join(pluginDir, FIXTURE));
@@ -22,7 +25,8 @@ const entitiesOf = () => {
 	return normalizeEntities(ctx.entities, ctx);
 };
 
-const byName = (entities: unknown, name: string): unknown => (entities as { name: string }[]).find((entity) => entity.name === name);
+const byName = (entities: unknown, name: string): unknown =>
+	(entities as { name: string }[]).find((entity) => entity.name === name);
 
 // Z6 — every scored property FACT is its own ribbon on its own range.
 //
@@ -43,7 +47,8 @@ describe("property facts are separate ribbons (DocumentData ↔ DocumentStoreMod
 	}[];
 
 	const rowOf = (name: string) => analysis.properties.rows.find((row: { name: string }) => row.name === name);
-	const textAt = (line: number, from: number | undefined, to: number | undefined) => (from === undefined || to === undefined ? "" : span.lines[line - 1].slice(from, to));
+	const textAt = (line: number, from: number | undefined, to: number | undefined) =>
+		from === undefined || to === undefined ? "" : span.lines[line - 1].slice(from, to);
 
 	it("lineIndex yields TWO links — name on the identifier, type on the type text", () => {
 		const row = rowOf("lineIndex");
@@ -69,9 +74,20 @@ describe("property facts are separate ribbons (DocumentData ↔ DocumentStoreMod
 		const lines = ["type Shape = {", "\tcount: number;", "};"];
 		const other = ["type Shape = {", "\tcount: string;", "};"];
 		const model = {
-			rows: [{ name: "count", left: { name: "count", type: "number", line: 2 }, right: { name: "count", type: "string", line: 2 }, shared: true, same: false }],
+			rows: [
+				{
+					name: "count",
+					left: { name: "count", type: "number", line: 2 },
+					right: { name: "count", type: "string", line: 2 },
+					shared: true,
+					same: false,
+				},
+			],
 		};
-		const partial = propertyLinks(model, { left: { startLine: 1, lines }, right: { startLine: 1, lines: other } }) as typeof links;
+		const partial = propertyLinks(model, {
+			left: { startLine: 1, lines },
+			right: { startLine: 1, lines: other },
+		}) as typeof links;
 
 		const name = partial.find((link) => link.connectionId === "same:property-name:count");
 		const type = partial.find((link) => link.connectionId === "same:property-type:count");

@@ -10,9 +10,9 @@ import * as path from "node:path";
 import { type SourceFile, type TypeChecker, type Symbol as MorphSymbol, type Type } from "ts-morph";
 
 import { isImportDecl } from "./tree";
-import { notice } from "../../report/notices";
-import { readOrFallback } from "../../utils/try-read";
-import { resolveImport } from "../../utils/imports";
+import { notice } from "@md-code/follow-architecture/report/notices.js";
+import { readOrFallback } from "@md-code/follow-architecture/utils/try-read.js";
+import { resolveImport } from "@md-code/follow-architecture/utils/imports.js";
 import type { LooseNode } from "./loose";
 
 // The declaration the checker followed a type to: its kind, the repo-relative
@@ -25,8 +25,7 @@ type DeclFinder = (symbol: MorphSymbol | undefined) => DeclInfo | null;
 // A path the architecture can compare. The checker answers with the path it read;
 // `/var/home` and `/home` name the same folder, so an absolute path goes through
 // `realpath` on both sides before it is made repo-relative.
-const realPathOf = (p: string): string =>
-	readOrFallback(p, (x) => fs.realpathSync(x), path.resolve(p));
+const realPathOf = (p: string): string => readOrFallback(p, (x) => fs.realpathSync(x), path.resolve(p));
 
 const repoRelative = (file?: string | null, repoRoot?: string | null): string | null => {
 	const abs = file ?? null;
@@ -94,7 +93,10 @@ const followDeclChain = (start: DeclInfo | null, checker: TypeChecker, firstDecl
 // a form nobody reads has no parts.
 const present = (parts: (LooseNode | undefined)[]): LooseNode[] => parts.filter((p): p is LooseNode => p != null);
 
-const unionParts = (n: LooseNode): LooseNode[] => (n.getTypeNodes?.() ?? []).filter((p) => !(p.getKindName() === "LiteralType" && /^(undefined|null)$/.test(p.getText())));
+const unionParts = (n: LooseNode): LooseNode[] =>
+	(n.getTypeNodes?.() ?? []).filter(
+		(p) => !(p.getKindName() === "LiteralType" && /^(undefined|null)$/.test(p.getText())),
+	);
 
 // ts-morph's `TupleTypeNode` has `getElements()`; the element is either the
 // type node itself or a named member (`[name: string]`) that holds it.
@@ -138,13 +140,18 @@ const viaParts = (parts: LooseNode[], checker: TypeChecker, repoRoot: string): D
 // The file that declares a TYPE NODE, followed through `X = <Something<typeof Y>>`
 // so a store's model is found through its alias. Returns `{ kind, file, node }`
 // with the file repo-relative, or null when the checker cannot answer.
-const declaredFileOfNode = (typeNode: LooseNode | null | undefined, checker: TypeChecker, repoRoot: string): DeclInfo | null => {
+const declaredFileOfNode = (
+	typeNode: LooseNode | null | undefined,
+	checker: TypeChecker,
+	repoRoot: string,
+): DeclInfo | null => {
 	const firstDecl = declFinderFor(checker, repoRoot);
 	const walk = (): DeclInfo | null => {
 		if (!typeNode) return null;
 		const parts = composedParts(typeNode);
 		if (parts.length) return viaParts(parts, checker, repoRoot);
-		const nameNode: LooseNode = typeNode.getKindName() === "TypeReference" ? (typeNode.getTypeName?.() ?? typeNode) : typeNode;
+		const nameNode: LooseNode =
+			typeNode.getKindName() === "TypeReference" ? (typeNode.getTypeName?.() ?? typeNode) : typeNode;
 		const decl = firstDecl(checker.getSymbolAtLocation(nameNode));
 		if (!decl) return null;
 
@@ -153,10 +160,13 @@ const declaredFileOfNode = (typeNode: LooseNode | null | undefined, checker: Typ
 
 	// The checker cannot answer where a type is declared — an import it cannot
 	// resolve, a cycle. The answer is UNKNOWN, and the reason is reported.
-	return readOrFallback(null, walk, null, (e) => notice("the file declaring a type could not be resolved", e.message ?? String(e)));
+	return readOrFallback(null, walk, null, (e) =>
+		notice("the file declaring a type could not be resolved", e.message ?? String(e)),
+	);
 };
 
-const declaredFileOf = (param: LooseNode, checker: TypeChecker, repoRoot: string): DeclInfo | null => declaredFileOfNode(param.getTypeNode?.(), checker, repoRoot);
+const declaredFileOf = (param: LooseNode, checker: TypeChecker, repoRoot: string): DeclInfo | null =>
+	declaredFileOfNode(param.getTypeNode?.(), checker, repoRoot);
 
 // The first union member that names a repo file (undefined/null carry no
 // place), or null.
@@ -182,7 +192,9 @@ const declaredFileOfType = (type: Type | undefined, checker: TypeChecker, repoRo
 	};
 
 	// Same answer as above, for a type the checker already produced.
-	return readOrFallback(null, walk, null, (e) => notice("the file declaring a type could not be resolved", e.message ?? String(e)));
+	return readOrFallback(null, walk, null, (e) =>
+		notice("the file declaring a type could not be resolved", e.message ?? String(e)),
+	);
 };
 
 // Is a file part of the repo the architecture describes? A global such as
@@ -212,7 +224,13 @@ const inRepo = (file?: string | null, repoRoot?: string | null): boolean => {
 // path typo — has no aliased symbol. WHOSE VALUE THIS IS stays unknown, and an
 // unknown is not a reason to lose the whole run to a `Debug Failure`.
 const aliasedSymbolOf = (symbol: MorphSymbol | undefined, checker: TypeChecker): MorphSymbol | null =>
-	readOrFallback(symbol ?? null, (s) => followAlias(s, checker), null, (e) => notice(`the import behind \`${symbol?.getName?.() ?? "a name"}\` could not be followed`, e.message ?? String(e)));
+	readOrFallback(
+		symbol ?? null,
+		(s) => followAlias(s, checker),
+		null,
+		(e) =>
+			notice(`the import behind \`${symbol?.getName?.() ?? "a name"}\` could not be followed`, e.message ?? String(e)),
+	);
 
 // The return type written on a function EXPRESSION initializer
 // (`const f = (): T => …`); any other initializer declares no return.
@@ -229,7 +247,10 @@ const initReturnType = (decl: LooseNode): LooseNode | null => {
 const returnTypeOf = (call: LooseNode, checker: TypeChecker): LooseNode | null => {
 	const callee = call.getExpression?.();
 	if (!callee) return null;
-	const decl: LooseNode | undefined = aliasedSymbolOf(checker.getSymbolAtLocation(callee), checker)?.getDeclarations?.()?.[0];
+	const decl: LooseNode | undefined = aliasedSymbolOf(
+		checker.getSymbolAtLocation(callee),
+		checker,
+	)?.getDeclarations?.()?.[0];
 	if (!decl) return null;
 
 	return decl.getReturnTypeNode?.() ?? initReturnType(decl);
@@ -254,12 +275,16 @@ const viaInitializer = (init: LooseNode, checker: TypeChecker, repoRoot: string,
 };
 
 // The initializer of a VARIABLE declaration; any other declared kind has none.
-const variableInitOf = (decl: LooseNode | undefined): LooseNode | undefined => (decl?.getKindName?.() === "VariableDeclaration" ? decl.getInitializer?.() : undefined);
+const variableInitOf = (decl: LooseNode | undefined): LooseNode | undefined =>
+	decl?.getKindName?.() === "VariableDeclaration" ? decl.getInitializer?.() : undefined;
 
 // An identifier's value: a variable is what it was initialised with; a bare
 // binding is its type.
 const viaIdentifier = (expr: LooseNode, checker: TypeChecker, repoRoot: string, depth: number): DeclInfo | null => {
-	const decl: LooseNode | undefined = aliasedSymbolOf(checker.getSymbolAtLocation(expr), checker)?.getDeclarations?.()?.[0];
+	const decl: LooseNode | undefined = aliasedSymbolOf(
+		checker.getSymbolAtLocation(expr),
+		checker,
+	)?.getDeclarations?.()?.[0];
 	const init = variableInitOf(decl);
 	if (init) return viaInitializer(init, checker, repoRoot, depth);
 
@@ -275,12 +300,22 @@ const viaCallShape = (expr: LooseNode, checker: TypeChecker, repoRoot: string): 
 // cannot resolve — the question is answered OUTSIDE `declaredFileOfType`'s
 // own guard, so it is guarded here: the declaring file stays UNKNOWN.
 const typeOfExpr = (expr: LooseNode, checker: TypeChecker, repoRoot: string): DeclInfo | null =>
-	readOrFallback(null, () => declaredFileOfType(expr.getType?.(), checker, repoRoot), null, (e) => notice(`the type of \`${expr.getText?.() ?? "an expression"}\` could not be read`, e.message ?? String(e)));
+	readOrFallback(
+		null,
+		() => declaredFileOfType(expr.getType?.(), checker, repoRoot),
+		null,
+		(e) => notice(`the type of \`${expr.getText?.() ?? "an expression"}\` could not be read`, e.message ?? String(e)),
+	);
 
 // The file that declares the TYPE of an arbitrary EXPRESSION — aliases, call
 // results and imports followed by the checker. One answer for "whose value is
 // this", used by both a write (`assignments`) and a call (`calls`).
-const declaredFileOfExpr = (expr: LooseNode | null, checker: TypeChecker, repoRoot: string, depth = 0): DeclInfo | null => {
+const declaredFileOfExpr = (
+	expr: LooseNode | null,
+	checker: TypeChecker,
+	repoRoot: string,
+	depth = 0,
+): DeclInfo | null => {
 	if (!expr || depth > 4) return null;
 	if (expr.getKindName() === "Identifier") return viaIdentifier(expr, checker, repoRoot, depth);
 
@@ -295,7 +330,12 @@ const declaredFileOfExpr = (expr: LooseNode | null, checker: TypeChecker, repoRo
 // can filter on (`calls.module startsWith "@apollo/client"`) without the engine
 // knowing any package by name; whether that module is repo code or a library is
 // the consumer's question (`repoFiles.includes(module)`), never this map's.
-const importNameModules = (sf: SourceFile, repoRoot: string, aliases?: Record<string, string>, repoFiles?: readonly string[]): Map<string, string> => {
+const importNameModules = (
+	sf: SourceFile,
+	repoRoot: string,
+	aliases?: Record<string, string>,
+	repoFiles?: readonly string[],
+): Map<string, string> => {
 	const map = new Map<string, string>();
 	for (const imp of sf.getImportDeclarations()) {
 		const source = imp.getModuleSpecifierValue();
@@ -312,5 +352,13 @@ const importNameModules = (sf: SourceFile, repoRoot: string, aliases?: Record<st
 	return map;
 };
 
-export { importNameModules, declaredFileOfNode, declaredFileOf, declaredFileOfType, declaredFileOfExpr, repoRelative, inRepo };
+export {
+	importNameModules,
+	declaredFileOfNode,
+	declaredFileOf,
+	declaredFileOfType,
+	declaredFileOfExpr,
+	repoRelative,
+	inRepo,
+};
 export type { DeclInfo };

@@ -60,4 +60,4 @@ const normalizeEntities = (entities, ctx) => {
 	return result;
 };
 
-export {  normalizeEntities, getNormalizers, REGISTRY  };
+export { normalizeEntities, getNormalizers, REGISTRY };

@@ -1,33 +1,25 @@
-// ── EVIDENCE MASS ───────────────────────────────────────────────────────────
+// ── MASS ────────────────────────────────────────────────────────────────────
 //
-// "How many independent pieces of evidence do I actually have?" — the question a
-// share can never answer. One observed element is worth 1.0; a run of identical
-// adjacent elements is worth less than its length (they are one habit); the
-// pieces add up.
+// "How many independent pieces do I actually have?" — the question a share can
+// never answer. One observed item is worth 1.0; a run of identical adjacent
+// items is worth less than its length (they are one habit); the pieces add up.
 //
-// The VERDICT then needs evidence MASS, not share: a pair with 1–2 observed
-// elements is never enough, however perfectly they correspond. This is the law
-// that keeps a couple of repeating elements from ever proving duplication.
+// The walk is the same one `runPieces` uses (shared `runIndices`), only with the
+// unit weight — one source of truth for where a run restarts.
 
-import type { Observation, RunOptions } from "./types.js";
 import { runDiscount, runIndices } from "./runs.js";
+import type { Observation } from "./types.js";
 
 /**
- * The sum of the run-discounted UNIT observations: every observation is worth
- * 1.0 before the discount, so
+ * The sum of the run-discounted UNIT observations: every item is worth 1.0
+ * before the discount, so
  *
- *   · three identical adjacent same-form observations ≈ 1 + 0.5 + 0.25 = 1.75,
- *     NOT 3;
- *   · three observations of different forms keep full weight = 3;
- *   · three same-form observations scattered apart (gap > 1) keep 3 as well,
- *     because a gap restarts the run.
- *
- * The walk is the same one `runPieces` uses (shared `runIndices`), only with the
- * unit reliability — a single source of truth for where a run restarts.
+ *   · three identical adjacent same-form items ≈ 1 + 0.5 + 0.25 = 1.75, NOT 3;
+ *   · three items of different forms keep full weight = 3;
+ *   · three same-form items scattered apart (gap > 1) keep 3 as well, because a
+ *     gap restarts the run.
  */
-const effectiveMass = (observations: readonly Observation[], options: RunOptions = {}): number => runIndices(observations).reduce((mass, run) => mass + runDiscount(run, options), 0);
+const effectiveMass = (observations: readonly Observation[], decay: number): number =>
+	runIndices(observations).reduce((mass, run) => mass + runDiscount(run, decay), 0);
 
-/** Has the pair accumulated at least `minPieces` independent pieces? */
-const hasEnoughEvidence = (mass: number, minPieces: number): boolean => mass >= minPieces;
-
-export { effectiveMass, hasEnoughEvidence };
+export { effectiveMass };

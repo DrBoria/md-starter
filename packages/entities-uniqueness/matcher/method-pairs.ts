@@ -88,7 +88,10 @@ const endsWithCI = (name: string, target: string): boolean => {
 };
 
 /** One-to-one prefix pairs: strip a shared prefix from one side, match exactly. */
-const prefixPairs = (A: ReadonlySet<string>, B: ReadonlySet<string>): { pairs: MethodPair[]; prefix: string; side: "a" | "b" } | null => {
+const prefixPairs = (
+	A: ReadonlySet<string>,
+	B: ReadonlySet<string>,
+): { pairs: MethodPair[]; prefix: string; side: "a" | "b" } | null => {
 	const a = [...A];
 	const b = [...B];
 	if (a.length === 0 || b.length === 0 || a.length !== b.length) return null;
@@ -108,7 +111,9 @@ const prefixPairs = (A: ReadonlySet<string>, B: ReadonlySet<string>): { pairs: M
 			if (!stripped.every((n) => targetSet.has(n))) continue;
 			const pairs: MethodPair[] = names.map((n, i) => {
 				const own = stripped[i] ?? n;
-				return side === "a" ? { left: n, right: own, sim: PREFIX_SIM, exact: false } : { left: own, right: n, sim: PREFIX_SIM, exact: false };
+				return side === "a"
+					? { left: n, right: own, sim: PREFIX_SIM, exact: false }
+					: { left: own, right: n, sim: PREFIX_SIM, exact: false };
 			});
 			return { pairs, prefix, side };
 		}
@@ -122,7 +127,10 @@ const prefixPairs = (A: ReadonlySet<string>, B: ReadonlySet<string>): { pairs: M
 /** The FULL correspondence: exact names, then a uniform ceremony prefix, then
  *  near misses. This is what the score grades AND what the report draws — the
  *  number and the picture never disagree. */
-const correspondMethods = (A: ReadonlySet<string>, B: ReadonlySet<string>): { pairs: MethodPair[]; prefix: string | null } => {
+const correspondMethods = (
+	A: ReadonlySet<string>,
+	B: ReadonlySet<string>,
+): { pairs: MethodPair[]; prefix: string | null } => {
 	const exact = pairMethods(A, B);
 	const exactWeight = pairedWeight(exact);
 	const uni = A.size + B.size - exactWeight;

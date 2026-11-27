@@ -12,9 +12,16 @@ import { Node } from "ts-morph";
 import { chainPath, initializerOf, rootIdentifierOf, unwrap } from "./node";
 import { pathReadings, pathValueOf } from "./path";
 import { objectMemberValues } from "./members";
-import { oneValue, noValue, dynamicValue, absentResult, type Bindings, type ValueResult } from "../pieces";
-import type { Scope } from "../scope";
-import { firstLine } from "../../../utils/text";
+import {
+	oneValue,
+	noValue,
+	dynamicValue,
+	absentResult,
+	type Bindings,
+	type ValueResult,
+} from "@md-code/follow-architecture/css/value/pieces.js";
+import type { Scope } from "@md-code/follow-architecture/css/value/scope.js";
+import { firstLine } from "@md-code/follow-architecture/utils/text.js";
 
 // The identifier a member chain starts from, when the whole chain is a static
 // path (`sizes.desktop.width` → `sizes`); otherwise there is no name to follow.
@@ -40,7 +47,7 @@ const localPathRead = (node: Node): ValueResult | null => {
 // Dynamic indexing: `spec.zIndex[$zIndex]` has no static key, so EVERY member of
 // the indexed object is a possible reading. Enumerating them is the reading; a
 // static-string key is a plain path and is handled by `chainPath`.
- 
+
 const indexedPathRead = (node: Node, scope: Scope): ValueResult | null => {
 	if (!Node.isElementAccessExpression(node)) return null;
 	const argument = node.getArgumentExpression();
@@ -57,18 +64,32 @@ const indexedPathRead = (node: Node, scope: Scope): ValueResult | null => {
 // a value the file declares? A styled interpolation hands such names; what they
 // hold is the runtime's business.
 const runtimeBound = (identifier: Node): boolean =>
-	Boolean(identifier.getSymbol()?.getDeclarations()?.some((declaration) => Node.isParameterDeclaration(declaration) || Node.isBindingElement(declaration)));
+	Boolean(
+		identifier
+			.getSymbol()
+			?.getDeclarations()
+			?.some((declaration) => Node.isParameterDeclaration(declaration) || Node.isBindingElement(declaration)),
+	);
 
 // A local name whose initializer computes a value (`encodeURIComponent(x).replace(…)`)
 // is runtime data too: the resolver cannot fold a call, but it is not an error.
- 
+
 const computedLocal = (identifier: Node): boolean => {
 	if (!Node.isIdentifier(identifier)) return false;
 	const initializer = initializerOf(identifier);
 	if (!initializer) return false;
 	const node = unwrap(initializer);
 
-	return !(Node.isStringLiteral(node) || Node.isNoSubstitutionTemplateLiteral(node) || Node.isNumericLiteral(node) || Node.isObjectLiteralExpression(node) || Node.isArrayLiteralExpression(node) || Node.isArrowFunction(node) || Node.isFunctionExpression(node) || Node.isClassExpression(node));
+	return !(
+		Node.isStringLiteral(node) ||
+		Node.isNoSubstitutionTemplateLiteral(node) ||
+		Node.isNumericLiteral(node) ||
+		Node.isObjectLiteralExpression(node) ||
+		Node.isArrayLiteralExpression(node) ||
+		Node.isArrowFunction(node) ||
+		Node.isFunctionExpression(node) ||
+		Node.isClassExpression(node)
+	);
 };
 
 // A value only the runtime knows: a bare prop (`${$percentage}`), a chain rooted
@@ -100,7 +121,8 @@ const pathValue = (node: Node, scope: Scope, bindings: Bindings): ValueResult =>
 	const indexed = indexedPathRead(node, scope);
 	if (indexed) return indexed;
 	if (isDynamicNode(node)) return dynamicValue();
-	if (Node.isCallExpression(node) || Node.isNewExpression(node)) return noValue({ kind: "call", text: firstLine(node.getText()) });
+	if (Node.isCallExpression(node) || Node.isNewExpression(node))
+		return noValue({ kind: "call", text: firstLine(node.getText()) });
 
 	return noValue({ kind: "unresolved-expr", text: firstLine(node.getText()) });
 };

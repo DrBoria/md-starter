@@ -56,7 +56,13 @@ const columnOf = (rows, lanes, index, path, parentLine) => ({
 			const cell = row.cells[index];
 			const id = String(cell.no);
 
-			return { id, plate: id, text: textOf(cell), blockParent: parentLine != null && id === String(parentLine), marks: marksFor(lanes, String(index), id) };
+			return {
+				id,
+				plate: id,
+				text: textOf(cell),
+				blockParent: parentLine != null && id === String(parentLine),
+				marks: marksFor(lanes, String(index), id),
+			};
 		}),
 });
 
@@ -77,6 +83,9 @@ export const buildBoard = (pair, signal) => {
 	return {
 		rows,
 		connections: lanes,
-		columns: [columnOf(flat, lanes, 0, paths[0]?.path, pair.left?.startLine), columnOf(flat, lanes, 1, paths[1]?.path, pair.right?.startLine)],
+		columns: [
+			columnOf(flat, lanes, 0, paths[0]?.path, pair.left?.startLine),
+			columnOf(flat, lanes, 1, paths[1]?.path, pair.right?.startLine),
+		],
 	};
 };

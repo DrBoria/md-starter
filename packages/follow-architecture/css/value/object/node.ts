@@ -6,14 +6,19 @@
 // entity or a value vocabulary.
 
 import { Node, type Symbol as MorphSymbol } from "ts-morph";
-import { SK } from "../../../entities/ast/tree";
+import { SK } from "@md-code/follow-architecture/entities/ast/tree.js";
 
 // Strip the wrappers that do not change a value: `(x)`, `x as T`, `x!`,
 // `x satisfies T`.
 const unwrap = (node: Node): Node => {
 	let current = node;
 	for (;;) {
-		if (Node.isParenthesizedExpression(current) || Node.isAsExpression(current) || Node.isNonNullExpression(current) || Node.isSatisfiesExpression(current)) {
+		if (
+			Node.isParenthesizedExpression(current) ||
+			Node.isAsExpression(current) ||
+			Node.isNonNullExpression(current) ||
+			Node.isSatisfiesExpression(current)
+		) {
 			current = current.getExpression();
 			continue;
 		}
@@ -70,7 +75,12 @@ const literalTextOf = (node: Node): string | null => {
 	const current = unwrap(node);
 	if (Node.isStringLiteral(current) || Node.isNoSubstitutionTemplateLiteral(current)) return current.getLiteralText();
 	if (Node.isNumericLiteral(current)) return current.getText();
-	if (Node.isPrefixUnaryExpression(current) && current.getOperatorToken() === SK.MinusToken && Node.isNumericLiteral(current.getOperand())) return `-${current.getOperand().getText()}`;
+	if (
+		Node.isPrefixUnaryExpression(current) &&
+		current.getOperatorToken() === SK.MinusToken &&
+		Node.isNumericLiteral(current.getOperand())
+	)
+		return `-${current.getOperand().getText()}`;
 
 	return null;
 };

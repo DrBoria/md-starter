@@ -67,7 +67,14 @@ describe("(a) the ONE pairing law — identical text glues, different text never
 			["6", "let total = 0;"],
 			["7", "for (const x of xs) {"],
 		]);
-		const segments = segmentPairs([{ left: 4, right: 6 }, { left: 5, right: 7 }], {}, [left, right]);
+		const segments = segmentPairs(
+			[
+				{ left: 4, right: 6 },
+				{ left: 5, right: 7 },
+			],
+			{},
+			[left, right],
+		);
 		// Two segments: `let total` and `for` NEVER share one segment.
 		expect(segments).toEqual([
 			{ left: ["4"], right: ["6"] },
@@ -84,7 +91,14 @@ describe("(a) the ONE pairing law — identical text glues, different text never
 			["20", "return a + b;"],
 			["21", "return a + b;"],
 		]);
-		const segments = segmentPairs([{ left: 10, right: 20 }, { left: 11, right: 21 }], {}, [left, right]);
+		const segments = segmentPairs(
+			[
+				{ left: 10, right: 20 },
+				{ left: 11, right: 21 },
+			],
+			{},
+			[left, right],
+		);
 		expect(segments).toEqual([{ left: ["10", "11"], right: ["20", "21"] }]);
 	});
 
@@ -122,7 +136,12 @@ describe("(b) a shared word is ONE continuous segment through the whole matched 
 		await whenReady({});
 		const left = writeFixture(`export const createPlainAdapter = (input: string): string => input.trim();`);
 		const right = writeFixture(`export const createDifficultAdapter = (input: string): string => input.trim();`);
-		const pair = pairOf({ leftFile: left, rightFile: right, leftName: "createPlainAdapter", rightName: "createDifficultAdapter" });
+		const pair = pairOf({
+			leftFile: left,
+			rightFile: right,
+			leftName: "createPlainAdapter",
+			rightName: "createDifficultAdapter",
+		});
 		const lane = pair.connections.find((conn: any) => conn.connectionId === "same:name-word");
 		expect(lane).toBeTruthy();
 		// ONE continuous segment through the name.

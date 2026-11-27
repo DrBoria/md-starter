@@ -12,9 +12,18 @@ const nodeKind = (node) => (node && typeof node.getKind === "function" ? node.ge
 
 // `"pending"` → pending, `1` → 1, `'a'` → a. A quoted token and its value are
 // the same value, and an enum member holding it is the same member.
-const token = (text) => String(text ?? "").trim().replace(/^(['"])(.*)\1$/s, "$2");
+const token = (text) =>
+	String(text ?? "")
+		.trim()
+		.replace(/^(['"])(.*)\1$/s, "$2");
 
-const LITERAL_NODES = new Set([SyntaxKind.StringLiteral, SyntaxKind.NumericLiteral, SyntaxKind.TrueKeyword, SyntaxKind.FalseKeyword, SyntaxKind.NullKeyword]);
+const LITERAL_NODES = new Set([
+	SyntaxKind.StringLiteral,
+	SyntaxKind.NumericLiteral,
+	SyntaxKind.TrueKeyword,
+	SyntaxKind.FalseKeyword,
+	SyntaxKind.NullKeyword,
+]);
 
 // A literal in a union arrives wrapped: `"a" | "b"` is two `LiteralType`s, each
 // holding the literal. Anything that is not a plain literal — `string`, an
@@ -45,4 +54,4 @@ const unionValues = (typeNode) => {
 	return out;
 };
 
-export {  token, unionValues  };
+export { token, unionValues };

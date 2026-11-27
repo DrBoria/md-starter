@@ -10,18 +10,17 @@
 import * as rtk from "@reduxjs/toolkit";
 
 // Builder creators exported by @reduxjs/toolkit that mark a store/slice.
-const RTK_BUILDERS = new Set(
-  Object.keys(rtk).filter((k) => /^(create\w+|configureStore|combineReducers)$/.test(k))
-);
+const RTK_BUILDERS = new Set(Object.keys(rtk).filter((k) => /^(create\w+|configureStore|combineReducers)$/.test(k)));
 
 const detect = (text) =>
-  /from\s*["']@reduxjs\/toolkit["']/.test(text) || [...RTK_BUILDERS].some((name) => new RegExp(`\\b${name}\\s*\\(`).test(text));
+	/from\s*["']@reduxjs\/toolkit["']/.test(text) ||
+	[...RTK_BUILDERS].some((name) => new RegExp(`\\b${name}\\s*\\(`).test(text));
 
 const normalize = (entities) =>
-  entities.map((e) => {
-    const usesRtk = e.uses.some((u) => RTK_BUILDERS.has(u));
-    return usesRtk ? { ...e, framework: e.framework || "redux" } : e;
-  });
+	entities.map((e) => {
+		const usesRtk = e.uses.some((u) => RTK_BUILDERS.has(u));
+		return usesRtk ? { ...e, framework: e.framework || "redux" } : e;
+	});
 
 export const id = "redux";
 export { detect, normalize, RTK_BUILDERS };

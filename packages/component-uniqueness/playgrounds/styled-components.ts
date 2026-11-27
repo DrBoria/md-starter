@@ -103,10 +103,21 @@ const templateToCss = (template, decls, sf) => {
 };
 
 const styledTagInfo = (tag) => {
-	if (ts.isPropertyAccessExpression(tag) && ts.isIdentifier(tag.expression) && tag.expression.text === "styled" && ts.isIdentifier(tag.name)) {
+	if (
+		ts.isPropertyAccessExpression(tag) &&
+		ts.isIdentifier(tag.expression) &&
+		tag.expression.text === "styled" &&
+		ts.isIdentifier(tag.name)
+	) {
 		return { baseTag: tag.name.text, componentRef: null };
 	}
-	if (ts.isCallExpression(tag) && ts.isIdentifier(tag.expression) && tag.expression.text === "styled" && tag.arguments.length === 1 && ts.isIdentifier(tag.arguments[0])) {
+	if (
+		ts.isCallExpression(tag) &&
+		ts.isIdentifier(tag.expression) &&
+		tag.expression.text === "styled" &&
+		tag.arguments.length === 1 &&
+		ts.isIdentifier(tag.arguments[0])
+	) {
 		return { baseTag: null, componentRef: tag.arguments[0].text };
 	}
 	return null;
@@ -133,8 +144,14 @@ const styledDeclarations = (sf) => {
 				const info = styledTagInfo(d.initializer.tag);
 				if (!info) continue;
 				const { cssText, unresolved } = templateToCss(d.initializer.template, decls, sf);
-				const externalSpec = info.componentRef ? importSpec.get(info.componentRef) ?? null : null;
-				out.set(d.name.text, { baseTag: info.baseTag, componentRef: info.componentRef, externalSpec, cssText, unresolved });
+				const externalSpec = info.componentRef ? (importSpec.get(info.componentRef) ?? null) : null;
+				out.set(d.name.text, {
+					baseTag: info.baseTag,
+					componentRef: info.componentRef,
+					externalSpec,
+					cssText,
+					unresolved,
+				});
 			}
 		}
 		ts.forEachChild(node, visit);

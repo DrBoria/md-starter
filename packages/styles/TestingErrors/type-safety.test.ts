@@ -12,30 +12,30 @@
  * folder is the ONLY place where `@ts-expect-error` is allowed (ESLint exempts
  * that folder); everywhere else it stays a lint error.
  */
-import baseTheme from '../themes/baseTheme.js';
-import codeBoard from '../themes/codeBoard.js';
-import type { StatusPair, ThemeInterface } from '../themes/types.js';
+import baseTheme from "../themes/baseTheme.js";
+import codeBoard from "../themes/board.js";
+import type { StatusPair, ThemeInterface } from "../types.js";
 
 /** A theme narrowed to its own status vocabulary. */
-type NarrowTheme = ThemeInterface<'ok' | 'pending'>;
+type NarrowTheme = ThemeInterface<"ok" | "pending">;
 
 const acceptsTheme = (theme: ThemeInterface): ThemeInterface => theme;
 const acceptsNarrow = (theme: NarrowTheme): NarrowTheme => theme;
 
 /** (a) A valid theme compiles. */
 export const validTheme: ThemeInterface = {
-    ...baseTheme,
-    colors: {
-        ...baseTheme.colors,
-        section: '#ffffff',
-    },
+	...baseTheme,
+	colors: {
+		...baseTheme.colors,
+		section: "#ffffff",
+	},
 };
 
 /** (b) The silhouette field is required. */
 acceptsTheme({
-    ...baseTheme,
-    // @ts-expect-error - geometry.shape is required (README §5.4)
-    geometry: {},
+	...baseTheme,
+	// @ts-expect-error - geometry.shape is required (README §5.4)
+	geometry: {},
 });
 
 /** (c) The legacy silhouette fields are gone. */
@@ -60,49 +60,49 @@ export const legacyDepth = baseTheme.effects.depth;
 
 /** (d) Texture is ONE string value, not two application slots. */
 acceptsTheme({
-    ...baseTheme,
-    effects: {
-        ...baseTheme.effects,
-        // @ts-expect-error - texture holds a single CSS string (README §5.3)
-        texture: { backgroundImage: 'none', backdropFilter: 'none' },
-    },
+	...baseTheme,
+	effects: {
+		...baseTheme.effects,
+		// @ts-expect-error - texture holds a single CSS string (README §5.3)
+		texture: { backgroundImage: "none", backdropFilter: "none" },
+	},
 });
 
 /** (e) The full interaction state set is required. */
 acceptsTheme({
-    ...baseTheme,
-    effects: {
-        ...baseTheme.effects,
-        // @ts-expect-error - hover/active/focus/disabled are all required
-        interaction: { hover: '', active: '', focus: '' },
-    },
+	...baseTheme,
+	effects: {
+		...baseTheme.effects,
+		// @ts-expect-error - hover/active/focus/disabled are all required
+		interaction: { hover: "", active: "", focus: "" },
+	},
 });
 
 /** (f) The section colour is required. */
 acceptsTheme({
-    ...baseTheme,
-    // @ts-expect-error - colors.section is required
-    colors: { ...baseTheme.colors, section: undefined },
+	...baseTheme,
+	// @ts-expect-error - colors.section is required
+	colors: { ...baseTheme.colors, section: undefined },
 });
 
 /** (g) A status key outside the narrowed vocabulary is a compile error. */
-export const badStatusKey: NonNullable<NarrowTheme['colors']['status']> = {
-    // @ts-expect-error - 'error' is not a key of this theme's status map
-    error: { background: '#000000', content: '#ffffff' },
+export const badStatusKey: NonNullable<NarrowTheme["colors"]["status"]> = {
+	// @ts-expect-error - 'error' is not a key of this theme's status map
+	error: { background: "#000000", content: "#ffffff" },
 };
 
 /** (h) A declared status key compiles. */
-export const validStatusMap: NonNullable<NarrowTheme['colors']['status']> = {
-    ok: { background: '#000000', content: '#ffffff' },
+export const validStatusMap: NonNullable<NarrowTheme["colors"]["status"]> = {
+	ok: { background: "#000000", content: "#ffffff" },
 };
 
 /** (i) A narrowed theme accepts its own keys. */
 export const narrowed: NarrowTheme = {
-    ...baseTheme,
-    colors: {
-        ...baseTheme.colors,
-        status: { pending: { background: '#000000', content: '#ffffff' } },
-    },
+	...baseTheme,
+	colors: {
+		...baseTheme.colors,
+		status: { pending: { background: "#000000", content: "#ffffff" } },
+	},
 };
 
 /** Accepts are referenced so the compiler keeps their call sites. */
@@ -116,31 +116,27 @@ export const kept = [acceptsNarrow(narrowed)];
 // proofs, not runtime asserts; they fail `tsc` if a type drifts.
 
 /** `A` equals `B` at the type level (mutually assignable, same identity). */
-type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2)
-    ? true
-    : false;
+type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 /** A compile-time assertion that `T` is `true`. */
 type Expect<T extends true> = T;
 
 /** (j) Backward compat: a pair with ONLY the two required channels compiles. */
-export const plainStatusPair: StatusPair = { background: '#000000', content: '#ffffff' };
+export const plainStatusPair: StatusPair = { background: "#000000", content: "#ffffff" };
 
 /** (k) A pair with the optional `hot`/`paint` channels compiles. */
 export const fullStatusPair: StatusPair = {
-    background: '#000000',
-    content: '#ffffff',
-    hot: 'rgba(0,0,0,0.5)',
-    paint: 'rgba(0,0,0,0.4)',
+	background: "#000000",
+	content: "#ffffff",
+	hot: "rgba(0,0,0,0.5)",
+	paint: "rgba(0,0,0,0.4)",
 };
 
 /** (l) codeBoard declares the chrome keys; `edge.background` is a `string`. */
-export type EdgeBackgroundIsString = Expect<
-    Equal<(typeof codeBoard.colors.status)['edge']['background'], string>
->;
+export type EdgeBackgroundIsString = Expect<Equal<(typeof codeBoard.colors.status)["edge"]["background"], string>>;
 
 /** (m) `hot` is an OPTIONAL channel: `StatusPair['hot']` is `string | undefined`. */
-export type HotIsOptional = Expect<Equal<StatusPair['hot'], string | undefined>>;
-export type PaintIsOptional = Expect<Equal<StatusPair['paint'], string | undefined>>;
+export type HotIsOptional = Expect<Equal<StatusPair["hot"], string | undefined>>;
+export type PaintIsOptional = Expect<Equal<StatusPair["paint"], string | undefined>>;
 
 /** (n) codeBoard's own `duplicate.hot` assigns to `string | undefined`. */
 export const duplicateHot: string | undefined = codeBoard.colors.status.duplicate.hot;

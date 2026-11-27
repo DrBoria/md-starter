@@ -10,9 +10,7 @@ export function CollapsibleFilters({ open, selected, onToggle, onApply }: Collap
 	if (!open) {
 		return (
 			<fieldset className="rounded-[8px] border border-[#e2e8f0] bg-[#ffffff] p-[16px]">
-				<legend className="px-[4px] text-[12px] font-semibold uppercase text-[#64748b]">
-					Filters
-				</legend>
+				<legend className="px-[4px] text-[12px] font-semibold uppercase text-[#64748b]">Filters</legend>
 				<button
 					type="button"
 					aria-expanded={false}
@@ -28,9 +26,7 @@ export function CollapsibleFilters({ open, selected, onToggle, onApply }: Collap
 
 	return (
 		<fieldset className="rounded-[8px] border border-[#e2e8f0] bg-[#ffffff] p-[16px]">
-			<legend className="px-[4px] text-[12px] font-semibold uppercase text-[#64748b]">
-				Filters
-			</legend>
+			<legend className="px-[4px] text-[12px] font-semibold uppercase text-[#64748b]">Filters</legend>
 			<button
 				type="button"
 				aria-expanded={true}

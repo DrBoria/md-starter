@@ -1,5 +1,10 @@
 import type { Column } from "./types.js";
-import type { Row, RowTextSpan, TextRangeHighlight, Token } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
+import type {
+	Row,
+	RowTextSpan,
+	TextRangeHighlight,
+	Token,
+} from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
 import type { BoardProps } from "@md-code/sections/default/data-display/CodeDiff/board/types.js";
 import { buildSpans } from "@md-code/sections/default/data-display/CodeDiff/rows/paint.js";
 import type { ThemeInterface, ThemeStatusKeys } from "@md/styles/types";
@@ -29,7 +34,12 @@ export interface RowViewArgs {
 }
 
 /** The row's text spans: explicit spans win; else tokens + marks + focus. */
-const spansOf = (row: Row, column: Column, focus: readonly TextRangeHighlight[], tokenize: BoardProps["tokenize"]): readonly RowTextSpan[] => {
+const spansOf = (
+	row: Row,
+	column: Column,
+	focus: readonly TextRangeHighlight[],
+	tokenize: BoardProps["tokenize"],
+): readonly RowTextSpan[] => {
 	if (row.spans !== undefined) return row.spans;
 	if (row.text === undefined) return [{ text: String(row.id) }];
 	// WORD-NARROWING: a hot chain paints ONLY its own ranges. When a focus is
@@ -41,7 +51,8 @@ const spansOf = (row: Row, column: Column, focus: readonly TextRangeHighlight[],
 };
 
 export const rowViewOf = ({ row, column, focus, theme, tones, tokenize }: RowViewArgs): RowView => {
-	const statusOf = (key: string): { readonly content: string; readonly paint?: string } | undefined => theme.colors.status?.[tones[key] ?? key];
+	const statusOf = (key: string): { readonly content: string; readonly paint?: string } | undefined =>
+		theme.colors.status?.[tones[key] ?? key];
 	const explanationTone = row.explanation?.tone ?? row.tone;
 	return {
 		spans: spansOf(row, column, focus, tokenize),

@@ -113,7 +113,18 @@ describe("boundary — duplicates vs NOT_duplicates", () => {
 		// Every template one-liner shares the same pattern-level skeleton, so
 		// a composite-key builder and a timestamp display must stay in the
 		// similar tier.
-		for (const name of ["reverseWord", "wordCount", "padEnd", "lerp", "pct", "yearOf", "perMonth", "argMax", "countBy", "keyOf"]) {
+		for (const name of [
+			"reverseWord",
+			"wordCount",
+			"padEnd",
+			"lerp",
+			"pct",
+			"yearOf",
+			"perMonth",
+			"argMax",
+			"countBy",
+			"keyOf",
+		]) {
 			expect(dupNames.has(name)).toBe(false);
 		}
 	});

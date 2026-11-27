@@ -1,23 +1,25 @@
-import React from 'react';
-import { PlainText } from '../../../atoms/Typography/index.js';
-import { StyledTextCell } from './styles.js';
+import React from "react";
+import { PlainText } from "@md-code/components/typography";
+import { StyledTextCell } from "./styles.js";
 
 interface TextCellProps {
-  text: string | number | React.ReactNode;
-  align?: 'left' | 'center' | 'right';
-  weight?: 'bold' | 'regular';
+	text: string | number | React.ReactNode;
+	align?: "left" | "center" | "right";
+	weight?: "bold" | "regular";
 }
 
-const TextCell: React.FC<TextCellProps> = ({ text, align, weight = 'regular' }) => {
-  return (
-    <StyledTextCell $align={align}>
-      {weight === 'bold' ? (
-        <PlainText><b>{text}</b></PlainText>
-      ) : (
-        <PlainText>{text}</PlainText>
-      )}
-    </StyledTextCell>
-  );
+const TextCell: React.FC<TextCellProps> = ({ text, align, weight = "regular" }) => {
+	return (
+		<StyledTextCell $align={align}>
+			{weight === "bold" ? (
+				<PlainText>
+					<b>{text}</b>
+				</PlainText>
+			) : (
+				<PlainText>{text}</PlainText>
+			)}
+		</StyledTextCell>
+	);
 };
 
 export default TextCell;
