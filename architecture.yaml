@@ -1064,6 +1064,192 @@ rules:
           fix:
             message: "Read the value from the theme (`theme.offsets…`, `theme.colors…`, `theme.border…`). If it is derivable (`calc`, `color-mix`), compute it. If neither — it is probably a new THEME, not a new variable (README §7)."
 
+  # A RAW typed value in a component or a section. `proper-values` needs a
+  # provider (`when: theme`) to judge a READING; a typed value needs nothing —
+  # the parser's `kind` of the literal is the fact. `999px`, `#fff`, `1.3fr`,
+  # `0.8` are the theme's values typed by hand; a NUMBER that is a typed factor
+  # is `css-no-magic-factor`, the rule that explains it.
+  - id: css-no-raw-value
+    where: ["packages/components/**", "packages/sections/**"]
+    ignore: ["packages/**/tests/**"]
+    infer:
+      # A RAW typed value: a length (`16px`), a colour (`#fff`), a bare NUMBER
+      # (`z-index: 1`, `opacity: .5`), a PERCENTAGE (`width: 33%`). The few
+      # exceptions are values that are not a rhythm/gap/colour a theme owns (a
+      # full box, a viewport unit, a full turn).
+      #    length (`16px`), a colour (`#fff`), a bare NUMBER (`z-index: 1`,
+      #    `opacity: .5`) and a PERCENTAGE (`width: 33%`): the parser's `kind`
+      #    is the fact, so a unitless number cannot slip past a `dimension`-only
+      #    filter. The few exceptions below are values that are not a
+      #    rhythm/gap/colour a theme owns (a full box, a viewport unit, a full
+      #    turn). FLAG: this is the one place the config still names CSS values,
+      #    because "is this number a theme value?" has no grammar-only answer.
+      - css:
+          templates:
+            any:
+              literals:
+                any:
+                  # A NUMBER that is a typed factor is `css-no-magic-factor`:
+                  # that rule names the layout mistake; this one names the value.
+                  or:
+                    - kind: { in: [dimension, hash, percentage] }
+                    - kind: { equals: number }
+                      text: { not: { matches: "{5,6,7,8,9,??*}" } }
+                  text: { notIn: ["0", "1px", "100%", "50%", "100vh", "100vw", "1fr", "50vh", "50vw", "0deg", "360deg"] }
+                  # Motion values are theme-owned FRAGMENTS (README §4.3), not
+                  # typed singles. `flex-*`, `order` and grid placement are the
+                  # component's own STRUCTURE the README lets it decide (§4.4);
+                  # `z-index` is NOT here — a layer is `zIndex.*`, so it fires.
+                  prop: { notIn: [transition, transition-duration, transition-delay, transition-timing-function, animation, animation-duration, animation-delay, animation-timing-function, animation-iteration-count, flex, flex-grow, flex-shrink, flex-basis, order, grid-row, grid-row-start, grid-row-end, grid-column, grid-column-start, grid-column-end, grid-area, grid-template-columns, grid-template-rows] }
+        report:
+          code: rewrite
+          description: "`{what}` types a raw value into its CSS (`{literals}`) — `packages/styles` owns every offset, colour and size."
+          fix:
+            message: "Read the value from the theme (`theme.offsets…`, `theme.colors…`, `theme.border…`). If it is derivable (`calc`, `color-mix`), compute it. If neither — it is probably a new THEME, not a new variable (README §7)."
+
+
+  # ── THE DESIGN SYSTEM'S CSS LAWS (packages/styles/README.md §4, §6) ────────
+  # README §4 is a table "property → source". What follows turns that table
+  # into findings for every styled block of `packages/components` and
+  # `packages/sections`: the value a component types is the value it owes the
+  # theme, and a styled block is a component.
+  #
+  # The pattern language of `matches` is the tool's glob (the one node names
+  # use): `?` is one character, `*` any run, `{a,b}` alternatives.
+
+  # A FACTOR typed into `calc()`. `betweenElements * 11` is not a formula, it is
+  # a size wearing arithmetic: rhythm is counted in a few steps (a half, a
+  # double, a handful), and anything above four is a size the theme must own
+  # (`elements.*`) or a layout that is wrong. The component's own structure —
+  # flex, order, grid placement, line-height, weight, opacity — is not a size.
+  - id: css-no-magic-factor
+    where: ["packages/components/**", "packages/sections/**"]
+    ignore: ["packages/**/tests/**"]
+    infer:
+      - css:
+          templates:
+            any:
+              literals:
+                any:
+                  kind: { equals: number }
+                  # an INTEGER: a fraction (`* 0.5`) is a ratio, not a count
+                  text: { matches: "{5,6,7,8,9,??*}", not: { contains: "." } }
+                  prop: { notIn: [line-height, font-weight, opacity, flex, flex-grow, flex-shrink, order, z-index, grid-row, grid-column, grid-row-start, grid-row-end, grid-column-start, grid-column-end, animation-iteration-count] }
+        report:
+          code: rewrite
+          description: "`{what}` computes `{prop}` with a typed factor (`{literals}`): a size is a theme value (`elements.*`, `offsets.*`), never a count of rhythm steps — a factor above four is a layout the theme does not own (README §4)."
+          fix:
+            message: "Name the size in the theme and read it; or lay the parts out with `fr` / `minmax` proportions and the atoms and molecules that already exist. If neither fits, the layout is wrong: compose components instead of computing pixels."
+
+  # A LAYER is a name in the theme (`zIndex.*`). `zIndex.content + 1` invents a
+  # layer nobody declared; a typed `z-index: 3` does the same.
+  - id: css-layer-is-a-token
+    where: ["packages/components/**", "packages/sections/**"]
+    ignore: ["packages/**/tests/**"]
+    infer:
+      - css:
+          templates:
+            any:
+              declarations:
+                any:
+                  prop: { equals: z-index }
+                  pieces:
+                    any:
+                      or:
+                        - kind: { equals: text }
+                          text: { matches: "?" }
+                        - kind: { equals: expr }
+                          text: { matches: "*+*" }
+                        - kind: { equals: expr }
+                          text: { matches: "* -*" }
+                        - kind: { equals: expr }
+                          text: { matches: "*/ *" }
+                        - kind: { equals: expr }
+                          text: { matches: "*Math.*" }
+        report:
+          code: rewrite
+          description: "`{what}` types a layer (`z-index`): a layer is `theme.zIndex.*`, one named value — arithmetic on a layer invents one the theme never declared (README §4)."
+          fix:
+            message: "Read `theme.zIndex.<layer>` as it is. If the design needs a layer between two named ones, name it in the theme's `zIndex`, never `+ 1` here."
+
+  # TYPOGRAPHY and RADIUS are scale values: one read, no arithmetic.
+  # `calc(font.sizes.small - border.size)` mixes two families and lands on a
+  # step the scale does not have.
+  - id: css-scale-values-are-read
+    where: ["packages/components/**", "packages/sections/**"]
+    ignore: ["packages/**/tests/**"]
+    infer:
+      - css:
+          templates:
+            any:
+              declarations:
+                any:
+                  prop: { in: [font-size, font-weight, font-family, font-style, text-transform, letter-spacing, line-height, border-radius] }
+                  pieces: { length: { gt: 1 } }
+        report:
+          code: rewrite
+          description: "`{what}` computes `{prop}`: typography and radius are read from the scale (`font.*`, `border.radius`), one value — a step the scale does not have is a new scale value, not arithmetic (README §4)."
+          fix:
+            message: "Read the step from the theme. If no step fits, add one to the theme (README §7); do not derive it in the component."
+
+  # ONE COMPONENT, ONE `styles.ts` (README §6). A file that styles a dozen
+  # blocks has a dozen undeclared components inside: a block with a look of its
+  # own is an atom or a molecule, in a folder of its own.
+  - id: one-component-per-styles-file
+    where: ["packages/components/**", "packages/sections/**"]
+    ignore: ["packages/**/tests/**"]
+    infer:
+      - candidates:
+          where:
+            filter:
+              css:
+                templates: { length: { gt: 0 } }
+            by: { length: { gt: 5 } }
+        report:
+          code: split
+          description: "This file declares more than five styled blocks — a `styles.ts` styles ONE component (README §6): a block with a look of its own is a component of its own, in a folder of its own."
+          fix:
+            message: "Split it: each block that is a part with its own look becomes a component (atom or molecule) with its folder, `index.tsx`, `styles.ts` and `index.md`; this file keeps only the blocks that style the one component."
+
+  # A SECTION ARRANGES molecules and connects them with logic (owner, 2026-11-28:
+  # «sections — это либо то, что связано с запросами, либо то, что комбинирует
+  # молекулы и наполняет их логикой»). It does not paint: a styled block of a
+  # section that sets a look is a part with a look of its own — an atom or a
+  # molecule that the section then renders.
+  - id: section-arranges-components-paint
+    where: ["packages/sections/**"]
+    ignore: ["packages/**/tests/**"]
+    infer:
+      - css:
+          templates:
+            any:
+              declarations:
+                any:
+                  prop: { in: [color, background, background-color, background-image, border, border-color, border-top, border-right, border-bottom, border-left, border-radius, box-shadow, text-shadow, font-size, font-weight, font-family, font-style, text-transform, letter-spacing, line-height, opacity, fill, stroke, accent-color, outline, outline-color, filter, backdrop-filter] }
+        report:
+          code: rewrite
+          description: "`{what}` is a styled block of a section that paints (`{prop}`): a section arranges molecules and connects them with logic — a part with a look of its own is an atom or a molecule, declared in `packages/components` and rendered from here (README §2)."
+          fix:
+            message: "Move the block into `packages/components` as its own component (folder, `index.tsx`, `styles.ts`, `index.md`) — extending the existing atom or molecule when one is close — and render it from the section."
+
+  # A SECTION RENDERS components; it does not re-declare an element the design
+  # system already owns. A styled `<table>`, `<button>`, `<input>`, `<select>`,
+  # `<a>`, `<img>` inside a section is a second Table, Button, Chip, Input,
+  # Select, Link or image atom — the first one is where it must be extended.
+  - id: section-renders-components
+    where: ["packages/sections/**"]
+    ignore: ["packages/**/tests/**"]
+    infer:
+      - css:
+          templates:
+            any:
+              tag: { in: [styled.table, styled.thead, styled.tbody, styled.tr, styled.th, styled.td, styled.button, styled.input, styled.select, styled.textarea, styled.a, styled.img] }
+        report:
+          code: rewrite
+          description: "`{what}` is a section's own styled element: `packages/components` already owns that element (Table, Button, Chip, Input, Select, Textarea, Link, the image atoms) — use the component or extend it there; a section composes, it never re-declares."
+          fix:
+            message: "Render the existing component and give it the variant it is missing (a prop, a token); do not style the raw element in the section."
+
   # ── BASE, ON FILES ─────────────────────────────────────────────────────────
   # A CommonJS import anywhere in the file, module scope or inside a piece.
   - id: no-require
