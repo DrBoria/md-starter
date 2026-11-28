@@ -26,7 +26,7 @@ export const HamburgerButton = styled.button`
 	border: none;
 	color: ${({ theme }) => theme.colors.sectionContent};
 	cursor: pointer;
-	z-index: ${({ theme }) => theme.zIndex.navigationElement};
+	z-index: ${({ theme }) => theme.zIndex.overlay};
 `;
 
 /** The click-away overlay that closes the sidebar; inert while it is closed. */

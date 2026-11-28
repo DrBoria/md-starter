@@ -412,8 +412,19 @@ don't store). If a theme needs exact solid disabled colours ("faded ink" in
 | `gap` between elements | `offsets.betweenElements` |
 | header, form, modal, sidebar sizes | `elements.*` |
 | breakpoints | `screens.*` (only in `ThemeProviderWrapper`, never in components) |
-| `z-index` | `zIndex.*` (named layers: content, animatedElements, alert) |
+| `z-index` | `zIndex.*` — one layer table shared by every theme (below) |
 | `position`, `display`, `grid-template-*`, `flex-*` | component structure — the only thing a component decides itself |
+
+The stack is ONE table for the whole library (`themes/tokens/zIndexes.ts`): a
+theme does not carry a table of its own, and a declaration names a layer
+instead of typing a number.
+
+| Layer | What sits on it |
+|---|---|
+| `animatedElements` | ambient decoration under the page: textures, loading marks, animated washes |
+| `content` | the page itself: every surface and every element in the normal flow |
+| `overlay` | what covers the page while it is open: a menu, a scrim, a header pinned on scroll |
+| `alert` | the topmost notice a user must read: alerts, toasts, tooltips, popovers |
 
 ## 5. The theme contract
 
@@ -424,7 +435,7 @@ what replaced the deleted legacy zones.
 ### 5.1. `colors` — entity pairs + the open status map
 
 Stays: `section/sectionContent`, `highlighted/highlightedContent`,
-`overlay` (+ `overlayContent` when needed), and the **open, optional** `status`
+`overlay`, and the **open, optional** `status`
 map (the only place a status lives, §3.4):
 
 ```ts
@@ -432,7 +443,6 @@ colors: {
   section: string;
   sectionContent: string;
   overlay: string;
-  overlayContent?: string;          // content on the overlay layer
   highlighted: string;
   highlightedContent: string;
 

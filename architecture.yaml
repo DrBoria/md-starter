@@ -1143,29 +1143,39 @@ rules:
 
   # A LAYER is a name in the theme (`zIndex.*`). `zIndex.content + 1` invents a
   # layer nobody declared; a typed `z-index: 3` does the same.
+  # A plain read arrives as a blank text piece and one expression, so the text
+  # piece only counts when it says something (`?` alone matched the blank).
   - id: css-layer-is-a-token
     where: ["packages/components/**", "packages/sections/**"]
     ignore: ["packages/**/tests/**"]
     infer:
-      - css:
-          templates:
-            any:
-              declarations:
+      - or:
+          - css:
+              templates:
                 any:
-                  prop: { equals: z-index }
-                  pieces:
+                  declarations:
                     any:
-                      or:
-                        - kind: { equals: text }
-                          text: { matches: "?" }
-                        - kind: { equals: expr }
-                          text: { matches: "*+*" }
-                        - kind: { equals: expr }
-                          text: { matches: "* -*" }
-                        - kind: { equals: expr }
-                          text: { matches: "*/ *" }
-                        - kind: { equals: expr }
-                          text: { matches: "*Math.*" }
+                      prop: { equals: z-index }
+                      pieces:
+                        any:
+                          or:
+                            - kind: { equals: text }
+                              text: { matches: "?*", not: { in: [" ", "", "\n", "\t", "\r\n", "  ", "\t\t", " \n", "\n\t", "\n\t\t", "\n\t\t\t", " \n\t", "\n  "] } }
+                            - kind: { equals: expr }
+                              text: { matches: "*+*" }
+                            - kind: { equals: expr }
+                              text: { matches: "* -*" }
+                            - kind: { equals: expr }
+                              text: { matches: "*/ *" }
+                            - kind: { equals: expr }
+                              text: { matches: "*Math.*" }
+          - css:
+              templates:
+                any:
+                  literals:
+                    any:
+                      kind: { equals: number }
+                      prop: { equals: z-index }
         report:
           code: rewrite
           description: "`{what}` types a layer (`z-index`): a layer is `theme.zIndex.*`, one named value — arithmetic on a layer invents one the theme never declared (README §4)."
@@ -1174,7 +1184,13 @@ rules:
 
   # TYPOGRAPHY and RADIUS are scale values: one read, no arithmetic.
   # `calc(font.sizes.small - border.size)` mixes two families and lands on a
-  # step the scale does not have.
+  # step the scale does not have. A value is a plain read when it is one
+  # expression between blank text (`font-weight: ${theme.font.weight.title}`):
+  # that shape is fine. A finding is a typed fragment in the value
+  # (`calc(`, ` * 3)`, a literal `600`) or, in the second check, more than one
+  # expression.
+  # (A read alone comes as two pieces — a blank text and the expression — so
+  # counting pieces was wrong; this counts typed text and expressions.)
   - id: css-scale-values-are-read
     where: ["packages/components/**", "packages/sections/**"]
     ignore: ["packages/**/tests/**"]
@@ -1185,12 +1201,26 @@ rules:
               declarations:
                 any:
                   prop: { in: [font-size, font-weight, font-family, font-style, text-transform, letter-spacing, line-height, border-radius] }
-                  pieces: { length: { gt: 1 } }
-        report:
-          code: rewrite
-          description: "`{what}` computes `{prop}`: typography and radius are read from the scale (`font.*`, `border.radius`), one value — a step the scale does not have is a new scale value, not arithmetic (README §4)."
-          fix:
-            message: "Read the step from the theme. If no step fits, add one to the theme (README §7); do not derive it in the component."
+                  pieces:
+                    any:
+                      kind: { equals: text }
+                      text: { notIn: [" ", "", "\n", "\t", "\r\n", "  ", "\t\t", " \n", "\n\t", "\n\t\t", "\n\t\t\t", " \n\t", "\n  "] }
+      # More than one expression in the value is arithmetic across reads.
+      - css:
+          templates:
+            any:
+              declarations:
+                any:
+                  prop: { in: [font-size, font-weight, font-family, font-style, text-transform, letter-spacing, line-height, border-radius] }
+                  pieces:
+                    where:
+                      filter: { kind: { equals: expr } }
+                      by: { length: { gt: 1 } }
+    report:
+      code: rewrite
+      description: "`{what}` computes `{prop}`: typography and radius are read from the scale (`font.*`, `border.radius`), one value — a step the scale does not have is a new scale value, not arithmetic (README §4)."
+      fix:
+        message: "Read the step from the theme. If no step fits, add one to the theme (README §7); do not derive it in the component."
 
   # ONE COMPONENT, ONE `styles.ts` (README §6). A file that styles a dozen
   # blocks has a dozen undeclared components inside: a block with a look of its

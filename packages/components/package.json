@@ -182,6 +182,11 @@
 			"import": "./dist/subtle-text.js",
 			"default": "./dist/subtle-text.js"
 		},
+		"./text-link": {
+			"types": "./dist/types/atoms/TextLink/index.d.ts",
+			"import": "./dist/text-link.js",
+			"default": "./dist/text-link.js"
+		},
 		"./caption": {
 			"types": "./dist/types/atoms/Caption/index.d.ts",
 			"import": "./dist/caption.js",
@@ -191,6 +196,11 @@
 			"types": "./dist/types/atoms/Stat/index.d.ts",
 			"import": "./dist/stat.js",
 			"default": "./dist/stat.js"
+		},
+		"./status-text": {
+			"types": "./dist/types/atoms/StatusText/index.d.ts",
+			"import": "./dist/status-text.js",
+			"default": "./dist/status-text.js"
 		},
 		"./chip": {
 			"types": "./dist/types/atoms/Chip/index.d.ts",
@@ -232,10 +242,15 @@
 			"import": "./dist/score-panel.js",
 			"default": "./dist/score-panel.js"
 		},
-		"./pager": {
-			"types": "./dist/types/molecules/Pager/index.d.ts",
-			"import": "./dist/pager.js",
-			"default": "./dist/pager.js"
+		"./slider-field": {
+			"types": "./dist/types/molecules/SliderField/index.d.ts",
+			"import": "./dist/slider-field.js",
+			"default": "./dist/slider-field.js"
+		},
+		"./filter-bar": {
+			"types": "./dist/types/molecules/FilterBar/index.d.ts",
+			"import": "./dist/filter-bar.js",
+			"default": "./dist/filter-bar.js"
 		},
 		"./page-header": {
 			"types": "./dist/types/molecules/PageHeader/index.d.ts",
@@ -419,6 +434,9 @@
 			"link": [
 				"./dist/types/atoms/Link/index.d.ts"
 			],
+			"text-link": [
+				"./dist/types/atoms/TextLink/index.d.ts"
+			],
 			"pagination": [
 				"./dist/types/atoms/Pagination/index.d.ts"
 			],
@@ -443,6 +461,9 @@
 			"carousel": [
 				"./dist/types/molecules/Carousel/index.d.ts"
 			],
+			"status-text": [
+				"./dist/types/atoms/StatusText/index.d.ts"
+			],
 			"status-label": [
 				"./dist/types/molecules/StatusLabel/index.d.ts"
 			],
@@ -460,6 +481,12 @@
 			],
 			"token-input-field": [
 				"./dist/types/molecules/TokenInputField/index.d.ts"
+			],
+			"slider-field": [
+				"./dist/types/molecules/SliderField/index.d.ts"
+			],
+			"filter-bar": [
+				"./dist/types/molecules/FilterBar/index.d.ts"
 			],
 			"toasts": [
 				"./dist/types/shared/toasts/index.d.ts"
@@ -489,7 +516,8 @@
 		"test": "node --test tests/*.test.mjs",
 		"lint": "eslint . && stylelint '**/*.{css,ts,tsx}' && tsc --noEmit",
 		"lint:fix": "eslint . --fix && stylelint '**/*.{css,ts,tsx}' --fix",
-		"build": "vite build && tsc -p tsconfig.build.json && copyfiles -u 0 \"**/*.{svg,jpg,jpeg,png,webp,gif,ico}\" dist"
+		"build": "vite build && npm run types && copyfiles -u 0 \"**/*.{svg,jpg,jpeg,png,webp,gif,ico}\" dist",
+		"types": "node ../../scripts/emit-types.mjs"
 	},
 	"keywords": [],
 	"author": "",

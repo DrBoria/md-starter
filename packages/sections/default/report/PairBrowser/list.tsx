@@ -1,6 +1,6 @@
 import { Empty } from "@md-code/components/empty";
 import { Input } from "@md-code/components/input";
-import { Pager } from "@md-code/components/pager";
+import { Pagination } from "@md-code/components/pagination";
 import { Panel } from "@md-code/sections/default/report/Panel/index.js";
 import { Chip } from "@md-code/components/chip";
 import { fixed } from "@md-code/utils/format";
@@ -91,7 +91,9 @@ export const PairList = ({
 				aria-label="Filter by name or id…"
 			/>
 			<List>{items.length === 0 ? <Empty>Nothing matches.</Empty> : items}</List>
-			{pageCount > 1 ? <Pager page={page} pageCount={pageCount} onChange={onPage} /> : null}
+			{pageCount > 1 ? (
+				<Pagination totalPages={pageCount} currentPage={page + 1} onPageChange={(next) => onPage(next - 1)} />
+			) : null}
 		</Panel>
 	);
 };

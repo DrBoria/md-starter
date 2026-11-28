@@ -45,8 +45,10 @@ const libEntries: Record<string, string> = {
 	empty: "atoms/Empty/index.tsx",
 	"mono-text": "atoms/MonoText/index.tsx",
 	"subtle-text": "atoms/SubtleText/index.tsx",
+	"text-link": "atoms/TextLink/index.tsx",
 	caption: "atoms/Caption/index.tsx",
 	stat: "atoms/Stat/index.tsx",
+	"status-text": "atoms/StatusText/index.tsx",
 	chip: "atoms/Chip/index.tsx",
 	"stat-grid": "molecules/StatGrid/index.tsx",
 	pagination: "atoms/Pagination/index.tsx",
@@ -57,7 +59,6 @@ const libEntries: Record<string, string> = {
 	// molecules
 	"score-pills": "molecules/ScorePills/index.tsx",
 	"score-panel": "molecules/ScorePanel/index.tsx",
-	"pager": "molecules/Pager/index.tsx",
 	"page-header": "molecules/PageHeader/index.tsx",
 	"nav-tabs": "molecules/NavTabs/index.tsx",
 	"diff-legend": "molecules/DiffLegend/index.tsx",
@@ -73,6 +74,8 @@ const libEntries: Record<string, string> = {
 	select: "molecules/Select/index.tsx",
 	"html-editor": "molecules/HtmlEditor/index.tsx",
 	"token-input-field": "molecules/TokenInputField/index.tsx",
+	"slider-field": "molecules/SliderField/index.tsx",
+	"filter-bar": "molecules/FilterBar/index.tsx",
 
 	// shared
 	toasts: "shared/toasts/index.tsx",

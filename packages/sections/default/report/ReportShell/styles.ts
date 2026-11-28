@@ -8,16 +8,19 @@ import styled from "styled-components";
 export const Frame = styled.div`
 	display: flex;
 	flex-direction: column;
-	gap: ${(p) => p.theme.offsets.section};
 	min-height: 100%;
-	padding: ${(p) => p.theme.offsets.page};
+	/* The page margin: the zone's between-elements rhythm plus one element step,
+	   which is the 20px the report has always kept — one gap mechanism, carried by
+	   the children (the header and the tab strip own their own margin-bottom),
+	   never both. */
+	padding: calc(${(p) => p.theme.offsets.betweenElements} + ${(p) => p.theme.offsets.elementContent});
 	background-color: ${(p) => p.theme.colors.section};
 	color: ${(p) => p.theme.colors.sectionContent};
 	/* The page's own base typography: the report still reads at the same size,
 	   leading and sans face as the report it replaces — every screen inherits
 	   this, and a component only overrides the role it changes. */
 	font-family: ${(p) => p.theme.font.family.title};
-	font-size: calc(${(p) => p.theme.font.sizes.small} + ${(p) => p.theme.border.size} * 2);
+	font-size: ${(p) => p.theme.font.sizes.regular};
 	line-height: 1.5;
 
 	/* The two page-wide rules the reset would otherwise take away: a code sample
@@ -34,14 +37,15 @@ export const Frame = styled.div`
 	}
 `;
 
-/** The legend strip under the screens: one wrapping line of tone explanations. */
+/** The legend strip under the screens: one wrapping line of tone explanations.
+ * The strip only places the legend: the interval above it AND the dashed rule
+ * that separates it from the content belong to `DiffLegend` itself, so the strip
+ * adds no border, no padding and no gap of its own — one mechanism per seam.
+ */
 export const LegendBar = styled.div`
 	display: flex;
 	flex-wrap: wrap;
 	align-items: baseline;
-	gap: ${(p) => p.theme.offsets.elementContent};
-	padding-top: ${(p) => p.theme.offsets.section};
-	border-top: ${(p) => p.theme.border.size} solid ${(p) => p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted};
 	font-size: ${(p) => p.theme.font.sizes.small};
 	color: ${(p) => p.theme.colors.status?.faint?.content ?? p.theme.colors.sectionContent};
 `;

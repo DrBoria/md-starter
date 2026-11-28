@@ -56,3 +56,12 @@ import { ConnectionsGraph } from '@md-code/sections/connections-graph';
   engine's own layout rules, so a report can test the board it gets).
 
 Peer dependencies: `react`, `react-dom` and `styled-components`.
+
+### Building
+
+`npm run build` in this package runs `vite build && tsc -p tsconfig.build.json`,
+in that order and not the other way round: `vite build` empties `dist/`, so a
+`tsc` that ran first would have its `.d.ts` tree deleted. A product that bundles
+these sections (`packages/*-uniqueness`) reads the emitted `dist/types` through
+the package's `typesVersions`, so a stale `dist` fails its typecheck with
+`error TS2307: Cannot find module '@md-code/sections/...'`.

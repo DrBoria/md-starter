@@ -3,6 +3,8 @@
 	"extends": "./base.json",
 	"compilerOptions": {
 		"jsx": "react-jsx",
-		"lib": ["dom", "dom.iterable", "esnext"]
+		"lib": ["dom", "dom.iterable", "esnext"],
+		"module": "esnext",
+		"moduleResolution": "bundler"
 	}
 }

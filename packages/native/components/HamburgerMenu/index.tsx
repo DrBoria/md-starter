@@ -23,7 +23,7 @@ const HamburgerButton = styled(TouchableOpacity)`
 	position: absolute;
 	top: ${({ theme }) => theme.offsets.section};
 	right: ${({ theme }) => theme.offsets.section};
-	z-index: ${({ theme }) => theme.zIndex.navigationElement};
+	z-index: ${({ theme }) => theme.zIndex.overlay};
 `;
 
 const HamburgerMenu: React.FC = () => {

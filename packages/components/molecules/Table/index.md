@@ -1,638 +1,128 @@
+A grid of rows on a section surface: an optional header row, body rows built
+from the table's own cells, and an optional footer with pagination and a
+rows-per-page select. The table **arranges** — it owns no content of its own and
+paints nothing but the surface it is (section background, a content-colour rule
+between rows, a content-colour rule under the header). Header and body share one
+surface: separation is drawn with borders in the section's own content colour,
+never with a raised second panel.
+
+## Props
+
+| prop          | type                                                              | default | meaning                                                                   |
+| ------------- | ----------------------------------------------------------------- | ------- | ------------------------------------------------------------------------- |
+| `colsTemplate`| `string`                                                          | —       | `grid-template-columns` of the row; the caller's column count lives here.  |
+| `headerCols`  | `{ text, align?, sort?, isSortable? }[]`                          | —       | Header cells. `sort` makes a cell clickable, `isSortable` appends the mark.|
+| `children`    | `ReactNode`                                                       | —       | The body: one cell per column per row (see Cells).                         |
+| `pagination`  | `{ current, totalPages, changePage }`                             | —       | Draws the pagination control in the footer.                                |
+| `rowsPerPage` | `{ options, current, changeElementsPerPage }`                     | —       | Draws the rows-per-page select in the footer.                              |
+| `scroll`      | `boolean`                                                         | `false` | Puts the grid in its own horizontal scroll box, so a wide table never breaks its panel. |
+| `stickyHeader`| `boolean`                                                         | `false` | Rides the header with the **page** scroll.                                  |
+| `size`        | `"regular" \| "small"`                                            | `"regular"` | The row rhythm: `small` sets the cells' type in the zone's regular step, which is what a long list reads best in. |
+
+`stickyHeader` rides with the page scroll: the grid clips its corners without
+being a scroll container, so the header sticks while the page scrolls. Inside
+`scroll` (a horizontal scroll box) it has no vertical scroll to ride, so do not
+combine them for a sticky effect.
+
+## Density
+
+The header labels are the same in both sizes: the zone's small step, uppercased
+and tracked, because a header is a label and not content. The body is where the
+sizes differ — `regular` leaves the cells the page's own type, `small` sets
+their text in the zone's `font.sizes.regular` step for a list meant to be read
+row after row. The table declares the size once (`data-size` on the grid); the
+cells, being components of their own, read that attribute, so a cell placed in
+no table at all is unaffected.
+
+## Cells
+
+A row is a list of cells; each cell is one grid column.
+
+| cell            | props                                                     | shows                                  |
+| --------------- | --------------------------------------------------------- | -------------------------------------- |
+| `TextCell`      | `text, align?, weight?: "bold" \| "regular"`               | A line of text, optionally bold.       |
+| `ContentCell`   | `children, align?, $spanAll?`                              | Whatever the caller puts in the cell.  |
+| `StatusCell`    | `StatusLabel` props + `status, align?`                     | A `StatusLabel` (badge).               |
+| `NavigationCell`| `text, link, align?`                                       | A link, underlined, in content ink.    |
+| `BrandCell`     | `text, src, alt?, align?`                                  | An avatar beside a name.               |
+
+`ContentCell` is the escape hatch: an atom, a formatted line, a placeholder that
+spans the row (`$spanAll`). It exists so a caller never has to reach into the
+table's styled files to add a column.
+
+## Example
+
 ```jsx
 import { Fragment } from "react";
-import TableContainer from ".";
-import { TextDisplayCell, BoldTextDisplayCell, StatusCell, NavigationCell } from "./TableCels";
-import { withPagination } from "@md-code/utils";
+import TableContainer, { ContentCell, NavigationCell, StatusCell, TextCell } from "@md-code/components/table";
+
 const headerCols = [
-  { text: 'Order Id' },
-  { text: 'Client Name' },
-  { text: 'Service' },
-  { text: 'Status' },
-  { text: 'Price' },
+  { text: "Order", sort: () => {} },
+  { text: "Customer" },
+  { text: "Status" },
+  { text: "Total", align: "right" },
 ];
-const content = [
-  {
-    id: 'O1',
-    items: [{ name: 'Cheese Pizza', description: 'Super cheesy pizza', price: 15.75, quantity: 1 }],
-    service: 'Doordash',
-    name: 'Jill Jeffries',
-    total: 15.75,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O2',
-    items: [
-      { name: 'Salad', description: 'Healthy salad for a healthy life', price: 20, quantity: 2 },
-      { name: 'Pasta', description: 'Delicious, cheesy pasta', price: 14.4, quantity: 1 },
-      { name: 'Cheese Pizza', description: 'Super cheesy pizza', price: 15.75, quantity: 1 },
-    ],
-    service: 'UberEats',
-    name: 'Jill Jeffries',
-    total: 50.15,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O3',
-    items: [{ name: 'Sal', description: 'Healthy salad for a healthy life', price: 10, quantity: 1 }],
-    service: 'Doordash',
-    name: 'Jake Smith',
-    total: 10,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O4',
-    items: [
-      { name: 'Cheese Pizza', description: 'Super cheesy pizza', price: 31.5, quantity: 2 },
-      { name: 'Soda', description: 'Carbonated soda that always hits the spot', price: 1.25, quantity: 1 },
-    ],
-    service: 'Postmates',
-    name: 'Michelle Jordan',
-    total: 32.75,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O5',
-    items: [
-      { name: 'Mozzerella Sticks', description: 'Fried to perfection!', price: 13.6, quantity: 2 },
-      { name: 'Pasta', description: 'Delicious, cheesy pasta', price: 14.4, quantity: 1 },
-    ],
-    service: 'Doordash',
-    name: 'Joe Jacobs',
-    total: 28,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O6',
-    items: [
-      { name: 'Mozzerella Sticks', description: 'Fried to perfection!', price: 6.8, quantity: 1 },
-      { name: 'Salad', description: 'Healthy salad for a healthy life', price: 20, quantity: 2 },
-    ],
-    service: 'Doordash',
-    name: 'Jack Wayne',
-    total: 26.8,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O7',
-    items: [
-      { name: 'Soda', description: 'Carbonated soda that always hits the spot', price: 1.25, quantity: 1 },
-      { name: 'Beer', description: 'Refreshing and fulfilling', price: 10.4, quantity: 2 },
-      { name: 'Salad', description: 'Healthy salad for a healthy life', price: 10, quantity: 1 },
-      { name: 'Cheese Pizza', description: 'Super cheesy pizza', price: 15.75, quantity: 1 },
-    ],
-    service: 'UberEats',
-    name: 'Jessica Wayne',
-    total: 37.4,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O8',
-    items: [
-      { name: 'Mozzerella Sticks', description: 'Fried to perfection!', price: 6.8, quantity: 1 },
-      { name: 'Soda', description: 'Carbonated soda that always hits the spot', price: 1.25, quantity: 1 },
-      { name: 'Pasta', description: 'Delicious, cheesy pasta', price: 14.4, quantity: 1 },
-      { name: 'Salad', description: 'Healthy salad for a healthy life', price: 10, quantity: 1 },
-    ],
-    service: 'UberEats',
-    name: 'Jill Winters',
-    total: 32.45,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O9',
-    items: [{ name: 'Cheese Pizza', description: 'Super cheesy pizza', price: 15.75, quantity: 1 }],
-    service: 'Postmates',
-    name: 'Jill Smith',
-    total: 15.75,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O10',
-    items: [{ name: 'Soda', description: 'Carbonated soda that always hits the spot', price: 1.25, quantity: 1 }],
-    service: 'Postmates',
-    name: 'Michelle Cooper',
-    total: 1.25,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O11',
-    items: [
-      { name: 'Mozzerella Sticks', description: 'Fried to perfection!', price: 6.8, quantity: 1 },
-      { name: 'Cheese Pizza', description: 'Super cheesy pizza', price: 15.75, quantity: 1 },
-      { name: 'Salad', description: 'Healthy salad for a healthy life', price: 20, quantity: 2 },
-    ],
-    service: 'Doordash',
-    name: 'Jessica Smith',
-    total: 42.55,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O12',
-    items: [
-      { name: 'Pepperoni Pizza', description: 'Delectable pepperoni pizza', price: 17.75, quantity: 1 },
-      { name: 'Salad', description: 'Healthy salad for a healthy life', price: 10, quantity: 1 },
-    ],
-    service: 'Postmates',
-    name: 'Michael Winters',
-    total: 27.75,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O13',
-    items: [
-      { name: 'Soda', description: 'Carbonated soda that always hits the spot', price: 1.25, quantity: 1 },
-      { name: 'Cheese Pizza', description: 'Super cheesy pizza', price: 15.75, quantity: 1 },
-    ],
-    service: 'UberEats',
-    name: 'Michelle Jefferson',
-    total: 17,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O14',
-    items: [
-      { name: 'Cheese Pizza', description: 'Super cheesy pizza', price: 15.75, quantity: 1 },
-      { name: 'Mozzerella Sticks', description: 'Fried to perfection!', price: 6.8, quantity: 1 },
-    ],
-    service: 'Grubhub',
-    name: 'Jane Jeffries',
-    total: 22.55,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O15',
-    items: [
-      { name: 'Salad', description: 'Healthy salad for a healthy life', price: 20, quantity: 2 },
-      { name: 'Pasta', description: 'Delicious, cheesy pasta', price: 14.4, quantity: 1 },
-      { name: 'Mozzerella Sticks', description: 'Fried to perfection!', price: 6.8, quantity: 1 },
-    ],
-    service: 'Grubhub',
-    name: 'Joe Williams',
-    total: 41.2,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O16',
-    items: [
-      { name: 'Salad', description: 'Healthy salad for a healthy life', price: 30, quantity: 3 },
-      { name: 'Pasta', description: 'Delicious, cheesy pasta', price: 14.4, quantity: 1 },
-    ],
-    service: 'Postmates',
-    name: 'Joe Jordan',
-    total: 44.4,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O17',
-    items: [
-      { name: 'Pepperoni Pizza', description: 'Delectable pepperoni pizza', price: 35.5, quantity: 2 },
-      { name: 'Soda', description: 'Carbonated soda that always hits the spot', price: 1.25, quantity: 1 },
-      { name: 'Cheese Pizza', description: 'Super cheesy pizza', price: 15.75, quantity: 1 },
-    ],
-    service: 'Postmates',
-    name: 'Joe Smith',
-    total: 52.5,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O18',
-    items: [
-      { name: 'Cheese Pizza', description: 'Super cheesy pizza', price: 31.5, quantity: 2 },
-      { name: 'Salad', description: 'Healthy salad for a healthy life', price: 20, quantity: 2 },
-      { name: 'Beer', description: 'Refreshing and fulfilling', price: 5.2, quantity: 1 },
-    ],
-    service: 'Doordash',
-    name: 'Jack Winters',
-    total: 56.7,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O19',
-    items: [{ name: 'Pasta', description: 'Delicious, cheesy pasta', price: 14.4, quantity: 1 }],
-    service: 'Postmates',
-    name: 'Paul Wayne',
-    total: 14.4,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O20',
-    items: [{ name: 'Beer', description: 'Refreshing and fulfilling', price: 5.2, quantity: 1 }],
-    service: 'UberEats',
-    name: 'Joe Cooper',
-    total: 5.2,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O21',
-    items: [
-      { name: 'Beer', description: 'Refreshing and fulfilling', price: 10.4, quantity: 2 },
-      { name: 'Pepperoni Pizza', description: 'Delectable pepperoni pizza', price: 17.75, quantity: 1 },
-      { name: 'Soda', description: 'Carbonated soda that always hits the spot', price: 1.25, quantity: 1 },
-    ],
-    service: 'Postmates',
-    name: 'Jake Jordan',
-    total: 29.4,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O22',
-    items: [
-      { name: 'Pepperoni Pizza', description: 'Delectable pepperoni pizza', price: 17.75, quantity: 1 },
-      { name: 'Pasta', description: 'Delicious, cheesy pasta', price: 14.4, quantity: 1 },
-      { name: 'Beer', description: 'Refreshing and fulfilling', price: 5.2, quantity: 1 },
-    ],
-    service: 'Postmates',
-    name: 'Jessica Cooper',
-    total: 37.35,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O23',
-    items: [
-      { name: 'Pasta', description: 'Delicious, cheesy pasta', price: 14.4, quantity: 1 },
-      { name: 'Beer', description: 'Refreshing and fulfilling', price: 5.2, quantity: 1 },
-      { name: 'Salad', description: 'Healthy salad for a healthy life', price: 10, quantity: 1 },
-      { name: 'Cheese Pizza', description: 'Super cheesy pizza', price: 15.75, quantity: 1 },
-      { name: 'Pepperoni Pizza', description: 'Delectable pepperoni pizza', price: 17.75, quantity: 1 },
-    ],
-    service: 'Doordash',
-    name: 'Jill Smithers',
-    total: 63.1,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O24',
-    items: [{ name: 'Pepperoni Pizza', description: 'Delectable pepperoni pizza', price: 17.75, quantity: 1 }],
-    service: 'Postmates',
-    name: 'Jack Winters',
-    total: 17.75,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O25',
-    items: [{ name: 'Pepperoni Pizza', description: 'Delectable pepperoni pizza', price: 17.75, quantity: 1 }],
-    service: 'Postmates',
-    name: 'Jack Smith',
-    total: 17.75,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O26',
-    items: [{ name: 'Beer', description: 'Refreshing and fulfilling', price: 5.2, quantity: 1 }],
-    service: 'Doordash',
-    name: 'Jake Jordan',
-    total: 5.2,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O27',
-    items: [{ name: 'Mozzerella Sticks', description: 'Fried to perfection!', price: 13.6, quantity: 2 }],
-    service: 'UberEats',
-    name: 'George Jefferson',
-    total: 13.6,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O28',
-    items: [
-      { name: 'Pasta', description: 'Delicious, cheesy pasta', price: 14.4, quantity: 1 },
-      { name: 'Beer', description: 'Refreshing and fulfilling', price: 10.4, quantity: 2 },
-      { name: 'Mozzerella Sticks', description: 'Fried to perfection!', price: 6.8, quantity: 1 },
-      { name: 'Soda', description: 'Carbonated soda that always hits the spot', price: 1.25, quantity: 1 },
-    ],
-    service: 'Postmates',
-    name: 'Paul Wayne',
-    total: 32.85,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O29',
-    items: [
-      { name: 'Cheese Pizza', description: 'Super cheesy pizza', price: 15.75, quantity: 1 },
-      { name: 'Pepperoni Pizza', description: 'Delectable pepperoni pizza', price: 17.75, quantity: 1 },
-      { name: 'Soda', description: 'Carbonated soda that always hits the spot', price: 1.25, quantity: 1 },
-      { name: 'Salad', description: 'Healthy salad for a healthy life', price: 10, quantity: 1 },
-      { name: 'Mozzerella Sticks', description: 'Fried to perfection!', price: 6.8, quantity: 1 },
-    ],
-    service: 'Postmates',
-    name: 'Jane Jacobs',
-    total: 51.55,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O30',
-    items: [
-      { name: 'Soda', description: 'Carbonated soda that always hits the spot', price: 1.25, quantity: 1 },
-      { name: 'Mozzerella Sticks', description: 'Fried to perfection!', price: 6.8, quantity: 1 },
-      { name: 'Beer', description: 'Refreshing and fulfilling', price: 5.2, quantity: 1 },
-    ],
-    service: 'Postmates',
-    name: 'Paul Jeffries',
-    total: 13.25,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O31',
-    items: [
-      { name: 'Cheese Pizza', description: 'Super cheesy pizza', price: 15.75, quantity: 1 },
-      { name: 'Beer', description: 'Refreshing and fulfilling', price: 10.4, quantity: 2 },
-      { name: 'Pepperoni Pizza', description: 'Delectable pepperoni pizza', price: 17.75, quantity: 1 },
-    ],
-    service: 'Doordash',
-    name: 'Jill Wayne',
-    total: 43.9,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O32',
-    items: [
-      { name: 'Beer', description: 'Refreshing and fulfilling', price: 5.2, quantity: 1 },
-      { name: 'Cheese Pizza', description: 'Super cheesy pizza', price: 15.75, quantity: 1 },
-    ],
-    service: 'UberEats',
-    name: 'Michelle Smith',
-    total: 20.95,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O33',
-    items: [{ name: 'Salad', description: 'Healthy salad for a healthy life', price: 10, quantity: 1 }],
-    service: 'Postmates',
-    name: 'George Jefferson',
-    total: 10,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O34',
-    items: [{ name: 'Pasta', description: 'Delicious, cheesy pasta', price: 28.8, quantity: 2 }],
-    service: 'Grubhub',
-    name: 'Jessica Smith',
-    total: 28.8,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O35',
-    items: [
-      { name: 'Cheese Pizza', description: 'Super cheesy pizza', price: 15.75, quantity: 1 },
-      { name: 'Beer', description: 'Refreshing and fulfilling', price: 5.2, quantity: 1 },
-      { name: 'Salad', description: 'Healthy salad for a healthy life', price: 10, quantity: 1 },
-    ],
-    service: 'Doordash',
-    name: 'Jake Williams',
-    total: 30.95,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O36',
-    items: [
-      { name: 'Pepperoni Pizza', description: 'Delectable pepperoni pizza', price: 17.75, quantity: 1 },
-      { name: 'Mozzerella Sticks', description: 'Fried to perfection!', price: 6.8, quantity: 1 },
-      { name: 'Pasta', description: 'Delicious, cheesy pasta', price: 28.8, quantity: 2 },
-      { name: 'Soda', description: 'Carbonated soda that always hits the spot', price: 1.25, quantity: 1 },
-    ],
-    service: 'UberEats',
-    name: 'Joe Jordan',
-    total: 54.6,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O37',
-    items: [{ name: 'Pasta', description: 'Delicious, cheesy pasta', price: 43.2, quantity: 3 }],
-    service: 'Doordash',
-    name: 'Jack Jefferson',
-    total: 43.2,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O38',
-    items: [{ name: 'Pepperoni Pizza', description: 'Delectable pepperoni pizza', price: 17.75, quantity: 1 }],
-    service: 'Postmates',
-    name: 'Jessica Jordan',
-    total: 17.75,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O39',
-    items: [
-      { name: 'Pasta', description: 'Delicious, cheesy pasta', price: 14.4, quantity: 1 },
-      { name: 'Mozzerella Sticks', description: 'Fried to perfection!', price: 6.8, quantity: 1 },
-      { name: 'Soda', description: 'Carbonated soda that always hits the spot', price: 1.25, quantity: 1 },
-      { name: 'Cheese Pizza', description: 'Super cheesy pizza', price: 15.75, quantity: 1 },
-    ],
-    service: 'UberEats',
-    name: 'Jake Wayne',
-    total: 38.2,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O40',
-    items: [
-      { name: 'Salad', description: 'Healthy salad for a healthy life', price: 20, quantity: 2 },
-      { name: 'Pasta', description: 'Delicious, cheesy pasta', price: 14.4, quantity: 1 },
-      { name: 'Cheese Pizza', description: 'Super cheesy pizza', price: 15.75, quantity: 1 },
-      { name: 'Beer', description: 'Refreshing and fulfilling', price: 5.2, quantity: 1 },
-    ],
-    service: 'Postmates',
-    name: 'Joe Wayne',
-    total: 55.35,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O41',
-    items: [
-      { name: 'Soda', description: 'Carbonated soda that always hits the spot', price: 2.5, quantity: 2 },
-      { name: 'Beer', description: 'Refreshing and fulfilling', price: 5.2, quantity: 1 },
-      { name: 'Salad', description: 'Healthy salad for a healthy life', price: 10, quantity: 1 },
-      { name: 'Cheese Pizza', description: 'Super cheesy pizza', price: 15.75, quantity: 1 },
-    ],
-    service: 'Doordash',
-    name: 'Paul Smith',
-    total: 33.45,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O42',
-    items: [
-      { name: 'Pasta', description: 'Delicious, cheesy pasta', price: 14.4, quantity: 1 },
-      { name: 'Beer', description: 'Refreshing and fulfilling', price: 5.2, quantity: 1 },
-      { name: 'Salad', description: 'Healthy salad for a healthy life', price: 20, quantity: 2 },
-    ],
-    service: 'Postmates',
-    name: 'Michelle Smith',
-    total: 39.6,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O43',
-    items: [
-      { name: 'Salad', description: 'Healthy salad for a healthy life', price: 10, quantity: 1 },
-      { name: 'Soda', description: 'Carbonated soda that always hits the spot', price: 1.25, quantity: 1 },
-    ],
-    service: 'UberEats',
-    name: 'Jane Jordan',
-    total: 11.25,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O44',
-    items: [
-      { name: 'Mozzerella Sticks', description: 'Fried to perfection!', price: 6.8, quantity: 1 },
-      { name: 'Pasta', description: 'Delicious, cheesy pasta', price: 14.4, quantity: 1 },
-      { name: 'Salad', description: 'Healthy salad for a healthy life', price: 10, quantity: 1 },
-      { name: 'Pepperoni Pizza', description: 'Delectable pepperoni pizza', price: 17.75, quantity: 1 },
-    ],
-    service: 'Postmates',
-    name: 'Michelle Jordan',
-    total: 48.95,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O45',
-    items: [{ name: 'Salad', description: 'Healthy salad for a healthy life', price: 10, quantity: 1 }],
-    service: 'Postmates',
-    name: 'Jill Williams',
-    total: 10,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O46',
-    items: [
-      { name: 'Soda', description: 'Carbonated soda that always hits the spot', price: 3.75, quantity: 3 },
-      { name: 'Mozzerella Sticks', description: 'Fried to perfection!', price: 13.6, quantity: 2 },
-    ],
-    service: 'Postmates',
-    name: 'Jack Jeffries',
-    total: 17.35,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O47',
-    items: [
-      { name: 'Pepperoni Pizza', description: 'Delectable pepperoni pizza', price: 17.75, quantity: 1 },
-      { name: 'Salad', description: 'Healthy salad for a healthy life', price: 10, quantity: 1 },
-      { name: 'Pasta', description: 'Delicious, cheesy pasta', price: 14.4, quantity: 1 },
-    ],
-    service: 'Doordash',
-    name: 'George Jordan',
-    total: 42.15,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O48',
-    items: [
-      { name: 'Pepperoni Pizza', description: 'Delectable pepperoni pizza', price: 17.75, quantity: 1 },
-      { name: 'Pasta', description: 'Delicious, cheesy pasta', price: 28.8, quantity: 2 },
-      { name: 'Mozzerella Sticks', description: 'Fried to perfection!', price: 6.8, quantity: 1 },
-      { name: 'Salad', description: 'Healthy salad for a healthy life', price: 10, quantity: 1 },
-    ],
-    service: 'UberEats',
-    name: 'Jake Wayne',
-    total: 63.35,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O49',
-    items: [
-      { name: 'Mozzerella Sticks', description: 'Fried to perfection!', price: 6.8, quantity: 1 },
-      { name: 'Cheese Pizza', description: 'Super cheesy pizza', price: 15.75, quantity: 1 },
-    ],
-    service: 'Doordash',
-    name: 'Jack Smith',
-    total: 22.55,
-    status: 'ACTIVE',
-    userId: '1',
-  },
-  {
-    id: 'O50',
-    items: [
-      { name: 'Pepperoni Pizza', description: 'Delectable pepperoni pizza', price: 17.75, quantity: 1 },
-      { name: 'Beer', description: 'Refreshing and fulfilling', price: 5.2, quantity: 1 },
-    ],
-    service: 'Grubhub',
-    name: 'Jane Jeffries',
-    total: 22.95,
-    status: 'ACTIVE',
-    userId: '1',
-  },
+
+const orders = [
+  { id: "O1", customer: "Jill Jeffries", status: "ACTIVE", total: "15.75" },
+  { id: "O2", customer: "Jake Smith", status: "ERROR", total: "10.00" },
 ];
+
 <TableContainer
-  colsTemplate='1fr 1fr 1fr 1fr 1fr'
+  colsTemplate="1fr 1fr 1fr 1fr"
   headerCols={headerCols}
-  pagination={{ current: 2, totalPages: 10, changePage: console.log }}
-  rowsPerPage={{
-    options: [
-      { value: 10, text: 10 },
-      { value: 20, text: 20 },
-    ],
-    current: 20,
-    changeElementsPerPage: console.log,
-  }}
+  scroll
+  pagination={{ current: 1, totalPages: 3, changePage: console.log }}
 >
-  {withPagination(content, 10, 0).map((order) => (
+  {orders.map((order) => (
     <Fragment key={order.id}>
-      {/* Order ID */}
       <NavigationCell text={order.id} link={`/${order.id}`} />
-
-      {/* Client Name */}
-      <TextDisplayCell text={order.name} />
-
-      {/* Service */}
-      <BoldTextDisplayCell text={order.service} />
-
-      {/* Status */}
+      <TextCell text={order.customer} />
       <StatusCell status={order.status} />
-
-      {/* Price */}
-      <TextDisplayCell text={order.total} />
+      <TextCell text={order.total} align="right" />
     </Fragment>
   ))}
-</TableContainer>
+</TableContainer>;
 ```
+
+A sticky header is the same table without the horizontal box (it rides the page
+scroll):
+
+```jsx
+<TableContainer colsTemplate="1fr 1fr 1fr 1fr" headerCols={headerCols} stickyHeader>
+  {orders.map((order) => (
+    <Fragment key={order.id}>
+      <NavigationCell text={order.id} link={`/${order.id}`} />
+      <TextCell text={order.customer} />
+      <StatusCell status={order.status} />
+      <TextCell text={order.total} align="right" />
+    </Fragment>
+  ))}
+</TableContainer>;
+```
+
+An empty result is one `ContentCell` spanning the row:
+
+```jsx
+<TableContainer colsTemplate="1fr 1fr 1fr 1fr" headerCols={headerCols}>
+  <ContentCell $spanAll>No findings match the filters.</ContentCell>
+</TableContainer>;
+```
+
+## Tokens read
+
+- `theme.colors.section`, `theme.colors.sectionContent`, `theme.colors.overlay`
+  — the surface, its ink and the row-hover wash.
+- `theme.effects.texture` — handed to both `background-image` and
+  `backdrop-filter`, so noise and glass themes each take the value they
+  understand (see `styles.ts`).
+- `theme.border.size`, `theme.border.radius`, `theme.shadows.section`.
+- `theme.offsets.elementContent` — cell padding and footer gap.
+- `theme.font.family.title`, `theme.font.weight.text`, `theme.font.sizes.small`,
+  `theme.font.spacing` — header typography (uppercase, tracked, text weight).
+- `theme.font.sizes.regular` — the cells' type in a `size="small"` table (see
+  `TableCels/styles.ts`).
+- `theme.zIndex.overlay` — the sticky header's layer: it covers the page content
+  while it is pinned, and stays under `theme.zIndex.alert`.
+- `theme.animation.speed.normal`, `theme.animation.easing.standard` — the row
+  hover wash.

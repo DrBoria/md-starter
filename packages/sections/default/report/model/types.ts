@@ -194,3 +194,6 @@ export interface ReportData {
 	folders: ReportFolder;
 	decisions?: { weights?: Record<string, number>; thresholds?: Record<string, number> };
 }
+
+/** One count per kind, as the payload reports them. */
+export type KindCount = ReportData["byKind"][number];

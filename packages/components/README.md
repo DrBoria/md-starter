@@ -25,13 +25,14 @@ from the nearest zone theme, usage in the `.md`.
 | `./empty` | the placeholder a list or a filtered table shows instead of rows: one quiet line in the faint ink |
 | `./mono-text` | a path, an id or a fragment printed so it reads as source (the zone's monospace text role) |
 | `./subtle-text` | a quiet aside beside a heading or under a number |
+| `./text-link` | a link that is just text on a surface: a plain anchor the browser follows (`$status` picks the ink) — the Next-bound `Link` is the other one |
 | `./caption` | the uppercase caption under a number or above a group |
 | `./stat` | one labelled number: caption, value, optionally in a status ink |
+| `./status-text` | a word painted by meaning: the title weight over the ink of a `colors.status` key, so a name and the mark it explains agree |
 | `./stat-grid` | the auto-fitting strip of `Stat` cells — columns on a wide page, two on a narrow one, no media query |
 | `./chip` | a small tinted label read from the zone's status map (`$status`: tint, ink, ring) |
 | `./score-pills` | a row of `Chip`s, one per part of a score: a short label and the value |
 | `./score-panel` | the panel that explains a score: the value and its caption, the parts with their weights and contributions, the thresholds, the notes and an action |
-| `./pager` | the «← prev · page X / Y · next →» control every long list shares |
 | `./page-header` | the title line at the top of a page: the title and the facts beside it on one baseline over a hairline |
 | `./nav-tabs` | the strip of page links under a header (navigation by URL, not the stateful in-page `Tabs` atom) |
 | `./diff-legend` | the legend of a diff: one square per status, with the caller's counts as the opening line |

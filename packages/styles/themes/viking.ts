@@ -5,6 +5,7 @@ import typography from "./tokens/base/typography.js";
 import elements from "./tokens/elements.js";
 import screens from "./tokens/screens.js";
 import variables from "./tokens/variables.js";
+import zIndexes from "./tokens/zIndexes.js";
 
 // The viking silhouette, shared by the entity shape and the imprint fragment
 // (the imprint is computed from the theme's own values, README §5.4).
@@ -26,11 +27,7 @@ const vikingImprint = (() =>
 const viking = /* @__PURE__ */ defineTheme(() => ({
 	theme: "viking",
 
-	zIndex: {
-		content: 1,
-		alert: 100,
-		animatedElements: 10,
-	},
+	zIndex: zIndexes,
 	border: {
 		radius: "0",
 		size: vikingBorderSize,

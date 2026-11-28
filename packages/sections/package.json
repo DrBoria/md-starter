@@ -119,7 +119,8 @@
 		"test": "vitest run",
 		"lint": "eslint . && stylelint '**/*.{css,ts,tsx}' && tsc --noEmit",
 		"lint:fix": "eslint . --fix && stylelint '**/*.{css,ts,tsx}' --fix",
-		"build": "vite build && tsc -p tsconfig.build.json"
+		"build": "vite build && npm run types",
+		"types": "node ../../scripts/emit-types.mjs"
 	},
 	"keywords": [],
 	"author": "",

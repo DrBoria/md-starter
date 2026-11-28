@@ -3,7 +3,7 @@
 		"allowJs": false,
 		"target": "ES2022",
 		"module": "commonjs",
-		"moduleResolution": "node",
+		"moduleResolution": "node10",
 		"jsx": "preserve",
 		"esModuleInterop": true,
 		"resolveJsonModule": true,

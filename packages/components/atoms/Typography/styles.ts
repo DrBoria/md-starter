@@ -60,12 +60,15 @@ export const StyledSectionTitle = styled.h3<TWithBasicElementOffsets>`
 
 /**
  * The plain body text: the text role — its family, weight and casing are theme
- * data, so viking's carved uppercase applies without a gate.
+ * data, so viking's carved uppercase applies without a gate. `$tone="dim"` reads
+ * the zone's dim chrome ink instead of the section content colour, for the
+ * paragraph that explains a panel rather than stating its fact.
  */
-export const StyledPlainText = styled.p<TWithBasicElementOffsets>`
+export const StyledPlainText = styled.p<TWithBasicElementOffsets & { $tone?: "default" | "dim" }>`
 	margin-right: ${withOffsetsRight};
 	margin-bottom: ${withOffsetBottom};
-	color: ${({ theme }) => theme.colors.sectionContent};
+	color: ${({ $tone, theme }) =>
+		$tone === "dim" ? (theme.colors.status?.dim?.content ?? theme.colors.sectionContent) : theme.colors.sectionContent};
 	font: ${basicFont};
 	font-size: ${({ theme }) => theme.font.sizes.regular};
 	font-family: ${({ theme }) => theme.font.family.text};

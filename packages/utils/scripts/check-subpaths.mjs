@@ -29,6 +29,14 @@ const sourceOf = (subpath) => {
 	return resolve(root, types.replace(/^\.\/dist\/types\//, "").replace(/\.d\.ts$/, ".ts"));
 };
 
+/** The TypeScript file behind a relative specifier, with or without `.js`. */
+const resolveSource = (from, specifier) => {
+	const base = resolve(from, specifier.replace(/\.js$/, ""));
+	const candidates = [`${base}.ts`, `${base}.tsx`, `${base}/index.ts`, `${base}/index.tsx`];
+
+	return candidates.find((candidate) => existsSync(candidate)) ?? null;
+};
+
 /** Every relative module `file` reaches, transitively, as absolute paths. */
 const reach = (file) => {
 	const seen = new Set();
@@ -41,8 +49,10 @@ const reach = (file) => {
 		for (const match of text.matchAll(SOURCE_IMPORT)) {
 			const specifier = match[1];
 			if (!specifier.startsWith(".")) continue;
-			const target = resolve(dirname(current), specifier.replace(/\.js$/, ".ts"));
-			if (!existsSync(target)) throw new Error(`${current}: cannot resolve "${specifier}" (${target})`);
+			const target = resolveSource(dirname(current), specifier);
+			if (target === null) {
+				throw new Error(`${current}: cannot resolve "${specifier}" (${resolve(dirname(current), specifier)})`);
+			}
 			queue.push(target);
 		}
 	}

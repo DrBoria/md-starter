@@ -14,6 +14,7 @@ import type { PairTokenize } from "@md-code/sections/default/report/PairBrowser/
 import type { PairMode } from "@md-code/sections/default/report/PairBrowser/modes.js";
 import type { PairNote } from "@md-code/sections/default/report/PairBrowser/pane/legend.js";
 import type { PairEngine } from "@md-code/sections/default/report/PairBrowser/view.js";
+import type { ReactNode } from "react";
 
 /** What a report screen needs: the payload, the route, and the report's own rules. */
 export interface ReportScreenProps {
@@ -40,4 +41,23 @@ export interface ReportScreenProps {
 	percentOf?: (value: number) => string;
 	/** A report's own highlighter for the board. */
 	tokenize?: PairTokenize;
+}
+
+/**
+ * What the findings screen needs: the payload, the kinds it may offer, the
+ * wording of its local column and the sentence beside the title. It is the same
+ * shape the report already owns — a screen never invents vocabulary.
+ */
+export interface FindingsTableProps {
+	data: ReportData;
+	/** A finding kind or signal key → a key of the nearest zone's status map. */
+	statusOf: (key: string) => string | undefined;
+	/** The kinds the filter offers, in reading order. */
+	kinds: readonly string[];
+	/** How this report names the local side of a comparison ("Local util"). */
+	localLabel?: string;
+	/** The sentence beside the title: counts and a hint. */
+	note?: ReactNode;
+	/** True when the run also emits cluster rows (a representative, weakest link). */
+	clusters?: boolean;
 }

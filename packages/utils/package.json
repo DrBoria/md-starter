@@ -205,7 +205,8 @@
 		"typecheck": "tsc -p tsconfig.json --noEmit",
 		"test": "vitest run",
 		"lint": "eslint .",
-		"build": "vite build && tsc -p tsconfig.build.json",
+		"build": "vite build && npm run types",
+		"types": "node ../../scripts/emit-types.mjs",
 		"check:subpaths": "node scripts/check-subpaths.mjs"
 	},
 	"keywords": [],

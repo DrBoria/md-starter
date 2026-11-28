@@ -14,7 +14,8 @@
 
 export { ReportShell, type ReportShellProps } from "./ReportShell/index.js";
 export { SummaryBoard, type SummaryBoardProps } from "./SummaryBoard/index.js";
-export { FindingsTable, type FindingsTableProps } from "./FindingsTable/index.js";
+export { FindingsTable } from "./FindingsTable/index.js";
+export type { FindingsTableProps } from "./model/screen.js";
 export { GroupBrowser, type GroupBrowserProps } from "./GroupBrowser/index.js";
 export { FolderBrowser, type FolderBrowserProps } from "./FolderBrowser/index.js";
 export { PairBrowser, type PairBrowserProps } from "./PairBrowser/index.js";

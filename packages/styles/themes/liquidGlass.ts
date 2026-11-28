@@ -5,6 +5,7 @@ import typography from "./tokens/base/typography.js";
 import elements from "./tokens/elements.js";
 import screens from "./tokens/screens.js";
 import variables from "./tokens/variables.js";
+import zIndexes from "./tokens/zIndexes.js";
 
 // Border thickness shared by every glass surface and the imprint frame.
 const liquidGlassBorderSize = "1px";
@@ -22,11 +23,7 @@ const liquidGlassImprint = (() =>
 const liquidGlass = /* @__PURE__ */ defineTheme(() => ({
 	theme: "liquidGlass",
 
-	zIndex: {
-		content: 1,
-		alert: 100,
-		animatedElements: 10,
-	},
+	zIndex: zIndexes,
 	border: {
 		radius: liquidGlassRadius,
 		size: liquidGlassBorderSize,

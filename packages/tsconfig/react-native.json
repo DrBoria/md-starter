@@ -4,6 +4,8 @@
 	"compilerOptions": {
 		"jsx": "react-native",
 		"lib": ["dom", "esnext"],
-		"allowSyntheticDefaultImports": true
+		"allowSyntheticDefaultImports": true,
+		"module": "esnext",
+		"moduleResolution": "bundler"
 	}
 }

@@ -1,9 +1,20 @@
 import styled from "styled-components";
 
 /**
+ * The scroll box a table with `scroll` sits in: a wide grid scrolls sideways
+ * instead of breaking its panel.
+ */
+export const Scroll = styled.div`
+	overflow-x: auto;
+`;
+
+/**
  * The table grid. Header and rows are all sections of the page, so the header
  * gets no different fill: separation comes from borders drawn in the section's
- * own content colour, not from a raised surface (wave decision В3).
+ * own content colour, not from a raised surface (wave decision В3). A dense
+ * table renders it with `data-size="small"`: the cells read that attribute to
+ * tighten themselves (see TableCels/styles), so the rhythm is declared once by
+ * the table and every cell — a component of its own — follows.
  */
 export const Grid = styled.div<{ $colsTemplate: string }>`
 	display: grid;
@@ -25,7 +36,9 @@ export const Grid = styled.div<{ $colsTemplate: string }>`
 	border: ${({ theme }) => theme.border.size} solid ${({ theme }) => theme.colors.sectionContent};
 	border-radius: ${({ theme }) => theme.border.radius};
 	box-shadow: ${({ theme }) => theme.shadows.section};
-	overflow: hidden;
+	/* clip keeps the radius a clipping shape without making the grid a scroll
+     container, so a sticky header still rides the page scroll. */
+	overflow: clip;
 
 	/* The header sits on the same section surface; a content-colour underline
      separates it from the body (В1, В3). */
@@ -33,7 +46,7 @@ export const Grid = styled.div<{ $colsTemplate: string }>`
 		background-color: ${({ theme }) => theme.colors.section};
 		color: ${({ theme }) => theme.colors.sectionContent};
 		font-family: ${({ theme }) => theme.font.family.title};
-		font-weight: 600;
+		font-weight: ${({ theme }) => theme.font.weight.text};
 		text-transform: uppercase;
 		font-size: ${({ theme }) => theme.font.sizes.small};
 		letter-spacing: ${({ theme }) => theme.font.spacing};
