@@ -329,6 +329,8 @@ export type TocInfo = {
 };
 
 const LF = 0x0a;
+const COMMA = 0x2c;
+const CLOSE_BRACE = 0x7d;
 // Load reads this many bytes at a time; one physical line is the largest string
 // the module ever materialises while loading.
 const READ_CHUNK = 64 * 1024;
@@ -353,6 +355,13 @@ const COMPACT_BLANK_SHARE = 0.1;
 // seal matches the file and its version is this one.
 const TOC_VERSION = 1;
 const TOC_SUFFIX = ".toc.json";
+
+// A record of a real index can be megabytes (its `fa-peers` section alone runs to a
+// hundred kilobytes), and the spot-check of a TOC runs on every open: short records
+// are parsed whole and compared span by span, longer ones only have the boundaries of
+// their spans looked at, which costs a few syscalls per section.
+const SPOT_CHECK_WHOLE_BYTES = 64 * 1024;
+const SPOT_CHECK_RECORDS = 3;
 
 // A real sleep, not a spin: flush()/compact() are synchronous by design, and a
 // writer waiting for the lock has nothing else to do.
@@ -1888,34 +1897,25 @@ class JsonlFileIndex implements FileIndex {
 
 	// The offsets of a sample of records, checked against the bytes they point at: every
 	// span of the sample must sit inside its line and decode to the value that line holds
-	// under that name. Cheap next to the scan it replaces (a handful of lines, longest
-	// first) and enough to refuse a TOC whose offsets drifted — a stale TOC has a stale
-	// seal anyway, this catches the one that lies while looking right.
+	// under that name. Cheap next to the scan it replaces (a handful of records, chosen by
+	// position and by shortness, never by length) and enough to refuse a TOC whose offsets
+	// drifted — a stale TOC has a stale seal anyway, this catches the one that lies while
+	// looking right.
 	private spotCheck(records: Entry[], stat: fs.Stats): string | undefined {
-		if (records.length === 0) return undefined;
-		const longest = [...records].sort((a, b) => b.bytes - a.bytes).slice(0, 5);
-		const sample: Entry[] = [records[0], records[Math.floor(records.length / 2)], records[records.length - 1], ...longest];
+		const described = records.filter((entry) => entry.spans !== undefined && entry.spans.size > 0);
+		if (described.length === 0) return undefined;
+		const sample: Entry[] = [described[0], described[Math.floor(described.length / 2)], described[described.length - 1]];
+		for (const entry of [...described].sort((a, b) => a.bytes - b.bytes).slice(0, SPOT_CHECK_RECORDS))
+			if (!sample.includes(entry)) sample.push(entry);
 		let fd: number | undefined;
 		try {
 			for (const entry of sample) {
-				const spans = entry.spans;
-				if (spans === undefined || spans.size === 0) continue;
 				if (entry.offset + entry.bytes > stat.size)
 					return `the record of "${entry.record.path}" lies outside the file`;
 				fd ??= fs.openSync(this.file, "r");
-				const buffer = Buffer.allocUnsafe(entry.bytes);
-				const read = fs.readSync(fd, buffer, 0, entry.bytes, entry.offset);
-				const line = buffer.subarray(0, read);
-				const parsed = parseOrNull(line.toString("utf8").trimEnd());
-				if (!isPlainObject(parsed) || !isPlainObject(parsed.x))
-					return `the record of "${entry.record.path}" does not decode`;
-				const sections = parsed.x;
-				for (const [name, span] of Array.from(spans)) {
-					if (!(name in sections)) return `the record of "${entry.record.path}" has no section "${name}"`;
-					const value = parseOrNull(line.subarray(span.from, span.to).toString("utf8"));
-					if (JSON.stringify(value) !== JSON.stringify(sections[name]))
-						return `the TOC has a wrong span for section "${name}" of "${entry.record.path}"`;
-				}
+				const wrong =
+					entry.bytes <= SPOT_CHECK_WHOLE_BYTES ? this.checkWholeRecord(fd, entry) : this.checkSpanBounds(fd, entry);
+				if (wrong !== undefined) return wrong;
 			}
 		} catch {
 			return "the file cannot be read";
@@ -1924,6 +1924,48 @@ class JsonlFileIndex implements FileIndex {
 		}
 
 		return undefined;
+	}
+
+	// Every span of this record cut out of its line and compared with the value the whole
+	// line holds under that name: the exact check, affordable on a short record.
+	private checkWholeRecord(fd: number, entry: Entry): string | undefined {
+		const line = this.readWindow(fd, entry.offset, entry.bytes);
+		const parsed = parseOrNull(line.toString("utf8").trimEnd());
+		if (!isPlainObject(parsed) || !isPlainObject(parsed.x)) return `the record of "${entry.record.path}" does not decode`;
+		const sections = parsed.x;
+		for (const [name, span] of Array.from(entry.spans ?? [])) {
+			if (!(name in sections)) return `the record of "${entry.record.path}" has no section "${name}"`;
+			const value = parseOrNull(line.subarray(span.from, span.to).toString("utf8"));
+			if (JSON.stringify(value) !== JSON.stringify(sections[name]))
+				return `the TOC has a wrong span for section "${name}" of "${entry.record.path}"`;
+		}
+
+		return undefined;
+	}
+
+	// The same verdict for a record too long to parse on every open, from a handful of
+	// bytes per section: a value always begins right after `"<name>":` and ends on a
+	// comma or a closing brace, and no shifted or stale offset lands there by accident.
+	private checkSpanBounds(fd: number, entry: Entry): string | undefined {
+		for (const [name, span] of Array.from(entry.spans ?? [])) {
+			if (span.from <= 0 || span.from >= span.to || span.to >= entry.bytes)
+				return `the TOC has a span outside the line of "${entry.record.path}"`;
+			const key = Buffer.from(`"${name}":`);
+			const before = this.readWindow(fd, entry.offset + span.from - key.length, key.length);
+			if (!before.equals(key)) return `the TOC has a wrong span for section "${name}" of "${entry.record.path}"`;
+			const after = this.readWindow(fd, entry.offset + span.to, 1)[0];
+			if (after !== COMMA && after !== CLOSE_BRACE)
+				return `the TOC has a wrong span for section "${name}" of "${entry.record.path}"`;
+		}
+
+		return undefined;
+	}
+
+	private readWindow(fd: number, at: number, length: number): Buffer {
+		const buffer = Buffer.allocUnsafe(length);
+		const read = fs.readSync(fd, buffer, 0, length, at);
+
+		return buffer.subarray(0, read);
 	}
 
 	// Refresh `<file>.toc.json` from this handle's view of the file. Called by every

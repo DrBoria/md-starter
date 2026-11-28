@@ -260,18 +260,78 @@ describe("TOC section spans describe the line on disk", () => {
 
 	it("recovers a value whose span decodes to nothing, and reports it", () => {
 		const { root, file, toc } = stand();
-		seed(root, ["a.ts"]);
+		// A dozen records, and the damaged one is not among the ones the TOC check samples
+		// (first, middle, last, the shortest): the TOC is adopted, the span is reached and
+		// has to be recovered — the case where a reader used to answer `undefined`.
+		seed(
+			root,
+			Array.from({ length: 12 }, (_, i) => `f${i}.ts`),
+		);
 		const index = openIndex({ root, file });
 		index.scan();
-		index.section("entities").set("a.ts", { v: 1, tool: "eu", facts: "FACTS" });
+		for (let i = 0; i < 12; i += 1)
+			index.section("entities").set(`f${i}.ts`, { v: 1, tool: "eu", facts: i === 3 ? "x".repeat(4096) : `f${i}` });
 		index.flush();
 
 		const damaged = tocOf(toc);
-		for (const item of damaged.records) if (item.x?.entities) item.x.entities = [item.x.entities[0] + 1, item.x.entities[1]];
+		for (const item of damaged.records)
+			if (item.p === "f3.ts" && item.x?.entities) item.x.entities = [item.x.entities[0] + 1, item.x.entities[1]];
 		fs.writeFileSync(toc, JSON.stringify(damaged));
 
 		const reopened = openIndex({ root, file });
-		expect(reopened.section("entities").get("a.ts")).toEqual({ v: 1, tool: "eu", facts: "FACTS" });
+		expect(reopened.tocInfo().accepted).toBeGreaterThan(0);
+		expect(reopened.section("entities").get("f3.ts")).toEqual({ v: 1, tool: "eu", facts: "x".repeat(4096) });
+		expect(reopened.tocInfo().fallbacks).toBe(1);
 		expect(reopened.issues.length).toBeGreaterThan(0);
+	});
+
+	// The check that keeps a TOC whose offsets drifted from being adopted at all: the
+	// offsets are compared with the bytes on open, and a TOC that fails is scanned past.
+	it("refuses a TOC whose offsets drifted, and says why", () => {
+		const { root, file, toc } = stand();
+		seed(root, ["a.ts", "b.ts"]);
+		const index = openIndex({ root, file });
+		index.scan();
+		index.section("entities").set("a.ts", { v: 1, tool: "eu", facts: "FACTS" });
+		index.section("fa").set("b.ts", { v: 1, tool: "fa" });
+		index.flush();
+		expect(tocProblems(file, toc)).toEqual([]);
+
+		const damaged = tocOf(toc);
+		for (const item of damaged.records)
+			// Still inside the line, so the bounds check passes and only the bytes tell.
+			if (item.x?.entities) item.x.entities = [item.x.entities[0] + 2, item.x.entities[1]];
+		fs.writeFileSync(toc, JSON.stringify(damaged));
+
+		const reopened = openIndex({ root, file });
+		expect(reopened.tocInfo().accepted).toBe(0);
+		expect(reopened.tocInfo().rejected).toBeDefined();
+		expect(reopened.issues.join("|")).toContain("the TOC was ignored and the file was scanned");
+		expect(reopened.section("entities").get("a.ts")).toEqual({ v: 1, tool: "eu", facts: "FACTS" });
+	});
+
+	// The same verdict for a record far too long to parse on every open (a real `fa-peers`
+	// section runs to a hundred kilobytes): the offsets are checked against the bytes
+	// around them instead, which a drifted offset cannot survive.
+	it("refuses a drifted offset on a record too long to parse whole", () => {
+		const { root, file, toc } = stand();
+		seed(root, ["big.ts"]);
+		const index = openIndex({ root, file });
+		index.scan();
+		const facts = "y".repeat(70 * 1024);
+		index.section("fa-peers").set("big.ts", { v: 1, tool: "fa", facts });
+		index.section("utils").set("big.ts", { v: 1, tool: "uu" });
+		index.flush();
+		expect(tocProblems(file, toc)).toEqual([]);
+
+		const damaged = tocOf(toc);
+		for (const item of damaged.records)
+			if (item.x?.["fa-peers"]) item.x["fa-peers"] = [item.x["fa-peers"][0] + 2, item.x["fa-peers"][1]];
+		fs.writeFileSync(toc, JSON.stringify(damaged));
+
+		const reopened = openIndex({ root, file });
+		expect(reopened.tocInfo().accepted).toBe(0);
+		expect(reopened.tocInfo().rejected).toBeDefined();
+		expect(reopened.section("fa-peers").get("big.ts")).toEqual({ v: 1, tool: "fa", facts });
 	});
 });
