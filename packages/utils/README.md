@@ -19,11 +19,11 @@ packages/utils
 ├── index.ts            legacy single entry (kept for existing imports)
 ├── math/               clamp01 saturate ratio atLeast
 ├── evidence/           Observation, combine, weigh, runIndices, runDiscount, runPieces, effectiveMass
-├── format/             percent, shareLabel
+├── format/             percent, fixed, bytes, location, shareLabel
 ├── collection/         countBy, uniqueSorted, page (+ withPagination)
-├── text/               splitWords, titleCase, offsetAfterKey, case helpers
+├── text/               splitWords, titleCase, offsetAfterKey, languageOf, ellipsisPath, tail, case helpers
 ├── function/           debounce
-├── date/               getDateFromNow
+├── date/               getDateFromNow, dateTime
 ├── mapping/            mergeDeep, isObject
 ├── similarity/         typeSimilarity, stringSimilarity (+ their pieces)
 ├── algos/              hash32, inverted index, containment join, union-find, pair table, staged bound
@@ -63,7 +63,10 @@ type Observation = number | { position: number; form: string | null };
 
 | Function | Meaning |
 | --- | --- |
-| `percent(value: number, rule?: PercentRule): string` | A `[0, 1]` share as whole percent (`0.8666` → `"87"`). `PercentRule = { cap?: number; decimalsFrom?: number }` caps the shown value and switches to one decimal from a threshold. |
+| `percent(value: number, rule?: PercentRule): string` | A `[0, 1]` share as whole percent (`0.8666` → `"87"`). `PercentRule = { cap?: number; decimalsFrom?: number; sign?: boolean; missing?: string }` caps the shown value, switches to one decimal from a threshold, appends `%` on request and says what to print instead of a non-finite value. |
+| `fixed(value: number, digits?: number, missing?: string): string` | A number with a fixed number of decimals (`fixed(0.8765)` → `"0.88"`); `missing` (`"—"` by default) stands in for a non-finite value. |
+| `bytes(n: number): string` | A size: kilobytes below one megabyte (`"2 kB"`), one decimal of a megabyte above (`"3.5 MB"`), base 1024. |
+| `location(place: { path?: string \| null; line?: number \| null } \| null \| undefined): string` | A place in the source: `"a/b.ts:12"` with a line, `"a/b.ts"` without, `"—"` when empty. |
 | `shareLabel(word: string, share: number, asPercent: (share: number) => string): string` | `word` alone at a full share, else `` `${word} · ${asPercent(share)}%` ``. |
 
 ## collection — `@md-code/utils/collection`
@@ -82,6 +85,9 @@ type Observation = number | { position: number; form: string | null };
 | `splitWords(input: string, rule?: WordsRule): string[]` | A written name as its words: `"userProfile"` → `["user", "Profile"]`. `WordsRule = { camel?: boolean; separator?: RegExp }`. |
 | `titleCase(input: string, rule?: WordsRule): string` | The same words, capitalised and joined: `"user_profile"` → `"User Profile"`. |
 | `offsetAfterKey(key: string, line: string): number | null` | Where the value of `key` starts in `line` (index past the colon), `null` when the line has no such key. |
+| `languageOf(path: string \| null \| undefined): string` | The language a file is written in, by its extension: `"a/b.tsx"` → `"tsx"`, unknown → `"typescript"`. |
+| `ellipsisPath(value: string \| null \| undefined, keep?: number): string` | The last `keep` segments of a path, prefixed with `…`: `"…/Input/index.tsx"`. A shorter path is returned whole. |
+| `tail(value: string \| null \| undefined, length?: number): string` | The text after the first colon of an id, cut to `length` characters with a trailing ellipsis. |
 | `toKebabCase`, `toPlural`, `toReadablePascalCase`, `lowerCaseFirstLetter`, `upperCaseFirstLetter` | Small case helpers. |
 
 ## function, date, mapping — `@md-code/utils/function`, `/date`, `/mapping`
@@ -90,6 +96,7 @@ type Observation = number | { position: number; form: string | null };
 | --- | --- |
 | `debounce<A extends unknown[]>(target: (...a: A) => void, delay: number)` | A burst of calls runs `target` once, with the last arguments, `delay` ms after the burst ends. |
 | `getDateFromNow(date: Date): string` | A relative time (`"5 minutes ago"`) computed with plain arithmetic. |
+| `dateTime(iso: string \| null \| undefined): string` | A timestamp as a local date and time string. |
 | `mergeDeep<T>(...objects: Record<string, unknown>[]): T`, `isObject(value: unknown): boolean` | Recursive object merge and its predicate. |
 
 ## similarity — `@md-code/utils/similarity`

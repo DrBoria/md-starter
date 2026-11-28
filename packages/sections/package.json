@@ -54,6 +54,21 @@
 			"types": "./dist/types/default/data-display/FolderStructure/index.d.ts",
 			"import": "./dist/folder-structure.js",
 			"default": "./dist/folder-structure.js"
+		},
+		"./report": {
+			"types": "./dist/types/default/report/index.d.ts",
+			"import": "./dist/report.js",
+			"default": "./dist/report.js"
+		},
+		"./report/pair-lenses": {
+			"types": "./dist/types/default/report/pair-lenses/index.d.ts",
+			"import": "./dist/report-pair-lenses.js",
+			"default": "./dist/report-pair-lenses.js"
+		},
+		"./report/pair-snapshot": {
+			"types": "./dist/types/default/report/pair-snapshot/index.d.ts",
+			"import": "./dist/report-pair-snapshot.js",
+			"default": "./dist/report-pair-snapshot.js"
 		}
 	},
 	"typesVersions": {
@@ -63,6 +78,15 @@
 			],
 			"hamburger-menu": [
 				"./dist/types/default/navigation/HamburgerMenu/index.d.ts"
+			],
+			"report/pair-lenses": [
+				"./dist/types/default/report/pair-lenses/index.d.ts"
+			],
+			"report/pair-snapshot": [
+				"./dist/types/default/report/pair-snapshot/index.d.ts"
+			],
+			"report": [
+				"./dist/types/default/report/index.d.ts"
 			],
 			"code-diff": [
 				"./dist/types/default/data-display/CodeDiff/index.d.ts"
@@ -101,15 +125,14 @@
 	"author": "",
 	"license": "ISC",
 	"dependencies": {
-		"@md-code/components": "workspace:*"
+		"@md-code/components": "workspace:*",
+		"@md/styles": "workspace:*"
 	},
 	"devDependencies": {
 		"@eslint/eslintrc": "^3.3.0",
 		"@eslint/js": "^9.9.1",
 		"@md-code/components": "workspace:*",
-		"@md/styles": "workspace:*",
 		"@md/tsconfig": "workspace:*",
-		"@md/types": "workspace:*",
 		"@testing-library/react": "^16.3.3",
 		"@types/node": "22.13.10",
 		"@types/react": "^19.3.0",

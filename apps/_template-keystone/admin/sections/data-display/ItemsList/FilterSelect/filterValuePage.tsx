@@ -1,7 +1,7 @@
 import type { FieldMeta } from "@keystone-6/core/types";
 import React from "react";
 
-import type { IOption } from "@md/types";
+import type { IOption } from "@/admin/sections/common/types";
 import type { TCondition } from "@/admin/sections/common/utils/data-mapping/mapFilterParameters";
 import { Button } from "@md-code/components/button";
 import { Input } from "@md-code/components/input";

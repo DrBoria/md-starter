@@ -679,6 +679,24 @@ button stays outside, because it is page UI, not part of the code zone:
 The component itself is untouched by the switch: `styles.ts` still reads
 `theme.font.family.text`, which now resolves to monospace inside the zone.
 
+### The zone themes in the box
+
+Every zone follows ONE rule — it changes values, never field names, and a deeper
+surface is the SAME field one step deeper (`colors.section` under a panel that
+sits on `colors.section`), so a component never learns that a zone exists.
+
+| zone theme | the situation it dresses | what it changes |
+| --- | --- | --- |
+| `codeEditor` | a light, standalone editor | both font roles resolve to monospace |
+| `codeBoard` | a code board on a dark page | dark surfaces (`colors.section` `#1e1f22`, `overlay` `#2b2d30`), a wash behind painted ranges, its own status map (`added`, `removed`, `changed`, `conflict`, …) |
+| `pairTheme` | the comparison board of two to five code columns | inherits `codeBoard`: paper `#171f2e`, the panel one step deeper `#121722`, the lane ribbon and the editor inks |
+| `reportTheme` | a dense report page of cards | page `colors.section` `#0b0e14`, raised cards `colors.overlay` `#171f2e`, hairline `status.edge`, focus `highlighted`, and its own status map (the hues, the chrome trio `edge`/`dim`/`faint`, `same`/`differs`) |
+| `reportPanelTheme` | a card ON that page — what `atoms/Surface` nests when it is given a `theme` | `reportTheme` with `colors.section` one step deeper (`#121722`); every other field identical |
+
+`reportPanelTheme` is the rule in its purest form: it is `reportTheme` with ONE
+field one step deeper, so a card's children read `colors.section` and get the
+card's colour without naming the card.
+
 ## 7. Checklist: a new variable or a new theme?
 
 Before adding anything to `types.ts`:

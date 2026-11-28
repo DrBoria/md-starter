@@ -59,11 +59,6 @@ export const excludedPackages = [
     reason: "private:true — internal tsconfig presets consumed via workspace:*",
   },
   {
-    dir: "packages/types",
-    name: "@md/types",
-    reason: "private:true — internal type-only data package",
-  },
-  {
     dir: "packages/api",
     name: "@md/api",
     reason: "placeholder manifest, no sources or build",

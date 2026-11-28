@@ -15,7 +15,7 @@ import { ArrowRightIcon } from "@keystone-ui/icons";
 import { toKebabCase, lowerCaseFirstLetter } from "@md-code/utils";
 import { getFieldType, useDeleteMutation } from "@md/api/graphql";
 import { useMutation } from "@apollo/client";
-import type { IGraphQLObject, IOption } from "@md/types";
+import type { IGraphQLObject, IOption } from "@/admin/sections/common/types";
 
 import type { TCondition } from "@/admin/sections/common/utils/data-mapping/mapFilterParameters";
 import type { TOrderBy } from "@/admin/sections/common/utils/getNextSortOrder";

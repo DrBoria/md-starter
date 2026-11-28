@@ -212,7 +212,6 @@
 	"author": "",
 	"license": "ISC",
 	"devDependencies": {
-		"@md/types": "workspace:*",
 		"eslint": "^9.22.0",
 		"@types/node": "^22.13.10",
 		"typescript": "^5.5.4",

@@ -3,7 +3,7 @@ import React, { useState } from "react";
 
 import { useRouter } from "next/router";
 
-import type { TValue } from "@md/types";
+import type { TValue } from "@/admin/sections/common/types";
 import type { TConditionalField } from "@/admin/sections/forms/DynamicForms";  // Assuming export from index.ts
 import type { ITabs } from "@/admin/sections/forms/DynamicForms/TabsFields";
 import type { ISerializedValue } from "@/admin/sections/common/utils/data-mapping/getDeserializedValue";

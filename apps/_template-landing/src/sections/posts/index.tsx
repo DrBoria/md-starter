@@ -2,7 +2,6 @@ import React from 'react';
 import { Card } from "@md-code/components/card";
 import { Section } from "@md-code/components/containers";
 import { useQueryList } from '@md/api/graphql'
-// import type { Lists } from '@md/types';
 import { useEffect } from 'react';
 import type { QueryResult } from '@apollo/client';
 import { useQuery } from '@apollo/client';

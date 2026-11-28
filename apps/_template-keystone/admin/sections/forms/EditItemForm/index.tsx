@@ -2,7 +2,7 @@ import type { FieldMeta } from "@keystone-6/core/types";
 import type { Dispatch, SetStateAction } from "react";
 import React, { useState } from "react";
 import { Fields } from "@keystone-6/core/admin-ui/utils";
-import type { TValue } from "@md/types";
+import type { TValue } from "@/admin/sections/common/types";
 import { toKebabCase } from "@md-code/utils";
 import { useDeleteMutation } from "@md/api/graphql";
 import { useMutation } from "@apollo/client";

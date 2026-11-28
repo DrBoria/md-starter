@@ -11,6 +11,7 @@ const rootDir = fileURLToPath(new URL(".", import.meta.url));
 //   ConnectionsGraph/tests/view/**  — the graph section, in jsdom.
 //   FolderStructure/tests/model/** — the by-folder tree helpers (pure).
 //   FolderStructure/tests/view/**  — the folder section, in jsdom.
+//   report/tests/model/**         — the report payload logic (board, marks, text).
 export default defineConfig({
 	// Mirrors `vite.config.ts`: the package's own `@md-code/sections/*` subpaths
 	// resolve to this package's source, so internal imports need no `../`.
@@ -22,6 +23,7 @@ export default defineConfig({
 			"default/data-display/CodeDiff/tests/**/*.test.{ts,tsx}",
 			"default/data-display/ConnectionsGraph/tests/**/*.test.{ts,tsx}",
 			"default/data-display/FolderStructure/tests/**/*.test.{ts,tsx}",
+			"default/report/tests/**/*.test.{ts,tsx}",
 		],
 		environment: "node",
 		setupFiles: ["default/data-display/CodeDiff/tests/view/setup.ts"],

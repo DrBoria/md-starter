@@ -27,12 +27,8 @@ export interface RangedMark {
 	readonly to: number;
 }
 
-export interface TwinRange {
-	readonly column: string;
-	readonly line: string | number;
-	readonly from: number;
-	readonly to: number;
-}
+// A twin is a range of the same shape, on the other side — one shape, one name.
+export type TwinRange = RangedMark;
 
 /** A mark that may carry a twin (the same construct on the other side). */
 export type TwinnedMark<T extends RangedMark> = T & { twin?: TwinRange };

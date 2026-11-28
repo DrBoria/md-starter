@@ -8,9 +8,8 @@
  *
  * What the script does, end to end:
  *   1. ensure `@md/{styles,components,utils}` are built,
- *   2. `pnpm pack` them (plus `@md/types`, a real dependency of `@md-code/components`)
- *      and install the tarballs into `test-app/` with npm — an external install,
- *      exactly like `pnpm add @md-code/components`,
+ *   2. `pnpm pack` them and install the tarballs into `test-app/` with npm — an
+ *      external install, exactly like `pnpm add @md-code/components`,
  *   3. build entry A (Button + Input) and entry B (Button only) in library mode
  *      with react/react-dom/styled-components **external** (they are peers),
  *   4. assert on the emitted bundles:
@@ -52,7 +51,6 @@ const isWindows = process.platform === "win32";
 
 /** Packages the fixture consumes, in dependency order. */
 const PACKAGE_DIRS = [
-  "packages/types",
   "packages/utils",
   "packages/styles",
   "packages/components",

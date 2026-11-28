@@ -69,7 +69,6 @@
 	"devDependencies": {
 		"@emotion/react": "^11.0.0",
 		"@emotion/styled": "^11.0.0",
-		"@md-code/report-shared": "workspace:*",
 		"@md-code/components": "workspace:*",
 		"@md-code/sections": "workspace:*",
 		"@md/styles": "workspace:*",

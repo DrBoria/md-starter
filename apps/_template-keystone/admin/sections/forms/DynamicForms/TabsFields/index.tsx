@@ -2,7 +2,7 @@ import type { Dispatch, SetStateAction } from "react";
 import React, { useEffect, useMemo } from "react";
 import { Fields } from "@keystone-6/core/admin-ui/utils";
 
-import type { TValue } from "@md/types";
+import type { TValue } from "@/admin/sections/common/types";
 import { Tabs } from "@md-code/components/tabs";
 import { ThemeProvider } from "@md/styles";
 import { useCreateItem } from "@/admin/sections/common/utils/useCreateItem";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { percent, shareLabel } from "../format/index.js";
+import { bytes, fixed, location, percent, shareLabel } from "../format/index.js";
 
 describe("percent — a share written for people", () => {
 	it("rounds to whole percents without a rule", () => {
@@ -19,6 +19,11 @@ describe("percent — a share written for people", () => {
 		expect(percent(0.99999, { cap: 99.9, decimalsFrom: 99 })).toBe("99.9");
 		expect(percent(0.999, { cap: 99.9, decimalsFrom: 99 })).toBe("99.9");
 		expect(percent(1, { cap: 99.9, decimalsFrom: 99 })).not.toContain("100");
+	});
+
+	it("appends the sign on request and keeps the placeholder bare", () => {
+		expect(percent(0.87, { sign: true })).toBe("87%");
+		expect(percent(Number.NaN, { sign: true, missing: "—" })).toBe("—");
 	});
 
 	it("prints whole percents below the decimal threshold", () => {
@@ -41,5 +46,42 @@ describe("shareLabel — one item with the share it covers", () => {
 	it("clamps a share outside [0, 1]", () => {
 		expect(shareLabel("alpha", 2, asPercent)).toBe("alpha");
 		expect(shareLabel("alpha", -1, asPercent)).toBe("alpha · 0%");
+	});
+});
+
+describe("fixed — a number with a fixed number of decimals", () => {
+	it("rounds to two decimals by default", () => {
+		expect(fixed(0.8765)).toBe("0.88");
+		expect(fixed(1)).toBe("1.00");
+		expect(fixed(0.5, 3)).toBe("0.500");
+	});
+
+	it("prints the placeholder for a value that is not a number", () => {
+		expect(fixed(Number.NaN)).toBe("—");
+		expect(fixed(Number.POSITIVE_INFINITY, 2, "n/a")).toBe("n/a");
+	});
+});
+
+describe("bytes — a size written the way a file manager writes it", () => {
+	it("prints kilobytes below one megabyte and megabytes above", () => {
+		expect(bytes(1536)).toBe("2 kB");
+		expect(bytes(512)).toBe("1 kB");
+		expect(bytes(3.5 * 1024 * 1024)).toBe("3.5 MB");
+	});
+});
+
+describe("location — a place in the source as one line", () => {
+	it("prints the path with its line", () => {
+		expect(location({ path: "a/b.ts", line: 12 })).toBe("a/b.ts:12");
+	});
+
+	it("prints the bare path when the place is a whole file", () => {
+		expect(location({ path: "a/b.ts" })).toBe("a/b.ts");
+		expect(location({ path: "a/b.ts", line: 0 })).toBe("a/b.ts");
+	});
+
+	it("prints a placeholder when there is no place at all", () => {
+		expect(location(null)).toBe("—");
+		expect(location(undefined)).toBe("—");
 	});
 });

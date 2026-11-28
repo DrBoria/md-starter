@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Button } from "@md-code/components/button";
 import { ChevronDownIcon } from "@keystone-ui/icons";
 import { upperCaseFirstLetter } from "@md-code/utils";
-import type { IOption } from "@md/types";
+import type { IOption } from "@/admin/sections/common/types";
 
 import type {
   ConditionType,

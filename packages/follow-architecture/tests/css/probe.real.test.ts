@@ -21,7 +21,6 @@ const aliases = {
 	"@md/styles": "packages/styles/index.ts",
 	"@md-code/components": "packages/components/index.ts",
 	"@md-code/sections": "packages/sections/index.ts",
-	"@md/types": "packages/types/index.ts",
 	"@md-code/utils": "packages/utils/index.ts",
 };
 

@@ -152,6 +152,56 @@
 			"import": "./dist/link.js",
 			"default": "./dist/link.js"
 		},
+		"./stack": {
+			"types": "./dist/types/atoms/Stack/index.d.ts",
+			"import": "./dist/stack.js",
+			"default": "./dist/stack.js"
+		},
+		"./row": {
+			"types": "./dist/types/atoms/Row/index.d.ts",
+			"import": "./dist/row.js",
+			"default": "./dist/row.js"
+		},
+		"./surface": {
+			"types": "./dist/types/atoms/Surface/index.d.ts",
+			"import": "./dist/surface.js",
+			"default": "./dist/surface.js"
+		},
+		"./empty": {
+			"types": "./dist/types/atoms/Empty/index.d.ts",
+			"import": "./dist/empty.js",
+			"default": "./dist/empty.js"
+		},
+		"./mono-text": {
+			"types": "./dist/types/atoms/MonoText/index.d.ts",
+			"import": "./dist/mono-text.js",
+			"default": "./dist/mono-text.js"
+		},
+		"./subtle-text": {
+			"types": "./dist/types/atoms/SubtleText/index.d.ts",
+			"import": "./dist/subtle-text.js",
+			"default": "./dist/subtle-text.js"
+		},
+		"./caption": {
+			"types": "./dist/types/atoms/Caption/index.d.ts",
+			"import": "./dist/caption.js",
+			"default": "./dist/caption.js"
+		},
+		"./stat": {
+			"types": "./dist/types/atoms/Stat/index.d.ts",
+			"import": "./dist/stat.js",
+			"default": "./dist/stat.js"
+		},
+		"./chip": {
+			"types": "./dist/types/atoms/Chip/index.d.ts",
+			"import": "./dist/chip.js",
+			"default": "./dist/chip.js"
+		},
+		"./stat-grid": {
+			"types": "./dist/types/molecules/StatGrid/index.d.ts",
+			"import": "./dist/stat-grid.js",
+			"default": "./dist/stat-grid.js"
+		},
 		"./pagination": {
 			"types": "./dist/types/atoms/Pagination/index.d.ts",
 			"import": "./dist/pagination.js",
@@ -172,6 +222,36 @@
 			"import": "./dist/full-screen-modal.js",
 			"default": "./dist/full-screen-modal.js"
 		},
+		"./score-pills": {
+			"types": "./dist/types/molecules/ScorePills/index.d.ts",
+			"import": "./dist/score-pills.js",
+			"default": "./dist/score-pills.js"
+		},
+		"./score-panel": {
+			"types": "./dist/types/molecules/ScorePanel/index.d.ts",
+			"import": "./dist/score-panel.js",
+			"default": "./dist/score-panel.js"
+		},
+		"./pager": {
+			"types": "./dist/types/molecules/Pager/index.d.ts",
+			"import": "./dist/pager.js",
+			"default": "./dist/pager.js"
+		},
+		"./page-header": {
+			"types": "./dist/types/molecules/PageHeader/index.d.ts",
+			"import": "./dist/page-header.js",
+			"default": "./dist/page-header.js"
+		},
+		"./nav-tabs": {
+			"types": "./dist/types/molecules/NavTabs/index.d.ts",
+			"import": "./dist/nav-tabs.js",
+			"default": "./dist/nav-tabs.js"
+		},
+		"./diff-legend": {
+			"types": "./dist/types/molecules/DiffLegend/index.d.ts",
+			"import": "./dist/diff-legend.js",
+			"default": "./dist/diff-legend.js"
+		},
 		"./button": {
 			"types": "./dist/types/molecules/Button/index.d.ts",
 			"import": "./dist/button.js",
@@ -186,6 +266,11 @@
 			"types": "./dist/types/molecules/CodeView/index.d.ts",
 			"import": "./dist/code-view.js",
 			"default": "./dist/code-view.js"
+		},
+		"./code-view/tokenizer": {
+			"types": "./dist/types/molecules/CodeView/tokenizer.d.ts",
+			"import": "./dist/code-view-tokenizer.js",
+			"default": "./dist/code-view-tokenizer.js"
 		},
 		"./card": {
 			"types": "./dist/types/molecules/Card/index.d.ts",
@@ -387,6 +472,12 @@
 			],
 			"report-ui": [
 				"./dist/types/shared/report-ui/index.d.ts"
+			],
+			"score-pills": [
+				"./dist/types/molecules/ScorePills/index.d.ts"
+			],
+			"score-panel": [
+				"./dist/types/molecules/ScorePanel/index.d.ts"
 			]
 		}
 	},
@@ -405,6 +496,7 @@
 	"license": "ISC",
 	"dependencies": {
 		"@md-code/utils": "^0.0.1",
+		"@md/styles": "workspace:*",
 		"@uiw/react-textarea-code-editor": "^3.1.0",
 		"lucide-react": "^0.482.0",
 		"next": "^14.2.14",
@@ -417,9 +509,7 @@
 	"devDependencies": {
 		"@eslint/eslintrc": "^3.3.0",
 		"@eslint/js": "^9.9.1",
-		"@md/styles": "workspace:*",
 		"@md/tsconfig": "workspace:*",
-		"@md/types": "workspace:*",
 		"@types/node": "22.13.10",
 		"@types/prismjs": "^1.26.5",
 		"@types/react": "^19.3.0",

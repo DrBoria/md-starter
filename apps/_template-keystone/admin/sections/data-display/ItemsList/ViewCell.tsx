@@ -1,7 +1,7 @@
 import type { ListMeta } from "@keystone-6/core/types";
 import React from "react";
 
-import type { IGraphQLObject } from "@md/types";
+import type { IGraphQLObject } from "@/admin/sections/common/types";
 import { Link } from "@md-code/components/link";
 import { BodyCell } from "./styles";
 

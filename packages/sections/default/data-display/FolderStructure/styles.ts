@@ -90,6 +90,7 @@ export const Node = styled.a<{ $depth: number; $active: boolean }>`
 	padding-left: ${({ theme, $depth }) => `calc(${theme.offsets.elementContent} * ${$depth + 1})`};
 	border-radius: ${({ theme }) => theme.border.radius};
 	font-size: ${({ theme }) => theme.font.sizes.regular};
+	color: ${({ theme }) => theme.colors.status?.accent?.content ?? theme.colors.sectionContent};
 	background: ${({ theme, $active }) => ($active ? theme.colors.highlighted : "transparent")};
 	border: ${({ theme }) => theme.border.size} solid
 		${({ theme, $active }) => ($active ? theme.colors.highlighted : "transparent")};

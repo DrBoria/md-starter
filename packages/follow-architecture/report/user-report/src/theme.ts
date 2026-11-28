@@ -18,9 +18,9 @@ import { baseTheme } from "@md/styles/themes";
 //     private vocabulary, not part of the design-system contract.
 //
 // The contract mapping is the report APPLICATION's data (its palette's name for
-// the contract's zones), exactly like `@md-code/report-shared/report-theme` in
-// the three uniqueness reports. It is duplicated here because this package is
-// published on its own and must not depend on the private `report-shared`.
+// the contract's zones), the same shape the three uniqueness reports carry as
+// `reportTheme`. It lives here because this package is published on its own: it
+// may depend on the published `@md/styles`, never on another report app.
 const palette = {
 	bg: "#0b0e14",
 	panel: "#121722",

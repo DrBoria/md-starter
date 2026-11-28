@@ -37,13 +37,6 @@ export const FEATURES: FeatureDef[] = [
 		filesToRemove: ["packages/tsconfig"],
 	},
 	{
-		id: "types",
-		label: "Types (@md/types)",
-		category: "core",
-		packageJsonKeys: ["@md/types"],
-		filesToRemove: ["packages/types"],
-	},
-	{
 		id: "styles",
 		label: "Styles & Themes (@md/styles)",
 		category: "core",

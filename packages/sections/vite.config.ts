@@ -27,6 +27,14 @@ const libEntries: Record<string, string> = {
 	// folder-structure: the by-folder report SECTION (nearest-theme, slots for
 	// every rule-specific piece) and its pure tree model in the same entry.
 	"folder-structure": "default/data-display/FolderStructure/index.tsx",
+	// report: the scanner-report section (shell, summary, findings, groups,
+	// folders, pair) plus its pure model helpers in one entry.
+	"report": "default/report/index.tsx",
+	// The pair ENGINES the report core does not compute: a product imports only
+	// its own (`pair-lenses` for AST + control flow, `pair-snapshot` for rendered
+	// snapshots), so a report never ships the board it does not draw.
+	"report-pair-lenses": "default/report/pair-lenses/index.ts",
+	"report-pair-snapshot": "default/report/pair-snapshot/index.ts",
 };
 
 const entry = Object.fromEntries(Object.entries(libEntries).map(([name, file]) => [name, resolve(rootDir, file)]));
@@ -58,8 +66,11 @@ export default defineConfig({
 				/^styled-components($|\/)/,
 				// Every `@md-code/*` package stays external EXCEPT this package's own
 				// `@md-code/sections/...` subpaths, which the alias above resolves locally.
-				// `@md/styles` is NOT published, so it is bundled rather than externalized.
 				/^@md-code\/(?!sections($|\/))/,
+				// The theme contract is its own package: external, so ONE copy of the
+				// themes lands in a product bundle instead of one per package that
+				// draws with it (README §6: a zone theme is data, not code).
+				/^@md\/styles($|\/)/,
 			],
 			treeshake: true,
 		},

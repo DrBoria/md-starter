@@ -8,7 +8,7 @@ This repository publishes two families of packages to npm:
 | Tooling | `@md-code/follow-architecture`, `@md-code/utils-uniqueness`, `@md-code/entities-uniqueness`, `@md-code/component-uniqueness` | CommonJS (ESLint plugins / CLIs) | **Independently** |
 | Config | `@md/stylelint-config` | hand-written CJS | Independently |
 
-`@md/eslint`, `@md/tsconfig`, `@md/types`, `@md/api`, `@md/native`, and the
+`@md/eslint`, `@md/tsconfig`, `@md/api`, `@md/native`, and the
 `md-starter` template CLI (`packages/cli`) are **not** published as part of this
 flow. `scripts/publishable-packages.mjs` is the single source of truth for which
 packages are checked and shipped; anything with `"private": true` is skipped

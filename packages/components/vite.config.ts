@@ -39,15 +39,32 @@ const libEntries: Record<string, string> = {
 	breadcrumbs: "atoms/Breadcrumbs/index.tsx",
 	header: "atoms/Header/index.tsx",
 	link: "atoms/Link/index.tsx",
+	stack: "atoms/Stack/index.tsx",
+	row: "atoms/Row/index.tsx",
+	surface: "atoms/Surface/index.tsx",
+	empty: "atoms/Empty/index.tsx",
+	"mono-text": "atoms/MonoText/index.tsx",
+	"subtle-text": "atoms/SubtleText/index.tsx",
+	caption: "atoms/Caption/index.tsx",
+	stat: "atoms/Stat/index.tsx",
+	chip: "atoms/Chip/index.tsx",
+	"stat-grid": "molecules/StatGrid/index.tsx",
 	pagination: "atoms/Pagination/index.tsx",
 	tabs: "atoms/Tabs/index.tsx",
 	"central-modal": "atoms/CentralModal/index.tsx",
 	"full-screen-modal": "atoms/FullScreenModal/index.tsx",
 
 	// molecules
+	"score-pills": "molecules/ScorePills/index.tsx",
+	"score-panel": "molecules/ScorePanel/index.tsx",
+	"pager": "molecules/Pager/index.tsx",
+	"page-header": "molecules/PageHeader/index.tsx",
+	"nav-tabs": "molecules/NavTabs/index.tsx",
+	"diff-legend": "molecules/DiffLegend/index.tsx",
 	button: "molecules/Button/index.tsx",
 	badge: "molecules/Badge/index.tsx",
 	"code-view": "molecules/CodeView/index.tsx",
+	"code-view-tokenizer": "molecules/CodeView/tokenizer.ts",
 	card: "molecules/Card/index.tsx",
 	carousel: "molecules/Carousel/index.tsx",
 	"status-label": "molecules/StatusLabel/index.tsx",
@@ -64,7 +81,7 @@ const libEntries: Record<string, string> = {
 	// non-component assets shipped as a module
 	textures: "textures/index.tsx",
 
-	// shared report vocabulary (panel/badge/stat/decision/frame)
+	// the legacy shared bundle, kept until its last consumer moves off it
 	"report-ui": "shared/report-ui/index.ts",
 };
 
@@ -87,8 +104,11 @@ export default defineConfig({
 				/^react-dom($|\/)/,
 				/^styled-components($|\/)/,
 				// Published `@md-code/*` deps (utils + self subpaths) stay external.
-				// `@md/styles` is NOT published, so it must NOT match and gets bundled.
 				/^@md-code\//,
+				// The theme contract is its own package: external, so ONE copy of the
+				// themes lands in a product bundle instead of one per package that
+				// draws with it. Every consumer declares `@md/styles` itself.
+				/^@md\/styles($|\/)/,
 				/^prismjs($|\/)/,
 				/^prism-themes($|\/)/,
 				/^lucide-react($|\/)/,

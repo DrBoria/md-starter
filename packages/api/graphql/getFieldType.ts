@@ -1,4 +1,4 @@
-import type { FieldMeta } from "@md/types";
+import type { FieldMeta } from "@keystone-6/core/types";
 
 interface IDefaultValue {
 	id?: unknown;

@@ -25,7 +25,7 @@ export interface CodeViewProps<TTheme extends DefaultTheme = DefaultTheme> {
 	title?: ReactNode;
 	/**
 	 * Pre-highlighted HTML. WINS over `code`/`highlight` when provided, so a
-	 * consumer that owns its grammar (the FA report's highlight.js) keeps full
+	 * consumer that owns its grammar (a highlighter such as highlight.js) keeps full
 	 * control of the code markup.
 	 */
 	html?: string;
@@ -67,9 +67,9 @@ const wrapMatchedLine = (line: string, index: number, matched: readonly CodeView
  * tinted matched lines.
  *
  * It reads the NEAREST theme — it nests no provider of its own — so its colours
- * follow the zone it is placed in (a dark report zone stays dark). Render it
- * inside a code zone (`codeEditor` for light standalone use, a report's
- * `codeBoard`) for the monospace text role; the palette otherwise comes from
+ * follow the zone it is placed in (a dark zone stays dark). Render it inside a
+ * code zone (`codeEditor` for light standalone use, `codeBoard` for a board on a
+ * dark page) for the monospace text role; the palette otherwise comes from
  * the surrounding theme.
  */
 export const CodeView = <TTheme extends DefaultTheme = DefaultTheme>({

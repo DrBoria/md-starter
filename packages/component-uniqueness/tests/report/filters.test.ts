@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { passesFilters, scoreOf } from "@md-code/report-shared/findings-filter";
-import type { FilterableFinding, FindingFilters } from "@md-code/report-shared/findings-filter";
+import { passesFilters, scoreOf } from "@md-code/sections/report";
+import type { FilterableFinding, FindingFilters } from "@md-code/sections/report";
 import { SIGNALS } from "../../report/vocabulary/labels";
 
 // Phase X3: the findings filter is ONE pure predicate. These tests pin the two

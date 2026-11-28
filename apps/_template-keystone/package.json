@@ -74,7 +74,6 @@
     "@eslint/js": "^9.9.1",
     "@ianvs/prettier-plugin-sort-imports": "^4.3.1",
     "@md/eslint": "workspace:*",
-    "@md/types": "workspace:*",
     "@types/express": "^4.17.21",
     "@types/node": "22.13.10",
     "@types/react": "^19.3.0",

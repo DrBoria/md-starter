@@ -37,4 +37,22 @@ import { ConnectionsGraph } from '@md-code/sections/connections-graph';
 - `@md-code/sections/folder-structure` — the by-folder tree with the caller's own
   row/detail slots and count vocabulary.
 
+### `@md-code/sections/report`
+
+- `@md-code/sections/report` — the six surfaces of a scanner report
+  (`ReportShell`, `SummaryBoard`, `FindingsTable`, `GroupBrowser`,
+  `FolderBrowser`, `PairBrowser`) and the internal `Panel` card they are made of
+  (`default/report/Panel`, not a package subpath). It knows no product
+  vocabulary: `statusOf(key)` maps the caller's kind/severity/signal keys onto
+  the report zone's `colors.status`, and the counters, filters, tiles, links and
+  notes arrive as props (see `default/report/index.md`).
+- `@md-code/sections/report/pair-lenses` — the board engine for a pair compared
+  by correspondence ranges: the signature/structure/AST/control-flow lanes.
+  Loaded only when the pair screen is opened.
+- `@md-code/sections/report/pair-snapshot` — the board engine for a pair compared
+  by what a framework BUILDS: the html tree, the screen reader's reading and the
+  resolved CSS, with the CSS comparator handed in as `SnapshotDeps`. Also
+  exported: `snapshotEngine`, `buildSnapshotBoard`, `matchRows`/`rowSim` (the
+  engine's own layout rules, so a report can test the board it gets).
+
 Peer dependencies: `react`, `react-dom` and `styled-components`.

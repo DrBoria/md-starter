@@ -1,6 +1,6 @@
 export { default as ThemeProvider } from "./ThemeProviderWrapper.js";
 
-export { viking, liquidGlass, codeEditor } from "./themes/index.js";
+export { viking, liquidGlass, codeEditor, codeBoard, pairTheme, reportTheme, reportPanelTheme } from "./themes/index.js";
 
 export { baseTheme, devices, getZIndex, zIndexes } from "./themes/index.js";
 export type { ZIndexName } from "./themes/index.js";

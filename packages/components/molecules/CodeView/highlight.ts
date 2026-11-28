@@ -1,7 +1,7 @@
 // The DEFAULT highlighter for standalone/library use of CodeView.
 //
 // CodeView never hard-depends on a highlighter for its frame: a consumer may
-// pass pre-highlighted `html` (the FA report keeps highlight.js) or its own
+// pass pre-highlighted `html` (a caller keeps its own highlighter) or its own
 // `highlight` function. Only when neither is supplied does the molecule fall
 // back to this module, which uses Prism (already a `@md-code/components`
 // dependency). Only TypeScript / JavaScript / JSON / YAML are registered: the

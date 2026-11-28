@@ -1,4 +1,4 @@
-import type { ListMeta } from "@md/types";
+import type { ListMeta } from "@keystone-6/core/types";
 import { gql } from "@apollo/client";
 
 const useUpdateMutation = <TData, TVariables>(

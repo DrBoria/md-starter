@@ -14,7 +14,7 @@ import {
   useInvalidFields,
 } from "@keystone-6/core/admin-ui/utils";
 
-import type { TValue } from "@md/types";
+import type { TValue } from "@/admin/sections/common/types";
 import type { FlexibleItemData } from "./data-mapping/useItemDataGetter";
 import type { TOrderBy } from "./getNextSortOrder";
 import { fieldsToGQL } from "./data-mapping/fieldsToGQL";

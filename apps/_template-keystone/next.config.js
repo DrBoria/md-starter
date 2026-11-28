@@ -20,7 +20,6 @@ const nextConfig = {
         '@md/styles', 
         '@md/api', 
         '@md-code/utils', 
-        '@md/types', 
         '@md-code/sections', 
         '@md/eslint', 
         '@md/tsconfig'

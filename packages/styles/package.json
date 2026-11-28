@@ -71,7 +71,6 @@
 		"@eslint/eslintrc": "^3.3.0",
 		"@eslint/js": "^9.9.1",
 		"@md/tsconfig": "workspace:*",
-		"@md/types": "workspace:*",
 		"@types/node": "22.13.10",
 		"@types/react": "^19.3.0",
 		"@types/react-dom": "^19.3.0",
