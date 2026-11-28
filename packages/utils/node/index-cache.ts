@@ -14,6 +14,18 @@
 //   facts    the tool's own JSON, opaque here (one array per file)
 //   sig      optional signature of a GLOBAL input the facts depend on (a
 //            canonical-name set, for instance): a mismatch marks the record stale
+//   m, s     the stat of the file these facts describe, taken BEFORE it was read
+//            (node/file-index `FileStamp`): the section's own stamp
+//
+// WHY A SECTION CARRIES ITS OWN STAT. One record per file holds every tool's section,
+// and the record HEADER (`m`, `s`, `h`) is shared. `status()` is the header's test, so
+// the first tool that rewrites its section of a changed file refreshes the header for
+// everybody — and every other section of that record, which still describes the bytes
+// before the change, looked fresh. With a stamp per value the header keeps the meaning
+// it always had (did this file change since the record was written: the write path
+// needs that too) while each tool asks about its own facts. A value without a stamp is
+// a value nobody can date — every record written before this was added — so it is
+// stale, and recomputed once.
 //
 // Nothing here knows what a fact MEANS: a tool names its section, bumps `v` when
 // the stored shape changes, and passes whatever JSON it wants back. That is what
@@ -39,7 +51,7 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 
 import { openIndex } from "./file-index.js";
-import type { FileStatus, FlushResult, IndexStats } from "./file-index.js";
+import type { FileStamp, FileStatus, FlushResult, IndexStats } from "./file-index.js";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
@@ -56,6 +68,10 @@ type IndexHandle = {
 	readonly root: string;
 	readonly issues: readonly string[];
 	status(path: string): FileStatus;
+	// The file's stat right now, or null when there is no such file. One stat: no read,
+	// no bookkeeping, no record needed — a caller uses it to date the bytes it is about
+	// to read.
+	liveStat(path: string): FileStamp | null;
 	section<T extends Json>(name: string): IndexSection<T>;
 	// Paths whose record is a tombstone — the file is gone. From memory only.
 	tombstones(): readonly string[];
@@ -89,14 +105,23 @@ type SectionValue<F extends Json> = {
 	tool: string;
 	facts: F;
 	sig?: string;
+	// The stat of the file these facts describe, taken before it was read. Absent on a
+	// value written before this was added, which makes the value stale.
+	m?: number;
+	s?: number;
 };
 
 type Plan = {
 	// The facts that are still usable, keyed by the path the caller passed in.
 	cached: Map<string, Json>;
-	// Paths whose facts must be recomputed: added, changed, removed, or recorded
-	// under another schema/fingerprint/global input.
+	// Paths whose facts must be recomputed: added, changed, removed, recorded under
+	// another schema/fingerprint/global input, or stamped with other bytes.
 	stale: string[];
+	// The stat of every file of the plan that existed when the plan was made, keyed by
+	// the path the caller passed in, taken before anything was read — the stamp a
+	// recomputed value must carry. Files that are gone are absent (there is nothing to
+	// read either).
+	stamps: Map<string, FileStamp>;
 };
 
 type WriteResult = {
@@ -127,7 +152,15 @@ type WriteResult = {
 	compactionWarning: string | null;
 };
 
-type SectionEntry = { path: string; facts: Json };
+type SectionEntry = {
+	path: string;
+	facts: Json;
+	// The stat of the bytes these facts describe: the caller's plan stamp, taken BEFORE
+	// the read. Absent means "take it when writing" — the weaker guarantee, since the
+	// file may have changed in between (see writeSection). Null means the file was not
+	// there, so the value is stored undated and is stale next run.
+	stamp?: FileStamp | null;
+};
 
 // `option` is the caller's resolved setting: `undefined`/`true` → the default
 // path, `false`/`"off"` → no index at all, a string → that path (absolute, or
@@ -354,13 +387,21 @@ const entryOf = <F extends Json>(raw: unknown): SectionValue<F> | null => {
 	if (value.sig !== undefined && typeof value.sig !== "string") return null;
 	const entry: SectionValue<F> = { v: value.v, tool: value.tool, facts: value.facts as F };
 	if (typeof value.sig === "string") entry.sig = value.sig;
+	// A stamp is read the way it is written: both halves or neither. A malformed one
+	// leaves the value undated, which planSection answers with a recompute.
+	if (typeof value.m === "number" && typeof value.s === "number") {
+		entry.m = value.m;
+		entry.s = value.s;
+	}
 
 	return entry;
 };
 
-// Which of `files` can be answered from the index. `status()` is the index's own
-// freshness test — mtime+size, and a content hash when only those disagree — so a
-// tool never hashes a file itself.
+// Which of `files` can be answered from the index. Two questions, and a file has to
+// answer both: the record's header (`status()` — mtime+size, and a content hash when
+// only those disagree, so a tool never hashes a file itself) and the section's own
+// stamp. The stat is taken FIRST, before anything is read, and handed back in
+// `stamps`: that is the stat the caller must stamp the facts it computes with.
 const planSection = <F extends Json>(args: {
 	index: IndexHandle;
 	name: string;
@@ -372,8 +413,11 @@ const planSection = <F extends Json>(args: {
 	const section = args.index.section<SectionValue<F>>(args.name);
 	const cached = new Map<string, Json>();
 	const stale: string[] = [];
+	const stamps = new Map<string, FileStamp>();
 	for (const file of args.files) {
-		if (args.index.status(file) !== "unchanged") {
+		const live = args.index.liveStat(file);
+		if (live !== null) stamps.set(file, live);
+		if (live === null || args.index.status(file) !== "unchanged") {
 			stale.push(file);
 			continue;
 		}
@@ -386,10 +430,17 @@ const planSection = <F extends Json>(args: {
 			stale.push(file);
 			continue;
 		}
+		// The section's own stamp: these facts are usable for the bytes they were computed
+		// from, and for no others. An undated value never matches, which is the one-time
+		// recompute every record written before stamps existed needs.
+		if (entry.m !== live.mtimeMs || entry.s !== live.size) {
+			stale.push(file);
+			continue;
+		}
 		cached.set(file, entry.facts);
 	}
 
-	return { cached, stale };
+	return { cached, stale, stamps };
 };
 
 const fileBytes = (file: string): number => {
@@ -651,6 +702,17 @@ const writeSection = <F extends Json>(args: {
 	for (const item of args.entries) {
 		const value: SectionValue<F> = { v: args.v, tool: args.tool, facts: item.facts as F };
 		if (args.sig !== undefined) value.sig = args.sig;
+		// The stamp of the content these facts describe. A caller passes the one its plan
+		// took before the read; this fallback stats the file HERE, which is later than the
+		// read and so the weaker guarantee: a file that changes while it is parsed would be
+		// dated with bytes its facts do not describe. Every writer in this repo passes the
+		// plan's stamp; the fallback is here so that a caller cannot forget the field
+		// silently and store an undated value it believed it had dated.
+		const stamp = item.stamp === undefined ? args.index.liveStat(item.path) : item.stamp;
+		if (stamp !== null) {
+			value.m = stamp.mtimeMs;
+			value.s = stamp.size;
+		}
 		section.set(item.path, value);
 		bytes += Buffer.byteLength(JSON.stringify(value), "utf8");
 	}
@@ -710,6 +772,7 @@ export {
 };
 export type {
 	CompactResult,
+	FileStamp,
 	Gate,
 	GateState,
 	IndexHandle,

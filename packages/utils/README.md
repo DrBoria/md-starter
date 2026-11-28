@@ -115,6 +115,21 @@ The only entries that may import `node:*`: `walk`, `findRepoRoot`,
 top-level alias of `./node/logger` for the common case of a step that only writes
 the run log.
 
+### The file index — `./node/index-cache`
+
+A record holds one section per tool (`{v, tool, facts, sig?}`) and the record's own
+header (`m`, `s`, `h`) answers one question: did this file change since the record was
+written. That header is shared, so it is not the test for "are these facts stale" — the
+first tool that writes any section of a changed file refreshes it for everybody, and the
+other sections then described bytes that were gone. Each value therefore carries its own
+stamp (`m`, `s`: the file's stat taken *before* it was read), and `planSection` treats a
+value as stale when that stamp disagrees with the file. `writeSection` writes the stamp
+of `SectionEntry.stamp` — the plan's stamp, which is the one the facts were computed
+from; with no stamp given it stats the file at write time, a weaker guarantee (the file
+may have changed while it was parsed). A value written before stamps existed has no
+`m`/`s` and reads as stale once, then carries a stamp forever; the stamp costs about
+thirty bytes per section value.
+
 ---
 
 ## Subpaths and the legacy barrel

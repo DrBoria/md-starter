@@ -134,6 +134,17 @@ A run keeps what it read in one index file (`.turbo/md-code/file-index.jsonl`, o
 reads the files that changed and the answers it already had. `--index off`
 neither reads nor writes it.
 
+The file has one record per path and four sections per record — `fa` (the slimmable
+facts), `fa-peers` (the candidates), `fa-out` (the verdicts) and `fa-usage` (the
+`references` answers) — and every section value carries the stat of the file it was
+computed from. The record's own `m`/`s` say whether the FILE changed, which is what
+the write path needs; the value's stamp says whether *that* section still describes
+the file, so a section written by another tool cannot make this one look fresh. A
+value without a stamp (any record written before this existed) is read as stale
+once. All four sections are written only from facts this run computed, so each keeps
+the stamp of the read that produced it — a re-read file gets this run's stamp, and a file the run
+did not re-read is not rewritten, so it keeps the stamp it had.
+
 The one fact a file cannot answer about itself is `references` — who uses a
 published name is a statement about every other file. It has two sources:
 

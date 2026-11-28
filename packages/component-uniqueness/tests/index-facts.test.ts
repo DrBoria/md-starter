@@ -415,3 +415,84 @@ describe("a compaction the index could not run", () => {
 		compactionSentence(deferred[0], String(config.index));
 	}, 30000);
 });
+
+describe("a record another tool refreshed", () => {
+	// THE RECORD HEADER IS NOT FRESHNESS FOR THIS SECTION. `m`, `s` and `h` sit on the
+	// record, and every tool that writes any section of a changed file refreshes them: a
+	// section then described bytes that were gone while the header still said `unchanged`.
+	// The stat a section was computed from is part of the value now, so this run has to
+	// read the file again however fresh the header looks (INDEX-9).
+	const EDITED = CARD.replace('className="flex flex-col gap-2 rounded border p-4"', 'className="flex flex-col gap-3 rounded border p-4"');
+	const cardOf = (root: string): string => path.join(root, "canon", "Card.tsx");
+	const names = ["Card", "Wrapper"];
+	const recordOf = (config: { root: string }) =>
+		sectionFor(config, { name: SECTION_RECORDS, sig: namesSig(new Set(names)), files: canonFiles(config.root) });
+	// The record of one file, from the index's own lines: a flush can leave a
+	// whitespace-only line behind, which is not JSON.
+	const sectionOf = (root: string) =>
+		indexBytes(root)
+			.split("\n")
+			.filter((line) => line.trim() !== "")
+			.map((line) => JSON.parse(line))
+			.filter((record) => record.p === "canon/Card.tsx")[0].x[SECTION_RECORDS];
+
+	const foreignWrite = (root: string): void => {
+		const { openIndexSection, writeSection } = require("@md-code/utils/node/index-cache");
+		const file = cardOf(root);
+		fs.writeFileSync(file, EDITED);
+		forgetIndexes();
+		const opened = openIndexSection({ root, option: indexFile(root) });
+		if (opened === null) throw new Error("no index");
+		// What a writer does before it writes: stat the file (that is what moves the
+		// header), then store its own section of it.
+		opened.handle.status(file);
+		writeSection({
+			index: opened.handle,
+			file: opened.file,
+			name: "entities",
+			v: 1,
+			tool: "another-tool",
+			entries: [{ path: file, facts: [] }],
+		});
+		forgetIndexes();
+	};
+
+	it("re-reads the file whose section is older than its record", () => {
+		const root = workspace();
+		const config = configOf(root);
+		canonNamesOf(canonFiles(root), config);
+		const cold = parseComponents(canonFiles(root), new Set(names), config);
+		expect(recordOf(config).cached.size).toBe(2);
+		foreignWrite(root);
+
+		// One of the two records is stale now, however fresh the record's header is.
+		expect(recordOf(config).cached.size).toBe(1);
+
+		const recovered = parseComponents(canonFiles(root), new Set(names), config);
+
+		expect(recovered.map((one: { name: string }) => one.name).sort()).toEqual(names);
+		expect(recordOf(config).cached.size).toBe(2);
+		// The record is the one the new bytes give, and it carries the stat the plan took
+		// before the read.
+		const stat = fs.statSync(cardOf(root));
+		expect(sectionOf(root)).toMatchObject({ m: stat.mtimeMs, s: stat.size });
+		expect(JSON.stringify(recovered)).not.toBe(JSON.stringify(cold));
+	});
+
+	it("is stale once and fresh after that", () => {
+		const root = workspace();
+		const config = configOf(root);
+		canonNamesOf(canonFiles(root), config);
+		parseComponents(canonFiles(root), new Set(names), config);
+		foreignWrite(root);
+		canonNamesOf(canonFiles(root), config);
+		parseComponents(canonFiles(root), new Set(names), config);
+		const before = indexBytes(root);
+
+		canonNamesOf(canonFiles(root), config);
+		parseComponents(canonFiles(root), new Set(names), config);
+
+		expect(indexBytes(root)).toBe(before);
+		expect(recordOf(config).cached.size).toBe(2);
+	});
+});

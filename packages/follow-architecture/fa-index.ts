@@ -16,17 +16,20 @@
 // why the heavy section is only ever decoded one file at a time, while that file
 // is being checked, and dropped with the chunk it came in.
 //
-// WHEN A VALUE IS STALE: the index says the file changed (`status`), the section
-// schema version moved, or the fingerprint moved — package version, a hash of the
-// config that shapes facts and findings, and a content hash of this package's own
-// compiled code. `tree` is deliberately NOT in the fingerprint: it is the
-// architecture's own file and already hashed as config.
+// WHEN A VALUE IS STALE: the index says the file changed (`status`), the
+// section's own stamp disagrees with the file (the stat the value was computed
+// from, taken before it was read: another tool refreshing the record header of a
+// changed file does not make these values fresh), the section schema version
+// moved, or the fingerprint moved — package version, a hash of the config that
+// shapes facts and findings, and a content hash of this package's own compiled
+// code. `tree` is deliberately NOT in the fingerprint: it is the architecture's
+// own file and already hashed as config.
 //
 // NOTHING HERE THROWS AND NOTHING HERE IS THE SOURCE OF TRUTH: no index, a
 // foreign root, a broken line or a lock somebody else holds leaves the caller on
 // its cold path. A failed write is a warning line, never a failed run.
 
-import { planSection, type Json } from "@md-code/utils/node/index-cache";
+import { planSection, type FileStamp, type Json } from "@md-code/utils/node/index-cache";
 import {
 	endChunk,
 	handleOf,
@@ -46,6 +49,15 @@ import { candidatesOf, lightOf, recordOf, usageOf, type Light, type Usage } from
 import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
 import type { FileRecord } from "@md-code/follow-architecture/facts-record.js";
 
+// The stat every plan of this run took before it read anything, kept for the write
+// side: a value is true for the bytes its stamp describes, and for no others
+// (index-cache, THE STAMP ON A SECTION VALUE). The FIRST stat of a run wins — a later
+// one could only be newer than the bytes a value was computed from, and a stamp that
+// is too fresh is exactly the bug this prevents.
+const keepStamps = (index: Index, stamps: ReadonlyMap<string, FileStamp>): void => {
+	for (const [file, stamp] of stamps) if (!index.stamps.has(file)) index.stamps.set(file, stamp);
+};
+
 // The light section of every asked-for file, in one open and one decode each: a
 // warm run reads nothing else. A file the index cannot answer for is simply
 // absent, and the zone treats it as changed.
@@ -60,6 +72,7 @@ const readLight = (index: Index, files: readonly string[]): Map<string, Light> =
 		tool: index.tool,
 		files,
 	});
+	keepStamps(index, plan.stamps);
 	for (const [file, value] of plan.cached) {
 		const light = lightOf(value);
 		if (light !== null) out.set(file, light);
@@ -78,6 +91,7 @@ const valueAt = (index: Index, name: string, v: number, file: string): Json | un
 	const opened = handleOf(index);
 	if (opened === null) return undefined;
 	const plan = planSection<Json>({ index: opened.handle, name, v, tool: index.tool, files: [file] });
+	keepStamps(index, plan.stamps);
 
 	return plan.cached.get(file);
 };
@@ -115,6 +129,7 @@ const readPeers = (index: Index, files: readonly string[]): Map<string, Candidat
 	const opened = handleOf(index);
 	if (opened === null) return out;
 	const plan = planSection<Json>({ index: opened.handle, name: PEERS_NAME, v: PEERS_VERSION, tool: index.tool, files });
+	keepStamps(index, plan.stamps);
 	for (const [file, value] of plan.cached) {
 		const list = candidatesOf(value);
 		if (list !== null) out.set(file, list);

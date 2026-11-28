@@ -11,12 +11,14 @@
 // path rebuilds candidates from a catalog record. So a warm run builds the same
 // candidates a cold run builds, key for key.
 //
-// WHAT MAKES A RECORD STALE: the index's own freshness test on the file (mtime,
-// then the content hash), the section schema version, and this tool's fingerprint
-// — package version, the config that changes facts (the tsconfig option and the
-// repo's tsconfig files, which decide how types resolve), and a hash of this
-// package's own code. Thresholds, weights, parts, folders and the catalog path
-// are NOT in it: they change verdicts, never the facts.
+// WHAT MAKES A RECORD STALE: the stat stored in the section no longer matching
+// the file (the value is stamped with the stat taken before it was read, so a
+// record whose header another tool refreshed is still stale), the section schema
+// version, and this tool's fingerprint — package version, the config that changes
+// facts (the tsconfig option and the repo's tsconfig files, which decide how types
+// resolve), and a hash of this package's own code. Thresholds, weights, parts,
+// folders and the catalog path are NOT in it: they change verdicts, never the
+// facts.
 //
 // ANY PROBLEM FALLS BACK TO PARSING: no index, a foreign header root, an
 // unreadable file, a lock somebody else holds. Nothing here throws.
@@ -165,7 +167,10 @@ const factsFor = (files, config): FactsBatch | null => {
 			continue;
 		}
 		descriptors.set(entry.rel, parsed);
-		entries.push({ path: abs, facts: parsed });
+		// Stamped with the stat the plan took BEFORE this file was read: the facts
+		// describe those bytes, not whatever the file holds when the write lands (and a
+		// file that is gone has no stamp at all, which keeps its record stale).
+		entries.push({ path: abs, facts: parsed, stamp: plan.stamps.get(abs) });
 	}
 
 	const write = writeSection<Facts>({

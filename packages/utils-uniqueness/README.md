@@ -110,7 +110,10 @@ A function that already calls the canonical util is a usage, not a duplicate, an
 Parsing a file into facts (signature, tree, control flow) is the slow half of a run, and
 nothing about it depends on the thresholds — so the facts are cached in one index shared by
 the products and by the rule, and a warm run re-parses only the files whose mtime, size or
-content hash changed. The index is a cache, never a source of truth: with `indexPath: "off"`,
+content hash changed — and only while the facts carry the stat they were computed from:
+the value is stamped with the file's stat taken before it was read, so another tool
+refreshing the record's shared header does not make these facts look fresh (a value
+written before that stamp existed is re-parsed once). The index is a cache, never a source of truth: with `indexPath: "off"`,
 a missing file, a corrupted index, an index written by another checkout or another build of
 this package, or a lock held by a parallel run, the tool parses the files itself and the
 findings are the same. `indexPath` does not change what is found — `thresholds`, `weights`

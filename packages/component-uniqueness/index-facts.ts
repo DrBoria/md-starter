@@ -12,8 +12,10 @@
 // renamed or removed, every record reads as stale and is rebuilt — the
 // conservative rule, exactly what the two-pass self-catalog already does.
 //
-// WHAT MAKES A RECORD STALE: the index's own freshness test on the file (mtime,
-// then the content hash), the section schema version, this tool's fingerprint —
+// WHAT MAKES A RECORD STALE: the stat stored in the section no longer matching
+// the file (the value is stamped with the stat taken before it was read, so a
+// record whose header another tool refreshed is still stale), the section schema
+// version, this tool's fingerprint —
 // package version, the options that reach the parser (`framework`, `tsconfig`
 // and the repo's tsconfig files), a hash of this package's own code — and, for
 // the records section, the canonical name set. Thresholds, weights, parts,
@@ -154,7 +156,9 @@ const sectionFor = <F extends Json>(
 	return {
 		cached,
 		put: (file, facts) => {
-			entries.push({ path: file, facts });
+			// The stamp of the bytes these facts were computed from: the plan took it
+			// before the file was read (absent for a file that is not there).
+			entries.push({ path: file, facts, stamp: plan.stamps.get(file) });
 		},
 		finish: () => {
 			const write = writeSection<F>({

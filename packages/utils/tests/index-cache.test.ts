@@ -31,6 +31,11 @@ import type { IndexHandle, Json } from "../node/index-cache";
 
 type Status = "unchanged" | "changed" | "added" | "removed" | "unknown";
 
+// What the fake index says every file looks like: one stat for every path, so that a
+// value written through it and a plan over it agree. A test that needs a change to be
+// visible sets a status, or a stamp (see `section-stamp.test.ts` for the real thing).
+const STAMP = { mtimeMs: 1_000, size: 24 };
+
 type Fake = {
 	handle: IndexHandle;
 	records: Map<string, { [key: string]: Json }>;
@@ -59,6 +64,7 @@ const fakeIndex = (options: { issues?: string[]; flushError?: Error; compactionW
 			return issues;
 		},
 		status: (file: string): Status => statuses.get(file) ?? "unchanged",
+		liveStat: (): { mtimeMs: number; size: number } => STAMP,
 		section: <T extends Json>(name: string) => ({
 			get: (file: string): T | undefined => {
 				const record = records.get(file);
@@ -340,7 +346,7 @@ describe("writing", () => {
 			drop: fake.handle.tombstones(),
 		});
 		expect(result.dropped).toBe(0);
-		expect(fake.records.get(file)?.tool).toEqual({ v: 1, tool, facts: [{ name: "f" }] });
+		expect(fake.records.get(file)?.tool).toEqual({ v: 1, tool, facts: [{ name: "f" }], m: STAMP.mtimeMs, s: STAMP.size });
 	});
 });
 
@@ -517,7 +523,9 @@ describe("pruning the records of files that are gone", () => {
 		const before = index.stats();
 		expect(pruneSection({ index, name: "uu", keep: [inside] })).toEqual({ marked: 0, dropped: 0 });
 		expect(index.tombstones()).toEqual([]);
-		expect(index.section<Json>("uu").get(outside)).toEqual({ v: 1, tool: "t", facts: { b: 1 } });
+		// The value is dated now (the stamp of the bytes it describes), so the shape is
+		// compared on what this test is about: the facts it kept.
+		expect(index.section<Json>("uu").get(outside)).toMatchObject({ v: 1, tool: "t", facts: { b: 1 } });
 		// A file this run did not scan is not dirtied either: nothing was written.
 		expect(index.stats().dirty).toBe(0);
 		expect(index.stats().fileBytes).toBe(before.fileBytes);
@@ -543,7 +551,7 @@ describe("pruning the records of files that are gone", () => {
 		expect(index.tombstones()).toEqual(["src/b.ts"]);
 		// The record is a tombstone now, and the section of the tool that still needs it
 		// is untouched: a prune only knows about the name it was asked for.
-		expect(index.section<Json>("fa").get(other)).toEqual({ v: 1, tool: "t", facts: { deps: ["src/a.ts"] } });
+		expect(index.section<Json>("fa").get(other)).toMatchObject({ v: 1, tool: "t", facts: { deps: ["src/a.ts"] } });
 		// Second pass: the tombstone is already marked, so nothing is counted again.
 		expect(pruneSection({ index, name: "uu", keep: [mine] })).toEqual({ marked: 0, dropped: 0 });
 	});

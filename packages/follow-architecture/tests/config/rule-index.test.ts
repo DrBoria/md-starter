@@ -9,7 +9,8 @@ import { DEFAULT_EXTS, DEFAULT_IGNORE_DIRS } from "../../utils/pattern";
 import { endRun, openRun, projectsOpened } from "../../scan-run";
 import { runIndexed } from "../../index-run";
 import { checkIndexed, registryFromIndex } from "../../index-file";
-import { findRepoRoot, getRuleState } from "../../config-state";
+import { findRepoRoot, getRuleState, indexVerdict } from "../../config-state";
+import { forgetIndexes, openIndexSection, writeSection, type Json } from "@md-code/utils/node/index-cache";
 import type { Arch } from "../../entities/architecture";
 import type { Finding } from "../../entities/findings";
 
@@ -147,4 +148,101 @@ describe("an index the CLI wrote", () => {
 		expect(fs.existsSync(one.index)).toBe(true);
 		expect(fs.readdirSync(path.join(one.root, ".turbo"))).toEqual(["md-code"]);
 	});
+});
+
+// ONE TOOL REFRESHING THE HEADER OF A CHANGED FILE IS NOT FRESHNESS FOR THE OTHERS.
+// The record header (`m`, `s`, `h`) is shared by every section of one file, so the
+// first tool that rewrites its own section of a changed file stamps that header with
+// the new stat — and every section another tool left behind still describes the bytes
+// before the change. The gate asked the header alone and answered `ready` (INDEX-9).
+describe("a record another tool refreshed", () => {
+	const fixture = (): Fixture => {
+		const one = makeFixture();
+		made.push(one);
+
+		return one;
+	};
+
+	// The CLI's own path, with the stats it returned: the recovery and the run after
+	// it are about what the run wrote, not only about what it found.
+	const scan = (one: Fixture): NonNullable<ReturnType<typeof runIndexed>> => {
+		const arch = archOf(one.root);
+		const absFiles = collectFiles(one.root, SCOPE);
+		const repoFiles = absFiles.map((abs) => path.relative(one.root, abs));
+		openRun({ repoRoot: one.root, arch, absFiles });
+		const out = runIndexed({ arch, repoFiles, absFiles, scope: SCOPE, option: one.index, dedupe: new Map() });
+		endRun();
+		if (out === null) throw new Error("no index run");
+
+		return out;
+	};
+
+	// One more export, so the file is different without changing shape: the change has
+	// to be a real one for the record's header to move.
+	const EDITED = (rel: string): string => `${FILES[rel]}export const extra = 1;\n`;
+
+	// Files the run indexed change, and the next tool to touch their records is NOT this
+	// one: it stats each file (which is what a writer does before it writes, see
+	// `flushChunk`) and stores its own section, which refreshes the shared header.
+	const foreignWrite = (one: Fixture, rels: readonly string[]): void => {
+		forgetIndexes();
+		const opened = openIndexSection({ root: one.root, option: one.index });
+		if (opened === null) throw new Error("no index");
+		for (const rel of rels) {
+			const abs = path.join(one.root, rel);
+			fs.writeFileSync(abs, EDITED(rel));
+			opened.handle.status(abs);
+			writeSection<Json>({
+				index: opened.handle,
+				file: opened.file,
+				name: "utils",
+				v: 1,
+				tool: "another-tool",
+				entries: [{ path: abs, facts: [] }],
+			});
+		}
+		forgetIndexes();
+	};
+
+	const options = (one: Fixture) => ({ config: "architecture.yaml", indexPath: one.index });
+
+	it("cannot answer when every record an earlier run wrote has moved on", () => {
+		const one = fixture();
+		scan(one);
+		expect(indexVerdict(one.root, options(one), "src/consumer.ts").state).toBe("ready");
+		forgetIndexes();
+
+		foreignWrite(one, Object.keys(FILES));
+		// Every header says `unchanged` — the other writer saw to that — and the `fa`
+		// sections still describe the old bytes. A workspace that has no answer left for
+		// the sample is not ready, however fresh the headers look.
+		expect(indexVerdict(one.root, options(one), "src/consumer.ts").state).toBe("cold");
+		forgetIndexes();
+	});
+
+	it("reads that file again, then writes nothing at all on the run after it", () => {
+		const one = fixture();
+		const cold = scan(one);
+		foreignWrite(one, ["src/alone.ts"]);
+
+		// The change is re-read (the header alone no longer hides it), and the record is
+		// written again with a stamp of the bytes it now describes.
+		const recovered = scan(one);
+		expect(recovered.stats.extracted).toBeGreaterThanOrEqual(1);
+		expect(recovered.stats.written).toBeGreaterThanOrEqual(1);
+		// The same answers as a run that derives them from scratch (an empty index reads
+		// every file, which is what `--index off` does without the file).
+		const plain = fixture();
+		fs.writeFileSync(path.join(plain.root, "src/alone.ts"), EDITED("src/alone.ts"));
+		expect(sorted(recovered.findings)).toEqual(sorted(scan(plain).findings));
+		expect(sorted(recovered.findings)).not.toEqual(sorted(cold.findings));
+
+		// One recompute, then quiet: the section the recovery wrote is stamped with the
+		// stat it took before the read, so the next plan agrees with the file.
+		const before = fs.readFileSync(one.index);
+		const quiet = scan(one);
+		expect(quiet.stats).toMatchObject({ mode: "warm", stale: 0, zone: 0, extracted: 0, written: 0, bytes: 0 });
+		expect(fs.readFileSync(one.index).equals(before)).toBe(true);
+	});
+
 });

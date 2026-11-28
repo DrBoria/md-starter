@@ -163,7 +163,10 @@ section per tool), and only what changed is parsed and rewritten. The index is a
 cache, never a source of truth — a missing file, a broken line, an index written
 by another checkout or a lock held elsewhere silently falls back to parsing, and
 the tool's results never depend on it. A record is stale when the file's mtime
-or content hash moved, when the section schema or the tool fingerprint changed
+or content hash moved, when the stat stored in the section no longer matches the
+file (each value carries its own stamp, taken before the file was read; the
+record's shared header is not the test), when the section schema or the tool
+fingerprint changed
 (package version, `tsconfig` resolution, `requireExported`, this package's own
 code), or — for the canonical side — when the cross-file input of a record
 changed. `indexPath` does not change what is found; `thresholds`, `weights`,

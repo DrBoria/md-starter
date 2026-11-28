@@ -6,6 +6,7 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 const { factsFor, pruneFacts, SECTION_NAME, SECTION_VERSION } = require("../dist/index-facts.js");
+const { forgetIndexes } = require("@md-code/utils/node/index-cache");
 
 // The file index is a facts cache, never a source of truth: every failure mode has
 // to end with the caller parsing the file the way it did before the index existed.
@@ -412,4 +413,80 @@ describe("a compaction the index could not run", () => {
 		expect(after.warning).toContain("compaction deferred");
 		expect(after.warning).not.toContain("could not write");
 	}, 30000);
+});
+
+describe("a record another tool refreshed", () => {
+	// THE RECORD HEADER IS NOT FRESHNESS FOR THIS SECTION. `m`, `s` and `h` sit on the
+	// record, and every tool that writes any section of a changed file refreshes them: a
+	// section then described bytes that were gone while the header still said `unchanged`.
+	// The stat a section was computed from is part of the value now, so this run has to
+	// read the file again however fresh the header looks (INDEX-9).
+	const foreignWrite = (config: { root: string; index: string }): void => {
+		const { openIndexSection, writeSection } = require("@md-code/utils/node/index-cache");
+		const file = path.join(String(config.root), "src", "a.ts");
+		fs.writeFileSync(file, source.replace("twice", "twiceAgain"));
+		forgetIndexes();
+		const opened = openIndexSection({ root: config.root, option: config.index });
+		if (opened === null) throw new Error("no index");
+		// What a writer does before it writes: stat the file (that is what moves the
+		// header), then store its own section of it.
+		opened.handle.status(file);
+		writeSection({
+			index: opened.handle,
+			file: opened.file,
+			name: "entities",
+			v: 1,
+			tool: "another-tool",
+			entries: [{ path: file, facts: [] }],
+		});
+		forgetIndexes();
+	};
+
+	const sectionOf = (config: { root: string; index: string }, rel: string) => {
+		const line = (indexBytes(config) ?? "")
+			.split("\n")
+			.filter((one) => one.trim() !== "" && JSON.parse(one).p === rel)
+			.join("");
+
+		return JSON.parse(line).x[SECTION_NAME];
+	};
+
+	// The facts of one file, with the workspace's own path blanked: two workspaces hold
+	// the same code at different paths.
+	const shapeOf = (value: unknown, root: string): unknown => JSON.parse(JSON.stringify(value).replaceAll(root, "<root>"));
+
+	it("re-reads the file whose section is older than its record", () => {
+		const config = configOf(workspace());
+		const cold = factsFor(entries, config);
+		foreignWrite(config);
+
+		const recovered = factsFor(entries, config);
+
+		expect(recovered.written).toBe(1);
+		expect(recovered.bytes).toBeGreaterThan(0);
+		// The facts are the ones the new bytes give, not the ones it had before.
+		expect(recovered.descriptors.get("src/a.ts")).not.toEqual(cold.descriptors.get("src/a.ts"));
+		const plain = configOf(workspace());
+		fs.writeFileSync(path.join(String(plain.root), "src", "a.ts"), source.replace("twice", "twiceAgain"));
+		expect(shapeOf(recovered.descriptors.get("src/a.ts"), String(config.root))).toEqual(
+			shapeOf(factsFor(entries, plain).descriptors.get("src/a.ts"), String(plain.root)),
+		);
+		// Written with the stat it took before the read, which is the one the file has.
+		const stat = fs.statSync(path.join(String(config.root), "src", "a.ts"));
+		expect(sectionOf(config, "src/a.ts")).toMatchObject({ m: stat.mtimeMs, s: stat.size });
+	});
+
+	it("is stale once and fresh after that", () => {
+		const config = configOf(workspace());
+		factsFor(entries, config);
+		foreignWrite(config);
+		factsFor(entries, config);
+		const before = indexBytes(config);
+
+		const quiet = factsFor(entries, config);
+
+		expect(quiet.written).toBe(0);
+		expect(quiet.bytes).toBe(0);
+		expect(indexBytes(config)).toBe(before);
+	});
 });

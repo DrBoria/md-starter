@@ -8,6 +8,7 @@
 import * as fs from "node:fs";
 import {
 	pruneSection,
+	type FileStamp,
 	type Json,
 	type Opened,
 	type SectionEntry,
@@ -40,6 +41,17 @@ const sizeOf = (file: string): number => {
 	}
 };
 
+// The stat the value of `file` describes: the one this run's plan took before the
+// file was read. Every queue here is filled from a value that was just computed — a
+// record, a summary, a verdict, an answer — so no value is ever carried over, and
+// none of them may be dated with the file's stat at WRITE time: that stat is newer
+// than the bytes they describe, and a stamp that is too fresh is the staleness this
+// exists to prevent. The fallback is for a file no plan of this run named, which
+// only a file that appeared after the light pass could be (and that file is never
+// queued); it is the weaker guarantee `writeSection` documents, kept for symmetry.
+const stampOf = (index: Index, opened: Opened, file: string): FileStamp | null =>
+	index.stamps.get(file) ?? opened.handle.liveStat(file);
+
 // Every section of one chunk, then ONE flush: two writes to the same file would
 // take the lock and fsync twice for values that belong to the same files.
 const writeBoth = (opened: Opened, index: Index): WriteResult => {
@@ -50,7 +62,12 @@ const writeBoth = (opened: Opened, index: Index): WriteResult => {
 		if (entries.length === 0) return;
 		const section = opened.handle.section<Json>(name);
 		for (const entry of entries) {
-			const value: Json = { v, tool: index.tool, facts: entry.facts };
+			const value: { [key: string]: Json } = { v, tool: index.tool, facts: entry.facts };
+			const stamp = stampOf(index, opened, entry.path);
+			if (stamp !== null) {
+				value.m = stamp.mtimeMs;
+				value.s = stamp.size;
+			}
 			section.set(entry.path, value);
 			bytes += Buffer.byteLength(JSON.stringify(value), "utf8");
 		}

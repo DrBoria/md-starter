@@ -11,12 +11,14 @@
 // cross-file signature is needed, and a single edited file invalidates exactly
 // one record.
 //
-// WHAT MAKES A RECORD STALE: the index's own freshness test on the file (mtime,
-// then the content hash), the section schema version, and the tool fingerprint —
-// package version, the parser options (`tsconfig`, `requireExported`), a hash of
-// the repo's tsconfig files, and a hash of this package's own code. Thresholds,
-// weights, tuning, ignoredMembers, roots and the catalog path are NOT in it:
-// they change verdicts or which files are scanned, never the facts of a file.
+// WHAT MAKES A RECORD STALE: the stat stored in the section no longer matching
+// the file (the value is stamped with the stat taken before it was read, so a
+// record whose header another tool refreshed is still stale), the section schema
+// version, and the tool fingerprint — package version, the parser options
+// (`tsconfig`, `requireExported`), a hash of the repo's tsconfig files, and a hash
+// of this package's own code. Thresholds, weights, tuning, ignoredMembers, roots
+// and the catalog path are NOT in it: they change verdicts or which files are
+// scanned, never the facts of a file.
 //
 // ANY PROBLEM FALLS BACK TO PARSING: no index, a foreign header root, a broken
 // index file, a lock somebody else holds. Nothing here throws.
@@ -136,7 +138,9 @@ const sectionFor = <F extends Json>(config, args: { files: { file: string }[] })
 	return {
 		cached,
 		put: (file, facts) => {
-			entries.push({ path: file, facts });
+			// The stamp of the bytes these facts were computed from: the plan took it
+			// before the file was read (absent for a file that is not there).
+			entries.push({ path: file, facts, stamp: plan.stamps.get(file) });
 		},
 		finish: () => {
 			const write = writeSection<F>({

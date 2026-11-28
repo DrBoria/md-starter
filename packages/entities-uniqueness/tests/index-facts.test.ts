@@ -380,3 +380,76 @@ describe("a compaction the index could not run", () => {
 		compactionSentence(deferred[0], indexPath(root));
 	}, 30000);
 });
+
+describe("a record another tool refreshed", () => {
+	// THE RECORD HEADER IS NOT FRESHNESS FOR THIS SECTION. `m`, `s` and `h` sit on the
+	// record, and every tool that writes any section of a changed file refreshes them: a
+	// section then described bytes that were gone while the header still said `unchanged`.
+	// The stat a section was computed from is part of the value now, so this run has to
+	// read the file again however fresh the header looks (INDEX-9).
+	const EDITED = SHAPE.replace("DupShape", "RenamedShape");
+	const oneOf = (root: string): string => path.join(root, "packages/a/one.ts");
+
+	const foreignWrite = (root: string): void => {
+		const { openIndexSection, writeSection } = require("@md-code/utils/node/index-cache");
+		const file = oneOf(root);
+		fs.writeFileSync(file, EDITED, "utf8");
+		forgetIndexes();
+		const opened = openIndexSection({ root, option: indexPath(root) });
+		if (opened === null) throw new Error("no index");
+		// What a writer does before it writes: stat the file (that is what moves the
+		// header), then store its own section of it.
+		opened.handle.status(file);
+		writeSection({
+			index: opened.handle,
+			file: opened.file,
+			name: "utils",
+			v: 1,
+			tool: "another-tool",
+			entries: [{ path: file, facts: [] }],
+		});
+		forgetIndexes();
+	};
+
+	// The record of one file, parsed from the index's own lines: a flush can leave a
+	// whitespace-only line behind, which is not JSON.
+	const sectionOf = (root: string) =>
+		fs
+			.readFileSync(indexPath(root), "utf8")
+			.split("\n")
+			.filter((line) => line.trim() !== "")
+			.map((line) => JSON.parse(line))
+			.filter((record) => record.p === "packages/a/one.ts")[0].x.entities;
+
+	it("re-reads the file whose section is older than its record", () => {
+		const root = workspace();
+		const cold = extract(root).entities;
+		expect(cold.map((one: { name: string }) => one.name)).toEqual(["DupShape", "DupShape"]);
+		foreignWrite(root);
+
+		const recovered = extract(root).entities;
+
+		// The entity of that file is the one its new bytes declare, and the other file is
+		// untouched.
+		expect(recovered.filter((one: { sourceFile: string }) => one.sourceFile === "packages/a/one.ts")).toMatchObject([
+			{ name: "RenamedShape" },
+		]);
+		expect(recovered.filter((one: { sourceFile: string }) => one.sourceFile === "packages/b/two.ts")).toMatchObject([
+			{ name: "DupShape" },
+		]);
+		// Written with the stat it took before the read, which is the one the file has.
+		const stat = fs.statSync(oneOf(root));
+		expect(sectionOf(root)).toMatchObject({ m: stat.mtimeMs, s: stat.size });
+	});
+
+	it("is stale once and fresh after that", () => {
+		const root = workspace();
+		extract(root);
+		foreignWrite(root);
+		const recovered = extract(root).entities;
+		const before = fs.readFileSync(indexPath(root), "utf8");
+
+		expect(extract(root).entities).toEqual(recovered);
+		expect(fs.readFileSync(indexPath(root), "utf8")).toBe(before);
+	});
+});

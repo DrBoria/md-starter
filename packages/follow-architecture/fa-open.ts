@@ -13,6 +13,7 @@ import {
 	hashSnapshot,
 	openIndexSection,
 	toolFingerprint,
+	type FileStamp,
 	type Json,
 	type Opened,
 	type SectionEntry,
@@ -100,6 +101,13 @@ type Index = {
 	tool: string;
 	hold: boolean;
 	opened: Opened | null;
+	// The stat of a planned file, taken BEFORE anything of this run read it, keyed
+	// by absolute path: the stamp every value this run writes carries, so that one
+	// tool refreshing the record header of a changed file cannot make another
+	// tool's section of that record look fresh (index-cache, THE STAMP ON A SECTION
+	// VALUE). Filled by the plans of `fa-index.ts`, first stat wins — a later one
+	// could only be newer than the bytes a value was computed from.
+	stamps: Map<string, FileStamp>;
 	// Records (heavy) and light values waiting for the next flush, and the totals
 	// the report quotes.
 	pending: SectionEntry[];
@@ -184,6 +192,7 @@ const openFactsIndex = (args: OpenArgs): Index | null => {
 		tool: toolFingerprintFor(args),
 		hold: args.hold === true,
 		opened: broken ? null : first,
+		stamps: new Map(),
 		pending: [],
 		peers: [],
 		out: [],

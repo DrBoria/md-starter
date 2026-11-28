@@ -245,6 +245,13 @@ export type ScanResult = {
 
 export type FileStatus = "unchanged" | "changed" | "added" | "removed" | "unknown";
 
+/**
+ * What a file looked like at one moment: the two numbers `refresh` treats as the
+ * freshness of a record. A section value carries them so that it can say which
+ * bytes its facts describe (node/index-cache, THE STAMP ON A SECTION VALUE).
+ */
+export type FileStamp = { mtimeMs: number; size: number };
+
 /** What the file costs: how many records it holds and how many bytes on them. */
 export type IndexStats = {
 	// Record lines that are not tombstones.
@@ -290,6 +297,11 @@ export interface FileIndex {
 	readonly issues: string[];
 	scan(): ScanResult;
 	status(path: string): FileStatus;
+	// The file's stat right now, or null when it is not there (or not a file). One
+	// stat, no reading and no bookkeeping: unlike status() it answers for any path,
+	// hashed or not, and it moves nothing — a caller uses it to date the bytes it is
+	// about to read.
+	liveStat(path: string): FileStamp | null;
 	record(path: string): FileRecord | undefined;
 	section<T extends JsonValue>(
 		name: string,
@@ -874,6 +886,16 @@ class JsonlFileIndex implements FileIndex {
 
 	status(value: string): FileStatus {
 		return this.refresh(this.rel(value));
+	}
+
+	liveStat(value: string): FileStamp | null {
+		try {
+			const stat = fs.statSync(path.join(this.rootAbs, this.rel(value)));
+
+			return stat.isFile() ? { mtimeMs: stat.mtimeMs, size: stat.size } : null;
+		} catch {
+			return null;
+		}
 	}
 
 	record(value: string): FileRecord | undefined {
