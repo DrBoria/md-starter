@@ -64,7 +64,8 @@
 		"prepublishOnly": "npm run build && vitest run --no-file-parallelism"
 	},
 	"peerDependencies": {
-		"eslint": ">=8.40.0"
+		"eslint": ">=8.40.0",
+		"@md-code/sections": "^0.3.0"
 	},
 	"devDependencies": {
 		"@emotion/react": "^11.0.0",
@@ -87,5 +88,10 @@
 	},
 	"publishConfig": {
 		"access": "public"
+	},
+	"peerDependenciesMeta": {
+		"@md-code/sections": {
+			"optional": true
+		}
 	}
 }

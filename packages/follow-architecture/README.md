@@ -32,51 +32,59 @@ flowchart LR
 Everything else in this repository is the engine that answers those questions —
 it carries no project knowledge.
 
+## Install
+
+```sh
+npm install --save-dev @md-code/follow-architecture
+```
+
+| Package                                                      | Where it comes from   | Why                                                                |
+| ------------------------------------------------------------ | --------------------- | ------------------------------------------------------------------ |
+| `@md-code/utils`                                             | `dependencies`        | shared repo-root and file helpers (installed for you)               |
+| `ts-morph`, `@typescript-eslint/parser`                      | `dependencies`        | every file is read with the TypeScript compiler API                |
+| `js-yaml`, `minimatch`, `remeda`                             | `dependencies`        | the architecture file, the globs, the pipeline                     |
+| `postcss`, `postcss-scss`, `postcss-selector-parser`, `postcss-value-parser`, `stylis`, `css-tree`, `tailwindcss` | `dependencies` | the CSS facts (a styles contract can be part of the architecture)  |
+| `highlight.js`                                               | `dependencies`        | code panels in the `--overview` page                               |
+| `eslint`                                                     | peer `>=8.40.0`       | the rule is an ESLint rule; bring your own ESLint                  |
+
+Node `>=18`. The interactive overview ships prebuilt inside `dist/`: React, `styled-components` and `@md-code/sections` are `devDependencies` here and are never needed by a published install.
+
+What you author is the architecture file; the plugin is generic (it knows nothing about your project):
+
+Minimal configuration — one ESLint rule, one YAML file:
+
+```js
+// eslint.config.js
+const followArchitecture = require("@md-code/follow-architecture");
+
+module.exports = [
+	{
+		files: ["**/*.ts", "**/*.tsx"],
+		plugins: { "md-code": followArchitecture },
+		rules: {
+			// The option is the architecture file's path, relative to the repo root,
+			// or the options object below. The rule walks up from each linted file to
+			// find it, so the same config works in any package of a monorepo.
+			"md-code/follow-architecture": ["error", { config: "architecture.yaml" }],
+		},
+	},
+];
+```
+
+`require("@md-code/follow-architecture")` **is** the plugin (`{ meta, rules }`); there is no `flatConfig` helper to call, and no per-project code in the package.
+
 ## Quick start
 
-Pick your runner:
-
-<details open>
-<summary><b>bunx</b></summary>
-
 ```sh
-bunx follow-architecture --config architecture.yaml --out reports/follow-architecture.md
-# exit 1 when findings exist (CI):
-bunx follow-architecture --config architecture.yaml --check
-# interactive, self-contained HTML overview (structure · entities · graph · findings):
-bunx follow-architecture --config architecture.yaml --overview reports/architecture-overview.html
-```
-
-</details>
-
-<details>
-<summary><b>pnpm dlx</b></summary>
-
-```sh
-pnpm dlx follow-architecture --config architecture.yaml --out reports/follow-architecture.md
-# exit 1 when findings exist (CI):
-pnpm dlx follow-architecture --config architecture.yaml --check
-# interactive, self-contained HTML overview (structure · entities · graph · findings):
-pnpm dlx follow-architecture --config architecture.yaml --overview reports/architecture-overview.html
-```
-
-</details>
-
-<details>
-<summary><b>npx</b></summary>
-
-```sh
+# the report to stdout (exit 1 with findings under --check):
 npx follow-architecture --config architecture.yaml --out reports/follow-architecture.md
-# exit 1 when findings exist (CI):
 npx follow-architecture --config architecture.yaml --check
-# interactive, self-contained HTML overview (structure · entities · graph · findings):
+
+# the interactive, self-contained HTML overview:
 npx follow-architecture --config architecture.yaml --overview reports/architecture-overview.html
 ```
 
-</details>
-
-<details>
-<summary><b>from this repository</b></summary>
+From this repository, build the package once and drive its `bin/` entry:
 
 ```sh
 pnpm --filter @md-code/follow-architecture build
@@ -87,20 +95,7 @@ node packages/follow-architecture/dist/bin/follow-architecture.js --config archi
 
 Run the `bin/` entry, not `dist/main.js`: `main.js` is the plugin module — it exports `main` and has no entry guard, so `node dist/main.js` just exits 0.
 
-A full walk of this monorepo can exhaust Node's default heap, which is why the package's own `scan` script raises it:
-
-```sh
-pnpm --filter @md-code/follow-architecture scan
-```
-
-</details>
-
-As an ESLint rule (flat config):
-
-```js
-const { flatConfig } = require("@md-code/follow-architecture");
-module.exports = [...flatConfig(require("./architecture.yaml"))];
-```
+A full walk of this monorepo can exhaust Node's default heap, which is why the package's own scripts raise it (`NODE_OPTIONS=--max-old-space-size=13312` in `lint:products`).
 
 ## Command line
 
@@ -125,7 +120,32 @@ follow-architecture [--config <path>] [--cwd <dir>] [--files <path>]... [--ignor
 | `--check` | Exit 1 when there is at least one finding |
 | `--help`, `-h` | Print the usage line |
 
-There is no `--roots`: the scan starts at the repo root (or `--cwd`); `--ignore`, `--ignore-dir` and `--ext` narrow what is walked, and `--files` narrows what is checked.
+There is no `--roots`: the scan starts at the repo root (or `--cwd`); `--ignore`, `--ignore-dir` and `--ext` narrow what is walked, and `--files` narrows what is checked. `--files`, `--ignore`, `--ignore-dir`, `--ext` and `--overview` may be repeated; every flag takes the value in the next argument, so `--config` with no value is an empty string and the parse continues.
+
+### Exit codes
+
+| Code | Meaning                                                                                         |
+| ---- | ----------------------------------------------------------------------------------------------- |
+| `0`  | The run finished and (with `--check`) no finding was produced                                    |
+| `1`  | `--check` and at least one finding, an unreadable/invalid `architecture.yaml`, or an internal crash |
+
+Without `--check` findings never change the exit code — the CLI is a report generator; the ESLint rule is what fails a build. A config mistake prints one sentence naming what the file claims and what it may claim instead (`renderConfigError`); anything else prints `follow-architecture: the run failed for a reason that is not in the architecture` with its stack (`renderCrashError`).
+
+### Which paths are relative to what
+
+| Flag | Resolved against |
+| --- | --- |
+| `--config`, `--cwd` | the process working directory |
+| `--out` | the process working directory (`fs.writeFileSync(args.out)`) |
+| `--overview` | the **repo root** (the directory of the resolved `--config`, or `--cwd` if given) |
+| `--index`, rule option `indexPath` | the repo root (absolute paths used as given) |
+| rule option `exportPath` | the repo root |
+
+The repo root is canonicalised (`fs.realpathSync`) before it becomes a path, so the index file, its header and every absolute path in it agree even when the same directory is reachable under a symlinked spelling (`/home/...` vs `/var/home/...`).
+
+### `--config` discovery
+
+`--config <path>` is the only way to name the architecture file; the default is `architecture.yaml` in the working directory. The file may be YAML (`architecture.yaml`, `architecture.yml`, `architecture.json`) — the same file the ESLint rule reads through its `config` option, and which file was loaded is visible in the report and in every finding.
 
 ## Index and the source of `references`
 
@@ -198,6 +218,70 @@ the editor's ESLint server now costs a stat of the index file. Option
 turns the gate off with the index itself and checks the file in a project of its
 own closure, as the command line does without an index.
 
+### Warming the index
+
+`pnpm index:warm` (repo root) runs `scripts/index-warm.mjs`: it reads the rule
+options from `packages/eslint/products.js`, so the warm run asks for the same
+sections, with the same fingerprints, the editor later reads. It writes
+`.turbo/md-code/file-index.jsonl`, logs to `.turbo/md-code/index-warm.log`, and
+takes a lock (`.turbo/md-code/index-warm.<label>.<hash>.lock`, 30 min TTL) so
+concurrent editors and CI cannot run it twice. `node scripts/index-warm.mjs
+--root <dir> --verbose` does the same for one root.
+
+Fingerprints are what invalidate a section: the tool identity (package version,
+the fact-changing option values, and a content hash of `dist/`) plus the file's
+own mtime and size. Bumping the package or changing an option therefore makes
+every section stale once, exactly like editing a file does.
+
+To turn the index off entirely: `--index off` on the command line, or
+`indexPath: false` in the rule options (the rule then checks each file in a
+project of its own closure). `warmIndex: false` keeps the cold-index message but
+never starts a warm run from the editor. There is no `cache` option — the index
+*is* the cache, and every section it holds is a pure function of the file's
+content and the architecture.
+
+## The ESLint rule
+
+Rule name: **`md-code/follow-architecture`**, severity `error` in the config above
+(`meta.type: "problem"`). It is the same engine as the CLI: same architecture
+file, same facts, same wording — a finding the CLI prints is a diagnostic the
+editor underlines, on the line the violation starts at.
+
+| Option | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `config` | `string \| object` | `architecture.yaml` | The architecture file's path, or the already-parsed architecture object |
+| `configs` | `string[]` | — | Tool config paths (e.g. `tailwind.config.js`) read once per run |
+| `include` | `string[]` | — | Only files matching these globs are checked |
+| `exts` | `string[]` | `[".ts", ".tsx", ".js", ".jsx", ".mts", ".cts", ".vue", ".svelte"]` | Source extensions |
+| `similarity` | `number` | `0.6` | Threshold for the "similar file" facts |
+| `ignoreDirs` | `string[]` | `node_modules`, `.git`, `.vscode-test`, `out`, `dist`, `build`, `coverage`, `.next`, `.keystone`, `reports`, `.turbo`, `.artifacts`, `screenshots`, `.agent`, `.changeset`, `.github` | Folder names not entered |
+| `ignores` | `string[]` | — | File globs skipped |
+| `exportPath` | `string \| false` | `reports/architecture-overview.html` | Where the rule writes its HTML overview; `false` turns it off |
+| `indexPath` | `string \| false` | `.turbo/md-code/file-index.jsonl` | The shared file index; `false` turns the index gate off |
+| `usage` | `"checker" \| "index"` | `checker` | Who answers `references` (see the table above) |
+| `warmIndex` | `boolean` | `true` | `false` never starts a background `pnpm index:warm` |
+
+The option may also be a bare string (`["error", "architecture.yaml"]`), which is
+the same as `{ config: "architecture.yaml" }`. There is no `root` option: the rule
+anchors the repo on the file being linted (`findRepoRoot(dirname(filename))`, then
+the working directory), which is the only value that is right both in an editor
+that starts ESLint server in a package directory and in a root-level CLI run.
+
+**What the editor shows.** One diagnostic per finding: the finding's message, then
+`How to fix:` and the named repairs when the decision maker has any
+(`report/errorTypes/` writes both strings). Findings from a file's own facts, from
+peer files and from the accumulated verdicts all arrive this way. On a cold
+workspace the first line of every file is the one sentence from above
+— the cold-index sentence quoted above — and nothing else is reported for that file.
+
+**What the rule writes.** Exactly one file: the HTML overview at `exportPath`
+(the same self-contained page `--overview` produces), accumulated across every
+linted file and flushed when the run ends — debounced while the run continues, one
+last write on process exit. It never writes the index (that is the CLI and
+`pnpm index:warm`), never writes Markdown, and never edits a source file. Set
+`exportPath: false` (as this repo's `packages/eslint/architecture.js` does unless
+`LINT_OVERVIEW` is set) to run the rule with no writes at all.
+
 ## Outputs
 
 | Flag | File | Default |
@@ -207,6 +291,44 @@ own closure, as the command line does without an index.
 | — | HTML overview from the ESLint rule | `exportPath`, default `reports/architecture-overview.html`; `false` turns it off |
 
 `--check` turns either CLI run into a CI gate: the same findings, but the exit code is 1 when there is at least one.
+
+There is no catalog file: the architecture package produces a report, not a
+record set, so `exportPath` is the only output path a rule can name. The shared
+file index (`.turbo/md-code/file-index.jsonl`) is written by the CLI and by
+`pnpm index:warm` only, and is a cache, never an input you are expected to edit.
+
+### The Markdown report
+
+`--out <path>` (or stdout) writes `renderReport`:
+
+```
+# follow-architecture report
+Generated against `<repoRoot>`.
+## Orphan files          (only when there are some)
+## Rules                 (each declared rule, rewritten as plain conditions)
+## Findings              (grouped by heading)
+#### `<what>` — `<file>:<line>`
+<message>
+**Fix** — N option(s):
+- <repair>
+---
+## Not read (N)          (only when files were skipped, with the reason)
+```
+
+The overview HTML has the same content as screens (Overview · Architecture tree ·
+Graph & code entities · Code entities · Rules · Findings, see below); both are
+generated from the same finding records, so they cannot disagree.
+
+### Finding kinds and severity
+
+Every finding is a violation of a declared rule, and the CLI/rule report it at
+ESLint `error` severity (`meta.type: "problem"`); there is no warning tier, no
+`messageId` and no auto-fix. Findings carry the boundary they crossed
+(`from` → `to`, printed as the `what`), the message, the reason it matters and the
+named repairs; the decision maker (`report/errorTypes/` →
+`decide()`, described below) chooses which of the candidate repairs lead the
+list. Orphan files and "not read" notices are reported as notices, not as
+rule violations, and never gate `--check` on their own.
 
 ## `architecture.yaml`
 
@@ -754,6 +876,18 @@ followed by `prebuild:report`; run the workspace build (`turbo build` / `pnpm -r
 run build`) so `@md-code/sections` (which owns the code-diff board) is compiled
 before packages that bundle its view.
 
+## Limitations and known debt
+
+- **`--index off` is slow, by design.** It is a whole-repo parse: measured 2:09.9 cold and ~2 GB peak RSS on this repository (1 786 files). Warm, with an index, the same run is ~9 s. The index is not an optimisation you may skip casually; it is what makes the editor path usable.
+- **`usage: index` is an approximation.** It counts identifiers in the text, so two same-named declarations are indistinguishable; 2.65 % of the per-candidate answers differ from the type checker on `packages/**`, and 88 findings change. `references` rules get less trustworthy, not slower-to-compute.
+- **Only the CLI warms the index.** The rule never builds it; it reports the cold sentence and, once per workspace, starts `pnpm index:warm` in the background. On a machine where the root script does not exist (a published install outside a monorepo) the warm request fails quietly and the file stays unchecked until you run the CLI.
+- **The index is per-file and content-keyed, never semantic.** A change to `architecture.yaml` is not part of any file's stamp; the sections record the architecture's own fingerprint, so editing the file invalidates the facts wholesale, but editing it while the editor runs is not watched — restart the ESLint server.
+- **No auto-fix, no warning severity.** Every finding is an ESLint `error` and every repair is prose; moves are described, never applied.
+- **The rule writes one file.** `exportPath` HTML only, and it is rewritten whenever the set of findings changes (debounced during the run, once at exit) — a CI run that lints many packages writes the page once, at the end.
+- **`dist/main.js` has no entry guard.** `node dist/main.js` exits 0 silently; the executable entry is `dist/bin/follow-architecture.js`.
+- **The overview's dev fallback resolves esbuild.** When the prebuilt bundle is missing, the page is compiled on the fly and cached in `os.tmpdir()`; only that path needs the bundler.
+- **No catalogs.** `--check` compares findings, not a record set, so there is no `--check`-style catalog staleness gate and nothing to regenerate besides the index.
+
 ## Scripts
 
 Package scripts (`pnpm --filter @md-code/follow-architecture <script>` from the repo root; each script runs in the package folder):
@@ -781,6 +915,7 @@ Repo-root commands:
 | `pnpm lint` | `turbo run lint` (every package's own ESLint, stylelint and tsc) and then `turbo run lint:products --filter=@md-code/follow-architecture` — the four products as ESLint rules over `packages` and `apps`. Findings go to the console; a finding in either phase exits non-zero |
 | `pnpm typecheck` | `turbo run typecheck` |
 | `pnpm format:check` | Prettier `--check` over `packages/**/*.{ts,tsx,js,jsx,css,json}` |
+| `pnpm index:warm` | `node scripts/index-warm.mjs` — writes `.turbo/md-code/file-index.jsonl` for the workspace (log: `.turbo/md-code/index-warm.log`) |
 | `pnpm lint:overview` | the same two phases with `lint:products:overview` — identical console output, plus `reports/utils-overview.html`, `reports/entities-overview.html`, `reports/component-overview.html` and `reports/architecture-overview.html` |
 
 To run the CLI against a real architecture file, point `--config` at it:
@@ -797,6 +932,10 @@ node packages/follow-architecture/dist/bin/follow-architecture.js --config archi
 pnpm --filter @md-code/follow-architecture test   # vitest run
 pnpm test:packages                                # every package's suite
 ```
+
+## Version
+
+`0.3.0` — package `follow-architecture`, Apache-2.0, Node `>=18`, ESLint peer `>=8.40.0`.
 
 ## License
 

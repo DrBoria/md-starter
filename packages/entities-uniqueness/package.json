@@ -13,6 +13,9 @@
 		"url": "https://github.com/DrBoria/entities-uniqueness/issues"
 	},
 	"homepage": "https://github.com/DrBoria/entities-uniqueness#readme",
+	"engines": {
+		"node": ">=18"
+	},
 	"main": "dist/index.js",
 	"types": "dist/index.d.ts",
 	"bin": {
@@ -56,7 +59,8 @@
 		"zustand": "^5.0.15"
 	},
 	"peerDependencies": {
-		"eslint": ">=8.40.0"
+		"eslint": ">=8.40.0",
+		"@md-code/sections": "^0.3.0"
 	},
 	"devDependencies": {
 		"@md-code/components": "workspace:*",
@@ -74,6 +78,11 @@
 	},
 	"publishConfig": {
 		"access": "public"
+	},
+	"peerDependenciesMeta": {
+		"@md-code/sections": {
+			"optional": true
+		}
 	},
 	"keywords": [
 		"eslint",
