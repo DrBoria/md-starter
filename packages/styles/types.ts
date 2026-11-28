@@ -167,10 +167,13 @@ export interface ThemeInterface<TStatus extends string = string> {
 /** The theme a provider hands down — the contract read at its open default. */
 export type Theme = ThemeInterface;
 
-/** Props of the package's `ThemeProvider`: a partial theme overrides the base one. */
+/**
+ * Props of the package's `ThemeProvider`: a theme is a COMPLETE `ThemeInterface`
+ * and the provider hands it down as is — it does not merge it with `baseTheme`.
+ */
 export interface ThemeProviderWrapperProps {
 	children: ReactNode;
-	theme?: Partial<ThemeInterface>;
+	theme: ThemeInterface;
 }
 
 /** `withOffsetsRight`/`withOffsetBottom`: the element's own extra rhythm (README §4.4). */

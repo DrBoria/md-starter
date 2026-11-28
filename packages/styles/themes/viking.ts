@@ -1,5 +1,10 @@
 import type { ThemeInterface } from "@md/styles/types";
-import baseTheme from "./baseTheme.js";
+import { defineTheme } from "./contract/defineTheme.js";
+import offsets from "./tokens/base/offsets.js";
+import typography from "./tokens/base/typography.js";
+import elements from "./tokens/elements.js";
+import screens from "./tokens/screens.js";
+import variables from "./tokens/variables.js";
 
 // The viking silhouette, shared by the entity shape and the imprint fragment
 // (the imprint is computed from the theme's own values, README §5.4).
@@ -18,7 +23,7 @@ const vikingBorderSize = "1px";
 const vikingImprint = (() =>
 	`content: ''; position: absolute; inset: 2px; pointer-events: none; border: ${vikingBorderSize} solid ${vikingHighlighted}; opacity: 0.2; clip-path: ${vikingShape};`)();
 
-const viking = {
+const viking = /* @__PURE__ */ defineTheme(() => ({
 	theme: "viking",
 
 	zIndex: {
@@ -114,14 +119,14 @@ const viking = {
 			text: "uppercase",
 			title: "uppercase",
 		},
-		sizes: baseTheme.font.sizes,
+		sizes: typography.sizes,
 		spacing: "normal",
 	},
 
-	variables: baseTheme.variables,
-	screens: baseTheme.screens,
-	offsets: baseTheme.offsets,
-	elements: baseTheme.elements,
-} satisfies ThemeInterface;
+	variables,
+	screens,
+	offsets,
+	elements,
+} satisfies ThemeInterface));
 
 export default viking;

@@ -1,5 +1,11 @@
 import type { ThemeInterface } from "@md/styles/types";
-import codeBoard from "../board.js";
+import { defineTheme } from "../contract/defineTheme.js";
+import {
+	boardColors,
+	boardFont,
+	boardShadows,
+	boardSurface,
+} from "../tokens/board.js";
 
 /**
  * A ZONE theme for the PAIR situation (README §2): the dark comparison surface a
@@ -9,7 +15,7 @@ import codeBoard from "../board.js";
  *
  * The palette of the pair view was a private module plus a runtime builder before
  * DISSOLVE-1; it is ONE static theme here, expressed through EXISTING contract
- * fields (README §7.1). It inherits `codeBoard` — the board preset already
+ * fields (README §7.1). It inherits the board preset (`tokens/board.ts`) — it already
  * expressed through contract fields — and overrides only what the pair surface
  * changes:
  *
@@ -57,13 +63,13 @@ import codeBoard from "../board.js";
  *
  * `font.weight.text` 400 and `font.transform.text` `none` are the board's own
  * typographic facts (a code surface never re-cases its source). `border`,
- * `offsets`, `zIndex` and `effects` are inherited from `codeBoard` unchanged.
+ * `offsets`, `zIndex` and `effects` are inherited from the board preset unchanged.
  */
-export const pairTheme = {
-	...codeBoard,
+export const pairTheme = /* @__PURE__ */ defineTheme(() => ({
+	...boardSurface,
 	theme: "pair",
 	colors: {
-		...codeBoard.colors,
+		...boardColors,
 		// The paper the board sits on (JSDoc table above).
 		section: "#171f2e",
 		// The recessed toolbar/rows layer above the paper.
@@ -124,20 +130,20 @@ export const pairTheme = {
 		},
 	},
 	shadows: {
-		...codeBoard.shadows,
+		...boardShadows,
 		// The text-shadow underlay so glyphs read on a wash (README §5.2).
 		content: "0 1px 2px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,0.85)",
 	},
 	font: {
-		...codeBoard.font,
+		...boardFont,
 		// The pair surface IS text: both roles read as its monospace stack.
 		family: {
 			text: "'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace",
 			title: "'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace",
 		},
-		weight: { ...codeBoard.font.weight, text: "400" },
-		transform: { ...codeBoard.font.transform, text: "none" },
+		weight: { ...boardFont.weight, text: "400" },
+		transform: { ...boardFont.transform, text: "none" },
 	},
-} satisfies ThemeInterface;
+} satisfies ThemeInterface));
 
 export default pairTheme;

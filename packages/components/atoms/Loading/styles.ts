@@ -1,5 +1,4 @@
 import styled, { css, keyframes } from "styled-components";
-import Image from "next-image-export-optimizer";
 
 /**
  * The spinner rotation. The angle is geometry, not a theme value; the duration
@@ -124,10 +123,10 @@ export const LoaderContainer = styled.div<{ $size?: "small" | "medium" | "large"
 	}}
 
 	/*
-   * The spinner glyph: a monochrome image, so the accent reaches it as a glow
+   * The spinner glyph: a monochrome drawing, so the accent reaches it as a glow
    * derived from the highlighted colour at a length taken from the rhythm.
    */
-  img, svg {
+  svg {
 		filter: drop-shadow(
 			0 0 calc(${({ theme }) => theme.offsets.elementContent} / 2) ${({ theme }) => theme.colors.highlighted}
 		);
@@ -137,9 +136,9 @@ export const LoaderContainer = styled.div<{ $size?: "small" | "medium" | "large"
 `;
 
 /**
- * The spinner image itself: it fills the spinner box; the box owns the motion.
+ * The spinner drawing itself: it fills the spinner box; the box owns the motion.
  */
-export const StyledLoaderImage = styled(Image)`
+export const StyledLoaderPicture = styled.svg`
 	width: 100%;
 	height: 100%;
 `;

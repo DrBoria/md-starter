@@ -126,6 +126,7 @@
 	"license": "ISC",
 	"dependencies": {
 		"@md-code/components": "workspace:*",
+		"@md-code/utils": "workspace:*",
 		"@md/styles": "workspace:*"
 	},
 	"devDependencies": {

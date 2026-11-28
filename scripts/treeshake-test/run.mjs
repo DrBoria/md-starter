@@ -39,9 +39,12 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..", "..");
 const APP = path.join(HERE, "test-app");
 // Every generated artifact — packed tarballs *and* the 1 MB vite bundles —
-// lives OUTSIDE the repo: the architecture lint rule scans the workspace root,
-// so build output under test-app/ would drag those bundles into lint.
-const WORK = fs.mkdtempSync(path.join(os.tmpdir(), "md-treeshake-"));
+// lives outside test-app/: build output there would drag the bundles into lint.
+// `TS_WORK` chooses the scratch root (a pre-publication run keeps it inside the
+// repo, `.artifacts/tails1/tmp`); the default is still the OS temp directory.
+const WORK = process.env.TS_WORK
+  ? path.resolve(ROOT, process.env.TS_WORK)
+  : fs.mkdtempSync(path.join(os.tmpdir(), "md-treeshake-"));
 const ARTIFACTS = path.join(WORK, "artifacts");
 const PACKS = path.join(ARTIFACTS, "packs");
 const BUNDLES = path.join(WORK, "bundles");
@@ -54,6 +57,9 @@ const PACKAGE_DIRS = [
   "packages/utils",
   "packages/styles",
   "packages/components",
+  // `@md-code/sections` is the publication pre-flight's consumer (TAILS-1 §1):
+  // its entries import one section by subpath from the packed tarball.
+  "packages/sections",
 ];
 
 /**
@@ -154,6 +160,7 @@ function ensureLibrariesBuilt() {
     "packages/styles/dist/index.js",
     "packages/components/dist/button.js",
     "packages/utils/dist/index.js",
+    "packages/sections/dist/hamburger-menu.js",
   ];
   const missing = sentinels.filter((file) => !fs.existsSync(path.join(ROOT, file)));
   if (missing.length === 0) {
@@ -171,6 +178,7 @@ function ensureLibrariesBuilt() {
       "--filter=@md/styles",
       "--filter=@md-code/components",
       "--filter=@md-code/utils",
+      "--filter=@md-code/sections",
     ],
     ROOT,
     { env: { npm_config_manage_package_manager_versions: "false" } },
@@ -335,6 +343,297 @@ function assertBundle(entry, bundle) {
   }
 }
 
+/* 4b. Publication pre-flight entries (TAILS-1 §1) ----------------------- */
+
+/**
+ * The consumer entries of the publication pre-flight. Each one is a real
+ * external consumer: it imports by subpath from the packed tarball (never the
+ * barrel) and its library build keeps every peer dependency external.
+ */
+const CONSUMER_ENTRIES = [
+  "entry-styles-one",
+  "entry-styles-two",
+  "entry-components-three",
+  "entry-sections-one",
+  "entry-sections-report",
+];
+
+/**
+ * How a theme is detected inside a consumer bundle: every theme declares its own
+ * name in its `theme:` field (`packages/styles/themes/*.ts`) and that string is
+ * part of the emitted theme data — not an identifier a minifier could rename. A
+ * match means the theme's object is in the bundle.
+ */
+const THEME_PATTERNS = {
+  baseTheme: /\btheme:\s*"base"/,
+  viking: /\btheme:\s*"viking"/,
+  liquidGlass: /\btheme:\s*"liquidGlass"/,
+  codeEditor: /\btheme:\s*"codeEditor"/,
+  codeBoard: /\btheme:\s*"codeBoard"/,
+  pairTheme: /\btheme:\s*"pair"/,
+  reportTheme: /\btheme:\s*"report"/,
+  reportPanelTheme: /\btheme:\s*"reportPanel"/,
+};
+
+/**
+ * Raw-size ceiling per gate entry: the size measured when the ceiling was set,
+ * plus 15 %. It fails the entry when a change silently re-adds weight that the
+ * name/path assertions do not name (a whole theme object, a library, an asset
+ * module). Raise a number only together with a measured explanation.
+ */
+const SIZE_CEILINGS = {
+  "entry-styles-one": 12386,
+  "entry-styles-two": 13411,
+  "entry-components-three": 48314,
+  "entry-sections-one": 2106,
+};
+
+/**
+ * Modules of `@md-code/components` the three-component entry may resolve. `icons`
+ * and `loading` are expected TRANSITIVELY: `Button` renders a `LucideIcon` and a
+ * `Loader`, so they are part of Button, not an extra component. Every other
+ * subpath in the package's `exports` map must be absent from the module graph.
+ */
+const COMPONENT_ALLOWED = {
+  "./button": "the imported component",
+  "./chip": "the imported component",
+  "./stack": "the imported component",
+  "./icons": "Button renders LucideIcon (atoms/Icons)",
+  "./loading": "Button renders Loader (atoms/Loading)",
+};
+
+/** `exports` subpath → bundled module path, for one package directory. */
+function distEntryMap(packageDir) {
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, packageDir, "package.json"), "utf8"));
+  return Object.fromEntries(
+    Object.entries(pkg.exports).map(([subpath, target]) => [subpath, target.import ?? target.default]),
+  );
+}
+
+/** Did the resolver graph contain `<package>/<file>` (file relative, `.`-prefixed)? */
+function hasPackageFile(bundle, packageName, file) {
+  const suffix = `/node_modules/${packageName}/${file.replace(/^\.\//, "")}`;
+  return bundle.modules.some((id) => id.endsWith(suffix));
+}
+
+/** Every packaged module the bundler resolved, as `@scope/name/relative/path`. */
+function packageModules(bundle) {
+  const marker = "node_modules/";
+  return bundle.modules
+    .map((id) => id.slice(id.lastIndexOf(marker) + marker.length))
+    .filter((name) => name.startsWith("@md/") || name.startsWith("@md-code/"));
+}
+
+/** Icon names the icons atom maps, read from the atom's own `ICONS` table. */
+function mappedIconNames() {
+  const file = path.join(ROOT, "packages/components/atoms/Icons/index.tsx");
+  const table = fs.readFileSync(file, "utf8").match(/ICONS = \{([\s\S]*?)\} as const;/);
+  if (!table) throw new Error(`${file}: the ICONS table was not found`);
+  return [...table[1].matchAll(/(\w+)\s*[,:]/g)].map(([, name]) => name);
+}
+
+/**
+ * A string only this icon's geometry brings: the longest literal of the icon
+ * module (`d`, `points` or a line coordinate), read from the atom's own
+ * `lucide-react` copy. Aliases (`home` → `house`) are followed once, because the
+ * alias module only re-exports.
+ */
+function iconSignature(name) {
+  const dir = path.join(ROOT, "packages/components/node_modules/lucide-react/dist/esm/icons");
+  const kebab = name.replace(/([a-z])([A-Z0-9])/g, "$1-$2").toLowerCase();
+  let source = fs.readFileSync(path.join(dir, `${kebab}.js`), "utf8");
+  const alias = source.match(/export \{ default \} from '\.\/(.+)\.js';/);
+  if (alias) source = fs.readFileSync(path.join(dir, `${alias[1]}.js`), "utf8");
+  const literals = [...source.matchAll(/"([^"]+)"/g)]
+    .map(([, value]) => value)
+    .filter((value) => !value.endsWith(".js") && !value.startsWith("lucide-react"));
+  return literals.sort((a, b) => b.length - a.length)[0];
+}
+
+/**
+ * Three geometries of `atoms/Loading/ouroboros.svg` — the art the loading atom
+ * now draws inline. They are read from the source so the check follows the file.
+ */
+function ouroborosGeometry() {
+  const file = path.join(ROOT, "packages/components/atoms/Loading/ouroboros.svg");
+  const source = fs.readFileSync(file, "utf8");
+  const shapes = [...source.matchAll(/<(?:path|polygon)[^>]*?(?:d|points)="([^"]+)"/g)].map(([, data]) => data);
+  return shapes.sort((a, b) => b.length - a.length).slice(0, 3);
+}
+
+/** Icons the entry must not ship: geometry of lucide icons the atom does not map. */
+const UNMAPPED_ICONS = ["settings", "trash-2", "zap"];
+
+function labelOf(name, bundle) {
+  return `${name} (${bundle.bytes} B, ${bundle.modules.length} modules)`;
+}
+
+function assertPeerOnly(label, bundle) {
+  record(
+    `${label}: imports (external) react`,
+    // `react/jsx-runtime` too: a module that renders JSX without pulling in a
+    // React binding imports the runtime entry point, which is still the peer.
+    /\bfrom\s*["']react(?:\/jsx-runtime)?["']/.test(bundle.code),
+    "peer dependency",
+  );
+  for (const marker of REACT_INTERNALS) {
+    record(`${label}: React not inlined (${marker})`, !bundle.code.includes(marker), marker);
+  }
+  for (const marker of STYLED_COMPONENTS_INTERNALS) {
+    record(`${label}: styled-components not inlined (${marker})`, !bundle.code.includes(marker), marker);
+  }
+}
+
+function assertStylesEntry(name, bundle, expectedTheme) {
+  const label = labelOf(name, bundle);
+  for (const [theme, pattern] of Object.entries(THEME_PATTERNS)) {
+    const present = pattern.test(bundle.code);
+    if (theme === expectedTheme) {
+      record(`${label}: ships ${theme}`, present, pattern.source);
+    } else {
+      record(`${label}: does NOT ship ${theme}`, !present, pattern.source);
+    }
+  }
+  assertPeerOnly(label, bundle);
+}
+
+function assertComponentsEntry(name, bundle) {
+  const label = labelOf(name, bundle);
+  const entries = distEntryMap("packages/components");
+  const bundled = Object.entries(entries)
+    .filter(([, file]) => hasPackageFile(bundle, "@md-code/components", file))
+    .map(([subpath]) => subpath);
+
+  for (const [subpath, reason] of Object.entries(COMPONENT_ALLOWED)) {
+    record(`${label}: bundles ${subpath}`, bundled.includes(subpath), reason);
+  }
+  const unexpected = bundled.filter((subpath) => !COMPONENT_ALLOWED[subpath]);
+  record(
+    `${label}: no other component subpath is bundled`,
+    unexpected.length === 0,
+    unexpected.length > 0 ? unexpected.join(", ") : `bundled: ${bundled.join(", ")}`,
+  );
+
+  // ── B2: the loading atom draws its art inline ────────────────────────────
+  const art = ouroborosGeometry();
+  record(
+    `${label}: ouroboros is drawn inline`,
+    bundle.code.includes("0 0 690.76 746.56") && art.every((shape) => bundle.code.includes(shape)),
+    `viewBox and ${art.length} sampled shapes of the source SVG`,
+  );
+  record(
+    `${label}: no ouroboros.svg asset`,
+    !bundle.code.includes("ouroboros.svg"),
+    "no static file is requested",
+  );
+
+  // ── B2: nothing of Next.js or its image loader ────────────────────────────
+  for (const forbidden of ["next", "next-image-export-optimizer"]) {
+    record(
+      `${label}: no ${forbidden} module`,
+      !bundle.modules.some((id) => id.includes(`node_modules/${forbidden}/`)) &&
+        !new RegExp(`\\bfrom\\s*["']${forbidden}(?:/[^"']*)?["']`).test(bundle.code),
+      "a design-system atom must not depend on a framework runtime",
+    );
+  }
+
+  // ── B1: only the mapped lucide icons ──────────────────────────────────────
+  const mapped = mappedIconNames();
+  const missing = mapped.filter((name) => !bundle.code.includes(iconSignature(name)));
+  record(
+    `${label}: ships every mapped icon (${mapped.join(", ")})`,
+    missing.length === 0,
+    missing.length > 0 ? `missing: ${missing.join(", ")}` : `${mapped.length} icons`,
+  );
+  const definitions = [...bundle.code.matchAll(/createLucideIcon\("/g)].length;
+  record(
+    `${label}: defines exactly the mapped icons`,
+    definitions === mapped.length,
+    `${definitions} lucide icon definitions for ${mapped.length} mapped names`,
+  );
+  const leaked = UNMAPPED_ICONS.filter((name) => bundle.code.includes(iconSignature(name)));
+  record(
+    `${label}: ships no unmapped icon`,
+    leaked.length === 0,
+    leaked.length > 0 ? leaked.join(", ") : `checked ${UNMAPPED_ICONS.join(", ")}`,
+  );
+
+  for (const heavy of ["prismjs", "recharts", "react-icons", "tailwindcss"]) {
+    record(
+      `${label}: no ${heavy}`,
+      !bundle.code.includes(heavy) && !bundle.modules.some((id) => id.includes(`node_modules/${heavy}/`)),
+      heavy,
+    );
+  }
+  assertPeerOnly(label, bundle);
+}
+
+function assertSectionsEntry(name, bundle) {
+  const label = labelOf(name, bundle);
+  const entries = distEntryMap("packages/sections");
+  const bundled = Object.entries(entries)
+    .filter(([, file]) => hasPackageFile(bundle, "@md-code/sections", file))
+    .map(([subpath]) => subpath);
+  const unexpected = bundled.filter((subpath) => subpath !== "./hamburger-menu");
+
+  record(`${label}: bundles ./hamburger-menu`, bundled.includes("./hamburger-menu"), "the imported section");
+  record(
+    `${label}: no other section is bundled`,
+    unexpected.length === 0,
+    unexpected.length > 0 ? unexpected.join(", ") : `bundled: ${bundled.join(", ")}`,
+  );
+  const components = packageModules(bundle).filter((id) => id.startsWith("@md-code/components/"));
+  record(`${label}: no @md-code/components module`, components.length === 0, components.join(", ") || "none");
+  assertPeerOnly(label, bundle);
+}
+
+/**
+ * Runs the pre-flight entries and returns one summary row per entry (the table
+ * the report asks for): bytes, packaged modules found inside, verdict.
+ */
+function assertConsumerEntries(bundles) {
+  const summaries = [];
+  const run = (entry, assertion) => {
+    const from = results.length;
+    if (assertion && SIZE_CEILINGS[entry] !== undefined) {
+      const bytes = bundles[entry].bytes;
+      const ceiling = SIZE_CEILINGS[entry];
+      record(
+        `${entry}: size ceiling`,
+        bytes <= ceiling,
+        `${bytes} B <= ${ceiling} B (measured + 15 %)`,
+      );
+    }
+    if (assertion) assertion();
+    const failed = results.slice(from).filter((result) => !result.ok).length;
+    summaries.push({
+      entry,
+      bytes: bundles[entry].bytes,
+      gzip: bundles[entry].gzip,
+      modules: packageModules(bundles[entry]),
+      verdict: assertion ? (failed === 0 ? "PASS" : "FAIL") : "REPORT (not a gate)",
+    });
+  };
+
+  run("entry-styles-one", () => assertStylesEntry("E-styles-one-theme", bundles["entry-styles-one"], "baseTheme"));
+  run("entry-styles-two", () => assertStylesEntry("E-styles-second-theme", bundles["entry-styles-two"], "viking"));
+  run("entry-components-three", () => assertComponentsEntry("E-components-three", bundles["entry-components-three"]));
+  run("entry-sections-one", () => assertSectionsEntry("E-sections-one", bundles["entry-sections-one"]));
+  // E-sections-report is a measurement, not a gate: the package has one `./report`
+  // subpath, so the question is what that subpath drags in, not whether it fails.
+  run("entry-sections-report");
+
+  section("pre-flight entries: entry → bytes → packaged modules → verdict");
+  for (const summary of summaries) {
+    log(
+      `  ${summary.entry}: ${summary.bytes} B raw / ${summary.gzip} B gzip` +
+        ` — ${summary.modules.length} packaged modules — ${summary.verdict}`,
+    );
+    log(`      ${summary.modules.join(", ") || "(none)"}`);
+  }
+  return summaries;
+}
+
 /* 5. Theme probe in headless Chromium ---------------------------------- */
 
 const MIME = {
@@ -453,12 +752,14 @@ async function main() {
   installFixture(tarballs);
 
   section("3/5 assertion builds (react/styled-components external)");
-  for (const [entry, minify] of [
+  const builds = [
     ["entry-a", false],
     ["entry-b", false],
     ["entry-a", true],
     ["entry-b", true],
-  ]) {
+    ...CONSUMER_ENTRIES.map((entry) => [entry, false]),
+  ];
+  for (const [entry, minify] of builds) {
     viteBuild(
       "vite.assert.config.mjs",
       { TS_ENTRY: entry, TS_MINIFY: minify ? "1" : "0" },
@@ -470,6 +771,9 @@ async function main() {
   const b = readBundle("entry-b", false);
   const aMin = readBundle("entry-a", true);
   const bMin = readBundle("entry-b", true);
+  const consumerBundles = Object.fromEntries(
+    CONSUMER_ENTRIES.map((entry) => [entry, readBundle(entry, false)]),
+  );
 
   section("4/5 bundle assertions");
   assertBundle("a", a);
@@ -479,6 +783,7 @@ async function main() {
     a.bytes > b.bytes,
     `${a.bytes} B > ${b.bytes} B`,
   );
+  const consumerSummaries = assertConsumerEntries(consumerBundles);
 
   section("5/5 custom theme in headless Chromium");
   const probe = await themeProbe();
@@ -500,7 +805,7 @@ async function main() {
     log(`  SKIP  ${probe.reason}`);
   }
 
-  writeResults({ a, b, aMin, bMin, probe });
+  writeResults({ a, b, aMin, bMin, probe, consumerSummaries });
 
   const failures = results.filter((result) => !result.ok);
   section("summary");
@@ -513,7 +818,7 @@ async function main() {
   log(`\nResults: ${path.relative(ROOT, RESULTS)}`);
 }
 
-function writeResults({ a, b, aMin, bMin, probe }) {
+function writeResults({ a, b, aMin, bMin, probe, consumerSummaries }) {
   const now = new Date().toISOString().replace("T", " ").slice(0, 19);
   const rows = results
     .map((result) => `| ${result.ok ? "✅" : "❌"} | ${result.name} | ${result.detail ?? ""} |`)
@@ -529,6 +834,13 @@ function writeResults({ a, b, aMin, bMin, probe }) {
       : `SKIPPED: ${probe.reason}`;
 
   const lucideModules = b.modules.filter((id) => id.includes("/lucide-react/")).length;
+
+  const consumerRows = consumerSummaries
+    .map(
+      (row) =>
+        `| ${row.entry} | ${row.bytes} B | ${row.gzip} B | ${row.verdict} | ${row.modules.join(", ") || "(none)"} |`,
+    )
+    .join("\n");
 
   const markdown = `# Tree-shaking test — results
 
@@ -562,20 +874,43 @@ adding \`Input\` to an app that already ships \`Button\`.
 > Note on minified size: the shared \`@md/styles\` chunk and the peer imports are
 > present in both bundles, so the delta is the honest per-component cost.
 
-## Known finding: the icon payload
+## Publication pre-flight entries (TAILS-1 §1)
 
-entry B (Button only) resolves **${lucideModules} modules** from \`lucide-react\`
-out of ${b.modules.length} total. \`Button\` imports \`LucideIcon\`
-(\`@md-code/components/icons\`), and \`atoms/Icons/index.tsx\` does
-\`import * as LucideIcons from "lucide-react"\` so it can expose
-\`name: IconName\`. A namespace import cannot be tree-shaken, so the whole icon
-library rides along with every component that renders an icon.
+Each entry is a separate external consumer of the packed tarballs, imported by
+**subpath** (never the barrel), built in library mode with every peer dependency
+external. \`entry-styles-one\`/\`entry-styles-two\` assert that only the imported
+theme survives; \`entry-components-three\` asserts that only the three imported
+components (plus Button's own \`icons\`/\`loading\`) are resolved;
+\`entry-sections-one\` asserts that one section is one module. The detection method
+is stated per assertion: themes by their own \`theme:\` literal, components and
+sections by the resolver's module list (\`modules.json\`) against the package's
+\`exports\` map. \`entry-sections-report\` is a measurement, not a gate.
 
-This is a **code-level coupling inside \`@md-code/components\`**, not a
-\`package.json\`/\`exports\` defect — no package config fix can remove it. Follow-up
-code fix (out of scope for the publication phase): replace the namespace lookup
-with a per-icon module map (or an explicit icon registry) so an app ships only
-the icons it names.
+| Entry | Raw | Gzip | Verdict | Packaged modules inside |
+| --- | --- | --- | --- | --- |
+${consumerRows}
+
+### Resolved in TAILS-2: a derived theme no longer ships \`baseTheme\`
+
+TAILS-1 measured \`entry-styles-two\` (\`viking\` only) at 13 071 B with both
+\`theme: "viking"\` and \`theme: "base"\` in the bundle: every derived theme
+(\`viking.ts\`, \`liquidGlass.ts\`, \`board.ts\`, \`editor.ts\`, \`zones/*.ts\`) imported
+\`baseTheme\` for its numbers, and an object literal cannot lose one property, so
+the whole base object rode along. TAILS-2 §A moved the numbers into
+\`packages/styles/themes/tokens/\` and left every derived theme importing tables
+instead of \`baseTheme\`; the entries above show the result (styles-two 11 599 B,
+no \`theme: "base"\`, both theme assertions PASS).
+
+## Resolved in TAILS-2: the icon payload
+
+TAILS-1 measured \`entry-components-three\` at 1 135 944 B: \`atoms/Icons/index.tsx\`
+did \`import * as LucideIcons from "lucide-react"\`, and a namespace import cannot
+be tree-shaken, so the whole icon library rode along. TAILS-2 §B1 replaced it
+with an explicit table of the seven names the design system renders, so entry B
+(Button only) now resolves **${lucideModules} \`lucide-react\` modules** out of
+${b.modules.length} total modules, and \`entry-components-three\` measures 42 055 B
+— about 96 % smaller. An unmapped icon is a runtime warning, and the
+\`icon\` prop remains the escape hatch for an app that needs its own glyph.
 
 ## Custom theme (computed styles, headless Chromium)
 

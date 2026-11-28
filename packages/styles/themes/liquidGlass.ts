@@ -1,5 +1,10 @@
 import type { ThemeInterface } from "@md/styles/types";
-import baseTheme from "./baseTheme.js";
+import { defineTheme } from "./contract/defineTheme.js";
+import offsets from "./tokens/base/offsets.js";
+import typography from "./tokens/base/typography.js";
+import elements from "./tokens/elements.js";
+import screens from "./tokens/screens.js";
+import variables from "./tokens/variables.js";
 
 // Border thickness shared by every glass surface and the imprint frame.
 const liquidGlassBorderSize = "1px";
@@ -14,7 +19,7 @@ const liquidGlassSectionContent = "#1f2937";
 const liquidGlassImprint = (() =>
 	`content: ''; position: absolute; inset: 0; pointer-events: none; border: ${liquidGlassBorderSize} solid ${liquidGlassSectionContent}; border-radius: ${liquidGlassRadius}; opacity: 0.35;`)();
 
-const liquidGlass = {
+const liquidGlass = /* @__PURE__ */ defineTheme(() => ({
 	theme: "liquidGlass",
 
 	zIndex: {
@@ -105,14 +110,14 @@ const liquidGlass = {
 			text: "none",
 			title: "none",
 		},
-		sizes: baseTheme.font.sizes,
+		sizes: typography.sizes,
 		spacing: "normal",
 	},
 
-	variables: baseTheme.variables,
-	screens: baseTheme.screens,
-	offsets: baseTheme.offsets,
-	elements: baseTheme.elements,
-} satisfies ThemeInterface;
+	variables,
+	screens,
+	offsets,
+	elements,
+} satisfies ThemeInterface));
 
 export default liquidGlass;

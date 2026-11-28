@@ -2,11 +2,13 @@ import { baseTheme } from "@md/styles";
 import type { ThemeInterface } from "@md/styles";
 
 /**
- * A theme a customer would write: only the values that differ from the shipped
- * base theme. `ThemeProvider` shallow-merges top-level keys (and deep-merges
- * `colors`/`font`), so nested objects must be spread from `baseTheme`.
+ * A theme a customer would write: the shipped base theme with the values that
+ * differ replaced in place. A theme is a COMPLETE `ThemeInterface` — the
+ * provider hands it down as is and does not merge it with `baseTheme`, so every
+ * key the app reads must be present here.
  */
-export const customTheme: Partial<ThemeInterface> = {
+export const customTheme: ThemeInterface = {
+  ...baseTheme,
   colors: {
     ...baseTheme.colors,
     section: "#0b0e0f",

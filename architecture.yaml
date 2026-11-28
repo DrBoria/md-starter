@@ -7,7 +7,6 @@ aliases:
   "@md/styles": packages/styles/index.ts
   "@md-code/components": packages/components/index.ts
   "@md-code/sections": packages/sections/index.ts
-  "@md/types": packages/types/index.ts
   "@md-code/utils": packages/utils/index.ts
 
 # ── entities ────────────────────────────────────────────────────────────────
@@ -58,6 +57,12 @@ entities:
           - { entity: barrel }
           - "packages/**"
           - "apps/**"
+      # WHO MAY CALL THE HELPERS I RE-EXPORT: the UI packages read a helper
+      # through the barrel they publish, so the call is judged at the barrel.
+      call:
+        where:
+          - "packages/sections/**"
+          - "packages/components/**"
     report:
       description: "A barrel re-exports a module's surface and declares nothing of its own; it is named `index` and a folder has one."
 

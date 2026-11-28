@@ -31,12 +31,6 @@ const evidenceOf = (names: ReportPairNames, words: readonly string[]): React.Rea
 /** The report's own legend line, wrapped like every other one. */
 const noteLineOf = (note: PairNote): React.ReactNode => <LegendLine title={note.title}>{note.body}</LegendLine>;
 
-/** The score of a mode as the decision maker recorded it, as a percent. */
-const scoreOf = (value: number, format: (score: number) => string): string => format(value);
-
-/** The default: a score rounds to one decimal only at the very top. */
-const capped = (value: number): string => percent(value, { cap: 99.9, decimalsFrom: 99 });
-
 export interface PairLegendProps {
 	/** The pair the board draws; its signature analysis holds the shared names. */
 	pair?: ReportPair;
@@ -67,7 +61,15 @@ export interface PairLegendProps {
  * The legend above the column head: what red, green, outline and silence mean,
  * then the shared names of a signature pair and the open mode's own arithmetic.
  */
-export const PairLegend = ({ pair, mode, label, score, weight, note, percentOf: format = capped }: PairLegendProps) => {
+export const PairLegend = ({
+	pair,
+	mode,
+	label,
+	score,
+	weight,
+	note,
+	percentOf,
+}: PairLegendProps) => {
 	const names = mode === "signature" ? (pair?.analysis?.signature?.names ?? null) : null;
 	const words = names?.words?.common ?? [];
 	const evidence =
@@ -93,7 +95,10 @@ export const PairLegend = ({ pair, mode, label, score, weight, note, percentOf: 
 			{evidence}
 			{score === undefined || weight === undefined ? null : (
 				<NoteRight>
-					{label} {scoreOf(score, format)}% × {weight.toFixed(2)} = {(score * weight).toFixed(2)}
+					{label}{" "}
+					{/* The default: a score rounds to one decimal only at the very top. */}
+					{percentOf ? percentOf(score) : percent(score, { cap: 99.9, decimalsFrom: 99 })}% ×{" "}
+					{weight.toFixed(2)} = {(score * weight).toFixed(2)}
 				</NoteRight>
 			)}
 		</LegendRow>

@@ -1,12 +1,36 @@
+import type { ComponentType } from "react";
 import type { LucideProps } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, Copy, Home, Minimize2, X } from "lucide-react";
 import React from "react";
-import * as LucideIcons from "lucide-react";
 
 export type NamedSize = "xs" | "sm" | "md" | "lg" | "xl";
-export type IconName = keyof typeof LucideIcons;
+
+/**
+ * The icons this package ships: exactly the ones its own atoms and molecules
+ * render (see `name="…"` literals in the tree). The table is the only place
+ * that imports `lucide-react`, so a consumer bundle carries these seven icons
+ * and nothing else. An icon outside the table goes through the `icon` prop.
+ */
+export const ICONS = {
+	ChevronDown,
+	ChevronRight,
+	ChevronUp,
+	Copy,
+	Home,
+	Minimize2,
+	X,
+} as const;
+
+export type IconName = keyof typeof ICONS;
 
 export interface LucideIconProps extends Omit<LucideProps, "size"> {
-	name: IconName;
+	/** Name from {@link ICONS}. Ignored when `icon` is given. */
+	name?: IconName;
+	/**
+	 * Escape hatch: any icon component (lucide or not) rendered instead of the
+	 * named one, so a consumer can draw an icon the table does not map.
+	 */
+	icon?: ComponentType<LucideProps>;
 	size?: number | string | NamedSize;
 }
 
@@ -41,69 +65,36 @@ const resolveIconSize = (size?: number | string | NamedSize): number | undefined
 };
 
 /**
- * LucideIcon component that renders a Lucide icon by name
+ * Renders a mapped Lucide icon by name, or any icon component via `icon`.
  *
  * @example
  * // Basic usage
- * <LucideIcon name="Settings" />
+ * <LucideIcon name="ChevronDown" />
  *
  * @example
  * // With named size
- * <LucideIcon name="User" size="md" />
+ * <LucideIcon name="Copy" size="md" />
  *
  * @example
- * // With custom color
- * <LucideIcon name="Heart" className="text-red" />
+ * // Escape hatch: an icon the table does not map
+ * <LucideIcon icon={Settings} size="sm" />
  */
 /** @component */
-export const LucideIcon: React.FC<LucideIconProps> = ({ name, size, color, ...props }) => {
-	if (!name) {
-		console.warn("No icon name provided to LucideIcon");
+export const LucideIcon: React.FC<LucideIconProps> = ({ name, icon, size, color, ...props }) => {
+	if (!icon && !name) {
+		console.warn("No icon name or icon component provided to LucideIcon");
 		return null;
 	}
 
-	// Ensure name is valid key of LucideIcons
-	// Ensure name is valid key of LucideIcons
-	const IconComponent = LucideIcons[name];
+	const IconComponent = icon ?? (name ? (ICONS[name] as ComponentType<LucideProps> | undefined) : undefined);
 
 	if (!IconComponent) {
-		console.warn(`Lucide icon "${name}" not found`);
-		return null;
-	}
-
-	// Ensure it is a valid React component
-	const isComponent = (val: unknown): val is React.ComponentType<unknown> => {
-		if (!val) return false;
-		if (typeof val === "function") return true;
-
-		// Check for standard React component properties securely
-		if (typeof val === "object" && val !== null) {
-			const v = val as { $$typeof?: symbol };
-			return (
-				v.$$typeof === Symbol.for("react.forward_ref") ||
-				v.$$typeof === Symbol.for("react.memo") ||
-				v.$$typeof === Symbol.for("react.lazy")
-			);
-		}
-		return false;
-	};
-
-	if (!isComponent(IconComponent)) {
-		console.warn(`Lucide export "${name}" is not a valid React component`);
+		console.warn(`Lucide icon "${name}" is not mapped in atoms/Icons (ICONS)`);
 		return null;
 	}
 
 	try {
-		const {
-			name: _name,
-			size: _size,
-			color: _color,
-			iconPosition: _iconPosition,
-			...rest
-		} = props as Record<string, unknown>;
-
-		// Only pass valid SVG/Lucide props to the icon component
-		return <IconComponent size={resolveIconSize(size)} color={color} {...rest} />;
+		return <IconComponent size={resolveIconSize(size)} color={color} {...props} />;
 	} catch (error) {
 		console.error(`Error rendering Lucide icon "${name}":`, error);
 		return null;

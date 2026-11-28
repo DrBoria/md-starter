@@ -486,7 +486,7 @@
 		"typecheck": "tsc -p tsconfig.json --noEmit",
 		"format": "prettier --write \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
 		"format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
-		"test": "echo \"no tests\"",
+		"test": "node --test tests/*.test.mjs",
 		"lint": "eslint . && stylelint '**/*.{css,ts,tsx}' && tsc --noEmit",
 		"lint:fix": "eslint . --fix && stylelint '**/*.{css,ts,tsx}' --fix",
 		"build": "vite build && tsc -p tsconfig.build.json && copyfiles -u 0 \"**/*.{svg,jpg,jpeg,png,webp,gif,ico}\" dist"

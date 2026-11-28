@@ -1,5 +1,6 @@
 import type { ThemeInterface } from "@md/styles/types";
-import baseTheme from "./baseTheme.js";
+import { defineTheme } from "./contract/defineTheme.js";
+import { boardSurface } from "./tokens/board.js";
 
 /**
  * A ZONE theme for the code-diff BOARD situation (README §2): the surface a board
@@ -68,132 +69,14 @@ import baseTheme from "./baseTheme.js";
  * exactly opacity 0.4 cursor default, so parity is exact — one disabled look for the
  * whole board, decided by the theme.
  */
-const codeBoard = {
-	...baseTheme,
+/**
+ * The board theme: the zone's data ({@link boardSurface}) with its name. The
+ * data lives in `tokens/board.ts` so the pair zone can inherit the board
+ * preset without spreading this theme object (README §2).
+ */
+const codeBoard = /* @__PURE__ */ defineTheme(() => ({
 	theme: "codeBoard",
-	colors: {
-		...baseTheme.colors,
-		// Board `paper` — the surface the board sits on.
-		section: "#1e1f22",
-		// Board `text` — the light glyph ink of the preset.
-		sectionContent: "#dfe1e5",
-		// Board `panel` — rows/toolbar sit ON paper, so they take the layer above.
-		overlay: "#2b2d30",
-		// Board `paint` — the default wash behind painted text ranges.
-		highlighted: "rgba(120,160,255,0.4)",
-		// Light ink stays readable on any dark saturated wash (CONTRAST RULE).
-		highlightedContent: "#dfe1e5",
-
-		// This zone's own status vocabulary (README §3.4). Four channels per key,
-		// ALL verbatim from the preset: `fill` → background, `text` → content,
-		// `hot` → hot, `paint` → paint (hand-tuned, not derivable — see JSDoc).
-		status: {
-			duplicate: {
-				background: "rgba(255,107,107,0.16)",
-				content: "rgba(255,107,107,0.85)",
-				hot: "rgba(255,107,107,0.34)",
-				paint: "rgba(255,107,107,0.42)",
-			},
-			unique: {
-				background: "rgba(120,200,170,0.14)",
-				content: "rgba(120,200,170,0.85)",
-				hot: "rgba(120,200,170,0.32)",
-				paint: "rgba(120,200,170,0.36)",
-			},
-			added: {
-				background: "rgba(120,200,170,0.18)",
-				content: "rgba(120,200,170,0.9)",
-				hot: "rgba(120,200,170,0.38)",
-				paint: "rgba(120,200,170,0.38)",
-			},
-			removed: {
-				background: "rgba(255,107,107,0.18)",
-				content: "rgba(255,107,107,0.9)",
-				hot: "rgba(255,107,107,0.38)",
-				paint: "rgba(255,107,107,0.42)",
-			},
-			changed: {
-				background: "rgba(255,193,94,0.16)",
-				content: "rgba(255,193,94,0.9)",
-				hot: "rgba(255,193,94,0.34)",
-				paint: "rgba(255,193,94,0.4)",
-			},
-			conflict: {
-				background: "rgba(120,160,255,0.18)",
-				content: "rgba(120,160,255,0.9)",
-				hot: "rgba(120,160,255,0.38)",
-				paint: "rgba(120,160,255,0.4)",
-			},
-
-			// Chrome keys — the zone's own GREYS (README §3.4 zone-chrome idiom).
-			// Chrome is a single ink, so background === content for each.
-			edge: { background: "#393b40", content: "#393b40" },
-			dim: { background: "#a8adbd", content: "#a8adbd" },
-			faint: { background: "#6f737a", content: "#6f737a" },
-			ribbon: { background: "#8a8f98", content: "#8a8f98" },
-		},
-	},
-	// The board's local stacking layers, on top of the base set (JSDoc above).
-	zIndex: {
-		...baseTheme.zIndex,
-		boardSurface: 1,
-		boardPlate: 2,
-		boardBadge: 3,
-		boardAbove: 4,
-	},
-	// Zone border tokens: the board's 1px hairlines and 3px control radius.
-	border: {
-		...baseTheme.border,
-		radius: "3px",
-		size: "1px",
-	},
-	// Zone offsets: the board's 8px inner padding and 2px gaps.
-	offsets: {
-		...baseTheme.offsets,
-		betweenElements: "2px",
-		elementContent: "8px",
-	},
-	shadows: {
-		...baseTheme.shadows,
-		// Board `shadow` — the text-shadow underlay so glyphs read on a wash
-		// (README §5.2: `content` is the only shadow placed on entityContent).
-		content: "0 1px 2px rgba(0,0,0,0.95), 0 0 2px rgba(0,0,0,0.85)",
-	},
-	effects: {
-		...baseTheme.effects,
-		// The board's captured disabled state (JSDoc above); hover/active/focus
-		// stay inherited from the base theme (README §4.3).
-		interaction: {
-			...baseTheme.effects.interaction,
-			disabled: "opacity: 0.4; cursor: default",
-		},
-	},
-	font: {
-		...baseTheme.font,
-		family: {
-			// The board IS text: both roles read as its monospace stack.
-			text: "'JetBrains Mono', 'Fira Code', ui-monospace, monospace",
-			title: "'JetBrains Mono', 'Fira Code', ui-monospace, monospace",
-		},
-		weight: {
-			...baseTheme.font.weight,
-			// Code stays regular weight regardless of the outer theme's headings.
-			text: "400",
-			// Group headers / counter badges are 600 in the board (JSDoc above).
-			title: "600",
-		},
-		transform: {
-			...baseTheme.font.transform,
-			// Code is never re-cased: the source must read exactly as written.
-			text: "none",
-		},
-		// The board's own typographic scale (zone theme DATA — JSDoc above).
-		sizes: {
-			small: "10.5px",
-			regular: "12px",
-			large: "11px",
-		},
-	},
-} satisfies ThemeInterface;
+	...boardSurface,
+} satisfies ThemeInterface));
 
 export default codeBoard;

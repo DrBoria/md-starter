@@ -88,6 +88,12 @@ colours, shadows, silhouettes — comes from the theme. Switching themes
 requires no component edits: a `ThemeProvider` is nested around the zone and
 overrides the theme for the whole subtree.
 
+The provider hands its `theme` prop down **as is**: a theme is a COMPLETE
+`ThemeInterface`, never a patch, and nothing is merged — not with `baseTheme`,
+not with an outer theme (`<provider> = <complete ThemeInterface>`). A variant is
+written where it is defined (`{ ...baseTheme, … }`, or by spreading the token
+tables of `themes/tokens/`), not as a partial object handed to a provider.
+
 One case is **not** a theme: a **status** (`failed`, `approval`, …). A status
 is an application-owned meaning, not a design context for a zone. But a theme
 is a complete design context, so statuses are **not** one global palette for
@@ -656,8 +662,9 @@ and size map onto offsets. Never onto "colours in general".
 ### Zone themes: one situation, one nested provider
 
 When a **subtree** is a different design situation, it gets its own **zone
-theme** — a complete `ThemeInterface` based on `baseTheme` — and a nested
-`ThemeProvider` switches the whole subtree onto it (§2). The component stays
+theme** — a complete `ThemeInterface` (`{ ...baseTheme, … }` at the definition
+site, §2) — and a nested `ThemeProvider` switches the whole subtree onto it
+(§2). The component stays
 unchanged: it keeps reading `theme.font.family.text`, `theme.colors.section`,
 etc.; only the provider above it changed.
 
