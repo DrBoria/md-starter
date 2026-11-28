@@ -1432,44 +1432,19 @@ rules:
           fix:
             message: "Extract cohesive groups of functions/types into separate files following the feature-folder layout."
 
-  # ── TAILWIND CLASSES ARE CSS TOO ───────────────────────────────────────────
-  # A class list (`className="flex p-4"`, or a const string used as one) is a
-  # declaration list written in an attribute. The facet reads every token
-  # through Tailwind itself: `arbitrary` says the value was typed by hand
-  # (`text-[#fff]`, `w-[13px]`), `properties` says what the class SETS. The same
-  # contract applies: no typed values outside the theme, colours from the
-  # entity palette — a utility is not an exemption from the design system.
-  - id: tailwind-no-arbitrary
-    infer:
-      - css:
-          classes:
-            any:
-              arbitrary: { equals: true }
-        report:
-          code: rewrite
-          description: "`{what}` types a value straight into a class (`{classes}`) — an arbitrary value is a hardcoded literal the theme has never heard of."
-          fix:
-            message: "Read the value from the theme: a styled block with `${({ theme }) => theme…}`, or a theme-provided CSS variable the class consumes. If the design needs a new step, add it to the THEME (README §7), not to the class string."
-
-  # A colour utility (`text-…`, `bg-…`, `border-…` that sets a colour) paints
-  # from Tailwind's default palette, not from the entity catalog. The contract
-  # says colours come from `theme.colors.<entity>` — so a class that sets a
-  # colour property is reported unless it consumes a theme variable.
-  - id: tailwind-colours-from-theme
+  # ── NO TAILWIND, ANYWHERE ──────────────────────────────────────────────────
+  # A utility class is CSS typed in an attribute: a second styling system and a
+  # second source of values next to `packages/styles`. Tailwind is not used
+  # anywhere in this repository; one class-list token that Tailwind recognises
+  # is a finding, in any package, for any property.
+  - id: no-tailwind
     infer:
       - css:
           classes:
             any:
               known: { equals: true }
-              arbitrary: { not: { equals: true } }
-              properties:
-                any: { in: [color, background-color, border-color, fill, stroke] }
-              # A class built on a CSS variable (`bg-[var(--section)]` is
-              # arbitrary and caught above; `bg-(--section)` / a theme utility
-              # consumes the variable) is the theme speaking — not reported.
-              raw: { not: { contains: "--" } }
         report:
           code: rewrite
-          description: "`{what}` paints with a palette colour from a utility class (`{classes}`) — colours come from the entity catalog in the theme, not from Tailwind's defaults."
+          description: "`{what}` uses a Tailwind utility (`{classes}`): Tailwind is not used anywhere in this repository — the design system is `packages/styles`."
           fix:
-            message: "Paint from the theme: `theme.colors.section` / `…Content` through a styled block or a theme-provided variable. A utility may consume a variable the theme sets; it may not introduce a colour of its own (README §3, §5.1)."
+            message: "Remove the utility. Style the part with a styled block that reads the theme (README §4), or render the atom or molecule that already looks that way."
