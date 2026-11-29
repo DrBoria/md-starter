@@ -9,7 +9,7 @@
     "lint": "LINT_PRODUCTS=0 turbo run lint --continue; lint_exit=$?; turbo run lint:products --filter=@md-code/follow-architecture; products_exit=$?; [ $lint_exit -eq 0 ] && exit $products_exit; exit $lint_exit",
     "lint:fix": "turbo lint:fix",
     "index:warm": "node scripts/index-warm.mjs",
-  "architecture": "node scripts/fa.mjs",
+    "architecture": "node scripts/fa.mjs",
     "lint:overview": "LINT_PRODUCTS=0 turbo run lint --continue; lint_exit=$?; turbo run lint:products:overview --filter=@md-code/follow-architecture; products_exit=$?; [ $lint_exit -eq 0 ] && exit $products_exit; exit $lint_exit",
     "typecheck": "turbo run typecheck",
     "check:all": "turbo run build typecheck lint test format:check",

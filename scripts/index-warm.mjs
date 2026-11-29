@@ -218,21 +218,18 @@ const main = () => {
 			},
 			{
 				name: "follow-architecture",
-				packageDir: "packages/follow-architecture",
+				// `scripts/fa.mjs` is the repository's own wrapper: it states the scan scope
+				// (read from the ESLint config) as `--ignore` flags and the config path, and
+				// passes the rest through. The bare bin here would walk the build output —
+				// and `dist/`, `.artifacts/`, `.next/` is how a warm run dies of memory.
+				packageDir: ".",
 				// Its own CLI shape: the architecture rule is not one of the three
 				// products, it has no `--index-only`, and it writes a markdown report.
 				// `dist/main.js` of that package is a library entry, NOT the CLI: the
 				// bin is what walks the repo (a wrong entry exits 0 in half a second
 				// and warms nothing).
-				entry: path.join("dist", "bin", "follow-architecture.js"),
-				args: [
-					"--config",
-					path.join(ROOT, "architecture.yaml"),
-					"--index",
-					index,
-					"--out",
-					path.join(ROOT, ".turbo/md-code/fa-warm.md"),
-				],
+				entry: path.join("scripts", "fa.mjs"),
+				args: ["--index", index, "--out", path.join(ROOT, ".turbo/md-code/fa-warm.md")],
 			},
 		];
 		log(`${LABEL}: warm start (root ${ROOT})`);
