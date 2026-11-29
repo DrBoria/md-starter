@@ -1,29 +1,14 @@
 // ZOOM AND PAN. The canvas is a VIEWPORT onto the graph: the `viewBox` is the
-// rectangle of graph space currently on screen. Zooming shrinks that rectangle,
-// panning moves it — one coordinate system, so labels, arrow widths and gaps
-// scale together and nothing can drift out of alignment. The rectangle always
-// has the element's own aspect ratio, which is what makes "zoom where the
-// cursor is" exact.
-//
-// This hook is generic: it knows only a graph-space size (`fullW`/`fullH`) and
-// the element it measures. The B3 fix is preserved — `fit` is memoised on
-// `[box, fullW, fullH]` so the "new drawing starts at fit" effect does not fire
-// on every render and reset the zoom right after each interaction.
+// rectangle of graph space on screen. Zooming shrinks it, panning moves it, so
+// labels and gaps scale together. A drawing opens at 100% at its LEFT-TOP corner,
+// or at the fit-by-width scale when that still reads; `fit` is the customer's click.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
-import type { Box } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
+import { startOf, openScale, ZOOM_MIN, ZOOM_MAX } from "./open-view";
+import type { View, Size } from "./open-view";
 
-// Zoom limits: 1 = the whole graph fits, 12 = one label is readable.
-const ZOOM_MIN = 1;
-const ZOOM_MAX = 12;
 const ZOOM_STEP = 1.35;
-
-// The viewport: a scale and the graph-space origin of its top-left corner.
-type View = { s: number; x: number; y: number };
-
-// The element's pixel size — the same width/height pair a placed box carries.
-type Size = Pick<Box, "w" | "h">;
 
 // The graph rectangle that fits the whole drawing at the element's aspect ratio.
 const fitOf = (box: Size, fullW: number, fullH: number): Size => {
@@ -32,8 +17,7 @@ const fitOf = (box: Size, fullW: number, fullH: number): Size => {
 	return { w, h: ratio ? w * ratio : fullH };
 };
 
-// A viewport wider than the drawing stays centred; otherwise it stays inside.
-// Both cases are the same interval with its bounds swapped — one clamp covers them.
+// A viewport wider than the drawing stays centred, otherwise inside — one clamp.
 const clampOf = (ask: { view: View; viewW: number; viewH: number; fullW: number; fullH: number }): View => {
 	const { view, viewW, viewH, fullW, fullH } = ask;
 	return {
@@ -43,11 +27,11 @@ const clampOf = (ask: { view: View; viewW: number; viewH: number; fullW: number;
 	};
 };
 
-// What the hook answers: the current view, the fit rectangle, the element
-// setter, the pan state, and the zoom/pan controls.
 type ZoomPan = {
 	zoom: View;
 	fit: Size;
+	/** Pixels per graph unit: 1 = labels are read at their own size. */
+	scale: number;
 	setSvgEl: (el: SVGSVGElement | null) => void;
 	panning: boolean;
 	centred: (s: number) => View;
@@ -59,7 +43,6 @@ type ZoomPan = {
 	onPointerUp: () => void;
 };
 
-// The drag state: a pointer capture while zoomed, and the pan it produces.
 type Drag = { x: number; y: number; vx: number; vy: number; moved: boolean };
 
 // Screen pixels → graph units: a drag of half the panel moves half the view.
@@ -80,6 +63,8 @@ const useDragPan = (ask: {
 	zoom: View;
 	fit: Size;
 	svgEl: SVGSVGElement | null;
+	fullW: number;
+	fullH: number;
 	clampPan: (v: View, w: number, h: number) => View;
 	setZoom: (fn: (v: View) => View) => void;
 }): {
@@ -88,12 +73,13 @@ const useDragPan = (ask: {
 	onPointerMove: (e: ReactPointerEvent<SVGSVGElement>) => void;
 	onPointerUp: () => void;
 } => {
-	const { zoom, fit, svgEl, clampPan, setZoom } = ask;
+	const { zoom, fit, svgEl, fullW, fullH, clampPan, setZoom } = ask;
 	const drag = useRef<Drag | null>(null);
 	const [panning, setPanning] = useState(false);
 
 	const onPointerDown = (event: ReactPointerEvent<SVGSVGElement>): void => {
-		if (zoom.s <= 1) return;
+		// Pan whenever the canvas shows less than the whole drawing.
+		if (fit.w / zoom.s >= fullW && fit.h / zoom.s >= fullH) return;
 		drag.current = { x: event.clientX, y: event.clientY, vx: zoom.x, vy: zoom.y, moved: false };
 		event.currentTarget.setPointerCapture?.(event.pointerId);
 		setPanning(true);
@@ -119,13 +105,12 @@ const useDragPan = (ask: {
 	return { panning, onPointerDown, onPointerMove, onPointerUp };
 };
 
-const useZoomPan = (ask: { fullW: number; fullH: number; relayoutKey: string }): ZoomPan => {
-	const { fullW, fullH, relayoutKey } = ask;
+const useZoomPan = (ask: { fullW: number; fullH: number; relayoutKey: string; start?: "natural" | "fit" }): ZoomPan => {
+	const { fullW, fullH, relayoutKey, start } = ask;
 	const [zoom, setZoom] = useState<View>({ s: 1, x: 0, y: 0 });
 	const [box, setBox] = useState<Size>({ w: 0, h: 0 });
 	const [svgEl, setSvgEl] = useState<SVGSVGElement | null>(null);
 
-	// The element's pixel size decides the viewport's shape.
 	useEffect(() => {
 		const el = svgEl;
 		if (!el || typeof ResizeObserver === "undefined") return undefined;
@@ -137,10 +122,8 @@ const useZoomPan = (ask: { fullW: number; fullH: number; relayoutKey: string }):
 		return () => observer.disconnect();
 	}, [svgEl]);
 
-	// MEMOISED: `centred` depends on `fit`, and the "new drawing starts at fit"
-	// effect depends on `centred`. A fresh `fit` object every render would make
-	// that effect run on every render and reset the zoom immediately after each
-	// interaction — the +/- buttons and the wheel would look dead. (B3 fix.)
+	// MEMOISED: a fresh `fit` each render would re-fire the effect below and reset the
+	// zoom after every interaction — the +/- buttons would look dead.
 	const fit = useMemo(() => fitOf(box, fullW, fullH), [box, fullW, fullH]);
 	const clampPan = useCallback(
 		(view: View, viewW: number, viewH: number): View => clampOf({ view, viewW, viewH, fullW, fullH }),
@@ -151,8 +134,12 @@ const useZoomPan = (ask: { fullW: number; fullH: number; relayoutKey: string }):
 		[clampPan, fit, fullW, fullH],
 	);
 
-	// A re-laid-out graph is a different drawing: the view starts again at "fits".
-	useEffect(() => setZoom(centred(1)), [centred, relayoutKey]);
+	// A re-laid-out graph is a different drawing: the view opens again (see `startOf`).
+	const opening = useMemo(
+		() => startOf({ s: openScale({ box, fit, fullW, start }), fit, fullW, fullH }),
+		[box, fit, fullW, fullH, start],
+	);
+	useEffect(() => setZoom(opening), [opening, relayoutKey]);
 
 	// Zoom around a POINT (the cursor): the graph coordinate under it stays under it.
 	const zoomAt = useCallback(
@@ -181,8 +168,7 @@ const useZoomPan = (ask: { fullW: number; fullH: number; relayoutKey: string }):
 		[zoomAt, svgEl],
 	);
 
-	// A wheel over the canvas zooms; the listener is native (React's onWheel is
-	// passive in some builds, and preventDefault there would be ignored).
+	// A wheel zooms; the listener is native (React's onWheel is passive in some builds).
 	useEffect(() => {
 		const el = svgEl;
 		if (!el) return undefined;
@@ -194,10 +180,13 @@ const useZoomPan = (ask: { fullW: number; fullH: number; relayoutKey: string }):
 		return () => el.removeEventListener("wheel", onWheel);
 	}, [zoomAt, svgEl]);
 
-	const dragPan = useDragPan({ zoom, fit, svgEl, clampPan, setZoom });
+	const dragPan = useDragPan({ zoom, fit, svgEl, fullW, fullH, clampPan, setZoom });
 
-	return { zoom, fit, setSvgEl, centred, setZoom, zoomAt, zoomCentre, ...dragPan };
+	// The percentage shows the pixel scale: 1 = one graph unit is one pixel.
+	const scale = box.w ? (zoom.s * box.w) / fit.w : zoom.s;
+
+	return { zoom, fit, scale, setSvgEl, centred, setZoom, zoomAt, zoomCentre, ...dragPan };
 };
 
-export { useZoomPan, ZOOM_MIN, ZOOM_MAX, ZOOM_STEP };
+export { useZoomPan, startOf, openScale, ZOOM_MIN, ZOOM_MAX, ZOOM_STEP };
 export type { View, ZoomPan };

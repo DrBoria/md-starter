@@ -22,6 +22,7 @@ import type {
 	Mention,
 	GraphViolation,
 	Adjacency,
+	ObservedEdge,
 } from "@md-code/follow-architecture/entities/overview/graph";
 
 // What is actually broken: a finding that names both the folder the file sits
@@ -75,7 +76,14 @@ const adjacencyOf = (nodes: readonly NodeSummary[], edges: readonly AccessEdge[]
 // The entities that actually produce an arrow — the chooser on the Graph screen.
 const entityKinds = (edges: readonly AccessEdge[]): string[] => distinctFlat(edges, (e) => [e.target]);
 
-type GraphAsk = { arch: Arch; nodes: NodeSummary[]; findings: EnrichedFinding[] };
+// `observed` is what the scan saw (the engine's aggregate): the entity graph draws
+// it beside the declared rules, so a relation nobody declared is still an arrow.
+type GraphAsk = {
+	arch: Arch;
+	nodes: NodeSummary[];
+	findings: EnrichedFinding[];
+	observed?: ObservedEdge[];
+};
 
 // Every declared action, walked entity by entity into folder→folder edges.
 const collectEdges = (
@@ -101,6 +109,7 @@ const collectEdges = (
 
 const buildAccessGraph = (input: GraphAsk): AccessGraph => {
 	const { arch, nodes, findings } = input;
+	const observed = input.observed ?? [];
 	const entities = arch.entities;
 	const bySlug = new Map(nodes.map((n) => [n.slug, n]));
 	const entitiesAt = entitiesAtNode(entities, arch, nodes, bySlug);
@@ -120,7 +129,8 @@ const buildAccessGraph = (input: GraphAsk): AccessGraph => {
 		mentions,
 		byNode: adjacencyOf(nodes, merged),
 		entityNodes: entityNodes(entities, arch),
-		entityEdges: entityEdges(edges, violations, mentions),
+		entityEdges: entityEdges(edges, violations, mentions, observed),
+		observed,
 	};
 };
 

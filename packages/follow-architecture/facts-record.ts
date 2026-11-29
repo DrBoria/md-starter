@@ -38,6 +38,7 @@ import { checkEntityHomes } from "./pipeline-entities";
 import { checkUnclassified } from "./pipeline-unclassified";
 import { restoreResolution, forgetResolutions } from "./css/index";
 import { beginNotices, replayNotices } from "./report/notices";
+import { beginObserved, endObserved } from "./report/observed";
 import type { Arch, Rule, QueryFilter } from "./entities/architecture";
 import type { Candidate, FileFacts, RecordObject } from "./entities/facts";
 import type { Finding } from "./entities/findings";
@@ -215,6 +216,9 @@ const runChecks = (
 ): void => {
 	const { arch, project, repoFiles, dedupe, present, live, parts } = run;
 	const { before, nodes, after } = parts;
+	// WHAT THE SCAN SEES: the judged relations are the graph's arrows, so this
+	// file's answer is recorded while the checks run and committed when they end.
+	beginObserved(ctx.rel, ctx.repoRoot ?? "");
 	// The project-wide entity index serves two things, both lazy: the `entity`
 	// scope a filter can navigate, and the objects resolution resolves against.
 	if (namesCodeEntity(arch.rules)) defineCodeEntity(ctx.facts, () => entityScope(projectEntityIndex(arch, repoFiles)));
@@ -245,6 +249,7 @@ const runChecks = (
 	// materialised are written on the facts, so the closures (and the live source
 	// they hold) go now rather than at the end of the process.
 	forgetResolutions(withEntities);
+	endObserved(ctx.rel);
 };
 
 // Classify the candidates and fill the context the checks read: the step both

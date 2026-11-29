@@ -20,17 +20,21 @@ const touchingOf = (plans: readonly Plan[]): Map<string, number> => {
 	return touching;
 };
 
-// The height of one box: its text block, its ports, and the column minimum.
+// The height of one box: its text block, its ports, and the column minimum. A
+// consumer that lays the graph out itself (`column`) gets the box's OWN height —
+// ports packed inside it — so a side box is never a tall empty rectangle.
 const heightMaker = (
 	nodes: readonly GraphNode[],
 	plans: readonly Plan[],
 	loopsOf: (id: string) => number,
 ): ((id: string) => number) => {
 	const touching = touchingOf(plans);
+	const natural = nodes.some((n) => n.column != null);
 	const labelH = plans.length ? Math.max(...plans.map((p) => pillSize(p.edge).h)) : 12;
 	const nodeById = new Map(nodes.map((n) => [n.id, n]));
 	const textHeightOf = (id: string): number => textFlow(nodeById.get(id), loopsOf(id)).height;
 	return (id) => {
+		if (natural) return Math.max(COL.row, textHeightOf(id));
 		const n = touching.get(id) ?? 0;
 		const needed = (n + 1) * (labelH + 12) - 12;
 		return Math.max(COL.row, Math.min(needed, 420), textHeightOf(id));
@@ -49,29 +53,43 @@ const bandSpace = (
 	return { topSpace, bottomSpace };
 };
 
-// Place every box: columns centred in the band, rows stacked with the gap.
+// The row slots of a hinted drawing: row i is as tall as the tallest box in it.
+const rowSlots = (ordered: readonly (readonly [number, GraphNode[]])[], heightOf: (id: string) => number): number[] => {
+	const count = Math.max(...ordered.map(([, list]) => list.length), 0);
+	return Array.from({ length: count }, (_, i) =>
+		Math.max(COL.row, ...ordered.map(([, list]) => (list[i] ? heightOf(list[i].id) : 0))) + COL.gapY,
+	);
+};
+
+// Place every box. Without a hint, columns are centred in the band and each box is
+// as tall as its own text; WITH the hint the columns share their ROWS — every box
+// sits centred in its row, so the first box of every column is on the same line.
 export const positionsOf = (
 	columns: Map<number, GraphNode[]>,
 	heightOf: (id: string) => number,
 	gap: number,
 	topSpace: number,
+	rows = false,
 ): { positions: Map<string, Box>; band: number; top: number } => {
-	const columnHeights = new Map<number, number>();
-	for (const [r, list] of [...columns.entries()].sort((a, b) => a[0] - b[0])) {
-		const totalH = list.reduce((sum, n) => sum + heightOf(n.id), 0) + (list.length - 1) * COL.gapY;
-		columnHeights.set(r, totalH);
-	}
+	const ordered = [...columns.entries()].sort((a, b) => a[0] - b[0]);
+	const slot = rows ? rowSlots(ordered, heightOf) : null;
+	const heightOfColumn = (list: GraphNode[]): number =>
+		slot
+			? list.reduce((sum, _, i) => sum + (slot[i] ?? COL.row + COL.gapY), 0)
+			: list.reduce((sum, n) => sum + heightOf(n.id), 0) + (list.length - 1) * COL.gapY;
+	const columnHeights = new Map(ordered.map(([r, list]) => [r, heightOfColumn(list)] as const));
 	const band = Math.max(...columnHeights.values(), COL.row);
 	const top = topSpace;
 	const positions = new Map<string, Box>();
-	for (const [r, list] of [...columns.entries()].sort((a, b) => a[0] - b[0])) {
-		const startY = top + (band - (columnHeights.get(r) ?? 0)) / 2;
+	for (const [r, list] of ordered) {
+		const startY = slot ? top : top + (band - (columnHeights.get(r) ?? 0)) / 2;
 		let cursor = startY;
-		for (const n of list) {
+		list.forEach((n, i) => {
 			const h = heightOf(n.id);
-			positions.set(n.id, { x: r * (COL.width + gap), y: cursor, w: COL.width, h });
-			cursor += h + COL.gapY;
-		}
+			const slotH = slot ? (slot[i] ?? COL.row + COL.gapY) : h + COL.gapY;
+			positions.set(n.id, { x: r * (COL.width + gap), y: slot ? cursor + (slotH - COL.gapY - h) / 2 : cursor, w: COL.width, h });
+			cursor += slotH;
+		});
 	}
 	return { positions, band, top };
 };

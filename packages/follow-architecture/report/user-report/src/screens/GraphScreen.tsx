@@ -68,6 +68,23 @@ const entityNodesOf = (
 	return all.filter((n) => involved.has(n.slug));
 };
 
+// The layering of the entity's picture: who uses it on the left, it in the middle,
+// what it uses on the right. A pair that goes both ways lands on the side with
+// more arrows; self-relations decide nothing.
+const columnsOf = (entitySlug: string | null, edges: readonly AccessEdge[]): Record<string, number> => {
+	const out: Record<string, number> = {};
+	if (!entitySlug) return out;
+	const score = new Map<string, number>();
+	for (const e of edges) {
+		if (e.from === e.to) continue;
+		if (e.to === entitySlug) score.set(e.from, (score.get(e.from) ?? 0) + 1);
+		if (e.from === entitySlug) score.set(e.to, (score.get(e.to) ?? 0) - 1);
+	}
+	out[entitySlug] = 1;
+	for (const [slug, value] of score) out[slug] = value > 0 ? 0 : 2;
+	return out;
+};
+
 export const GraphScreen = ({ data, params }: ScreenProps): React.JSX.Element => {
 	const { nodes, access, entities } = data;
 	const [query, setQuery] = useState("");
@@ -82,6 +99,7 @@ export const GraphScreen = ({ data, params }: ScreenProps): React.JSX.Element =>
 		[access.entityNodes, entity, entityEdges, showAll],
 	);
 	const edges = useMemo(() => edgesOfKind(entityEdges, kind), [entityEdges, kind]);
+	const columns = useMemo(() => columnsOf(entitySlug, entityEdges), [entitySlug, entityEdges]);
 	const kinds = useMemo(() => edgeKinds(entityEdges), [entityEdges]);
 	const counts = useMemo(() => edgeKindCounts(entityEdges), [entityEdges]);
 
@@ -98,9 +116,12 @@ export const GraphScreen = ({ data, params }: ScreenProps): React.JSX.Element =>
 				</Cell>
 				<Cell>
 					<GraphPane
+						entitySlug={entitySlug}
+						entityName={entity?.name ?? null}
 						entityEdges={entityEdges}
 						edges={edges}
 						entityGraphNodes={entityGraphNodes}
+						columns={columns}
 						kinds={kinds}
 						kind={kind}
 						counts={counts}

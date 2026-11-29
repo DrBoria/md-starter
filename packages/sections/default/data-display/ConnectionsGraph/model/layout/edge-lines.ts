@@ -6,8 +6,14 @@
 
 import type { GraphEdge } from "./types";
 
+// A relation seen in N places says so on its own line: the number is part of the
+// TEXT, so the pill is measured with it and never clips it. A relation nobody saw
+// (a declared-only rule) carries no number at all — never "×0".
+const withCount = (kind: string, count: number | undefined): string =>
+	typeof count === "number" && count > 0 ? `${kind} ×${count}` : kind;
+
 export const edgeLines = (edge: GraphEdge): { kinds: string[]; via: string[] } => {
-	const kinds = (edge.kinds ?? [edge.kind]).map(String);
+	const kinds = (edge.kinds ?? [edge.kind]).map(String).map((k) => withCount(k, edge.count));
 	const via = edge.via ?? [];
 	if (!via.length) return { kinds, via: [] };
 	const out: string[] = [];

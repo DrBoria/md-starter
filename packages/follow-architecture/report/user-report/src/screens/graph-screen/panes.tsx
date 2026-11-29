@@ -1,12 +1,11 @@
 "use strict";
 
-// The entity screen's panes: the entity list (with the "may live in" homes), the
-// graph view (kind filters and the canvas), and the dashboard head. Split from
-// the screen so each pane is one named block.
+// The entity screen's panes: the list with its homes, the graph view, the head.
 
 import React from "react";
 import {
 	Badge,
+	Empty,
 	Panel,
 	PanelHead,
 	SearchBox,
@@ -109,11 +108,25 @@ const KindBar = ({
 	</Bar>
 );
 
+// The boxes the canvas draws: the arrows' ends plus the selected entity, whose box
+// is drawn even when no relation touches it.
+const drawnEntities = (entitySlug: string | null, edges: readonly AccessEdge[]): number =>
+	new Set([...(entitySlug ? [entitySlug] : []), ...edges.flatMap((e) => [e.from, e.to])]).size;
+
+// Never a bare "0 · 0" over an empty rectangle: with nothing to draw, say why.
+const nothingText = (name: string, relations: number, kind: string): string =>
+	relations
+		? `No ${kind} relation touches ${name} in this scan — clear the filter to see all ${relations}.`
+		: `No relation touches ${name} in this scan: nothing it declares is read, called or imported by another entity, and the architecture declares no rule for it either.`;
+
 // The graph pane: the counts, the show-all toggle, the filters and the canvas.
 type GraphPaneAsk = {
+	entitySlug: string | null;
+	entityName: string | null;
 	entityEdges: readonly AccessEdge[];
 	edges: AccessEdge[];
 	entityGraphNodes: EntityNode[];
+	columns: Record<string, number>;
 	kinds: string[];
 	kind: string;
 	counts: Map<string, number>;
@@ -127,9 +140,12 @@ type GraphPaneAsk = {
 
 const GraphPane = (ask: GraphPaneAsk): React.JSX.Element => {
 	const {
+		entitySlug,
+		entityName,
 		entityEdges,
 		edges,
 		entityGraphNodes,
+		columns,
 		kinds,
 		kind,
 		counts,
@@ -145,8 +161,8 @@ const GraphPane = (ask: GraphPaneAsk): React.JSX.Element => {
 			<PanelHead>
 				<Title>Graph View</Title>
 				<Badge color="#8b9bb4">
-					{plural(new Set(edges.flatMap((e) => [e.from, e.to])).size, "entity", "entities")} ·{" "}
-					{plural(edges.length, "rule")}
+					{plural(drawnEntities(entitySlug, edges), "entity", "entities")} ·{" "}
+					{plural(edges.length, "relation")}
 				</Badge>
 				<KindButton $active={showAll} $color="#6b7788" onClick={onShowAll} style={{ marginLeft: "auto" }}>
 					{showAll ? "Only connected" : "Show all entities"}
@@ -161,18 +177,23 @@ const GraphPane = (ask: GraphPaneAsk): React.JSX.Element => {
 					focus,
 					onFocus,
 					showAll,
-					height: 280,
+					height: 420,
 					growOnWide: true,
+					compact: true,
+					columns,
+					keep: entitySlug ? [entitySlug] : [],
 				}}
 			/>
+			{edges.length === 0 ? (
+				<Empty>{nothingText(entityName ?? "this entity", entityEdges.length, kind)}</Empty>
+			) : null}
 			<Subtle style={{ display: "block", marginTop: 8 }}>
 				{
-					"an arrow points from the code that is imported or used INTO the code that imports or uses it: “left ──import──▶ right” = right imports left — hover for the exact sentence"
+					"an arrow points from the code that does the thing to the code it does it to: “left ──import──▶ right” = left imports right. The number is how many places the scan saw doing it (a red arrow counts the refusals); a faint dashed arrow is declared by the config but never seen in this scan — hover for the exact sentence and its file:line"
 				}
 			</Subtle>
 		</Panel>
 	);
 };
-
 export { EntityListPane, HomesPane, GraphPane };
 export type { GraphPaneAsk };

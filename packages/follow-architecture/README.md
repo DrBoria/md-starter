@@ -1160,17 +1160,48 @@ sidecar assets) that renders the architecture as a browsable model:
 | --- | --- |
 | **Overview** (`SummaryScreen`) | counts, findings by category, orphan files, the most important violations |
 | **Architecture tree** (`TreeScreen`) | every declared node, the entities that may live in it, the arrows that touch it, and its findings |
-| **Graph & code entities** (`GraphScreen`) | the entities list and the selected entity's card (how it is inferred, a real example, what may be done with it); the canvas draws that entity's boundary as **folders** |
+| **Graph & code entities** (`GraphScreen`) | the entities list and the selected entity's card (how it is inferred, a real example, what may be done with it); the canvas draws **one box per code entity** and the relations the scan actually saw between entities |
 | **Rules** (`RulesScreen`) | each rule rewritten as plain conditions (`lines > 200`, `rule ≠ action`), with `where` / `ignore` named by kind |
 | **Findings** (`FindingsScreen`) | every violation with its message, the boundary it crossed, why it matters, and the fix |
 
-The graph is **folder → folder**, never entity → entity: the boxes are the declared
-nodes. Every action reads the same way — **`a ──kind──▶ b`** means *code in `a` is
-`<kind>`ed inside `b`*, the arrow following the dependency from the code that is used
-into the code that uses it. Selecting an entity draws every arrow it takes part in,
-from either side. Every action between the same two folders keeps its own arrow,
-`import` and `call` are different facts, and an action a folder may do to itself is a
-badge on the folder.
+### The graph screen
+
+The canvas is **entity → entity**: one box per code entity (`data record`, `handler`,
+`atom`, `theme`, `barrel`, …), with the paths it may be met at listed inside. The
+selected entity's box is **always drawn**, even when no relation touches it, and then
+the screen says so in words — “No relation touches `data record` in this scan: nothing
+it declares is read, called or imported by another entity, and the architecture
+declares no rule for it either.” There is never an unexplained empty canvas.
+
+The arrows are the relations the scan **judged**, not only the rules the config
+declares: `import`, `export`, `declare`, `call`, `mutate`, `assign`, `read`,
+`typeImport`, aggregated **per entity pair** — one arrow per kind, from, to. An arrow
+points from the code that **does** the thing to the code it does it to —
+`molecule ──import──▶ atom` means *the molecule's code imports the atom's code* —
+and hovering it prints the sentence and the `file:line` the scan read it from.
+
+How to read one arrow:
+
+| on the arrow | what it means |
+| --- | --- |
+| the kind and **`×N`** | `N` places in the scan do exactly this — the number is the count, not a guess |
+| red, dashed, `✕` and `×N` red | the architecture **refuses** these `N` places — the same arrows the Findings screen reports |
+| faint dashed | the config **declares** the relation but this scan never saw it — a rule without code behind it |
+| hover | the exact sentence of the first place, with its `file:line` (`imports \`src/x.ts\`` — `src/reader.ts:2`) |
+| click a box | opens that entity (`#graph?entity=<slug>`) |
+
+The badge over the canvas counts what is drawn (`N entities · M relations`), the kind
+chips filter the arrows without losing the entity you selected (an empty filter says
+which filter is empty and how many relations it hides), and **Show all entities** draws
+every box. When nothing at all is left to draw, the chip row hides itself.
+
+The data behind it is `access.observed`: one entry per kind + from + to with `count`
+(places seen), `broken` (how many of them were refused) and `sample` (`{ file, line,
+sentence }` of the first place). The engine fills it while it judges the relations —
+`report/observed.ts` per file, republished idempotently — and the report merges it with
+the declared arrows (`declared: true`, no `count` when never seen) in
+`report/user-report/data/graph-entities.ts`, so the page can tell “declared but not
+observed” from “observed and broken” from “observed and allowed”.
 
 Nothing in the report is hardcoded per project: titles come from the configured
 messages, conditions from the configured filters, examples from real paths. Findings

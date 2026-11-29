@@ -85,7 +85,8 @@ const routeAll = (scene: {
 	const gap = stripGap(plans);
 	const { topSpace, bottomSpace } = bandSpace(plans, above, below);
 	const heightOf = heightMaker(nodes, plans, loopsOf);
-	const { positions, band, top } = positionsOf(columns, heightOf, gap, topSpace);
+	const hinted = nodes.some((n) => n.column != null);
+	const { positions, band, top } = positionsOf(columns, heightOf, gap, topSpace, hinted);
 	const ports = portsOf(plans, positions);
 	const laneAt = lanesOf(plans, positions, gap);
 	const links = linksOf(plans, { positions, ports, laneAt, bottomLaneY: top + band + PAD });

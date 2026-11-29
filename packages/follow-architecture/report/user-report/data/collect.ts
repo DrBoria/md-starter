@@ -10,6 +10,7 @@ import { buildEntities } from "./entities";
 import { buildRules } from "./rules";
 import { enrichFindings } from "./findings";
 import { buildFileTree } from "./file-tree";
+import { observedFor } from "@md-code/follow-architecture/report/observed";
 import { buildAccessGraph } from "./graph";
 import { countBy } from "@md-code/follow-architecture/utils/count";
 import type { OverviewInput } from "@md-code/follow-architecture/entities/overview/input";
@@ -23,7 +24,9 @@ const collectOverviewData = (input: OverviewInput): OverviewData => {
 	const rules = buildRules(arch, findings);
 	// Folder→folder arrows, derived from the entity actions. This is what the
 	// Graph screen draws and what the tree highlights.
-	const access = buildAccessGraph({ arch, nodes, findings: enriched });
+	// …and what the scan itself saw, aggregated by the engine: the observed pairs
+	// are the arrows' numbers, the declared ones stay muted beside them.
+	const access = buildAccessGraph({ arch, nodes, findings: enriched, observed: observedFor(repoRoot) });
 
 	return {
 		meta: {

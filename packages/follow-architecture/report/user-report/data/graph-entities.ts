@@ -16,6 +16,7 @@ import type {
 	EntityNode,
 	GraphViolation,
 	Mention,
+	ObservedEdge,
 } from "@md-code/follow-architecture/entities/overview/graph";
 
 // One entity box: titled by the entity's NAME always; the places are listed inside
@@ -101,6 +102,56 @@ const mentionEdges = (mentions: Record<string, Mention[]>, violations: readonly 
 	return out;
 };
 
+// One OBSERVED relation as the entity graph's arrow: the pair the scan saw, how
+// many places do it, and the first place as the example. No `declared`: the code
+// itself is the source of this arrow.
+const observedEdge = (o: ObservedEdge): AccessEdge => ({
+	kind: o.kind,
+	kinds: [o.kind],
+	scope: [],
+	from: o.from,
+	to: o.to,
+	fromPath: o.from,
+	toPath: o.to,
+	actor: o.from,
+	actorEntity: o.from,
+	subject: o.to,
+	same: false,
+	via: `entity ${o.from}`,
+	target: o.to,
+	count: o.count,
+	sample: o.sample,
+	...(o.broken ? { broken: true, brokenCount: o.broken } : {}),
+});
+
+const pairKey = (kind: string, from: string, to: string): string => `${kind}|${from}|${to}`;
+
+// Declared and observed, ONE arrow per (kind, fromEntity, toEntity): a pair the
+// code really performs keeps the config's arrow and gains its number and example;
+// a pair only the config names stays `declared` — the canvas draws it muted. An
+// observed pair the config never mentions is an arrow of its own, or the graph
+// would say the architecture has no relations where the code has many.
+const withObserved = (declared: readonly AccessEdge[], observed: readonly ObservedEdge[]): AccessEdge[] => {
+	const out: AccessEdge[] = declared.map((e) => ({ ...e, declared: true }));
+	const byPair = new Map(out.map((e) => [pairKey(e.kind, e.from, e.to), e] as const));
+	for (const o of observed) {
+		const at = byPair.get(pairKey(o.kind, o.from, o.to));
+		if (at) {
+			at.count = o.count;
+			at.sample = o.sample;
+			if (o.broken) {
+				at.broken = true;
+				at.brokenCount = o.broken;
+			}
+			continue;
+		}
+		const edge = observedEdge(o);
+		byPair.set(pairKey(o.kind, o.from, o.to), edge);
+		out.push(edge);
+	}
+	return out;
+};
+
 // The entity graph is the folder graph seen entity-to-entity: project EACH folder
 // edge onto its acting entity(s) and the entity the rule belongs to. Deduped per
 // (kind, fromEntity, toEntity), because several folders of one entity are one rule.
@@ -108,6 +159,7 @@ const entityEdges = (
 	edges: readonly AccessEdge[],
 	violations: readonly GraphViolation[],
 	mentions: Record<string, Mention[]>,
+	observed: readonly ObservedEdge[] = [],
 ): AccessEdge[] => {
 	const out: AccessEdge[] = [];
 	const seen = new Set<string>();
@@ -122,7 +174,7 @@ const entityEdges = (
 		}
 	}
 	out.push(...mentionEdges(mentions, violations));
-	return out;
+	return withObserved(out, observed);
 };
 
-export { entityNodes, entityEdges };
+export { entityNodes, entityEdges, withObserved };

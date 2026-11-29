@@ -20,6 +20,13 @@ export interface GraphNode {
 	count?: number;
 	/** Extra sublines listed under the title — the box's own list (optional). */
 	lines?: string[];
+	/**
+	 * A consumer's LAYER hint: the box goes in this column (0 = first). Edges
+	 * between neighbouring columns run in the empty strip between them, so an
+	 * explicit layering needs no lanes and the canvas is as tall as the rows.
+	 * Without it the columns come from the edges alone.
+	 */
+	column?: number;
 	/** Draw the border dashed (an "empty"/placeholder box). */
 	dashed?: boolean;
 	/** Declared parents: used only to place isolated boxes (no edge touches them). */
@@ -62,6 +69,12 @@ export interface GraphEdge {
 	kinds?: string[];
 	/** Alternative reach mechanisms listed in the arrow's pill (optional). */
 	via?: string[];
+	/** How many places perform the relation — drawn as `kind ×N` (optional). */
+	count?: number;
+	/** Declared but never observed: the wire is dashed and dimmed (optional). */
+	muted?: boolean;
+	/** An extra sentence the consumer's own hover line (`renderEdgeDetail`) reads. */
+	detail?: string;
 }
 
 /**

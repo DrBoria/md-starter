@@ -96,6 +96,8 @@ export const columnsOf = (
 	edges: readonly GraphEdge[],
 ): { columns: Map<number, GraphNode[]>; rank: Map<string, number> } => {
 	const rank = ranksFromEdges(nodes, edges);
+	// A consumer that knows the layering wins: its hint replaces the derived rank.
+	for (const n of nodes) if (n.column != null) rank.set(n.id, Math.max(0, Math.round(n.column)));
 	const columns = new Map<number, GraphNode[]>();
 	for (const n of nodes) {
 		const r = rank.get(n.id) ?? 0;

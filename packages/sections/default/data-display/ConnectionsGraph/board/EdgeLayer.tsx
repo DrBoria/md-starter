@@ -38,11 +38,19 @@ const overBoxOf = (
 };
 
 // The wire's stroke: a broken arrow is thick and fully opaque, a hovered one
-// thick, a plain one thin and translucent.
-const strokeOf = (broken: boolean, isActive: boolean): { width: number; opacity: number } => {
+// thick, a plain one thin and translucent, a DECLARED-but-never-observed one a
+// faint dashed hint (the code does not do it, the config asks for it).
+const strokeOf = (broken: boolean, isActive: boolean, muted: boolean): { width: number; opacity: number } => {
 	if (broken) return { width: 3.2, opacity: 1 };
 	if (isActive) return { width: 3, opacity: 1 };
+	if (muted) return { width: 1.4, opacity: 0.45 };
 	return { width: 1.7, opacity: 0.7 };
+};
+
+// The dash of the wire: the finding's long dash, the muted hint's short one.
+const dashOf = (broken: boolean, muted: boolean): string | undefined => {
+	if (broken) return "7 5";
+	return muted ? "3 3" : undefined;
 };
 
 type EdgeProps = {
@@ -71,8 +79,9 @@ const Edge = ({
 }: EdgeProps): ReactElement => {
 	const { edge, path, lx, ly } = link;
 	const broken = edge.broken === true;
+	const muted = edge.muted === true;
 	const color = broken ? brokenColor : colorOf(edge.kind);
-	const stroke = strokeOf(broken, active === edge);
+	const stroke = strokeOf(broken, active === edge, muted);
 	const lines = linesOf(edge, broken, color, viaColor);
 	const pill = Math.max(...lines.map((l) => l.text.length * 5.4 + 10));
 	const overBox = lx != null && overBoxOf({ lx, ly: ly ?? 0, pill, lineCount: lines.length }, boxes);
@@ -84,7 +93,7 @@ const Edge = ({
 				stroke={color}
 				strokeWidth={stroke.width}
 				strokeOpacity={stroke.opacity}
-				strokeDasharray={broken ? "7 5" : undefined}
+				strokeDasharray={dashOf(broken, muted)}
 				markerEnd={`url(#cg-arrow-${broken ? "broken" : edge.kind})`}
 			/>
 			{lx != null && !overBox ? (

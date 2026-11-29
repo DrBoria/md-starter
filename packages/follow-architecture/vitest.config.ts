@@ -28,6 +28,16 @@ const selfReference = {
 
 export default defineConfig({
 	plugins: [selfReference],
+	// One React, one styled-components: the workspace packages resolve their own
+	// copies (bound to a different React), and a screen rendered from two copies
+	// throws "invalid hook call" before it draws a single box.
+	resolve: {
+		alias: {
+			react: path.resolve(here, "node_modules/react"),
+			"react-dom": path.resolve(here, "node_modules/react-dom"),
+			"styled-components": path.resolve(here, "node_modules/styled-components"),
+		},
+	},
 	test: {
 		include: ["tests/**/*.test.ts"],
 		testTimeout: 30000,

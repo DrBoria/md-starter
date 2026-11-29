@@ -11,6 +11,7 @@ import { RELATION, type Edge, type Facts } from "@md-code/follow-architecture/en
 import { worstWhenAllRefuse } from "@md-code/follow-architecture/utils/verdicts";
 import { permissionOf } from "@md-code/follow-architecture/utils/permission";
 import { allowedPlaces, type AllowedPlace } from "./entities";
+import { recordJudged } from "@md-code/follow-architecture/report/observed";
 import type { Arch, ActionDef } from "@md-code/follow-architecture/entities/architecture";
 import type { FileContext } from "@md-code/follow-architecture/entities/context";
 import type { Caps } from "@md-code/follow-architecture/entities/location/where";
@@ -167,12 +168,15 @@ const groupOf = (edge: Edge, pair: Pair, jctx: JudgeCtx, all: AllowedPlace[]): R
 	};
 };
 
+// What the scan SAW is recorded before the judgment drops the allowed edges below:
+// the graph draws them, and this is the only place both halves are still together.
 // Judge one edge: every target entity's verdict, ranked; when ALL refuse, the
 // best-explaining one names the group.
 const judgeEdge = (edge: Edge, jctx: JudgeCtx): EdgeJudgment | null => {
 	const sourceEntities = sourceEntitiesOf(edge, jctx.fileEntities);
 	const selfStatement = edge.path === jctx.ctx.rel;
 	const pairs = targetEntitiesOf(edge, jctx, selfStatement).map((slug) => pairOf(slug, edge, sourceEntities, jctx));
+	recordJudged({ kind: jctx.kind, file: jctx.ctx.rel, line: edge.line ?? 1, sentence: edge.what }, sourceEntities, pairs);
 	const worst = worstWhenAllRefuse(pairs, rankPairs);
 	if (!worst) return null;
 	const places = allowedPlaces(worst.action.where, jctx.arch, worst.caps);

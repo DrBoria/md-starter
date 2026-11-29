@@ -157,7 +157,14 @@ const LocalGraphSection = (ask: LocalGraphAsk): React.JSX.Element => {
 						))}
 					</FilterBar>
 					<GraphView
-						scene={{ nodes: localNodes, edges: shownEdges, kindColors: colors, focus: node.slug, height: 220 }}
+						scene={{
+							nodes: localNodes,
+							edges: shownEdges,
+							kindColors: colors,
+							focus: node.slug,
+							height: 220,
+							start: "fit",
+						}}
 					/>
 				</>
 			) : (

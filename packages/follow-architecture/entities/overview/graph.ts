@@ -32,6 +32,29 @@ type AccessEdge = {
 	broken?: boolean;
 	brokenCount?: number;
 	option?: boolean;
+	// How many places of the scan do this — set on an OBSERVED arrow only.
+	count?: number;
+	// The first place observed: the fact's own sentence and where it is.
+	sample?: ObservedPlace;
+	// The config DECLARES this relation: a declared arrow without `count` was
+	// never seen, and the canvas draws it muted.
+	declared?: boolean;
+};
+
+// One place a relation was seen: the file, the line, and the sentence the fact
+// itself carries (`reads \`user\` of \`./data\``).
+type ObservedPlace = { file: string; line: number; sentence: string };
+
+// One pair of entities a scan OBSERVED doing one thing, aggregated over the
+// repository: how many places do it, how many of them the architecture refuses,
+// and the first place as the example. One entry per (kind, from, to).
+type ObservedEdge = {
+	kind: string;
+	from: string;
+	to: string;
+	count: number;
+	broken: number;
+	sample: ObservedPlace;
 };
 
 // A rule that names no folder (a glob or a filter): the edge exists but cannot
@@ -76,6 +99,17 @@ type AccessGraph = {
 	byNode: Record<string, Adjacency>;
 	entityNodes: EntityNode[];
 	entityEdges: AccessEdge[];
+	observed: ObservedEdge[];
 };
 
-export type { AccessEdge, Unplaceable, Mention, GraphViolation, EntityNode, Adjacency, AccessGraph };
+export type {
+	AccessEdge,
+	ObservedEdge,
+	ObservedPlace,
+	Unplaceable,
+	Mention,
+	GraphViolation,
+	EntityNode,
+	Adjacency,
+	AccessGraph,
+};

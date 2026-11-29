@@ -68,6 +68,12 @@ export type GraphScene = {
 	growOnWide?: boolean;
 	marks?: Record<string, Mark>;
 	keep?: string[];
+	/** Draw the boxes as name + count only: an entity box lists its homes in the side pane. */
+	compact?: boolean;
+	/** A layer per id: the box goes in this column (left = 0) instead of a derived rank. */
+	columns?: Record<string, number>;
+	/** `natural` = readable opening, `fit` = the whole drawing on screen. */
+	start?: "natural" | "fit";
 };
 
 // A field only some of the box shapes carry.
@@ -84,9 +90,9 @@ const titleOf = (node: BoxNode): string => {
 };
 
 // One box of the report's graph, as the generic section's node.
-const toGraphNode = (node: BoxNode, mark: Mark | null): GraphNode => {
+const toGraphNode = (node: BoxNode, mark: Mark | null, compact = false, column?: number): GraphNode => {
 	const label = titleOf(node);
-	const places = [...placesOf(node)].filter((place) => place !== label);
+	const places = compact ? [] : [...placesOf(node)].filter((place) => place !== label);
 	const action = actionOf(node);
 	return {
 		id: node.slug,
@@ -98,11 +104,25 @@ const toGraphNode = (node: BoxNode, mark: Mark | null): GraphNode => {
 		dashed: !node.fileCount,
 		parents: node.parents ? [...node.parents] : undefined,
 		tone: mark ? VERDICT[mark] : undefined,
+		column,
 	};
 };
 
-// One arrow, as the generic section's edge. The paths become the hover line's
-// endpoint labels; the scope is the "reach without an import" pill.
+// What only an OBSERVED arrow carries: how many places do it, and the first place
+// as the exact sentence + `file:line`. A finding's own arrow carries neither.
+const countOf = (edge: ArrowEdge): number | undefined => ("count" in edge ? edge.count : undefined);
+const declaredOnly = (edge: ArrowEdge): boolean => "declared" in edge && edge.declared === true && countOf(edge) == null;
+const sampleOf = (edge: ArrowEdge): string | undefined =>
+	"sample" in edge && edge.sample ? `${edge.sample.sentence} — ${edge.sample.file}:${edge.sample.line}` : undefined;
+// The number ON the arrow: a red arrow counts what was REFUSED, an observed one
+// counts the places that do it at all.
+const numberOn = (edge: ArrowEdge): number | undefined => {
+	const refused = "brokenCount" in edge ? edge.brokenCount : undefined;
+	return (edge.broken && refused ? refused : countOf(edge)) || undefined;
+};
+
+// One arrow: the paths become the hover line's labels, the scope is the "reach
+// without an import" pill, the count is the places the scan saw doing it.
 const toGraphEdge = (edge: ArrowEdge): GraphEdge => ({
 	from: edge.from,
 	to: edge.to,
@@ -113,6 +133,9 @@ const toGraphEdge = (edge: ArrowEdge): GraphEdge => ({
 	same: edge.same,
 	fromLabel: edge.fromPath,
 	toLabel: edge.toPath,
+	count: numberOn(edge),
+	muted: declaredOnly(edge),
+	detail: sampleOf(edge),
 });
 
 // The drawing under the report's own status map: one `content`-only pair per
@@ -163,11 +186,16 @@ const PlacesList = ({ node, onClose }: { node: DrawnNode; onClose: () => void })
 	);
 };
 
-// The hovered arrow's sentence: who may do what to whom and how it is reached
-// without an import. The section prints the kinds and the endpoints after this.
+// The hovered arrow's sentence: who does what to whom, HOW MANY places do it, and
+// the first place as the exact fact sentence + `file:line` — a number on an arrow
+// the reader cannot check is a number the reader cannot trust.
 const sentenceOf = (edge: GraphEdge): React.JSX.Element => (
 	<span style={{ color: "#c3ccd9", marginRight: 8 }}>
 		{edge.fromLabel} <span style={{ color: "#6b7788" }}>may {edge.kind}</span> {edge.toLabel}
+		{edge.count != null ? <span style={{ color: "#6b7788" }}> · seen in {edge.count}</span> : null}
+		{edge.muted ? <span style={{ color: "#6b7788" }}> · declared, never observed</span> : null}
+		{edge.broken && edge.count != null ? <span style={{ color: "#6b7788" }}> · refused</span> : null}
+		{edge.detail ? <span style={{ color: "#56c8a8" }}> · {edge.detail}</span> : null}
 		{edge.via?.length ? (
 			<span style={{ color: "#56c8a8" }}> · without an import, via {edge.via.join(" · ")}</span>
 		) : null}
@@ -187,9 +215,14 @@ const GraphView = React.memo(function GraphView({ scene }: { scene: GraphScene }
 		growOnWide = false,
 		marks = {},
 		keep = [],
+		compact = false,
+		columns,
 	} = scene;
 	const zone = useMemo(() => zoneOf(kindColors), [kindColors]);
-	const graphNodes = useMemo(() => nodes.map((node) => toGraphNode(node, marks[node.slug] ?? null)), [nodes, marks]);
+	const graphNodes = useMemo(
+		() => nodes.map((node) => toGraphNode(node, marks[node.slug] ?? null, compact, columns?.[node.slug])),
+		[nodes, marks, compact, columns],
+	);
 	const graphEdges = useMemo(() => edges.map(toGraphEdge), [edges]);
 	const edgeKinds = useMemo<EdgeKind[]>(
 		() => Object.keys(kindColors ?? {}).map((key) => ({ key, tone: key })),
@@ -208,6 +241,7 @@ const GraphView = React.memo(function GraphView({ scene }: { scene: GraphScene }
 				showAll={showAll}
 				growOnWide={growOnWide}
 				keep={keep}
+				start={scene.start ?? "natural"}
 				renderNodeExtra={(node: DrawnNode, box: Box) =>
 					marks[node.id] ? (
 						<text

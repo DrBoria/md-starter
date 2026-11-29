@@ -55,6 +55,8 @@ export interface ConnectionsGraphProps {
 	growOnWide?: boolean;
 	/** Node ids to keep visible even without an edge. */
 	keep?: string[];
+	/** The opening scale: `natural` = readable (100%, or the whole width if that is at least half size), `fit` = the whole drawing. */
+	start?: "natural" | "fit";
 	/** Injected inside a box group — a consumer's verdict glyph / extra marks (SVG). Receives the placed box too, so a glyph can anchor to a corner. */
 	renderNodeExtra?: (node: GraphNode, box: Box) => ReactNode;
 	/** Injected into the hover line — a consumer's richer edge detail (HTML). */
@@ -79,6 +81,7 @@ export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => 
 		showAll = false,
 		growOnWide = false,
 		keep = [],
+		start = "natural",
 		renderNodeExtra,
 		renderEdgeDetail,
 		renderPlaces,
@@ -116,7 +119,7 @@ export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => 
 
 	const fullW = width + PAD.x * 2;
 	const fullH = Math.max(graphH, height) + PAD.y * 2;
-	const zp = useZoomPan({ fullW, fullH, relayoutKey: `${drawNodes.length}:${width}:${graphH}:${full}` });
+	const zp = useZoomPan({ fullW, fullH, start, relayoutKey: `${drawNodes.length}:${width}:${graphH}:${full}` });
 
 	// Esc leaves the preview: the one key a full-window layer must answer.
 	useEffect(() => {
@@ -170,7 +173,7 @@ export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => 
 				onClick={() => zp.setZoom(zp.centred(1))}
 				disabled={zp.zoom.s === 1}
 			>
-				{Math.round(zp.zoom.s * 100)}%
+				{Math.round(zp.scale * 100)}%
 			</Pct>
 			<ZoomBtn type="button" title="Zoom in" onClick={() => zp.zoomCentre(ZOOM_STEP)} disabled={zp.zoom.s >= ZOOM_MAX}>
 				+
