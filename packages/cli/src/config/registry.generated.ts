@@ -41,10 +41,28 @@ export const GENERATED_COMPONENTS: ComponentDef[] = [
         "group": "atoms"
     },
     {
+        "id": "atoms-Caption",
+        "label": "Caption",
+        "files": [
+            "components/atoms/Caption"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
         "id": "atoms-CentralModal",
         "label": "CentralModal",
         "files": [
             "components/atoms/CentralModal"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Chip",
+        "label": "Chip",
+        "files": [
+            "components/atoms/Chip"
         ],
         "dependencies": [],
         "group": "atoms"
@@ -90,6 +108,15 @@ export const GENERATED_COMPONENTS: ComponentDef[] = [
         "label": "DivInput",
         "files": [
             "components/atoms/DivInput"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Empty",
+        "label": "Empty",
+        "files": [
+            "components/atoms/Empty"
         ],
         "dependencies": [],
         "group": "atoms"
@@ -176,6 +203,15 @@ export const GENERATED_COMPONENTS: ComponentDef[] = [
         "group": "atoms"
     },
     {
+        "id": "atoms-MonoText",
+        "label": "MonoText",
+        "files": [
+            "components/atoms/MonoText"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
         "id": "atoms-Pagination",
         "label": "Pagination",
         "files": [
@@ -203,6 +239,15 @@ export const GENERATED_COMPONENTS: ComponentDef[] = [
         "group": "atoms"
     },
     {
+        "id": "atoms-Row",
+        "label": "Row",
+        "files": [
+            "components/atoms/Row"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
         "id": "atoms-Separator",
         "label": "Separator",
         "files": [
@@ -212,10 +257,55 @@ export const GENERATED_COMPONENTS: ComponentDef[] = [
         "group": "atoms"
     },
     {
+        "id": "atoms-Stack",
+        "label": "Stack",
+        "files": [
+            "components/atoms/Stack"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Stat",
+        "label": "Stat",
+        "files": [
+            "components/atoms/Stat"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-StatusText",
+        "label": "StatusText",
+        "files": [
+            "components/atoms/StatusText"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
         "id": "atoms-Submit",
         "label": "Submit",
         "files": [
             "components/atoms/Submit"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-SubtleText",
+        "label": "SubtleText",
+        "files": [
+            "components/atoms/SubtleText"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-Surface",
+        "label": "Surface",
+        "files": [
+            "components/atoms/Surface"
         ],
         "dependencies": [],
         "group": "atoms"
@@ -252,6 +342,15 @@ export const GENERATED_COMPONENTS: ComponentDef[] = [
         "label": "TextCheckbox",
         "files": [
             "components/atoms/TextCheckbox"
+        ],
+        "dependencies": [],
+        "group": "atoms"
+    },
+    {
+        "id": "atoms-TextLink",
+        "label": "TextLink",
+        "files": [
+            "components/atoms/TextLink"
         ],
         "dependencies": [],
         "group": "atoms"
@@ -347,6 +446,24 @@ export const GENERATED_COMPONENTS: ComponentDef[] = [
         "group": "molecules"
     },
     {
+        "id": "molecules-DiffLegend",
+        "label": "DiffLegend",
+        "files": [
+            "components/molecules/DiffLegend"
+        ],
+        "dependencies": [],
+        "group": "molecules"
+    },
+    {
+        "id": "molecules-FilterBar",
+        "label": "FilterBar",
+        "files": [
+            "components/molecules/FilterBar"
+        ],
+        "dependencies": [],
+        "group": "molecules"
+    },
+    {
         "id": "molecules-HtmlEditor",
         "label": "Rich Text Editor",
         "files": [
@@ -356,6 +473,42 @@ export const GENERATED_COMPONENTS: ComponentDef[] = [
             "@tiptap/react",
             "@tiptap/starter-kit"
         ],
+        "group": "molecules"
+    },
+    {
+        "id": "molecules-NavTabs",
+        "label": "NavTabs",
+        "files": [
+            "components/molecules/NavTabs"
+        ],
+        "dependencies": [],
+        "group": "molecules"
+    },
+    {
+        "id": "molecules-PageHeader",
+        "label": "PageHeader",
+        "files": [
+            "components/molecules/PageHeader"
+        ],
+        "dependencies": [],
+        "group": "molecules"
+    },
+    {
+        "id": "molecules-ScorePanel",
+        "label": "ScorePanel",
+        "files": [
+            "components/molecules/ScorePanel"
+        ],
+        "dependencies": [],
+        "group": "molecules"
+    },
+    {
+        "id": "molecules-ScorePills",
+        "label": "ScorePills",
+        "files": [
+            "components/molecules/ScorePills"
+        ],
+        "dependencies": [],
         "group": "molecules"
     },
     {
@@ -372,6 +525,24 @@ export const GENERATED_COMPONENTS: ComponentDef[] = [
         "label": "Select",
         "files": [
             "components/molecules/Select"
+        ],
+        "dependencies": [],
+        "group": "molecules"
+    },
+    {
+        "id": "molecules-SliderField",
+        "label": "SliderField",
+        "files": [
+            "components/molecules/SliderField"
+        ],
+        "dependencies": [],
+        "group": "molecules"
+    },
+    {
+        "id": "molecules-StatGrid",
+        "label": "StatGrid",
+        "files": [
+            "components/molecules/StatGrid"
         ],
         "dependencies": [],
         "group": "molecules"
@@ -451,6 +622,15 @@ export const GENERATED_COMPONENTS: ComponentDef[] = [
 ];
 
 export const GENERATED_SECTIONS: ComponentDef[] = [
+    {
+        "id": "default-report",
+        "label": "report",
+        "files": [
+            "sections/default/report"
+        ],
+        "dependencies": [],
+        "group": "default"
+    },
     {
         "id": "default-data-display-CodeDiff",
         "label": "CodeDiff",
