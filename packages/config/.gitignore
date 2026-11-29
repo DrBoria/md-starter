@@ -1,0 +1,21 @@
+# Dependencies
+node_modules
+
+# Build output
+dist
+.turbo
+
+# Testing
+coverage
+
+# Local artifacts
+.artifacts
+
+# Logs
+*.log
+
+# Package tarballs
+*.tgz
+
+# Lockfile
+pnpm-lock.yaml

@@ -8,11 +8,16 @@ const path = require("node:path");
 
 // The architecture contract's scope, from the one place that states it: the CLI,
 // the ESLint rule and this config must ignore the same files, or a lint run pays
-// for files a scan run skips. Paths are relative to the repo root, which is two
-// levels above this file — also correct when this file is installed as
-// `node_modules/@md/eslint/base.js`, where those two levels are the consumer's
-// project root.
-const { IGNORE_PATHS: SCAN_SCOPE_PATHS } = require("@md-code/follow-architecture/ignore.js");
+// for files a scan run skips. `@md-code/follow-architecture` is an OPTIONAL peer
+// (see `README.md`): without it there is no contract to honour, so the extra
+// ignores are simply absent — everything else in this config still loads.
+const SCAN_SCOPE_PATHS = (() => {
+	try {
+		return require("@md-code/follow-architecture/ignore.js").IGNORE_PATHS ?? [];
+	} catch {
+		return [];
+	}
+})();
 
 // In CommonJS, __dirname is already available, so no need to import fileURLToPath or define __filename
 const compat = new FlatCompat({
@@ -25,8 +30,10 @@ module.exports = [
 	{
 		// The patterns below are repo-root-relative, so the global ignore resolves
 		// them from the root, not from the package whose config required this file
-		// (`eslint .` runs with the package as cwd).
-		basePath: path.resolve(__dirname, "..", ".."),
+		// (`eslint .` runs with the package as cwd). Three levels above this file is
+		// the project root: correct here and as
+		// `node_modules/@md-code/config/eslint/base.js` in a consumer.
+		basePath: path.resolve(__dirname, "..", "..", ".."),
 		// Ignored files and directories
 		ignores: [
 			"**/hubspot/**/*.js",

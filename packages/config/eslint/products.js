@@ -8,18 +8,18 @@
 // catalogues once per process too, but the catalogue itself is the shared file
 // index, so a warm index makes the per-package cost a stat walk.
 //
-// Required BY PATH from a package config (`require("../eslint/products.js")`),
-// never by the `@md/eslint` package name: the packages must not gain a
-// dependency edge back to this package (see `packages/sections/eslint.config.cjs`).
+// Imported through the package entry point (`const { products } =
+// require("@md-code/config/eslint")`), so a package config gets it from its
+// devDependency, with no dependency edge inside a workspace.
 //
 // NO `root` IS PASSED. Each rule anchors the repository root on the file it is
 // linting (`options.root || findRepoRoot(dirname(filename)) || findRepoRoot(cwd)`),
 // which is the only value that is right in both worlds: the editor starts the
 // eslint server in a package directory, the CLI may run anywhere, and the same
-// `products.js` is also consumed from `node_modules/@md/eslint/`. Deriving the
+// `products.js` is consumed from `node_modules/@md-code/config/eslint/`. Deriving the
 // root from THIS file worked only inside our monorepo: installed as
-// `node_modules/@md/eslint/products.js` two levels up is the consumer's project
-// root, not ours.
+// `node_modules/@md-code/config/eslint/products.js` three levels up is the consumer's
+// project root, not ours.
 "use strict";
 
 // The editor runs with the rules ON: a package config that spreads this file is
@@ -41,15 +41,32 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const tsParser = require("@typescript-eslint/parser");
-const utilsUniqueness = require("@md-code/utils-uniqueness");
-const entitiesUniqueness = require("@md-code/entities-uniqueness");
-const componentUniqueness = require("@md-code/component-uniqueness");
 
-// `packages/eslint/products.js` → two levels up is this repo's root. Used only to
+// The three uniqueness tools are OPTIONAL peers (see `README.md`): this package is
+// the config those tools are linted WITH, so it loads without them. With any of
+// them missing there is nothing to wire, so `products` is an empty array and
+// `configure()` returns one — a consumer that does not use these rules never has
+// to install the tools.
+const loadTools = () => {
+	try {
+		return {
+			utilsUniqueness: require("@md-code/utils-uniqueness"),
+			entitiesUniqueness: require("@md-code/entities-uniqueness"),
+			componentUniqueness: require("@md-code/component-uniqueness"),
+		};
+	} catch {
+		return null;
+	}
+};
+
+const TOOLS = loadTools();
+
+// `node_modules/@md-code/config/eslint/products.js` → three levels up is the consumer's
+// project root. Used only to
 // RECOGNISE the monorepo: `packages/utils` next to it exists here and nowhere
 // else, so it tells "our workspace" apart from "installed into somebody's
 // node_modules" without guessing from cwd.
-const PACKAGE_ROOT = path.resolve(__dirname, "..", "..");
+const PACKAGE_ROOT = path.resolve(__dirname, "..", "..", "..");
 const IN_MONOREPO = fs.existsSync(path.join(PACKAGE_ROOT, "packages", "utils"));
 
 // One writer per artifact. The catalogues are repo-wide whatever package is being
@@ -97,7 +114,7 @@ const CONSUMER = {
 	utilsFolder: ["packages/utils"],
 	componentsFolder: ["packages/components"],
 	entitiesRoots: ["."],
-	exportDir: "node_modules/.cache/@md/eslint",
+	exportDir: "node_modules/.cache/@md-code/config",
 };
 
 const DEFAULTS = IN_MONOREPO ? MONOREPO : CONSUMER;
@@ -131,9 +148,9 @@ const build = (overrides = {}) => {
 				parserOptions: { ecmaVersion: "latest", sourceType: "module" },
 			},
 			plugins: {
-				"md-code-utils": utilsUniqueness,
-				"md-code-entities": entitiesUniqueness,
-				"md-code-components": componentUniqueness,
+				"md-code-utils": TOOLS.utilsUniqueness,
+				"md-code-entities": TOOLS.entitiesUniqueness,
+				"md-code-components": TOOLS.componentUniqueness,
 			},
 			rules: {
 				"md-code-utils/utils-uniqueness": ruleOptions(
@@ -153,10 +170,10 @@ const build = (overrides = {}) => {
 	];
 };
 
-const products = build();
+const products = TOOLS ? build() : [];
 
 // `products.configure({ root, utilsFolder, componentsFolder, exportDir, ... })`
 // returns a new flat-config array; the plain array export is the zero-config form.
-products.configure = (overrides) => build(overrides);
+products.configure = (overrides) => (TOOLS ? build(overrides) : []);
 
 module.exports = products;
