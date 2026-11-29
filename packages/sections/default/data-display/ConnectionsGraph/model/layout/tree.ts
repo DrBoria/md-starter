@@ -28,8 +28,10 @@ export interface Trunk {
 	count: number;
 	/** Of those, the instances the architecture refuses. */
 	refused: number;
-	/** The vertical path, drawn once. */
+	/** The vertical path, drawn once (no arrowhead: it starts at the box's port). */
 	path: string;
+	/** The short horizontal stub from the box's edge to the trunk's x, at the port. */
+	stub: string;
 	/** Some branch points INTO the centre: its arrowhead sits on the centre port. */
 	inward: boolean;
 	/** At least one branch is not a refusal (a refusal is a number, not a wire). */
@@ -92,8 +94,12 @@ export const treeOf = (plans: readonly Plan[], ctx: Ctx): { trunks: Trunk[]; bra
 	const branches: Branch[] = [];
 	for (const group of groups.values()) {
 		const { side, kind } = group;
-		const baseY = ctx.portOfKind(centre, side, kind, group.branches[0].edge);
+		const port = ctx.portOfKind(centre, side, kind, group.branches[0].edge);
+		// The trunk's port is ON the box: a stub leaves the edge at the port and the
+		// vertical run starts there — a line never begins in mid-air above a box.
+		const baseY = Math.min(Math.max(port, cb.y + 8), cb.y + cb.h - 8);
 		const x = group.branches[0].points[0][0];
+		const edgeX = side === "right" ? cb.x + cb.w : cb.x;
 		const ys = group.branches.map((b) => b.points[0][1]);
 		const topY = Math.min(baseY, ...ys);
 		const bottomY = Math.max(baseY, ...ys);
@@ -109,6 +115,7 @@ export const treeOf = (plans: readonly Plan[], ctx: Ctx): { trunks: Trunk[]; bra
 			count: group.branches.reduce((sum, b) => sum + (b.edge.count ?? 1), 0),
 			refused,
 			path: `M${x},${baseY} V${bottomY}${topY < baseY ? ` M${x},${baseY} V${topY}` : ""}`,
+			stub: `M${edgeX},${baseY} H${x}`,
 			inward: group.branches.some((b) => b.inward),
 			solid: group.branches.some((b) => b.edge.broken !== true),
 			dotted: group.branches.filter((b) => b.edge.broken !== true).every((b) => b.edge.muted === true),

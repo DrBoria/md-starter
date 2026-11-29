@@ -28,16 +28,32 @@ type EdgeProps = {
 	/** This arrow is in the ribbon (or the edge) the reader is looking at. */
 	active: boolean;
 	onHover: (edge: Link["edge"] | null) => void;
+	/** Pointing at a wire lights its whole KIND, both sides of the tree. */
+	onHoverKind?: (kind: string | null) => void;
 };
 
-// One arrow: its wire and its hit path.
-const Edge = ({ link, colorOf, brokenColor, active, onHover }: EdgeProps): ReactElement => {
+// One arrow: its wire and its hit path. Pointing at it lights every wire of its
+// kind (the reader asked "where does this one go", the answer is all of them).
+const Edge = ({ link, colorOf, brokenColor, active, onHover, onHoverKind }: EdgeProps): ReactElement => {
 	const { edge, path } = link;
 	const broken = edge.broken === true;
 	const color = broken ? brokenColor : colorOf(edge.kind);
 	const stroke = strokeOf(broken, active);
+	const enter = (): void => {
+		onHover(edge);
+		onHoverKind?.(edge.kind);
+	};
+	const leave = (): void => {
+		onHover(null);
+		onHoverKind?.(null);
+	};
 	return (
-		<g data-edge={edge.from + "->" + edge.to} onMouseEnter={() => onHover(edge)} onMouseLeave={() => onHover(null)}>
+		<g
+			data-edge={edge.from + "->" + edge.to}
+			className={active ? "active" : undefined}
+			onMouseEnter={enter}
+			onMouseLeave={leave}
+		>
 			<path
 				d={path}
 				fill="none"
@@ -47,7 +63,8 @@ const Edge = ({ link, colorOf, brokenColor, active, onHover }: EdgeProps): React
 				strokeDasharray={dashOf(broken, edge.muted === true)}
 				markerEnd={link.inward ? undefined : `url(#cg-arrow-${broken ? "broken" : edge.kind}${active ? "" : "-dim"})`}
 			/>
-			<path d={path} fill="none" stroke="transparent" strokeWidth={14} />
+			{/* A 1 px hairline is impossible to hit: the transparent 14 px path above it takes the pointer. */}
+			<path d={path} fill="none" stroke="transparent" strokeWidth={14} pointerEvents="stroke" />
 		</g>
 	);
 };
@@ -59,28 +76,49 @@ const TrunkLine = ({
 	colorOf,
 	brokenColor,
 	active,
+	onHoverKind,
 }: {
 	trunk: Trunk;
 	colorOf: (kind: string) => string;
 	brokenColor: string;
 	/** The reader is pointing at this kind: the trunk is lit. */
 	active: boolean;
+	/** Pointing at the trunk lights its whole kind: every branch, both sides. */
+	onHoverKind?: (kind: string | null) => void;
 }): ReactElement => {
 	const broken = !trunk.solid;
 	const color = broken ? brokenColor : colorOf(trunk.kind);
 	const stroke = strokeOf(broken, active);
+	const dash = trunk.dotted ? "3 3" : undefined;
+	// The stub starts ON the box's edge: only a pair running INTO the centre wears
+	// an arrowhead there, and it points into the box — never up into the void.
+	const head = trunk.inward ? `url(#cg-arrow-${broken ? "broken" : trunk.kind}${active ? "" : "-dim"})` : undefined;
 	return (
-		<g data-trunk={`${trunk.box}|${trunk.side}|${trunk.kind}`}>
+		<g
+			data-trunk={`${trunk.box}|${trunk.side}|${trunk.kind}`}
+			className={active ? "active" : undefined}
+			onMouseEnter={() => onHoverKind?.(trunk.kind)}
+			onMouseLeave={() => onHoverKind?.(null)}
+		>
+			<path
+				d={trunk.stub}
+				fill="none"
+				stroke={color}
+				strokeWidth={stroke.width}
+				strokeOpacity={stroke.opacity}
+				strokeDasharray={dash}
+				markerStart={head}
+			/>
 			<path
 				d={trunk.path}
 				fill="none"
 				stroke={color}
 				strokeWidth={stroke.width}
 				strokeOpacity={stroke.opacity}
-				strokeDasharray={trunk.dotted ? "3 3" : undefined}
-				markerStart={trunk.inward ? `url(#cg-arrow-${broken ? "broken" : trunk.kind}${active ? "" : "-dim"})` : undefined}
+				strokeDasharray={dash}
 			/>
-			<path d={trunk.path} fill="none" stroke="transparent" strokeWidth={12} />
+			<path d={trunk.path} fill="none" stroke="transparent" strokeWidth={14} pointerEvents="stroke" />
+			<path d={trunk.stub} fill="none" stroke="transparent" strokeWidth={14} pointerEvents="stroke" />
 		</g>
 	);
 };

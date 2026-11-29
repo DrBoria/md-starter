@@ -20,6 +20,10 @@ export interface GraphNode {
 	count?: number;
 	/** Extra sublines listed under the title — the box's own list (optional). */
 	lines?: string[];
+	/** List EVERY line, not the first three + `+N more` (the selected box's
+	 *  per-kind counts are the box's content, so they are all shown and the box
+	 *  grows with them). */
+	allLines?: boolean;
 	/**
 	 * A consumer's LAYER hint: the box goes in this column (0 = first). Edges
 	 * between neighbouring columns run in the empty strip between them, so an

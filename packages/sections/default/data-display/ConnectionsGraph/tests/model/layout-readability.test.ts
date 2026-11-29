@@ -148,6 +148,30 @@ describe("layout: the tree of the central box", () => {
 		}
 	});
 
+	it("starts every trunk on a stub at the centre's own edge, 20 px out, 14 px apart", () => {
+		const nodes = ["keep", "a", "b", "c", "d", "e"].map(n);
+		const edges: GraphEdge[] = [
+			{ from: "keep", to: "a", kind: "import" },
+			{ from: "keep", to: "b", kind: "import" },
+			{ from: "keep", to: "c", kind: "call" },
+			{ from: "keep", to: "d", kind: "read" },
+		];
+		const g = buildGraph(nodes, edges, { centre: "keep" });
+		const box = g.positions.get("keep") as Box;
+		const right = g.trunks.filter((t) => t.side === "right").sort((x, y) => x.x - y.x);
+		expect(right.length).toBeGreaterThan(1);
+		// 20 px off the box's edge, then 14 px between neighbours.
+		right.forEach((t, i) => expect(Math.round(t.x - (box.x + box.w))).toBe(20 + i * 14));
+		for (const t of g.trunks) {
+			const edgeX = t.side === "right" ? box.x + box.w : box.x;
+			// The stub is horizontal, leaves the EDGE, and meets the trunk's x.
+			expect(t.stub).toBe(`M${edgeX},${Math.round(t.baseY) === t.baseY ? t.baseY : t.baseY} H${t.x}`);
+			// The port is ON the box: a wire never begins above or beside it.
+			expect(t.baseY).toBeGreaterThanOrEqual(box.y);
+			expect(t.baseY).toBeLessThanOrEqual(box.y + box.h);
+		}
+	});
+
 	it("keeps its branches off the boxes", () => {
 		const nodes = ["keep", "a", "b", "c", "d", "e"].map(n);
 		const edges: GraphEdge[] = ["a", "b", "c", "d", "e"].map((to) => ({ from: "keep", to, kind: "import" }));

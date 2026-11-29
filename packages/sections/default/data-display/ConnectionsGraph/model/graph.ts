@@ -128,43 +128,21 @@ const routeAll = (scene: {
 	// kind on the centre — the targets stay bare.
 	let trunks: Trunk[] = [];
 	if (centre && positions.has(centre)) {
-		const cb = positions.get(centre) ?? { x: 0, y: 0, w: 0, h: 0 };
-		const laneOf = (side: "left" | "right", kind: string): number | undefined =>
-			out.get(ribbonKey(centre, side, kind)) ?? inn.get(ribbonKey(centre, side, kind));
 		const portOfKind = (id: string, side: "left" | "right", kind: string, edge: GraphEdge): number => {
 			const own = ribbons.find((r) => r.box === id && r.side === side && r.kind === kind);
 			return own ? own.y : portY(id, side, edge);
 		};
-		// The centre's pill column lives in the same strip as its lanes: the trunk
-		// keeps clear of it, or the kind's own label would sit on its own wire.
-		const pillEdge = (side: "left" | "right"): number | null => {
-			const mine = pills.filter((p) => p.box === centre);
-			const onSide = mine.filter((p) => (side === "right" ? p.rect.x >= cb.x + cb.w : p.rect.x + p.rect.w <= cb.x));
-			if (!onSide.length) return null;
-			const xs = onSide.map((p) => (side === "right" ? p.rect.x + p.rect.w : p.rect.x));
-			return side === "right" ? Math.max(...xs) + 10 : Math.min(...xs) - 10;
-		};
-		// One trunk per kind, each on its own x: kinds stack OUTWARD from the pill
-		// column (or take their ribbon lane when the column is not on that side),
-		// so six kinds read as six wires instead of one shared vertical.
+		// One trunk per kind, each on its own x: the first stands 20 px off the box's
+		// edge, the rest 14 px apart, so six kinds read as six wires and none of them
+		// begins above the box.
 		const laneXOf = new Map<string, number>();
 		const laneX = (id: string, side: "left" | "right", kind: string, _edge: GraphEdge): number => {
 			const key = `${side}|${kind}`;
 			const known = laneXOf.get(key);
 			if (known !== undefined) return known;
-			const hit = laneOf(side, kind);
-			const clear = pillEdge(side);
 			const box = positions.get(id) ?? { x: 0, y: 0, w: 0, h: 0 };
-			let x: number;
-			if (clear !== null) {
-				const n = [...laneXOf.keys()].filter((k) => k.startsWith(`${side}|`)).length;
-				x = side === "right" ? clear + n * 14 : clear - n * 14;
-			} else if (hit !== undefined) {
-				x = hit;
-			} else {
-				const n = [...laneXOf.keys()].filter((k) => k.startsWith(`${side}|`)).length;
-				x = side === "right" ? box.x + box.w + 12 + n * 6 : box.x - 12 - n * 6;
-			}
+			const n = [...laneXOf.keys()].filter((k) => k.startsWith(`${side}|`)).length;
+			const x = side === "right" ? box.x + box.w + 20 + n * 14 : box.x - 20 - n * 14;
 			laneXOf.set(key, x);
 			return x;
 		};

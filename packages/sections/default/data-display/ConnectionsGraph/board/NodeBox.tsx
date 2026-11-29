@@ -7,6 +7,7 @@
 
 import type { ReactElement, ReactNode } from "react";
 import { budgetOf, textFlow } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
+import { LINE } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
 import type {
 	GraphNode,
 	Box,
@@ -54,6 +55,13 @@ const borderOf = (
 type NodeBoxProps = {
 	box: Box;
 	node: GraphNode;
+	/** The per-kind counts the box carries (the selected entity): one row each,
+	 *  in the kind vocabulary's colour. */
+	/** One count line inside the box: `typeImport ×127 · ✕93` — the kind's own
+	 *  hover zone, pointing at it lights that kind's whole tree. */
+	rows?: readonly { kind: string; text: string }[];
+	colorOf?: (kind: string) => string;
+	onHoverRow?: (kind: string | null) => void;
 	active: boolean;
 	colors: NodeColors;
 	fontFamily: string;
@@ -75,11 +83,18 @@ const NodeBox = ({
 	dashed,
 	loops = [],
 	renderExtra,
+	rows = [],
+	colorOf,
+	onHoverRow,
 }: NodeBoxProps): ReactElement => {
 	const title = node.label;
 	const lines = (node.lines ?? []).filter((p) => p !== title);
 	const label = node.badge ?? node.detail ?? null;
-	const flow = textFlow({ ...node, lines }, loops.length, label);
+	// A box that carries count rows already names every kind it has: the `↻`
+	// self-relation badges below them only repeat that list, so they are dropped
+	// there (and their space with them). Every other box keeps them.
+	const badges = rows.length > 0 ? [] : loops;
+	const flow = textFlow({ ...node, lines }, badges.length, label);
 	// A box is often taller than its text (it grows for the arrows leaving it),
 	// so the block is centred: equal space above and below.
 	const dy = Math.max(0, Math.round((box.h - flow.height) / 2));
@@ -115,12 +130,40 @@ const NodeBox = ({
 					{line}
 				</text>
 			))}
-			{lines.slice(0, 3).map((line, i) => (
+			{rows.length
+				? rows.map((row, i) => (
+						<g
+							key={row.kind}
+							data-ribbon={`${node.id}|${row.kind}`}
+							style={{ cursor: "pointer" }}
+							onMouseEnter={() => onHoverRow?.(row.kind)}
+							onMouseLeave={() => onHoverRow?.(null)}
+						>
+							{/* The row's whole strip is the hit zone: a 8.5 px line is not a target. */}
+							<rect
+								x={box.x + 4}
+								y={ty(flow.lineYs[i] ?? 0) - LINE + 3}
+								width={Math.max(8, box.w - 8)}
+								height={LINE}
+								fill="transparent"
+							/>
+							<text
+								x={box.x + 10}
+								y={ty(flow.lineYs[i] ?? 0)}
+								fill={colorOf?.(row.kind) ?? "#8b9bb4"}
+								fontSize="8.5"
+								fontFamily={fontFamily}
+							>
+								{fit(row.text, 8.5, reserved)}
+							</text>
+						</g>
+					))
+				: lines.slice(0, flow.lineYs.length).map((line, i) => (
 				<text key={line} x={box.x + 10} y={ty(flow.lineYs[i])} fill="#8b9bb4" fontSize="8.5" fontFamily={fontFamily}>
 					{fit(line, 8.5, reserved)}
 				</text>
 			))}
-			{lines.length > 3 ? (
+			{!rows.length && lines.length > 3 ? (
 				<text
 					x={box.x + 10}
 					y={ty(flow.overflowY ?? 0)}
@@ -156,7 +199,7 @@ const NodeBox = ({
 					{node.count}
 				</text>
 			) : null}
-			{loops.map((l, i) => (
+			{badges.map((l, i) => (
 				<text key={l.kind} x={box.x + 10} y={ty(flow.badgeYs[i])} fill="#8b9bb4" fontSize="8.5" fontFamily={fontFamily}>
 					↻ {l.kind}
 					{l.who.length ? ` · ${l.who.join(", ")}` : ""}

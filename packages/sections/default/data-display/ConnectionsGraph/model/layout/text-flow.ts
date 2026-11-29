@@ -111,18 +111,22 @@ export const titleLines = (node: GraphNode | null | undefined): string[] => {
 };
 
 // The listed lines and the `+N more` line (on the NEXT line of the same rhythm).
-const lineLines = (lines: number, base: number): { lineYs: number[]; overflowY: number | null; shown: number } => {
-	const shown = Math.min(lines, 3);
+const lineLines = (
+	lines: number,
+	base: number,
+	all = false,
+): { lineYs: number[]; overflowY: number | null; shown: number } => {
+	const shown = all ? lines : Math.min(lines, 3);
 	const lineYs: number[] = [];
 	for (let i = 0; i < shown; i += 1) lineYs.push(lineY(base + i));
-	const overflowY = lines > 3 ? lineY(base + shown) : null;
+	const overflowY = !all && lines > 3 ? lineY(base + shown) : null;
 	return { lineYs, overflowY, shown };
 };
 
 // How many text lines the block has: the list (plus overflow), or the one
 // description line, or none.
 const textLineCount = (lines: number, shown: number, labelY: number | null): number => {
-	if (lines) return shown + (lines > 3 ? 1 : 0);
+	if (lines) return shown + (lines > 3 && shown < lines ? 1 : 0);
 	return labelY != null ? 1 : 0;
 };
 
@@ -148,7 +152,7 @@ export const textFlow = (node: GraphNode | null | undefined, loops = 0, label: s
 	// title pushes the list down, it never shares its line with it.
 	const base = nameLines.length;
 	const lines = node?.lines?.length ?? 0;
-	const { lineYs, overflowY, shown } = lineLines(lines, base);
+	const { lineYs, overflowY, shown } = lineLines(lines, base, node?.allLines === true);
 	const labelY = sublineOf(node, lines, label, base);
 	const badgeYs = badgeLines(loops, textLineCount(lines, shown, labelY), base);
 	const last = badgeYs.length ? badgeYs[badgeYs.length - 1] : lineY(base + textLineCount(lines, shown, labelY));

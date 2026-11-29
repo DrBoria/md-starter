@@ -11,7 +11,9 @@ import {
 	buildGraph,
 	visibleIds,
 	loopKindsOf,
+	foldEdges,
 } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
+import { textOf } from "@md-code/sections/default/data-display/ConnectionsGraph/model/layout/ribbon-words";
 import type {
 	EdgeKind,
 	GraphEdge,
@@ -103,6 +105,7 @@ export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => 
 
 	const [hover, setHover] = useState<GraphEdge | null>(null);
 	const [hoverRibbon, setHoverRibbon] = useState<BoxPill | null>(null);
+
 	const [placesFor, setPlacesFor] = useState<string | null>(null);
 	const [full, setFull] = useState(false);
 
@@ -114,7 +117,40 @@ export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => 
 		() => visibleIds({ nodes, edges, focus, showAll, keep }),
 		[nodes, edges, focus, showAll, keep],
 	);
-	const drawNodes = useMemo(() => nodes.filter((n) => visible.has(n.id)), [nodes, visible]);
+	// The tree grows out of ONE box: the neighbour the consumer kept (the entity
+	// the reader selected), else the focused box.
+	const centre = keep[0] ?? focusBox ?? focus;
+	// The selected box carries the numbers: ONE row per relation kind INSIDE it —
+	// `typeImport ×127 · ✕93` — instead of a stack of pills beside it. The rows
+	// are the kind's hover zone and the box grows to hold them.
+	const rowsOf = useMemo(() => {
+		const map = new Map<string, { kind: string; text: string }[]>();
+		if (!centre) return map;
+		const order = edgeKinds.map((k) => k.key);
+		const sums = new Map<string, { count: number; refused: number }>();
+		for (const w of foldEdges(drawEdges)) {
+			if (w.from !== centre && w.to !== centre) continue;
+			const at = sums.get(w.kind) ?? { count: 0, refused: 0 };
+			// A pair the architecture only DECLARES was never observed: it adds no
+			// instances, only its refusals — the row still exists.
+			if (w.muted !== true) at.count += w.count ?? 1;
+			at.refused += w.refused ?? (w.broken === true ? (w.count ?? 1) : 0);
+			sums.set(w.kind, at);
+		}
+		const rows = [...sums.entries()]
+			.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]))
+			.map(([kind, n]) => ({ kind, text: textOf(kind, n.count, n.refused) }));
+		if (rows.length) map.set(centre, rows);
+		return map;
+	}, [centre, drawEdges, edgeKinds]);
+	const drawNodes = useMemo(() => {
+		const shown = nodes.filter((n) => visible.has(n.id));
+		const rows = centre ? rowsOf.get(centre) : undefined;
+		if (!rows?.length) return shown;
+		// The box's own text IS the counts: the listed type names are replaced, and
+		// the box asks for every row instead of `+N more`.
+		return shown.map((n) => (n.id === centre ? { ...n, lines: rows.map((r) => r.text), allLines: true } : n));
+	}, [nodes, visible, centre, rowsOf]);
 	const loopsOf = useCallback((id: string): number => loopKinds.get(id)?.length ?? 0, [loopKinds]);
 	const {
 		positions,
@@ -128,11 +164,9 @@ export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => 
 			buildGraph(drawNodes, drawEdges, {
 				loopsOf,
 				kindOrder: edgeKinds.map((k) => k.key),
-				// The tree grows out of ONE box: the neighbour the consumer kept
-				// (the entity the reader selected), else the focused box.
-				centre: keep[0] ?? focusBox ?? focus,
+				centre,
 			}),
-		[drawNodes, drawEdges, loopsOf, edgeKinds, keep, focusBox, focus],
+		[drawNodes, drawEdges, loopsOf, edgeKinds, centre],
 	);
 	// A box's human name, for the ribbon line's target list.
 	const labelOf = useMemo(() => {
@@ -144,6 +178,15 @@ export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => 
 	const kindPill = useMemo(
 		() => (focusKind && focusBox ? (pills.find((p) => p.box === focusBox && p.kind === focusKind) ?? null) : null),
 		[pills, focusKind, focusBox],
+	);
+	// Pointing at ANY wire, trunk or row of a kind lights that whole kind: the
+	// centre's pill of it is the one object the drawing and the caption share.
+	const setHoverKind = useCallback(
+		(kind: string | null): void => {
+			setHoverRibbon(kind ? (pills.find((p) => p.kind === kind) ?? null) : null);
+			setHover(null);
+		},
+		[pills],
 	);
 	const selfCount = useMemo(() => edges.filter((e) => e.from === e.to).length, [edges]);
 	const placesNode = useMemo(
@@ -187,12 +230,14 @@ export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => 
 		positions,
 		links,
 		trunks,
+		rows: rowsOf,
 		pills,
 		colors: nodeColors,
 		fontFamily: theme.font.family.text,
 		vertices,
 		setHover,
 		setHoverRibbon,
+		setHoverKind,
 		setPlacesFor,
 		renderNodeExtra,
 	};

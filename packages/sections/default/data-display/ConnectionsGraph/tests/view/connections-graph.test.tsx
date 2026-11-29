@@ -70,29 +70,44 @@ describe("ConnectionsGraph — rendering", () => {
 	});
 });
 
-describe("ConnectionsGraph — ribbons", () => {
-	it("draws ONE pill per box and kind, not one per arrow", () => {
-		renderGraph();
-		// `app` sends `imports` to `lib`, `lib` sends `calls` to `utils`: two arrows,
-		// but FOUR pills — one per box and kind — and never one per arrow.
-		expect(document.querySelectorAll("[data-ribbon]").length).toBe(4);
-		expect(document.querySelector('[data-ribbon="app|imports"]')).toBeTruthy();
-		expect(document.querySelector('[data-ribbon="lib|calls"]')).toBeTruthy();
+describe("ConnectionsGraph — the count rows of the selected box", () => {
+	it("puts ONE row per kind INSIDE the box, and nothing on the canvas", () => {
+		renderGraph({ keep: ["app"] });
+		// `app` sends `imports` to `lib`: ONE row, inside the box, no pill beside it.
+		expect(document.querySelectorAll("[data-ribbon]").length).toBe(1);
+		const row = document.querySelector('[data-ribbon="app|imports"]');
+		expect(row?.textContent).toContain("imports ×1");
+		// The row lives inside the box's own rectangle, not beside it.
+		expect(row?.closest("[data-node]")).toBeTruthy();
 	});
 
-	it("lights the whole ribbon of a hovered pill and leaves other kinds calm", () => {
-		renderGraph();
+	it("lights the whole kind of a hovered row and leaves other kinds calm", () => {
+		renderGraph({ keep: ["app"] });
 		fireEvent.mouseEnter(document.querySelector('[data-ribbon="app|imports"]') as Element);
 		const mine = document.querySelector('[data-edge="app->lib"] path') as SVGPathElement;
 		expect(mine.getAttribute("stroke-width")).toBe("2");
 		expect(mine.getAttribute("stroke-opacity")).toBe("1");
-		const other = document.querySelector('[data-edge="lib->utils"] path') as SVGPathElement;
-		expect(other.getAttribute("stroke-width")).toBe("1");
-		expect(other.getAttribute("stroke-opacity")).toBe("0.35");
 	});
 
-	it("names the boxes the hovered ribbon reaches, with their numbers", () => {
-		renderGraph();
+	it("drops the ↻ self-relation badges from a box that already names its kinds", () => {
+		const loopEdges: GraphEdge[] = [...edges, { from: "app", to: "app", kind: "imports" }, { from: "lib", to: "lib", kind: "calls" }];
+		render(
+			<ThemeProvider theme={codeBoard}>
+				<ConnectionsGraph nodes={nodes} edges={loopEdges} edgeKinds={edgeKinds} keep={["app"]} />
+			</ThemeProvider>,
+		);
+		const badge = (id: string): boolean =>
+			[...(document.querySelector(`[data-node="${id}"]`) as Element).querySelectorAll("text")].some(
+				(t) => t.textContent?.startsWith("↻") === true,
+			);
+		// The centre lists its kinds as rows — a badge per kind would only repeat them.
+		expect(badge("app")).toBe(false);
+		// A box without rows keeps its self-relation badges.
+		expect(badge("lib")).toBe(true);
+	});
+
+	it("names the boxes the hovered row reaches, with their numbers", () => {
+		renderGraph({ keep: ["app"] });
 		fireEvent.mouseEnter(document.querySelector('[data-ribbon="app|imports"]') as Element);
 		const line = document.querySelector("[data-ribbon-line]");
 		expect(line?.textContent).toContain("imports ×1");
@@ -168,10 +183,30 @@ describe("ConnectionsGraph — the tree of one central box", () => {
 		const trunk = document.querySelector('[data-trunk="app|right|imports"] path') as SVGPathElement;
 		expect(trunk.getAttribute("stroke-width")).toBe("1");
 		expect(trunk.getAttribute("stroke-opacity")).toBe("0.35");
-		// ONE pill: the centre's `imports`. `lib`'s own `calls` pill is gone with
-		// its branch (that pair does not touch the centre).
+		// ONE row: the centre's `imports`, inside the box. `lib`'s own `calls` count
+		// is gone with its branch (that pair does not touch the centre).
 		expect(document.querySelectorAll("[data-ribbon]").length).toBe(1);
 		expect(document.querySelector('[data-ribbon="app|imports"]')).toBeTruthy();
+	});
+
+	it("starts the trunk AT the box's edge with a stub, and never puts a head on top of it", () => {
+		renderGraph(tree);
+		const [stub, run] = [...document.querySelectorAll('[data-trunk="app|right|imports"] path')];
+		// The stub leaves the box's own edge at the port and runs to the trunk's x.
+		expect(stub.getAttribute("d")).toMatch(/^M[\d.]+,([\d.]+) H[\d.]+$/);
+		expect(stub.getAttribute("marker-start")).toBeNull();
+		// The vertical run has no arrowhead: a wire never points into the void.
+		expect(run.getAttribute("d")).toMatch(/^M[\d.]+,[\d.]+ V[\d.]+/);
+		expect(run.getAttribute("marker-start")).toBeNull();
+	});
+
+	it("lights the WHOLE kind from a hovered trunk, both sides, the rest stays calm", () => {
+		renderGraph({ keep: ["app"] });
+		fireEvent.mouseEnter(document.querySelector('[data-trunk="app|right|imports"]') as Element);
+		expect(document.querySelector('[data-edge="app->lib"]')?.getAttribute("class")).toBe("active");
+		const mine = document.querySelector('[data-edge="app->lib"] path') as SVGPathElement;
+		expect(mine.getAttribute("stroke-width")).toBe("2");
+		expect(mine.getAttribute("stroke-opacity")).toBe("1");
 	});
 
 	it("draws ONE trunk per (side, kind) and one horizontal branch per target", () => {

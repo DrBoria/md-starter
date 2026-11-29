@@ -1,12 +1,12 @@
-// THE DRAWING: the SVG with its markers, arrows, ribbon pills and boxes. It
-// receives ONE `scene` object (so its signature is not a pipe of forwarded
-// props) and renders the arrows, the pills and the boxes from it.
+// THE DRAWING: the SVG with its markers, arrows, trunks and boxes. It receives
+// ONE `scene` object (so its signature is not a pipe of forwarded props) and
+// renders the arrows, the trunks and the boxes from it. The counts are not pills
+// on the canvas: they are ROWS inside the selected box (see `NodeBox`).
 
 import type { ReactElement, ReactNode } from "react";
 import { GraphSvg } from "./styles";
 import { NodeBox } from "./NodeBox";
 import { Edge, ArrowDefs, TrunkLine } from "./EdgeLayer";
-import { RibbonPills } from "./RibbonPills";
 import type { useZoomPan } from "./useZoomPan";
 import type { NodeColors } from "./theme";
 import { seatsOfPill } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
@@ -42,6 +42,8 @@ export interface DrawingScene {
 	links: Link[];
 	trunks: Trunk[];
 	pills: BoxPill[];
+	/** The per-kind count rows the selected box carries. */
+	rows: Map<string, readonly { kind: string; text: string }[]>;
 	colors: NodeColors;
 	fontFamily: string;
 	vertices: {
@@ -53,6 +55,8 @@ export interface DrawingScene {
 	};
 	setHover: (e: GraphEdge | null) => void;
 	setHoverRibbon: (r: BoxPill | null) => void;
+	/** Pointing at a wire, a trunk or a row lights its whole KIND. */
+	setHoverKind: (kind: string | null) => void;
 	setPlacesFor: (id: string | null) => void;
 	renderNodeExtra?: (node: GraphNode, box: Box) => ReactNode;
 }
@@ -119,12 +123,12 @@ const Drawing = ({ scene }: { scene: DrawingScene }): ReactElement => {
 		positions,
 		links,
 		trunks,
-		pills,
+		rows,
 		colors,
 		fontFamily,
 		vertices,
 		setHover,
-		setHoverRibbon,
+		setHoverKind,
 		setPlacesFor,
 		renderNodeExtra,
 	} = scene;
@@ -153,6 +157,7 @@ const Drawing = ({ scene }: { scene: DrawingScene }): ReactElement => {
 							colorOf={vertices.colorOf}
 							brokenColor={vertices.broken}
 							active={look === "active"}
+							onHoverKind={setHoverKind}
 						/>
 					);
 				})}
@@ -167,21 +172,10 @@ const Drawing = ({ scene }: { scene: DrawingScene }): ReactElement => {
 							brokenColor={vertices.broken}
 							active={look === "active"}
 							onHover={setHover}
+							onHoverKind={setHoverKind}
 						/>
 					);
 				})}
-				<RibbonPills
-					pills={pills}
-					colorOf={vertices.colorOf}
-					brokenColor={vertices.broken}
-					bg={vertices.panel}
-					fontFamily={fontFamily}
-					lit={(pill) =>
-						(hoverRibbon !== null && hoverRibbon.box === pill.box && hoverRibbon.kind === pill.kind) ||
-						(Boolean(focusKind) && pill.kind === focusKind)
-					}
-					onHover={setHoverRibbon}
-				/>
 				{drawNodes.map((n) => (
 					<NodeBox
 						key={n.id}
@@ -192,6 +186,9 @@ const Drawing = ({ scene }: { scene: DrawingScene }): ReactElement => {
 						fontFamily={fontFamily}
 						dashed={n.dashed ?? !n.count}
 						loops={loopKinds.get(n.id) ?? []}
+						rows={rows.get(n.id)}
+						colorOf={vertices.colorOf}
+						onHoverRow={setHoverKind}
 						onMore={setPlacesFor}
 						onClick={onFocus ? () => onFocus(focus === n.id ? null : n.id) : undefined}
 						renderExtra={renderNodeExtra}
