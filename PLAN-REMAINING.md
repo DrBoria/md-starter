@@ -1,18 +1,24 @@
 # План: сначала архитектура (FA), потом всё остальное
 
-Статус на 2026-11-29 03:00. Активный этап — A (настройка FA). Этапы B и C — строго по порядку
+Статус на 2026-11-29 05:20. Активный этап — A (настройка FA). Этапы B и C — строго по порядку
 после A; внутри этапов порядок действий мой. Коммиты — после каждого сданного шага (закон 14).
 
 ## 0. Где мы сейчас
 
-- Ветка `refactor/design-system`, HEAD `139bd68`; push не делался.
+- Ветка `refactor/design-system`, HEAD `cbc5765`; push не делался.
   - `2f4b037` feat(follow-architecture): блок FA — модель «сущность + дом», алиасы одной функцией,
-    цепочка баррелей, закон «компонент не монтирует тему», область линта, README, тесты (81/709).
-  - `139bd68` refactor(ts-modules): кодмод «импорты без `.js`» (416 файлов). Гейты по пакетам после
-    кодмода НЕ перепроверены — прогон `pnpm typecheck`/`test:packages` входит в B0.
+    цепочка баррелей, закон «компонент не монтирует тему», область линта, README, тесты.
+  - `139bd68` refactor(ts-modules): кодмод «импорты без `.js`» (416 файлов).
+  - `47a6863` FA-THEME-2 (themeProvider = монтирующий кусок; barrel один на файл; `theme.read` 0).
+  - `fd05e4c` chore: registry `emit-types.mjs`.
+  - `40bce81` FA-CONFIG-1: законы 11–13 в yaml/движке (`no-hidden-store`, формы, kinds-only узлы, фасады).
+  - `cbc5765` FA-CONFIG-2: сущности `class`/`entry point`, barrel с default, долг линта движка.
 - Рабочее дерево: только `M PUBLISHING.md` (файл владельца — не трогать).
-- Активный агент: FA-THEME-2 (`5125134d-…`, бриф `.artifacts/briefs/fa-theme-2.md`). Следом —
-  FA-CONFIG-1 (бриф `.artifacts/briefs/fa-config-1.md`).
+- B0 — ЗЕЛЁНЫЙ: `pnpm typecheck` 19/21 (только `@md/native` TS5101 — предсуществующее),
+  `turbo run test --filter './packages/*' --concurrency=1` 20/20 (utils 224, sections 344, uu 364,
+  cu 194, eu 406, fa 716).
+- Активных агентов нет. Следом: контрольный замер линта (запущен 05:17, `.artifacts/lint/c1*.log`),
+  затем A2 FA-FRAMEWORK (бриф `.artifacts/briefs/fa-framework.md`).
 - Пути: все записи — `/home/legion/Documents/fun/md-starter/...`; cwd агентов — тот же. Никаких
   файлов вне `md-starter` (иначе владелец получает approve на каждую запись).
 
@@ -59,22 +65,25 @@
 `useTheme()` — 0 нарушений), `theme.read.scopeAccess` по типу `DefaultTheme`. Прогон part2: 2131 находок,
 3:16, пик 2,42 ГБ.
 
-### A1b. FA-THEME-2 — в работе (агент)
-`themeProvider` только монтирующий кусок/модульный оператор (сейчас — все куски файла, 326 примеров);
-barrel — один на файл (считал комментарии, 2700); объяснение +36 `place-where-it-called` (apps/cli);
-подтверждение 4 файлов с `useTheme()`. После сдачи: моя проверка → коммит.
+### A1b. FA-THEME-2 — СДАН (в `47a6863`)
+`themeProvider` — только монтирующий кусок/модульный оператор; barrel — один на файл; `theme.read` 0;
+прогон `.artifacts/fa-theme2/overview.html`: 1597 находок, 2:43, пик 2,05 ГБ.
 
-### A1c. FA-CONFIG-1 — авто после A1b (бриф готов)
-Законы 11–13 в yaml/движке: убрать `procedure`, `pureFunction`/`handler` по закону 12; `no-hidden-store`;
-каждый неклассифицированный кусок — разбор и фикс; каждый `index.ts`-баррель — `barrel`; `entity:` без
-`children:` закрывает виды, не имена; `--files <папка>`; CSS-селектор с интерполяцией; `*.config.ts` в children
-узла `utils`; `eslint.products.config.mjs` на `IGNORE_PATHS`; фасады → папки с `index.ts` (cu, eu; гейты
-пакетов). Один полный прогон, паритет к part2. После сдачи: моя проверка → коммит → контрольный замер линта
-(стандарт 6:04 / 4,53 ГБ).
+### A1c. FA-CONFIG-1 — СДАН (в `40bce81`)
+Законы 11–13: `procedure` удалён, `pureFunction`/`handler` по закону 12, `no-hidden-store` (81: fa 45,
+uu 16, cu 13, eu 7), kinds-only узлы, `--files <папка>`, `*.config.ts`, фасады → папки. 1597 → 1075;
+«has no entity» 235 → 9, «not an entry» 242 → 0.
 
-### A2. FA-FRAMEWORK — авто после A1c (бриф `.artifacts/briefs/fa-framework.md`)
-`framework.css.*` (переезд из `css.*`), `framework.tailwind.*`, `framework.test.*`; `testCode` — ИЛИ по
-фактам; правила на `framework.css.*`; тесты, гейты, полный прогон с числами → коммит.
+### A1d. FA-CONFIG-2 — СДАН (в `cbc5765`)
+Сущности `class` (4) и `entry point` (1), barrel с `export default <identifier>` (38 → 40), разделение
+`pipeline-unclassified.ts`. 1075 → **1070** (`.artifacts/fa-config2/overview.html`, 2:43, 2,18 ГБ);
+structure 13 → 7: 4 молекулы в `atoms/*` (истинные → B1), 3 × `styles/helpers/*` (css только из
+интерполяций → A2). vitest fa 81/716, tsc 0, eslint изменённых файлов 0.
+
+### A2. FA-FRAMEWORK — следующий (бриф `.artifacts/briefs/fa-framework.md`)
+`framework.css.*` (переезд из `css.*`; css-шаблоны только из интерполяций — `styles/helpers/*`),
+`framework.tailwind.*`, `framework.test.*`; `testCode` — ИЛИ по фактам; правила на `framework.css.*`;
+переименование `pipeline-unclassified.kinds.ts` → `piece-forms.ts`; тесты, гейты, полный прогон → коммит.
 
 ### A3. DOC — авто после A2: подробный README FA по финальному коду
 Модель фактов (piece vs file, каждый фасет и смысл, пример фильтра), операторы, `$ref`/scope, `framework.*`,
@@ -82,6 +91,8 @@ barrel — один на файл (считал комментарии, 2700); �
 `no-hidden-store`, область линта → коммит.
 
 ### A4. Игнор + замер линта — СДЕЛАНО (в `2f4b037`; стандарт в законе 8)
+Контрольный замер после A1c/A1d запущен 05:17 (`pnpm index:warm` → `/usr/bin/time -v pnpm lint`,
+`.artifacts/lint/c1.log`): ожидание 6:04 / 4,53 ГБ (движок и yaml изменились).
 Хвост: `apps/_template-keystone` `ci:check:code` вызывает `pnpm lint` (apps вне области — вопрос владельцу);
 корневой `node_modules/.bin/eslint` — битый симлинк (`pnpm install`).
 
@@ -89,17 +100,20 @@ barrel — один на файл (считал комментарии, 2700); �
 Свежий HTML (только разрешённые области) + таблицы «что ловится / что шум / что уходит в B» → «ок» → этап B.
 
 ## 3. Этап B — правки по списку FA (порциями, каждая — коммит)
-0. B0: гейты после кодмода `139bd68` — `pnpm typecheck`, `pnpm test:packages`; поломки чинятся в первую очередь.
-1. `packages/components`: 37 молекул из `atoms/*` → `molecules/*`; атомы вне дома (`molecules/Table` grid,
-   `shared/modals`, `textures`); дубли `shared/report-ui`, `Containers`; `Button` тянет `Loading` (25,6 КБ);
-   CSS-долг; тест-стенд; `useTheme`/`ThemeProvider` в 7 файлах (закон 4).
+0. B0 — СДЕЛАНО (зелёное, см. §0). Урок: тесты пакетов — `turbo run test … --concurrency=1`, один корневой
+   turbo в момент времени (иначе scope убивается по памяти). Корневой `pnpm build` перепроверить чисто (без агентов).
+1. `packages/components`: 24 молекулы в `atoms/*` → `molecules/*` (entity-находки; 4 из них — `Caption`,
+   `Empty`, `Row`, `Validation` уже с «belongs in»); атомы вне дома (8: `molecules/Table` grid, `shared/modals`,
+   `textures`); дубли `shared/report-ui`, `Containers`; `Button` тянет `Loading` (25,6 КБ); CSS-долг;
+   тест-стенд; `ThemeProvider` в 7 файлах components/sections (закон 4, `no-theme-mount-in-a-component`).
 2. `packages/sections`: отчёт (`PairBrowser` — REPORT-2d), `CodeDiff`, `ConnectionsGraph`, `FolderStructure`;
    `styles.ts`-подчасти; `ThemeProvider` в секциях → потребитель.
 3. `packages/styles`: STYLES-2 по `.artifacts/styles2/DESIGN.md` — зоны → потребители, один `zIndex`,
-   системный шрифт, тесты с нуля; зоновые темы (`themes/board.ts`, `editor.ts`, `zones/*`) → потребители.
-4. Продукты uu/eu/cu/fa: `let` уровня модуля → `const`/замыкание (закон 11), `require` в e2e-тестах → импорт
-   исходника, eslint-долг в ноль (utils 55, cu 226, eu 212, uu 211, fa 25, components 59), пересылки-фасады,
-   отчёт fa на общих компонентах, литералы.
+   системный шрифт, тесты с нуля; зоновые темы (`themes/board.ts`, `editor.ts`, `zones/*` — entity-находки) → потребители.
+4. Продукты uu/eu/cu/fa: `let` уровня модуля → `const`/замыкание (закон 11, `no-hidden-store` 81),
+   `require` в e2e-тестах → импорт исходника (`no-require` 101), `no-name-repeats-its-neighbours` 383
+   (решение владельца — оставить), eslint-долг в ноль (utils 55, cu 226, eu 212, uu 211, fa 25, components 59),
+   пересылки-фасады, отчёт fa на общих компонентах, литералы.
 5. README ↔ код по всем пакетам (DOC-2).
 
 ## 4. Этап C — после чистой архитектуры
@@ -110,9 +124,11 @@ barrel — один на файл (считал комментарии, 2700); �
 (lockfile устарел), clean untracked.
 
 ## 5. Что нужно от владельца сейчас
-1. Сообщить: кодмод `139bd68` закоммичен «как есть» для сохранения работы (решение принято по m07146); гейты — B0.
-2. `ci:check:code` в `apps/_template-keystone` вызывает удалённый `pnpm lint` — убрать/заменить на `tsc --noEmit`?
-3. Ускорение products-фазы линта (5:28 из 6:04) — после A, без потери находок.
+1. Сообщить: кодмод `139bd68` и блоки FA (`2f4b037`…`cbc5765`) закоммичены; B0 зелёный.
+2. Приёмка A6 после A2/A3: свежий HTML + таблицы.
+3. `ci:check:code` в `apps/_template-keystone` вызывает удалённый `pnpm lint` — убрать/заменить на `tsc --noEmit`?
+4. `fa-report/.../components/GraphView.tsx` монтирует тему внутри отчёта FA (8 `no-theme-mount`) — правка в B4?
+5. Ускорение products-фазы линта (5:28 из 6:04) — после A, без потери находок.
 
 ## 6. Фоновые мелочи (не блокируют)
 INDEX-8 (чистка секций индекса), fa в `products.js`, осиротевший `next` pid 2078216, мост телефона не
