@@ -1190,6 +1190,24 @@ How to read one arrow:
 | hover | the exact sentence of the first place, with its `file:line` (`imports \`src/x.ts\`` — `src/reader.ts:2`) |
 | click a box | opens that entity (`#graph?entity=<slug>`) |
 
+The arrows do not carry the labels — the **kinds** do. Every arrow of one kind at one
+box is ONE **ribbon**: its arrows share one port on the box and one lane in the strip
+between the columns, so they run together and fan out only where they land. One ribbon
+per (box, side, kind), one **pill** per (box, kind) — `typeImport ×109` (every place of
+that kind at the box, both ways), `✕ import ×2` (red: every one of them refused),
+`import ×6 · ✕2` (mixed) — and no arrow has a label of its own. The ribbons of a box
+stand in the order of the kind chips (`declare`, `export`, `import`, `call`, `read`,
+`typeImport`…), so a ribbon sits where its chip sits. Pointing at a pill lights every
+arrow of its kind at that box and names the boxes it reaches under the drawing
+(`atom · typeImport ×109 · ✕2: barrel ×11, class ×10, constant ×10, +8 more`); pointing
+at a kind **chip** does the same for the ribbons of that kind at the selected entity.
+
+The default canvas is calm on purpose: one arrow per (source, target, kind) — an
+observed relation and a declared hint about the same pair are one solid wire, a dashed
+one means declared and never once observed — drawn as a hairline at a third opacity.
+Refused arrows stay off the canvas until their own kind is pointed at (the pill already
+counts them), and the kind under the pointer comes forward while the rest fades.
+
 The badge over the canvas counts what is drawn (`N entities · M relations`), the kind
 chips filter the arrows without losing the entity you selected (an empty filter says
 which filter is empty and how many relations it hides), and **Show all entities** draws

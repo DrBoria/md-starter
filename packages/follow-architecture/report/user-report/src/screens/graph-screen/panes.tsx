@@ -5,16 +5,16 @@
 import React from "react";
 import {
 	Badge,
-	Empty,
 	Panel,
 	PanelHead,
 	SearchBox,
-	Subtle,
 	Title,
 } from "@md-code/follow-architecture/report/user-report/src/components/ui";
-import { GraphView } from "@md-code/follow-architecture/report/user-report/src/components/GraphView";
+import { GraphView, type GraphScene } from "@md-code/follow-architecture/report/user-report/src/components/GraphView";
 import { nodeLabel, plural, matchesText } from "@md-code/follow-architecture/report/user-report/src/utils/format";
-import { EntityRow, Scroll, Bar, KindButton } from "./styles";
+import { EntityRow, Scroll, KindButton } from "./styles";
+import { KindBar } from "./kind-bar";
+import { GraphFoot } from "./graph-foot";
 import type { EntitySummary } from "@md-code/follow-architecture/entities/overview/summaries";
 import type { EntityNode, AccessEdge } from "@md-code/follow-architecture/entities/overview/graph";
 
@@ -80,44 +80,10 @@ const HomesPane = ({ entity }: { entity: EntitySummary }): React.JSX.Element => 
 	</Panel>
 );
 
-// The kind filter buttons: "all" plus one per action the entity declares.
-const KindBar = ({
-	kinds,
-	kind,
-	counts,
-	total,
-	colors,
-	onKind,
-}: {
-	kinds: readonly string[];
-	kind: string;
-	counts: Map<string, number>;
-	total: number;
-	colors: Record<string, string>;
-	onKind: (k: string) => void;
-}): React.JSX.Element => (
-	<Bar style={kinds.length ? undefined : { display: "none" }}>
-		<KindButton $active={kind === "all"} $color="#d7dee8" onClick={() => onKind("all")}>
-			all {total}
-		</KindButton>
-		{kinds.map((k) => (
-			<KindButton key={k} $active={kind === k} $color={colors[k]} onClick={() => onKind(k)}>
-				{k} {counts.get(k) ?? 0}
-			</KindButton>
-		))}
-	</Bar>
-);
-
 // The boxes the canvas draws: the arrows' ends plus the selected entity, whose box
 // is drawn even when no relation touches it.
 const drawnEntities = (entitySlug: string | null, edges: readonly AccessEdge[]): number =>
 	new Set([...(entitySlug ? [entitySlug] : []), ...edges.flatMap((e) => [e.from, e.to])]).size;
-
-// Never a bare "0 · 0" over an empty rectangle: with nothing to draw, say why.
-const nothingText = (name: string, relations: number, kind: string): string =>
-	relations
-		? `No ${kind} relation touches ${name} in this scan — clear the filter to see all ${relations}.`
-		: `No relation touches ${name} in this scan: nothing it declares is read, called or imported by another entity, and the architecture declares no rule for it either.`;
 
 // The graph pane: the counts, the show-all toggle, the filters and the canvas.
 type GraphPaneAsk = {
@@ -138,22 +104,40 @@ type GraphPaneAsk = {
 	onShowAll: () => void;
 };
 
+// What the canvas draws: the pane's whole answer in the section's terms. The
+// pointed-at kind and the selected entity ride along, so a chip hover can light
+// the ribbons of ONE kind at ONE box.
+const sceneOf = (ask: GraphPaneAsk, hoverKind: string | null): GraphScene => ({
+	nodes: ask.entityGraphNodes,
+	edges: ask.edges,
+	kindColors: ask.colors,
+	focus: ask.focus,
+	onFocus: ask.onFocus,
+	showAll: ask.showAll,
+	height: 420,
+	growOnWide: true,
+	compact: true,
+	columns: ask.columns,
+	keep: ask.entitySlug ? [ask.entitySlug] : [],
+	kindOrder: ask.kinds,
+	chipKind: hoverKind,
+	chipBox: ask.entitySlug,
+});
+
 const GraphPane = (ask: GraphPaneAsk): React.JSX.Element => {
+	// The kind the pointer rests on in the filter bar: the graph lights its ribbons.
+	const [hoverKind, setHoverKind] = React.useState<string | null>(null);
 	const {
 		entitySlug,
 		entityName,
 		entityEdges,
 		edges,
-		entityGraphNodes,
-		columns,
 		kinds,
 		kind,
 		counts,
 		colors,
-		focus,
 		showAll,
 		onKind,
-		onFocus,
 		onShowAll,
 	} = ask;
 	return (
@@ -168,30 +152,17 @@ const GraphPane = (ask: GraphPaneAsk): React.JSX.Element => {
 					{showAll ? "Only connected" : "Show all entities"}
 				</KindButton>
 			</PanelHead>
-			<KindBar kinds={kinds} kind={kind} counts={counts} total={entityEdges.length} colors={colors} onKind={onKind} />
-			<GraphView
-				scene={{
-					nodes: entityGraphNodes,
-					edges,
-					kindColors: colors,
-					focus,
-					onFocus,
-					showAll,
-					height: 420,
-					growOnWide: true,
-					compact: true,
-					columns,
-					keep: entitySlug ? [entitySlug] : [],
-				}}
+			<KindBar
+				kinds={kinds}
+				kind={kind}
+				counts={counts}
+				total={entityEdges.length}
+				colors={colors}
+				onKind={onKind}
+				onHover={setHoverKind}
 			/>
-			{edges.length === 0 ? (
-				<Empty>{nothingText(entityName ?? "this entity", entityEdges.length, kind)}</Empty>
-			) : null}
-			<Subtle style={{ display: "block", marginTop: 8 }}>
-				{
-					"an arrow points from the code that does the thing to the code it does it to: “left ──import──▶ right” = left imports right. The number is how many places the scan saw doing it (a red arrow counts the refusals); a faint dashed arrow is declared by the config but never seen in this scan — hover for the exact sentence and its file:line"
-				}
-			</Subtle>
+			<GraphView scene={sceneOf(ask, hoverKind)} />
+			<GraphFoot name={entityName ?? "this entity"} relations={entityEdges.length} kind={kind} drawn={edges.length} />
 		</Panel>
 	);
 };

@@ -50,8 +50,8 @@ describe("a consumer's column hint", () => {
 		const top = bandTop(graph);
 		const bottom = bandBottom(graph);
 		expect(graph.links).toHaveLength(3);
-		for (const link of graph.links) expect(link.ly).toBeGreaterThanOrEqual(top - 1);
-		for (const link of graph.links) expect(link.ly).toBeLessThanOrEqual(bottom + 1);
+		for (const link of graph.links) expect(Math.min(...link.points.map((p) => p[1]))).toBeGreaterThanOrEqual(top - 1);
+		for (const link of graph.links) expect(Math.max(...link.points.map((p) => p[1]))).toBeLessThanOrEqual(bottom + 1);
 	});
 
 	it("derives the columns from the edges when no box carries a hint", () => {
@@ -67,10 +67,18 @@ describe("a consumer's column hint", () => {
 		const left = boxOf(graph, "left");
 		const right = boxOf(graph, "right");
 		expect(graph.links).toHaveLength(3);
-		// Every pill sits in one of the two strips, never over a box.
+		// Every vertical run sits in one of the two strips, never over a box: the
+		// middle points of a gap arrow are the two lane corners.
 		for (const link of graph.links) {
-			expect(link.lx).toBeGreaterThan(left.x + left.w - 1);
-			expect(link.lx).toBeLessThan(right.x);
+			expect(link.points[1][0]).toBeGreaterThan(left.x + left.w - 1);
+			expect(link.points[1][0]).toBeLessThan(right.x);
+			expect(link.points[2][0]).toBeGreaterThan(left.x + left.w - 1);
+			expect(link.points[2][0]).toBeLessThan(right.x);
+		}
+		// And so does every pill: the kind's label is beside the box it belongs to.
+		for (const ribbon of graph.ribbons) {
+			expect(ribbon.pill.x).toBeGreaterThanOrEqual(left.x);
+			expect(ribbon.pill.x + ribbon.pill.w).toBeLessThanOrEqual(right.x + right.w);
 		}
 	});
 });

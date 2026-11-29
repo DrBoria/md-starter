@@ -97,6 +97,41 @@ export type Box = { x: number; y: number; w: number; h: number };
 /** A point in graph units. */
 export type Point = [number, number];
 
-/** One routed arrow: its edge, its corners, its SVG path, and (once placed) the
- *  label's centre-x and baseline-y. */
-export type Link = { edge: GraphEdge; kind: string; points: Point[]; path: string; lx?: number; ly?: number };
+/** One routed arrow: its edge, its corners and its SVG path. The arrow carries no
+ *  label of its own — its kind's ribbon does (see `Ribbon`). */
+export type Link = { edge: GraphEdge; kind: string; points: Point[]; path: string };
+
+/** One member of a ribbon: an arrow of the ribbon's kind, its other end, and the
+ *  y it starts at on the box side. */
+export type RibbonSeat = { edge: GraphEdge; other: string; y: number };
+
+/**
+ * ONE RIBBON: every arrow of ONE kind that leaves (`out`) or enters (`in`) ONE
+ * side of ONE box. Its members share a single port on the box and a single lane
+ * in the strip, so a kind reads as ONE wire that fans out only where it lands —
+ * and the ribbon, not the arrow, carries the count and the one pill.
+ */
+export interface Ribbon {
+	/** The box the ribbon belongs to (its own port and pill are on this box). */
+	box: string;
+	/** The box side the ribbon leaves/enters. */
+	side: "left" | "right";
+	/** `out` = leaving the box, `in` = entering it. */
+	dir: "out" | "in";
+	/** The kind every member shares. */
+	kind: string;
+	/** The instances the members account for (`count ?? 1`, summed). */
+	count: number;
+	/** How many of those instances the architecture refuses. */
+	broken: number;
+	/** How many distinct boxes are at the other end. */
+	others: number;
+	/** The members, ordered by the y of their other end. */
+	seats: RibbonSeat[];
+	/** The ribbon's own y on the box side (the middle of its seats). */
+	y: number;
+	/** The one pill's rectangle in graph units. */
+	pill: Box;
+	/** The pill's text: `kind ×N`, `✕ kind ×N`, `kind ×N · ✕b`. */
+	text: string;
+}

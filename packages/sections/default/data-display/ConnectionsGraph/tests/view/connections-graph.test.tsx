@@ -61,6 +61,64 @@ describe("ConnectionsGraph — rendering", () => {
 	});
 });
 
+describe("ConnectionsGraph — ribbons", () => {
+	it("draws ONE pill per box and kind, not one per arrow", () => {
+		renderGraph();
+		// `app` sends `imports` to `lib`, `lib` sends `calls` to `utils`: two arrows,
+		// but FOUR pills — one per box and kind — and never one per arrow.
+		expect(document.querySelectorAll("[data-ribbon]").length).toBe(4);
+		expect(document.querySelector('[data-ribbon="app|imports"]')).toBeTruthy();
+		expect(document.querySelector('[data-ribbon="lib|calls"]')).toBeTruthy();
+	});
+
+	it("lights the whole ribbon of a hovered pill and lets the others step back", () => {
+		renderGraph();
+		fireEvent.mouseEnter(document.querySelector('[data-ribbon="app|imports"]') as Element);
+		const mine = document.querySelector('[data-edge="app->lib"] path') as SVGPathElement;
+		const other = document.querySelector('[data-edge="lib->utils"] path') as SVGPathElement;
+		expect(mine.getAttribute("stroke-width")).toBe("2");
+		expect(mine.getAttribute("stroke-opacity")).toBe("1");
+		expect(other.getAttribute("stroke-opacity")).toBe("0.1");
+	});
+
+	it("names the boxes the hovered ribbon reaches, with their numbers", () => {
+		renderGraph();
+		fireEvent.mouseEnter(document.querySelector('[data-ribbon="app|imports"]') as Element);
+		const line = document.querySelector("[data-ribbon-line]");
+		expect(line?.textContent).toContain("imports ×1");
+		expect(line?.textContent).toContain("lib ×1");
+	});
+
+	it("lights every ribbon of the kind the consumer points at (its own chip)", () => {
+		renderGraph({ focusKind: "calls" });
+		const calls = document.querySelector('[data-edge="lib->utils"] path') as SVGPathElement;
+		const imports = document.querySelector('[data-edge="app->lib"] path') as SVGPathElement;
+		expect(calls.getAttribute("stroke-width")).toBe("2");
+		expect(imports.getAttribute("stroke-opacity")).toBe("0.1");
+	});
+});
+
+describe("ConnectionsGraph — the calm canvas", () => {
+	const refused: GraphEdge[] = [
+		{ from: "app", to: "lib", kind: "imports" },
+		{ from: "app", to: "utils", kind: "calls", broken: true },
+	];
+
+	it("keeps the default canvas a hairline at a third opacity", () => {
+		renderGraph();
+		const path = document.querySelector('[data-edge="app->lib"] path') as SVGPathElement;
+		expect(path.getAttribute("stroke-width")).toBe("1");
+		expect(path.getAttribute("stroke-opacity")).toBe("0.35");
+	});
+
+	it("hides a refused arrow until its own kind is pointed at", () => {
+		renderGraph({ edges: refused });
+		expect(document.querySelector('[data-edge="app->utils"]')).toBeNull();
+		renderGraph({ edges: refused, focusKind: "calls" });
+		expect(document.querySelectorAll('[data-edge="app->utils"]').length).toBe(1);
+	});
+});
+
 describe("ConnectionsGraph — focus & interaction", () => {
 	it("highlights the focused node", () => {
 		renderGraph({ focus: "lib" });

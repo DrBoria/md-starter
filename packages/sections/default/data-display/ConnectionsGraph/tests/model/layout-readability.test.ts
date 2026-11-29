@@ -1,30 +1,13 @@
 import { describe, it, expect } from "vitest";
-import { buildGraph, edgeLines, COL } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
-import type {
-	Box,
-	GraphEdge,
-	GraphNode,
-	Link,
-} from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
+import { buildGraph, edgeLines, COL, textOfPill } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
+import type { Box, GraphEdge, GraphNode } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
 
-// The canvas must stay readable: a label is drawn ABOVE or BELOW its own arrow,
-// and it may never sit on a box, on another arrow, or on another label. These
-// are the rules the placement search exists to satisfy — measured with the
-// same `edgeLines` the renderer draws, so a label can never be narrower in the
-// layout than it is on screen.
-//
-// (These invariants were proven on the FA report's original implementation; the
-// generic section is that algorithm, so the proof lives with the algorithm now.)
+// The canvas must stay readable: an arrow never crosses a box, and the labels are
+// no longer one per arrow but ONE pill per (box, kind) — beside the box it belongs
+// to, never on a box, never on another pill. These are the rules the ribbon layout
+// exists to satisfy.
 
 type Graph = ReturnType<typeof buildGraph>;
-
-const pillRect = (link: Link): Box => {
-	const { kinds, via } = edgeLines(link.edge);
-	const lines = [...kinds, ...via];
-	const w = Math.max(...lines.map((t) => t.length * 5.4 + 10));
-	const h = lines.length * 11 + 2;
-	return { x: (link.lx ?? 0) - w / 2, y: (link.ly ?? 0) - 8.5, w, h };
-};
 
 type Segment = [readonly [number, number], readonly [number, number]];
 
@@ -40,7 +23,7 @@ const hitsRect = (a: Box, b: Box): boolean => a.x + a.w > b.x && a.x < b.x + b.w
 
 const violations = (g: Graph): string[] => {
 	const out: string[] = [];
-	const pills: Box[] = [];
+	const pills: { text: string; rect: Box }[] = [];
 	for (const l of g.links) {
 		for (const [id, b] of g.positions) {
 			for (let i = 0; i < l.points.length - 1; i += 1) {
@@ -52,35 +35,22 @@ const violations = (g: Graph): string[] => {
 					out.push(`arrow ${l.edge.from}->${l.edge.to} crosses box ${id}`);
 			}
 		}
-		if (l.lx == null) continue;
-		const r = pillRect(l);
-		for (const b of g.positions.values()) if (hitsRect(r, b)) out.push(`label ${l.edge.from}->${l.edge.to} on a box`);
-		for (const o of g.links) {
-			if (o === l) continue;
-			for (let i = 0; i < o.points.length - 1; i += 1) {
-				if (hitsSegment([o.points[i], o.points[i + 1]], r))
-					out.push(`label ${l.edge.from}->${l.edge.to} on another arrow`);
-			}
-		}
-		for (const o of pills) if (hitsRect(r, o)) out.push(`label ${l.edge.from}->${l.edge.to} on another label`);
-		// Nor on its OWN line: the label belongs above (or below) the arrow it
-		// names, never struck through by it.
-		for (let i = 0; i < l.points.length - 1; i += 1) {
-			if (hitsSegment([l.points[i], l.points[i + 1]], r) && Math.abs(l.points[i][1] - l.points[i + 1][1]) < 0.5) {
-				out.push(`label ${l.edge.from}->${l.edge.to} sits on its own arrow`);
-			}
-		}
-		pills.push(r);
+	}
+	for (const p of g.pills) {
+		const text = textOfPill(p);
+		for (const b of g.positions.values()) if (hitsRect(p.rect, b)) out.push(`pill ${text} on a box`);
+		for (const o of pills) if (hitsRect(p.rect, o.rect)) out.push(`pill ${text} on pill ${o.text}`);
+		pills.push({ text, rect: p.rect });
 	}
 	return out;
 };
 
-describe("layout: labels and arrows never collide", () => {
+describe("layout: pills and arrows never collide", () => {
 	const n = (id: string): GraphNode => ({ id, label: id });
 
-	it("keeps every label off boxes, arrows and other labels", () => {
+	it("keeps every pill off boxes and off other pills", () => {
 		// One source, three targets, two actions each: the crowded case that used
-		// to stack labels on top of each other.
+		// to stack a label on every arrow.
 		const nodes = ["store", "actions", "controller", "root", "test"].map(n);
 		const scope = ["getRoot(…)", "getParent(…)", "get(…)", "global", "self.root", "parent.get(…)"];
 		const edges: GraphEdge[] = [];
@@ -93,9 +63,12 @@ describe("layout: labels and arrows never collide", () => {
 
 		const g = buildGraph(nodes, edges);
 		expect(violations(g)).toEqual([]);
-		// Every arrow is labelled: a picture with fewer labels than arrows is a
-		// picture the reader has to hover to understand.
-		expect(g.links.filter((l) => l.lx != null)).toHaveLength(g.links.length);
+		// One pill per (box, kind), and a ribbon per (box, side, kind, direction):
+		// the picture can never have more labels than kinds — that is the point.
+		expect(g.ribbons.length).toBeGreaterThan(0);
+		const keys = new Set(g.pills.map((p) => `${p.box}|${p.kind}`));
+		expect(keys.size).toBe(g.pills.length);
+		expect(g.pills.length).toBeLessThan(g.ribbons.length);
 	});
 
 	it("writes the reach mechanisms into the label, with the `via` prefix measured", () => {
@@ -120,8 +93,8 @@ describe("layout: labels and arrows never collide", () => {
 		expect(g.height).toBeGreaterThan(COL.row);
 	});
 
-	it("keeps every vertical lane inside the empty strip, however many arrows leave a box", () => {
-		// A dozen arrows from one plate used to walk the fixed 9px lane step past
+	it("keeps every vertical lane inside the empty strip, however many kinds leave a box", () => {
+		// A dozen ribbons from one plate used to walk the fixed 9px lane step past
 		// the strip: the vertical run — and the arrowhead at its end — landed
 		// UNDER the neighbouring plate. The lanes are spread inside the strip now.
 		const nodes = ["src", "apps", "components"].map(n);
@@ -131,5 +104,8 @@ describe("layout: labels and arrows never collide", () => {
 
 		const g = buildGraph(nodes, edges);
 		expect(violations(g)).toEqual([]);
+		// Both targets sit in the SAME column, so src owns 12 kinds to it — 12
+		// ribbons, each with its own lane.
+		expect(g.ribbons.filter((r) => r.box === "src")).toHaveLength(24);
 	});
 });

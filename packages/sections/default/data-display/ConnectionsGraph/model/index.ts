@@ -12,9 +12,20 @@
  */
 
 export { buildGraph, visibleIds, type Graph } from "./graph";
+export { foldEdges } from "./fold";
 export { computeDepths } from "./layout/columns";
 export { edgeLines, pillSize } from "./layout/edge-lines";
+export { targetsOf } from "./layout/ribbon-words";
 export { COL, LINE, NAME_LINES, budgetOf, textFlow, titleLines, wrapText, type TextFlow } from "./layout/text-flow";
 export { loopKindsOf, type Loop } from "./loops";
-export type { GraphNode, GraphEdge, EdgeKind, Box, Point, Link } from "./layout/types";
+export type { GraphNode, GraphEdge, EdgeKind, Box, Point, Link, Ribbon, RibbonSeat } from "./layout/types";
+export {
+	PILL_GAP,
+	boxPillsOf,
+	brokenOfPill,
+	countOfPill,
+	seatsOfPill,
+	textOfPill,
+	type BoxPill,
+} from "./layout/pills";
 export type { BoxTone } from "./layout/types";

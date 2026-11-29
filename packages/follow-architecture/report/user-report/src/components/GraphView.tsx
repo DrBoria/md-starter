@@ -15,7 +15,7 @@
 // the drawing, so the section resolves a kind→tone like any other status key.
 
 import React, { useMemo } from "react";
-import { ThemeProvider, useTheme } from "styled-components";
+import { ThemeProvider } from "styled-components";
 import { ConnectionsGraph } from "@md-code/sections/connections-graph";
 import type { Box, BoxTone, EdgeKind, GraphEdge, GraphNode } from "@md-code/sections/connections-graph/model";
 import { theme as reportTheme } from "@md-code/follow-architecture/report/user-report/src/theme";
@@ -26,6 +26,7 @@ import type {
 	ProblemEdge,
 } from "@md-code/follow-architecture/report/user-report/src/graph/representation/contract";
 import type { ViewNode } from "@md-code/follow-architecture/report/user-report/src/graph/decision";
+import { placesPanelOf } from "@md-code/follow-architecture/report/user-report/src/components/places-panel";
 
 // A box the report may draw: the declared tree's node, an entity box, or a box
 // the finding picture invented. All three carry `slug`/`name`/`paths`; only some
@@ -74,6 +75,13 @@ export type GraphScene = {
 	columns?: Record<string, number>;
 	/** `natural` = readable opening, `fit` = the whole drawing on screen. */
 	start?: "natural" | "fit";
+	/** The kinds in the filter's own order: the ribbons of a box side follow it. */
+	kindOrder?: readonly string[];
+	/** The kind the reader points at (a hovered filter chip): its ribbons light up.
+	 *  The section answers with the kind line — where that kind goes, box by box. */
+	chipKind?: string | null;
+	/** The box that kind is about (the screen's entity). */
+	chipBox?: string | null;
 };
 
 // A field only some of the box shapes carry.
@@ -147,45 +155,6 @@ const zoneOf = (kindColors: Record<string, string>): typeof reportTheme => {
 	return { ...reportTheme, colors: { ...reportTheme.colors, status: { ...reportTheme.colors.status, ...status } } };
 };
 
-// What the section hands its slots: the placed node's display fields. Stated
-// HERE because the section's own type entry is not resolvable through this
-// package's `node` module resolution (its d.ts refers to internal subpaths), and
-// an unresolved type would make every field read in the slots unsafe.
-type DrawnNode = { id: string; label: string; lines?: readonly string[] };
-
-// The full list of an entity's places, ON the canvas: `+N more` opens it here.
-const PlacesList = ({ node, onClose }: { node: DrawnNode; onClose: () => void }): React.JSX.Element => {
-	const theme = useTheme();
-	return (
-		<>
-			<span style={{ color: theme.color.textFaint }}>
-				{(node.lines ?? []).length + 1} places of {node.label}:
-			</span>
-			{[node.label, ...(node.lines ?? [])].map((place) => (
-				<code key={place} style={{ color: theme.color.textDim }}>
-					{place}
-				</code>
-			))}
-			<button
-				type="button"
-				onClick={onClose}
-				style={{
-					marginLeft: "auto",
-					background: "transparent",
-					border: `1px solid ${theme.color.border}`,
-					borderRadius: 6,
-					color: theme.color.textDim,
-					cursor: "pointer",
-					padding: "1px 8px",
-					font: "inherit",
-				}}
-			>
-				close
-			</button>
-		</>
-	);
-};
-
 // The hovered arrow's sentence: who does what to whom, HOW MANY places do it, and
 // the first place as the exact fact sentence + `file:line` — a number on an arrow
 // the reader cannot check is a number the reader cannot trust.
@@ -202,6 +171,33 @@ const sentenceOf = (edge: GraphEdge): React.JSX.Element => (
 	</span>
 );
 
+// The section's kind vocabulary — AND the order of a box side's ribbons: the
+// screen's chip order comes first, so a ribbon stands where its chip stands.
+const kindsOf = (kindColors: Record<string, string>, kindOrder?: readonly string[]): EdgeKind[] => {
+	const keys = Object.keys(kindColors ?? {});
+	const ordered = kindOrder ? [...new Set([...kindOrder, ...keys])] : keys;
+	return ordered.map((key) => ({ key, tone: key }));
+};
+
+// The ✕/✓ verdict stamped in a box's corner, and the panel its `+N more` opens —
+// module level, so the drawing component reads as the scene it draws.
+const stampOf =
+	(marks: Record<string, Mark>) =>
+	(node: { id: string }, box: Box): React.JSX.Element | null =>
+		marks[node.id] ? (
+			<text
+				x={box.x + box.w - 10}
+				y={box.y + box.h - 7}
+				fill={VERDICT[marks[node.id]].stroke}
+				fontSize="12"
+				fontWeight="700"
+				textAnchor="end"
+				fontFamily="monospace"
+			>
+				{marks[node.id] === "wrong" ? "✕" : "✓"}
+			</text>
+		) : null;
+
 // The drawing itself: the report's scene mapped onto the section's vocabulary.
 const GraphView = React.memo(function GraphView({ scene }: { scene: GraphScene }): React.JSX.Element {
 	const {
@@ -217,6 +213,7 @@ const GraphView = React.memo(function GraphView({ scene }: { scene: GraphScene }
 		keep = [],
 		compact = false,
 		columns,
+		kindOrder,
 	} = scene;
 	const zone = useMemo(() => zoneOf(kindColors), [kindColors]);
 	const graphNodes = useMemo(
@@ -224,10 +221,7 @@ const GraphView = React.memo(function GraphView({ scene }: { scene: GraphScene }
 		[nodes, marks, compact, columns],
 	);
 	const graphEdges = useMemo(() => edges.map(toGraphEdge), [edges]);
-	const edgeKinds = useMemo<EdgeKind[]>(
-		() => Object.keys(kindColors ?? {}).map((key) => ({ key, tone: key })),
-		[kindColors],
-	);
+	const edgeKinds = useMemo(() => kindsOf(kindColors, kindOrder), [kindColors, kindOrder]);
 
 	return (
 		<ThemeProvider theme={zone}>
@@ -242,22 +236,10 @@ const GraphView = React.memo(function GraphView({ scene }: { scene: GraphScene }
 				growOnWide={growOnWide}
 				keep={keep}
 				start={scene.start ?? "natural"}
-				renderNodeExtra={(node: DrawnNode, box: Box) =>
-					marks[node.id] ? (
-						<text
-							x={box.x + box.w - 10}
-							y={box.y + box.h - 7}
-							fill={VERDICT[marks[node.id]].stroke}
-							fontSize="12"
-							fontWeight="700"
-							textAnchor="end"
-							fontFamily="monospace"
-						>
-							{marks[node.id] === "wrong" ? "✕" : "✓"}
-						</text>
-					) : null
-				}
-				renderPlaces={(node: DrawnNode, close: () => void) => <PlacesList node={node} onClose={close} />}
+				focusKind={scene.chipKind}
+				focusBox={scene.chipBox}
+				renderNodeExtra={stampOf(marks)}
+				renderPlaces={placesPanelOf}
 				renderEdgeDetail={sentenceOf}
 			/>
 		</ThemeProvider>

@@ -1,13 +1,14 @@
 // WHERE THE BOXES GO and how tall each is. A box must fit ITS OWN text (title,
-// listed lines, self-relation badges) AND the ports of the arrows leaving it — a
-// label sits above its arrow, so ports must be a label apart. Columns are
-// centred in the band; every arrow gets its own port, ordered by where it heads.
+// listed lines, self-relation badges) AND its ribbons' ports — a stack of kinds
+// needs a couple of pixels per member — so it keeps room for the arrows leaving
+// it. Columns are centred in the band; the outer ones keep a margin for their
+// own pills.
 
 import { COL, textFlow } from "./text-flow";
 import { pillSize } from "./edge-lines";
 import { PAD, LANE } from "./routing";
 import type { Plan } from "./routing";
-import type { GraphNode, GraphEdge, Box } from "./types";
+import type { GraphNode, Box } from "./types";
 
 // How many plans touch each id (a self-loop counts once).
 const touchingOf = (plans: readonly Plan[]): Map<string, number> => {
@@ -41,15 +42,11 @@ const heightMaker = (
 	};
 };
 
-// The band's geometry: the free space above and below (lanes + label room).
-const bandSpace = (
-	plans: readonly Plan[],
-	above: readonly Plan[],
-	below: readonly Plan[],
-): { topSpace: number; bottomSpace: number } => {
-	const labelPad = plans.length ? Math.max(...plans.map((p) => pillSize(p.edge).h)) + 14 : 0;
-	const topSpace = Math.max(above.length ? PAD * 2 + (above.length - 1) * LANE : PAD, labelPad);
-	const bottomSpace = Math.max(below.length ? PAD * 2 + (below.length - 1) * LANE : PAD, labelPad);
+// The band's geometry: the free space above and below (the channel lanes). The
+// pills sit beside the boxes now, so nothing here reserves room for a label.
+const bandSpace = (above: readonly Plan[], below: readonly Plan[]): { topSpace: number; bottomSpace: number } => {
+	const topSpace = above.length ? PAD * 2 + (above.length - 1) * LANE : PAD;
+	const bottomSpace = below.length ? PAD * 2 + (below.length - 1) * LANE : PAD;
 	return { topSpace, bottomSpace };
 };
 
@@ -64,12 +61,14 @@ const rowSlots = (ordered: readonly (readonly [number, GraphNode[]])[], heightOf
 // Place every box. Without a hint, columns are centred in the band and each box is
 // as tall as its own text; WITH the hint the columns share their ROWS — every box
 // sits centred in its row, so the first box of every column is on the same line.
+// `margin` is the room the outer columns keep on the left for their pills.
 export const positionsOf = (
 	columns: Map<number, GraphNode[]>,
 	heightOf: (id: string) => number,
 	gap: number,
 	topSpace: number,
 	rows = false,
+	margin = 0,
 ): { positions: Map<string, Box>; band: number; top: number } => {
 	const ordered = [...columns.entries()].sort((a, b) => a[0] - b[0]);
 	const slot = rows ? rowSlots(ordered, heightOf) : null;
@@ -87,45 +86,11 @@ export const positionsOf = (
 		list.forEach((n, i) => {
 			const h = heightOf(n.id);
 			const slotH = slot ? (slot[i] ?? COL.row + COL.gapY) : h + COL.gapY;
-			positions.set(n.id, { x: r * (COL.width + gap), y: slot ? cursor + (slotH - COL.gapY - h) / 2 : cursor, w: COL.width, h });
+			positions.set(n.id, { x: margin + r * (COL.width + gap), y: slot ? cursor + (slotH - COL.gapY - h) / 2 : cursor, w: COL.width, h });
 			cursor += slotH;
 		});
 	}
 	return { positions, band, top };
-};
-
-// Ports: every arrow gets its own pixel on the box side it uses, ordered by
-// where it is heading, so two arrows never leave from the same point.
-type PortIndex = { portY: (id: string, side: string, edge: GraphEdge, other: string) => number };
-
-export const portsOf = (plans: readonly Plan[], positions: Map<string, Box>): PortIndex => {
-	const portGroups = new Map<string, GraphEdge[]>();
-	const groupOf = (id: string, side: string, edge: GraphEdge): GraphEdge[] => {
-		const key = `${id}|${side}`;
-		if (!portGroups.has(key)) portGroups.set(key, []);
-		const list = portGroups.get(key) ?? [];
-		if (!list.includes(edge)) list.push(edge);
-		return list;
-	};
-	for (const p of plans) {
-		groupOf(p.edge.from, p.forward ? "right" : "left", p.edge);
-		groupOf(p.edge.to, p.forward ? "left" : "right", p.edge);
-	}
-	const portY = (id: string, side: string, edge: GraphEdge, other: string): number => {
-		const box = positions.get(id) ?? { x: 0, y: 0, w: 0, h: 0 };
-		const otherId = (e: GraphEdge): string => {
-			if (e === edge) return other;
-			return e.from === id ? e.to : e.from;
-		};
-		const list = [...(portGroups.get(`${id}|${side}`) ?? [])].sort((a, b) => {
-			const oa = positions.get(otherId(a))?.y ?? 0;
-			const ob = positions.get(otherId(b))?.y ?? 0;
-			return oa - ob;
-		});
-		const i = Math.max(list.indexOf(edge), 0);
-		return box.y + (box.h * (i + 1)) / (list.length + 1);
-	};
-	return { portY };
 };
 
 export { heightMaker, bandSpace };

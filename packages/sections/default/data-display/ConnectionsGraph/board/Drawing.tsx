@@ -1,15 +1,18 @@
-// THE DRAWING: the SVG with its markers, arrows and boxes. It receives ONE
-// `scene` object (so its signature is not a pipe of forwarded props) and renders
-// the arrows and boxes from it.
+// THE DRAWING: the SVG with its markers, arrows, ribbon pills and boxes. It
+// receives ONE `scene` object (so its signature is not a pipe of forwarded
+// props) and renders the arrows, the pills and the boxes from it.
 
 import type { ReactElement, ReactNode } from "react";
 import { GraphSvg } from "./styles";
 import { NodeBox } from "./NodeBox";
 import { Edge, ArrowDefs } from "./EdgeLayer";
+import { RibbonPills } from "./RibbonPills";
 import type { useZoomPan } from "./useZoomPan";
 import type { NodeColors } from "./theme";
+import { seatsOfPill } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
 import type {
 	Box,
+	BoxPill,
 	GraphEdge,
 	GraphNode,
 	Link,
@@ -28,12 +31,15 @@ export interface DrawingScene {
 	zp: ReturnType<typeof useZoomPan>;
 	full: boolean;
 	hover: GraphEdge | null;
+	hoverRibbon: BoxPill | null;
+	focusKind?: string | null;
 	focus: string | null;
 	onFocus?: ((id: string | null) => void) | null;
 	height: number;
 	growOnWide: boolean;
 	positions: Map<string, Box>;
 	links: Link[];
+	pills: BoxPill[];
 	colors: NodeColors;
 	fontFamily: string;
 	vertices: {
@@ -44,9 +50,27 @@ export interface DrawingScene {
 		panel: string;
 	};
 	setHover: (e: GraphEdge | null) => void;
+	setHoverRibbon: (r: BoxPill | null) => void;
 	setPlacesFor: (id: string | null) => void;
 	renderNodeExtra?: (node: GraphNode, box: Box) => ReactNode;
 }
+
+// A kind the reader may point at: an arrow's merged kinds count as its kind.
+const ofKind = (edge: GraphEdge, kind: string): boolean => (edge.kinds ?? [edge.kind]).includes(kind) || edge.kind === kind;
+
+// Which arrows are lit: every arrow of the pill under the pointer, the arrow
+// under the pointer, or every arrow of a kind the filter is pointing at.
+const litOf = (
+	edge: GraphEdge,
+	hover: GraphEdge | null,
+	hoverRibbon: BoxPill | null,
+	focusKind: string | null | undefined,
+): boolean => {
+	if (hoverRibbon) return seatsOfPill(hoverRibbon).some((s) => s.edge === edge);
+	if (hover) return hover === edge;
+	if (focusKind) return ofKind(edge, focusKind);
+	return false;
+};
 
 const Drawing = ({ scene }: { scene: DrawingScene }): ReactElement => {
 	const {
@@ -55,21 +79,29 @@ const Drawing = ({ scene }: { scene: DrawingScene }): ReactElement => {
 		zp,
 		full,
 		hover,
+		hoverRibbon,
+		focusKind,
 		focus,
 		onFocus,
 		height,
 		growOnWide,
 		positions,
 		links,
+		pills,
 		colors,
 		fontFamily,
 		vertices,
 		setHover,
+		setHoverRibbon,
 		setPlacesFor,
 		renderNodeExtra,
 	} = scene;
 	const svgHeight = `${Math.max(growOnWide ? height * 2 : height, 260)}px`;
-	const boxes = [...positions.values()];
+	// A ribbon or a chip is being pointed at: everything the reader is NOT looking
+	// at steps back to a hairline, so one kind of relation reads as one wire.
+	// Refused arrows stay off the canvas until their own kind is pointed at —
+	// the pill already says how many there are.
+	const dimmed = hoverRibbon !== null || Boolean(focusKind);
 	return (
 		<GraphSvg
 			ref={zp.setSvgEl}
@@ -84,20 +116,33 @@ const Drawing = ({ scene }: { scene: DrawingScene }): ReactElement => {
 		>
 			<ArrowDefs colors={vertices.colors} broken={vertices.broken} />
 			<g transform={`translate(${PAD.x},${PAD.y})`}>
-				{links.map((link, i) => (
-					<Edge
-						key={`l${i}`}
-						link={link}
-						boxes={boxes}
-						colorOf={vertices.colorOf}
-						brokenColor={vertices.broken}
-						viaColor={vertices.via}
-						pillBg={vertices.panel}
-						fontFamily={fontFamily}
-						active={hover}
-						onHover={setHover}
-					/>
-				))}
+				{links.map((link, i) => {
+					const active = litOf(link.edge, hover, hoverRibbon, focusKind);
+					if (link.edge.broken === true && !active) return null;
+					return (
+						<Edge
+							key={`l${i}`}
+							link={link}
+							colorOf={vertices.colorOf}
+							brokenColor={vertices.broken}
+							active={active}
+							dimmed={dimmed && !active}
+							onHover={setHover}
+						/>
+					);
+				})}
+				<RibbonPills
+					pills={pills}
+					colorOf={vertices.colorOf}
+					brokenColor={vertices.broken}
+					bg={vertices.panel}
+					fontFamily={fontFamily}
+					lit={(pill) =>
+						(hoverRibbon !== null && hoverRibbon.box === pill.box && hoverRibbon.kind === pill.kind) ||
+						(Boolean(focusKind) && pill.kind === focusKind)
+					}
+					onHover={setHoverRibbon}
+				/>
 				{drawNodes.map((n) => (
 					<NodeBox
 						key={n.id}

@@ -112,6 +112,19 @@ describe("the Graph screen draws every entity that has code", () => {
 		const html = render(React.createElement(GraphScreen, { data: state.data, params: { entity: "data" } }));
 		expect(html).toMatch(/×\d+/);
 	});
+
+	it("labels a kind ONCE per box, with the count of all its arrows", () => {
+		const html = render(React.createElement(GraphScreen, { data: state.data, params: { entity: "data" } }));
+		const ids = [...html.matchAll(/data-ribbon="([^"]+)"/g)].map((m) => m[1]);
+		expect(ids.length).toBeGreaterThan(0);
+		// One pill per (box, kind) — both directions and both sides in one, so the
+		// identity never repeats.
+		expect(new Set(ids).size).toBe(ids.length);
+		// And it is the BOX's number, not one arrow's: `typeImport ×21`.
+		expect(html).toMatch(/[a-zA-Z]+ ×\d+/);
+		// Two ends per arrow, but fewer pills than that: the arrows of one kind share.
+		expect(ids.length).toBeLessThan(statusOf(html).edges * 2);
+	});
 });
 
 describe("with nothing to draw the screen says why", () => {

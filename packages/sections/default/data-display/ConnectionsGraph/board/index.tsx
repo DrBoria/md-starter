@@ -17,12 +17,13 @@ import type {
 	GraphEdge,
 	GraphNode,
 	Box,
+	BoxPill,
 } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
 import { Canvas, Overlay, OverlayHead, PlacesHost, ZoomBar, ZoomBtn, Pct } from "./styles";
 import { Drawing } from "./Drawing";
 import type { DrawingScene } from "./Drawing";
 import { PAD } from "./Drawing";
-import { HoverLine, StatusLine } from "./Overlays";
+import { HoverLine, KindLine, RibbonLine, StatusLine } from "./Overlays";
 import { useZoomPan, ZOOM_MIN, ZOOM_MAX, ZOOM_STEP } from "./useZoomPan";
 import { chromeOf, edgeColorsOf, nodeColorsOf } from "./theme";
 
@@ -41,7 +42,8 @@ export interface ConnectionsGraphProps {
 	nodes: GraphNode[];
 	/** The arrows. */
 	edges: GraphEdge[];
-	/** The kind vocabulary: key → status tone (colours). */
+	/** The kind vocabulary: key → status tone (colours). Its ORDER is the order of
+	 *  a box side's ribbons, so a ribbon sits where its filter chip sits. */
 	edgeKinds: EdgeKind[];
 	/** The focused node id (highlighted), or null. */
 	focus?: string | null;
@@ -55,6 +57,12 @@ export interface ConnectionsGraphProps {
 	growOnWide?: boolean;
 	/** Node ids to keep visible even without an edge. */
 	keep?: string[];
+	/** A kind the consumer points at (its own chip): every ribbon of it lights up,
+	 *  every other kind steps back. */
+	focusKind?: string | null;
+	/** The box the highlighted kind is about: its ribbons of that kind are the
+	 *  ones that light up and the ones the kind line reads. */
+	focusBox?: string | null;
 	/** The opening scale: `natural` = readable (100%, or the whole width if that is at least half size), `fit` = the whole drawing. */
 	start?: "natural" | "fit";
 	/** Injected inside a box group — a consumer's verdict glyph / extra marks (SVG). Receives the placed box too, so a glyph can anchor to a corner. */
@@ -82,6 +90,8 @@ export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => 
 		growOnWide = false,
 		keep = [],
 		start = "natural",
+		focusKind = null,
+		focusBox = null,
 		renderNodeExtra,
 		renderEdgeDetail,
 		renderPlaces,
@@ -92,6 +102,7 @@ export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => 
 	const nodeColors = useMemo(() => nodeColorsOf(theme, chrome), [theme, chrome]);
 
 	const [hover, setHover] = useState<GraphEdge | null>(null);
+	const [hoverRibbon, setHoverRibbon] = useState<BoxPill | null>(null);
 	const [placesFor, setPlacesFor] = useState<string | null>(null);
 	const [full, setFull] = useState(false);
 
@@ -110,7 +121,26 @@ export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => 
 		width,
 		height: graphH,
 		links,
-	} = useMemo(() => buildGraph(drawNodes, drawEdges, { loopsOf }), [drawNodes, drawEdges, loopsOf]);
+		pills,
+	} = useMemo(
+		() =>
+			buildGraph(drawNodes, drawEdges, {
+				loopsOf,
+				kindOrder: edgeKinds.map((k) => k.key),
+			}),
+		[drawNodes, drawEdges, loopsOf, edgeKinds],
+	);
+	// A box's human name, for the ribbon line's target list.
+	const labelOf = useMemo(() => {
+		const names = new Map(drawNodes.map((n) => [n.id, n.label]));
+		return (id: string): string => names.get(id) ?? id;
+	}, [drawNodes]);
+	// The pill a highlighted kind stands for at the box the consumer named (its own
+	// chip is hovered): what the kind line reads out.
+	const kindPill = useMemo(
+		() => (focusKind && focusBox ? (pills.find((p) => p.box === focusBox && p.kind === focusKind) ?? null) : null),
+		[pills, focusKind, focusBox],
+	);
 	const selfCount = useMemo(() => edges.filter((e) => e.from === e.to).length, [edges]);
 	const placesNode = useMemo(
 		() => (placesFor ? (drawNodes.find((n) => n.id === placesFor) ?? null) : null),
@@ -144,16 +174,20 @@ export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => 
 		zp,
 		full,
 		hover,
+		hoverRibbon,
+		focusKind,
 		focus,
 		onFocus,
 		height,
 		growOnWide,
 		positions,
 		links,
+		pills,
 		colors: nodeColors,
 		fontFamily: theme.font.family.text,
 		vertices,
 		setHover,
+		setHoverRibbon,
 		setPlacesFor,
 		renderNodeExtra,
 	};
@@ -219,7 +253,23 @@ export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => 
 					</Canvas>
 				</div>
 			)}
-			{hover ? (
+			{hoverRibbon ? (
+				<RibbonLine
+					pill={hoverRibbon}
+					labelOf={labelOf}
+					colorOf={edgeColors.colorOf}
+					brokenColor={edgeColors.broken}
+					chrome={chrome}
+				/>
+			) : kindPill ? (
+				<KindLine
+					pill={kindPill}
+					labelOf={labelOf}
+					colorOf={edgeColors.colorOf}
+					brokenColor={edgeColors.broken}
+					chrome={chrome}
+				/>
+			) : hover ? (
 				<HoverLine edge={hover} colorOf={edgeColors.colorOf} chrome={chrome} renderDetail={renderEdgeDetail} />
 			) : (
 				<StatusLine nodeCount={drawNodes.length} edgeCount={drawEdges.length} selfCount={selfCount} chrome={chrome} />

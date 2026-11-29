@@ -1,50 +1,65 @@
 // THE GRAPH LAYOUT assembly: columns from the edges, boxes sized for their text
-// and ports, arrows routed through lanes, labels placed off everything. The
-// pieces live in `layout/`; this module is the assembly only, and the public
-// answer (`positions`, `width`, `height`, `links`) is what the canvas draws.
+// and ports, arrows folded into ribbons and routed through the ribs' lanes, one
+// pill per (box, kind) beside its box. The pieces live in `layout/`; this module
+// is the assembly only, and the public answer (`positions`, `width`, `height`,
+// `links`, `ribbons`, `pills`) is what the canvas draws.
 
 import { COL } from "./layout/text-flow";
 import { columnsOf } from "./layout/columns";
-import { pillSize } from "./layout/edge-lines";
 import { plansOf, assignLanes, linkOf, PAD } from "./layout/routing";
-import { heightMaker, bandSpace, positionsOf, portsOf } from "./layout/geometry";
+import { heightMaker, bandSpace, positionsOf } from "./layout/geometry";
 import { lanesOf } from "./layout/lanes";
-import { occupancyOf } from "./layout/occupancy";
-import { placeLabel } from "./layout/label-search";
-import type { GraphNode, GraphEdge, Box, Link } from "./layout/types";
+import { cellsOf, placeRibbons, ribbonGapOf, ribbonMarginOf } from "./layout/ribbons";
+import { boxPillsOf, pillBlockOf } from "./layout/pills";
+import type { BoxPill } from "./layout/pills";
+import { foldEdges } from "./fold";
+import type { GraphNode, GraphEdge, Box, Link, Ribbon } from "./layout/types";
+
+// The strip an arrow crosses when it is too tight for a lane of its own.
+const STUB = 8;
 
 // The routed links: one per plan, through its ports and lanes.
 type RouteCtx = {
 	positions: Map<string, Box>;
-	ports: ReturnType<typeof portsOf>;
-	laneAt: ReturnType<typeof lanesOf>;
+	portY: (id: string, side: string, edge: GraphEdge) => number;
+	out: Map<string, number>;
+	in: Map<string, number>;
 	bottomLaneY: number;
 };
 
-// The x where an arrow leaves/enters its box, and the y of its ports.
+// The ribbon key of an arrow's end: the box, the side, the kind — the same triple
+// `ribbons.ts` groups by, so a port, a lane and a pill always agree.
+const ribbonKey = (id: string, side: string, kind: string): string => `${id}|${side}|${kind}`;
+
+// The x where an arrow leaves/enters its box, the y of its ports, and the side it
+// uses at each end.
 const endsOf = (
 	p: ReturnType<typeof plansOf>[number],
 	ctx: RouteCtx,
-): { exitX: number; entryX: number; y1: number; y2: number } => {
-	const { positions, ports } = ctx;
+): { exitX: number; entryX: number; y1: number; y2: number; outSide: string; inSide: string } => {
+	const { positions, portY } = ctx;
 	const a = positions.get(p.edge.from) ?? { x: 0, y: 0, w: 0, h: 0 };
 	const b = positions.get(p.edge.to) ?? { x: 0, y: 0, w: 0, h: 0 };
 	const exitX = p.forward ? a.x + a.w : a.x;
 	const entryX = p.forward ? b.x : b.x + b.w;
-	const y1 = ports.portY(p.edge.from, p.forward ? "right" : "left", p.edge, p.edge.to);
-	const y2 = ports.portY(p.edge.to, p.forward ? "left" : "right", p.edge, p.edge.from);
-	return { exitX, entryX, y1, y2 };
+	const outSide = p.forward ? "right" : "left";
+	const inSide = p.forward ? "left" : "right";
+	const y1 = portY(p.edge.from, outSide, p.edge);
+	const y2 = portY(p.edge.to, inSide, p.edge);
+	return { exitX, entryX, y1, y2, outSide, inSide };
 };
 
-// One plan's geometry: its ends, its lane positions, and its channel height.
+// One plan's geometry: its ends, its ribbon's lane positions, and its channel
+// height. An arrow of a kind shares its kind's lane, so a ribbon is ONE wire.
 const geoOf = (
 	p: ReturnType<typeof plansOf>[number],
 	ctx: RouteCtx,
 ): { exitX: number; entryX: number; y1: number; y2: number; vOut: number; vIn: number; laneY: number } => {
-	const { laneAt, bottomLaneY } = ctx;
-	const { exitX, entryX, y1, y2 } = endsOf(p, ctx);
-	const vOut = laneAt(exitX, p.forward ? 1 : -1, `out|${Math.round(exitX)}`);
-	const vIn = laneAt(entryX, p.forward ? -1 : 1, `in|${Math.round(entryX)}`);
+	const { out, in: inn, bottomLaneY } = ctx;
+	const { exitX, entryX, y1, y2, outSide, inSide } = endsOf(p, ctx);
+	const dir = p.forward ? 1 : -1;
+	const vOut = out.get(ribbonKey(p.edge.from, outSide, p.edge.kind)) ?? exitX + dir * STUB;
+	const vIn = inn.get(ribbonKey(p.edge.to, inSide, p.edge.kind)) ?? entryX - dir * STUB;
 	const laneY = p.side === "above" ? (p.lane ?? 0) : bottomLaneY + (p.lane ?? 0);
 	return { exitX, entryX, y1, y2, vOut, vIn, laneY };
 };
@@ -52,66 +67,82 @@ const geoOf = (
 const linksOf = (plans: ReturnType<typeof plansOf>, ctx: RouteCtx): Link[] =>
 	plans.map((p) => linkOf(p, geoOf(p, ctx)));
 
-// The laid-out graph: boxes, links (with labels), and the canvas size.
+// The laid-out graph: boxes, ribbons with their pills, links, and the canvas size.
 type Graph = {
 	positions: Map<string, Box>;
 	width: number;
 	height: number;
 	columns: Map<number, GraphNode[]>;
 	links: Link[];
+	ribbons: Ribbon[];
+	pills: BoxPill[];
 	loops: never[];
 	rank: Map<string, number>;
 };
 
-// Every label placed off boxes, arrows and other labels (the grid remembers).
-const placeLabels = (links: readonly Link[], width: number, height: number, positions: Map<string, Box>): void => {
-	const grid = occupancyOf([...positions.values()]);
-	for (const l of links) placeLabel({ link: l, width, height, links, grid });
-};
-
-// The strip between two columns must fit the widest label that lives in it.
-const stripGap = (plans: ReturnType<typeof plansOf>): number =>
-	Math.max(COL.gapX, ...plans.map((p) => pillSize(p.edge).w + 26));
-
-// The placed boxes and routed links for one set of columns and plans.
+// The placed boxes, the folded ribbons and the routed links for one set of
+// columns and plans.
 const routeAll = (scene: {
 	nodes: readonly GraphNode[];
 	columns: Map<number, GraphNode[]>;
 	plans: ReturnType<typeof plansOf>;
+	kindOrder: readonly string[];
 	loopsOf: (id: string) => number;
-}): { positions: Map<string, Box>; links: Link[]; band: number; top: number; gap: number; bottomSpace: number } => {
-	const { nodes, columns, plans, loopsOf } = scene;
+}): {
+	positions: Map<string, Box>;
+	links: Link[];
+	ribbons: Ribbon[];
+	pills: BoxPill[];
+	band: number;
+	top: number;
+	gap: number;
+	margin: number;
+	bottomSpace: number;
+} => {
+	const { nodes, columns, plans, kindOrder, loopsOf } = scene;
 	const { above, below } = assignLanes(plans);
-	const gap = stripGap(plans);
-	const { topSpace, bottomSpace } = bandSpace(plans, above, below);
+	const cells = cellsOf(plans, kindOrder);
+	const folded = [...cells.values()].flat();
+	// The strip holds two pill columns (one at each end) and a lane each; the
+	// outer columns keep the same room so their own pills are never clipped.
+	const gap = Math.max(COL.gapX, ribbonGapOf(folded));
+	const margin = Math.max(10, ribbonMarginOf(folded));
+	const { topSpace, bottomSpace } = bandSpace(above, below);
+	// A pill column is centred on its box, so the first row keeps half of the
+	// tallest column of room above it.
+	const air = Math.max(0, pillBlockOf(folded) / 2 - COL.row / 2 + 8);
 	const heightOf = heightMaker(nodes, plans, loopsOf);
 	const hinted = nodes.some((n) => n.column != null);
-	const { positions, band, top } = positionsOf(columns, heightOf, gap, topSpace, hinted);
-	const ports = portsOf(plans, positions);
-	const laneAt = lanesOf(plans, positions, gap);
-	const links = linksOf(plans, { positions, ports, laneAt, bottomLaneY: top + band + PAD });
-	return { positions, links, band, top, gap, bottomSpace };
+	const { positions, band, top } = positionsOf(columns, heightOf, gap, topSpace + air, hinted, margin);
+	const { ribbons, portY } = placeRibbons(cells, positions);
+	const pills = boxPillsOf(ribbons, positions, kindOrder);
+	const { out, in: inn } = lanesOf(plans, positions, gap);
+	const links = linksOf(plans, { positions, portY, out, in: inn, bottomLaneY: top + band + PAD });
+	return { positions, links, ribbons, pills, band, top, gap, margin, bottomSpace: bottomSpace + air };
 };
 
 const buildGraph = (
 	nodes: readonly GraphNode[],
 	edges: readonly GraphEdge[],
-	options: { loopsOf?: (id: string) => number } = {},
+	options: { loopsOf?: (id: string) => number; kindOrder?: readonly string[] } = {},
 ): Graph => {
-	const { columns, rank } = columnsOf(nodes, edges);
-	const plans = plansOf(nodes, edges, rank);
-	const { positions, links, band, top, gap, bottomSpace } = routeAll({
+	// The FA report sends an observed relation and a declared-only hint about the
+	// same pair as two edges: one wire each, never two parallel ones.
+	const wires = foldEdges(edges);
+	const { columns, rank } = columnsOf(nodes, wires);
+	const plans = plansOf(nodes, wires, rank);
+	const { positions, links, ribbons, pills, band, top, gap, margin, bottomSpace } = routeAll({
 		nodes,
 		columns,
 		plans,
+		kindOrder: options.kindOrder ?? [],
 		loopsOf: options.loopsOf ?? (() => 0),
 	});
 
-	const width = (Math.max(...[...columns.keys()], 0) + 1) * (COL.width + gap) - gap;
+	const width = margin * 2 + (Math.max(...[...columns.keys()], 0) + 1) * (COL.width + gap) - gap;
 	const height = top + band + bottomSpace;
-	placeLabels(links, width, height, positions);
 
-	return { positions, width, height, columns, links, loops: [], rank };
+	return { positions, width, height, columns, links, ribbons, pills, loops: [], rank };
 };
 
 // Nodes worth drawing: everything touched by an edge, plus the focus and its

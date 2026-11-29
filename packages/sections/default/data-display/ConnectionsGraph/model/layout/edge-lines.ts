@@ -24,8 +24,10 @@ export const edgeLines = (edge: GraphEdge): { kinds: string[]; via: string[] } =
 	return { kinds, via: out };
 };
 
-const CHAR_W = 5.4;
-const LINE_H = 11;
+// The width of one glyph and one text line — the pill geometry every label
+// (an arrow's own lines and a ribbon's one pill) is measured with.
+export const CHAR_W = 5.4;
+export const LINE_H = 11;
 const labelWidth = (text: string): number => String(text ?? "").length * CHAR_W + 10;
 
 // The widest line decides the pill's width; the number of lines its height.

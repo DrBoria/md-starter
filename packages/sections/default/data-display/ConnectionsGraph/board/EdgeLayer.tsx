@@ -1,53 +1,24 @@
-// THE ARROWS of the graph: one path per link, with its label pill (placed by
-// the layout, guaranteed off every box), its arrowhead marker, and a wide
-// invisible hit path for hovering. A finding relation is the finding itself:
-// highlighted, dashed, labelled with a cross. Colours come from the resolved
-// kind→tone map (a prop), never from a hardcoded table. There is no wrapper
-// component here — `Edge` renders its primitives directly.
+// THE ARROWS of the graph: one path per link, its arrowhead marker, and a wide
+// invisible hit path for hovering. The LABELS are not here: one kind leaving one
+// box is one RIBBON, and a ribbon carries exactly one pill beside its box (see
+// `RibbonPills`) — an arrow never wears its own. A finding relation is the
+// finding itself: highlighted and dashed. Colours come from the resolved
+// kind→tone map (a prop), never from a hardcoded table.
 
 import type { ReactElement } from "react";
-import { edgeLines } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
-import type { Box, Link } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
+import type { Link } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
 
-// The label lines of one edge: the kinds (crossed when broken), then the reach
-// mechanisms in the `via` colour.
-const linesOf = (
-	edge: Link["edge"],
-	broken: boolean,
-	color: string,
-	viaColor: string,
-): { text: string; fill: string }[] => {
-	const { kinds, via } = edgeLines(edge);
-	return [
-		...kinds.map((k) => ({ text: broken ? `✕ ${k}` : k, fill: color })),
-		...via.map((v) => ({ text: v, fill: viaColor })),
-	];
+// The wire's stroke: the calm canvas is one hairline at a third opacity, so the
+// shape of the flow reads and nothing shouts; the kind (or ribbon) the reader
+// points at comes forward, everything else fades further into the background.
+const strokeOf = (broken: boolean, active: boolean, dimmed: boolean): { width: number; opacity: number } => {
+	if (active) return { width: broken ? 2.6 : 2, opacity: 1 };
+	if (dimmed) return { width: 1, opacity: 0.1 };
+	return { width: 1, opacity: 0.35 };
 };
 
-// A label ON a box is unreadable: whatever the layout decides, a pill whose
-// rectangle touches a box is not drawn.
-const overBoxOf = (
-	spot: { lx: number; ly: number; pill: number; lineCount: number },
-	boxes: readonly Box[],
-): boolean => {
-	const { lx, ly, pill, lineCount } = spot;
-	return boxes.some(
-		(b) =>
-			lx - pill / 2 < b.x + b.w && lx + pill / 2 > b.x && ly - 8.5 < b.y + b.h && ly - 8.5 + lineCount * 11 + 2 > b.y,
-	);
-};
-
-// The wire's stroke: a broken arrow is thick and fully opaque, a hovered one
-// thick, a plain one thin and translucent, a DECLARED-but-never-observed one a
-// faint dashed hint (the code does not do it, the config asks for it).
-const strokeOf = (broken: boolean, isActive: boolean, muted: boolean): { width: number; opacity: number } => {
-	if (broken) return { width: 3.2, opacity: 1 };
-	if (isActive) return { width: 3, opacity: 1 };
-	if (muted) return { width: 1.4, opacity: 0.45 };
-	return { width: 1.7, opacity: 0.7 };
-};
-
-// The dash of the wire: the finding's long dash, the muted hint's short one.
+// The dash of the wire: a refusal keeps its long dash, a pair the architecture
+// only declares (never once observed) its short one; an observed pair is solid.
 const dashOf = (broken: boolean, muted: boolean): string | undefined => {
 	if (broken) return "7 5";
 	return muted ? "3 3" : undefined;
@@ -55,36 +26,21 @@ const dashOf = (broken: boolean, muted: boolean): string | undefined => {
 
 type EdgeProps = {
 	link: Link;
-	boxes: readonly Box[];
 	colorOf: (kind: string) => string;
 	brokenColor: string;
-	viaColor: string;
-	pillBg: string;
-	fontFamily: string;
-	active: Link["edge"] | null;
+	/** This arrow is in the ribbon (or the edge) the reader is looking at. */
+	active: boolean;
+	/** Something else is being looked at: this wire steps back. */
+	dimmed: boolean;
 	onHover: (edge: Link["edge"] | null) => void;
 };
 
-// One arrow: its wire, its label pill (when it has a legal spot), its hit path.
-const Edge = ({
-	link,
-	boxes,
-	colorOf,
-	brokenColor,
-	viaColor,
-	pillBg,
-	fontFamily,
-	active,
-	onHover,
-}: EdgeProps): ReactElement => {
-	const { edge, path, lx, ly } = link;
+// One arrow: its wire and its hit path.
+const Edge = ({ link, colorOf, brokenColor, active, dimmed, onHover }: EdgeProps): ReactElement => {
+	const { edge, path } = link;
 	const broken = edge.broken === true;
-	const muted = edge.muted === true;
 	const color = broken ? brokenColor : colorOf(edge.kind);
-	const stroke = strokeOf(broken, active === edge, muted);
-	const lines = linesOf(edge, broken, color, viaColor);
-	const pill = Math.max(...lines.map((l) => l.text.length * 5.4 + 10));
-	const overBox = lx != null && overBoxOf({ lx, ly: ly ?? 0, pill, lineCount: lines.length }, boxes);
+	const stroke = strokeOf(broken, active, dimmed);
 	return (
 		<g data-edge={edge.from + "->" + edge.to} onMouseEnter={() => onHover(edge)} onMouseLeave={() => onHover(null)}>
 			<path
@@ -93,36 +49,9 @@ const Edge = ({
 				stroke={color}
 				strokeWidth={stroke.width}
 				strokeOpacity={stroke.opacity}
-				strokeDasharray={dashOf(broken, muted)}
+				strokeDasharray={dashOf(broken, edge.muted === true)}
 				markerEnd={`url(#cg-arrow-${broken ? "broken" : edge.kind})`}
 			/>
-			{lx != null && !overBox ? (
-				<>
-					<rect
-						x={lx - pill / 2}
-						y={(ly ?? 0) - 8.5}
-						width={pill}
-						height={lines.length * 11 + 2}
-						rx={3}
-						fill={pillBg}
-						stroke={color}
-						strokeOpacity={broken ? 0.95 : 0.4}
-					/>
-					{lines.map((l, n) => (
-						<text
-							key={`${l.text}-${n}`}
-							x={lx}
-							y={(ly ?? 0) + n * 11}
-							fill={l.fill}
-							fontSize="9"
-							textAnchor="middle"
-							fontFamily={fontFamily}
-						>
-							{l.text}
-						</text>
-					))}
-				</>
-			) : null}
 			<path d={path} fill="none" stroke="transparent" strokeWidth={14} />
 		</g>
 	);
