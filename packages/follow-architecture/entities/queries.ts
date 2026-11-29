@@ -13,12 +13,12 @@
 // read from may also carry `arch` (a built model with compiled regexes), so the
 // scope is typed apart from the values.
 
-import { compilePattern } from "@md-code/follow-architecture/utils/pattern.js";
-import * as configError from "@md-code/follow-architecture/report/configErrors.js";
+import { compilePattern } from "@md-code/follow-architecture/utils/pattern";
+import * as configError from "@md-code/follow-architecture/report/configErrors";
 import { matchesLocation } from "./location";
-import { fieldOf, isObj, isList, isRecordValue, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
-import { readWhen } from "@md-code/follow-architecture/utils/read-when.js";
-import { recordWithout } from "@md-code/follow-architecture/utils/record.js";
+import { fieldOf, isObj, isList, isRecordValue, type FieldValue } from "@md-code/follow-architecture/utils/field";
+import { readWhen } from "@md-code/follow-architecture/utils/read-when";
+import { recordWithout } from "@md-code/follow-architecture/utils/record";
 import type { QueryFilter, QueryScope, ScopeValue } from "./architecture";
 
 // A record view of a value (never an array): used where a key would otherwise
@@ -115,6 +115,21 @@ const emptyOf = (value: FieldValue): boolean => {
 // Read ONE field off an item, the way `item?.[key]` would: a list answers
 // `length` and its numeric indices, an object answers its keys, anything else
 // answers nothing.
+// A PIECE is judged at the file it lives in for the PLACE question too, but only for
+// the part of the place the piece does not carry itself: a candidate's place has the
+// path, the piece and `nested`, and no `fileName` — so a filter like
+// `location.fileName` answered "not index" for every piece of an `index.ts` (and once
+// a piece could read its file's `imports`, every barrel rule fired on every piece).
+// The file's place supplies `fileName`/`node`; the piece's own keys win, so
+// `piece: { isNull: true }` still means "declared at module scope".
+const locatedSubject = (value: FieldValue): FieldValue => {
+	if (!isObj(value) || !isObj(value.file)) return value;
+	const own = isObj(value.location) ? value.location : {};
+	const at = isObj(value.file.location) ? value.file.location : {};
+
+	return Object.assign({}, value, { location: Object.assign({}, at, own) });
+};
+
 const readField = (item: FieldValue, key: string): FieldValue => {
 	if (isList(item)) {
 		if (key === "length") return item.length;
@@ -182,7 +197,7 @@ const scalarHandlers: Record<string, ScalarHandler> = {
 	},
 	matches: (v, e, s) => typeof v === "string" && globRe(resolveValue(e, s)).test(v),
 	// The place question is answered in ONE module (`entities/location`).
-	location: (v, e, s) => matchesLocation(v, resolveValue(e, s), s, (loc, filter) => matchFilter(loc, filter, s)),
+	location: (v, e, s) => matchesLocation(locatedSubject(v), resolveValue(e, s), s, (loc, filter) => matchFilter(loc, filter, s)),
 	// Scalar-level OR: passes when ANY sub-filter matches the value.
 	or: (v, e, s) => {
 		const x = resolveValue(e, s);
@@ -282,6 +297,25 @@ const matchList = (list: readonly FieldValue[], op: string, expected: FieldValue
 
 // --- Filter evaluation ------------------------------------------------------
 
+// A PIECE has no `imports`/`exports` OF ITS OWN: those facts belong to the file it
+// lives in, which every candidate carries as `file` (`facts-record` hands the file's
+// facts to each of its pieces). A law about what a piece BRINGS IN — the provider it
+// mounts — or sends out asks the file, so these two keys fall back to `item.file`;
+// every other field stays the piece's own (`kind`, `name`, `calls`, …).
+const FILE_KEYS = new Set(["imports", "exports"]);
+// …unless the asker says it is asking about the PIECE and nothing else
+// (`pieceOnly`): a rule check must not turn a file-wide law into one finding per
+// declaration the file contains, and the file's own answer was already asked
+// first. Entity classification does not set it — an entity IS recognised by what
+// its file brings in.
+const fileFactOf = (item: FieldValue, key: string, scope: QueryScope): FieldValue => {
+	if (!FILE_KEYS.has(key) || !isObj(item)) return undefined;
+	if (isObj(scope) && scope.pieceOnly === true) return undefined;
+	const file = item.file;
+
+	return isObj(file) ? file[key] : undefined;
+};
+
 // One entry of a filter: an operator, or a field of the item.
 const matchEntry = (item: FieldValue, key: string, expected: FieldValue, scope: QueryScope): boolean => {
 	const isOp = KNOWN_OPS.has(key);
@@ -291,6 +325,7 @@ const matchEntry = (item: FieldValue, key: string, expected: FieldValue, scope: 
 	// Field access: the expected value is itself a filter on the field. A key
 	// with dots is a path into a nested fact.
 	let fieldValue = value;
+	if (fieldValue === undefined) fieldValue = fileFactOf(item, key, scope);
 	if (fieldValue === undefined && key.includes(".")) fieldValue = fieldOf(item, key);
 	return matchFilter(fieldValue, expected, scope);
 };

@@ -4,10 +4,10 @@
 // and who may import the target. The plan is read from the engine's own answers
 // (the owner node, the destination, the declared import action) — never invented.
 
-import { declaredActions } from "@md-code/follow-architecture/entities/kinds.js";
-import type { Arch, ArchNode, WhereEntry } from "@md-code/follow-architecture/entities/architecture.js";
-import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
-import type { Plan, PlanPlace } from "@md-code/follow-architecture/entities/overview/finding.js";
+import { declaredActions } from "@md-code/follow-architecture/entities/kinds";
+import type { Arch, ArchNode, WhereEntry } from "@md-code/follow-architecture/entities/architecture";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries";
+import type { Plan, PlanPlace } from "@md-code/follow-architecture/entities/overview/finding";
 
 // An action's `from` list, as the boxes the UI can show. An entity names no box; a
 // node or glob names one.

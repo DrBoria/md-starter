@@ -4,9 +4,9 @@
 // pair of sentence templates (message + fix) over the SAME facts the tree check
 // states; `choose` picks the code by the facts, `render` fills the templates.
 
-import { leafOf } from "@md-code/follow-architecture/entities/location.js";
+import { leafOf } from "@md-code/follow-architecture/entities/location";
 
-import type { StructureFacts } from "@md-code/follow-architecture/entities/structure-facts.js";
+import type { StructureFacts } from "@md-code/follow-architecture/entities/structure-facts";
 
 type StructureCode = { ask: string; message: (f: StructureFacts) => string; fix: (f: StructureFacts) => string };
 

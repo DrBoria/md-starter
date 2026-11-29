@@ -7,14 +7,14 @@
 // children are what give an entity a home, so they are shown here.
 
 import * as path from "node:path";
-import { deepestMatch } from "@md-code/follow-architecture/entities/tree/index.js";
-import { missingRequiredChild } from "@md-code/follow-architecture/nodes/finally/index.js";
+import { deepestMatch } from "@md-code/follow-architecture/entities/tree/index";
+import { missingRequiredChild } from "@md-code/follow-architecture/nodes/finally/index";
 import { lineCount, snippet } from "./scan";
-import { keyedDefs } from "@md-code/follow-architecture/utils/keyed.js";
-import { isObj, toList } from "@md-code/follow-architecture/utils/field.js";
-import { stringField } from "@md-code/follow-architecture/utils/read-field.js";
-import type { Arch, ArchNode, RawChild, RawNode } from "@md-code/follow-architecture/entities/architecture.js";
-import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import { keyedDefs } from "@md-code/follow-architecture/utils/keyed";
+import { isObj, toList } from "@md-code/follow-architecture/utils/field";
+import { stringField } from "@md-code/follow-architecture/utils/read-field";
+import type { Arch, ArchNode, RawChild, RawNode } from "@md-code/follow-architecture/entities/architecture";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries";
 
 // The nodes section as a list — the shared list-or-map walk, the same one the
 // tree builder reads. A map value that is not a record is dropped (null).

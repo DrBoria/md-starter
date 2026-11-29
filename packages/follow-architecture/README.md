@@ -102,7 +102,8 @@ A full walk of this monorepo can exhaust Node's default heap, which is why the p
 ```sh
 follow-architecture [--config <path>] [--cwd <dir>] [--files <path>]... [--ignore <glob>]...
                     [--ignore-dir <name>]... [--ext <.ext>]... [--out <path>] [--overview [path]]
-                    [--index <path|off>] [--usage <checker|index>] [--check]
+                    [--index <path|off>] [--usage <checker|index>]
+                    [--barrel-depth <n>] [--check]
 ```
 
 | Flag | Description |
@@ -117,6 +118,7 @@ follow-architecture [--config <path>] [--cwd <dir>] [--files <path>]... [--ignor
 | `--overview [path]` | Write the self-contained HTML overview |
 | `--index <path|off>` | Where the run's index lives, or `off` for a run that neither reads nor writes one. Default `.turbo/md-code/file-index.jsonl` |
 | `--usage <checker|index>` | Who answers `references`: the type checker (default, exact) or an occurrence index (cheaper, approximate) — see below |
+| `--barrel-depth <n>` | How many barrels a name may pass through while the run looks for the file that DECLARES it (default `8`; see "A name is judged where it is declared") |
 | `--check` | Exit 1 when there is at least one finding |
 | `--help`, `-h` | Print the usage line |
 
@@ -254,6 +256,7 @@ editor underlines, on the line the violation starts at.
 | `include` | `string[]` | — | Only files matching these globs are checked |
 | `exts` | `string[]` | `[".ts", ".tsx", ".js", ".jsx", ".mts", ".cts", ".vue", ".svelte"]` | Source extensions |
 | `similarity` | `number` | `0.6` | Threshold for the "similar file" facts |
+| `barrelDepth` | `integer ≥ 1` | `8` | How many barrels a name may pass through before the walk stops and the name stays on the module |
 | `ignoreDirs` | `string[]` | `node_modules`, `.git`, `.vscode-test`, `out`, `dist`, `build`, `coverage`, `.next`, `.keystone`, `reports`, `.turbo`, `.artifacts`, `screenshots`, `.agent`, `.changeset`, `.github` | Folder names not entered |
 | `ignores` | `string[]` | — | File globs skipped |
 | `exportPath` | `string \| false` | `reports/architecture-overview.html` | Where the rule writes its HTML overview; `false` turns it off |
@@ -397,6 +400,81 @@ The yaml describes **what the code must look like** — it carries no scan scope
 - **ESLint rule options** — `{ config, configs?, exts?, ignoreDirs?, ignores?, include?, exportPath?, similarity? }`: `configs` (tool config paths such as `tailwind.config.js`, read once per run), `exts` (added to the built-in source extensions), `ignoreDirs` (folder names not entered, added to the built-in `node_modules`, `.git`, `.vscode-test`, `out`, `dist`, `build`, `coverage`), `ignores` (file globs skipped), `include` (only these globs are checked), `exportPath` (where the run writes its HTML overview — the same self-contained report `--overview` produces; default `reports/architecture-overview.html`, `false` turns it off) and `warmIndex` (default `true`; `false` never starts the background `pnpm index:warm` a cold workspace asks for). The export file is accumulated across every linted file and written when the run ends, so a plain `eslint <dirs>` run leaves the whole report on disk.
 - The built-in extension list (`.ts`, `.tsx`, `.js`, `.jsx`, `.mts`, `.cts`, `.vue`, `.svelte`) is only a default: `--ext` / `exts` add to it.
 
+**Scope: what the tool reads.** The built-in scope is ONE list, not three: `IGNORE_DIRS`
+(folder names, skipped at any depth) and `IGNORE_PATHS` (repo-relative path globs) in
+[`ignore.ts`](./ignore.ts) are the places the tool does not read at all — the deployable
+apps, the platform packages only they consume, the tooling scripts and every JS file.
+`--ignore` / `ignores` ADD globs to `IGNORE_PATHS`, `--ignore-dir` / `ignoreDirs` ADD names to
+`IGNORE_DIRS`, and `--files` / `include` narrow what is checked within that scope. The same
+constant is what `packages/eslint/base.js` puts into its global `ignores`, so a `pnpm lint`
+run, the editor and a CLI run see the same files; the architecture yaml never carries the
+scope.
+
+## Aliases
+
+The `aliases` block gives an import specifier a place in the repo — and the SAME
+one function answers every other place the architecture names files, so a specifier
+is never written twice and never resolved two different ways.
+
+```yaml
+# import-source → repo-relative path (for resolving imports in facts)
+aliases:
+  "@ui": packages/ui                 # a FOLDER: everything under it is the package
+  "@tokens": packages/tokens/index.ts # an ENTRY FILE: the package still lives in its folder
+```
+
+One alias function answers four consumers, and nothing else reads `aliases`:
+
+1. **the import resolver** — `facts.imports[].source` (`@ui/button` → `packages/ui/button.ts`);
+2. **node `name`s and `children`** — a name that starts with `@` is an alias specifier:
+
+   ```yaml
+   - slug: ui
+     name: "@ui"            # the node IS the package folder, wherever the alias points
+     children: ["@tokens"]   # an aliased child names the other package's folder (or file)
+   ```
+
+3. **rule `where` / `ignore`** — a glob that starts with `@` is expanded:
+
+   ```yaml
+   - id: ui-apart
+     ignore: ["@ui/**"]       # = packages/ui/**
+   ```
+
+4. **`location` filters** — every string inside a `location` subtree:
+
+   ```yaml
+   infer:
+     - location: { path: { startsWith: "@ui/" } }   # = packages/ui/ (a prefix keeps its `/`)
+   ```
+
+A string that starts with `@` and names no alias is a **config error**, not silence:
+without it the pattern would match nothing and the rule would quietly never fire.
+A filter's OTHER strings are values, not places: `equals: "@angular/core"` stays as written.
+
+### Where an alias subpath points
+
+The value of an alias is a folder or an entry file. A subpath is read from there:
+
+- **a package that publishes folders** (`@ui/button` with `"@ui": packages/ui`) is
+  `packages/ui/button` — folder subpaths are folders, exactly as the path reads;
+- **a package that publishes SUBPATHS** (`exports` in its `package.json`, like
+  `@md-code/components/chip`) has no such folder. The subpath goes through the
+  manifest: `exports["./chip"].types` names the build artifact
+  (`./dist/types/atoms/Chip/index.d.ts`), and the SOURCE is the scanned file whose
+  path ends with that artifact's tail (`atoms/Chip/index`) — `packages/components/atoms/Chip/index.tsx`.
+  `typesVersions` is read the same way when `exports` has no answer, and a subpath
+  the manifest does not describe falls back to the plain folder reading.
+
+When a subpath's manifest entry exists but no scanned file mirrors it, the run says
+so once ("the alias `…` points at `dist/…`, which no scanned file mirrors") instead
+of silently resolving nothing.
+
+A manifest's `exports` is only consulted when the run knows the scanned files, which
+is the import resolver's case. Config-time consumers (nodes, rules, filters) are read
+before the repo is scanned, so they get the folder reading — which is why a package
+that publishes only subpaths is aliased to its FOLDER (`"@md-code/components": packages/components`).
+
 ## Placeholders
 
 A `{…}` in a path pattern is a **capture**, and it is written IN the convention it
@@ -421,7 +499,7 @@ not `todoList.spec.ts`; inside a segment, dots and other text are literal.
 A **node** is a folder (or folder prefix) in the tree. Nodes reference each other by `slug`; the path of a node is its `parent`'s path + its `name`.
 
 - `slug` — unique name, used as `parent` by children.
-- `name` — the path segment. Placeholders capture path segments (e.g. `{kebab-case}` in `apps/backend/features/{kebab-case}`) and are available in reports. See **Placeholders** below.
+- `name` — the path segment. Placeholders capture path segments (e.g. `{kebab-case}` in `apps/backend/features/{kebab-case}`) and are available in reports. A name that starts with `@` is an **alias specifier** instead (`name: "@ui"`), and the node's path is the alias's place, not a segment under its parent. See **Placeholders** below and **Aliases** above.
 - `parent` (optional) — the `slug` of the containing node. No `parent` = root.
 - `closed` (optional, default `false`) — when `true`, a file directly inside must match one of its `children`; otherwise it gets the node's `report`.
 - `report` (optional) — the finding for "file does not belong here".
@@ -540,7 +618,20 @@ entities:
 - `scopeAccess` lists the chain roots through which the entity's code is reached
   without an import, with the SHAPE of the root spelled out: `function`
   (`getRoot(self).x`), `object` (`self.root.x`, `global.x`), `method`
-  (`parent.get("n").x`).
+  (`parent.get("n").x`). Two optional keys name a door that is not a spelling of
+  the root:
+  - `type` — the door IS a TYPE, and it is the PARAMETER'S TYPE that makes the
+    function one, never the name it is spelled with:
+    `{ scope: function, type: styled-components.DefaultTheme }` is
+    `${(value: DefaultTheme) => value.colors.section}`, and
+    `${({ theme }) => theme.colors.section}` is the same door. The value is
+    `module.Type` — a bare `DefaultTheme` is an error, because two packages may
+    each declare one. An entry with a `type` needs no `segments`: the parameter is
+    the root.
+  - `entity` — the door belongs to code of these entities only:
+    `{ scope: function, entity: [atom, molecule, section], segments: [useTheme] }`
+    is the hook inside a component, not inside a helper. An entry with an `entity`
+    still spells its `segments`.
 - An entity has **no home of its own**. Where its code may be declared is stated by
   the tree — `entity:` on a node, or `entity:` on a node child. Code of the entity
   declared outside every such place is reported with the place it belongs. A
@@ -571,6 +662,78 @@ A **candidate** is any function-like node (declaration, expression, arrow, metho
   ```
 - `where` (optional) — the entity's HOME: where its code may be declared. Omitted = the `location` filters of `infer` (the common case, written once). Code of the entity declared outside every home is reported with the place it belongs.
 - `actions` (optional) — an open map of what may be done with code of this entity and by whom: `import`, `export`, `call`, `mutate`, `read`, `typeImport`, or any name with `of:`. Each entry is `{ where, of?, scopeAccess? }`.
+
+### Before writing a rule: an entity and a node
+
+Most architecture laws are not rules. They are answers to two questions the tree and the entities already ask:
+
+- **"What is this piece?"** is an entity. Write it once, by facts (`infer`), and the order of the `entities` list states which kind wins when several match.
+- **"Where does this kind live?"** is a node with an `entity:` on it (or on one of its children). A piece declared anywhere else is reported with the home it belongs to — the finding, the destination and the fix come for free.
+- **"Who may use whom?"** is an `actions.import` list. It is also the picture: a box that imports nothing but its own kind is a leaf, a box that imports the leaf is the layer above it.
+- **"How is it reached without an import?"** is `scopeAccess`. The pattern of a store reached through `getStore()` / `getRoot()`: data a component is *given* (a theme, a store, a locale) is never imported by the code that renders with it — the entity's `actions.import` lists only the places that mount the provider and pass the object in, and the `read` action's `scopeAccess` names the way in for everyone else (`useTheme()` inside a component, the styled block's callback recognised by its parameter's TYPE). An import below those places is then not a new rule to write: it is a relation the action refuses, and the finding names both the refusing list and the chains.
+- **"Who is the consumer — a folder or a kind of code?"** An action's `where` names entities and nodes, never a path. `apps/**`, `packages/*/report/**`, `src/main.tsx` spell a place; the place will move, the law will not. TypeScript is silent about an import from a "wrong" folder — that silence is exactly what the architecture states. So the consumer gets a name first: the code that mounts `<ThemeProvider theme={…}>` is a `themeProvider` entity (as the root store is a `rootStore`), an application's entry is an entity or a node, and the action lists `{ entity: themeProvider }`. Moving `report/` or `native/` then changes the tree — one `parent:` line — and no action.
+
+  ```yaml
+  entities:
+    - slug: theme                      # data a component is GIVEN: never imported by the code that renders
+      infer: [{ kind: { initializer: { origin: { equals: defineTheme } } } }]
+      actions:
+        import: { where: [{ entity: theme }, { entity: themeProvider }, { entity: testCode }] }
+        read:
+          where: [{ entity: atom }, { entity: molecule }, { entity: organism }]
+          scopeAccess:
+            - { scope: function, type: styled-components.DefaultTheme }   # ({ theme }) => theme.colors.x
+            - { scope: function, entity: [atom, molecule, organism], segments: [useTheme] }  # useTheme().colors.x
+    - slug: themeProvider                 # the one place a theme is imported and passed in
+      # the mount is taken from the library itself or through the theme package's
+      # barrel — and judged where the NAME is declared (`declaring:`)
+      infer: [{ imports: { any: { source: { in: [styled-components, styled-components/native] }, imported: { any: { equals: ThemeProvider } } } } }]
+    # …a token table (colors, zIndexes) is a theme's private table: imported by
+    # `theme` alone, reached by everything else as `theme.colors.x`.
+  ```
+  A component that imports a theme is then not a new rule: it is a relation the action refuses, and the finding lists the places that may import and the chains a component uses instead. `props.theme` is NOT one of the chains: a component that receives the palette as a prop relays it through its signature and cannot be used outside a provider that passes it.
+
+  **The edge of the relation: a library import has no target in the tree.** A
+  component that imports `ThemeProvider` from `styled-components` names no file the
+  architecture can point at — the edge is external, and the relation engine judges
+  only edges that land on the repository's own code. A law about a library symbol
+  is therefore a rule over the `imports` file fact, not an action:
+  `no-theme-mount-in-a-component` is the one this repository writes. `imported` is
+  matched, not `named` — `import { ThemeProvider as TP }` renames the binding,
+  never the symbol.
+
+A rule is for the rest: a value that must not be typed, a file that must not grow, a name that must not repeat. A rule that only says "this kind of code sits in that folder" or "this kind may not import that kind" duplicates what the entities and the nodes say — and unlike them it cannot be read off the tree.
+
+The shape, in names that are not any project's:
+
+```yaml
+entities:
+  # Asked first: the composition layer is also "a component that renders components".
+  - slug: organism
+    infer: [{ framework: { component: { equals: true } } }, { location: { node: screens } }]
+    actions: { import: { where: [{ entity: organism }, { entity: screen }] } }
+  - slug: molecule
+    infer: [{ framework: { component: { equals: true } } }, { framework: { links: { any: { module: { isSet: true } } } }]
+    actions: { import: { where: [{ entity: molecule }, { entity: organism }] } }
+  - slug: atom
+    infer: [{ framework: { component: { equals: true } } }, { not: { framework: { links: { any: { module: { isSet: true } } } } } }]
+    actions: { import: { where: [{ entity: atom }, { entity: molecule }, { entity: organism }] } }
+
+nodes:
+  - slug: ui
+    name: ui
+    parent: packages
+    children:
+      - { name: atoms, entity: [atom, sharedTypes] }
+      - { name: molecules, entity: [molecule, sharedTypes] }
+      - screens
+  - slug: screens
+    name: screens
+    parent: ui
+    entity: [organism, handler, state]
+```
+
+An atom found under `molecules/` is a finding that names `atoms/`; a molecule that imports an organism is a finding with the exact import; nothing else had to be written. The same two lists, read from the other end, are the dependency graph of the overview: what imports what, and what nothing imports.
 
 ## Rules
 
@@ -640,7 +803,32 @@ Every facet is the same descriptor — `{ is, name, line }` plus what that node 
 | `kind` | what it is, what is around/below it, and how it is SPELLED: `own` / `parent` / `ancestors` / `children` / `siblings` / `descendants`, plus `modifiers` (`["export", "abstract", "const"]` — the words as written, for every kind of declaration), `decorators` (`[{ name, full, line }]`), `assertion` (`as const` / `satisfies X`) and `disposable` (`using`) |
 | `name`, `kind`, `entity` | what it is CALLED, what it IS, and the entity it got |
 
-Plus, for a declaration: `exported` (is it written with `export`), `mutable` (may the binding be reassigned — `let`/`var`), `extends`, `implements`, `members`, `constructorParams` for classes, `references` / `implementations` (the checker's answer, not the tree's), and `file` (the facts of the file it lives in, so an entity can ask `{ file: { imports: { any: { source: … } } } }` — "this function depends on the IDE API, so it is a host adapter, not a helper").
+Plus, for a declaration: `exported` (is it written with `export`), `mutable` (may the binding be reassigned — `let`/`var`), `extends`, `implements`, `members`, `constructorParams` for classes, `references` / `implementations` (the checker's answer, not the tree's), and `file` (the facts of the file it lives in).
+
+**A piece has no `imports` or `exports` of its own — and asking for them answers with its file's.** Those two facts belong to the file, and a law about what a piece BRINGS IN ("a component mounts no theme") or sends out is a law about the file it lives in, so `entities/queries.ts` falls back to `item.file` for them: `{ imports: { any: { source: { equals: "styled-components" } } } }` written on a candidate reads the candidate's file. The same fallback answers the PLACE question: a candidate is judged at its file's `location`, never as a place of its own. Everything else (`kind`, `name`, `calls`, …) stays the piece's. `file.<key>` is the explicit spelling of the same read (`{ file: { imports: … } }`) — "this function depends on the IDE API, so it is a host adapter, not a helper" — and is the only form that survives a candidate the engine hands no file facts.
+
+**A name is judged where it is DECLARED, not at the module that passes it on.** `import { codeEditor } from "@md/styles"` names `packages/styles/index.ts`, but the file that declares `codeEditor` is `packages/styles/themes/editor.ts` — and that is the file a relation is about. So every import and re-export fact carries the answer:
+
+- `imports[].imported` — the names as the target module writes them (`import { X as Y }` gives `X`: an alias renames the binding, never the symbol);
+- `imports[].declaring` / `exports[].declaring` — one entry per name, the file that DECLARES it, or `null` when the chain does not answer;
+- `exports[].original` — the name before `as`.
+
+The chain (`entities/ast/export-chain.ts`) follows `exports[].from` hop by hop, through aliases, exactly as `imports[].resolved` is resolved. It stops at a CYCLE and at the budget `barrelDepth` (the rule option, the CLI's `--barrel-depth`, 8 unless one is given — a TOOL setting: where a name is judged is the law, not a per-repo knob) — both answer `null`, and the edge then stays on the module file, which is what every relation did before the chain existed.
+
+An import edge is SPLIT by declaring file: one edge per file a name came from, carrying the names that came from it, and the module edge remains only for the names that stayed or never resolved. So a filter may say what a barrel is for:
+
+```yaml
+infer:
+  - imports:
+      any:
+        declaring: { any: { startsWith: "packages/styles/themes/" } }   # a theme really came along
+```
+
+`imports[].declaring` is also what lets `themeProvider` be recognised through the theme package's barrel (`declaring: { any: { equals: packages/styles/ThemeProviderWrapper.tsx } }`), not only by the library specifier.
+
+The `framework` facet answers with `links`: one entry per component a piece RENDERS — `{ name, module }`, where `module` is the file that declares the rendered component and `null` means "this same file". `framework.links` is the composition graph: `entities/ast/depth.ts` walks it to build the call-depth chain (how deep a piece sits inside other pieces), entity infer reads it (`{ framework: { links: { any: { module: { isSet: true } } } } }` — "it renders an imported component, so it is a molecule, not an atom"), and the report draws it. Without an import map — a walk that was handed no `importMap` — the list is EMPTY, never guessed.
+
+**One walk over one file.** Loading the syntax, collecting the candidates, attaching the facets (`framework`, `css`, the depth chain), reading the file's facts and classifying them is a single function — `code-entities/walk.ts` `walkFile(file)` — and its one context names everything a consumer may say: `rel`, `arch`, `repoRoot`, `repoFiles`, `aliases`, `project`, `sf`, `text` (the editor's buffer), `usage` (the checker facts), `record` (keep template positions, register no capability) and `depth`. The CLI pipeline, the editor/ESLint project index and the report's entity cards call it and nothing else: the order of the steps is the engine's, so the same file classifies the same way everywhere. (Before, each of the three assembled the steps by hand — which is how the cards came to classify a molecule as an atom: they never handed the framework facet an import map.)
 
 Everything a piece DOES is a **relation** (`entities/kinds.js`), and the eight relations are the whole vocabulary: `import`, `export`, `declare`, `call`, `mutate`, `assign`, `read`, `typeImport`. There is no second way to say "it writes" or "it is exported".
 

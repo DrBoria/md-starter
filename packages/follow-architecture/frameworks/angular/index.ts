@@ -8,8 +8,8 @@
 // written against `framework.*` is predictable, while the decorator/markup reading
 // comes next.
 
-import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
-import type { FacetContext } from "@md-code/follow-architecture/frameworks/facet.js";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts";
+import type { FacetContext } from "@md-code/follow-architecture/frameworks/facet";
 
 const id = "angular";
 

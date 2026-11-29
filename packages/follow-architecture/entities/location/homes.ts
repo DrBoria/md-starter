@@ -11,11 +11,11 @@
 // Nothing here is stored on the entity: an entity knows what code IS, never which
 // folder it is in. Anything that needs a location asks the tree.
 
-import { folderOwner, instanceAt, ancestorsAreReal } from "@md-code/follow-architecture/entities/tree/match.js";
+import { folderOwner, instanceAt, ancestorsAreReal } from "@md-code/follow-architecture/entities/tree/match";
 import { fillTemplate, matchesWhere } from "./where";
 import { dirOf } from "./place";
-import { rankedOffers } from "@md-code/follow-architecture/utils/rank.js";
-import type { Arch, EntityHome } from "@md-code/follow-architecture/entities/architecture.js";
+import { rankedOffers } from "@md-code/follow-architecture/utils/rank";
+import type { Arch, EntityHome } from "@md-code/follow-architecture/entities/architecture";
 
 // Every path the tree gives this entity, in the order the config declares them.
 const homesOf = (arch: Arch, entity: string): EntityHome[] => arch.nodes.entityHomes[entity] ?? [];

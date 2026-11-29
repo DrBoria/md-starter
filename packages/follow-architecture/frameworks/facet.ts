@@ -14,7 +14,7 @@
 // hand — the facet answers, the core stays framework-free.
 
 import type { SourceFile } from "ts-morph";
-import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts";
 
 // The run context a facet reads. `sf` is the parsed file; `text` is its raw
 // source (a facet that reads markup outside the AST — a Vue `<template>` — needs

@@ -10,7 +10,7 @@ import { SK } from "./tree";
 import { declarationFact } from "./declaration";
 import type { Node } from "ts-morph";
 import type { LooseNode } from "./loose";
-import type { Candidate, AnyMember } from "@md-code/follow-architecture/entities/facts.js";
+import type { Candidate, AnyMember } from "@md-code/follow-architecture/entities/facts";
 
 const isTypeNode = (n: Node): boolean =>
 	n.getKind() === SK.InterfaceDeclaration || n.getKind() === SK.TypeAliasDeclaration;

@@ -14,10 +14,10 @@
 // demands on a value, not roads to a deeper list, so they are never walked.
 // The operator vocabulary is the engine's own (`KNOWN_OPS`), never a copy.
 
-import { fieldOf, isList, isObj, toList, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
-import { innerFilterOf, KNOWN_OPS, COMPOSITION_OPS } from "@md-code/follow-architecture/entities/queries.js";
-import { admitsWhenNoneReject } from "@md-code/follow-architecture/utils/gate.js";
-import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
+import { fieldOf, isList, isObj, toList, type FieldValue } from "@md-code/follow-architecture/utils/field";
+import { innerFilterOf, KNOWN_OPS, COMPOSITION_OPS } from "@md-code/follow-architecture/entities/queries";
+import { admitsWhenNoneReject } from "@md-code/follow-architecture/utils/gate";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts";
 
 // One list demand the infer names: its field path, the filter on its items,
 // and whether it is a `length`-alone LEAF (marks the whole list, only when no

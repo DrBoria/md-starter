@@ -6,15 +6,15 @@
 
 import React from "react";
 import styled from "styled-components";
-import { Badge, Subtle } from "@md-code/follow-architecture/report/user-report/src/components/ui.js";
+import { Badge, Subtle } from "@md-code/follow-architecture/report/user-report/src/components/ui";
 import { CodeView } from "@md-code/components/code-view";
-import { highlight } from "@md-code/follow-architecture/report/user-report/src/highlight.js";
-import { GraphView } from "@md-code/follow-architecture/report/user-report/src/components/GraphView.js";
-import { categoryColor } from "@md-code/follow-architecture/report/user-report/src/theme.js";
-import { navigate } from "@md-code/follow-architecture/report/user-report/src/utils/router.js";
-import type { NodeSummary, EntitySummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
-import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding.js";
-import type { AccessEdge } from "@md-code/follow-architecture/entities/overview/graph.js";
+import { highlight } from "@md-code/follow-architecture/report/user-report/src/highlight";
+import { GraphView } from "@md-code/follow-architecture/report/user-report/src/components/GraphView";
+import { categoryColor } from "@md-code/follow-architecture/report/user-report/src/theme";
+import { navigate } from "@md-code/follow-architecture/report/user-report/src/utils/router";
+import type { NodeSummary, EntitySummary } from "@md-code/follow-architecture/entities/overview/summaries";
+import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding";
+import type { AccessEdge } from "@md-code/follow-architecture/entities/overview/graph";
 
 const Layout = styled.div`
 	display: grid;

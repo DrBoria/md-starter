@@ -9,11 +9,11 @@ import { main } from "../../main";
 
 const ARCH = JSON.stringify({
 	nodes: {
-		apps: { slug: "apps", name: "apps", children: ["backend"] },
+		services: { slug: "services", name: "services", children: ["backend"] },
 		backend: {
 			slug: "backend",
 			name: "backend",
-			parent: "apps",
+			parent: "services",
 			entity: "entry",
 			children: ["index.ts", "package.json"],
 		},
@@ -33,10 +33,10 @@ let root;
 beforeAll(() => {
 	root = fs.mkdtempSync(path.join(os.tmpdir(), "fa-cli-"));
 	fs.writeFileSync(path.join(root, "architecture.json"), ARCH);
-	fs.mkdirSync(path.join(root, "apps", "backend"), { recursive: true });
+	fs.mkdirSync(path.join(root, "services", "backend"), { recursive: true });
 	// host.ts is a stray relative to the closed backend node → orphan finding.
-	fs.writeFileSync(path.join(root, "apps", "backend", "index.ts"), "export const a = 1;\n");
-	fs.writeFileSync(path.join(root, "apps", "backend", "host.ts"), "export const b = 2;\n");
+	fs.writeFileSync(path.join(root, "services", "backend", "index.ts"), "export const a = 1;\n");
+	fs.writeFileSync(path.join(root, "services", "backend", "host.ts"), "export const b = 2;\n");
 });
 
 afterAll(() => {
@@ -63,11 +63,11 @@ const run = (argv) => {
 
 describe("CLI --files", () => {
 	it("scans only the listed files (orphans computed over that set)", () => {
-		const { printed } = run(["--config", path.join(root, "architecture.json"), "--files", "apps/backend/host.ts"]);
+		const { printed } = run(["--config", path.join(root, "architecture.json"), "--files", "services/backend/host.ts"]);
 		expect(printed).toContain("host.ts");
 		// A finding NAMES the folder's allowed children (`index.ts` is one), so
 		// "not scanned" is asserted on the section header, not on any mention.
-		expect(printed).not.toContain("### `apps/backend/index.ts`");
+		expect(printed).not.toContain("### `services/backend/index.ts`");
 	});
 
 	it("skips files that do not exist", () => {
@@ -75,7 +75,7 @@ describe("CLI --files", () => {
 			"--config",
 			path.join(root, "architecture.json"),
 			"--files",
-			"apps/backend/nope.ts",
+			"services/backend/nope.ts",
 		]);
 		expect(code).toBe(0);
 		expect(printed).not.toContain("nope.ts");
@@ -85,7 +85,7 @@ describe("CLI --files", () => {
 		const { printed } = run(["--config", path.join(root, "architecture.json")]);
 		// host.ts is an orphan → flagged; index.ts is clean → absent from the findings section.
 		expect(printed).toContain("host.ts");
-		expect(printed).not.toContain("### `apps/backend/index.ts`");
+		expect(printed).not.toContain("### `services/backend/index.ts`");
 	});
 
 	it("--check exits 1 when the listed files have findings", () => {
@@ -94,7 +94,7 @@ describe("CLI --files", () => {
 			path.join(root, "architecture.json"),
 			"--check",
 			"--files",
-			"apps/backend/host.ts",
+			"services/backend/host.ts",
 		]);
 		expect(code).toBe(1);
 	});
@@ -104,11 +104,24 @@ describe("CLI scan scope", () => {
 	it("scans the tool's default extensions, and more when --ext adds them", () => {
 		// Scan scope is the TOOL's, never the architecture's — and it is an option,
 		// so a repo is not locked to the built-in list.
-		fs.writeFileSync(path.join(root, "apps", "backend", "notes.md"), "export const c = 3;\n");
+		fs.writeFileSync(path.join(root, "services", "backend", "notes.md"), "export const c = 3;\n");
 		const before = run(["--config", path.join(root, "architecture.json")]);
 		expect(before.printed).not.toContain("notes.md");
 		const after = run(["--config", path.join(root, "architecture.json"), "--ext", ".md"]);
 		expect(after.printed).toContain("notes.md");
+	});
+});
+
+describe("CLI --barrel-depth", () => {
+	it("refuses a budget that is not a positive integer", () => {
+		expect(() => run(["--config", "architecture.json", "--barrel-depth", "0"])).toThrow(/positive integer/);
+		expect(() => run(["--config", "architecture.json", "--barrel-depth", "deep"])).toThrow(/positive integer/);
+	});
+
+	it("accepts a positive integer and runs", () => {
+		const { code } = run(["--config", "architecture.json", "--barrel-depth", "3"]);
+
+		expect(code).toBe(0);
 	});
 });
 

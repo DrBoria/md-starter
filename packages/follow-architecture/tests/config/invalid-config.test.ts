@@ -134,6 +134,21 @@ const BROKEN = [
 		says: [/scopeAccess/, /segments/, /`function`/],
 	},
 	{
+		what: "scopeAccess names a type without the module that declares it",
+		run: () =>
+			normalizeEntities([
+				{ slug: "r", actions: { read: { where: ["**/*.ts"], scopeAccess: [{ scope: "function", type: "DefaultTheme" }] } } },
+			]),
+		says: [/scopeAccess/, /`type`/, /module\.Type/, /DefaultTheme/],
+	},
+	{
+		// The barrel budget is the TOOL's (rule option `barrelDepth`, CLI
+		// `--barrel-depth`): where a name is judged is the law, not a per-repo knob.
+		what: "the architecture tries to state the barrel budget",
+		run: () => buildArchitecture({ nodes: [{ slug: "a", name: "a" }], limits: { barrelDepth: 8 } }),
+		says: [/limits/, /not a section/],
+	},
+	{
 		what: "a rule is not an object",
 		run: () => normalizeRule(3),
 		says: [/rules/, /object/, /`id`/],

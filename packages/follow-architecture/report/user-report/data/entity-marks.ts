@@ -4,13 +4,13 @@
 // caught, and why. Template-relative CSS lines are shifted by the template's
 // own start line, because the facet numbers them inside the template text.
 
-import { fieldOf, isList, isObj, toList, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
-import { stringField, numberField } from "@md-code/follow-architecture/utils/read-field.js";
-import { speakOnce } from "@md-code/follow-architecture/utils/speak.js";
-import { hitOf } from "@md-code/follow-architecture/entities/queries.js";
+import { fieldOf, isList, isObj, toList, type FieldValue } from "@md-code/follow-architecture/utils/field";
+import { stringField, numberField } from "@md-code/follow-architecture/utils/read-field";
+import { speakOnce } from "@md-code/follow-architecture/utils/speak";
+import { hitOf } from "@md-code/follow-architecture/entities/queries";
 import { listFiltersOf, deepestFilters, valueAt, type CssHit } from "./entity-filters";
-import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
-import type { MatchedRange } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts";
+import type { MatchedRange } from "@md-code/follow-architecture/entities/overview/summaries";
 
 // A range pusher that speaks each (from, to, why) once.
 type Push = (from: number, to: number, why: string) => void;

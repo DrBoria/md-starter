@@ -17,10 +17,10 @@
 // Updating Tailwind is `pnpm update`: new classes appear here by themselves,
 // because nothing in this file enumerates them.
 
-import { tokenize } from "@md-code/follow-architecture/utils/tokenize.js";
-import { notice } from "@md-code/follow-architecture/report/notices.js";
-import { reasonOf } from "@md-code/follow-architecture/utils/reason.js";
-import { partsOf } from "@md-code/follow-architecture/utils/split.js";
+import { tokenize } from "@md-code/follow-architecture/utils/tokenize";
+import { notice } from "@md-code/follow-architecture/report/notices";
+import { reasonOf } from "@md-code/follow-architecture/utils/reason";
+import { partsOf } from "@md-code/follow-architecture/utils/split";
 import { baseConfig, loadSetup, loadGenerate, loadVersion, type TailwindContext } from "./tailwind-engine";
 
 // The loaded engine, or `false` when Tailwind is absent, or `null` before the

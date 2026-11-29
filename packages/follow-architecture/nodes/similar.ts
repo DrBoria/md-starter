@@ -17,24 +17,24 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { notice } from "@md-code/follow-architecture/report/notices.js";
+import { notice } from "@md-code/follow-architecture/report/notices";
 
-import { DEFAULT_SIMILARITY, compilePattern } from "@md-code/follow-architecture/utils/pattern.js";
+import { DEFAULT_SIMILARITY, compilePattern } from "@md-code/follow-architecture/utils/pattern";
 import {
 	loadSourceFile,
 	importNameModules,
 	collectCandidates,
-} from "@md-code/follow-architecture/entities/ast/index.js";
-import { classifyEntities } from "@md-code/follow-architecture/code-entities/classify.js";
-import { projectEntitiesByFile } from "@md-code/follow-architecture/code-entities/project.js";
-import { segmentsOf } from "@md-code/follow-architecture/entities/location.js";
-import { readOrFallback } from "@md-code/follow-architecture/utils/try-read.js";
-import { reasonOf } from "@md-code/follow-architecture/utils/reason.js";
-import { distinctFlat } from "@md-code/follow-architecture/utils/distinct.js";
-import { rankedOffers } from "@md-code/follow-architecture/utils/rank.js";
+} from "@md-code/follow-architecture/entities/ast/index";
+import { classifyEntities } from "@md-code/follow-architecture/code-entities/classify";
+import { projectEntitiesByFile } from "@md-code/follow-architecture/code-entities/project";
+import { segmentsOf } from "@md-code/follow-architecture/entities/location";
+import { readOrFallback } from "@md-code/follow-architecture/utils/try-read";
+import { reasonOf } from "@md-code/follow-architecture/utils/reason";
+import { distinctFlat } from "@md-code/follow-architecture/utils/distinct";
+import { rankedOffers } from "@md-code/follow-architecture/utils/rank";
 import { entitiesOfChild } from "./child-entities";
-import type { Arch, ArchNode } from "@md-code/follow-architecture/entities/architecture.js";
-import type { ScanContext } from "@md-code/follow-architecture/entities/context.js";
+import type { Arch, ArchNode } from "@md-code/follow-architecture/entities/architecture";
+import type { ScanContext } from "@md-code/follow-architecture/entities/context";
 
 // The entities an entity is MADE OF — one criterion per entity, not per file.
 // The distinct-collect walk is the shared `distinctFlat` core; the child's

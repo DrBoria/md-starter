@@ -11,15 +11,15 @@ import {
 	SearchBox,
 	Subtle,
 	Title,
-} from "@md-code/follow-architecture/report/user-report/src/components/ui.js";
-import { TreeNode, type TreeCtx } from "@md-code/follow-architecture/report/user-report/src/components/TreeNode.js";
-import { kindColors } from "@md-code/follow-architecture/report/user-report/src/theme.js";
+} from "@md-code/follow-architecture/report/user-report/src/components/ui";
+import { TreeNode, type TreeCtx } from "@md-code/follow-architecture/report/user-report/src/components/TreeNode";
+import { kindColors } from "@md-code/follow-architecture/report/user-report/src/theme";
 import {
 	edgeKinds,
 	edgeKindCounts,
 	edgesOfKind,
-} from "@md-code/follow-architecture/report/user-report/src/utils/edges.js";
-import { navigate } from "@md-code/follow-architecture/report/user-report/src/utils/router.js";
+} from "@md-code/follow-architecture/report/user-report/src/utils/edges";
+import { navigate } from "@md-code/follow-architecture/report/user-report/src/utils/router";
 import { kindFlagsOf, childrenOf, findingCountsOf, matchesOf, chainOf, localGraphOf } from "./tree-screen/reads";
 import {
 	Layout,
@@ -31,7 +31,7 @@ import {
 	SampleSection,
 } from "./tree-screen/parts";
 import type { ScreenProps } from "./contract";
-import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries";
 
 // The kind legend: one coloured dot per action the config declares.
 const KindLegend = ({

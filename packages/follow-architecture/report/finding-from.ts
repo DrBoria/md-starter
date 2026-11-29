@@ -10,12 +10,12 @@
 // shared template walk; the repair shape is the ONE contract in entities/repair.
 
 import { repair } from "./asks";
-import { substitute, type TemplateVars } from "@md-code/follow-architecture/utils/template.js";
-import { isObj, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
-import { stringField, numberField } from "@md-code/follow-architecture/utils/read-field.js";
-import { resolveReference } from "@md-code/follow-architecture/utils/resolve.js";
-import type { FindingItem, FindingFrom, FindingHighlight } from "@md-code/follow-architecture/entities/findings.js";
-import type { ReportObject } from "@md-code/follow-architecture/entities/architecture.js";
+import { substitute, type TemplateVars } from "@md-code/follow-architecture/utils/template";
+import { isObj, type FieldValue } from "@md-code/follow-architecture/utils/field";
+import { stringField, numberField } from "@md-code/follow-architecture/utils/read-field";
+import { resolveReference } from "@md-code/follow-architecture/utils/resolve";
+import type { FindingItem, FindingFrom, FindingHighlight } from "@md-code/follow-architecture/entities/findings";
+import type { ReportObject } from "@md-code/follow-architecture/entities/architecture";
 
 // The fix text a spec states: a bare string, or the structured `{ message }`.
 const fixTextOf = (spec: ReportObject): string | null => {

@@ -9,8 +9,8 @@
 // Nullability is not repeated on optionals: the renderer reads a missing field
 // and an absent one the same way, so the shapes stay data-first.
 
-import type { FieldValue } from "@md-code/follow-architecture/utils/field.js";
-import type { ClassFact } from "@md-code/follow-architecture/css/syntax/tailwind/tailwind.js";
+import type { FieldValue } from "@md-code/follow-architecture/utils/field";
+import type { ClassFact } from "@md-code/follow-architecture/css/syntax/tailwind/tailwind";
 
 // What every facet of "what is this node" answers: `{ is, name, line }`.
 // The `name`/`line` pair is shared by every located facet.
@@ -256,6 +256,13 @@ type ImportFact = {
 	source: string | null;
 	typeOnly?: boolean;
 	named?: string[];
+	// The names AS WRITTEN, parallel to `named`: `import { a as b }` binds `b`
+	// locally but asks the module for `a`, and a law that names a symbol (a theme,
+	// a provider) is about the symbol, not the local spelling.
+	imported?: string[];
+	// Where each of `named` is DECLARED, found by walking the re-export chain
+	// (`ast/export-chain`); `null` where the chain does not answer.
+	declaring?: (string | null)[];
 	line: number;
 	piece?: string | null;
 	resolved?: string | null;
@@ -269,6 +276,11 @@ type ImportFact = {
 type ExportFact = Pick<ImportFact, "form" | "source" | "line" | "piece" | "named" | "typeOnly"> & {
 	from?: string | null;
 	name?: string | null;
+	// The names BEFORE `as`, parallel to `named`: `export { default as codeEditor }`
+	// publishes `codeEditor` and asks its module for `default`.
+	original?: string[];
+	// Where each re-exported name is declared (see `ImportFact.declaring`).
+	declaring?: (string | null)[];
 };
 
 // One member of another module this file reads.

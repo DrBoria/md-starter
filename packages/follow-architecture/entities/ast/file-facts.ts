@@ -5,15 +5,15 @@
 // live in `file-imports` / `file-exports`; this module puts the file's facts
 // together. Loading lives in `project`, declaration-following in `resolve`.
 
-import { type SourceFile } from "ts-morph";
+import { type Project, type SourceFile } from "ts-morph";
 import { linesOf, descriptor, descendantsOf } from "./tree";
 import { readsFact } from "./properties";
 import { importNameModules } from "./resolve";
 import { importsOf } from "./file-imports";
 import { exportsOf } from "./file-exports";
-import { placeOf } from "@md-code/follow-architecture/entities/location.js";
+import { placeOf } from "@md-code/follow-architecture/entities/location";
 import type { AliasMap } from "./project";
-import type { FileFacts, Candidate } from "@md-code/follow-architecture/entities/facts.js";
+import type { FileFacts, Candidate } from "@md-code/follow-architecture/entities/facts";
 
 // Raw facts about a whole file. `repoFiles` is the repo-relative file list used
 // to compute the folder facts.
@@ -23,6 +23,12 @@ interface CollectOptions {
 	aliases?: AliasMap;
 	repoRoot: string;
 	candidates?: Candidate[];
+	// How many re-export hops a barrel chain may take before the walk gives up and
+	// leaves the name on the module (`barrelDepth`, the tool's option).
+	barrelDepth?: number;
+	// The run's project: the only thing that can read a MODULE the file imports
+	// (a barrel's exports, for the walk to the declaring file).
+	project?: Project;
 }
 
 const buildFileFacts = (sf: SourceFile, options: CollectOptions): FileFacts => {
@@ -58,17 +64,19 @@ const buildFileFacts = (sf: SourceFile, options: CollectOptions): FileFacts => {
 // project-wide index, for instance), so they are computed once per SourceFile
 // and handed out as a shallow copy — a consumer may attach `entities` to the
 // file's fact object without touching the cached one. Guarded by the file's
-// current text: an overwritten SourceFile has different facts.
-const FILE_FACTS = new WeakMap<SourceFile, { text: string; facts: FileFacts }>();
+// current text: an overwritten SourceFile has different facts. The barrel budget is
+// part of the key too — the same file walked with a different `barrelDepth`
+// answers a different declaring file.
+const FILE_FACTS = new WeakMap<SourceFile, { text: string; depth: number | undefined; facts: FileFacts }>();
 const collectFileFacts = (sf: SourceFile, options: CollectOptions): FileFacts => {
 	// A caller that hands real `candidates` derives `entities` from them, so that
 	// result is its own and is not cached.
 	if (options.candidates?.length) return buildFileFacts(sf, options);
 	const text = sf.getFullText();
 	const cached = FILE_FACTS.get(sf);
-	if (cached && cached.text === text) return { ...cached.facts };
+	if (cached && cached.text === text && cached.depth === options.barrelDepth) return { ...cached.facts };
 	const facts = buildFileFacts(sf, options);
-	FILE_FACTS.set(sf, { text, facts });
+	FILE_FACTS.set(sf, { text, depth: options.barrelDepth, facts });
 
 	return { ...facts };
 };

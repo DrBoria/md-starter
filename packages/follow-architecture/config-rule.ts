@@ -49,7 +49,10 @@ type FieldValueNode = Record<string, never>;
 const skipped = (rel: string, opts: RuleOptions): boolean => {
 	const ignoreDirs = [...new Set([...DEFAULT_IGNORE_DIRS, ...(opts.ignoreDirs ?? [])])];
 	if (ignoreDirs.some((d) => rel === d || rel.startsWith(`${d}/`))) return true;
-	if ((opts.ignores ?? []).some((g) => minimatch(rel, g))) return true;
+	// `dot: true` — the same resolution `collectFiles` uses for the walk: the scope
+	// globs name dot folders and dot files too (`apps/**`, `**/*.js`), and a rule
+	// that skipped a different half of the tree than the scan would be a second scope.
+	if ((opts.ignores ?? []).some((g) => minimatch(rel, g, { dot: true }))) return true;
 
 	return Boolean(opts.include?.length) && !opts.include.some((g) => minimatch(rel, g));
 };

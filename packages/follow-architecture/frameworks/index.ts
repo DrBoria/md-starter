@@ -12,12 +12,12 @@
 // Facets never edit core facts. A facet that throws is isolated and reported — a
 // broken reader must not take the analysis of a file down with it.
 
-import { notice } from "@md-code/follow-architecture/report/notices.js";
-import { reasonOf } from "@md-code/follow-architecture/utils/reason.js";
+import { notice } from "@md-code/follow-architecture/report/notices";
+import { reasonOf } from "@md-code/follow-architecture/utils/reason";
 import * as react from "./react";
 import * as vue from "./vue";
 import * as angular from "./angular";
-import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts";
 import type { FacetContext, FrameworkFacet } from "./facet";
 
 // The built-in facets, by id. Adding a framework is a module plus an entry here —

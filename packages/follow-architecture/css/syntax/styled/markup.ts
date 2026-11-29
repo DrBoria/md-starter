@@ -10,14 +10,14 @@
 // it would invent facts.
 
 import { Node, type SourceFile, type JsxAttribute } from "ts-morph";
-import { SK } from "@md-code/follow-architecture/entities/ast/tree.js";
-import { literalTextOf } from "@md-code/follow-architecture/entities/ast/variables.js";
-import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
-import { classAttributes } from "@md-code/follow-architecture/frameworks/index.js";
-import { resolveReference } from "@md-code/follow-architecture/utils/resolve.js";
-import { dispatchOn } from "@md-code/follow-architecture/utils/dispatch.js";
-import { hostOf } from "@md-code/follow-architecture/utils/host.js";
-import { classFacts } from "@md-code/follow-architecture/css/syntax/tailwind/tailwind.js";
+import { SK } from "@md-code/follow-architecture/entities/ast/tree";
+import { literalTextOf } from "@md-code/follow-architecture/entities/ast/variables";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts";
+import { classAttributes } from "@md-code/follow-architecture/frameworks/index";
+import { resolveReference } from "@md-code/follow-architecture/utils/resolve";
+import { dispatchOn } from "@md-code/follow-architecture/utils/dispatch";
+import { hostOf } from "@md-code/follow-architecture/utils/host";
+import { classFacts } from "@md-code/follow-architecture/css/syntax/tailwind/tailwind";
 
 // A class list may be WRITTEN ONCE and named: `const cls = "flex p-4"` then
 // `className={cls}`. That is still a static declaration list — the binding's

@@ -3,10 +3,10 @@
 // The code sits where it may not: one destination (move) or many (split).
 // Repairs are objects `{ code, text, to }` — the picture draws `to`.
 
-import { WRONG_PLACEMENT } from "@md-code/follow-architecture/report/errorTypes/vocabulary/ids.js";
-import type { WrongPlacementStory } from "@md-code/follow-architecture/entities/story.js";
-import type { DecisionCtx } from "@md-code/follow-architecture/entities/overview/decision.js";
-import type { StatedRepair } from "@md-code/follow-architecture/entities/repair.js";
+import { WRONG_PLACEMENT } from "@md-code/follow-architecture/report/errorTypes/vocabulary/ids";
+import type { WrongPlacementStory } from "@md-code/follow-architecture/entities/story";
+import type { DecisionCtx } from "@md-code/follow-architecture/entities/overview/decision";
+import type { StatedRepair } from "@md-code/follow-architecture/entities/repair";
 
 // The destination is the STRUCTURED one the producer stated (`fix.location` →
 // `plan.after`, a violation's `destination`), never a path scraped out of the

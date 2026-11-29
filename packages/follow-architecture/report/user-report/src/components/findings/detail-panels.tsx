@@ -6,20 +6,20 @@
 
 import React from "react";
 import styled from "styled-components";
-import { GraphView } from "@md-code/follow-architecture/report/user-report/src/components/GraphView.js";
-import { BeforeAfter } from "@md-code/follow-architecture/report/user-report/src/components/BeforeAfter.js";
+import { GraphView } from "@md-code/follow-architecture/report/user-report/src/components/GraphView";
+import { BeforeAfter } from "@md-code/follow-architecture/report/user-report/src/components/BeforeAfter";
 import {
 	Badge,
 	Panel,
 	PanelHead,
 	Subtle,
 	Title,
-} from "@md-code/follow-architecture/report/user-report/src/components/ui.js";
-import { categoryColor } from "@md-code/follow-architecture/report/user-report/src/theme.js";
-import { nodeLabel } from "@md-code/follow-architecture/report/user-report/src/utils/format.js";
-import type { ProblemView } from "@md-code/follow-architecture/report/user-report/src/graph/decision.js";
-import type { EnrichedFinding, FindingHighlight } from "@md-code/follow-architecture/entities/overview/finding.js";
-import type { RuleSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+} from "@md-code/follow-architecture/report/user-report/src/components/ui";
+import { categoryColor } from "@md-code/follow-architecture/report/user-report/src/theme";
+import { nodeLabel } from "@md-code/follow-architecture/report/user-report/src/utils/format";
+import type { ProblemView } from "@md-code/follow-architecture/report/user-report/src/graph/decision";
+import type { EnrichedFinding, FindingHighlight } from "@md-code/follow-architecture/entities/overview/finding";
+import type { RuleSummary } from "@md-code/follow-architecture/entities/overview/summaries";
 
 const Block = styled.div<{ $bg?: string }>`
 	margin-top: 10px;

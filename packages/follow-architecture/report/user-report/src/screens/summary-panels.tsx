@@ -14,12 +14,12 @@ import {
 	Stats,
 	Subtle,
 	Title,
-} from "@md-code/follow-architecture/report/user-report/src/components/ui.js";
-import { FindingCard } from "@md-code/follow-architecture/report/user-report/src/components/FindingCard.js";
-import { categoryColor } from "@md-code/follow-architecture/report/user-report/src/theme.js";
-import { navigate } from "@md-code/follow-architecture/report/user-report/src/utils/router.js";
-import type { OverviewData } from "@md-code/follow-architecture/entities/overview/data.js";
-import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding.js";
+} from "@md-code/follow-architecture/report/user-report/src/components/ui";
+import { FindingCard } from "@md-code/follow-architecture/report/user-report/src/components/FindingCard";
+import { categoryColor } from "@md-code/follow-architecture/report/user-report/src/theme";
+import { navigate } from "@md-code/follow-architecture/report/user-report/src/utils/router";
+import type { OverviewData } from "@md-code/follow-architecture/entities/overview/data";
+import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding";
 
 const Row = styled.div`
 	display: flex;

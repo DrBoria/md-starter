@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 "use strict";
 
-import { main } from "@md-code/follow-architecture/main.js";
-import { renderConfigError, renderCrashError } from "@md-code/follow-architecture/report/cli-report.js";
-import { isConfigError } from "@md-code/follow-architecture/report/config-error-guard.js";
+import { main } from "@md-code/follow-architecture/main";
+import { renderConfigError, renderCrashError } from "@md-code/follow-architecture/report/cli-report";
+import { isConfigError } from "@md-code/follow-architecture/report/config-error-guard";
 
 // What the reader sees when the run cannot even start: one sentence naming what
 // the config claims and what it may claim instead, plus the file to open. The

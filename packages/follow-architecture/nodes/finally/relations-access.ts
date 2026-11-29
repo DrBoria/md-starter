@@ -5,13 +5,13 @@
 // own — the engine only reads which accessors an entity declares and which names
 // an import takes out.
 
-import { hitOf } from "@md-code/follow-architecture/entities/queries.js";
-import { homesOf } from "@md-code/follow-architecture/entities/location.js";
-import { RELATION } from "@md-code/follow-architecture/entities/kinds.js";
-import { SCOPE } from "@md-code/follow-architecture/code-entities/entities.js";
-import type { Arch, ActionDef, QueryFilter } from "@md-code/follow-architecture/entities/architecture.js";
-import type { FileContext } from "@md-code/follow-architecture/entities/context.js";
-import type { ImportFact } from "@md-code/follow-architecture/entities/facts.js";
+import { hitOf } from "@md-code/follow-architecture/entities/queries";
+import { homesOf } from "@md-code/follow-architecture/entities/location";
+import { RELATION } from "@md-code/follow-architecture/entities/kinds";
+import { SCOPE } from "@md-code/follow-architecture/code-entities/entities";
+import type { Arch, ActionDef, QueryFilter } from "@md-code/follow-architecture/entities/architecture";
+import type { FileContext } from "@md-code/follow-architecture/entities/context";
+import type { ImportFact } from "@md-code/follow-architecture/entities/facts";
 import type { Violation } from "./violation";
 
 // The function-scope accessors an entity declares — the only names it is handed

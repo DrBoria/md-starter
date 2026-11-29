@@ -7,14 +7,14 @@
 // Data in, data out — no DOM, no React. Every number is computed here from the
 // architecture and the findings, so the picture never invents a rule.
 
-import { deepestMatch } from "@md-code/follow-architecture/entities/tree/index.js";
-import { distinctFlat } from "@md-code/follow-architecture/utils/distinct.js";
+import { deepestMatch } from "@md-code/follow-architecture/entities/tree/index";
+import { distinctFlat } from "@md-code/follow-architecture/utils/distinct";
 import { actionKinds, homesOf, entitiesAtNode } from "./graph-helpers";
 import { actionEdges, withoutMirrored } from "./graph-edges";
 import { entityNodes, entityEdges } from "./graph-entities";
-import type { Arch } from "@md-code/follow-architecture/entities/architecture.js";
-import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
-import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding.js";
+import type { Arch } from "@md-code/follow-architecture/entities/architecture";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries";
+import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding";
 import type {
 	AccessGraph,
 	AccessEdge,
@@ -22,7 +22,7 @@ import type {
 	Mention,
 	GraphViolation,
 	Adjacency,
-} from "@md-code/follow-architecture/entities/overview/graph.js";
+} from "@md-code/follow-architecture/entities/overview/graph";
 
 // What is actually broken: a finding that names both the folder the file sits
 // in and the folder it reached. A refused relation's target is a ENTITY, resolved

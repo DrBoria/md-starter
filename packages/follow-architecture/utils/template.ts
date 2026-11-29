@@ -5,7 +5,7 @@
 // template asked for). The ONE spelling of substitution, shared by every report
 // sentence — the CLI text and the overview both fill templates the same way.
 
-import type { FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import type { FieldValue } from "@md-code/follow-architecture/utils/field";
 
 // The variables a template may name: scalars keyed by name.
 type TemplateVars = Record<string, FieldValue>;

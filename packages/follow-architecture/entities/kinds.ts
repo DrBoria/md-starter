@@ -1,6 +1,6 @@
 "use strict";
 
-import * as configError from "@md-code/follow-architecture/report/configErrors.js";
+import * as configError from "@md-code/follow-architecture/report/configErrors";
 
 // The closed vocabulary of file→file relations: one producer per relation,
 // turning raw AST facts into `{ path, line, piece, entity, what }` edges.
@@ -11,7 +11,7 @@ import * as configError from "@md-code/follow-architecture/report/configErrors.j
 // A `call` also carries `with` — the arguments whose type a repo file declares.
 
 import type { Arch, ActionDef, QueryFilter } from "./architecture";
-import type { AssignmentFact, CallFact, Candidate, ExportFact, FileFacts } from "./facts";
+import type { AssignmentFact, CallFact, Candidate, ExportFact, FileFacts, ImportFact } from "./facts";
 
 // THE VOCABULARY, as an enum: one name per relation, one spelling everywhere.
 const RELATION = Object.freeze({
@@ -163,27 +163,60 @@ const exportPiece = (facts: Facts, exp: ExportFact, names: string[]): string | n
 	return (facts.candidates ?? []).some((c) => c.name === names[0]) ? names[0] : null;
 };
 
+// The file each re-exported name is declared in (a barrel re-exported by a
+// facade hides the same declaring file as the import it stands for).
+const exportGroups = (exp: ExportFact, names: string[]): Map<string, string[]> => {
+	const groups = new Map<string, string[]>();
+	if (!exp.from) return groups;
+	names.forEach((name, at) => {
+		const file = exp.declaring?.[at] ?? null;
+		if (!file || file === exp.from) return;
+		const group = groups.get(file) ?? [];
+		group.push(name);
+		groups.set(file, group);
+	});
+
+	return groups;
+};
+
 const exportFromEdges = (facts: Facts): Edge[] =>
-	(facts.exports ?? []).map((exp) => {
+	(facts.exports ?? []).flatMap((exp) => {
 		const names = exp.named ?? [];
-		const fact = {
+		const groups = exportGroups(exp, names);
+		const stayed = names.filter((_, at) => {
+			const file = exp.declaring?.[at] ?? null;
+
+			return !file || file === exp.from;
+		});
+		const fact = (resolved: string | null) => ({
 			kind: "export",
 			form: exp.form ?? "named",
-			names,
+			names: stayed,
 			name: exp.name ?? null,
 			source: exp.source ?? null,
-			resolved: exp.from ?? null,
+			resolved,
 			reExport: Boolean(exp.from),
-		};
-
-		return edgeOf(facts, {
+		});
+		const moduleEdge = edgeOf(facts, {
 			path: exp.from ?? facts.location.path,
 			line: exp.line ?? 1,
 			piece: exportPiece(facts, exp, names),
 			external: exp.from ? !isRepoModule(facts, exp.from) : false,
-			fact,
-			what: exportWhat(exp, names),
+			fact: fact(exp.from ?? null),
+			what: exportWhat(exp, exp.from && groups.size ? stayed : names),
 		});
+		const declaredEdges = [...groups].map(([file, grouped]) =>
+			edgeOf(facts, {
+				path: file,
+				line: exp.line ?? 1,
+				piece: null,
+				external: !isRepoModule(facts, file),
+				fact: { ...fact(file), names: grouped, resolved: file },
+				what: `re-exports \`${grouped.join("`, `")}\` of \`${file}\``,
+			}),
+		);
+
+		return [...(groups.size && !stayed.length ? [] : [moduleEdge]), ...declaredEdges];
 	});
 
 const declaredExportEdges = (facts: Facts): Edge[] =>
@@ -228,35 +261,89 @@ const declareEdge = (facts: Facts, c: Candidate): Edge => {
 	});
 };
 
+// A named import asks the module to PASS A NAME ON; the law names the file that
+// declares it. Grouping the names by declaring file keeps one edge per target,
+// and a name the chain could not follow stays on the module file.
+const declaredGroups = (imp: ImportFact): Map<string, string[]> => {
+	const groups = new Map<string, string[]>();
+	const module = imp.resolved ?? "";
+
+	(imp.named ?? []).forEach((name, at) => {
+		const file = imp.declaring?.[at] ?? null;
+		if (!file || file === module) return;
+		const names = groups.get(file) ?? [];
+		names.push(imp.imported?.[at] ?? name);
+		groups.set(file, names);
+	});
+
+	return groups;
+};
+
+// The imported TEXT of one target: the module form is unchanged, a declaring
+// file is named with the symbols the file asked it for.
+const importWhat = (imp: ImportFact, file: string | null, names: string[] | null): string => {
+	if (!names?.length || !file) return imp.form === "statement" ? `imports \`${imp.resolved}\`` : `requires \`${imp.source}\``;
+
+	return `imports \`${names.join("`, `")}\` of \`${file}\``;
+};
+
+// Everything a named import touches: the module it wrote (for the names that
+// stayed) plus the file each group of names is declared in.
+const importEdges = (
+	facts: Facts,
+	imp: ImportFact,
+	kind: string,
+): Edge[] => {
+	const groups = declaredGroups(imp);
+	const base = { line: imp.line ?? 1, piece: imp.piece ?? null };
+	// The plain edge keeps the fact it always had: a target and no symbols.
+	const factOf = (file: string | null, names: string[] | null) => {
+		const base =
+			kind === RELATION.IMPORT
+				? { kind, form: imp.form ?? null, source: imp.source ?? null, resolved: file }
+				: { kind, source: imp.source ?? null, resolved: file };
+
+		return names?.length ? { ...base, names } : base;
+	};
+	const edges: Edge[] = [];
+	const stayed = (imp.named ?? []).filter((_, at) => !groups.size || !(imp.declaring?.[at] && imp.declaring[at] !== imp.resolved));
+	if (stayed.length || !groups.size) {
+		edges.push(
+			edgeOf(facts, {
+				path: imp.resolved ?? null,
+				...base,
+				external: !isRepoModule(facts, imp.resolved),
+				fact: factOf(imp.resolved ?? null, groups.size ? stayed : null),
+				what: importWhat(imp, null, null),
+			}),
+		);
+	}
+	for (const [file, names] of groups) {
+		edges.push(
+			edgeOf(facts, {
+				path: file,
+				...base,
+				external: !isRepoModule(facts, file),
+				fact: factOf(file, names),
+				what: importWhat(imp, file, names),
+			}),
+		);
+	}
+
+	return edges;
+};
+
 const EDGE_FACTS: Record<string, EdgeProducer> = {
 	// `import … from "x"` — a resolved static import.
 	[RELATION.IMPORT]: (facts) =>
 		(facts.imports ?? [])
 			.filter((imp) => imp.resolved && !imp.typeOnly)
-			.map((imp) =>
-				edgeOf(facts, {
-					path: imp.resolved ?? null,
-					line: imp.line ?? 1,
-					piece: imp.piece ?? null,
-					external: !isRepoModule(facts, imp.resolved),
-					fact: { kind: "import", form: imp.form ?? null, source: imp.source ?? null, resolved: imp.resolved ?? null },
-					what: imp.form === "statement" ? `imports \`${imp.resolved}\`` : `requires \`${imp.source}\``,
-				}),
-			),
+			.flatMap((imp) => importEdges(facts, imp, RELATION.IMPORT)),
 	// `import type … from "x"` — a TYPE dependency.
 	[RELATION.TYPE_IMPORT]: (facts) =>
 		(facts.imports ?? [])
 			.filter((imp) => imp.resolved && imp.typeOnly)
-			.map((imp) =>
-				edgeOf(facts, {
-					path: imp.resolved ?? null,
-					line: imp.line ?? 1,
-					piece: imp.piece ?? null,
-					external: !isRepoModule(facts, imp.resolved),
-					fact: { kind: "typeImport", source: imp.source ?? null, resolved: imp.resolved ?? null },
-					what: `names a type of \`${imp.resolved}\``,
-				}),
-			),
+			.flatMap((imp) => importEdges(facts, imp, RELATION.TYPE_IMPORT)),
 	// EVERY way code leaves the module, whatever the spelling.
 	[RELATION.EXPORT]: (facts) => [...exportFromEdges(facts), ...declaredExportEdges(facts)],
 	// EVERY declaration: `const`/`let`/`var`, `function`, `class`, and a

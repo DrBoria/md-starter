@@ -9,7 +9,7 @@ import { type ClassDeclaration, type ClassExpression } from "ts-morph";
 import { kindName, startLine, nodeText } from "./tree";
 import { decoratorsOf } from "./modifiers";
 import type { LooseNode } from "./loose";
-import type { Candidate, AnyMember, ConstructorParam } from "@md-code/follow-architecture/entities/facts.js";
+import type { Candidate, AnyMember, ConstructorParam } from "@md-code/follow-architecture/entities/facts";
 
 type ClassNode = ClassDeclaration | ClassExpression;
 

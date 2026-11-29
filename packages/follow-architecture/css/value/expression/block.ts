@@ -13,9 +13,9 @@ import {
 	initializerOf,
 	rootIdentifierOf,
 	unwrap,
-} from "@md-code/follow-architecture/css/value/object/node.js";
-import { noValue, type Bindings, type ValueResult } from "@md-code/follow-architecture/css/value/pieces.js";
-import type { Scope } from "@md-code/follow-architecture/css/value/scope.js";
+} from "@md-code/follow-architecture/css/value/object/node";
+import { noValue, type Bindings, type ValueResult } from "@md-code/follow-architecture/css/value/pieces";
+import type { Scope } from "@md-code/follow-architecture/css/value/scope";
 import { expressionValue } from "./index";
 
 const firstReturnExpression = (body: Block): Node | undefined => {

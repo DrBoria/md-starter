@@ -5,9 +5,9 @@
 // (`buildNodes`, `buildEntities`, `buildRules`), so the Node builders and the
 // browser screens read the same shapes. Plain JSON throughout.
 
-import type { FieldValue } from "@md-code/follow-architecture/utils/field.js";
-import type { Located } from "@md-code/follow-architecture/entities/facts.js";
-import type { EntityDef, ReportObject } from "@md-code/follow-architecture/entities/architecture.js";
+import type { FieldValue } from "@md-code/follow-architecture/utils/field";
+import type { Located } from "@md-code/follow-architecture/entities/facts";
+import type { EntityDef, ReportObject } from "@md-code/follow-architecture/entities/architecture";
 
 // A code window: the lines around a declaration, with its first line and
 // whether the window was cut short.
@@ -35,7 +35,7 @@ type EntityAction = {
 	kind: string;
 	of: string | null;
 	from: string[];
-	scopeAccess: { scope: string; segments: string[] }[];
+	scopeAccess: { scope: string; segments: string[]; type?: string; entity?: string[] }[];
 };
 
 // The entity card: the entity's own identity (`slug`/`name` from the ONE entity

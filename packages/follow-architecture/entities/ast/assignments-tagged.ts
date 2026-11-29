@@ -17,11 +17,11 @@ import {
 	inRepo,
 	type DeclInfo,
 } from "./file";
-import { notice } from "@md-code/follow-architecture/report/notices.js";
-import { VIA } from "@md-code/follow-architecture/entities/kinds.js";
+import { notice } from "@md-code/follow-architecture/report/notices";
+import { VIA } from "@md-code/follow-architecture/entities/kinds";
 import { rootNodeOf, callRootOf, type ImportMap } from "./assignments-nodes";
 import type { LooseNode } from "./loose";
-import type { AssignmentFact } from "@md-code/follow-architecture/entities/facts.js";
+import type { AssignmentFact } from "@md-code/follow-architecture/entities/facts";
 
 // Everything the tagged-write pass needs beyond the node itself.
 type TaggedCtx = { node: Node; checker: TypeChecker; importMap: ImportMap; repoRoot: string };

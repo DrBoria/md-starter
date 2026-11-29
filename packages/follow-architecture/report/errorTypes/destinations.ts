@@ -15,12 +15,12 @@
 // The rule the linter enforces is "everything not allowed is forbidden", so a
 // permission is a precondition, never a percentage.
 
-import { leafOf, type Resolved } from "@md-code/follow-architecture/entities/location.js";
-import { rankedOffers } from "@md-code/follow-architecture/utils/rank.js";
-import { stringListField } from "@md-code/follow-architecture/utils/read-field.js";
-import { fieldOf } from "@md-code/follow-architecture/utils/field.js";
-import type { DecisionCtx, Places } from "@md-code/follow-architecture/entities/overview/decision.js";
-import type { Story, Destination } from "@md-code/follow-architecture/entities/story.js";
+import { leafOf, type Resolved } from "@md-code/follow-architecture/entities/location";
+import { rankedOffers } from "@md-code/follow-architecture/utils/rank";
+import { stringListField } from "@md-code/follow-architecture/utils/read-field";
+import { fieldOf } from "@md-code/follow-architecture/utils/field";
+import type { DecisionCtx, Places } from "@md-code/follow-architecture/entities/overview/decision";
+import type { Story, Destination } from "@md-code/follow-architecture/entities/story";
 
 // Priority order; the weights sum to 1, so confidence is a 0..1 number.
 // THE CODE ENTITY IS THE DECISION (0.75 of the total). Everything else confirms it.

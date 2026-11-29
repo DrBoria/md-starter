@@ -5,17 +5,17 @@
 // comes from report/errorTypes; the finding bag is the engine's own.
 
 import { renderToken } from "./errorTypes";
-import { fieldOf, isObj, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import { fieldOf, isObj, type FieldValue } from "@md-code/follow-architecture/utils/field";
 import {
 	stringField,
 	stringListField,
 	recordListField,
 	numberField,
-} from "@md-code/follow-architecture/utils/read-field.js";
-import { groupBy } from "@md-code/follow-architecture/utils/group.js";
-import type { Finding } from "@md-code/follow-architecture/entities/findings.js";
-import type { RelationToken } from "@md-code/follow-architecture/entities/token.js";
-import type { StatedRepair } from "@md-code/follow-architecture/entities/repair.js";
+} from "@md-code/follow-architecture/utils/read-field";
+import { groupBy } from "@md-code/follow-architecture/utils/group";
+import type { Finding } from "@md-code/follow-architecture/entities/findings";
+import type { RelationToken } from "@md-code/follow-architecture/entities/token";
+import type { StatedRepair } from "@md-code/follow-architecture/entities/repair";
 
 // One finding as the text report reads it: the fields it prints.
 type TextFinding = {

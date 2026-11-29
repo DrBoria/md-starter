@@ -5,15 +5,15 @@
 // ranking picks the refusal that explains the rule best; only when EVERY
 // target refuses is there a finding to group.
 
-import { checkWhere, entitiesAtPath, dirOf, accessorLabel } from "@md-code/follow-architecture/entities/location.js";
-import { targetCapsFor } from "@md-code/follow-architecture/entities/tree/index.js";
-import { RELATION, type Edge, type Facts } from "@md-code/follow-architecture/entities/kinds.js";
-import { worstWhenAllRefuse } from "@md-code/follow-architecture/utils/verdicts.js";
-import { permissionOf } from "@md-code/follow-architecture/utils/permission.js";
+import { checkWhere, entitiesAtPath, dirOf, accessorLabel } from "@md-code/follow-architecture/entities/location";
+import { targetCapsFor } from "@md-code/follow-architecture/entities/tree/index";
+import { RELATION, type Edge, type Facts } from "@md-code/follow-architecture/entities/kinds";
+import { worstWhenAllRefuse } from "@md-code/follow-architecture/utils/verdicts";
+import { permissionOf } from "@md-code/follow-architecture/utils/permission";
 import { allowedPlaces, type AllowedPlace } from "./entities";
-import type { Arch, ActionDef } from "@md-code/follow-architecture/entities/architecture.js";
-import type { FileContext } from "@md-code/follow-architecture/entities/context.js";
-import type { Caps } from "@md-code/follow-architecture/entities/location/where.js";
+import type { Arch, ActionDef } from "@md-code/follow-architecture/entities/architecture";
+import type { FileContext } from "@md-code/follow-architecture/entities/context";
+import type { Caps } from "@md-code/follow-architecture/entities/location/where";
 import type { RelationGroup } from "./relations-group";
 
 // One target entity's verdict on the edge.

@@ -14,14 +14,14 @@
 // supplies the line and name for the finding. Nothing declares which fact lives
 // where: the facts answer for themselves.
 
-import { matches, innerFilterOf, isObj } from "@md-code/follow-architecture/entities/queries.js";
-import { materialiseResolution } from "@md-code/follow-architecture/css/index.js";
+import { matches, innerFilterOf, isObj } from "@md-code/follow-architecture/entities/queries";
+import { materialiseResolution } from "@md-code/follow-architecture/css/index";
 import { fileVars } from "./name";
-import { resolveLocation, entryKey, checkWhere } from "@md-code/follow-architecture/entities/location.js";
-import { fieldOf, isList, isRecordValue, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
-import { seenOnce, type SeenStore } from "@md-code/follow-architecture/utils/seen.js";
-import { speakOnce } from "@md-code/follow-architecture/utils/speak.js";
-import { typedField } from "@md-code/follow-architecture/utils/typed-field.js";
+import { resolveLocation, entryKey, checkWhere } from "@md-code/follow-architecture/entities/location";
+import { fieldOf, isList, isRecordValue, type FieldValue } from "@md-code/follow-architecture/utils/field";
+import { seenOnce, type SeenStore } from "@md-code/follow-architecture/utils/seen";
+import { speakOnce } from "@md-code/follow-architecture/utils/speak";
+import { typedField } from "@md-code/follow-architecture/utils/typed-field";
 import { filterOf, enrichedVars, listHit, collectScalars, describePiece, type ReportVars } from "./vars";
 import { listFactVars } from "./list-vars";
 import type {
@@ -31,10 +31,10 @@ import type {
 	ReportObject,
 	ReportValue,
 	WhereEntry,
-} from "@md-code/follow-architecture/entities/architecture.js";
-import type { FileContext } from "@md-code/follow-architecture/entities/context.js";
-import type { Finding, FindingFrom } from "@md-code/follow-architecture/entities/findings.js";
-import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
+} from "@md-code/follow-architecture/entities/architecture";
+import type { FileContext } from "@md-code/follow-architecture/entities/context";
+import type { Finding, FindingFrom } from "@md-code/follow-architecture/entities/findings";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts";
 
 // When a rule sets `dedupeBy`, file-level findings are reported once per
 // distinct PLACE across the whole run (the dedupe map is shared across files).
@@ -240,7 +240,10 @@ const checkEntry = (
 		// `$` inside a candidate filter names the candidate's OWN facts too, so a
 		// rule can compare a function with itself. File facts keep priority on a
 		// key clash (`{ ...c, ...scope }`).
-		const candidateScope: QueryScope = { ...c, ...facts, arch: ctx.arch, fileRel: ctx.rel };
+		// `pieceOnly`: the file's own answer was already asked (`matches(facts, …)`
+		// above), so the fallback to the file's `imports`/`exports` must not turn a
+		// file-wide law into one finding per declaration.
+		const candidateScope: QueryScope = { ...c, ...facts, arch: ctx.arch, fileRel: ctx.rel, pieceOnly: true };
 		if (!matches(c, filter, candidateScope)) continue;
 		candidateFinding(c, entry, { ...ask, spoken: run.spoken });
 	}

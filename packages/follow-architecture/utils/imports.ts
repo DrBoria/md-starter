@@ -13,14 +13,15 @@
 
 import * as path from "node:path";
 import { ts, type Project, type SourceFile } from "ts-morph";
-import { notice } from "@md-code/follow-architecture/report/notices.js";
+import { notice } from "@md-code/follow-architecture/report/notices";
 import { resolveReference } from "./resolve";
+import { locateAlias, splitAlias } from "./aliases";
+import { folderOf } from "./packages";
 
 // The `aliases` map of the architecture: alias → folder or entry file.
 type Aliases = Record<string, string>;
 
 const norm = (p: string): string => String(p).replace(/\\/g, "/");
-
 const toRel = (repoRoot: string, filePath: string): string => norm(path.relative(repoRoot, filePath));
 
 // The YAML `aliases` map says `alias → folder or entry file`, which is exactly
@@ -30,14 +31,13 @@ const toRel = (repoRoot: string, filePath: string): string => norm(path.relative
 // An alias that names a FILE (`"@md/styles": packages/styles/index.ts`) is the
 // common case, and its subpaths go through that file's DIRECTORY: `index.ts/*`
 // names a folder that cannot exist, so `@md/styles/themes/viking` never resolved
-// and the checker failed on it later.
-const ENTRY_FILE = /\.[cm]?[jt]sx?$/;
+// and the checker failed on it later. Where a target sits is the alias module's
+// answer (`folderOf`), not a second reading of it here.
 const pathsOf = (aliases?: Aliases): Record<string, string[]> => {
 	const paths: Record<string, string[]> = {};
 	for (const [alias, target] of Object.entries(aliases ?? {})) {
 		paths[alias] = [target];
-		const base = ENTRY_FILE.test(target) ? target.replace(/\/[^/]*$/, "") : target;
-		paths[`${alias}/*`] = [`${base}/*`];
+		paths[`${alias}/*`] = [`${folderOf(target)}/*`];
 	}
 
 	return paths;
@@ -149,8 +149,24 @@ const setupOf = (
 // Resolve an import source (relative path or alias) to a repo-relative file.
 // A resolution that lands outside the scanned set (a `.d.ts`, a file in an
 // ignored folder) is not a relation the architecture can talk about → null.
-// The walk (reference → target → answer) is the shared `resolveReference`; the
-// compiler lookup and the scanned-set verdict are this reader's own.
+//
+// The compiler answers for folders, entry files and plain module paths. A package
+// that publishes SUBPATHS has neither a root file nor a folder per subpath —
+// `"./chip"` is `dist/types/atoms/Chip/index.d.ts`, built from
+// `atoms/Chip/index.tsx` — so those subpaths are asked of the package's own
+// `exports`, through the ONE alias reader (`utils/aliases`), never a second one.
+const aliasedSource = (specifier: string, setup: ResolveSetup): string | null => {
+	const alias = splitAlias(setup.aliases, specifier);
+	if (!alias || !setup.repoFiles.length) return null;
+	const place = locateAlias(setup.aliases, alias.name, alias.rest, {
+		repoRoot: setup.repoRoot,
+		repoFiles: setup.repoFiles,
+	});
+	for (const file of place?.files ?? []) if (setup.scanned.has(file)) return file;
+
+	return null;
+};
+
 const resolveImport = (
 	sf: SourceFile,
 	source: string,
@@ -160,13 +176,19 @@ const resolveImport = (
 
 	return resolveReference(
 		source || null,
-		(specifier) => ts.resolveModuleName(specifier, sf.getFilePath(), setup.options, setup.host).resolvedModule,
-		(resolved) => {
-			const rel = toRel(repoRoot, resolved.resolvedFileName);
-			if (repoFiles && !setup.scanned.has(rel)) return null;
+		(specifier) => {
+			const hit = ts.resolveModuleName(specifier, sf.getFilePath(), setup.options, setup.host).resolvedModule;
+			const rel = hit ? toRel(repoRoot, hit.resolvedFileName) : null;
+			// The compiler's answer IS the relation — unless it lands outside the
+			// scanned set (a built mirror of a published subpath) or nowhere at all.
+			if (rel != null && (!repoFiles || setup.scanned.has(rel))) return rel;
+			// Without a scanned set there is nothing to check an answer against: the
+			// compiler's own answer stands, as it always did.
+			if (!repoFiles) return rel;
 
-			return rel;
+			return aliasedSource(specifier, setup);
 		},
+		(rel) => rel,
 	);
 };
 

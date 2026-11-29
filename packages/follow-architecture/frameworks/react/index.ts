@@ -14,17 +14,17 @@
 //             a rule says `gt: 3` or `gt: 10` without any engine change.
 
 import { Node, type JsxAttribute, type JsxElement, type JsxSelfClosingElement, type JsxOpeningElement } from "ts-morph";
-import { SK } from "@md-code/follow-architecture/entities/ast/tree.js";
-import { climbFrom } from "@md-code/follow-architecture/entities/ast/climb.js";
-import { distinctFlat } from "@md-code/follow-architecture/utils/distinct.js";
-import type { LooseNode } from "@md-code/follow-architecture/entities/ast/loose.js";
+import { SK } from "@md-code/follow-architecture/entities/ast/tree";
+import { climbFrom } from "@md-code/follow-architecture/entities/ast/climb";
+import { distinctFlat } from "@md-code/follow-architecture/utils/distinct";
+import type { LooseNode } from "@md-code/follow-architecture/entities/ast/loose";
 import type {
 	Candidate,
 	JsxElementFact,
 	ParameterFact,
 	DescendantFact,
-} from "@md-code/follow-architecture/entities/facts.js";
-import type { FacetContext } from "@md-code/follow-architecture/frameworks/facet.js";
+} from "@md-code/follow-architecture/entities/facts";
+import type { FacetContext } from "@md-code/follow-architecture/frameworks/facet";
 
 const id = "react";
 

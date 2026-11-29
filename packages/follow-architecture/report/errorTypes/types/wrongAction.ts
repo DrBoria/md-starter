@@ -6,27 +6,27 @@
 // is the same one the picture draws, so a repair with three destinations is
 // three arrows in the graph and three lines in the text — computed once.
 
-import { WRONG_ACTION } from "@md-code/follow-architecture/report/errorTypes/vocabulary/ids.js";
-import { nounOf } from "@md-code/follow-architecture/report/errorTypes/vocabulary/verbs.js";
-import { changesState } from "@md-code/follow-architecture/entities/kinds.js";
+import { WRONG_ACTION } from "@md-code/follow-architecture/report/errorTypes/vocabulary/ids";
+import { nounOf } from "@md-code/follow-architecture/report/errorTypes/vocabulary/verbs";
+import { changesState } from "@md-code/follow-architecture/entities/kinds";
 import {
 	relationMessage,
 	factText,
 	subjectText,
 	whyText,
-} from "@md-code/follow-architecture/report/errorTypes/vocabulary/phrases.js";
-import { fieldOf, toList } from "@md-code/follow-architecture/utils/field.js";
+} from "@md-code/follow-architecture/report/errorTypes/vocabulary/phrases";
+import { fieldOf, toList } from "@md-code/follow-architecture/utils/field";
 import {
 	stringField,
 	stringListField,
 	booleanField,
 	numberField,
-} from "@md-code/follow-architecture/utils/read-field.js";
-import { answerWhenAllPass } from "@md-code/follow-architecture/utils/qualified.js";
-import type { WrongActionStory, StoryTarget } from "@md-code/follow-architecture/entities/story.js";
-import type { RelationToken } from "@md-code/follow-architecture/entities/token.js";
-import type { DecisionCtx, Places } from "@md-code/follow-architecture/entities/overview/decision.js";
-import type { StatedRepair } from "@md-code/follow-architecture/entities/repair.js";
+} from "@md-code/follow-architecture/utils/read-field";
+import { answerWhenAllPass } from "@md-code/follow-architecture/utils/qualified";
+import type { WrongActionStory, StoryTarget } from "@md-code/follow-architecture/entities/story";
+import type { RelationToken } from "@md-code/follow-architecture/entities/token";
+import type { DecisionCtx, Places } from "@md-code/follow-architecture/entities/overview/decision";
+import type { StatedRepair } from "@md-code/follow-architecture/entities/repair";
 
 // The target a refused relation names: the exact path when the engine saw one,
 // else the box's own path. `exact` says whether the path is a file or a pattern.

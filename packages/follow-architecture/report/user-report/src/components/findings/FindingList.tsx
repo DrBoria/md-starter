@@ -7,11 +7,11 @@ import {
 	SearchBox,
 	Subtle,
 	Title,
-} from "@md-code/follow-architecture/report/user-report/src/components/ui.js";
-import { categoryColor } from "@md-code/follow-architecture/report/user-report/src/theme.js";
-import type { OverviewData } from "@md-code/follow-architecture/entities/overview/data.js";
-import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding.js";
-import type { Row } from "@md-code/follow-architecture/report/user-report/src/screens/findings-reads.js";
+} from "@md-code/follow-architecture/report/user-report/src/components/ui";
+import { categoryColor } from "@md-code/follow-architecture/report/user-report/src/theme";
+import type { OverviewData } from "@md-code/follow-architecture/entities/overview/data";
+import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding";
+import type { Row } from "@md-code/follow-architecture/report/user-report/src/screens/findings-reads";
 
 const Log = styled.div`
 	overflow: auto;

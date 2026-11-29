@@ -31,7 +31,7 @@ import {
 	CHUNK,
 	type Index,
 } from "./fa-open";
-import type { FileRecord } from "@md-code/follow-architecture/facts-record.js";
+import type { FileRecord } from "@md-code/follow-architecture/facts-record";
 
 const sizeOf = (file: string): number => {
 	try {

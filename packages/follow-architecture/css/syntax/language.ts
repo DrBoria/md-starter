@@ -20,13 +20,13 @@
 // it), so it stays an explicit interface — the base shape every language shares.
 
 import type { Root } from "postcss";
-import * as configError from "@md-code/follow-architecture/report/configErrors.js";
+import * as configError from "@md-code/follow-architecture/report/configErrors";
 import * as cssLanguage from "./css";
 import * as sassLanguage from "./scss";
 import { references as cssReferences } from "./css/reference";
 import { references as sassReferences } from "./scss/reference";
 import type { DocumentFacts, DocumentOptions } from "./styled/document";
-import type { BranchProblem, Span } from "@md-code/follow-architecture/css/value/pieces.js";
+import type { BranchProblem, Span } from "@md-code/follow-architecture/css/value/pieces";
 
 // One variable reference found in a value: the range it covers, the name it
 // names, the fallback it offers and the diagnostic the tokenizer found. Its

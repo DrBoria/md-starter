@@ -11,7 +11,7 @@ import { checkFile } from "../../pipeline";
 import { endRun, openRun, projectsOpened, wholeRepoProject } from "../../scan-run";
 import { runIndexed } from "../../index-run";
 import { collectFiles } from "../../utils/files";
-import { DEFAULT_EXTS, DEFAULT_IGNORE_DIRS } from "../../utils/pattern";
+import { DEFAULT_EXTS, DEFAULT_IGNORE_DIRS, DEFAULT_IGNORE_PATHS } from "../../utils/pattern";
 import type { Arch } from "../../entities/architecture";
 
 // THE FIRST CHECK OF A FILE THE INDEX CANNOT ANSWER FOR IS STILL ONE FILE.
@@ -51,7 +51,7 @@ const FILES: Record<string, string> = {
 	"src/alone.ts": "export const alone = 1;\n",
 };
 
-const SCOPE = { exts: DEFAULT_EXTS, ignoreDirs: DEFAULT_IGNORE_DIRS, ignoreGlobs: [] };
+const SCOPE = { exts: DEFAULT_EXTS, ignoreDirs: DEFAULT_IGNORE_DIRS, ignoreGlobs: DEFAULT_IGNORE_PATHS };
 
 type Fixture = { root: string; index: string };
 

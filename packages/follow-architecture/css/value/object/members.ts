@@ -9,8 +9,8 @@
 import { Node, type ObjectLiteralExpression } from "ts-morph";
 import { chainPath, initializerOf, keyOf, rootIdentifierOf, unwrap } from "./node";
 import { valueTextOf } from "./path";
-import type { Scope, ObjectLiteral } from "@md-code/follow-architecture/css/value/scope.js";
-import type { ObjectReading } from "@md-code/follow-architecture/css/value/pieces.js";
+import type { Scope, ObjectLiteral } from "@md-code/follow-architecture/css/value/scope";
+import type { ObjectReading } from "@md-code/follow-architecture/css/value/pieces";
 
 const atLeaf = (node: Node): ObjectLiteralExpression | null => (Node.isObjectLiteralExpression(node) ? node : null);
 

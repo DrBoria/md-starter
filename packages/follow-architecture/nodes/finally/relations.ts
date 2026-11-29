@@ -5,12 +5,12 @@
 // judgment of ONE edge lives in `relations-edge`; the accessor-import check
 // in `relations-access`; the group's sentence in `relations-group`.
 
-import { FACT_KINDS, EDGE_FACTS, declaredActions, type Edge } from "@md-code/follow-architecture/entities/kinds.js";
-import { admitsWhenNoneReject } from "@md-code/follow-architecture/utils/gate.js";
-import { judgedItems } from "@md-code/follow-architecture/utils/judged.js";
-import { accumulateByKey } from "@md-code/follow-architecture/utils/accumulate.js";
-import type { Arch, ActionDef } from "@md-code/follow-architecture/entities/architecture.js";
-import type { FileContext } from "@md-code/follow-architecture/entities/context.js";
+import { FACT_KINDS, EDGE_FACTS, declaredActions, type Edge } from "@md-code/follow-architecture/entities/kinds";
+import { admitsWhenNoneReject } from "@md-code/follow-architecture/utils/gate";
+import { judgedItems } from "@md-code/follow-architecture/utils/judged";
+import { accumulateByKey } from "@md-code/follow-architecture/utils/accumulate";
+import type { Arch, ActionDef } from "@md-code/follow-architecture/entities/architecture";
+import type { FileContext } from "@md-code/follow-architecture/entities/context";
 import type { Violation } from "./violation";
 import { judgeEdge, joinGroup } from "./relations-edge";
 import { checkAccessorImports } from "./relations-access";

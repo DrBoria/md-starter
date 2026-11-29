@@ -16,12 +16,12 @@
 //   • `./location/where` — the `where` grammar (entities / nodes / globs / filters);
 //   • `./location/homes` — the entity → place answer.
 
-import { compilePattern } from "@md-code/follow-architecture/utils/pattern.js";
+import { compilePattern } from "@md-code/follow-architecture/utils/pattern";
 import { folderOwner } from "./tree";
 import { isObj } from "./queries";
 import { dirOf } from "./location/place";
 import { homeForEntity, placeFor } from "./location/homes";
-import type { FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import type { FieldValue } from "@md-code/follow-architecture/utils/field";
 import type { Arch, QueryScope, ScopeValue, WhereEntry } from "./architecture";
 
 // The place a value names: a candidate's `location`, a file fact, or a bare path.

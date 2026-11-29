@@ -43,8 +43,8 @@ import { usageFromIndex } from "../../usage-index";
 import { usageMode } from "../../usage-mode";
 import { commentsOf, releaseComments } from "./comments";
 import type { LooseNode } from "./loose";
-import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
-import type { FacetContext } from "@md-code/follow-architecture/frameworks/facet.js";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts";
+import type { FacetContext } from "@md-code/follow-architecture/frameworks/facet";
 
 type ImportMap = ReadonlyMap<string, string>;
 

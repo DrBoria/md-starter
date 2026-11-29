@@ -6,8 +6,8 @@
 
 import { Node, type ConditionalExpression } from "ts-morph";
 import { expressionValue } from "./index";
-import { combine, type Bindings, type ValueResult } from "@md-code/follow-architecture/css/value/pieces.js";
-import type { Scope } from "@md-code/follow-architecture/css/value/scope.js";
+import { combine, type Bindings, type ValueResult } from "@md-code/follow-architecture/css/value/pieces";
+import type { Scope } from "@md-code/follow-architecture/css/value/scope";
 
 // `a ?? b` / `a || b`: the LEFT reading wins when it reaches anything; only an
 // unreadable or empty left falls through to the right. A fallback COVERS the

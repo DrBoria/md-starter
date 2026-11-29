@@ -29,4 +29,34 @@ const IGNORE_DIRS: readonly string[] = [
 	".github",
 ];
 
-export { IGNORE_DIRS };
+// THE SCAN SCOPE OF THE TOOL, for paths. `IGNORE_DIRS` above matches a NAME at
+// any depth; this list names the repo-relative places that are not under the
+// architecture contract yet: the deployable apps, the platform packages only
+// those apps consume, the tooling scripts and the root config files. Paths and
+// globs, not names, on purpose — `packages/native` is out of scope while
+// `packages/follow-architecture/report/user-report/cli-report.ts` and
+// `packages/follow-architecture/tests/cli/` are IN it, and a folder name cannot
+// tell them apart.
+//
+// One list, three consumers: the CLI (`--ignore` ADDS to it), the ESLint rule
+// (`ignores` ADDS to it) and the flat config's global `ignores` in
+// `packages/eslint/base.js`. A scan, a lint run and the editor's server therefore
+// see the same files. Every entry is a minimatch pattern against a path relative
+// to the repo root.
+const IGNORE_PATHS: readonly string[] = [
+	"apps/**",
+	"packages/api/**",
+	"packages/native/**",
+	"packages/cli/**",
+	"packages/infrastructure/**",
+	"packages/stylelint/**",
+	"scripts/**",
+	// Every JS file, at any depth: the repo's sources are TypeScript, so a `.js`,
+	// `.cjs` or `.mjs` here is a config or a build artifact, not contract code. This
+	// also covers the root configs (`eslint.config.mjs`, `*.config.js`).
+	"**/*.js",
+	"**/*.cjs",
+	"**/*.mjs",
+];
+
+export { IGNORE_DIRS, IGNORE_PATHS };

@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { loadArchitecture, repoOf } from "../../main";
 import { collectFiles } from "../../utils/files";
-import { DEFAULT_EXTS, DEFAULT_IGNORE_DIRS } from "../../utils/pattern";
+import { DEFAULT_EXTS, DEFAULT_IGNORE_DIRS, DEFAULT_IGNORE_PATHS } from "../../utils/pattern";
 import { endRun, openRun, projectsOpened } from "../../scan-run";
 import { runIndexed } from "../../index-run";
 import { checkIndexed, registryFromIndex } from "../../index-file";
@@ -46,7 +46,7 @@ const FILES: Record<string, string> = {
 	"src/alone.ts": "export const alone = 1;\n",
 };
 
-const SCOPE = { exts: DEFAULT_EXTS, ignoreDirs: DEFAULT_IGNORE_DIRS, ignoreGlobs: [] };
+const SCOPE = { exts: DEFAULT_EXTS, ignoreDirs: DEFAULT_IGNORE_DIRS, ignoreGlobs: DEFAULT_IGNORE_PATHS };
 
 type Fixture = { root: string; index: string };
 

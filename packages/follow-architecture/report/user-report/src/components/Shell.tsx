@@ -1,8 +1,8 @@
 import React, { type ReactNode } from "react";
 import styled from "styled-components";
 import { Badge } from "./ui";
-import { navigate } from "@md-code/follow-architecture/report/user-report/src/utils/router.js";
-import type { OverviewData } from "@md-code/follow-architecture/entities/overview/data.js";
+import { navigate } from "@md-code/follow-architecture/report/user-report/src/utils/router";
+import type { OverviewData } from "@md-code/follow-architecture/entities/overview/data";
 
 const Header = styled.header`
 	border-bottom: 1px solid ${(p) => p.theme.color.border};

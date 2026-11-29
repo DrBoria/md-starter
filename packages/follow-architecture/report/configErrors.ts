@@ -21,8 +21,8 @@ import {
 	RULE_KEYS,
 	WHERE_KEYS,
 	type KeyDoc,
-} from "@md-code/follow-architecture/entities/schema.js";
-import type { FieldValue } from "@md-code/follow-architecture/utils/field.js";
+} from "@md-code/follow-architecture/entities/schema";
+import type { FieldValue } from "@md-code/follow-architecture/utils/field";
 
 // A config failure is a sentence for the reader, not a crash. `main` prints it
 // and stops; anything else that throws is a bug in the engine and keeps its stack.
@@ -55,6 +55,12 @@ const legacyFilterKey = (): ConfigError =>
 const legacyReference = ({ ref }: { ref: string }): ConfigError =>
 	fail(
 		`architecture: \`${ref}\` is not a reference in this format. Available references: \`$entity\` — the project-wide pieces of an entity, keyed by its slug`,
+	);
+// The barrel budget is the TOOL's (the rule option `barrelDepth`, the CLI's
+// `--barrel-depth`), so the sentence names the option, not a config section.
+const limitNotPositiveInteger = ({ key, value }: { key: string; value: FieldValue }): ConfigError =>
+	fail(
+		`${key}: must be a positive integer (a budget of 0 is no budget at all) — got ${JSON.stringify(value)}`,
 	);
 const withoutNodes = (): ConfigError =>
 	fail("architecture.nodes: must be a non-empty array or object — a tree with no nodes describes no place");
@@ -93,6 +99,10 @@ const scopeNotOneOf = ({ got, allowed }: { got: FieldValue; allowed: readonly st
 	fail(`entities: scopeAccess \`scope\` must be one of ${fenced(allowed)}, got ${JSON.stringify(got)}`);
 const emptyAccessorSegments = ({ scope }: { scope: string }): ConfigError =>
 	fail(`entities: scopeAccess entry for scope \`${scope}\` needs a non-empty \`segments\` list`);
+// A door named by a TYPE states where the type is declared: `module.Type`. A bare
+// name says nothing about which `DefaultTheme` is meant.
+const accessorTypeUnqualified = ({ got }: { got: string }): ConfigError =>
+	fail(`entities: scopeAccess \`type\` must be \`module.Type\` (e.g. \`styled-components.DefaultTheme\`), got ${JSON.stringify(got)}`);
 
 // ── nodes and their children ──────────────────────────────────────────────
 const unknownNodeKey = ({ node, key }: { node: string; key: string }): ConfigError =>
@@ -103,6 +113,17 @@ const unknownNodeParent = ({ node, parent }: { node: string; parent: string }): 
 	fail(`nodes: \`${node}\` names unknown parent \`${parent}\``);
 const unknownNodeChild = ({ node, child }: { node: string; child: string }): ConfigError =>
 	fail(`nodes: \`${node}\` names unknown child \`${child}\``);
+
+// ── the `aliases` map ─────────────────────────────────────────────────────
+// A path that starts with `@` claims to be an alias. An unknown one is a
+// declaration the config believes it made, so it fails loudly instead of
+// matching nothing.
+const unknownAlias = ({ specifier, known }: { specifier: string; known: readonly string[] }): ConfigError =>
+	fail(`aliases: \`${specifier}\` names no alias — declared aliases are ${list(known)}`);
+// A child named by an alias must be a child of ITS node: the alias names a place
+// in the repo, and a place outside the node's folder is not one of its children.
+const aliasOutsideNode = ({ node, child, place }: { node: string; child: string; place: string }): ConfigError =>
+	fail(`nodes: \`${node}\` declares child \`${child}\`, which is \`${place}\` — outside the node's own folder`);
 
 // ── the `where` grammar ───────────────────────────────────────────────────
 const unknownWhereKey = ({ key }: { key: string }): ConfigError =>
@@ -155,10 +176,13 @@ export {
 	unknownActionFact,
 	scopeNotOneOf,
 	emptyAccessorSegments,
+	accessorTypeUnqualified,
 	unknownNodeKey,
 	unknownChildKey,
 	unknownNodeParent,
 	unknownNodeChild,
+	unknownAlias,
+	aliasOutsideNode,
 	unknownWhereKey,
 	ruleNotAnObject,
 	ruleWithoutId,
@@ -167,6 +191,7 @@ export {
 	relationWithoutProducer,
 	undeclaredRelation,
 	styleLanguageIncomplete,
+	limitNotPositiveInteger,
 	unknownOperator,
 	unknownListOperator,
 	atWithoutIndex,

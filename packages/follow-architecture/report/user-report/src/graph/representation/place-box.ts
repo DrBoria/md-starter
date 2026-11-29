@@ -4,7 +4,7 @@
 // the node that holds it. The architecture graph draws NODES; a move between
 // two files of one folder is still a move, so the two files are boxes here.
 
-import { fileName } from "@md-code/follow-architecture/report/user-report/src/utils/format.js";
+import { fileName } from "@md-code/follow-architecture/report/user-report/src/utils/format";
 import type { PlaceBox } from "./contract";
 
 const placeSlug = (path: string): string => `place:${path}`;

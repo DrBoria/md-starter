@@ -13,8 +13,8 @@
 // differently depending on WHICH check noticed it. A finding now names the
 // demand it makes (`ask`) and the sentence follows from the kind.
 
-import type { StatedRepair } from "@md-code/follow-architecture/entities/repair.js";
-import type { ReportObject } from "@md-code/follow-architecture/entities/architecture.js";
+import type { StatedRepair } from "@md-code/follow-architecture/entities/repair";
+import type { ReportObject } from "@md-code/follow-architecture/entities/architecture";
 
 const q = (text: string): string => `\`${text}\``;
 

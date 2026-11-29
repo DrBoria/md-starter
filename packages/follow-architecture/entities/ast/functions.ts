@@ -9,9 +9,9 @@ import { Node, type SourceFile, type TypeChecker } from "ts-morph";
 import { SK, isFunctionNode, unwrapParens, kindName, memberFacts, typeText } from "./tree";
 import { leftmostOrigin } from "./properties";
 import { declaredFileOf, declaredFileOfNode } from "./file";
-import { dispatchOn } from "@md-code/follow-architecture/utils/dispatch.js";
+import { dispatchOn } from "@md-code/follow-architecture/utils/dispatch";
 import type { LooseNode } from "./loose";
-import type { ReturnFact, ParameterFact, BindingFact } from "@md-code/follow-architecture/entities/facts.js";
+import type { ReturnFact, ParameterFact, BindingFact } from "@md-code/follow-architecture/entities/facts";
 
 // The nearest function-like ancestor of a node, or null.
 const nearestFunction = (node: Node): Node | null => {

@@ -6,8 +6,8 @@
 
 import { Node, type SourceFile } from "ts-morph";
 import { SK, nodeText } from "./tree";
-import { admitsWhenNoneReject } from "@md-code/follow-architecture/utils/gate.js";
-import type { ReadFact } from "@md-code/follow-architecture/entities/facts.js";
+import { admitsWhenNoneReject } from "@md-code/follow-architecture/utils/gate";
+import type { ReadFact } from "@md-code/follow-architecture/entities/facts";
 import type { LooseNode } from "./loose";
 
 // The local binding → module map an import produces.

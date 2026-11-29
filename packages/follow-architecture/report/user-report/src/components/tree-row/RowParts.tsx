@@ -5,9 +5,9 @@
 // component reads as a list of facts, not a wall of JSX.
 
 import React from "react";
-import { Badge } from "@md-code/follow-architecture/report/user-report/src/components/ui.js";
+import { Badge } from "@md-code/follow-architecture/report/user-report/src/components/ui";
 import { Dot, Count } from "./styles";
-import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries";
 
 // At most five dots: seven actions turned the row into a colour strip and left
 // no room for the entity name.

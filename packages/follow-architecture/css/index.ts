@@ -28,17 +28,17 @@
 
 import * as path from "node:path";
 import { type Project, type SourceFile, type TaggedTemplateExpression } from "ts-morph";
-import { SK } from "@md-code/follow-architecture/entities/ast/tree.js";
-import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
-import * as configError from "@md-code/follow-architecture/report/configErrors.js";
+import { SK } from "@md-code/follow-architecture/entities/ast/tree";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts";
+import * as configError from "@md-code/follow-architecture/report/configErrors";
 import { attachClasses } from "./syntax/styled/markup";
-import { tokenize } from "@md-code/follow-architecture/utils/tokenize.js";
-import { hostOf } from "@md-code/follow-architecture/utils/host.js";
+import { tokenize } from "@md-code/follow-architecture/utils/tokenize";
+import { hostOf } from "@md-code/follow-architecture/utils/host";
 import { templateSource, expressionNodesOf, leadingCommentOf, type LeadingComment } from "./syntax/styled/template";
 import type { DocumentFacts } from "./syntax/styled/document";
 import { resolveDeclaration, type ResolveContext } from "./value/resolve";
 import { scopeFromFacts, scopeFromProject, withObjects, type ObjectLiteral } from "./value/scope";
-import { isList, isObj, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import { isList, isObj, type FieldValue } from "@md-code/follow-architecture/utils/field";
 import { isStylesheet } from "./syntax/css/gate";
 import * as syntax from "./syntax/language";
 import type { StyleLanguage } from "./syntax/language";

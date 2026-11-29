@@ -8,8 +8,8 @@
 // the depth is `segments.length`, the name is `segments.at(-1)`, the last
 // extension is `exts.at(-1)`; a copied field is a second truth that drifts.
 
-import type { Leaf, Place } from "@md-code/follow-architecture/entities/facts.js";
-import { partsOf } from "@md-code/follow-architecture/utils/split.js";
+import type { Leaf, Place } from "@md-code/follow-architecture/entities/facts";
+import { partsOf } from "@md-code/follow-architecture/utils/split";
 
 const wordsIn = (name: string | null | undefined): string[] =>
 	String(name ?? "")

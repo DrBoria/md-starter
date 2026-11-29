@@ -11,10 +11,10 @@ import {
 	entitiesAtPath as entitiesDeclaredAt,
 	homeForEntity,
 	boxOfPlace,
-} from "@md-code/follow-architecture/entities/location.js";
-import type { Arch } from "@md-code/follow-architecture/entities/architecture.js";
-import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
-import type { Places } from "@md-code/follow-architecture/entities/overview/decision.js";
+} from "@md-code/follow-architecture/entities/location";
+import type { Arch } from "@md-code/follow-architecture/entities/architecture";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries";
+import type { Places } from "@md-code/follow-architecture/entities/overview/decision";
 
 const make = ({ nodes, arch }: { nodes: NodeSummary[]; arch: Arch }): Places => {
 	const folderOf = (slug: string | null | undefined): string | null => {

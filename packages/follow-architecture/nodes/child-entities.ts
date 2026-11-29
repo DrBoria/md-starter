@@ -7,7 +7,7 @@
 // declares (`pipeline-unclassified`). The question is the same, so the answer lives
 // here once.
 
-import type { Arch, ArchChild } from "@md-code/follow-architecture/entities/architecture.js";
+import type { Arch, ArchChild } from "@md-code/follow-architecture/entities/architecture";
 
 const entitiesOfChild = (arch: Arch, child: ArchChild | null | undefined): string[] => {
 	if (!child) return [];

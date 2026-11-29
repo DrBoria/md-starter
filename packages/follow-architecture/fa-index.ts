@@ -46,8 +46,8 @@ import {
 } from "./fa-open";
 import { flushChunk } from "./fa-store";
 import { candidatesOf, lightOf, recordOf, usageOf, type Light, type Usage } from "./fa-values";
-import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
-import type { FileRecord } from "@md-code/follow-architecture/facts-record.js";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts";
+import type { FileRecord } from "@md-code/follow-architecture/facts-record";
 
 // The stat every plan of this run took before it read anything, kept for the write
 // side: a value is true for the bytes its stamp describes, and for no others

@@ -3,11 +3,11 @@
 // Required children: is this folder an instance of its node, and is anything
 // the node requires missing.
 
-import { fillTemplate, placeFor } from "@md-code/follow-architecture/entities/location.js";
-import { folderContents, ancestorChain } from "@md-code/follow-architecture/nodes/children.js";
-import type { Arch, ArchChild, ArchNode } from "@md-code/follow-architecture/entities/architecture.js";
-import type { FileContext } from "@md-code/follow-architecture/entities/context.js";
-import type { Finding, FindingFrom } from "@md-code/follow-architecture/entities/findings.js";
+import { fillTemplate, placeFor } from "@md-code/follow-architecture/entities/location";
+import { folderContents, ancestorChain } from "@md-code/follow-architecture/nodes/children";
+import type { Arch, ArchChild, ArchNode } from "@md-code/follow-architecture/entities/architecture";
+import type { FileContext } from "@md-code/follow-architecture/entities/context";
+import type { Finding, FindingFrom } from "@md-code/follow-architecture/entities/findings";
 
 // Where the run remembers which folders it has already spoken for.
 const foldersOf = (ctx: FileContext): Set<string> => ctx.dedupe?.get("required") ?? new Set<string>();

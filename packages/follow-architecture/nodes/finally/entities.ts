@@ -3,10 +3,10 @@
 // Entity ↔ place: is this file a home for that entity, and which paths may an
 // action's `from:` list name.
 
-import { fillTemplate, homesOf, entityFitsAt } from "@md-code/follow-architecture/entities/location.js";
-import { admitsWhenNoneReject } from "@md-code/follow-architecture/utils/gate.js";
-import type { Arch, WhereEntry } from "@md-code/follow-architecture/entities/architecture.js";
-import type { Caps } from "@md-code/follow-architecture/entities/location/where.js";
+import { fillTemplate, homesOf, entityFitsAt } from "@md-code/follow-architecture/entities/location";
+import { admitsWhenNoneReject } from "@md-code/follow-architecture/utils/gate";
+import type { Arch, WhereEntry } from "@md-code/follow-architecture/entities/architecture";
+import type { Caps } from "@md-code/follow-architecture/entities/location/where";
 
 // Does this file sit in one of the entity's homes? The home question is the ONE
 // implementation in `entities/location/homes` (`entityFitsAt`, asked through the

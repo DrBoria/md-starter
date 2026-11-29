@@ -7,8 +7,8 @@
 // this only reads what is there.
 
 import { Node, type Expression, type TaggedTemplateExpression } from "ts-morph";
-import { SK } from "@md-code/follow-architecture/entities/ast/tree.js";
-import { climbFrom } from "@md-code/follow-architecture/entities/ast/climb.js";
+import { SK } from "@md-code/follow-architecture/entities/ast/tree";
+import { climbFrom } from "@md-code/follow-architecture/entities/ast/climb";
 
 // One expression a template quotes, with the position its blanks occupy in the
 // substituted text. The link back to TypeScript is a POSITION, not a marker.

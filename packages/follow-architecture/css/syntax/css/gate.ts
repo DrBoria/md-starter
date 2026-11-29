@@ -8,11 +8,11 @@
 // declaration, not a CSS property.
 
 import type { Root } from "postcss";
-import { cssTree } from "@md-code/follow-architecture/css/value/check.js";
-import { admitsWhenNoneReject } from "@md-code/follow-architecture/utils/gate.js";
-import { readOrFallback } from "@md-code/follow-architecture/utils/try-read.js";
-import { readWhen } from "@md-code/follow-architecture/utils/read-when.js";
-import { byId } from "@md-code/follow-architecture/css/syntax/language.js";
+import { cssTree } from "@md-code/follow-architecture/css/value/check";
+import { admitsWhenNoneReject } from "@md-code/follow-architecture/utils/gate";
+import { readOrFallback } from "@md-code/follow-architecture/utils/try-read";
+import { readWhen } from "@md-code/follow-architecture/utils/read-when";
+import { byId } from "@md-code/follow-architecture/css/syntax/language";
 
 // A property is CSS when the grammar knows it: a custom property (`--x`), or a
 // name (vendor prefix and hack stripped by the parser) in css-tree's dictionary.

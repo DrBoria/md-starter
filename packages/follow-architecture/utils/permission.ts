@@ -7,10 +7,10 @@
 // when some `where` entry admits, then refuse when some `except` entry admits —
 // lives here once. What the entries MEAN is the shared `where` grammar's own.
 
-import { checkWhere } from "@md-code/follow-architecture/entities/location.js";
-import type { Arch, ActionDef } from "@md-code/follow-architecture/entities/architecture.js";
-import type { FileFacts } from "@md-code/follow-architecture/entities/facts.js";
-import type { Caps } from "@md-code/follow-architecture/entities/location/where.js";
+import { checkWhere } from "@md-code/follow-architecture/entities/location";
+import type { Arch, ActionDef } from "@md-code/follow-architecture/entities/architecture";
+import type { FileFacts } from "@md-code/follow-architecture/entities/facts";
+import type { Caps } from "@md-code/follow-architecture/entities/location/where";
 
 // The verdict one action gives one subject: allowed, and whether an `except`
 // still refuses the value handed over.

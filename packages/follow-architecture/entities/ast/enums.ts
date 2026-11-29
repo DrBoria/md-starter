@@ -7,7 +7,7 @@
 import { declarationFact } from "./declaration";
 import type { Node } from "ts-morph";
 import type { LooseNode } from "./loose";
-import type { Candidate, AnyMember } from "@md-code/follow-architecture/entities/facts.js";
+import type { Candidate, AnyMember } from "@md-code/follow-architecture/entities/facts";
 
 const membersOf = (node: LooseNode): AnyMember[] =>
 	(node.getMembers?.() ?? []).map((m) => {

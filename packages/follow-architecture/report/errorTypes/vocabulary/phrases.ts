@@ -5,16 +5,16 @@
 // the ONE spelling the text and the picture read. Every field is read through
 // the shared field readers — a fact is plain data, never an `any`.
 
-import { RELATION } from "@md-code/follow-architecture/entities/kinds.js";
-import { fieldOf, isObj, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import { RELATION } from "@md-code/follow-architecture/entities/kinds";
+import { fieldOf, isObj, type FieldValue } from "@md-code/follow-architecture/utils/field";
 import {
 	stringField,
 	stringListField,
 	recordField,
 	recordListField,
 	booleanField,
-} from "@md-code/follow-architecture/utils/read-field.js";
-import { article } from "@md-code/follow-architecture/utils/article.js";
+} from "@md-code/follow-architecture/utils/read-field";
+import { article } from "@md-code/follow-architecture/utils/article";
 
 const q = (s: FieldValue): string => (s == null ? "—" : `\`${s}\``);
 const list = (xs: readonly FieldValue[]): string => xs.map(q).join(", ");
@@ -97,10 +97,18 @@ const declareText = (fact: FieldValue): string => {
 	return "is declared here";
 };
 
-const importText = (fact: FieldValue): string =>
-	stringField(fact, "form") === "statement"
-		? `imports ${q(fieldOf(fact, "resolved"))}`
-		: `requires ${q(fieldOf(fact, "source"))}`;
+// A named import names the SYMBOLS it takes (and the file that declares them):
+// `imports `codeEditor` of `packages/styles/themes/editor.ts``. A module-level
+// import keeps its one-word form.
+const importText = (fact: FieldValue): string => {
+	if (stringField(fact, "form") !== "statement") return `requires ${q(fieldOf(fact, "source"))}`;
+	const names = fieldOf(fact, "names");
+	const symbols = Array.isArray(names) ? names.filter((name) => typeof name === "string") : [];
+
+	return symbols.length
+		? `imports ${list(symbols)} of ${q(fieldOf(fact, "resolved"))}`
+		: `imports ${q(fieldOf(fact, "resolved"))}`;
+};
 
 const assignText = (fact: FieldValue): string => {
 	const method = fieldOf(fact, "method");

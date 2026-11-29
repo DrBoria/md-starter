@@ -5,9 +5,9 @@
 // capture groups; `nodePrefixRe` turns a node path into a prefix matcher.
 // Both live here because they are node-specific, not shared machinery.
 
-import { patternBody, PLACEHOLDER, compilePattern } from "@md-code/follow-architecture/utils/pattern.js";
-import { SCHEMA } from "@md-code/follow-architecture/entities/schema.js";
-import * as configError from "@md-code/follow-architecture/report/configErrors.js";
+import { patternBody, PLACEHOLDER, compilePattern } from "@md-code/follow-architecture/utils/pattern";
+import { SCHEMA } from "@md-code/follow-architecture/entities/schema";
+import * as configError from "@md-code/follow-architecture/report/configErrors";
 import type {
 	Arch,
 	ArchChild,
@@ -16,7 +16,7 @@ import type {
 	RawChild,
 	RawChildSpec,
 	RawNode,
-} from "@md-code/follow-architecture/entities/architecture.js";
+} from "@md-code/follow-architecture/entities/architecture";
 
 // A regex that never matches: the placeholder `re` of a `{ node }` child before
 // `buildTree` gives it the referenced node's own pattern. It is always replaced

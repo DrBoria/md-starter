@@ -17,9 +17,9 @@
 import type { Expression } from "ts-morph";
 import { expressionValue } from "./expression";
 import type { Scope, ScopeEntry } from "./scope";
-import { referenceTokenizers, type VariableToken } from "@md-code/follow-architecture/css/syntax/language.js";
+import { referenceTokenizers, type VariableToken } from "@md-code/follow-architecture/css/syntax/language";
 import type { Branch, BranchProblem, Piece } from "./pieces";
-import { firstLine } from "@md-code/follow-architecture/utils/text.js";
+import { firstLine } from "@md-code/follow-architecture/utils/text";
 
 // Where a value is resolved: the scope and the way back to TypeScript.
 type ResolveContext = { scope: Scope; expression: (index: number) => Expression | null };

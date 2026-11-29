@@ -23,7 +23,7 @@ const findingFrom = (item, rule, rel, key, vars) => ({ item, rule, rel, key, var
 // written under (the reader attaches `prop` to every template literal).
 const literal = (prop, kind, text, unit = null) => ({ prop, kind, text, unit, line: 1 });
 
-// A file the `when` gate applies to (the project has a theme) whose ONE template
+// A file of atom code (the rule applies to the UI entities) whose ONE template
 // writes ONE declaration with ONE typed literal. `declarations` and the template
 // level `literals` carry the same fact, as the real document reader does. A
 // `null` fact means the value came from an expression (a theme read), so the
@@ -31,6 +31,7 @@ const literal = (prop, kind, text, unit = null) => ({ prop, kind, text, unit, li
 const runOn = (fact) => {
 	const literals = fact ? [fact] : [];
 	const facts = {
+		entities: ["atom"],
 		entity: { theme: [{}] },
 		css: {
 			templates: [

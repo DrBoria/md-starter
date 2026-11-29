@@ -26,11 +26,11 @@
 // re-implement infer matching; the first-match walk is the shared
 // `utils/classify` core, over the same `matches` from the queries engine.
 
-import { entitiesAtPath } from "@md-code/follow-architecture/entities/location.js";
-import { definitionsOf, firstMatch } from "@md-code/follow-architecture/utils/classify.js";
-import { untilStable } from "@md-code/follow-architecture/utils/fixpoint.js";
-import type { Arch, Entities } from "@md-code/follow-architecture/entities/architecture.js";
-import type { Candidate, CallFact } from "@md-code/follow-architecture/entities/facts.js";
+import { entitiesAtPath } from "@md-code/follow-architecture/entities/location";
+import { definitionsOf, firstMatch } from "@md-code/follow-architecture/utils/classify";
+import { untilStable } from "@md-code/follow-architecture/utils/fixpoint";
+import type { Arch, Entities } from "@md-code/follow-architecture/entities/architecture";
+import type { Candidate, CallFact } from "@md-code/follow-architecture/entities/facts";
 
 // The candidate a call names locally: the action first (`self.toggleLine()`
 // resolves to `toggleLine`), then the origin.

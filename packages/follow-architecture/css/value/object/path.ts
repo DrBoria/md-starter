@@ -13,10 +13,10 @@
 // of overflow.
 
 import { Node, type ObjectLiteralExpression } from "ts-morph";
-import { SK } from "@md-code/follow-architecture/entities/ast/tree.js";
+import { SK } from "@md-code/follow-architecture/entities/ast/tree";
 import { chainPath, initializerOf, keyOf, literalTextOf, rootIdentifierOf, unwrap } from "./node";
-import type { Scope, ObjectLiteral } from "@md-code/follow-architecture/css/value/scope.js";
-import type { ObjectReading, ObjectRead } from "@md-code/follow-architecture/css/value/pieces.js";
+import type { Scope, ObjectLiteral } from "@md-code/follow-architecture/css/value/scope";
+import type { ObjectReading, ObjectRead } from "@md-code/follow-architecture/css/value/pieces";
 
 // Two numeric arrays are folded by the operator table below; anything not in it
 // is left to the walkers.

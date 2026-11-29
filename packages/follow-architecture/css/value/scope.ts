@@ -19,15 +19,15 @@
 
 import type { Expression, ObjectLiteralExpression, Project, SourceFile } from "ts-morph";
 import { uniqueBy } from "remeda";
-import { SK } from "@md-code/follow-architecture/entities/ast/tree.js";
-import { pushGroup } from "@md-code/follow-architecture/utils/group.js";
+import { SK } from "@md-code/follow-architecture/entities/ast/tree";
+import { pushGroup } from "@md-code/follow-architecture/utils/group";
 import {
 	expressionNodesOf,
 	templateLiteralSource,
 	type TemplateLiteralNode,
-} from "@md-code/follow-architecture/css/syntax/styled/template.js";
+} from "@md-code/follow-architecture/css/syntax/styled/template";
 import { piecesOfRange, type Piece } from "./pieces";
-import type { DocumentFacts } from "@md-code/follow-architecture/css/syntax/styled/document.js";
+import type { DocumentFacts } from "@md-code/follow-architecture/css/syntax/styled/document";
 
 // One object literal the project declares and the name it was declared under.
 // Its members may be the value a path read reaches. The resolver does not know

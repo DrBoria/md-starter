@@ -4,13 +4,13 @@
 // else: the sentence (`relationMessage`), the repair, and one violation per
 // line the group covers.
 
-import { deepestMatch } from "@md-code/follow-architecture/entities/tree/index.js";
-import { changesState } from "@md-code/follow-architecture/entities/kinds.js";
-import { relationMessage } from "@md-code/follow-architecture/report/errorTypes/vocabulary/phrases.js";
-import type { Arch, QueryFilter } from "@md-code/follow-architecture/entities/architecture.js";
-import type { FileContext } from "@md-code/follow-architecture/entities/context.js";
+import { deepestMatch } from "@md-code/follow-architecture/entities/tree/index";
+import { changesState } from "@md-code/follow-architecture/entities/kinds";
+import { relationMessage } from "@md-code/follow-architecture/report/errorTypes/vocabulary/phrases";
+import type { Arch, QueryFilter } from "@md-code/follow-architecture/entities/architecture";
+import type { FileContext } from "@md-code/follow-architecture/entities/context";
 import type { Violation } from "./violation";
-import type { RelationToken as SharedToken } from "@md-code/follow-architecture/entities/token.js";
+import type { RelationToken as SharedToken } from "@md-code/follow-architecture/entities/token";
 
 // A group of refusals that share one decision: same kind, same target entity,
 // same what-was-done. The lines and pieces accumulate as edges join.

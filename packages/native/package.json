@@ -7,9 +7,7 @@
 		"typecheck": "tsc -p tsconfig.json --noEmit",
 		"format": "prettier --write \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
 		"format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
-		"test": "echo \"no tests\"",
-		"lint": "eslint",
-		"lint:fix": "eslint . --fix && stylelint '**/*.{css,ts,tsx}' --fix"
+		"test": "echo \"no tests\""
 	},
 	"keywords": [],
 	"author": "",

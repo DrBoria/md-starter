@@ -5,8 +5,8 @@
 // touches no file and knows no run.
 
 import type { Json } from "@md-code/utils/node/index-cache";
-import type { Candidate, RecordObject, ReferencesFact } from "@md-code/follow-architecture/entities/facts.js";
-import type { FileRecord, Parts } from "@md-code/follow-architecture/facts-record.js";
+import type { Candidate, RecordObject, ReferencesFact } from "@md-code/follow-architecture/entities/facts";
+import type { FileRecord, Parts } from "@md-code/follow-architecture/facts-record";
 
 // A summary is the little a run needs about a file it does NOT check: exactly the
 // fields the checks read about other files. The file's classified pieces are NOT

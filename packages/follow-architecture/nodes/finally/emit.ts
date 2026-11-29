@@ -3,9 +3,9 @@
 // Turn violations into findings: drop the call/declare duplicate, then one
 // finding per decision.
 
-import type { ArchNode } from "@md-code/follow-architecture/entities/architecture.js";
-import type { FileContext } from "@md-code/follow-architecture/entities/context.js";
-import type { Finding, FindingFrom } from "@md-code/follow-architecture/entities/findings.js";
+import type { ArchNode } from "@md-code/follow-architecture/entities/architecture";
+import type { FileContext } from "@md-code/follow-architecture/entities/context";
+import type { Finding, FindingFrom } from "@md-code/follow-architecture/entities/findings";
 import type { Violation } from "./violation";
 
 // A `declare` violation on a line that also carries a `call` to the same

@@ -12,7 +12,7 @@ import { checkFile } from "./pipeline";
 import { runIndexed, type RunStats } from "./index-run";
 import { prepareUsage } from "./usage-prepare";
 import { compactionLine } from "./fa-store";
-import { DEFAULT_EXTS, DEFAULT_IGNORE_DIRS } from "./utils/pattern";
+import { DEFAULT_EXTS, DEFAULT_IGNORE_DIRS, DEFAULT_IGNORE_PATHS } from "./utils/pattern";
 import { renderReport, renderNotices } from "./report/cli-report";
 import { openRun, endRun, wholeRepoProject } from "./scan-run";
 import { takeNotices } from "./report/notices";
@@ -67,6 +67,7 @@ const TOOL_KEYS = new Set<string>([
 	"include",
 	"exts",
 	"similarity",
+	"barrelDepth",
 	"ignoreDirs",
 	"ignores",
 	"exportPath",
@@ -108,17 +109,21 @@ const buildArchitecture = (raw: ArchSections | null | undefined): Arch => {
 	const config: RawArch = raw;
 	assertCurrentVocabulary(config);
 	if (!nodesOf(config).length) throw configError.withoutNodes();
-	const entities = config.entities ? normalizeEntities(config.entities) : {};
-	const tree = buildTree(config.nodes);
+	// The alias map is read ONCE, before anything that can name a place: node
+	// names, rule globs, `location` filters and the import resolver all ask the
+	// same `utils/aliases` reader, so a specifier means the same everywhere.
+	const aliases = normalizeAliases(config.aliases ?? {});
+	const entities = config.entities ? normalizeEntities(config.entities, aliases) : {};
+	const tree = buildTree(config.nodes, aliases);
 	const rules = pipe(
 		config.rules ?? [],
-		map((i) => normalizeRule(i, new Set(Object.keys(entities)))),
+		map((i) => normalizeRule(i, new Set(Object.keys(entities)), aliases)),
 	);
 	const arch: Arch = {
 		nodes: tree,
 		entities,
 		rules,
-		aliases: normalizeAliases(config.aliases ?? {}),
+		aliases,
 		// The config as written, for consumers that show it back (the overview).
 		raw: config,
 	};
@@ -196,6 +201,14 @@ const loadArchitecture = (config: string | RawArch | RuleOptions | null | undefi
 	const file = path.resolve(process.cwd(), config);
 
 	return naming(file, () => buildArchitecture(parseArchitecture(readConfigText(file), file)));
+};
+
+// `--barrel-depth <n>`: a positive integer, or the reader is told why not.
+const barrelDepthArg = (raw: string): number => {
+	const depth = Number(raw);
+	if (!Number.isInteger(depth) || depth < 1) throw configError.limitNotPositiveInteger({ key: "--barrel-depth", value: raw });
+
+	return depth;
 };
 
 // The files a run checks: `--files` restricts the scan to the given files
@@ -396,7 +409,7 @@ const main = (argv: string[]): number => {
 	const args = parseArgs(argv);
 	if (args.help) {
 		console.log(
-			"usage: follow-architecture [--config <path>] [--ext <.ext>]... [--ignore <glob>]... [--ignore-dir <name>]... [--files <path>]... [--out <path>] [--overview [path]] [--index <path|off>] [--usage <checker|index>] [--check]",
+			"usage: follow-architecture [--config <path>] [--ext <.ext>]... [--ignore <glob>]... [--ignore-dir <name>]... [--files <path>]... [--out <path>] [--overview [path]] [--index <path|off>] [--usage <checker|index>] [--barrel-depth <n>] [--check]",
 		);
 
 		return 0;
@@ -406,14 +419,21 @@ const main = (argv: string[]): number => {
 	const repoRoot = repoOf(args, cwd);
 	const arch = loadArchitecture(configPath);
 	arch.repoRoot = repoRoot;
+	// How far a name may travel through barrels before the walk stops. A TOOL
+	// option (`--barrel-depth`, the rule's `barrelDepth`), never a config section:
+	// where a name is judged is the law, not a per-repo budget.
+	if (args.barrelDepth !== undefined) arch.barrelDepth = barrelDepthArg(args.barrelDepth);
 	const shouldCheck = matchers(arch);
 	// Scan scope is the TOOL's: its defaults, extended by `--ext`, never by the
 	// architecture (which describes code, not how to find it).
 	const exts = [...new Set([...DEFAULT_EXTS, ...(args.ext ?? [])])];
 	const ignoreDirs = [...new Set([...DEFAULT_IGNORE_DIRS, ...(args.ignoreDir ?? [])])];
+	// Repo-relative paths the tool does not read at all — the apps, the platform
+	// packages and the tooling outside the contract — extended by `--ignore`.
+	const ignoreGlobs = [...new Set([...DEFAULT_IGNORE_PATHS, ...(args.ignore ?? [])])];
 	// ONE walk: the scan list, the repo file list and the ts-morph project are the
 	// same set of files. `references` asks who uses a name ACROSS files.
-	const scanned = collectFiles(repoRoot, { exts, ignoreDirs, ignoreGlobs: args.ignore ?? [] });
+	const scanned = collectFiles(repoRoot, { exts, ignoreDirs, ignoreGlobs });
 	// The scan's file list decides which project holds what: per-file work reads the
 	// shards this run opens, whole-repo questions read the one project over `scanned`.
 	openRun({ repoRoot, arch, absFiles: scanned });
@@ -424,7 +444,7 @@ const main = (argv: string[]): number => {
 		scanned,
 		map((abs) => toRel(repoRoot, abs)),
 	);
-	const scope = { exts, ignoreDirs, ignoreGlobs: args.ignore ?? [] };
+	const scope = { exts, ignoreDirs, ignoreGlobs };
 	const { findings, orphans } = runFindings(collected, {
 		arch,
 		repoFiles,

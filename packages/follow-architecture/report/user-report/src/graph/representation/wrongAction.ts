@@ -3,12 +3,12 @@
 // The arrows are the OPTIONS — the same array the text prints. One repair with
 // three destinations is three arrows here and three lines there, because both
 // read the options and neither recomputes anything.
-import { ids } from "@md-code/follow-architecture/report/user-report/src/graph/ids.js";
-import { nameOf } from "@md-code/follow-architecture/report/user-report/src/graph/naming.js";
-import { nounOf, baseVerbOf } from "@md-code/follow-architecture/report/user-report/src/graph/words.js";
+import { ids } from "@md-code/follow-architecture/report/user-report/src/graph/ids";
+import { nameOf } from "@md-code/follow-architecture/report/user-report/src/graph/naming";
+import { nounOf, baseVerbOf } from "@md-code/follow-architecture/report/user-report/src/graph/words";
 import { brokenEdges } from "./placement";
 import type { Representation, Scene, ProblemEdge, Mark } from "./contract";
-import type { WrongActionStory } from "@md-code/follow-architecture/entities/story.js";
+import type { WrongActionStory } from "@md-code/follow-architecture/entities/story";
 
 const isWrongAction = (story: Scene["story"]): story is WrongActionStory =>
 	story.type === ids.WRONG_ACTION && Boolean(story.from) && Boolean(story.to?.length);

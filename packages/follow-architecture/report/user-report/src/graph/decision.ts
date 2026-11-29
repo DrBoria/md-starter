@@ -6,9 +6,9 @@ import { unknownEntity } from "./representation/unknownEntity";
 import { wrongAction } from "./representation/wrongAction";
 import { wrongPlacement } from "./representation/wrongPlacement";
 import type { Representation, Scene, Built, ProblemEdge, Mark, PlaceBox } from "./representation/contract";
-import type { Story } from "@md-code/follow-architecture/entities/story.js";
-import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding.js";
-import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import type { Story } from "@md-code/follow-architecture/entities/story";
+import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries";
 
 const REPRESENTATIONS: Representation[] = [wrongAction, wrongPlacement, unknownEntity, fileContents];
 

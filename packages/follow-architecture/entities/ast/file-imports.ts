@@ -19,9 +19,10 @@ import {
 import { SK, startLine, nodeText } from "./tree";
 import { enclosingPiece } from "./properties";
 import { heritageOf } from "./heritage";
-import { resolveImport } from "@md-code/follow-architecture/utils/imports.js";
+import { resolveImport } from "@md-code/follow-architecture/utils/imports";
+import { declaringFiles } from "./export-chain";
 import type { ResolveCtx } from "./file-exports";
-import type { ImportFact } from "@md-code/follow-architecture/entities/facts.js";
+import type { ImportFact } from "@md-code/follow-architecture/entities/facts";
 
 const statementImport = (imp: ImportDeclaration, ctx: ResolveCtx): ImportFact => {
 	const source = imp.getModuleSpecifierValue();
@@ -38,7 +39,14 @@ const statementImport = (imp: ImportDeclaration, ctx: ResolveCtx): ImportFact =>
 	if (def) entry.defaultName = def.getText();
 	const ns = imp.getNamespaceImport();
 	if (ns) entry.namespaceName = ns.getText();
+	entry.imported = imp.getNamedImports().map((el) => el.getName());
 	entry.resolved = resolveImport(imp.getSourceFile(), source, ctx);
+	// A named import is judged where the NAME is declared, not where the module
+	// that passes it on lives. No names (or no resolution) leaves the edge on the
+	// module file, as every relation did before.
+	// The DECLARED name is the one inside the braces; an alias (`X as Y`) renames the
+	// binding, never the symbol the target file declares.
+	if (entry.imported?.length && entry.resolved) entry.declaring = declaringFiles(ctx, entry.resolved, entry.imported);
 
 	return entry;
 };

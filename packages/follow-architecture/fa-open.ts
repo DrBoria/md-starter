@@ -18,8 +18,8 @@ import {
 	type Opened,
 	type SectionEntry,
 } from "@md-code/utils/node/index-cache";
-import { DEFAULT_SIMILARITY } from "@md-code/follow-architecture/utils/pattern.js";
-import type { Arch } from "@md-code/follow-architecture/entities/architecture.js";
+import { DEFAULT_SIMILARITY } from "@md-code/follow-architecture/utils/pattern";
+import type { Arch } from "@md-code/follow-architecture/entities/architecture";
 
 const SECTION_NAME = "fa";
 // The file's classified pieces: the bulk of the index, and the one part a run
@@ -58,8 +58,10 @@ const packageVersion = (): string => {
 // only paths the scan covers. 4: a record carries the notices its reading
 // produced, so a run that reads it back repeats them instead of losing them.
 // 5: the findings moved to their own section — a run no longer decodes a record
-// to answer a question about other files.
-const SECTION_VERSION = 6;
+// to answer a question about other files. 6: an import/export fact also names the
+// file that DECLARES each name it carries (`declaring`) — a record read back from an
+// older index would answer the barrel law with silence.
+const SECTION_VERSION = 7;
 // The light section's own schema, bumped on its own: a warm run may keep the
 // records of every file and recompute the verdicts alone.
 const OUT_VERSION = 1;

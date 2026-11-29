@@ -8,15 +8,15 @@
 import { Node } from "ts-morph";
 import { expressionValue } from "./index";
 import { firstReturnExpression } from "./block";
-import { initializerOf, literalTextOf, unwrap } from "@md-code/follow-architecture/css/value/object/node.js";
+import { initializerOf, literalTextOf, unwrap } from "@md-code/follow-architecture/css/value/object/node";
 import {
 	DYNAMIC_PLACEHOLDER,
 	dynamicValue,
 	noValue,
 	type Bindings,
 	type ValueResult,
-} from "@md-code/follow-architecture/css/value/pieces.js";
-import type { Scope } from "@md-code/follow-architecture/css/value/scope.js";
+} from "@md-code/follow-architecture/css/value/pieces";
+import type { Scope } from "@md-code/follow-architecture/css/value/scope";
 
 // The elements of a static array literal, or null. A `const` naming one is
 // followed to its initializer; anything runtime (a prop array) is null.

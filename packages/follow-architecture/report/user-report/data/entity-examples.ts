@@ -7,21 +7,13 @@
 
 import * as path from "node:path";
 import type { Project } from "ts-morph";
-import {
-	loadSourceFile,
-	collectCandidates,
-	collectFileFacts,
-	importNameModules,
-} from "@md-code/follow-architecture/entities/ast/index.js";
-import { classifyEntities } from "@md-code/follow-architecture/code-entities/classify.js";
-import { attachToCandidates as attachCssFacts } from "@md-code/follow-architecture/css/index.js";
-import { enrich as attachFrameworkFacts } from "@md-code/follow-architecture/frameworks/index.js";
-import { groupBy } from "@md-code/follow-architecture/utils/group.js";
-import { snippet, readText } from "./scan";
+import { walkFile } from "@md-code/follow-architecture/code-entities/walk";
+import { groupBy } from "@md-code/follow-architecture/utils/group";
+import { snippet } from "./scan";
 import { matchedRanges } from "./entity-marks";
-import type { Arch } from "@md-code/follow-architecture/entities/architecture.js";
-import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
-import type { EntityExample } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import type { Arch } from "@md-code/follow-architecture/entities/architecture";
+import type { Candidate, FileFacts } from "@md-code/follow-architecture/entities/facts";
+import type { EntityExample } from "@md-code/follow-architecture/entities/overview/summaries";
 
 const MAX_EXAMPLES_PER_ENTITY = 8;
 
@@ -35,22 +27,39 @@ const exampleRank = (c: Candidate): number => (c.name ? 0 : 1);
 const classifiedFile = (
 	rel: string,
 	ask: { arch: Arch; repoRoot: string; repoFiles: string[]; project: Project },
-): Candidate[] => {
+): { candidates: Candidate[]; present: string[]; fileFacts: FileFacts | null } => {
 	const { arch, repoRoot, repoFiles, project } = ask;
-	const abs = path.join(repoRoot, rel);
 	try {
-		const sf = loadSourceFile(project, abs, readText(abs));
-		const importMap = importNameModules(sf, repoRoot, arch.aliases ?? {}, repoFiles);
-		const candidates = collectCandidates(sf, importMap, rel, repoRoot, { usage: false });
-		attachFrameworkFacts(candidates, { rel, sf, text: readText(abs), repoRoot });
-		attachCssFacts(candidates, { sf });
-		const fileFacts = collectFileFacts(sf, { rel, repoFiles, aliases: arch.aliases ?? {}, repoRoot, candidates: [] });
-		for (const c of candidates) c.file = fileFacts;
-		return classifyEntities(candidates, arch.entities ?? {}, arch).candidates;
+		// The SAME walk the engine runs (`code-entities/walk`): the cards show the
+		// classification the run made, not a second opinion assembled here.
+		const walked = walkFile({
+			rel,
+			arch,
+			repoRoot,
+			repoFiles,
+			aliases: arch.aliases ?? {},
+			project,
+			usage: false,
+		});
+
+		return { candidates: walked.classified.candidates, present: walked.classified.present, fileFacts: walked.fileFacts };
 	} catch {
-		return [];
+		return { candidates: [], present: [], fileFacts: null };
 	}
 };
+
+// A MODULE entity (a barrel) is the file itself: no piece names it, so the card
+// shows the file as its own row. The marks are the file's — the same facts
+// `classifyEntities` classified it by, read through the candidate view the marks
+// walk (`lines`, `kind`, `location`).
+const moduleExampleOf = (rel: string, entity: string, fileFacts: FileFacts, ask: { arch: Arch; repoRoot: string }): EntityExample => ({
+	file: rel,
+	line: 1,
+	name: rel.slice(rel.lastIndexOf("/") + 1),
+	rank: 0,
+	code: snippet(path.join(ask.repoRoot, rel), 1),
+	matched: matchedRanges(fileFacts as unknown as Candidate, ask.arch.entities?.[entity]?.infer),
+});
 
 // One example row: the piece, its window, and the marks of its own infer.
 const exampleOf = (c: Candidate, rel: string, ask: { arch: Arch; repoRoot: string }): EntityExample => {
@@ -84,10 +93,28 @@ const collectExamples = (ask: {
 	project: Project;
 }): Map<string, ExampleBucket> => {
 	const rows: { entity: string; example: EntityExample }[] = [];
+	// One row per (entity, file, line, name): the same declaration is collected
+	// twice (the `const Box = …` and the arrow it holds) and a card counts what
+	// the code SHOWS, not how many node shapes the walk produced.
+	const seen = new Set<string>();
+	const push = (entity: string, example: EntityExample): void => {
+		const key = `${entity}|${example.file}|${example.line}|${example.name}`;
+		if (seen.has(key)) return;
+		seen.add(key);
+		rows.push({ entity, example });
+	};
 	for (const rel of ask.files) {
-		for (const c of classifiedFile(rel, ask)) {
+		const file = classifiedFile(rel, ask);
+		const carried = new Set<string>();
+		for (const c of file.candidates) {
 			if (!c.entity) continue;
-			rows.push({ entity: c.entity, example: exampleOf(c, rel, ask) });
+			carried.add(c.entity);
+			push(c.entity, exampleOf(c, rel, ask));
+		}
+		// The entities the FILE answered for itself (a barrel) with no piece to carry them.
+		if (!file.fileFacts) continue;
+		for (const entity of file.present) {
+			if (!carried.has(entity)) push(entity, moduleExampleOf(rel, entity, file.fileFacts, ask));
 		}
 	}
 	const buckets = groupBy(rows, (r) => r.entity);

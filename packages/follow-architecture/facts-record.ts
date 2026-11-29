@@ -131,6 +131,15 @@ const hashOf = (text: string): string => createHash("sha256").update(text).diges
 // One file → its record. The AST is read once (the same collection the checks
 // used to do inline); the file's syntax is released by `checkFile` after the
 // checks, so a run holds facts, not trees.
+// A record is DATA: it may carry the file's facts, never a candidate's shortcut back
+// to them. `checkRecord` puts `c.file` back from `record.facts` when the checks run.
+const withoutFile = (candidates: readonly Candidate[]): Candidate[] =>
+	candidates.map((c) => {
+		const { file: _file, ...rest } = c;
+
+		return rest;
+	});
+
 const extractFileFacts = (abs: string, run: { arch: Arch; project: Project; repoFiles: string[]; text?: string }): FileRecord => {
 	// A record is read FOR a file and outlives its syntax: a CSS template keeps the
 	// position it was found at, and the check restores what it needs by position.
@@ -148,7 +157,7 @@ const extractFileFacts = (abs: string, run: { arch: Arch; project: Project; repo
 		deps: depsOf(fileFacts, repoFiles),
 		notices: capture.end(),
 		facts: fileFacts,
-		candidates,
+		candidates: withoutFile(candidates),
 		objects: [],
 	};
 };

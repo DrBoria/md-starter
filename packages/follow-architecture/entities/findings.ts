@@ -6,8 +6,8 @@
 // reads the bags. A finding is an opaque bag of plain data — this module only
 // names its shape, never its wording.
 
-import type { FieldValue } from "@md-code/follow-architecture/utils/field.js";
-import type { Span } from "@md-code/follow-architecture/utils/span.js";
+import type { FieldValue } from "@md-code/follow-architecture/utils/field";
+import type { Span } from "@md-code/follow-architecture/utils/span";
 import type { ReportObject } from "./architecture";
 
 // A finding is an opaque bag the report reads — a checker only builds it.

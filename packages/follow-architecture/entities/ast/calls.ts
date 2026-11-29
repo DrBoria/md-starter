@@ -16,7 +16,7 @@ import { SK, kindName, isCallNode, nodeText } from "./tree";
 import { isPurePropertyPath, leftmostOrigin, lastMemberName, importModuleOf } from "./properties";
 import { declaredFileOfExpr, inRepo } from "./resolve";
 import type { LooseNode } from "./loose";
-import type { ArgumentFact, CallFact } from "@md-code/follow-architecture/entities/facts.js";
+import type { ArgumentFact, CallFact } from "@md-code/follow-architecture/entities/facts";
 
 type CallNode = CallExpression | NewExpression | TaggedTemplateExpression;
 type ImportMap = ReadonlyMap<string, string>;

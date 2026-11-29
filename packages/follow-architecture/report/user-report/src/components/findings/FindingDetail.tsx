@@ -5,10 +5,10 @@
 // the hook and the two panels only.
 
 import React, { useMemo } from "react";
-import { buildProblemView } from "@md-code/follow-architecture/report/user-report/src/graph/index.js";
+import { buildProblemView } from "@md-code/follow-architecture/report/user-report/src/graph/index";
 import { StatementPanel, PicturePanel } from "./detail-panels";
-import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding.js";
-import type { RuleSummary, NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding";
+import type { RuleSummary, NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries";
 
 type FindingDetailProps = {
 	current: EnrichedFinding | null;

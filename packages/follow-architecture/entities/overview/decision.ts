@@ -9,11 +9,11 @@
 // finding / violation / plan are the engine's own bags, read through the shared
 // field readers. The context is plain data plus the places closures.
 
-import type { FieldValue } from "@md-code/follow-architecture/utils/field.js";
-import type { Arch } from "@md-code/follow-architecture/entities/architecture.js";
-import type { Finding } from "@md-code/follow-architecture/entities/findings.js";
+import type { FieldValue } from "@md-code/follow-architecture/utils/field";
+import type { Arch } from "@md-code/follow-architecture/entities/architecture";
+import type { Finding } from "@md-code/follow-architecture/entities/findings";
 import type { NodeSummary } from "./summaries";
-import type { RelationToken } from "@md-code/follow-architecture/entities/token.js";
+import type { RelationToken } from "@md-code/follow-architecture/entities/token";
 
 // The place vocabulary: every "where" question, answered once.
 type Places = {

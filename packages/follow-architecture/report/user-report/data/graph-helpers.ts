@@ -4,11 +4,11 @@
 // may live in, and the "same instance" question for a repeating node. Split
 // from the builder so each file stays small and the decisions are named.
 
-import { segmentsOf } from "@md-code/follow-architecture/entities/location.js";
-import { admitsWhenNoneReject } from "@md-code/follow-architecture/utils/gate.js";
-import { FACT_KINDS } from "@md-code/follow-architecture/entities/kinds.js";
-import type { Arch, Entities } from "@md-code/follow-architecture/entities/architecture.js";
-import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import { segmentsOf } from "@md-code/follow-architecture/entities/location";
+import { admitsWhenNoneReject } from "@md-code/follow-architecture/utils/gate";
+import { FACT_KINDS } from "@md-code/follow-architecture/entities/kinds";
+import type { Arch, Entities } from "@md-code/follow-architecture/entities/architecture";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries";
 
 // Two node templates address the same instance when their DIRECTORY segments
 // agree position by position: literals must be equal, a placeholder on both

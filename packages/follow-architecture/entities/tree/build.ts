@@ -2,10 +2,11 @@
 
 // Nodes → path variants (one per parent) + the entity homes they imply.
 
-import { nodePrefixRe, compileChild, entitiesOf } from "@md-code/follow-architecture/nodes/children.js";
-import { SCHEMA } from "@md-code/follow-architecture/entities/schema.js";
-import { keyedDefs } from "@md-code/follow-architecture/utils/keyed.js";
-import * as configError from "@md-code/follow-architecture/report/configErrors.js";
+import { nodePrefixRe, compileChild, entitiesOf } from "@md-code/follow-architecture/nodes/children";
+import { SCHEMA } from "@md-code/follow-architecture/entities/schema";
+import { keyedDefs } from "@md-code/follow-architecture/utils/keyed";
+import { primaryPlace } from "@md-code/follow-architecture/utils/aliases";
+import * as configError from "@md-code/follow-architecture/report/configErrors";
 import type {
 	ArchChild,
 	ArchNode,
@@ -15,7 +16,7 @@ import type {
 	RawNode,
 	RawNodes,
 	EntityHome,
-} from "@md-code/follow-architecture/entities/architecture.js";
+} from "@md-code/follow-architecture/entities/architecture";
 
 // A regex that never matches — the placeholder `re` of a node before its path is
 // resolved. Overwritten in the same pass that computes the real one.
@@ -27,14 +28,33 @@ const parentsOf = (parent: string | string[] | null | undefined): (string | null
 	return parent ? [parent] : [null];
 };
 
+type Aliases = Record<string, string>;
+
+// A node's `name` is a segment under its parent — unless it is an ALIAS
+// SPECIFIER: `@md-code/sections` names the package's own folder, so the node
+// sits there whatever its parent's path is (the parent still says where it sits
+// in the tree, and other nodes still address it by slug).
+const aliasedName = (name: string, aliases: Aliases): string => {
+	if (!String(name).startsWith("@")) return name;
+	const place = primaryPlace(aliases, name);
+	if (place == null) throw configError.unknownAlias({ specifier: name, known: Object.keys(aliases ?? {}) });
+
+	return place;
+};
+
 type PathBearing = Pick<RawNode, "parent" | "name">;
-const variantsOf = (n: PathBearing, parentPaths: Record<string, string>): ArchVariant[] =>
-	parentsOf(n.parent).map((p) => {
+const variantsOf = (n: PathBearing, parentPaths: Record<string, string>, aliases: Aliases = {}): ArchVariant[] => {
+	const name = aliasedName(n.name, aliases);
+
+	return parentsOf(n.parent).map((p) => {
 		const base = p == null ? null : parentPaths[p];
-		const path = base == null || base === "." ? n.name : `${base}/${n.name}`;
+		// An aliased name is a repo path already; the parent does not prefix it.
+		const path =
+			name !== n.name || base == null || base === "." ? name : `${base}/${name}`;
 		const { re, names, literalLen, isFile } = nodePrefixRe(path);
 		return { path, re, names, literalLen, isFile };
 	});
+};
 
 const NODE_KEYS = new Set(SCHEMA.node);
 
@@ -79,17 +99,48 @@ const validateParents = (all: ArchNode[], bySlug: Record<string, ArchNode>): voi
 };
 
 // Resolve every node's path variants (one per declared parent).
-const resolveVariants = (all: ArchNode[], bySlug: Record<string, ArchNode>): void => {
+const resolveVariants = (all: ArchNode[], bySlug: Record<string, ArchNode>, aliases: Aliases): void => {
 	const resolvedPath: Record<string, string> = {};
 	const resolvePath = (n: ArchNode): string => {
 		if (resolvedPath[n.slug] != null) return resolvedPath[n.slug];
 		const parentPaths: Record<string, string> = {};
 		for (const p of n.parents) if (p != null) parentPaths[p] = resolvePath(bySlug[p]);
-		n.variants = variantsOf(n, parentPaths);
+		n.variants = variantsOf(n, parentPaths, aliases);
 		resolvedPath[n.slug] = n.variants[0].path;
 		return resolvedPath[n.slug];
 	};
 	for (const n of all) resolvePath(n);
+};
+
+// A child named by an alias specifier names a PLACE, written as a path relative
+// to the node's own folder: `@md/styles` inside `packages` IS the child
+// `styles`, and `@md-code/components/*` is one child matching any public source
+// of that package. A place outside the node is not a child of it at all.
+const aliasChildName = (name: string, nodePath: string, aliases: Aliases, node: string): string => {
+	if (!String(name).startsWith("@")) return name;
+	const place = primaryPlace(aliases, name);
+	if (place == null) throw configError.unknownAlias({ specifier: name, known: Object.keys(aliases ?? {}) });
+	if (place === nodePath) {
+		throw configError.aliasOutsideNode({ node, child: name, place });
+	}
+	if (!place.startsWith(`${nodePath}/`)) throw configError.aliasOutsideNode({ node, child: name, place });
+
+	return place.slice(nodePath.length + 1);
+};
+
+// Alias children are compiled here, where the node's own path is known.
+const resolveAliasChildren = (all: ArchNode[], aliases: Aliases): void => {
+	for (const n of all) {
+		for (const child of n.children) {
+			const name = child.name ?? "";
+			if (!name.startsWith("@")) continue;
+			const compiled = compileChild(aliasChildName(name, n.variants[0].path, aliases, n.slug));
+			child.name = compiled.name;
+			child.re = compiled.re;
+			child.captures = compiled.captures;
+			child.folder = compiled.folder;
+		}
+	}
 };
 
 // `{ node: slug }` children borrow the referenced node's own name template.
@@ -244,11 +295,13 @@ const applyClaims = (all: ArchNode[], bySlug: Record<string, ArchNode>): void =>
 	}
 };
 
-const buildTree = (nodes: RawNodes | null | undefined): ArchNodes => {
+const buildTree = (nodes: RawNodes | null | undefined, aliases: Aliases = {}): ArchNodes => {
 	const all = listOf(nodes).map(make);
 	const bySlug = indexBySlug(all);
 	validateParents(all, bySlug);
-	resolveVariants(all, bySlug);
+	resolveVariants(all, bySlug, aliases);
+	// A child's alias place is written relative to the node's own path.
+	resolveAliasChildren(all, aliases);
 	resolveNodeChildren(all, bySlug);
 	propagateEntities(all);
 	assignPrimary(all);

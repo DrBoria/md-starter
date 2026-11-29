@@ -2,11 +2,11 @@
 
 // A file that matches a declared child's query but sits outside it.
 
-import { matches } from "@md-code/follow-architecture/entities/queries.js";
-import { nodePrefixRe } from "@md-code/follow-architecture/nodes/children.js";
-import { fillTemplate } from "@md-code/follow-architecture/entities/location.js";
-import type { ArchNode } from "@md-code/follow-architecture/entities/architecture.js";
-import type { FileContext } from "@md-code/follow-architecture/entities/context.js";
+import { matches } from "@md-code/follow-architecture/entities/queries";
+import { nodePrefixRe } from "@md-code/follow-architecture/nodes/children";
+import { fillTemplate } from "@md-code/follow-architecture/entities/location";
+import type { ArchNode } from "@md-code/follow-architecture/entities/architecture";
+import type { FileContext } from "@md-code/follow-architecture/entities/context";
 import type { Violation } from "./violation";
 
 const checkChildQueries = (ctx: FileContext, node: ArchNode, violations: Violation[]): void => {

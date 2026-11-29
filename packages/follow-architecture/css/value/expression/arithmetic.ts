@@ -12,9 +12,9 @@ import {
 	type ObjectReading,
 	type Bindings,
 	type ValueResult,
-} from "@md-code/follow-architecture/css/value/pieces.js";
-import type { Scope } from "@md-code/follow-architecture/css/value/scope.js";
-import { firstLine } from "@md-code/follow-architecture/utils/text.js";
+} from "@md-code/follow-architecture/css/value/pieces";
+import type { Scope } from "@md-code/follow-architecture/css/value/scope";
+import { firstLine } from "@md-code/follow-architecture/utils/text";
 
 // Folding arithmetic over readings. `+` concatenates (or adds two numbers); the
 // arithmetic operators fold two NUMBERS only (a rhythm is `origin * 2`). The

@@ -10,7 +10,7 @@
 import { linesOf, isExported } from "./tree";
 import { kindOf } from "./kind";
 import type { LooseNode } from "./loose";
-import type { Candidate, AnyMember } from "@md-code/follow-architecture/entities/facts.js";
+import type { Candidate, AnyMember } from "@md-code/follow-architecture/entities/facts";
 
 const declarationFact = (node: LooseNode, rel: string, members: AnyMember[]): Candidate => ({
 	kind: kindOf(node),

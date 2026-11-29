@@ -5,12 +5,12 @@
 // path vars, the scalars a fact carries, the items a filter matched — so no
 // list of known names can fall behind the fact model.
 
-import { hitOf, isObj } from "@md-code/follow-architecture/entities/queries.js";
-import { isList, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
-import { recordWithout } from "@md-code/follow-architecture/utils/record.js";
+import { hitOf, isObj } from "@md-code/follow-architecture/entities/queries";
+import { isList, type FieldValue } from "@md-code/follow-architecture/utils/field";
+import { recordWithout } from "@md-code/follow-architecture/utils/record";
 import { fileVars } from "./name";
-import type { QueryScope } from "@md-code/follow-architecture/entities/architecture.js";
-import type { FileContext } from "@md-code/follow-architecture/entities/context.js";
+import type { QueryScope } from "@md-code/follow-architecture/entities/architecture";
+import type { FileContext } from "@md-code/follow-architecture/entities/context";
 
 // The variables a report substitutes: strings and numbers, keyed by name.
 type ReportVars = Record<string, string | number>;

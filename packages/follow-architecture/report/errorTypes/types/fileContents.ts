@@ -4,12 +4,12 @@
 // whatever the rule that fired already said — and it is read from `data.repair`,
 // the ONE object the producer stated, never re-derived from the sentence.
 
-import { FILE_CONTENTS } from "@md-code/follow-architecture/report/errorTypes/vocabulary/ids.js";
-import { fieldOf, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
-import { recordField, stringField, stringListField } from "@md-code/follow-architecture/utils/read-field.js";
-import type { FileContentsStory } from "@md-code/follow-architecture/entities/story.js";
-import type { DecisionCtx, Places } from "@md-code/follow-architecture/entities/overview/decision.js";
-import type { StatedRepair } from "@md-code/follow-architecture/entities/repair.js";
+import { FILE_CONTENTS } from "@md-code/follow-architecture/report/errorTypes/vocabulary/ids";
+import { fieldOf, type FieldValue } from "@md-code/follow-architecture/utils/field";
+import { recordField, stringField, stringListField } from "@md-code/follow-architecture/utils/read-field";
+import type { FileContentsStory } from "@md-code/follow-architecture/entities/story";
+import type { DecisionCtx, Places } from "@md-code/follow-architecture/entities/overview/decision";
+import type { StatedRepair } from "@md-code/follow-architecture/entities/repair";
 
 const classify = (ctx: DecisionCtx, places: Places): FileContentsStory => ({
 	type: FILE_CONTENTS,

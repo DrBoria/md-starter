@@ -11,9 +11,9 @@
 //   • the BUILT model (`Arch`, `ArchNode`, `ArchVariant`, `ArchChild`, …) — what
 //     the tree, the entities and the rules actually hand to the engine.
 
-import type { FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import type { FieldValue } from "@md-code/follow-architecture/utils/field";
 import type { DepthCache } from "./ast/depth";
-import type { SimilarCache } from "@md-code/follow-architecture/nodes/similar.js";
+import type { SimilarCache } from "@md-code/follow-architecture/nodes/similar";
 
 // A filter/query in the shared filter language. Structurally it is plain data —
 // objects of operators, lists of filters, scalars — so the fact value model is
@@ -61,8 +61,11 @@ type WhereEntry = {
 	re?: RegExp;
 };
 
-// How code is reached through a declared accessor: `{ scope, segments }`.
-type ScopeAccessor = { scope: string; segments: string[] };
+// How code is reached through a declared accessor: `{ scope, segments }` — and,
+// when the door is a TYPE rather than a name, `type` (`{ scope: function, type:
+// styled-components.DefaultTheme }`); `entity` narrows a door to the pieces of
+// the named entities (the hook is a door inside a component, not inside a helper).
+type ScopeAccessor = { scope: string; segments: string[]; type?: string; entity?: string[] };
 
 // One action an entity allows on its code (`import`/`call`/`mutate`/…).
 type ActionDef = {
@@ -177,6 +180,11 @@ type Arch = {
 	// Filled by the run, not by the config:
 	repoRoot?: string | null;
 	similarity?: number;
+	// How many barrels a name may pass through before the walk stops (the rule
+	// option `barrelDepth` / the CLI's `--barrel-depth`; `DEFAULT_BARREL_DEPTH`
+	// otherwise). A TOOL setting, not part of the architecture: the law about
+	// where a name is judged is not tunable per repo.
+	barrelDepth?: number;
 	depthCache?: DepthCache;
 	similarCache?: SimilarCache;
 };

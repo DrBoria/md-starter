@@ -9,9 +9,9 @@
 import { Node, type BinaryExpression } from "ts-morph";
 import { isFunctionNode, inThisPiece } from "./tree";
 import { importModuleOf, isThisChain } from "./properties";
-import { VIA } from "@md-code/follow-architecture/entities/kinds.js";
+import { VIA } from "@md-code/follow-architecture/entities/kinds";
 import { rootNameOf, callRootOf, isLocalTarget, type ImportMap } from "./assignments-nodes";
-import type { AssignmentFact } from "@md-code/follow-architecture/entities/facts.js";
+import type { AssignmentFact } from "@md-code/follow-architecture/entities/facts";
 
 // Plain `=` assignments inside a candidate: the target, whether it is local,
 // and the module it came from (an imported binding is somebody else's value).

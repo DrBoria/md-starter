@@ -5,10 +5,10 @@
 // asked once per named candidate and only where the answer can change a verdict:
 // a name nothing outside its file mentions is a name nobody needs.
 
-import { notice } from "@md-code/follow-architecture/report/notices.js";
+import { notice } from "@md-code/follow-architecture/report/notices";
 import type { Node, SourceFile } from "ts-morph";
 import type { LooseNode } from "./loose";
-import type { ReferencesFact } from "@md-code/follow-architecture/entities/facts.js";
+import type { ReferencesFact } from "@md-code/follow-architecture/entities/facts";
 
 const countReferences = (node: LooseNode, sf: SourceFile, relOf: (p: string) => string): ReferencesFact | null => {
 	if (typeof node.findReferencesAsNodes !== "function") return null;

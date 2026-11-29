@@ -10,7 +10,7 @@ import * as path from "node:path";
 import { minimatch } from "minimatch";
 import { walk } from "@md-code/utils/node/files";
 import { toRel } from "./imports";
-import { notice } from "@md-code/follow-architecture/report/notices.js";
+import { notice } from "@md-code/follow-architecture/report/notices";
 
 // The scan scope a caller declares: which extensions to keep, which folders to
 // skip, and any file globs to drop.
@@ -23,6 +23,10 @@ interface ScanOptions {
 // Absolute paths of every scanned file under `repoRoot`.
 const collectFiles = (repoRoot: string, { exts, ignoreDirs, ignoreGlobs = [] }: ScanOptions): string[] => {
 	const extSet = new Set(exts);
+	// `dot: true` because the walk below visits dot folders and dot files
+	// (`.prettierrc.js`, `apps/.tmp-ssr/…`): an ignore glob that cannot name them is
+	// not a scope, and `apps/**` would silently keep the dotted half of the tree.
+	const ignored = (rel: string): boolean => ignoreGlobs.some((g) => minimatch(rel, g, { dot: true }));
 	// The shared walk tests extensions by suffix, FA by the extension itself:
 	// the suffix pre-filter may keep a `x.mts` for `.ts`, the filter below drops
 	// it again, so the file list is exactly the one FA always had.
@@ -38,7 +42,7 @@ const collectFiles = (repoRoot: string, { exts, ignoreDirs, ignoreGlobs = [] }: 
 		},
 	});
 	const out = files.filter(
-		(abs) => extSet.has(path.extname(abs)) && !ignoreGlobs.some((g) => minimatch(toRel(repoRoot, abs), g)),
+		(abs) => extSet.has(path.extname(abs)) && !ignored(toRel(repoRoot, abs)),
 	);
 
 	// SORTED, always: `readdirSync` returns whatever order the filesystem

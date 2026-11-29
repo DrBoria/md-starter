@@ -3,19 +3,19 @@
 // finally-follow-architecture: the built-in structure rule. Four questions,
 // one module each, no wording (that lives in report/errorTypes).
 
-import { fillTemplate } from "@md-code/follow-architecture/entities/location.js";
-import { deepestMatch } from "@md-code/follow-architecture/entities/tree/index.js";
-import { missingRequiredChild } from "@md-code/follow-architecture/nodes/children.js";
-import { EDGE_FACTS } from "@md-code/follow-architecture/entities/kinds.js";
+import { fillTemplate } from "@md-code/follow-architecture/entities/location";
+import { deepestMatch } from "@md-code/follow-architecture/entities/tree/index";
+import { missingRequiredChild } from "@md-code/follow-architecture/nodes/children";
+import { EDGE_FACTS } from "@md-code/follow-architecture/entities/kinds";
 
 import { fitsEntity } from "./entities";
 import { checkRequiredChildren } from "./required";
 import { checkChildQueries } from "./queries";
 import { checkRelations } from "./relations";
 import { emitFindings } from "./emit";
-import type { Arch, ArchNode } from "@md-code/follow-architecture/entities/architecture.js";
-import type { FileContext } from "@md-code/follow-architecture/entities/context.js";
-import type { Finding, FindingFrom } from "@md-code/follow-architecture/entities/findings.js";
+import type { Arch, ArchNode } from "@md-code/follow-architecture/entities/architecture";
+import type { FileContext } from "@md-code/follow-architecture/entities/context";
+import type { Finding, FindingFrom } from "@md-code/follow-architecture/entities/findings";
 import type { Violation } from "./violation";
 
 // The node's own structure questions, asked of the file that matched it: the

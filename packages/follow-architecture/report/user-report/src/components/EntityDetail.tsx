@@ -4,7 +4,7 @@
 // example/template wiring and the card order only.
 
 import React from "react";
-import { Dashboard } from "./entity-detail/styles";
+import { Stack } from "@md-code/components/stack";
 import {
 	outgoingOf,
 	fillOf,
@@ -14,8 +14,8 @@ import {
 	ActionsCard,
 	ReportCard,
 } from "./entity-detail/cards";
-import type { EntitySummary, NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
-import type { AccessGraph } from "@md-code/follow-architecture/entities/overview/graph.js";
+import type { EntitySummary, NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries";
+import type { AccessGraph } from "@md-code/follow-architecture/entities/overview/graph";
 
 type EntityDetailProps = {
 	entity: EntitySummary;
@@ -66,12 +66,12 @@ export const EntityDetail = ({ entity, graph = null, showInfer = true }: EntityD
 	const fill = fillOf(templateValues(entity));
 
 	return (
-		<Dashboard>
+		<Stack>
 			{showInfer ? <InferCard entity={entity} /> : null}
 			{entity.exampleCount === 0 ? <NoMatches /> : null}
 			<ExampleCard example={example} />
 			<EntityCards entity={entity} outgoing={outgoing} fill={fill} />
-		</Dashboard>
+		</Stack>
 	);
 };
 

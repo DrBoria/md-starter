@@ -13,9 +13,9 @@
 //   setValue  the text an `is set` operator prints; `undefined` keeps the value
 //             the query carries (the browser reader), `""` blanks it (Node side)
 
-import { CONTAINERS, QUANTIFIERS, SCALAR_OPS } from "@md-code/follow-architecture/entities/operators.js";
-import { isObj, isList, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
-import { dispatchOn } from "@md-code/follow-architecture/utils/dispatch.js";
+import { CONTAINERS, QUANTIFIERS, SCALAR_OPS } from "@md-code/follow-architecture/entities/operators";
+import { isObj, isList, type FieldValue } from "@md-code/follow-architecture/utils/field";
+import { dispatchOn } from "@md-code/follow-architecture/utils/dispatch";
 
 // One condition line: a path, an operator, and the value it demands.
 type Condition = { path: string; op: string; value: string };

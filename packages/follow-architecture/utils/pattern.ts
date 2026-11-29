@@ -1,5 +1,5 @@
-import * as configError from "@md-code/follow-architecture/report/configErrors.js";
-import { IGNORE_DIRS } from "@md-code/follow-architecture/ignore.js";
+import * as configError from "@md-code/follow-architecture/report/configErrors";
+import { IGNORE_DIRS, IGNORE_PATHS } from "@md-code/follow-architecture/ignore";
 
 // Glob → regex and the naming-convention placeholder machinery shared by
 // every entity that matches file paths (nodes, rules, fileSpecs).
@@ -8,6 +8,9 @@ import { IGNORE_DIRS } from "@md-code/follow-architecture/ignore.js";
 // because the ESLint rule skips exactly the same folders; a repo may add more
 // via `ignoreDirs`.
 const DEFAULT_IGNORE_DIRS = IGNORE_DIRS;
+// Repo-relative paths that are outside the contract, from the same list: the CLI
+// and the rule skip them unless a caller adds its own `--ignore` / `ignores`.
+const DEFAULT_IGNORE_PATHS = IGNORE_PATHS;
 // Source extensions the TOOL scans by default. Scan scope is a tool concern, not
 // architecture (the yaml must not carry it) — and it is an option, not a fact of
 // the tool's code: `--ext <ext>` / the rule's `exts` add to this list.
@@ -186,6 +189,7 @@ export {
 	DEFAULT_EXTS,
 	DEFAULT_SIMILARITY,
 	DEFAULT_IGNORE_DIRS,
+	DEFAULT_IGNORE_PATHS,
 	globToRegex,
 	conventionOf,
 	placeholderRe,

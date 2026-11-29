@@ -10,8 +10,8 @@
 // while the pieces are folded together, the concrete reading of a path, and the
 // RESULT of folding one expression (its readings and the problems beside them).
 
-import type { TemplateExpr } from "@md-code/follow-architecture/css/syntax/styled/template.js";
-import type { Span } from "@md-code/follow-architecture/utils/span.js";
+import type { TemplateExpr } from "@md-code/follow-architecture/css/syntax/styled/template";
+import type { Span } from "@md-code/follow-architecture/utils/span";
 
 // A declaration value, split at the expressions it quoted. An expression is a
 // QUESTION for TypeScript, kept as an index into the template's expression list.

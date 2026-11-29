@@ -18,10 +18,10 @@
 import { make } from "./vocabulary/places";
 import * as ids from "./vocabulary/ids";
 import { decide, resolveWeights, resolveThresholds, DEFAULT_WEIGHTS, DEFAULT_THRESHOLDS } from "./destinations";
-import { normalizeRepairs, type StatedRepair } from "@md-code/follow-architecture/entities/repair.js";
-import type { DecisionCtx } from "@md-code/follow-architecture/entities/overview/decision.js";
-import type { Arch } from "@md-code/follow-architecture/entities/architecture.js";
-import type { Story, Described } from "@md-code/follow-architecture/entities/story.js";
+import { normalizeRepairs, type StatedRepair } from "@md-code/follow-architecture/entities/repair";
+import type { DecisionCtx } from "@md-code/follow-architecture/entities/overview/decision";
+import type { Arch } from "@md-code/follow-architecture/entities/architecture";
+import type { Story, Described } from "@md-code/follow-architecture/entities/story";
 import type { FindingType } from "./finding-type";
 
 import * as wrongAction from "./types/wrongAction";

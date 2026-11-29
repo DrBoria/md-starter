@@ -14,7 +14,7 @@
 // utility (css facet, class attributes, depth walks — any facet with lines),
 // not a css detail.
 
-import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts";
 
 const spansLine = (candidate: Candidate, line: number): boolean =>
 	Array.isArray(candidate.lines) &&

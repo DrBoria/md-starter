@@ -6,14 +6,14 @@
 // speaks exactly the vocabulary of the parser.
 
 import { SyntaxKind as SK, Node, type SourceFile } from "ts-morph";
-import { notice } from "@md-code/follow-architecture/report/notices.js";
+import { notice } from "@md-code/follow-architecture/report/notices";
 import type {
 	Descriptor,
 	DescendantFact,
 	MemberFact,
 	KindFact,
 	Initializer,
-} from "@md-code/follow-architecture/entities/facts.js";
+} from "@md-code/follow-architecture/entities/facts";
 import type { LooseNode } from "./loose";
 
 // Declarations that ARE an import: the parser's own names for the three forms.

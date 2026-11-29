@@ -4,24 +4,24 @@
 // helpers (title, plan, boundary) live in sibling modules; this file assembles
 // the enriched finding the browser renders.
 
-import { deepestMatch } from "@md-code/follow-architecture/entities/tree/index.js";
-import { describe } from "@md-code/follow-architecture/report/errorTypes/index.js";
-import { fieldOf, isObj, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
-import { stringField, recordListField, numberField } from "@md-code/follow-architecture/utils/read-field.js";
+import { deepestMatch } from "@md-code/follow-architecture/entities/tree/index";
+import { describe } from "@md-code/follow-architecture/report/errorTypes/index";
+import { fieldOf, isObj, type FieldValue } from "@md-code/follow-architecture/utils/field";
+import { stringField, recordListField, numberField } from "@md-code/follow-architecture/utils/read-field";
 import { titleFor, categoryOf } from "./finding-title";
 import { buildPlan } from "./finding-plan";
 import { boundaryDetail } from "./finding-boundary";
-import type { Arch, ArchNode } from "@md-code/follow-architecture/entities/architecture.js";
-import type { Finding } from "@md-code/follow-architecture/entities/findings.js";
-import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import type { Arch, ArchNode } from "@md-code/follow-architecture/entities/architecture";
+import type { Finding } from "@md-code/follow-architecture/entities/findings";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries";
 import type {
 	EnrichedFinding,
 	Plan,
 	FindingViolation,
 	FindingHighlight,
-} from "@md-code/follow-architecture/entities/overview/finding.js";
-import type { Story } from "@md-code/follow-architecture/entities/story.js";
-import type { Repair } from "@md-code/follow-architecture/entities/repair.js";
+} from "@md-code/follow-architecture/entities/overview/finding";
+import type { Story } from "@md-code/follow-architecture/entities/story";
+import type { Repair } from "@md-code/follow-architecture/entities/repair";
 
 // The violation a finding carries: the first with a kind AND a target path,
 // else the first, else none.

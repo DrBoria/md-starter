@@ -11,20 +11,21 @@
 //   "glob"          a path pattern
 //   { <filter> }    any filter over the file's facts
 
-import { compilePattern } from "@md-code/follow-architecture/utils/pattern.js";
-import { matchNode, deepestMatch } from "@md-code/follow-architecture/entities/tree/match.js";
-import { matches, isObj } from "@md-code/follow-architecture/entities/queries.js";
+import { compilePattern } from "@md-code/follow-architecture/utils/pattern";
+import { expandLocationFilters, expandPattern, type Aliases } from "@md-code/follow-architecture/utils/aliases";
+import { matchNode, deepestMatch } from "@md-code/follow-architecture/entities/tree/match";
+import { matches, isObj } from "@md-code/follow-architecture/entities/queries";
 import { dirOf } from "./place";
-import * as configError from "@md-code/follow-architecture/report/configErrors.js";
-import { toList, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import * as configError from "@md-code/follow-architecture/report/configErrors";
+import { toList, type FieldValue } from "@md-code/follow-architecture/utils/field";
 import type {
 	Arch,
 	QueryFilter,
 	QueryScope,
 	WhereEntry,
 	WhereType,
-} from "@md-code/follow-architecture/entities/architecture.js";
-import type { FileFacts } from "@md-code/follow-architecture/entities/facts.js";
+} from "@md-code/follow-architecture/entities/architecture";
+import type { FileFacts } from "@md-code/follow-architecture/entities/facts";
 
 // The query engine, taken through a typed view so this module never meets an
 // `any` at the call site. `queries` requires the location module for `location`,
@@ -51,17 +52,29 @@ const readObjEntry = (entry: ObjEntry): WhereEntry => {
 
 // Normalize one entry. `entities` (a Set of declared slugs) lets a bare string that
 // names an entity become an entity reference; without it every string is a glob.
-const parseWhereEntry = (entry: FieldValue, entities: Set<string> | null = null): WhereEntry => {
+// `aliases` turns a `@`-prefixed glob or a `location` filter into the repo path it
+// names — ONE reading of the alias map, shared with the import resolver and the
+// node tree.
+const parseWhereEntry = (
+	entry: FieldValue,
+	entities: Set<string> | null = null,
+	aliases: Aliases | null = null,
+): WhereEntry => {
 	if (typeof entry === "string")
 		return entities?.has(entry) && !entry.includes("/") && !entry.includes("*")
 			? { type: "entity", entity: entry, same: false }
-			: { type: "glob", glob: entry };
+			: { type: "glob", glob: expandPattern(aliases, entry) };
 	if (!isObj(entry)) return { type: "query", query: entry };
-	return readObjEntry(entry);
+	const rewritten = expandLocationFilters(entry, aliases);
+
+	return readObjEntry(isObj(rewritten) ? rewritten : entry);
 };
 
-const parseWhere = (value: FieldValue | null | undefined, entities: Set<string> | null = null): WhereEntry[] =>
-	toList(value).map((e) => parseWhereEntry(e, entities));
+const parseWhere = (
+	value: FieldValue | null | undefined,
+	entities: Set<string> | null = null,
+	aliases: Aliases | null = null,
+): WhereEntry[] => toList(value).map((e) => parseWhereEntry(e, entities, aliases));
 
 const patternOf = (entry: WhereEntry): string | null => {
 	if (entry.type === "glob") return entry.glob ?? null;
@@ -144,10 +157,17 @@ const checkWhere = (
 };
 
 // How code is reached through a declared accessor without an import.
-const accessorLabel = (e: { scope?: string | null; segments?: string[] | null } | null | undefined): string =>
-	e?.scope === "function" || e?.scope === "method"
-		? `${(e.segments ?? []).join(".")}(…)`
-		: (e?.segments ?? []).join(".");
+// A typed door is spelled by its parameter: `(value: DefaultTheme)`.
+const typeLabel = (type: string): string => `(value: ${type.slice(type.lastIndexOf(".") + 1)})`;
+
+const accessorLabel = (
+	e: { scope?: string | null; segments?: string[] | null; type?: string | null } | null | undefined
+): string => {
+	const segments = e?.segments ?? [];
+	if (!segments.length && e?.type) return typeLabel(e.type);
+
+	return e?.scope === "function" || e?.scope === "method" ? `${segments.join(".")}(…)` : segments.join(".");
+};
 
 const kindOf = (entry: WhereEntry): WhereType | null => {
 	if (entry.type) return entry.type;

@@ -5,7 +5,7 @@
 import { buildTree } from "./build";
 import { matchNode, deepestMatch, folderOwner, instanceAt, ancestorsAreReal, targetCapsFor } from "./match";
 import { checkTree } from "./entries";
-import type { Arch } from "@md-code/follow-architecture/entities/architecture.js";
+import type { Arch } from "@md-code/follow-architecture/entities/architecture";
 
 const matchers = (arch: Arch): ((rel: string) => boolean) => {
 	const nodeRes = arch.nodes.all.flatMap((n) => n.variants.map((v) => v.re));

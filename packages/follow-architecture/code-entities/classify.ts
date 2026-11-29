@@ -13,10 +13,10 @@
 // File-level `when` filters consume `ctx.facts` (which already includes
 // `entities` and `candidates`), so no separate predicate language is needed.
 import { enrichWithEntities } from "./connector";
-import { definitionsOf, firstMatch } from "@md-code/follow-architecture/utils/classify.js";
-import { readWhen } from "@md-code/follow-architecture/utils/read-when.js";
-import type { Arch, Entities } from "@md-code/follow-architecture/entities/architecture.js";
-import type { Candidate, FileFacts } from "@md-code/follow-architecture/entities/facts.js";
+import { definitionsOf, firstMatch } from "@md-code/follow-architecture/utils/classify";
+import { readWhen } from "@md-code/follow-architecture/utils/read-when";
+import type { Arch, Entities } from "@md-code/follow-architecture/entities/architecture";
+import type { Candidate, FileFacts } from "@md-code/follow-architecture/entities/facts";
 
 // A file with NO code candidates (a barrel of re-exports, a file of imports)
 // still has a nature an entity may describe: the file's own facts are asked

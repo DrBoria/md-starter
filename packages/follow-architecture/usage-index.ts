@@ -21,7 +21,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { ts } from "ts-morph";
-import type { ReferencesFact } from "@md-code/follow-architecture/entities/facts.js";
+import type { ReferencesFact } from "@md-code/follow-architecture/entities/facts";
 
 
 // One file's part of a name: the occurrences the scanner saw, split by the role

@@ -9,7 +9,9 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { canonicalRoot, loadArchitecture } from "./main";
-import { DEFAULT_EXTS, DEFAULT_IGNORE_DIRS, DEFAULT_SIMILARITY } from "./utils/pattern";
+import { DEFAULT_EXTS, DEFAULT_IGNORE_DIRS, DEFAULT_IGNORE_PATHS, DEFAULT_SIMILARITY } from "./utils/pattern";
+import { DEFAULT_BARREL_DEPTH } from "./entities/ast/export-chain";
+import { limitNotPositiveInteger } from "./report/configErrors";
 import { toRel } from "./utils/imports";
 import { collectFiles } from "./utils/files";
 import { registryFromIndex } from "./index-file";
@@ -93,10 +95,22 @@ const archOf = (repoRoot: string, opts: RuleOptions): Arch => {
 const scanScopeOf = (opts: RuleOptions): ScanScope => ({
 	exts: [...new Set([...DEFAULT_EXTS, ...(opts.exts ?? [])])],
 	ignoreDirs: [...new Set([...DEFAULT_IGNORE_DIRS, ...(opts.ignoreDirs ?? [])])],
-	ignoreGlobs: [],
+	ignoreGlobs: [...new Set([...DEFAULT_IGNORE_PATHS, ...(opts.ignores ?? [])])],
 });
 
 const stateCache = new Map<string, RuleState>();
+
+// The barrel budget, when the rule states one. A depth of 0 (or a fraction) is a
+// mistake the schema already refuses; a config object handed straight to the rule
+// does not pass through the schema, so it is checked here too.
+const barrelDepthOf = (opts: RuleOptions): number => {
+	const depth = opts.barrelDepth;
+	if (depth === undefined) return DEFAULT_BARREL_DEPTH;
+	if (typeof depth !== "number" || !Number.isInteger(depth) || depth < 1)
+		throw limitNotPositiveInteger({ key: "barrelDepth", value: depth });
+
+	return depth;
+};
 
 // Build the state for one repo root: the architecture, the scan scope and the
 // file list. The project over those files is opened on demand, by whichever
@@ -111,13 +125,16 @@ const buildState = (repoRoot: string, opts: RuleOptions): RuleState => {
 	const scope = scanScopeOf(opts);
 	const exts = [...scope.exts];
 	const ignoreDirs = [...scope.ignoreDirs];
+	const ignoreGlobs = [...scope.ignoreGlobs];
 	// How alike a folder must be to a declared entity before a "no entity" finding
 	// may offer it as a destination. A RULE option, not a fact of the
 	// architecture: the default is 60%.
 	arch.similarity = typeof opts.similarity === "number" ? opts.similarity : DEFAULT_SIMILARITY;
+	// How far a name may travel through barrels: the rule option, or the default.
+	arch.barrelDepth = barrelDepthOf(opts);
 	// ONE walk feeds the project, the file list and the facts: `references` asks
 	// who uses a name ACROSS files, so the project has to hold the repo.
-	const scanned = collectFiles(repoRoot, { exts, ignoreDirs });
+	const scanned = collectFiles(repoRoot, { exts, ignoreDirs, ignoreGlobs });
 	// The run is opened WITHOUT a project: the pipeline asks `scan-run` for the
 	// repo's project when a question needs it, and that one copy serves the whole
 	// lint session.
@@ -236,6 +253,8 @@ const indexVerdict = (repoRoot: string, opts: RuleOptions, rel: string): IndexVe
 	}
 	arch.repoRoot = repoRoot;
 	arch.similarity = typeof opts.similarity === "number" ? opts.similarity : DEFAULT_SIMILARITY;
+	// How far a name may travel through barrels: the rule option, or the default.
+	arch.barrelDepth = barrelDepthOf(opts);
 	const scope = scanScopeOf(opts);
 	const asked = askIndex({ root: repoRoot, option: opts.indexPath, arch, scope, rel });
 	if (asked === null) return { state: "cold" };

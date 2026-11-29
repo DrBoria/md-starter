@@ -4,9 +4,9 @@
 // NOT recomputed here — it is the engine's own verdict (`token.why.entities`), the
 // same array the sentence and the repairs print. One evaluation, three readers.
 
-import type { ArchNode } from "@md-code/follow-architecture/entities/architecture.js";
-import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
-import type { Boundary } from "@md-code/follow-architecture/entities/overview/finding.js";
+import type { ArchNode } from "@md-code/follow-architecture/entities/architecture";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries";
+import type { Boundary } from "@md-code/follow-architecture/entities/overview/finding";
 
 const boundaryDetail = (args: {
 	ownerNode: ArchNode | null;

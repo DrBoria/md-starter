@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { loadArchitecture } from "../../main";
 import { collectFiles } from "../../utils/files";
-import { DEFAULT_EXTS, DEFAULT_IGNORE_DIRS } from "../../utils/pattern";
+import { DEFAULT_EXTS, DEFAULT_IGNORE_DIRS, DEFAULT_IGNORE_PATHS } from "../../utils/pattern";
 import { endRun, openRun } from "../../scan-run";
 import { runIndexed } from "../../index-run";
 
@@ -14,7 +14,7 @@ import { runIndexed } from "../../index-run";
 // editor does. The warm goes through the same entry point the command line uses and
 // over the architecture the rule itself loads: the fingerprint the gate computes is
 // then the one the records carry, and a test cannot pass on a coincidence.
-const SCOPE = { exts: DEFAULT_EXTS, ignoreDirs: DEFAULT_IGNORE_DIRS, ignoreGlobs: [] };
+const SCOPE = { exts: DEFAULT_EXTS, ignoreDirs: DEFAULT_IGNORE_DIRS, ignoreGlobs: DEFAULT_IGNORE_PATHS };
 
 const warmIndex = (root: string, index: string): void => {
 	const arch = loadArchitecture(path.join(root, "architecture.yaml"));

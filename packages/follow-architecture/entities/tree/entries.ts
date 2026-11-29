@@ -2,18 +2,18 @@
 
 // Walk a path and report entries the folder does not declare.
 
-import { fillTemplate, placeFor, dirOf, boxOfPlace } from "@md-code/follow-architecture/entities/location.js";
-import { missingRequiredChild } from "@md-code/follow-architecture/nodes/children.js";
+import { fillTemplate, placeFor, dirOf, boxOfPlace } from "@md-code/follow-architecture/entities/location";
+import { missingRequiredChild } from "@md-code/follow-architecture/nodes/children";
 import { deepestMatch, type NodeMatch } from "./match";
 import {
 	choose as structureChoose,
 	render as structureRender,
-} from "@md-code/follow-architecture/report/errorTypes/codes/structure.js";
-import type { FieldValue } from "@md-code/follow-architecture/utils/field.js";
-import type { FileFacts } from "@md-code/follow-architecture/entities/facts.js";
-import type { Arch, ArchChild, ArchNode, ReportObject } from "@md-code/follow-architecture/entities/architecture.js";
-import type { Finding, FindingFrom } from "@md-code/follow-architecture/entities/findings.js";
-import type { StructureFacts } from "@md-code/follow-architecture/entities/structure-facts.js";
+} from "@md-code/follow-architecture/report/errorTypes/codes/structure";
+import type { FieldValue } from "@md-code/follow-architecture/utils/field";
+import type { FileFacts } from "@md-code/follow-architecture/entities/facts";
+import type { Arch, ArchChild, ArchNode, ReportObject } from "@md-code/follow-architecture/entities/architecture";
+import type { Finding, FindingFrom } from "@md-code/follow-architecture/entities/findings";
+import type { StructureFacts } from "@md-code/follow-architecture/entities/structure-facts";
 
 // The facts the `structure.*` renders read; `choose`/`render` are untyped in
 // their own module, so they are taken through typed views here. The facts shape

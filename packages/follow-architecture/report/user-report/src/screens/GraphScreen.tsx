@@ -5,21 +5,21 @@
 // `graph-screen/`; this screen is the state and the navigation.
 
 import React, { useMemo, useState } from "react";
-import { Badge, Title } from "@md-code/follow-architecture/report/user-report/src/components/ui.js";
-import { EntityDetail } from "@md-code/follow-architecture/report/user-report/src/components/EntityDetail.js";
-import { kindColors } from "@md-code/follow-architecture/report/user-report/src/theme.js";
-import { nodeLabel, plural } from "@md-code/follow-architecture/report/user-report/src/utils/format.js";
+import { Badge, Title } from "@md-code/follow-architecture/report/user-report/src/components/ui";
+import { EntityDetail } from "@md-code/follow-architecture/report/user-report/src/components/EntityDetail";
+import { kindColors } from "@md-code/follow-architecture/report/user-report/src/theme";
+import { nodeLabel, plural } from "@md-code/follow-architecture/report/user-report/src/utils/format";
 import {
 	edgeKinds,
 	edgeKindCounts,
 	edgesOfKind,
-} from "@md-code/follow-architecture/report/user-report/src/utils/edges.js";
-import { navigate } from "@md-code/follow-architecture/report/user-report/src/utils/router.js";
+} from "@md-code/follow-architecture/report/user-report/src/utils/edges";
+import { navigate } from "@md-code/follow-architecture/report/user-report/src/utils/router";
 import { Layout, Cell, Dash, DashHead } from "./graph-screen/styles";
 import { EntityListPane, HomesPane, GraphPane } from "./graph-screen/panes";
 import type { ScreenProps } from "./contract";
-import type { EntitySummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
-import type { AccessEdge } from "@md-code/follow-architecture/entities/overview/graph.js";
+import type { EntitySummary } from "@md-code/follow-architecture/entities/overview/summaries";
+import type { AccessEdge } from "@md-code/follow-architecture/entities/overview/graph";
 
 // The selection the URL names: the entity (or the first), the kind filter, the focus.
 const selectionOf = (

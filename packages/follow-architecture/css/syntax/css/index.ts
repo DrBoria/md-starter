@@ -9,7 +9,7 @@ import {
 	documentFacts,
 	type DocumentFacts,
 	type DocumentOptions,
-} from "@md-code/follow-architecture/css/syntax/styled/document.js";
+} from "@md-code/follow-architecture/css/syntax/styled/document";
 
 const id = "css";
 const exts = [".css"];

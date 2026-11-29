@@ -6,14 +6,14 @@ import {
 	PanelHead,
 	SearchBox,
 	Title,
-} from "@md-code/follow-architecture/report/user-report/src/components/ui.js";
-import { navigate } from "@md-code/follow-architecture/report/user-report/src/utils/router.js";
-import { matchesText } from "@md-code/follow-architecture/report/user-report/src/utils/format.js";
-import { isObj, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
-import { stringField } from "@md-code/follow-architecture/utils/read-field.js";
-import { readWhen } from "@md-code/follow-architecture/utils/read-when.js";
+} from "@md-code/follow-architecture/report/user-report/src/components/ui";
+import { navigate } from "@md-code/follow-architecture/report/user-report/src/utils/router";
+import { matchesText } from "@md-code/follow-architecture/report/user-report/src/utils/format";
+import { isObj, type FieldValue } from "@md-code/follow-architecture/utils/field";
+import { stringField } from "@md-code/follow-architecture/utils/read-field";
+import { readWhen } from "@md-code/follow-architecture/utils/read-when";
 import type { ScreenProps } from "./contract";
-import type { RuleSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import type { RuleSummary } from "@md-code/follow-architecture/entities/overview/summaries";
 
 // `fix` and `message` come from the config as either a string or `{ message }`.
 // Rendering the object itself is what made this screen blank (React #31), so both

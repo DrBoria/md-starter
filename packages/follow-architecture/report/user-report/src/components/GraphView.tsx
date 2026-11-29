@@ -18,14 +18,14 @@ import React, { useMemo } from "react";
 import { ThemeProvider, useTheme } from "styled-components";
 import { ConnectionsGraph } from "@md-code/sections/connections-graph";
 import type { Box, BoxTone, EdgeKind, GraphEdge, GraphNode } from "@md-code/sections/connections-graph/model";
-import { theme as reportTheme } from "@md-code/follow-architecture/report/user-report/src/theme.js";
-import type { AccessEdge, EntityNode } from "@md-code/follow-architecture/entities/overview/graph.js";
-import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import { theme as reportTheme } from "@md-code/follow-architecture/report/user-report/src/theme";
+import type { AccessEdge, EntityNode } from "@md-code/follow-architecture/entities/overview/graph";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries";
 import type {
 	Mark,
 	ProblemEdge,
-} from "@md-code/follow-architecture/report/user-report/src/graph/representation/contract.js";
-import type { ViewNode } from "@md-code/follow-architecture/report/user-report/src/graph/decision.js";
+} from "@md-code/follow-architecture/report/user-report/src/graph/representation/contract";
+import type { ViewNode } from "@md-code/follow-architecture/report/user-report/src/graph/decision";
 
 // A box the report may draw: the declared tree's node, an entity box, or a box
 // the finding picture invented. All three carry `slug`/`name`/`paths`; only some

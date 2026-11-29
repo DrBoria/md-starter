@@ -4,20 +4,20 @@
 // unwrapped to the two sentence fields the card shows, what may be DONE with
 // code of this entity, where it may live, and the real examples from this repo.
 
-import { labelOf } from "@md-code/follow-architecture/entities/location.js";
-import { keyedDefs } from "@md-code/follow-architecture/utils/keyed.js";
-import { fieldOf, isObj, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
-import { stringField } from "@md-code/follow-architecture/utils/read-field.js";
-import { readWhen } from "@md-code/follow-architecture/utils/read-when.js";
+import { labelOf } from "@md-code/follow-architecture/entities/location";
+import { keyedDefs } from "@md-code/follow-architecture/utils/keyed";
+import { fieldOf, isObj, type FieldValue } from "@md-code/follow-architecture/utils/field";
+import { stringField } from "@md-code/follow-architecture/utils/read-field";
+import { readWhen } from "@md-code/follow-architecture/utils/read-when";
 import { collectExamples } from "./entity-examples";
-import type { Arch, RawEntity, EntityDef } from "@md-code/follow-architecture/entities/architecture.js";
+import type { Arch, RawEntity, EntityDef } from "@md-code/follow-architecture/entities/architecture";
 import type {
 	NodeSummary,
 	EntitySummary,
 	EntityHome,
 	EntityAction,
-} from "@md-code/follow-architecture/entities/overview/summaries.js";
-import type { OverviewInput } from "@md-code/follow-architecture/entities/overview/input.js";
+} from "@md-code/follow-architecture/entities/overview/summaries";
+import type { OverviewInput } from "@md-code/follow-architecture/entities/overview/input";
 
 // The entities section as written: a list of `{ slug, … }` or a map keyed by
 // slug — the ONE keyed-section reader answers both.

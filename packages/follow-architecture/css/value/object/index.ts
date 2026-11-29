@@ -19,9 +19,9 @@ import {
 	absentResult,
 	type Bindings,
 	type ValueResult,
-} from "@md-code/follow-architecture/css/value/pieces.js";
-import type { Scope } from "@md-code/follow-architecture/css/value/scope.js";
-import { firstLine } from "@md-code/follow-architecture/utils/text.js";
+} from "@md-code/follow-architecture/css/value/pieces";
+import type { Scope } from "@md-code/follow-architecture/css/value/scope";
+import { firstLine } from "@md-code/follow-architecture/utils/text";
 
 // The identifier a member chain starts from, when the whole chain is a static
 // path (`sizes.desktop.width` → `sizes`); otherwise there is no name to follow.

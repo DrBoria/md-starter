@@ -6,10 +6,10 @@
 // the filter took — through objects, through quantifiers, through `where`/`by`
 // — so a message naming `{ <field> }` and the check itself cannot disagree.
 
-import { matches, hitOf, COMPOSITION_OPS, isObj } from "@md-code/follow-architecture/entities/queries.js";
-import { fieldOf, isList, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import { matches, hitOf, COMPOSITION_OPS, isObj } from "@md-code/follow-architecture/entities/queries";
+import { fieldOf, isList, type FieldValue } from "@md-code/follow-architecture/utils/field";
 import { branchOf, listHit, type ReportVars } from "./vars";
-import type { QueryScope } from "@md-code/follow-architecture/entities/architecture.js";
+import type { QueryScope } from "@md-code/follow-architecture/entities/architecture";
 
 // The `where` narrowing of a list entry, when it has one: `{ where: { filter,
 // by } }` narrows before `by` judges.

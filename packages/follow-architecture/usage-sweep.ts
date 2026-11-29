@@ -14,7 +14,7 @@
 
 import * as path from "node:path";
 import { ts } from "ts-morph";
-import type { ReferencesFact } from "@md-code/follow-architecture/entities/facts.js";
+import type { ReferencesFact } from "@md-code/follow-architecture/entities/facts";
 
 // One file's part in a name's life: how many times the name is written there, and
 // how many of those are uses rather than a republish.

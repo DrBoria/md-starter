@@ -6,7 +6,7 @@
 // entity or a value vocabulary.
 
 import { Node, type Symbol as MorphSymbol } from "ts-morph";
-import { SK } from "@md-code/follow-architecture/entities/ast/tree.js";
+import { SK } from "@md-code/follow-architecture/entities/ast/tree";
 
 // Strip the wrappers that do not change a value: `(x)`, `x as T`, `x!`,
 // `x satisfies T`.

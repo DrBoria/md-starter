@@ -6,7 +6,7 @@ import React from "react";
 import styled from "styled-components";
 import { AboutPanel, CategoryPanel, OrphanPanel, HelpPanel, TopPanel } from "./summary-panels";
 import type { ScreenProps } from "./contract";
-import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding.js";
+import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding";
 
 const Grid = styled.div`
 	display: grid;

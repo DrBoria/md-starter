@@ -4,12 +4,12 @@
 // file lands in and how many findings it carries. The UI renders this next to
 // the declared architecture so "declared" and "actual" can be compared.
 
-import { deepestMatch } from "@md-code/follow-architecture/entities/tree/index.js";
-import { parentOf, segmentsOf } from "@md-code/follow-architecture/entities/location.js";
-import type { Arch } from "@md-code/follow-architecture/entities/architecture.js";
-import type { Finding } from "@md-code/follow-architecture/entities/findings.js";
-import type { FileTreeEntry } from "@md-code/follow-architecture/entities/overview/file-tree.js";
-import { stringField } from "@md-code/follow-architecture/utils/read-field.js";
+import { deepestMatch } from "@md-code/follow-architecture/entities/tree/index";
+import { parentOf, segmentsOf } from "@md-code/follow-architecture/entities/location";
+import type { Arch } from "@md-code/follow-architecture/entities/architecture";
+import type { Finding } from "@md-code/follow-architecture/entities/findings";
+import type { FileTreeEntry } from "@md-code/follow-architecture/entities/overview/file-tree";
+import { stringField } from "@md-code/follow-architecture/utils/read-field";
 
 const emptyDir = (name: string, path: string): FileTreeEntry => ({
 	name,

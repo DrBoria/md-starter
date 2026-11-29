@@ -9,14 +9,14 @@
 // arrow — it is attributed to the entities that LIVE in that node — so the Code
 // Entities tab never hides a rule the Nodes tab can draw.
 
-import { speakOnce } from "@md-code/follow-architecture/utils/speak.js";
-import type { Arch, Entities } from "@md-code/follow-architecture/entities/architecture.js";
+import { speakOnce } from "@md-code/follow-architecture/utils/speak";
+import type { Arch, Entities } from "@md-code/follow-architecture/entities/architecture";
 import type {
 	AccessEdge,
 	EntityNode,
 	GraphViolation,
 	Mention,
-} from "@md-code/follow-architecture/entities/overview/graph.js";
+} from "@md-code/follow-architecture/entities/overview/graph";
 
 // One entity box: titled by the entity's NAME always; the places are listed inside
 // when the tree names them, else a note says so on its own line.

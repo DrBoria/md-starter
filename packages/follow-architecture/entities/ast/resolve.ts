@@ -10,9 +10,9 @@ import * as path from "node:path";
 import { type SourceFile, type TypeChecker, type Symbol as MorphSymbol, type Type } from "ts-morph";
 
 import { isImportDecl } from "./tree";
-import { notice } from "@md-code/follow-architecture/report/notices.js";
-import { readOrFallback } from "@md-code/follow-architecture/utils/try-read.js";
-import { resolveImport } from "@md-code/follow-architecture/utils/imports.js";
+import { notice } from "@md-code/follow-architecture/report/notices";
+import { readOrFallback } from "@md-code/follow-architecture/utils/try-read";
+import { resolveImport } from "@md-code/follow-architecture/utils/imports";
 import type { LooseNode } from "./loose";
 
 // The declaration the checker followed a type to: its kind, the repo-relative

@@ -14,29 +14,21 @@
 
 import * as fs from "node:fs";
 import { Node, type ObjectLiteralExpression, type Project, type SourceFile } from "ts-morph";
-import { toRel } from "@md-code/follow-architecture/utils/imports.js";
-import {
-	collectCandidates,
-	collectFileFacts,
-	createTsProject,
-	importNameModules,
-	loadSourceFile,
-} from "@md-code/follow-architecture/entities/ast/index.js";
-import { pushGroup } from "@md-code/follow-architecture/utils/group.js";
-import { enrich as attachFrameworkFacts } from "@md-code/follow-architecture/frameworks/index.js";
-import { attachToCandidates } from "@md-code/follow-architecture/css/index.js";
-import type { ObjectLiteral } from "@md-code/follow-architecture/css/value/scope.js";
-import { classifyEntities } from "./classify";
+import { toRel } from "@md-code/follow-architecture/utils/imports";
+import { createTsProject, loadSourceFile } from "@md-code/follow-architecture/entities/ast/index";
+import { pushGroup } from "@md-code/follow-architecture/utils/group";
+import type { ObjectLiteral } from "@md-code/follow-architecture/css/value/scope";
+import { walkFile } from "./walk";
 import {
 	adoptedEntityIndex,
 	openWholeRepoProject,
 	scannedFiles,
 	sourcedRegistry,
 	wholeRepoProject,
-} from "@md-code/follow-architecture/scan-run.js";
-import { releaseFile } from "@md-code/follow-architecture/release-file.js";
-import type { Arch } from "@md-code/follow-architecture/entities/architecture.js";
-import type { Candidate, RecordObject } from "@md-code/follow-architecture/entities/facts.js";
+} from "@md-code/follow-architecture/scan-run";
+import { releaseFile } from "@md-code/follow-architecture/release-file";
+import type { Arch } from "@md-code/follow-architecture/entities/architecture";
+import type { Candidate, RecordObject } from "@md-code/follow-architecture/entities/facts";
 
 // An object literal as the index keeps it: WHERE it is, not the node itself. The
 // index outlives the shard project whose syntax produced it, so it holds places
@@ -157,25 +149,21 @@ const classifyFile = (
 ): { rel: string; candidates: Candidate[]; present: string[] } => {
 	const repoRoot = run.arch.repoRoot ?? ".";
 	const rel = toRel(repoRoot, sf.getFilePath());
-	const text = sf.getFullText();
-	const importMap = importNameModules(sf, repoRoot, run.arch.aliases ?? {}, run.repoFiles);
-	const candidates = collectCandidates(sf, importMap, rel, repoRoot, { usage: false });
-	attachFrameworkFacts(candidates, { rel, sf, text, repoRoot, importMap });
 	// These candidates outlive the file's syntax (the index is read long after the
 	// template was), and nothing resolves a rule against them: record mode keeps
 	// the template's position and registers no capability.
-	attachToCandidates(candidates, { sf, record: true });
-	const fileFacts = collectFileFacts(sf, {
+	const walked = walkFile({
 		rel,
+		arch: run.arch,
+		repoRoot,
 		repoFiles: run.repoFiles,
 		aliases: run.arch.aliases ?? {},
-		repoRoot,
-		candidates: [],
+		sf,
+		usage: false,
+		record: true,
 	});
 
-	const classified = classifyEntities(candidates, run.arch.entities, run.arch, fileFacts);
-
-	return { rel, candidates: classified.candidates, present: classified.present };
+	return { rel, candidates: walked.classified.candidates, present: walked.classified.present };
 };
 
 // The project index, built once per run. The cache is keyed by the scanned file list

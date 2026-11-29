@@ -5,7 +5,7 @@
 // knows entities, folders or rules — it only answers "give me the parsed file".
 
 import { Project, ts, type ResolutionHost, type SourceFile } from "ts-morph";
-import { pathsOf } from "@md-code/follow-architecture/utils/imports.js";
+import { pathsOf } from "@md-code/follow-architecture/utils/imports";
 
 // The architecture's alias map.
 type AliasMap = Record<string, string>;

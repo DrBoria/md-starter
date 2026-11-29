@@ -8,7 +8,7 @@
 import { verbFor, crossesBox } from "./repair-words";
 import { placeSlug, placeNode } from "./place-box";
 import type { Built, Scene } from "./contract";
-import type { Repair } from "@md-code/follow-architecture/entities/repair.js";
+import type { Repair } from "@md-code/follow-architecture/entities/repair";
 
 // The repair the picture reads: the first with a destination, else the first
 // stated, else none.

@@ -1,54 +1,20 @@
 "use strict";
 
-// The entity dashboard's styled cards: a dense grid of stretch-to-fit cards,
-// the one-line boundary arrows (acting chip → glyph → target chips), and the
-// prose quote/fix for the report template.
+// The entity dashboard's remaining own styles: the ONE layout block the design
+// system has no atom for (a detected fact's fixed name column beside its value),
+// the one-line boundary arrows (acting chip → glyph → target chips), and their
+// chips. Cards, typography, quotes and code blocks are the design system's own
+// (`Surface`, `Stack`, `MonoText`, `PlainText`, `CodeView`) — not restated here.
 
 import styled from "styled-components";
-import { StatLabel } from "@md-code/components/report-ui";
 
-// The entity's answers are CARDS, not one tall column: each question is its own
-// small block, and the whole set flows across the page.
-const Dashboard = styled.div`
+// One detected fact: a fixed name column (a query path is long and must not
+// squeeze the value) and the value taking the rest of the card. Pure layout —
+// no colour, no size — so it reads the zone theme like every atom does.
+const FactRow = styled.div`
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-	/* Dense: a wide card pulls the next short card up into the hole it leaves. */
-	grid-auto-flow: dense;
-	gap: 14px;
-	align-items: start;
-	width: 100%;
-	min-width: 0;
-`;
-
-const Section = styled.section<{ $wide?: boolean }>`
-	display: grid;
-	gap: 6px;
-	align-content: start;
-	background: ${(p) => p.theme.color.panel};
-	border: 1px solid ${(p) => p.theme.color.border};
-	border-radius: ${(p) => p.theme.radius.md};
-	padding: ${(p) => p.theme.space(4)};
-	min-width: 0;
-	max-width: 100%;
-	box-sizing: border-box;
-	/* The card stretches to fill its grid cell (no fit-content/justify-self),
-	   so every card lines up on the same column edges. A card that needs room
-	   spans two columns when the grid has them. */
-	${(p) => (p.$wide ? "@media (min-width: 700px) { grid-column: span 2; }" : "")}
-`;
-
-const Label = styled.div`
-	font-size: 10.5px;
-	text-transform: uppercase;
-	letter-spacing: 0.7px;
-	color: ${(p) => p.theme.color.textFaint};
-`;
-
-// A fact's name is a query path (`kind.descendants[*].is in`) — one long token
-// with nowhere to break. It wraps inside its own stat cell instead of widening
-// the grid track and pushing the cell out of the card.
-const FactLabel = styled(StatLabel)`
-	overflow-wrap: anywhere;
+	grid-template-columns: 260px minmax(0, 1fr);
+	gap: ${(p) => p.theme.offsets.betweenElements};
 `;
 
 // One boundary, ONE line, never painting outside the card: every part is
@@ -108,22 +74,4 @@ const Chip = styled.span<{ $c: string }>`
 	box-sizing: border-box;
 `;
 
-// The finding message is prose, not a code snippet: a quote with room to breathe.
-const Quote = styled.blockquote`
-	margin: 0;
-	padding: 8px 0 8px 12px;
-	border-left: 2px solid ${(p) => p.theme.color.border};
-	color: ${(p) => p.theme.color.text};
-	font-size: 13px;
-	line-height: 1.5;
-	overflow-wrap: anywhere;
-`;
-
-const Fix = styled.div`
-	font-size: 12.5px;
-	line-height: 1.5;
-	color: #8ce6a8;
-	overflow-wrap: anywhere;
-`;
-
-export { Dashboard, Section, Label, FactLabel, Arrow, Link, ArrowGlyph, Targets, Chip, Quote, Fix };
+export { FactRow, Arrow, Link, ArrowGlyph, Targets, Chip };

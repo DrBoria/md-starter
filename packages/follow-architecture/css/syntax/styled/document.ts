@@ -20,12 +20,12 @@
 import * as postcss from "postcss";
 import type { Root, Rule, Declaration, Comment, Node } from "postcss";
 import selectorParser from "postcss-selector-parser";
-import { classifyValue, type ValueParts } from "@md-code/follow-architecture/css/value/values.js";
-import { piecesOfRange, type Piece } from "@md-code/follow-architecture/css/value/pieces.js";
-import type { ValueResolution } from "@md-code/follow-architecture/css/value/resolve.js";
-import { notice } from "@md-code/follow-architecture/report/notices.js";
-import { reasonOf } from "@md-code/follow-architecture/utils/reason.js";
-import { readOrFallback } from "@md-code/follow-architecture/utils/try-read.js";
+import { classifyValue, type ValueParts } from "@md-code/follow-architecture/css/value/values";
+import { piecesOfRange, type Piece } from "@md-code/follow-architecture/css/value/pieces";
+import type { ValueResolution } from "@md-code/follow-architecture/css/value/resolve";
+import { notice } from "@md-code/follow-architecture/report/notices";
+import { reasonOf } from "@md-code/follow-architecture/utils/reason";
+import { readOrFallback } from "@md-code/follow-architecture/utils/try-read";
 import type { TemplateExpr, CommentFact } from "./template";
 
 // A parser handed in by a language; the default reads plain CSS.

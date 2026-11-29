@@ -18,12 +18,12 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 
 import { loadSourceFile, importNameModules, collectCandidates } from "./index";
-import { enrich as attachFrameworkFacts } from "@md-code/follow-architecture/frameworks/index.js";
-import { notice } from "@md-code/follow-architecture/report/notices.js";
-import { readOrFallback } from "@md-code/follow-architecture/utils/try-read.js";
-import { reasonOf } from "@md-code/follow-architecture/utils/reason.js";
-import type { Candidate, CallFact, Link } from "@md-code/follow-architecture/entities/facts.js";
-import type { ScanContext } from "@md-code/follow-architecture/entities/context.js";
+import { enrich as attachFrameworkFacts } from "@md-code/follow-architecture/frameworks/index";
+import { notice } from "@md-code/follow-architecture/report/notices";
+import { readOrFallback } from "@md-code/follow-architecture/utils/try-read";
+import { reasonOf } from "@md-code/follow-architecture/utils/reason";
+import type { Candidate, CallFact, Link } from "@md-code/follow-architecture/entities/facts";
+import type { ScanContext } from "@md-code/follow-architecture/entities/context";
 
 // One measured chain: how deep it goes and the names on the way, outermost
 // first. The walk reads and writes this one shape.

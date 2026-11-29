@@ -20,7 +20,7 @@
 // different from "wrong".
 
 import { createRequire } from "node:module";
-import { firstLine } from "@md-code/follow-architecture/utils/text.js";
+import { firstLine } from "@md-code/follow-architecture/utils/text";
 import type { Span } from "./pieces";
 
 // A node's position in the source, when parsed with `positions: true`. The

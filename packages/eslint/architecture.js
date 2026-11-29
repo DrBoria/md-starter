@@ -18,7 +18,7 @@ const ARCH_CONFIG_FILE = "architecture.yaml";
 // CLI look at the same files — a second copy here would be a second scan scope,
 // and a lint run paid for files a scan run skips. The rule ADDS `ignoreDirs` to
 // that list, so this option states the contract instead of restating it.
-const { IGNORE_DIRS: ARCH_IGNORED_DIRS } = require("@md-code/follow-architecture/ignore.js");
+const { IGNORE_DIRS: ARCH_IGNORED_DIRS, IGNORE_PATHS: ARCH_IGNORED_PATHS } = require("@md-code/follow-architecture/ignore.js");
 
 module.exports = [
 	{
@@ -30,6 +30,10 @@ module.exports = [
 				{
 					config: ARCH_CONFIG_FILE,
 					ignoreDirs: ARCH_IGNORED_DIRS,
+					// The same list, for paths: the apps, the platform packages and the
+					// tooling scripts are outside the contract, so the rule stays silent
+					// on them even where ESLint still hands those files over.
+					ignores: ARCH_IGNORED_PATHS,
 					// The overview HTML is opt-in: `pnpm lint:overview`. The root script
 					// runs the products pass with LINT_OVERVIEW=1, and the flag is part of
 					// the turbo task hash, so a cached plain-lint result is never replayed

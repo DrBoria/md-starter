@@ -9,7 +9,7 @@ import { RELATION } from "../../entities/kinds";
 // reads `SK.CallExpression` from another module and CALLS `new Map`. The constant entity already declares
 // that every entity may read it ("CONSTANTS ARE READ BY EVERYONE"); the symmetric permission is the point
 // of these tests — the OTHER entities must admit `constant` as a reader, or a constant that builds its value
-// from a handler-homed module is refused.
+// from a module homed to another entity is refused.
 //
 // The architecture.yaml decides: these tests load the same config the repo lint runs and ask the engine's
 // permission core whether `constant` may read a value at a real path whose home declares another entity.
@@ -28,23 +28,26 @@ const constantMayRead = (entity: string, rel: string): boolean => {
 };
 
 // The real case that surfaced the bug: `entities/tree/shapes.ts` assembles SHAPES from `node.ts`
-// (SK) and `constants.ts` (K), both homed at the utils-uniqueness node, which declares `handler`.
-const NODE_TS = "packages/utils-uniqueness/entities/tree/node.ts";
+// (SK) and `constants.ts` (K) — a value read across modules. For the PATH to be part of the
+// question the module must be homed: a theme is, at `packages/styles/themes/baseTheme.ts`.
+const THEME_TS = "packages/styles/themes/baseTheme.ts";
 
-describe("a constant may read a value from a handler-homed module", () => {
-	it("the utils-uniqueness node really homes `handler` at node.ts", () => {
-		expect(entitiesAtPath(arch, NODE_TS)).toContain("handler");
+describe("a constant may read a value from a module homed to another entity", () => {
+	it("the styles node really homes `theme` at baseTheme.ts", () => {
+		expect(entitiesAtPath(arch, THEME_TS)).toContain("theme");
 	});
 
-	it("`handler` admits a `constant` reader", () => {
-		expect(constantMayRead("handler", NODE_TS)).toBe(true);
+	// The path is still part of the question: a constant reading the THEME is refused
+	// on purpose — a theme is read by the UI it is handed to, never by a value.
+	it("`theme` refuses a `constant` reader (a theme is read by the UI it is handed to)", () => {
+		expect(constantMayRead("theme", THEME_TS)).toBe(false);
 	});
 });
 
 describe("the symmetry holds for every entity a value may live in", () => {
 	// These permissions are entity-based (`{ entity: constant }`), so the path only has to be a path the
 	// entity's action is asserted over; the entities list on the facts is what decides.
-	it.each(["state", "sharedTypes", "theme"])("`%s` admits a `constant` reader", (entity) => {
+	it.each(["state", "sharedTypes"])("`%s` admits a `constant` reader", (entity) => {
 		expect(constantMayRead(entity, "packages/example/value.ts")).toBe(true);
 	});
 });

@@ -4,7 +4,7 @@
 // The value model is the engine's own (`utils/field`): plain data, read through
 // the shared guards, never re-typed.
 
-import { isList, isObj, type FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import { isList, isObj, type FieldValue } from "@md-code/follow-architecture/utils/field";
 
 const isScalar = (v: FieldValue): boolean => v === null || ["string", "number", "boolean"].includes(typeof v);
 const isFlatArray = (v: FieldValue): boolean => isList(v) && v.every(isScalar);

@@ -17,7 +17,7 @@ import type { SourceFile, CommentRange, Node } from "ts-morph";
 import { SK, isFunctionNode, isClassNode, kindFact, rangeLines, fileDescendants } from "./tree";
 import { spelled } from "./kind";
 import { nameOf } from "./functions";
-import type { Candidate, KindFact } from "@md-code/follow-architecture/entities/facts.js";
+import type { Candidate, KindFact } from "@md-code/follow-architecture/entities/facts";
 
 // The three forms the language distinguishes. The doc form is not a separate
 // trivia kind to the compiler — it is a block comment whose text opens with

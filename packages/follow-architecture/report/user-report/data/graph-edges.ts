@@ -4,12 +4,12 @@
 // pointing along the dependency (from the code that is imported/used INTO the
 // code that imports/uses it). Mirrored pairs are drawn once, into the container.
 
-import { accessorLabel, labelOf } from "@md-code/follow-architecture/entities/location.js";
-import { speakOnce } from "@md-code/follow-architecture/utils/speak.js";
+import { accessorLabel, labelOf } from "@md-code/follow-architecture/entities/location";
+import { speakOnce } from "@md-code/follow-architecture/utils/speak";
 import { sameInstance, homesOf } from "./graph-helpers";
-import type { Arch, ActionDef, WhereEntry } from "@md-code/follow-architecture/entities/architecture.js";
-import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries.js";
-import type { AccessEdge, Unplaceable, Mention } from "@md-code/follow-architecture/entities/overview/graph.js";
+import type { Arch, ActionDef, WhereEntry } from "@md-code/follow-architecture/entities/architecture";
+import type { NodeSummary } from "@md-code/follow-architecture/entities/overview/summaries";
+import type { AccessEdge, Unplaceable, Mention } from "@md-code/follow-architecture/entities/overview/graph";
 
 // The scope chains carried on an edge: how the code is reached WITHOUT an
 // import. An import edge carries none (the import IS the way in).

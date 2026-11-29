@@ -3,14 +3,14 @@
 // re-exports them so the browser reads the same answers the Node side does, and
 // keeps only the presentation spellings that are the browser's own.
 
-export { plural } from "@md-code/follow-architecture/utils/plural.js";
-export { fileName } from "@md-code/follow-architecture/utils/file-name.js";
-export { groupBy } from "@md-code/follow-architecture/utils/group.js";
-export { matchesText } from "@md-code/follow-architecture/utils/search.js";
-export { pathTemplate, tailPath, nodeLabel } from "@md-code/follow-architecture/utils/path-label.js";
+export { plural } from "@md-code/follow-architecture/utils/plural";
+export { fileName } from "@md-code/follow-architecture/utils/file-name";
+export { groupBy } from "@md-code/follow-architecture/utils/group";
+export { matchesText } from "@md-code/follow-architecture/utils/search";
+export { pathTemplate, tailPath, nodeLabel } from "@md-code/follow-architecture/utils/path-label";
 
-import { tailPath } from "@md-code/follow-architecture/utils/path-label.js";
-import type { ScopeAccessor } from "@md-code/follow-architecture/entities/architecture.js";
+import { tailPath } from "@md-code/follow-architecture/utils/path-label";
+import type { ScopeAccessor } from "@md-code/follow-architecture/entities/architecture";
 
 // A path shortened to fit a box: keep the tail, prepend as many leading
 // segments as still fit, and mark the cut with an ellipsis.
@@ -39,7 +39,7 @@ export const globLabel = (glob: string | null | undefined, keep = 2): string =>
 // and the call/member shape come straight from the architecture.
 export const accessorSignature = (a: (ScopeAccessor & { kind?: string }) | null | undefined): string => {
 	const segments = a?.segments ?? [];
-	if (!segments.length) return "";
+	if (!segments.length) return a?.type ? `(value: ${a.type.slice(a.type.lastIndexOf(".") + 1)})` : "";
 	const chain = segments.join(".");
 	return a?.kind === "identifier" ? chain : `${chain}(…)`;
 };

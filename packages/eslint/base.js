@@ -6,6 +6,14 @@ const _import = require("eslint-plugin-import");
 const pluginSecurity = require("eslint-plugin-security");
 const path = require("node:path");
 
+// The architecture contract's scope, from the one place that states it: the CLI,
+// the ESLint rule and this config must ignore the same files, or a lint run pays
+// for files a scan run skips. Paths are relative to the repo root, which is two
+// levels above this file — also correct when this file is installed as
+// `node_modules/@md/eslint/base.js`, where those two levels are the consumer's
+// project root.
+const { IGNORE_PATHS: SCAN_SCOPE_PATHS } = require("@md-code/follow-architecture/ignore.js");
+
 // In CommonJS, __dirname is already available, so no need to import fileURLToPath or define __filename
 const compat = new FlatCompat({
 	baseDirectory: __dirname,
@@ -15,6 +23,10 @@ const compat = new FlatCompat({
 
 module.exports = [
 	{
+		// The patterns below are repo-root-relative, so the global ignore resolves
+		// them from the root, not from the package whose config required this file
+		// (`eslint .` runs with the package as cwd).
+		basePath: path.resolve(__dirname, "..", ".."),
 		// Ignored files and directories
 		ignores: [
 			"**/hubspot/**/*.js",
@@ -26,6 +38,9 @@ module.exports = [
 			"**/dist",
 			"**/yanm-lock.yaml",
 			"**/*.js",
+			// Everything outside the architecture contract: the apps, the platform
+			// packages only they consume, the tooling scripts and every JS file.
+			...SCAN_SCOPE_PATHS,
 		],
 	},
 	// Extend recommended configurations

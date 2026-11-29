@@ -6,7 +6,7 @@
 // the report draws. DERIVED from the emitter's own reading would be circular;
 // this is the contract the producers write and `emit.ts` reads.
 
-import type { FieldValue } from "@md-code/follow-architecture/utils/field.js";
+import type { FieldValue } from "@md-code/follow-architecture/utils/field";
 
 type Violation = {
 	line: number;

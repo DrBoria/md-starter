@@ -6,8 +6,8 @@
 // once no matter how many entities/examples point at it.
 
 import * as fs from "node:fs";
-import { readOrFallback } from "@md-code/follow-architecture/utils/try-read.js";
-import type { Snippet } from "@md-code/follow-architecture/entities/overview/summaries.js";
+import { readOrFallback } from "@md-code/follow-architecture/utils/try-read";
+import type { Snippet } from "@md-code/follow-architecture/entities/overview/summaries";
 
 const textCache = new Map<string, string>();
 

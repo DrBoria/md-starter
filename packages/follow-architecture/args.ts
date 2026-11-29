@@ -25,11 +25,24 @@ type Args = {
 	// `--usage <checker|index>`: who answers `references` — the type checker
 	// (default, exact) or the occurrence index (cheap, approximate).
 	usage: string | undefined;
+	// `--barrel-depth <n>`: how many barrels a name may pass through while the run
+	// looks for the file that declares it. Absent = the engine's default (8).
+	barrelDepth: string | undefined;
 	help: boolean;
 };
 
 // The keys a `--flag VALUE` option writes into.
-type ValueKey = "config" | "ignore" | "ignoreDir" | "ext" | "files" | "out" | "cwd" | "index" | "usage";
+type ValueKey =
+	| "config"
+	| "ignore"
+	| "ignoreDir"
+	| "ext"
+	| "files"
+	| "out"
+	| "cwd"
+	| "index"
+	| "usage"
+	| "barrelDepth";
 
 // Every option that takes a following value, mapped to the field it fills.
 const VALUE_FLAGS: Record<string, ValueKey> = {
@@ -42,6 +55,7 @@ const VALUE_FLAGS: Record<string, ValueKey> = {
 	"--cwd": "cwd",
 	"--index": "index",
 	"--usage": "usage",
+	"--barrel-depth": "barrelDepth",
 };
 
 // Apply one `--flag VALUE` option, consuming the value at `i + 1`. A list option
@@ -90,6 +104,7 @@ const parseArgs = (argv: string[]): Args => {
 		cwd: null,
 		index: undefined,
 		usage: undefined,
+		barrelDepth: undefined,
 		help: false,
 	};
 	for (let i = 0; i < argv.length; i += 1) {

@@ -9,8 +9,8 @@
 // single-file component and attaches the empty namespace, so rules written
 // against `framework.*` behave predictably until the markup reading lands.
 
-import type { Candidate } from "@md-code/follow-architecture/entities/facts.js";
-import type { FacetContext } from "@md-code/follow-architecture/frameworks/facet.js";
+import type { Candidate } from "@md-code/follow-architecture/entities/facts";
+import type { FacetContext } from "@md-code/follow-architecture/frameworks/facet";
 
 const id = "vue";
 

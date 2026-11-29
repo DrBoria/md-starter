@@ -35,7 +35,8 @@
 		"./config": "./dist/config.js",
 		"./main": "./dist/main.js",
 		"./package.json": "./package.json",
-		"./*": "./dist/*"
+		"./*": "./dist/*.js",
+		"./*.js": "./dist/*.js"
 	},
 	"dependencies": {
 		"@md-code/utils": "workspace:*",

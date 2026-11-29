@@ -10,7 +10,7 @@
 import React from "react";
 
 import { Badge } from "@md-code/components/report-ui";
-import { categoryColor } from "@md-code/follow-architecture/report/user-report/src/theme.js";
+import { categoryColor } from "@md-code/follow-architecture/report/user-report/src/theme";
 
 export * from "@md-code/components/report-ui";
 

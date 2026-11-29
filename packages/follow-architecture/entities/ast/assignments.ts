@@ -29,9 +29,9 @@ import { type Node, type SourceFile } from "ts-morph";
 import { isFunctionNode, isClassNode } from "./tree";
 import { plainAssignments, collectMutations } from "./assignments-raw";
 import { taggedWrites } from "./assignments-tagged";
-import { RELATION } from "@md-code/follow-architecture/entities/kinds.js";
+import { RELATION } from "@md-code/follow-architecture/entities/kinds";
 import type { ImportMap } from "./assignments-nodes";
-import type { AssignmentFact } from "@md-code/follow-architecture/entities/facts.js";
+import type { AssignmentFact } from "@md-code/follow-architecture/entities/facts";
 
 // Is a resolved file the one this code lives in? The checker answers with a path
 // relative to the repo root when it knows it, and with the absolute one it read

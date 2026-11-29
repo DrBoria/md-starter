@@ -19,6 +19,9 @@ type RuleOptions = Partial<RawArch> & {
 	include?: string[];
 	exts?: string[];
 	similarity?: number;
+	// How many barrels a name may pass through before the walk that finds its
+	// declaring file stops and leaves the name on the module. Absent = 8.
+	barrelDepth?: number;
 	ignoreDirs?: string[];
 	ignores?: string[];
 	exportPath?: string | false;
@@ -50,6 +53,12 @@ const RULE_SCHEMA = [
 					include: { type: "array" },
 					exts: { type: "array" },
 					similarity: { type: "number" },
+					barrelDepth: {
+						type: "integer",
+						minimum: 1,
+						description:
+							"How many barrels a name may pass through while the rule looks for the file that declares it. Default 8; a deeper chain stops at the module, as before this walk existed.",
+					},
 					ignoreDirs: { type: "array" },
 					ignores: { type: "array" },
 					exportPath: {

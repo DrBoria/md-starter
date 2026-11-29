@@ -5,14 +5,14 @@
 
 import React, { useDeferredValue, useMemo, useState } from "react";
 import styled from "styled-components";
-import { Panel, Subtle } from "@md-code/follow-architecture/report/user-report/src/components/ui.js";
-import { kindColors } from "@md-code/follow-architecture/report/user-report/src/theme.js";
-import { FindingDetail } from "@md-code/follow-architecture/report/user-report/src/components/findings/FindingDetail.js";
-import { FindingList } from "@md-code/follow-architecture/report/user-report/src/components/findings/FindingList.js";
-import { navigate } from "@md-code/follow-architecture/report/user-report/src/utils/router.js";
+import { Panel, Subtle } from "@md-code/follow-architecture/report/user-report/src/components/ui";
+import { kindColors } from "@md-code/follow-architecture/report/user-report/src/theme";
+import { FindingDetail } from "@md-code/follow-architecture/report/user-report/src/components/findings/FindingDetail";
+import { FindingList } from "@md-code/follow-architecture/report/user-report/src/components/findings/FindingList";
+import { navigate } from "@md-code/follow-architecture/report/user-report/src/utils/router";
 import { haystacksOf, filteredOf, rowsOf } from "./findings-reads";
 import type { ScreenProps } from "./contract";
-import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding.js";
+import type { EnrichedFinding } from "@md-code/follow-architecture/entities/overview/finding";
 
 // Two columns: the list and the selected finding. One column on a narrow screen.
 const Layout = styled.div`

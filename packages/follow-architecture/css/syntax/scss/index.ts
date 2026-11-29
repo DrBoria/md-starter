@@ -15,8 +15,8 @@ import {
 	documentFacts,
 	type DocumentFacts,
 	type DocumentOptions,
-} from "@md-code/follow-architecture/css/syntax/styled/document.js";
-import type { Located } from "@md-code/follow-architecture/entities/facts.js";
+} from "@md-code/follow-architecture/css/syntax/styled/document";
+import type { Located } from "@md-code/follow-architecture/entities/facts";
 
 const id = "scss";
 const exts = [".scss", ".sass"];

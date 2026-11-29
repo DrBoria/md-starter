@@ -16,8 +16,8 @@ import { isDirective, functionValue } from "./block";
 import { conditionalValue } from "./conditional";
 import { binaryValue } from "./arithmetic";
 import { mapValues, joinValue } from "./map";
-import { pathValue } from "@md-code/follow-architecture/css/value/object/index.js";
-import { literalTextOf, unwrap } from "@md-code/follow-architecture/css/value/object/node.js";
+import { pathValue } from "@md-code/follow-architecture/css/value/object/index";
+import { literalTextOf, unwrap } from "@md-code/follow-architecture/css/value/object/node";
 import {
 	NO_BINDINGS,
 	oneValue,
@@ -26,9 +26,9 @@ import {
 	type Bindings,
 	type ObjectReading,
 	type ValueResult,
-} from "@md-code/follow-architecture/css/value/pieces.js";
-import type { Scope } from "@md-code/follow-architecture/css/value/scope.js";
-import { firstLine } from "@md-code/follow-architecture/utils/text.js";
+} from "@md-code/follow-architecture/css/value/pieces";
+import type { Scope } from "@md-code/follow-architecture/css/value/scope";
+import { firstLine } from "@md-code/follow-architecture/utils/text";
 
 // Fold a template literal that is itself an expression (`` `${n}px` ``): every
 // quoted expression is resolved, then the values are concatenated. A span that

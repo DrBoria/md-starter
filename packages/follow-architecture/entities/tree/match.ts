@@ -4,8 +4,8 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { nodePathRe } from "@md-code/follow-architecture/nodes/children.js";
-import type { Arch, ArchChild, ArchNode } from "@md-code/follow-architecture/entities/architecture.js";
+import { nodePathRe } from "@md-code/follow-architecture/nodes/children";
+import type { Arch, ArchChild, ArchNode } from "@md-code/follow-architecture/entities/architecture";
 
 // One variant's captures: the placeholder name → the segment it matched.
 type Caps = Record<string, string | undefined>;

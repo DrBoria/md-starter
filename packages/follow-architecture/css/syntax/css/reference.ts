@@ -5,8 +5,8 @@
 // reference and takes the earliest. A reference may carry a fallback
 // (`var(--x, 4px)`), which is used only when the name is undeclared.
 
-import { closingParen, topLevelComma } from "@md-code/follow-architecture/utils/text.js";
-import type { VariableToken } from "@md-code/follow-architecture/css/syntax/language.js";
+import { closingParen, topLevelComma } from "@md-code/follow-architecture/utils/text";
+import type { VariableToken } from "@md-code/follow-architecture/css/syntax/language";
 
 const CSS_VARIABLE_RE = /\bvar\(\s*(--[\w-]+)/;
 

@@ -8,7 +8,7 @@ import { Node } from "ts-morph";
 import { SK, startLine } from "./tree";
 import { lastMemberName } from "./properties";
 import type { LooseNode } from "./loose";
-import type { DecoratorFact } from "@md-code/follow-architecture/entities/facts.js";
+import type { DecoratorFact } from "@md-code/follow-architecture/entities/facts";
 
 // A variable's words live on the STATEMENT that declares it: `export const x`
 // and `declare const x` are written on `VariableStatement`, and the declaration
