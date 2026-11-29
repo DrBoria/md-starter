@@ -709,17 +709,25 @@ entities:
   # A HANDLER: the component's internal logic — the function a click or a
   # keystroke runs. Recognised by FACTS, not by folder: a function-shaped piece
   # that calls a React hook (any `use*` call — React's own naming convention, not
-  # this project's) OR is named like an event handler (`on…` / `handle…`). A
-  # component is classified FIRST in YAML order, and `framework.component: not
-  # true` states the point explicitly, so a component that itself calls `useState`
-  # stays a component. A handler has no home of its own — it lives beside the
-  # component it belongs to, like a helper.
+  # this project's) OR is named like an event handler (`on…` / `handle…`) OR is a
+  # function VALUE — written where it is used, not declared under a name: a JSX
+  # attribute, an argument of a call, an object literal's property, the closure a
+  # function returns. A component is classified FIRST in YAML order, and
+  # `framework.component: not true` states the point explicitly, so a component
+  # that itself calls `useState` stays a component. This entity is asked before
+  # `pureFunction`: a function value has no name of its own, so the only fact that
+  # can describe it is its position. A handler has no home of its own — it lives
+  # beside the component it belongs to, like a pure function.
   - slug: handler
     name: handler
     infer:
       - kind: { own: { is: { in: [FunctionDeclaration, ArrowFunction, FunctionExpression, MethodDeclaration] } } }
       - framework: { component: { not: { equals: true } } }
       - or:
+          # A function VALUE has no name of its own: it is written where it is
+          # used. That position — not a naming convention — is the fact.
+          - kind:
+              parent: { is: { in: [JsxAttribute, JsxExpression, CallExpression, PropertyAssignment, ReturnStatement] } }
           # The event the framework wires (`onClick={closeFullScreen}`) is the
           # fact, whatever the function is called.
           - framework: { handler: { equals: true } }
@@ -812,20 +820,29 @@ entities:
         where: [{ node: root }]
     report:
       description: "A style block is the style half of a component: it lives in the component's own folder and reads the theme it was handed."
-  # ── a helper, a procedure and a data record ──────────────────────────────────
-  # A HELPER is a function that RETURNS a value and writes nothing — asked before
-  # the procedure, or every helper would be swallowed by "a function that acts".
+  # ── a pure function and a data record ──────────────────────────────────────
+  # A PURE FUNCTION is a DECLARED, NAMED function and nothing else: a
+  # `function f() {}` (FunctionDeclaration), a method, or an arrow / function
+  # expression BOUND TO A NAME by `const f = …` (VariableDeclaration). The FORM is
+  # the whole definition — whether it writes or returns a value is what the code
+  # DOES, not what kind of code it is. A function VALUE (a JSX attribute, a call
+  # argument, an object property, a returned closure) is a HANDLER and is matched
+  # before this entity, in YAML order.
   # A theme may still be assembled from token GROUPS (the shared sources, the
   # rhythm origin) — those have no entity of their own: they are data whose VALUES
   # the css-fact rules judge, not a kind of code to permit.
   - slug: pureFunction
-    name: helper
+    name: pure function
     infer:
-      - kind: { own: { is: { in: [FunctionDeclaration, ArrowFunction, MethodDeclaration] } } }
-      - kind: { parent: { is: { notIn: [PropertyAssignment] } } }
+      - kind: { own: { is: { in: [FunctionDeclaration, MethodDeclaration, ArrowFunction, FunctionExpression] } } }
+      # An arrow or a function expression is a declaration only when a name is
+      # bound to it: `const f = () => …`. Anywhere else it is a value (handler).
+      - or:
+          - kind: { own: { is: { in: [FunctionDeclaration, MethodDeclaration] } } }
+          - and:
+              - kind: { own: { is: { in: [ArrowFunction, FunctionExpression] } } }
+              - kind: { parent: { is: { equals: VariableDeclaration } } }
       - framework: { component: { not: { equals: true } } }
-      - assignments: { none: { relation: { isSet: true } } }
-      - returns: { any: { exprKind: { isSet: true } } }
     actions:
       # A form is not a boundary: any code may import, export, declare, call, mutate,
       # assign, read or type-import it. The boundaries are between KINDS — the UI
@@ -846,38 +863,15 @@ entities:
         where: [{ node: root }]
       typeImport:
         where: [{ node: root }]
-  # A PROCEDURE acts and returns nothing (it writes, reports, exits); a DATA RECORD
-  # is an object or array literal a module keeps (a thresholds map, a column list).
-  # Neither is a boundary: like every form, any code may use it.
-  - slug: procedure
-    name: procedure
-    infer:
-      - kind: { own: { is: { in: [FunctionDeclaration, ArrowFunction, MethodDeclaration] } } }
-      - kind: { parent: { is: { notIn: [PropertyAssignment] } } }
-      - framework: { component: { not: { equals: true } } }
-    actions:
-      import:
-        where: [{ node: root }]
-      export:
-        where: [{ node: root }]
-      call:
-        where: [{ node: root }]
-      read:
-        where: [{ node: root }]
-      typeImport:
-        where: [{ node: root }]
-      mutate:
-        where: [{ node: root }]
-      assign:
-        where: [{ node: root }]
-      declare:
-        where: [{ node: root }]
-    report:
-      description: "A procedure acts and returns nothing; it is a form, not a layer."
+  # A DATA RECORD is an object or array literal a module keeps (a thresholds map,
+  # a column list), bound to a name or published as `export default {…}` — an
+  # export assignment has no binding of its own, so the export IS its declaration
+  # and the exported expression is its initializer (`ast/variables.ts`).
+  # It is not a boundary: like every form, any code may use it.
   - slug: data
     name: data record
     infer:
-      - kind: { own: { is: { equals: VariableDeclaration } } }
+      - kind: { own: { is: { in: [VariableDeclaration, ExportAssignment] } } }
       - kind: { initializer: { is: { in: [ObjectLiteralExpression, ArrayLiteralExpression] } } }
     actions:
       import:
@@ -901,7 +895,16 @@ entities:
   - slug: sharedTypes
     name: shared type
     infer:
-      - kind: { own: { is: { in: [InterfaceDeclaration, TypeAliasDeclaration] } } }
+      - or:
+          - kind: { own: { is: { in: [InterfaceDeclaration, TypeAliasDeclaration] } } }
+          # An AMBIENT declaration holds no value: `export const name: string;` in a
+          # `.d.ts` names a type of the module's surface, not a constant. Without
+          # an initializer there is nothing to compute, so the declaration is a
+          # type, and the type is shared with whoever imports it.
+          - and:
+              - kind: { own: { is: { equals: VariableDeclaration } } }
+              - kind: { initializer: { isNull: true } }
+              - location: { path: { endsWith: ".d.ts" } }
     actions:
       # A form is not a boundary: any code may import, export, declare, call, mutate,
       # assign, read or type-import it. The boundaries are between KINDS — the UI
@@ -928,7 +931,10 @@ entities:
   # alias (`const X = StyledX`), a numeric factor (`const F = 5`), a computed value
   # (`const f = encodeURIComponent(…)`) and a `keyframes` tag are all NAMES FOR A
   # VALUE. A function initializer is NOT a constant: that is component / handler /
-  # pureFunction, and it is matched by those entities first.
+  # pureFunction, and it is matched by those entities first. The module's single
+  # published value is the same shape without a binding of its own: `export
+  # default defineConfig({…})` is a computed value whose declaration is the export
+  # assignment (`ast/variables.ts` reads the expression as its initializer).
   #
   # A `styled`/`css` tagged template is deliberately NOT here: it is a style BLOCK,
   # governed by the css-fact rules, not a plain value. Only the `keyframes`
@@ -936,7 +942,7 @@ entities:
   - slug: constant
     name: constant
     infer:
-      - kind: { own: { is: { equals: VariableDeclaration } } }
+      - kind: { own: { is: { in: [VariableDeclaration, ExportAssignment] } } }
       - location: { piece: { isNull: true } }
       - mutable: { equals: false }
       - or:
@@ -951,9 +957,15 @@ entities:
           # NewExpression is a computed value — `const S = new Set([...])` is
           # the same kind of value as `const f = encodeURIComponent(…)`
           # (CallExpression); `new Set`/`new Map` are value constructors.
+          # BinaryExpression/PrefixUnaryExpression are arithmetic on such values —
+          # `const READ_CHUNK = 64 * 1024`, `const MONTHS_PER_DAY = 4800 / 146097`,
+          # `const DEG = -1` — a constant computed once, not behaviour.
+          # ElementAccessExpression is a member read with an index where the name
+          # is not a static property — `const file = process.argv[2]` — read once,
+          # at load, like any other name.
           - kind:
               initializer:
-                is: { in: [StringLiteral, NumericLiteral, TrueKeyword, FalseKeyword, NullKeyword, NoSubstitutionTemplateLiteral, RegularExpressionLiteral, Identifier, CallExpression, PropertyAccessExpression, NewExpression] }
+                is: { in: [StringLiteral, NumericLiteral, TrueKeyword, FalseKeyword, NullKeyword, NoSubstitutionTemplateLiteral, RegularExpressionLiteral, Identifier, CallExpression, PropertyAccessExpression, ElementAccessExpression, NewExpression, BinaryExpression, PrefixUnaryExpression] }
           # a keyframes tag is an animation value; styled/css tags are style blocks
           # and are excluded by naming only the `keyframes` origin.
           - and:
@@ -998,7 +1010,7 @@ nodes:
   - slug: apps
     name: apps
     parent: root
-    entity: [atom, molecule, section, theme, themeProvider, barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [atom, molecule, section, theme, themeProvider, barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*"]
   - slug: packages
     name: packages
@@ -1011,7 +1023,7 @@ nodes:
   - slug: components
     name: "@md-code/components"
     parent: packages
-    entity: [barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
     children:
       - { name: package.json }
       - { name: README.md }
@@ -1025,6 +1037,8 @@ nodes:
       - tests
       - atoms
       - molecules
+      - shared
+      - textures
   - slug: components-atoms
     name: atoms
     parent: components
@@ -1032,11 +1046,12 @@ nodes:
       - "{PascalCase}"
       - { name: index.ts, entity: barrel }
   # One atom, its own style blocks, types, hooks and helpers — and nothing of
-  # another kind: no molecule inside an atom's folder.
+  # another kind: no molecule inside an atom's folder. The folder's `index` may
+  # be the barrel that re-exports the styled part (`atoms/Header/index.tsx`).
   - slug: components-atom
     name: "{PascalCase}"
     parent: components-atoms
-    entity: [atom, styleBlock, sharedTypes, constant, handler, state, testCode]
+    entity: [atom, barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
   - slug: components-molecules
     name: molecules
     parent: components
@@ -1048,14 +1063,14 @@ nodes:
   - slug: components-molecule
     name: "{PascalCase}"
     parent: components-molecules
-    entity: [molecule, styleBlock, sharedTypes, constant, handler, state, testCode]
+    entity: [molecule, barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
   # ── the section package: families (`default`) → categories → one section per
   # folder. A category also holds the model its sections share and its tests.
   # No atom and no molecule here: those live in the component package.
   - slug: sections
     name: "@md-code/sections"
     parent: packages
-    entity: [barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
     children:
       - { name: package.json }
       - { name: README.md }
@@ -1078,18 +1093,18 @@ nodes:
   - slug: sections-category
     name: "{kebab-case}"
     parent: sections-family
-    entity: [barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
   # One section, its own style blocks, types, hooks and helpers. A part that
   # renders other components is a molecule and belongs in the component package.
   - slug: sections-section
     name: "{PascalCase}"
     parent: sections-category
-    entity: [section, styleBlock, sharedTypes, constant, handler, state, testCode]
+    entity: [section, barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
   # ── the native shell: its provider and its components.
   - slug: native
     name: "@md/native"
     parent: packages
-    entity: [barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
     children:
       - { name: package.json }
       - { name: eslint.config.js }
@@ -1111,7 +1126,7 @@ nodes:
   - slug: styles
     name: "@md/styles"
     parent: packages
-    entity: [barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
     children:
       - { name: package.json }
       - { name: README.md }
@@ -1129,6 +1144,17 @@ nodes:
       - helpers
       - TestingErrors
       - themes
+  # The style fragments a package composes: one exported `css` fragment per
+  # file, and the barrel that names them.
+  - slug: styles-helpers
+    name: helpers
+    parent: styles
+    children:
+      - { name: index.ts, entity: barrel }
+      - { name: font.ts, entity: styleBlock }
+      - { name: fullWidth.ts, entity: styleBlock }
+      - { name: offsets.ts, entity: styleBlock }
+      - { name: spaceBetween.ts, entity: styleBlock }
   # The reference themes: exactly the three files. A theme declared next to them
   # is a consumer's theme parked in the theme package.
   - slug: styles-themes
@@ -1138,10 +1164,14 @@ nodes:
       - { name: baseTheme.ts, entity: [theme, constant, pureFunction] }
       - { name: viking.ts, entity: [theme, constant, pureFunction] }
       - { name: liquidGlass.ts, entity: [theme, constant, pureFunction] }
+      - { name: board.ts, entity: [theme, constant, pureFunction] }
+      - { name: editor.ts, entity: [theme, constant, pureFunction] }
+      - { name: colors.ts, entity: barrel }
       - { name: index.ts, entity: barrel }
       - contract
       - types
       - tokens
+      - zones
   # A token table: exactly one file per table.
   - slug: styles-tokens
     name: tokens
@@ -1151,6 +1181,9 @@ nodes:
       - { name: elements.ts, entity: elements }
       - { name: offsets.ts, entity: offsets }
       - { name: screens.ts, entity: screens }
+      - { name: board.ts, entity: [theme, constant, pureFunction] }
+      - { name: report.ts, entity: [theme, constant, pureFunction] }
+      - { name: variables.ts, entity: [data, constant] }
       - base
   - slug: styles-tokens-base
     name: base
@@ -1167,45 +1200,48 @@ nodes:
   - slug: utils
     name: "@md-code/utils"
     parent: packages
-    entity: [barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
     children:
       - "*"
       - { name: index.ts, entity: barrel }
+      # The package's build and test configuration are FILES at the root, and `*`
+      # is a folder wildcard: a file the node never named is not an entry.
+      - { name: "*.config.ts" }
   - slug: api
     name: "@md/api"
     parent: packages
-    entity: [apiRequest, barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [apiRequest, barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*"]
   - slug: cli
     name: cli
     parent: packages
-    entity: [barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*"]
   - slug: infrastructure
     name: infrastructure
     parent: packages
-    entity: [barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*"]
   - slug: eslint
     name: eslint
     parent: packages
-    entity: [barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*"]
   - slug: tsconfig
     name: tsconfig
     parent: packages
-    entity: [barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*"]
   - slug: stylelint
     name: stylelint
     parent: packages
-    entity: [barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*"]
   # ── the four products (the engines behind uu / cu / eu / fa)
   - slug: follow-architecture
     name: "@md-code/follow-architecture"
     parent: packages
-    entity: [barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
     children:
       - report
       - { name: plugin.ts, entity: barrel }
@@ -1214,7 +1250,7 @@ nodes:
   - slug: utils-uniqueness
     name: "@md-code/utils-uniqueness"
     parent: packages
-    entity: [barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
     children:
       - report
       - "*"
@@ -1222,7 +1258,7 @@ nodes:
   - slug: entities-uniqueness
     name: "@md-code/entities-uniqueness"
     parent: packages
-    entity: [barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
     children:
       - report
       - "*"
@@ -1230,7 +1266,7 @@ nodes:
   - slug: component-uniqueness
     name: "@md-code/component-uniqueness"
     parent: packages
-    entity: [barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
     children:
       - report
       - "*"
@@ -1241,25 +1277,48 @@ nodes:
   - slug: fa-report
     name: report
     parent: follow-architecture
-    entity: [section, theme, themeProvider, barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [section, theme, themeProvider, barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*", "*.ts", "*.tsx"]
   - slug: uu-report
     name: report
     parent: utils-uniqueness
-    entity: [section, theme, themeProvider, barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [section, theme, themeProvider, barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*", "*.ts", "*.tsx"]
   - slug: eu-report
     name: report
     parent: entities-uniqueness
-    entity: [section, theme, themeProvider, barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [section, theme, themeProvider, barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*", "*.ts", "*.tsx"]
   - slug: cu-report
     name: report
     parent: component-uniqueness
-    entity: [section, theme, themeProvider, barrel, styleBlock, procedure, data, pureFunction, constant, sharedTypes, handler, state, testCode]
+    entity: [section, theme, themeProvider, barrel, styleBlock, data, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*", "*.ts", "*.tsx"]
 
 rules:
+  # ── THE LAW: a module holds no store ──────────────────────────────────────
+  # A module-scope binding the language lets change (`let`, `var`) is a hidden
+  # store: state that lives as long as the process, is writable from every module
+  # that imports it and is invisible in every signature that reads it. Storage
+  # that must change over time belongs to the owner of that time — a function's
+  # local, or a state container the UI reads — never to the module.
+  #
+  # The facts are `mutable` (the declaration kind) and the SCOPE the binding sits
+  # in: inside a function or a block a `let` is a local, and this law does not
+  # speak about it. `kind.ancestors` is the list of enclosing nodes, so "no
+  # enclosing Block / CaseClause / ModuleBlock" is exactly "the module is the
+  # scope".
+  - id: no-hidden-store
+    infer:
+      - mutable: { equals: true }
+        kind:
+          ancestors: { none: { is: { in: [FunctionDeclaration, MethodDeclaration, ArrowFunction, FunctionExpression, Constructor, GetAccessor, SetAccessor, Block, CaseClause, ModuleBlock, ForStatement, ForOfStatement, ForInStatement, WhileStatement, DoStatement, ClassDeclaration, ClassExpression] } } }
+        report:
+          code: rewrite
+          description: "`{what}` is a module-scope `let`/`var`: a store that outlives every call, is writable from every importer and is invisible in every signature that reads it."
+          fix:
+            message: "Make it a `const` — a value computed once, at load — or move the changing value into the function that owns it (a local) or into a state container the UI reads."
+
   # ── BASE, ON COMPONENTS ────────────────────────────────────────────────────
   # A component's JSDoc is covered by `proper-documentation`; this section holds
   # the structural rules about how a component is written.

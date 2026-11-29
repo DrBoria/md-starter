@@ -40,8 +40,12 @@ const declaredEntitiesOf = (match: ReturnType<typeof deepestMatch>, own: ArchChi
 	const childEntities = entitiesOfChild(arch, own);
 	if (childEntities.length) return childEntities;
 	const isFileNode = (match?.node?.variants ?? []).some((v) => v.isFile);
+	// A node with `entity:` and no `children:` closes KINDS, not file names: it
+	// says what may live in the folder, not which file is which. Its own list is
+	// what applies here — the same reading the tree's `reportUndeclared` uses.
+	const kindsOnly = (match?.node?.children ?? []).length === 0;
 
-	return isFileNode ? (match?.node?.entities ?? []) : [];
+	return isFileNode || kindsOnly ? (match?.node?.entities ?? []) : [];
 };
 
 const declarationOf = (ctx: FileContext, arch: Arch): Declaration => {
@@ -134,8 +138,33 @@ const noEntity = (
 // function (the function answers for it) and an anonymous function handed
 // straight to a call — that is the call's ARGUMENT (`.map(x => …)`), not code
 // with a life of its own. A `const` is a piece only at MODULE scope.
+// The kinds whose body is a scope of its own: a binding inside one is a LOCAL,
+// and the function, loop or class that owns it answers for it. A `for (const x
+// of …)` at the top of a module declares a loop variable, not a piece of the
+// module.
+const LOCAL_SCOPES = new Set([
+	"FunctionDeclaration",
+	"MethodDeclaration",
+	"ArrowFunction",
+	"FunctionExpression",
+	"Constructor",
+	"GetAccessor",
+	"SetAccessor",
+	"Block",
+	"CaseClause",
+	"ModuleBlock",
+	"ForStatement",
+	"ForOfStatement",
+	"ForInStatement",
+	"WhileStatement",
+	"DoStatement",
+	"ClassDeclaration",
+	"ClassExpression",
+]);
+const atModuleScope = (c: Candidate): boolean => !(c.kind?.ancestors ?? []).some((a) => LOCAL_SCOPES.has(a.is ?? ""));
+
 const isPiece = (c: Candidate): boolean => {
-	if ((c.kind?.own?.is ?? null) === "VariableDeclaration") return !c.location?.nested;
+	if ((c.kind?.own?.is ?? null) === "VariableDeclaration") return atModuleScope(c);
 
 	return c.name != null || c.kind?.parent?.is !== "CallExpression";
 };
@@ -170,19 +199,33 @@ const governedByValues = (c: Candidate): boolean => VALUE_INITIALIZERS.has(c.kin
 // seen twice; when one of them got an entity, the piece is described. A piece
 // carrying css TEMPLATES, or whose whole value is DATA, is governed by the
 // css-fact rules, not by an entity.
-const isClassified = (c: Candidate, classifiedLines: ReadonlySet<number>): boolean =>
-	Boolean(c.entity) || classifiedLines.has(c.lines?.[0] ?? 1);
+// The two candidates of one piece do not share a line — the arrow starts on the
+// line after `const X =` — so the NAME is what identifies the piece.
+type Described = { lines: ReadonlySet<number>; names: ReadonlySet<string> };
+const isClassified = (c: Candidate, described: Described): boolean =>
+	Boolean(c.entity) ||
+	described.lines.has(c.lines?.[0] ?? 1) ||
+	(c.name != null && described.names.has(c.name));
 const governedByValuesOrCss = (c: Candidate): boolean => Boolean(c.css?.templates?.length) || governedByValues(c);
+
+// A module-scope binding the language lets change is a HIDDEN STORE: `let`/`var`
+// at the top of a module outlives every call and is writable from every
+// importer. The `no-hidden-store` law owns that — "make it a `const`, or move the
+// changing value into the function that owns it" — so asking which entity it is
+// asks the wrong question. Inside a function or a block the binding is a local,
+// and its owner answers for it.
+const hiddenStore = (c: Candidate): boolean => c.mutable === true && atModuleScope(c);
 const unclassifiedPiece = (
 	c: Candidate,
-	classifiedLines: ReadonlySet<number>,
+	described: Described,
 	touching: ReadonlySet<string>,
 ): boolean =>
-	!isClassified(c, classifiedLines) &&
+	!isClassified(c, described) &&
 	isPiece(c) &&
 	Boolean(c.name) &&
 	touching.has(c.name ?? "") &&
-	!governedByValuesOrCss(c);
+	!governedByValuesOrCss(c) &&
+	!hiddenStore(c);
 
 // One unclassified piece's finding, once per piece.
 const unclassifiedFindings = (
@@ -190,10 +233,13 @@ const unclassifiedFindings = (
 	scene: { ctx: FileContext; decl: Declaration; like: Lookalike[]; edges: Edge[] },
 	out: Finding[],
 ): number => {
-	const classifiedLines = new Set(withEntities.filter((x) => x.entity).map((x) => x.lines?.[0] ?? 1));
+	const described: Described = {
+		lines: new Set(withEntities.filter((x) => x.entity).map((x) => x.lines?.[0] ?? 1)),
+		names: new Set(withEntities.filter((x) => x.entity && x.name).map((x) => x.name ?? "")),
+	};
 	const touching = piecesWithEdges(scene.edges);
 	const seenPieces = new Set<string>();
-	const pieces = withEntities.filter((c) => unclassifiedPiece(c, classifiedLines, touching));
+	const pieces = withEntities.filter((c) => unclassifiedPiece(c, described, touching));
 	for (const c of pieces) {
 		const what = c.name ?? `the anonymous function at line ${c.lines?.[0] ?? 1}`;
 		if (!speakOnce(seenPieces, what)) continue;

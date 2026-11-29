@@ -119,6 +119,18 @@ const reportUndeclared = (
 ): void => {
 	const [match, out, findingFrom, arch, facts, repoFiles] = args;
 	const { node } = match;
+	// A node that names no children closes KINDS, not names: `entity:` says what
+	// may live in the folder, and a folder name the node never declared cannot be
+	// wrong. A FILE is still judged by its CONTENT — code that belongs to none of
+	// the node's kinds is what "this folder does not hold it" means. A folder, and
+	// a file whose content has no entity yet, are left to the entity checks.
+	// A caller with no facts for the file (`checkTree` without a scanned file) is
+	// asking the NODE, not the content: the node's list of names is then the only
+	// rule, and it is applied below.
+	if (!node.children.length && facts) {
+		const held = facts.entities ?? [];
+		if (!match.isFile || !held.length || held.some((e) => node.entities.includes(e))) return;
+	}
 	if (node.variants.some((v) => v.isFile)) return;
 	const hasRequired = node.children.some((c) => c.required);
 	if (

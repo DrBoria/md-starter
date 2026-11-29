@@ -25,7 +25,7 @@
 		"constants.ts",
 		"evidence.ts",
 		"tuning.ts",
-		"logger.ts",
+		"logger/**/*.ts",
 		"utils.ts",
 		"config.ts",
 		"decision-maker.ts",

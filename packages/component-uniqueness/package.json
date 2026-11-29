@@ -38,6 +38,8 @@
 		"./plugin": "./dist/index.js",
 		"./config": "./dist/config.js",
 		"./report": "./dist/report/index.js",
+		"./evidence": "./dist/evidence/index.js",
+		"./logger": "./dist/logger/index.js",
 		"./package.json": "./package.json",
 		"./*": "./dist/*.js",
 		"./*.js": "./dist/*.js"

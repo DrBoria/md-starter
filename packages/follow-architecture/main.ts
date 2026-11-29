@@ -211,6 +211,19 @@ const barrelDepthArg = (raw: string): number => {
 	return depth;
 };
 
+// One `--files` entry: a FILE, or a FOLDER with the scanned files it holds.
+// A folder used to match nothing — the entry was dropped for not being a file and
+// the report came back empty. `scanned` is the universe, so a folder can never
+// pull in a file the scan does not read.
+const filesOfEntry = (repoRoot: string, scanned: readonly string[], entry: string): string[] => {
+	const abs = path.resolve(repoRoot, entry);
+	if (!fs.existsSync(abs)) return [];
+	if (fs.statSync(abs).isFile()) return [abs];
+	const prefix = abs.endsWith(path.sep) ? abs : `${abs}${path.sep}`;
+
+	return scanned.filter((file) => file.startsWith(prefix));
+};
+
 // The files a run checks: `--files` restricts the scan to the given files
 // (agent stop-hooks lint only changed files); otherwise every scanned file.
 const collectedFiles = (
@@ -221,8 +234,7 @@ const collectedFiles = (
 	if (files.length) {
 		return pipe(
 			files,
-			map((rel) => path.resolve(repoRoot, rel)),
-			filter((abs) => fs.existsSync(abs) && fs.statSync(abs).isFile()),
+			flatMap((entry) => filesOfEntry(repoRoot, scanned, entry)),
 			map((abs) => ({ abs, rel: toRel(repoRoot, abs) })),
 		);
 	}

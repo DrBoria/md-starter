@@ -510,7 +510,12 @@ A **node** is a folder (or folder prefix) in the tree. Nodes reference each othe
 
 `required` is what makes a folder an instance of the node. A node whose template matches a folder that lacks a required child is not that folder's node: the folder is reported as "not a `<node>`" (once per folder, not per file) and is otherwise treated as outside the architecture — no entity destinations are invented inside it. This is how a folder that merely *looks* like a feature is caught, with no per-folder rule to write.
 
-A node with no `children` is **open** — anything inside is fine. The deepest matching node wins.
+A node with no `children` is **open on names** — a folder name it never declared cannot be
+wrong — but its `entity:` list still closes KINDS. The list says what code may be declared in
+the folder, so a FILE directly inside must be code of one of those kinds: a molecule found in
+`atoms/` is reported by the `atoms` node, while a file whose content has no entity yet is left
+to the entity checks. "This piece has no entity" and "this piece belongs elsewhere" are two
+different findings, and only the second one is the node's. The deepest matching node wins.
 
 A node carries **structure only**: `slug`, `name`, `parent`, `children`, `closed`, `report`, `entity`. Any other key is an error, not a silent no-op, so a YAML that still uses a retired key fails loudly instead of claiming a rule nobody enforces.
 
@@ -548,6 +553,16 @@ A piece no entity describes is granted nothing: every relation it makes is
 refused, and the finding says so by naming that piece. A piece that reaches
 nothing is not asked — silence there is the absence of a question, not
 permission.
+
+The FORM of a declaration is part of what it is, and it can be the whole difference between two
+entities. A function that is DECLARED and named — `function f() {}`, a method, or an arrow bound
+to a name by a variable declaration (`const f = () => …`) — is one entity (`pureFunction` in
+this repo); the same arrow handed over as a VALUE — a JSX attribute (`onClick={() => …}`), an
+argument (`list.map((x) => …)`), a property of an object literal, a closure RETURNED from a
+function — is another (`handler`). They are not two layers of one thing: the first is code you
+can call by name, the second exists only where it was passed to. `entities:` is a list in
+priority order, so the value-shaped entity is asked FIRST — written the other way round, every
+inline callback would also be a "declared named function" and the distinction would never fire.
 
 #### …and `imports`/`exports` belong to the FILE: the module is a subject too
 
@@ -798,6 +813,27 @@ An **rule** is a per-file rule. Fields:
 - `children` (optional) — nested rules, evaluated with the same file facts.
 
 Old keys fail with the name to use instead: `except` → `ignore`, `forbid`/`rule` → `infer`, `assert` → `infer`, `must` → `infer: [{ not: … }]`. None of them had a meaning of its own: `assert` was `infer` with the offending values named, `must` was the same filter read backwards.
+
+Not every law is a shape of code. One is worth spelling out, because it is the only thing this
+repo states about a file's SCOPE: **at module scope there are only constants.** A `let`/`var`
+bound at module level is a store that outlives every call and hides its writers from the reader;
+bound inside a function or a block it is ordinary local work and no business of the architecture.
+That is a rule and not an entity — no piece becomes "the thing", so there is nothing to
+classify — and it is written over two facts the engine already has:
+
+```yaml
+- id: no-hidden-store
+  infer:
+    - and:
+        - mutable: { equals: true }
+        - kind: { ancestors: { none: { is: { in: [Block, CaseClause, ModuleBlock, …] } } } }
+```
+
+`mutable` is true for a declaration in a `let`/`var` list, and `kind.ancestors` says what the
+declaration sits inside — no ancestor that opens a scope means module scope. A function's own
+`let` has the `Block` (or the declaration) above it and is never asked. The same two facts are
+what the unclassified-piece report uses: code the rule owns is code the entity checks do not
+accuse of having no entity, so one law produces one finding.
 
 ## The filter engine
 

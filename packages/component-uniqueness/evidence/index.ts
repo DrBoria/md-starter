@@ -15,7 +15,7 @@ import { effectiveMass as massOf } from "@md-code/utils/evidence";
 import type { Observation } from "@md-code/utils/evidence";
 import { percent, shareLabel } from "@md-code/utils/format";
 import { atLeast, ratio } from "@md-code/utils/math";
-import { GATE_LIMITS } from "./constants";
+import { GATE_LIMITS } from "../constants";
 
 /** The evidence MASS of a set of observations under this domain's run decay. */
 const effectiveMass = (observations: readonly Observation[]): number => massOf(observations, GATE_LIMITS.RUN_DECAY);

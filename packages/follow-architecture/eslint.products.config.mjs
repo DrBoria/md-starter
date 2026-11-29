@@ -35,26 +35,21 @@ const componentUniqueness = require("@md-code/component-uniqueness");
 // configs no longer carry it, which is why the rule is scanned once, not 7 times.
 const architectureConfig = require("../eslint/architecture.js");
 
-// Linted: workspace source only. The walkers of the three uniqueness rules have
-// their own ignore lists, but ESLint must not even hand them build output or
-// generated reports — a rule reads the file it is given.
+// Linted: workspace source only — and "workspace" is the SCAN scope, not a
+// second opinion about it. `ignore.ts` owns both lists and this config only
+// states them to ESLint: the directory names it never walks (`IGNORE_DIRS`) and
+// the paths outside the contract (`IGNORE_PATHS` — the apps, the platform
+// packages, every JS file). A copy here would be a second scope, and a lint run
+// would pay for files a scan run skips.
 //
-// `tests/` is out of scope: these folders hold fixtures that are deliberately
-// duplicated/misplaced (uu's `tests/duplicates`, eu's pair fixtures, FA's own
-// sample projects) — they are INPUT to the products, not product code. Every
-// product already skips test files by default (uu: `DEFAULT_TEST_EXCLUDES`).
-const IGNORED = [
-	"**/node_modules/**",
-	"**/dist/**",
-	"**/build/**",
-	"**/out/**",
-	"**/coverage/**",
-	"**/.next/**",
-	"**/.keystone/**",
-	"**/.turbo/**",
-	"**/reports/**",
-	"**/tests/**",
-];
+// `tests/` is the one entry that is the products' own: those folders hold
+// fixtures that are deliberately duplicated/misplaced (uu's `tests/duplicates`,
+// eu's pair fixtures, FA's own sample projects) — they are INPUT to the
+// products, not product code. Every product already skips test files by default
+// (uu: `DEFAULT_TEST_EXCLUDES`); this is the same statement to ESLint.
+const { IGNORE_DIRS, IGNORE_PATHS } = require("@md-code/follow-architecture/ignore.js");
+
+const IGNORED = [...IGNORE_DIRS.map((name) => `**/${name}/**`), ...IGNORE_PATHS, "**/tests/**"];
 
 // The scan scope of the old `scan` scripts, kept verbatim: utils live in
 // `packages/utils`, components in the three UI layers, entities anywhere.
