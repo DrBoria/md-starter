@@ -42,14 +42,12 @@ const architectureConfig = require("../eslint/architecture.js");
 // packages, every JS file). A copy here would be a second scope, and a lint run
 // would pay for files a scan run skips.
 //
-// `tests/` is the one entry that is the products' own: those folders hold
-// fixtures that are deliberately duplicated/misplaced (uu's `tests/duplicates`,
-// eu's pair fixtures, FA's own sample projects) — they are INPUT to the
-// products, not product code. Every product already skips test files by default
-// (uu: `DEFAULT_TEST_EXCLUDES`); this is the same statement to ESLint.
+// `tests/` is NOT an exception here: `IGNORE_PATHS` does not list those folders,
+// and the owner's law is that a `require` in a test is a finding like anywhere
+// else — so the products' tests are linted on the same terms as their code.
 const { IGNORE_DIRS, IGNORE_PATHS } = require("@md-code/follow-architecture/ignore.js");
 
-const IGNORED = [...IGNORE_DIRS.map((name) => `**/${name}/**`), ...IGNORE_PATHS, "**/tests/**"];
+const IGNORED = [...IGNORE_DIRS.map((name) => `**/${name}/**`), ...IGNORE_PATHS];
 
 // The scan scope of the old `scan` scripts, kept verbatim: utils live in
 // `packages/utils`, components in the three UI layers, entities anywhere.

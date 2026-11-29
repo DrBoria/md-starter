@@ -22,7 +22,7 @@
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
     "lint": {
-      "dependsOn": ["^build", "^lint"],
+      "dependsOn": ["@md-code/follow-architecture#build", "^build", "^lint"],
       "outputs": [],
       "env": ["LINT_PRODUCTS"],
       "cache": true
