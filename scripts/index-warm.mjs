@@ -47,16 +47,6 @@ const valueOf = (flag) => {
 };
 const VERBOSE = argv.includes("--verbose");
 const ROOT = path.resolve(valueOf("--root") ?? process.cwd());
-// The tool ships no repository scope (0.3.3+): the warm scans what the repository
-// lints — the same `--ignore` list `scripts/fa.mjs` passes — or it walks build
-// output and dies on the heap (`SIGABRT` after ~220 s).
-const repositoryScope = () => {
-	try {
-		return createRequire(import.meta.url)("@md-code/config/eslint/scope.js").REPOSITORY_IGNORE;
-	} catch {
-		return [];
-	}
-};
 const LOCK = path.join(ROOT, LOCK_DIR, `index-warm.${LABEL}.${short(ROOT)}.lock`);
 const LOG = path.join(ROOT, LOCK_DIR, LOG_FILE);
 
@@ -240,7 +230,6 @@ const main = () => {
 					path.join(ROOT, "architecture.yaml"),
 					"--index",
 					index,
-					...repositoryScope().flatMap((glob) => ["--ignore", glob]),
 					"--out",
 					path.join(ROOT, ".turbo/md-code/fa-warm.md"),
 				],
