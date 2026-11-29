@@ -800,7 +800,7 @@ importers:
   packages/component-uniqueness:
     dependencies:
       '@md-code/utils':
-        specifier: ^0.0.3
+        specifier: ^0.0.4
         version: link:../utils
       eslint:
         specifier: '>=8.40.0'
@@ -831,8 +831,8 @@ importers:
         specifier: ^11.0.0
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1)
       '@md-code/components':
-        specifier: ^0.0.2
-        version: 0.0.2(@babel/core@7.29.7)(@babel/runtime@7.29.10)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(css-to-react-native@3.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.1))(react@19.3.1))
+        specifier: ^0.0.3
+        version: link:../components
       '@md-code/config':
         specifier: ^0.0.1
         version: 0.0.1(@md-code/component-uniqueness@packages+component-uniqueness)(@md-code/entities-uniqueness@packages+entities-uniqueness)(@md-code/follow-architecture@packages+follow-architecture)(@md-code/utils-uniqueness@packages+utils-uniqueness)(jiti@2.7.0)(postcss@8.5.32)(typescript@5.6.3)
@@ -886,7 +886,7 @@ importers:
         version: link:../styles
       '@md-code/utils':
         specifier: ^0.0.3
-        version: link:../utils
+        version: 0.0.3
       '@uiw/react-textarea-code-editor':
         specifier: ^3.1.0
         version: 3.1.2(@babel/runtime@7.29.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1043,7 +1043,7 @@ importers:
   packages/entities-uniqueness:
     dependencies:
       '@md-code/utils':
-        specifier: ^0.0.3
+        specifier: ^0.0.4
         version: link:../utils
       '@reduxjs/toolkit':
         specifier: ^2.13.0
@@ -1074,8 +1074,8 @@ importers:
         version: 5.1.0(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)
     devDependencies:
       '@md-code/components':
-        specifier: ^0.0.2
-        version: 0.0.2(@babel/core@7.29.7)(@babel/runtime@7.29.10)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(css-to-react-native@3.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.1))(react@19.3.1))
+        specifier: ^0.0.3
+        version: link:../components
       '@md-code/config':
         specifier: ^0.0.1
         version: 0.0.1(@md-code/component-uniqueness@packages+component-uniqueness)(@md-code/entities-uniqueness@packages+entities-uniqueness)(@md-code/follow-architecture@packages+follow-architecture)(@md-code/utils-uniqueness@packages+utils-uniqueness)(jiti@2.7.0)(postcss@8.5.32)(typescript@5.6.3)
@@ -1116,7 +1116,7 @@ importers:
   packages/follow-architecture:
     dependencies:
       '@md-code/utils':
-        specifier: ^0.0.3
+        specifier: ^0.0.4
         version: link:../utils
       '@typescript-eslint/parser':
         specifier: ^8.71.0
@@ -1165,8 +1165,8 @@ importers:
         specifier: ^0.3.0
         version: link:../component-uniqueness
       '@md-code/components':
-        specifier: ^0.0.2
-        version: 0.0.2(@babel/core@7.29.7)(@babel/runtime@7.29.10)(@types/node@26.6.6)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.6.0(css-to-react-native@3.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@18.3.27)(react@18.3.1))(react@18.3.1))
+        specifier: ^0.0.3
+        version: link:../components
       '@md-code/entities-uniqueness':
         specifier: ^0.3.0
         version: link:../entities-uniqueness
@@ -1284,14 +1284,14 @@ importers:
   packages/sections:
     dependencies:
       '@md-code/components':
-        specifier: ^0.0.2
-        version: 0.0.2(@babel/core@7.29.7)(@babel/runtime@7.29.10)(@types/node@22.13.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(css-to-react-native@3.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.1))(react@19.3.1))
+        specifier: ^0.0.3
+        version: link:../components
       '@md-code/styles':
         specifier: ^0.0.1
         version: link:../styles
       '@md-code/utils':
         specifier: ^0.0.3
-        version: link:../utils
+        version: 0.0.3
     devDependencies:
       '@changesets/cli':
         specifier: ^2.27.0
@@ -1451,7 +1451,7 @@ importers:
   packages/utils-uniqueness:
     dependencies:
       '@md-code/utils':
-        specifier: ^0.0.3
+        specifier: ^0.0.4
         version: link:../utils
       eslint:
         specifier: '>=8.40.0'
@@ -1467,8 +1467,8 @@ importers:
         version: 24.0.0
     devDependencies:
       '@md-code/components':
-        specifier: ^0.0.2
-        version: 0.0.2(@babel/core@7.29.7)(@babel/runtime@7.29.10)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(css-to-react-native@3.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.1))(react@19.3.1))
+        specifier: ^0.0.3
+        version: link:../components
       '@md-code/config':
         specifier: ^0.0.1
         version: 0.0.1(@md-code/component-uniqueness@packages+component-uniqueness)(@md-code/entities-uniqueness@packages+entities-uniqueness)(@md-code/follow-architecture@packages+follow-architecture)(@md-code/utils-uniqueness@packages+utils-uniqueness)(jiti@2.7.0)(postcss@8.5.32)(typescript@5.6.3)
@@ -4148,14 +4148,6 @@ packages:
       '@md-code/sections':
         optional: true
 
-  '@md-code/components@0.0.2':
-    resolution: {integrity: sha512-3nFoINxI3Cqk5YAxkNvQYJGVjplkHNMFyQk8PFqShZhVQYh11ad+C+eRKbqCSWQvA4IYDyQ2QyWzy5VLgvzOnQ==}
-    engines: {node: '>=18'}
-    peerDependencies:
-      react: '>=18 <20'
-      react-dom: '>=18 <20'
-      styled-components: '>=6 <7'
-
   '@md-code/config@0.0.1':
     resolution: {integrity: sha512-CLnih+x6ilpifnEp88+2/2kk55TaxGm0zD6zodBi69n7gBmPcdqCJ5VrMiPDT7b6+rj9UC0IMc7ScArwLEAJ4w==}
     engines: {node: '>=18'}
@@ -4185,13 +4177,6 @@ packages:
       '@md-code/sections':
         optional: true
 
-  '@md-code/styles@0.0.1':
-    resolution: {integrity: sha512-c9Db3JtnfaO7fSWt4beQ/63tvzllhNov610k/t9ZxfUJ/A4P7IZog1M1h8AhYB1o0+qoHkIVIkqqrUvHyu9tbQ==}
-    engines: {node: '>=18'}
-    peerDependencies:
-      react: '>=18 <20'
-      styled-components: '>=6 <7'
-
   '@md-code/utils-uniqueness@0.3.2':
     resolution: {integrity: sha512-2DQ0vXnzxig611/5gnf5tZd0XRJqWT91/wVpUPELfMgU2gQLXnpACdUP2jYCjec1/r6P21byrGCOTwmkw5oHRw==}
     engines: {node: '>=18'}
@@ -4205,6 +4190,10 @@ packages:
 
   '@md-code/utils@0.0.2':
     resolution: {integrity: sha512-bogwC1n6TAdZcr5VGCUjkcLeiMoGjAOn1rKtuJNNwcCrZnyoBH2V4/jXZnRwb4EAeoiXFZYQlSgSCOiY99LN9A==}
+
+  '@md-code/utils@0.0.3':
+    resolution: {integrity: sha512-tbllAEvbhgTHz65VwfajSwsjjVvLZfbcDM56QyQJ6f9ksrPcDN65CPNo8+hfUl9qjzJpELJ2xGEbiyCMT086Ew==}
+    engines: {node: '>=18'}
 
   '@modelcontextprotocol/sdk@1.12.0':
     resolution: {integrity: sha512-m//7RlINx1F3sz3KqwY1WWzVgTcYX52HYk4bJ1hkBXV3zccAEth+jRvG8DBRrdaQuRsPAJOx2MH3zaHNCKL7Zg==}
@@ -18240,78 +18229,6 @@ snapshots:
       - '@noble/hashes'
       - canvas
 
-  '@md-code/components@0.0.2(@babel/core@7.29.7)(@babel/runtime@7.29.10)(@types/node@22.13.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(css-to-react-native@3.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.1))(react@19.3.1))':
-    dependencies:
-      '@md-code/styles': 0.0.1(react@19.3.1)(styled-components@6.6.0(css-to-react-native@3.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.1))(react@19.3.1))
-      '@md-code/utils': 0.0.2
-      '@uiw/react-textarea-code-editor': 3.1.2(@babel/runtime@7.29.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      lucide-react: 0.482.0(react@19.3.1)
-      next: 14.2.15(@babel/core@7.29.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      next-image-export-optimizer: 1.21.2(@types/node@22.13.10)(next@14.2.15(@babel/core@7.29.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      prism-themes: 1.9.0
-      prismjs: 1.30.0
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-      react-icons: 5.7.0(react@19.3.1)
-      recharts: 2.15.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      styled-components: 6.6.0(css-to-react-native@3.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
-    transitivePeerDependencies:
-      - '@babel/core'
-      - '@babel/runtime'
-      - '@opentelemetry/api'
-      - '@playwright/test'
-      - '@types/node'
-      - babel-plugin-macros
-      - sass
-
-  '@md-code/components@0.0.2(@babel/core@7.29.7)(@babel/runtime@7.29.10)(@types/node@26.6.6)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-components@6.6.0(css-to-react-native@3.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@18.3.27)(react@18.3.1))(react@18.3.1))':
-    dependencies:
-      '@md-code/styles': 0.0.1(react@18.3.1)(styled-components@6.6.0(css-to-react-native@3.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@18.3.27)(react@18.3.1))(react@18.3.1))
-      '@md-code/utils': 0.0.2
-      '@uiw/react-textarea-code-editor': 3.1.2(@babel/runtime@7.29.10)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      lucide-react: 0.482.0(react@18.3.1)
-      next: 14.2.15(@babel/core@7.29.7)(babel-plugin-macros@3.1.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      next-image-export-optimizer: 1.21.2(@types/node@26.6.6)(next@14.2.15(@babel/core@7.29.7)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1)
-      prism-themes: 1.9.0
-      prismjs: 1.30.0
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-      react-icons: 5.7.0(react@18.3.1)
-      recharts: 2.15.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      styled-components: 6.6.0(css-to-react-native@3.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@18.3.27)(react@18.3.1))(react@18.3.1)
-    transitivePeerDependencies:
-      - '@babel/core'
-      - '@babel/runtime'
-      - '@opentelemetry/api'
-      - '@playwright/test'
-      - '@types/node'
-      - babel-plugin-macros
-      - sass
-
-  '@md-code/components@0.0.2(@babel/core@7.29.7)(@babel/runtime@7.29.10)(@types/node@26.6.6)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(css-to-react-native@3.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.1))(react@19.3.1))':
-    dependencies:
-      '@md-code/styles': 0.0.1(react@19.3.1)(styled-components@6.6.0(css-to-react-native@3.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.1))(react@19.3.1))
-      '@md-code/utils': 0.0.2
-      '@uiw/react-textarea-code-editor': 3.1.2(@babel/runtime@7.29.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      lucide-react: 0.482.0(react@19.3.1)
-      next: 14.2.15(@babel/core@7.29.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      next-image-export-optimizer: 1.21.2(@types/node@26.6.6)(next@14.2.15(@babel/core@7.29.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
-      prism-themes: 1.9.0
-      prismjs: 1.30.0
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
-      react-icons: 5.7.0(react@19.3.1)
-      recharts: 2.15.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      styled-components: 6.6.0(css-to-react-native@3.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
-    transitivePeerDependencies:
-      - '@babel/core'
-      - '@babel/runtime'
-      - '@opentelemetry/api'
-      - '@playwright/test'
-      - '@types/node'
-      - babel-plugin-macros
-      - sass
-
   '@md-code/config@0.0.1(@md-code/component-uniqueness@packages+component-uniqueness)(@md-code/entities-uniqueness@packages+entities-uniqueness)(@md-code/follow-architecture@packages+follow-architecture)(@md-code/utils-uniqueness@packages+utils-uniqueness)(jiti@2.7.0)(postcss@8.5.32)(typescript@5.6.3)':
     dependencies:
       '@eslint/eslintrc': 3.3.7
@@ -18360,18 +18277,6 @@ snapshots:
       - react-redux
       - use-sync-external-store
 
-  '@md-code/styles@0.0.1(react@18.3.1)(styled-components@6.6.0(css-to-react-native@3.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@18.3.27)(react@18.3.1))(react@18.3.1))':
-    dependencies:
-      react: 18.3.1
-      styled-components: 6.6.0(css-to-react-native@3.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@18.3.27)(react@18.3.1))(react@18.3.1)
-      styled-reset: 4.5.2(styled-components@6.6.0(css-to-react-native@3.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@18.3.27)(react@18.3.1))(react@18.3.1))
-
-  '@md-code/styles@0.0.1(react@19.3.1)(styled-components@6.6.0(css-to-react-native@3.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.1))(react@19.3.1))':
-    dependencies:
-      react: 19.3.1
-      styled-components: 6.6.0(css-to-react-native@3.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
-      styled-reset: 4.5.2(styled-components@6.6.0(css-to-react-native@3.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.1))(react@19.3.1))
-
   '@md-code/utils-uniqueness@0.3.2(eslint@9.39.5(jiti@2.7.0))':
     dependencies:
       '@md-code/utils': 0.0.2
@@ -18381,6 +18286,8 @@ snapshots:
       ts-morph: 24.0.0
 
   '@md-code/utils@0.0.2': {}
+
+  '@md-code/utils@0.0.3': {}
 
   '@modelcontextprotocol/sdk@1.12.0':
     dependencies:
@@ -19269,9 +19176,7 @@ snapshots:
     transitivePeerDependencies:
       - '@babel/core'
       - '@babel/preset-env'
-      - bufferutil
       - supports-color
-      - utf-8-validate
 
   '@react-native/normalize-colors@0.74.89': {}
 
@@ -20621,14 +20526,6 @@ snapshots:
 
   '@typescript/typescript-win32-x64@7.1.0-dev.20261129.1':
     optional: true
-
-  '@uiw/react-textarea-code-editor@3.1.2(@babel/runtime@7.29.10)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
-    dependencies:
-      '@babel/runtime': 7.29.10
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-      rehype: 13.0.2
-      rehype-prism-plus: 2.0.0
 
   '@uiw/react-textarea-code-editor@3.1.2(@babel/runtime@7.29.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -23164,7 +23061,7 @@ snapshots:
       '@typescript-eslint/parser': 7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3)
       eslint: 9.39.5(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
-      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0)(eslint@9.39.5(jiti@2.7.0))
+      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-import: 2.32.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-jsx-a11y: 6.10.2(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-react: 7.37.5(eslint@9.39.5(jiti@2.7.0))
@@ -23188,7 +23085,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0)(eslint@9.39.5(jiti@2.7.0)):
+  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)):
     dependencies:
       '@nolyfill/is-core-module': 1.0.39
       debug: 4.4.3
@@ -23203,14 +23100,14 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-module-utils@2.14.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0)):
+  eslint-module-utils@2.14.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)):
     dependencies:
       debug: 3.2.7
     optionalDependencies:
       '@typescript-eslint/parser': 7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3)
       eslint: 9.39.5(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
-      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0)(eslint@9.39.5(jiti@2.7.0))
+      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))
     transitivePeerDependencies:
       - supports-color
 
@@ -23242,7 +23139,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 9.39.5(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
-      eslint-module-utils: 2.14.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0))
+      eslint-module-utils: 2.14.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))
       hasown: 2.0.4
       is-core-module: 2.17.0
       is-glob: 4.0.3
@@ -26096,10 +25993,6 @@ snapshots:
 
   lru-cache@7.18.3: {}
 
-  lucide-react@0.482.0(react@18.3.1):
-    dependencies:
-      react: 18.3.1
-
   lucide-react@0.482.0(react@19.3.1):
     dependencies:
       react: 19.3.1
@@ -26846,24 +26739,6 @@ snapshots:
       next: 14.2.15(@babel/core@7.29.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react: 19.3.1
       sharp: 0.35.5(@types/node@22.13.10)
-      typescript: 5.6.3
-    transitivePeerDependencies:
-      - '@types/node'
-
-  next-image-export-optimizer@1.21.2(@types/node@26.6.6)(next@14.2.15(@babel/core@7.29.7)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(react@18.3.1):
-    dependencies:
-      next: 14.2.15(@babel/core@7.29.7)(babel-plugin-macros@3.1.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      react: 18.3.1
-      sharp: 0.35.5(@types/node@26.6.6)
-      typescript: 5.6.3
-    transitivePeerDependencies:
-      - '@types/node'
-
-  next-image-export-optimizer@1.21.2(@types/node@26.6.6)(next@14.2.15(@babel/core@7.29.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1):
-    dependencies:
-      next: 14.2.15(@babel/core@7.29.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      react: 19.3.1
-      sharp: 0.35.5(@types/node@26.6.6)
       typescript: 5.6.3
     transitivePeerDependencies:
       - '@types/node'
@@ -27967,10 +27842,6 @@ snapshots:
       camelcase: 5.3.1
       react: 19.3.1
 
-  react-icons@5.7.0(react@18.3.1):
-    dependencies:
-      react: 18.3.1
-
   react-icons@5.7.0(react@19.3.1):
     dependencies:
       react: 19.3.1
@@ -28487,14 +28358,6 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  react-smooth@4.0.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
-    dependencies:
-      fast-equals: 5.4.5
-      prop-types: 15.8.1
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-      react-transition-group: 4.4.5(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-
   react-smooth@4.0.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       fast-equals: 5.4.5
@@ -28847,19 +28710,6 @@ snapshots:
   recharts-scale@0.4.5:
     dependencies:
       decimal.js-light: 2.5.1
-
-  recharts@2.15.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
-    dependencies:
-      clsx: 2.1.1
-      eventemitter3: 4.0.7
-      lodash: 4.18.1
-      react: 18.3.1
-      react-dom: 18.3.1(react@18.3.1)
-      react-is: 18.3.1
-      react-smooth: 4.0.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      recharts-scale: 0.4.5
-      tiny-invariant: 1.3.3
-      victory-vendor: 36.9.2
 
   recharts@2.15.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
@@ -29480,39 +29330,6 @@ snapshots:
       '@img/sharp-win32-x64': 0.35.5
       '@types/node': 22.13.10
 
-  sharp@0.35.5(@types/node@26.6.6):
-    dependencies:
-      '@img/colour': 1.1.0
-      detect-libc: 2.1.2
-      semver: 7.8.5
-    optionalDependencies:
-      '@img/sharp-darwin-arm64': 0.35.5
-      '@img/sharp-darwin-x64': 0.35.5
-      '@img/sharp-freebsd-wasm32': 0.35.5
-      '@img/sharp-libvips-darwin-arm64': 1.3.4
-      '@img/sharp-libvips-darwin-x64': 1.3.4
-      '@img/sharp-libvips-linux-arm': 1.3.4
-      '@img/sharp-libvips-linux-arm64': 1.3.4
-      '@img/sharp-libvips-linux-ppc64': 1.3.4
-      '@img/sharp-libvips-linux-riscv64': 1.3.4
-      '@img/sharp-libvips-linux-s390x': 1.3.4
-      '@img/sharp-libvips-linux-x64': 1.3.4
-      '@img/sharp-libvips-linuxmusl-arm64': 1.3.4
-      '@img/sharp-libvips-linuxmusl-x64': 1.3.4
-      '@img/sharp-linux-arm': 0.35.5
-      '@img/sharp-linux-arm64': 0.35.5
-      '@img/sharp-linux-ppc64': 0.35.5
-      '@img/sharp-linux-riscv64': 0.35.5
-      '@img/sharp-linux-s390x': 0.35.5
-      '@img/sharp-linux-x64': 0.35.5
-      '@img/sharp-linuxmusl-arm64': 0.35.5
-      '@img/sharp-linuxmusl-x64': 0.35.5
-      '@img/sharp-webcontainers-wasm32': 0.35.5
-      '@img/sharp-win32-arm64': 0.35.5
-      '@img/sharp-win32-ia32': 0.35.5
-      '@img/sharp-win32-x64': 0.35.5
-      '@types/node': 26.6.6
-
   shebang-command@2.0.0:
     dependencies:
       shebang-regex: 3.0.0
@@ -30074,10 +29891,6 @@ snapshots:
       react: 19.3.1
     optionalDependencies:
       '@babel/core': 7.29.7
-
-  styled-reset@4.5.2(styled-components@6.6.0(css-to-react-native@3.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@18.3.27)(react@18.3.1))(react@18.3.1)):
-    dependencies:
-      styled-components: 6.6.0(css-to-react-native@3.2.0)(react-dom@18.3.1(react@18.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@18.3.27)(react@18.3.1))(react@18.3.1)
 
   styled-reset@4.5.2(styled-components@6.6.0(css-to-react-native@3.2.0)(react-dom@19.3.1(react@19.3.1))(react-native@0.83.1(@babel/core@7.29.7)(@react-native-community/cli@20.2.0(typescript@5.6.3))(@react-native/metro-config@0.76.0(@babel/core@7.29.7))(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)):
     dependencies:
