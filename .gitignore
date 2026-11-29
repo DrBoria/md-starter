@@ -129,8 +129,8 @@ packages/component-uniqueness/reports/
 
 # Lint-generated artifacts at the repo root: the four overview HTMLs and the
 # three self-maintained catalogs. Written by `pnpm lint` / `pnpm lint:overview`
-# (the products pass), never edited by hand; the tracked files in reports/ stay
-# tracked.
+# (the products pass), never edited by hand. The whole reports/ folder is
+# untracked (see the rules below).
 /reports/*-overview.html
 /reports/*-catalog.json
 
@@ -156,3 +156,18 @@ packages/follow-architecture/
 packages/utils-uniqueness/
 packages/entities-uniqueness/
 packages/component-uniqueness/
+
+# Local artifacts and working notes: kept on disk, no longer tracked
+/screenshots/
+/build_log.txt
+/test-regex.js
+/CONTINUE-PROMPT.md
+/FOLLOWUP.md
+/HANDOVER.md
+/PLAN.md
+/PLAN-REMAINING.md
+/PLAN-X.md
+/START-HERE.md
+/VISUAL-ACCEPTANCE-CRITERIA.md
+/scripts/eslint-tarball-test/REPORT.md
+/scripts/treeshake-test/RESULTS.md
