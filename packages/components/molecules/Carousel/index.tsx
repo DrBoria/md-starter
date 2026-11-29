@@ -46,10 +46,10 @@ const Carousel: FC<TCarouselProps> = ({ slides, reversed = false }) => {
 		}
 	};
 
-	const handleScroll = debounce((e) => {
+	const handleScroll = debounce((e: React.UIEvent<HTMLDivElement>) => {
 		if (!isMobile || !carousel.current) return;
 
-		const scrollLeft = e.target.scrollLeft;
+		const scrollLeft = (e.target as HTMLDivElement).scrollLeft;
 		const direction = scrollLeft - previousScrollPositionRef.current;
 
 		if (direction < 0) {
