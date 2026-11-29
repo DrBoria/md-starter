@@ -175,7 +175,7 @@ function ensureLibrariesBuilt() {
       `pnpm@${pinnedPnpmVersion()}`,
       "turbo",
       "build",
-      "--filter=@md/styles",
+      "--filter=@md-code/styles",
       "--filter=@md-code/components",
       "--filter=@md-code/utils",
       "--filter=@md-code/sections",
@@ -312,9 +312,9 @@ function assertBundle(entry, bundle) {
   }
 
   record(
-    `${label}: module graph has packaged @md/styles`,
-    hasModule("@md/styles/dist/index.js"),
-    "@md/styles/dist/index.js",
+    `${label}: module graph has packaged @md-code/styles`,
+    hasModule("@md-code/styles/dist/index.js"),
+    "@md-code/styles/dist/index.js",
   );
 
   for (const [name, marker] of Object.entries(UNUSED_COMPONENT_MODULES)) {
@@ -871,7 +871,7 @@ library must never inline its own copy.
 Size delta (A − B, unminified): **${a.bytes - b.bytes} B** — that is the cost of
 adding \`Input\` to an app that already ships \`Button\`.
 
-> Note on minified size: the shared \`@md/styles\` chunk and the peer imports are
+> Note on minified size: the shared \`@md-code/styles\` chunk and the peer imports are
 > present in both bundles, so the delta is the honest per-component cost.
 
 ## Publication pre-flight entries (TAILS-1 §1)
@@ -931,7 +931,7 @@ ${rows}
 ## How to reproduce
 
 \`\`\`bash
-pnpm build            # dist/ for @md/styles, @md-code/components, @md-code/utils
+pnpm build            # dist/ for @md-code/styles, @md-code/components, @md-code/utils
 pnpm test:treeshake   # packs, installs into test-app/, builds, asserts
 \`\`\`
 `;

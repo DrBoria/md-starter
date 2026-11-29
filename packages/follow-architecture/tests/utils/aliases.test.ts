@@ -16,9 +16,9 @@ describe("aliases as TypeScript paths", () => {
 	});
 
 	it("an ENTRY FILE alias maps its subpaths under the file's own folder", () => {
-		expect(pathsOf({ "@md/styles": "packages/styles/index.ts" })).toEqual({
-			"@md/styles": ["packages/styles/index.ts"],
-			"@md/styles/*": ["packages/styles/*"],
+		expect(pathsOf({ "@md-code/styles": "packages/styles/index.ts" })).toEqual({
+			"@md-code/styles": ["packages/styles/index.ts"],
+			"@md-code/styles/*": ["packages/styles/*"],
 		});
 	});
 });

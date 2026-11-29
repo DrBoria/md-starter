@@ -1,5 +1,5 @@
 {
-  "extends": "@md/tsconfig/react.json",
+  "extends": "@md-code/config/tsconfig/react.json",
   "compilerOptions": {
     "outDir": "./dist",
     "rootDir": ".",

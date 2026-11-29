@@ -1,4 +1,4 @@
-import { baseTheme, ThemeProvider } from "@md/styles";
+import { baseTheme, ThemeProvider } from "@md-code/styles";
 
 /**
  * E-styles-one-theme: a consumer that imports ONE theme (`baseTheme`) and wraps

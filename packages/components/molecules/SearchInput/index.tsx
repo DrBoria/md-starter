@@ -3,7 +3,7 @@ import React, { useCallback, useState } from "react";
 
 import { Input } from "@md-code/components/input";
 
-import type { TWithBasicElementOffsets, TFullWidth } from "@md/styles";
+import type { TWithBasicElementOffsets, TFullWidth } from "@md-code/styles";
 
 import { Container, SearchIcon, CrossIcon, ButtonWrapper } from "./styles";
 

@@ -1,4 +1,4 @@
-import type { ThemeInterface } from "@md/styles/types";
+import type { ThemeInterface } from "@md-code/styles/types";
 
 const elements = {
 	header: {

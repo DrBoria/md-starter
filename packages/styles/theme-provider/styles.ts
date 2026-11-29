@@ -1,7 +1,7 @@
 import styled, { createGlobalStyle } from "styled-components";
 import StyledReset from "styled-reset";
 
-import type { Theme } from "@md/styles/types";
+import type { Theme } from "@md-code/styles/types";
 
 /**
  * The provider's CSS variables — the ONE place media queries live (README §1.3):

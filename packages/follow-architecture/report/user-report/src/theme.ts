@@ -1,5 +1,5 @@
 import { createGlobalStyle } from "styled-components";
-import { baseTheme } from "@md/styles/themes";
+import { baseTheme } from "@md-code/styles/themes";
 
 // The ONE theme object. Its shape is DERIVED here (`AppTheme`) and declared as
 // styled-components' `DefaultTheme` below, so every styled template reads
@@ -20,7 +20,7 @@ import { baseTheme } from "@md/styles/themes";
 // The contract mapping is the report APPLICATION's data (its palette's name for
 // the contract's zones), the same shape the three uniqueness reports carry as
 // `reportTheme`. It lives here because this package is published on its own: it
-// may depend on the published `@md/styles`, never on another report app.
+// may depend on the published `@md-code/styles`, never on another report app.
 const palette = {
 	bg: "#0b0e14",
 	panel: "#121722",

@@ -3,7 +3,7 @@
  * Emit package type declarations WITHOUT `.js` specifiers in the sources and
  * WITH `.js` specifiers in the published `.d.ts`.
  *
- * The design-system packages (`@md/styles`, `@md-code/components`,
+ * The design-system packages (`@md-code/styles`, `@md-code/components`,
  * `@md-code/sections`, `@md-code/utils`) are ESM-only: their declaration files
  * are consumed through `moduleResolution: node16`/`nodenext` by
  * `@arethetypeswrong/cli` (`scripts/check-packages.mjs`, `--profile esm-only`),

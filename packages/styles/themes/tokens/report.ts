@@ -1,4 +1,4 @@
-import type { StatusPair, ThemeInterface } from "@md/styles/types";
+import type { StatusPair, ThemeInterface } from "@md-code/styles/types";
 import animation from "./base/animation";
 import effects from "./base/effects";
 import offsets from "./base/offsets";

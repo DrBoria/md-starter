@@ -1,4 +1,4 @@
-import type { ThemeInterface } from "@md/styles/types";
+import type { ThemeInterface } from "@md-code/styles/types";
 import { defineTheme } from "./contract/defineTheme";
 import { boardSurface } from "./tokens/board";
 

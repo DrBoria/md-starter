@@ -194,7 +194,7 @@ the middle of each list are cut):
 ```yaml
 aliases:
   "@md-code/components": packages/components
-  "@md/styles": packages/styles/index.ts
+  "@md-code/styles": packages/styles/index.ts
 
 entities:
   - slug: barrel
@@ -535,7 +535,7 @@ never written twice and never resolved two different ways.
 ```yaml
 aliases:
   "@md-code/components": packages/components      # a FOLDER: everything under it is the package
-  "@md/styles": packages/styles/index.ts          # an ENTRY FILE: the package still lives in its folder
+  "@md-code/styles": packages/styles/index.ts          # an ENTRY FILE: the package still lives in its folder
 ```
 
 One alias function answers four consumers, and nothing else reads `aliases`:
@@ -553,7 +553,7 @@ One alias function answers four consumers, and nothing else reads `aliases`:
 3. **rule `where` / `ignore`** — a glob that starts with `@` is expanded:
    `ignore: ["@md-code/components/**"]` reads as `packages/components/**`;
 4. **`location` filters** — every string inside a `location` subtree:
-   `location: { path: { startsWith: "@md/styles/" } }`.
+   `location: { path: { startsWith: "@md-code/styles/" } }`.
 
 A trailing `/` is a PREFIX and keeps its slash; `@pkg/*` means every public source of
 that package; an alias with several places expands to a `{a,b}` brace alternation in a
@@ -892,7 +892,7 @@ the target's location. An ambiguous location yields `null` — the engine never 
 ### `imports`, `exports` and `declaring`
 
 A name is judged where it is DECLARED, not at the module that passes it on. `import {
-codeEditor } from "@md/styles"` names the package's `index.ts`, but the file that
+codeEditor } from "@md-code/styles"` names the package's `index.ts`, but the file that
 declares `codeEditor` is the theme file — and that is the file a relation is about. So
 every import and re-export fact carries the answer:
 

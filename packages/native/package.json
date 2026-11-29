@@ -13,13 +13,13 @@
 	"author": "",
 	"license": "ISC",
 	"dependencies": {
-		"@md/styles": "workspace:*",
+		"@md-code/styles": "workspace:*",
 		"@md-code/utils": "workspace:*",
 		"react-native": "0.83.1",
 		"react-router-native": "^6.30.0"
 	},
 	"devDependencies": {
-		"@md/eslint": "workspace:*",
+		"@md-code/config": "workspace:*",
 		"@react-native-community/cli": "^20.1.1",
 		"@types/react": "^19.3.0",
 		"react": "^19.3.1",

@@ -10,7 +10,7 @@ import type { Column } from "@md-code/sections/default/data-display/CodeDiff/col
 import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
 import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types";
 import { hoverSourceOf } from "@md-code/sections/default/data-display/CodeDiff/board/hooks/pointer";
-import { codeBoard } from "@md/styles/themes";
+import { codeBoard } from "@md-code/styles/themes";
 
 // ── ONE UNIT LIGHTS, OR THE WHOLE BLOCK ────────────────────────────────────
 //

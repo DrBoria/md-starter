@@ -6,7 +6,8 @@
 # name.
 
 aliases:
-  "@md/styles": packages/styles/index.ts
+  "@md-code/styles": packages/styles/index.ts
+  "@md-code/config": packages/config
   "@md-code/components": packages/components
   "@md-code/sections": packages/sections/index.tsx
   "@md-code/utils": packages/utils/index.ts
@@ -95,7 +96,7 @@ entities:
           - location: { path: { matches: "**/*.test.ts*" } }
           - location: { path: { matches: "packages/*/tests/**" } }
           - location: { path: { matches: "**/fixtures/**" } }
-          - location: { path: { matches: "@md/styles/TestingErrors/**" } }
+          - location: { path: { matches: "@md-code/styles/TestingErrors/**" } }
           - framework: { test: { runner: { isSet: true } } }
           - framework: { test: { cases: { gt: 0 } } }
           - framework: { test: { asserts: { gt: 0 } } }
@@ -445,7 +446,7 @@ entities:
   - slug: zIndexes
     name: zIndexes
     infer:
-      - location: { path: { in: ["@md/styles/themes/tokens/zIndexes.ts"] } }
+      - location: { path: { in: ["@md-code/styles/themes/tokens/zIndexes.ts"] } }
     actions:
       declare:
         where: [{ entity: zIndexes }]
@@ -478,7 +479,7 @@ entities:
   - slug: colors
     name: colors
     infer:
-      - location: { path: { in: ["@md/styles/themes/tokens/base/colors.ts"] } }
+      - location: { path: { in: ["@md-code/styles/themes/tokens/base/colors.ts"] } }
     actions:
       declare:
         where: [{ entity: colors }]
@@ -511,7 +512,7 @@ entities:
   - slug: shadows
     name: shadows
     infer:
-      - location: { path: { in: ["@md/styles/themes/tokens/base/shadows.ts"] } }
+      - location: { path: { in: ["@md-code/styles/themes/tokens/base/shadows.ts"] } }
     actions:
       declare:
         where: [{ entity: shadows }]
@@ -544,7 +545,7 @@ entities:
   - slug: animation
     name: animation
     infer:
-      - location: { path: { in: ["@md/styles/themes/tokens/base/animation.ts"] } }
+      - location: { path: { in: ["@md-code/styles/themes/tokens/base/animation.ts"] } }
     actions:
       declare:
         where: [{ entity: animation }]
@@ -577,7 +578,7 @@ entities:
   - slug: offsets
     name: offsets
     infer:
-      - location: { path: { in: ["@md/styles/themes/tokens/base/offsets.ts"] } }
+      - location: { path: { in: ["@md-code/styles/themes/tokens/base/offsets.ts"] } }
     actions:
       declare:
         where: [{ entity: offsets }]
@@ -610,7 +611,7 @@ entities:
   - slug: effects
     name: effects
     infer:
-      - location: { path: { in: ["@md/styles/themes/tokens/base/effects.ts"] } }
+      - location: { path: { in: ["@md-code/styles/themes/tokens/base/effects.ts"] } }
     actions:
       declare:
         where: [{ entity: effects }]
@@ -643,7 +644,7 @@ entities:
   - slug: typography
     name: typography
     infer:
-      - location: { path: { in: ["@md/styles/themes/tokens/base/typography.ts"] } }
+      - location: { path: { in: ["@md-code/styles/themes/tokens/base/typography.ts"] } }
     actions:
       declare:
         where: [{ entity: typography }]
@@ -676,7 +677,7 @@ entities:
   - slug: elements
     name: elements
     infer:
-      - location: { path: { in: ["@md/styles/themes/tokens/elements.ts"] } }
+      - location: { path: { in: ["@md-code/styles/themes/tokens/elements.ts"] } }
     actions:
       declare:
         where: [{ entity: elements }]
@@ -709,7 +710,7 @@ entities:
   - slug: screens
     name: screens
     infer:
-      - location: { path: { in: ["@md/styles/themes/tokens/screens.ts"] } }
+      - location: { path: { in: ["@md-code/styles/themes/tokens/screens.ts"] } }
     actions:
       declare:
         where: [{ entity: screens }]
@@ -742,7 +743,7 @@ entities:
   - slug: geometry
     name: geometry
     infer:
-      - location: { path: { in: ["@md/styles/themes/tokens/base/shape.ts"] } }
+      - location: { path: { in: ["@md-code/styles/themes/tokens/base/shape.ts"] } }
     actions:
       declare:
         where: [{ entity: geometry }]
@@ -1226,7 +1227,7 @@ nodes:
   # ── the theme package: the contract, the reference themes, the token tables,
   # the provider. Nothing that belongs to a consumer.
   - slug: styles
-    name: "@md/styles"
+    name: "@md-code/styles"
     parent: packages
     entity: [barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
     children:
@@ -1462,7 +1463,7 @@ rules:
   # own — this rule is what makes the NAME true and keeps two surfaces from
   # growing side by side.
   - id: barrel-named-index
-    ignore: ["packages/*/index.ts", "packages/*/themes/index.ts", "@md/styles/themes/colors.ts"]
+    ignore: ["packages/*/index.ts", "packages/*/themes/index.ts", "@md-code/styles/themes/colors.ts"]
     infer:
       # re-exports other modules, declares nothing itself, but is not an index
       # re-exports only: by name, by namespace, wholesale, or a default that
@@ -1917,7 +1918,7 @@ rules:
     # surface IS its job. Every `index.ts`/`index.tsx` is that barrel; `colors.ts`
     # is the theme package's data surface. Anywhere else `export … from` hides the
     # real owner (`barrel-named-index` says where a stray barrel belongs).
-    ignore: ["**/index.ts", "**/index.tsx", "@md/styles/themes/colors.ts"]
+    ignore: ["**/index.ts", "**/index.tsx", "@md-code/styles/themes/colors.ts"]
     infer:
       # Only VALUE re-exports hide an owner: `export type … from` / `export type *
       # from` erase at compile time and bind nothing at runtime, so a file may

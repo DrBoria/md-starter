@@ -1,5 +1,5 @@
 {
-	"extends": "@md/tsconfig/react.json",
+	"extends": "@md-code/config/tsconfig/react.json",
 	"compilerOptions": {
 		"outDir": "./dist",
 		"rootDir": ".",
@@ -70,7 +70,7 @@
 			"@md-code/components/modals": ["./shared/modals/index.tsx"],
 			"@md-code/components/textures": ["./textures/index.tsx"],
 			"@md-code/components/report-ui": ["./shared/report-ui/index.ts"],
-			"@md/styles/*": ["../styles/*"],
+			"@md-code/styles/*": ["../styles/*"],
 			"react": ["./node_modules/@types/react"],
 			"react/*": ["./node_modules/@types/react/*"],
 			"react-dom": ["./node_modules/@types/react-dom"],

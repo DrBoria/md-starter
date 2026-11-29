@@ -23,7 +23,7 @@ const nextConfig = {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
   },
   transpilePackages: [
-    '@md/styles',
+    '@md-code/styles',
     '@md-code/components',
     '@md-code/sections',
     '@md/api',
@@ -34,7 +34,7 @@ const nextConfig = {
       ...config.resolve,
       alias: {
         ...config.resolve.alias,
-        '@md/styles': path.resolve(__dirname, '../../packages/styles'),
+        '@md-code/styles': path.resolve(__dirname, '../../packages/styles'),
         'styled-components': path.resolve(__dirname, 'node_modules/styled-components')
       },
       modules: [

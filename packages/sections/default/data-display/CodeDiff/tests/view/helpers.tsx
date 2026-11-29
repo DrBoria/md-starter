@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { ThemeProvider } from "styled-components";
-import { codeBoard } from "@md/styles/themes";
+import { codeBoard } from "@md-code/styles/themes";
 import { Board } from "@md-code/sections/default/data-display/CodeDiff/board/index";
 import type { BoardProps, Column, Ribbon } from "@md-code/sections/default/data-display/CodeDiff/model/index";
 

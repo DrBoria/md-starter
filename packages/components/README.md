@@ -14,7 +14,7 @@ import { Panel, Title, Badge } from '@md-code/components/report-ui';
 ### Catalogue
 
 One folder per subpath, each folder a flat `index.tsx` + `styles.ts` + `index.md`
-(README §6 of `@md/styles`): markup and semantics in the component, every value read
+(README §6 of `@md-code/styles`): markup and semantics in the component, every value read
 from the nearest zone theme, usage in the `.md`.
 
 | subpath | what it is |

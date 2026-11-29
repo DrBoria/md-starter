@@ -1,4 +1,4 @@
-import { ThemeProvider, viking } from "@md/styles";
+import { ThemeProvider, viking } from "@md-code/styles";
 
 /**
  * E-styles-second-theme: the control for the styles gate. Same package, the

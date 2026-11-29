@@ -10,11 +10,11 @@ import { AutoComplete } from "./AutoComplete";
 import { Variables } from "./Variables";
 import type {
   TWithBasicElementOffsets
-} from "@md/styles";
+} from "@md-code/styles";
 import {
   withOffsetBottom,
   withOffsetsRight,
-} from "@md/styles";
+} from "@md-code/styles";
 
 // Dynamic import for CodeEditor to avoid SSR issues
 const CodeEditor = dynamic(() => import("@uiw/react-textarea-code-editor"), {

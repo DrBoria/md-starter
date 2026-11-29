@@ -1,5 +1,5 @@
 import React from 'react';
-import { ThemeProvider } from '@md/styles';
+import { ThemeProvider } from '@md-code/styles';
 import { Badge } from '@md-code/components/badge';
 import type { BadgeProps } from '@md-code/components/badge';
 import { Button } from '@md-code/components/button';

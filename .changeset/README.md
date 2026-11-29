@@ -19,9 +19,9 @@ Publishing is **never** part of this phase. `changeset version` and
 - `baseBranch: "master"` — the repository default branch. Feature work happens
   on short-lived branches (e.g. `refactor/design-system`) and lands on `master`.
 - `commit: false` — changeset files are committed manually, never by the tool.
-- `linked: [["@md/styles", "@md-code/components", "@md-code/sections"]]` — these three
+- `linked: [["@md-code/styles", "@md-code/components", "@md-code/sections"]]` — these three
   packages are released as one family: an `@md-code/components` release that depends
-  on a new `@md/styles` must not ship a stale styles version. `linked` keeps
+  on a new `@md-code/styles` must not ship a stale styles version. `linked` keeps
   their versions aligned (all start at `0.0.0`, first release `0.1.0`).
 
 `@md-code/utils` is deliberately **not** linked: it is already on its own `1.x`

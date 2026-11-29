@@ -1,13 +1,13 @@
 {
-	"extends": "@md/tsconfig/react-native.json",
+	"extends": "@md-code/config/tsconfig/react-native.json",
 	"compilerOptions": {
 		"outDir": "./dist",
 		"rootDir": ".",
 		"baseUrl": ".",
 		"paths": {
 			"@md/native/*": ["./*"],
-			"@md/styles": ["../styles"],
-			"@md/styles/*": ["../styles/*"]
+			"@md-code/styles": ["../styles"],
+			"@md-code/styles/*": ["../styles/*"]
 		}
 	},
 	"include": ["**/*.ts", "**/*.tsx", "styled.d.ts"],

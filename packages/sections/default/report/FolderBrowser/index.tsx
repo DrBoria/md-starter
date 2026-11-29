@@ -9,7 +9,7 @@ import { ThemeProvider, useTheme } from "styled-components";
 
 import { ScorePanel } from "@md-code/components/score-panel";
 import { RowConf, RowLoc } from "./styles";
-import { reportPanelTheme } from "@md/styles/themes";
+import { reportPanelTheme } from "@md-code/styles/themes";
 import { PairPane } from "@md-code/sections/default/report/PairBrowser/pane/index";
 import { buildHref } from "@md-code/sections/default/report/model/hash";
 import { scorePanelOf } from "@md-code/sections/default/report/model/score";

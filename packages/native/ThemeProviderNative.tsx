@@ -1,9 +1,9 @@
 import React from "react";
 import { Dimensions } from "react-native";
 import { ThemeProvider } from "styled-components/native";
-import { baseTheme } from "@md/styles/themes";
+import { baseTheme } from "@md-code/styles/themes";
 import { mergeDeep } from "@md-code/utils/mapping/mergeDeep";
-import type { ThemeInterface } from "@md/styles/themes/types";
+import type { ThemeInterface } from "@md-code/styles/themes/types";
 
 // Get device screen width
 const { width: screenWidth } = Dimensions.get("window");

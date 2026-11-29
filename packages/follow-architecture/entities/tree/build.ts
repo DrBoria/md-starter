@@ -113,7 +113,7 @@ const resolveVariants = (all: ArchNode[], bySlug: Record<string, ArchNode>, alia
 };
 
 // A child named by an alias specifier names a PLACE, written as a path relative
-// to the node's own folder: `@md/styles` inside `packages` IS the child
+// to the node's own folder: `@md-code/styles` inside `packages` IS the child
 // `styles`, and `@md-code/components/*` is one child matching any public source
 // of that package. A place outside the node is not a child of it at all.
 const aliasChildName = (name: string, nodePath: string, aliases: Aliases, node: string): string => {

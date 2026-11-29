@@ -1,5 +1,5 @@
 import 'styled-components';
-import type { ThemeInterface } from '@md/styles';
+import type { ThemeInterface } from '@md-code/styles';
 import type { StyleguideStatus } from './components/theme-editor/demoStatusTheme';
 
 /**

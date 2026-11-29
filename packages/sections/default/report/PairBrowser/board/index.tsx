@@ -14,7 +14,7 @@ import { defaultTokenize } from "@md-code/sections/default/report/PairBrowser/bo
 import type { PairTokenize } from "@md-code/sections/default/report/PairBrowser/board/tokens";
 import { viewOf } from "@md-code/sections/default/report/PairBrowser/view";
 import type { PairEngine } from "@md-code/sections/default/report/PairBrowser/view";
-import { pairTheme } from "@md/styles";
+import { pairTheme } from "@md-code/styles";
 import React from "react";
 
 export interface PairBoardProps {

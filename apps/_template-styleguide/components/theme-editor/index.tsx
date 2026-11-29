@@ -3,7 +3,7 @@ import styled from 'styled-components';
 import tinycolor from 'tinycolor2';
 import { Button } from "@md-code/components/button";
 import { Tabs } from "@md-code/components/tabs";
-import { ThemeProvider } from '@md/styles';
+import { ThemeProvider } from '@md-code/styles';
 import { ThemeSelector } from './ThemeSelector';
 import { PaletteGenerator } from './PaletteGenerator';
 import { NewThemeCreator } from './NewThemeCreator';

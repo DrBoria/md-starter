@@ -7,7 +7,7 @@ import { createTsProject } from "../../entities/ast";
 import { EDGE_FACTS } from "../../entities/kinds";
 import { classifyEntities } from "../../code-entities/classify";
 
-// The walk, against the real repository: a name taken through `@md/styles` must
+// The walk, against the real repository: a name taken through `@md-code/styles` must
 // be judged where it is DECLARED (`themes/editor.ts`, `themes/board.ts`), the
 // file that holds it must be classified as the entity the law names, and a
 // consumer that is a mount (`themeProvider`) or a type-only reader keeps its

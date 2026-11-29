@@ -1,6 +1,6 @@
 import { Button } from "@md-code/components/button";
 import { Input } from "@md-code/components/input";
-import { ThemeProvider } from "@md/styles";
+import { ThemeProvider } from "@md-code/styles";
 
 import { customTheme } from "./theme";
 

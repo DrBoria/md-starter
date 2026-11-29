@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import Prism from "prismjs";
 import styled, { ThemeProvider } from "styled-components";
-import { codeEditor } from "@md/styles";
+import { codeEditor } from "@md-code/styles";
 
 import "prism-themes/themes/prism-one-light.css";
 import "prismjs/components/prism-json";

@@ -45,7 +45,7 @@ describe("IGNORE_PATHS: the out-of-scope places", () => {
 	it("drops every JS file, wherever it sits", () => {
 		const jsFiles = [
 			"test-regex.js",
-			"packages/eslint/base.js",
+			"packages/config/eslint/base.js",
 			"packages/follow-architecture/eslint.config.mjs",
 			"apps/_template-landing/next.config.mjs",
 			"packages/components/eslint.config.cjs",
@@ -98,8 +98,8 @@ describe("the scan scope on this repository", () => {
 	});
 
 	it("leaves out files that are there on disk: every JS file, every out-of-scope path", () => {
-		expect(fs.existsSync(path.join(repoRoot, "packages/eslint/base.js"))).toBe(true);
-		expect(scanned).not.toContain("packages/eslint/base.js");
+		expect(fs.existsSync(path.join(repoRoot, "packages/config/eslint/base.js"))).toBe(true);
+		expect(scanned).not.toContain("packages/config/eslint/base.js");
 		expect(scanned.filter(matched)).toEqual([]);
 	});
 

@@ -1,4 +1,4 @@
-import type { ThemeInterface } from "@md/styles/types";
+import type { ThemeInterface } from "@md-code/styles/types";
 import type { EdgeKind } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
 
 /**

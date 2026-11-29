@@ -6,7 +6,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createServer } from "vite";
 
-import { baseTheme } from "@md/styles/themes";
+import { baseTheme } from "@md-code/styles/themes";
 
 // The atom is TSX and the package ships no test runner of its own, so the
 // component is loaded through Vite's SSR pipeline. `styled-components` is

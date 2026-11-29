@@ -4,7 +4,7 @@ import { LoggerProvider, ModalProvider, CentralModal, FullScreenModal } from '@/
 // import { App } from "../../.keystone/admin/pages/_app_original";
 import { RightSideBar } from "@/admin/components/RightSideBar";
 import { vikingStatusTheme } from "@/admin/theme/statusTheme";
-import { ThemeProvider, GlobalStyles } from '@md/styles';
+import { ThemeProvider, GlobalStyles } from '@md-code/styles';
 import type { ApolloClient } from '@apollo/client';
 import { ApolloProvider } from '@apollo/client';
 import { apolloClient } from '@md/api/graphql';

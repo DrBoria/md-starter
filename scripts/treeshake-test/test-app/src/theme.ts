@@ -1,5 +1,5 @@
-import { baseTheme } from "@md/styles";
-import type { ThemeInterface } from "@md/styles";
+import { baseTheme } from "@md-code/styles";
+import type { ThemeInterface } from "@md-code/styles";
 
 /**
  * A theme a customer would write: the shipped base theme with the values that

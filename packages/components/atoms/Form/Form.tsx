@@ -1,8 +1,8 @@
 import type { FormEventHandler } from "react";
 import styled from "styled-components";
 
-import type { TWithBasicElementOffsets, TFullWidth } from "@md/styles";
-import { withOffsetBottom, withOffsetsRight } from "@md/styles";
+import type { TWithBasicElementOffsets, TFullWidth } from "@md-code/styles";
+import { withOffsetBottom, withOffsetsRight } from "@md-code/styles";
 
 type TFormProps = {
 	onSubmit: FormEventHandler<HTMLFormElement>;

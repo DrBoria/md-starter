@@ -33,7 +33,7 @@ const componentUniqueness = require("@md-code/component-uniqueness");
 // the shared config (`md-code/follow-architecture` + the repo-root yaml). It is
 // the ONLY consumer of `packages/eslint/architecture.js` now — the per-package
 // configs no longer carry it, which is why the rule is scanned once, not 7 times.
-const architectureConfig = require("../eslint/architecture.js");
+const architectureConfig = require("@md-code/config/eslint/architecture");
 
 // The architecture rule's report is the FOURTH overview, so it answers to the same
 // one switch as the three below — stated HERE, because the shared config

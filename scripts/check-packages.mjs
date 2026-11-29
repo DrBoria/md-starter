@@ -116,7 +116,7 @@ function runLocalBin(bin, args, cwd) {
  * PUBLISHING.md.
  */
 const ESM_ONLY = new Set([
-  "@md/styles",
+  "@md-code/styles",
   "@md-code/components",
   "@md-code/sections",
   "@md-code/utils",

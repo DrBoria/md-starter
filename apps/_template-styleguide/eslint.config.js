@@ -1,4 +1,4 @@
-const nextConfig = require("@md/eslint/next");
+const nextConfig = require("@md-code/config/eslint/next");
 
 module.exports = [
   ...nextConfig,

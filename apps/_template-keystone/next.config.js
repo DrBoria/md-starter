@@ -17,12 +17,11 @@ const nextConfig = {
     transpilePackages: [
         '../../admin',
         '@md-code/components',
-        '@md/styles', 
+        '@md-code/styles', 
         '@md/api', 
         '@md-code/utils', 
         '@md-code/sections', 
-        '@md/eslint', 
-        '@md/tsconfig'
+        '@md-code/config'
     ],
     webpack: (config) => {
         config.resolve.alias = {

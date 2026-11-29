@@ -13,7 +13,7 @@ import { ConnectionsGraph } from '@md-code/sections/connections-graph';
 
 ### `@md-code/sections/code-diff` entries
 
-- `@md-code/sections/code-diff` — themed section (depends on `@md/styles` at build time).
+- `@md-code/sections/code-diff` — themed section (depends on `@md-code/styles` at build time).
 - `@md-code/sections/code-diff-board` — raw board with an explicit `theme` prop.
 - `@md-code/sections/code-diff-model` — pure model helpers (no React runtime).
 - `@md-code/sections/code-diff-interface` — types-only interface.

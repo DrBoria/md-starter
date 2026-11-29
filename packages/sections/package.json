@@ -133,13 +133,13 @@
 	"dependencies": {
 		"@md-code/components": "workspace:*",
 		"@md-code/utils": "workspace:*",
-		"@md/styles": "workspace:*"
+		"@md-code/styles": "workspace:*"
 	},
 	"devDependencies": {
 		"@eslint/eslintrc": "^3.3.0",
 		"@eslint/js": "^9.9.1",
 		"@md-code/components": "workspace:*",
-		"@md/tsconfig": "workspace:*",
+		"@md-code/config": "workspace:*",
 		"@testing-library/react": "^16.3.3",
 		"@types/node": "22.13.10",
 		"@types/react": "^19.3.0",

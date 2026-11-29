@@ -12,7 +12,7 @@ import type { Column } from "@md-code/sections/default/data-display/CodeDiff/col
 import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
 import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
 import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types";
-import { codeBoard } from "@md/styles/themes";
+import { codeBoard } from "@md-code/styles/themes";
 
 // REGRESSIONS for the unified ribbon geometry:
 //  (a) a one-ended ribbon gets a synthetic thin gap end, a non-null box and a

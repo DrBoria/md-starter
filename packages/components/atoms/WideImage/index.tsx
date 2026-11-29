@@ -1,7 +1,7 @@
 import Image from "next-image-export-optimizer";
 import React from "react";
 import styled, { keyframes, css } from "styled-components";
-import type { ThemeInterface, ZIndexName } from "@md/styles";
+import type { ThemeInterface, ZIndexName } from "@md-code/styles";
 
 type IWideImageProps = {
 	src: string;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ThemeProvider } from '@md/styles'
+import { ThemeProvider } from '@md-code/styles'
 import type { ApolloClient, NormalizedCacheObject } from '@apollo/client';
 import { ApolloProvider } from '@apollo/client';
 import { apolloClient } from '@md/api/graphql'

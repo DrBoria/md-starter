@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { ThemeProvider } from "styled-components";
-import { codeBoard } from "@md/styles/themes";
+import { codeBoard } from "@md-code/styles/themes";
 import { ConnectionsGraph } from "@md-code/sections/default/data-display/ConnectionsGraph/index";
 import type {
 	GraphNode,

@@ -9,7 +9,7 @@ const {assetExts, sourceExts} = defaultConfig.resolver;
 const extraNodeModules = new Proxy(
   {
     '@md-code/utils': path.resolve(__dirname, '../../packages/utils'),
-    '@md/styles': path.resolve(__dirname, '../../packages/styles'), 
+    '@md-code/styles': path.resolve(__dirname, '../../packages/styles'), 
     '@md/native': path.resolve(__dirname, '../../packages/native'),
   },
   {

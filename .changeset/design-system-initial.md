@@ -1,5 +1,5 @@
 ---
-"@md/styles": minor
+"@md-code/styles": minor
 "@md-code/components": minor
 "@md-code/sections": minor
 "@md-code/utils": minor
@@ -16,7 +16,7 @@ subpath export per component (`@md-code/components/button`, `@md-code/components
 …), ESM-only output, `sideEffects` declared, and React / styled-components
 kept as peer dependencies so a consumer's bundler owns the runtime.
 
-- `@md/styles` `0.0.0 → 0.1.0` — theme contract, themes and `ThemeProvider`.
+- `@md-code/styles` `0.0.0 → 0.1.0` — theme contract, themes and `ThemeProvider`.
 - `@md-code/components` `0.0.0 → 0.1.0` — atoms, molecules and shared components.
 - `@md-code/sections` `0.0.0 → 0.1.0` — page sections built on `@md-code/components`.
 - `@md-code/utils` `1.0.0 → 1.1.0` — headless helpers (date, mapping, text, hooks).

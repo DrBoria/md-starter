@@ -9,7 +9,7 @@
 // script instead (see `packages/utils/node/index-warm.ts`). This is the script.
 //
 // WHAT IT RUNS, AND WITH WHICH ARGUMENTS: the arguments are the rule options of
-// `packages/eslint/products.js` — the same file the editor loads — not a copy of the
+// `packages/config/eslint/products.js` — the same file the editor loads — not a copy of the
 // values. That is load-bearing: each tool stamps the index records it writes with a
 // fingerprint (its version, its options, a hash of its own dist), and a warm run with
 // different arguments writes facts the rule will not accept, leaving the workspace
@@ -129,7 +129,7 @@ process.env.LINT_PRODUCTS = "1";
 
 const loadProducts = () => {
 	const require = createRequire(path.join(ROOT, "package.json"));
-	const file = path.join(ROOT, "packages", "eslint", "products.js");
+	const file = path.join(ROOT, "packages", "config", "eslint", "products.js");
 
 	return fs.existsSync(file) ? require(file) : null;
 };
@@ -183,7 +183,7 @@ const main = () => {
 	try {
 		const products = loadProducts();
 		if (products === null) {
-			log(`${LABEL}: no packages/eslint/products.js under ${ROOT} — nothing started`);
+			log(`${LABEL}: no packages/config/eslint/products.js under ${ROOT} — nothing started`);
 
 			return 0;
 		}

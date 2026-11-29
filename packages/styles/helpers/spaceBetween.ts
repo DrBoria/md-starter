@@ -1,6 +1,6 @@
 import { css } from "styled-components";
 
-import type { TWithSpaceBetween } from "@md/styles/types";
+import type { TWithSpaceBetween } from "@md-code/styles/types";
 
 export const withSpaceBetween = css<TWithSpaceBetween>`
 	${({ $spaceBetween }) => ($spaceBetween ? "display: flex;" : "")}

@@ -1,10 +1,10 @@
-import { viking } from '@md/styles';
-import type { StatusPair, ThemeInterface } from '@md/styles/types';
+import { viking } from '@md-code/styles';
+import type { StatusPair, ThemeInterface } from '@md-code/styles/types';
 
 /**
  * The keystone admin's status vocabulary, painted on the viking palette.
  *
- * Statuses are application-owned data (README §2, §3.4): `@md/styles` ships no
+ * Statuses are application-owned data (README §2, §3.4): `@md-code/styles` ships no
  * status name at all, and the admin previously ran on the bare `viking` theme
  * with no map — StatusLabel/Badge/Button tones fell back to the plain section
  * pair. This file gives the admin its own map so `tone="negative"`,
@@ -15,7 +15,7 @@ import type { StatusPair, ThemeInterface } from '@md/styles/types';
  * same mapping the styleguide demo uses in
  * `apps/_template-styleguide/components/theme-editor/demoStatusTheme.ts`), so
  * nothing changes visually except that statuses are now actually painted.
- * The map lives in the APP, never in `@md/styles` (§3.4).
+ * The map lives in the APP, never in `@md-code/styles` (§3.4).
  */
 
 /** Status keys the keystone admin declares. */

@@ -7,7 +7,7 @@ import type {
 } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
 import type { BoardProps } from "@md-code/sections/default/data-display/CodeDiff/board/types";
 import { buildSpans } from "@md-code/sections/default/data-display/CodeDiff/rows/paint";
-import type { ThemeInterface, ThemeStatusKeys } from "@md/styles/types";
+import type { ThemeInterface, ThemeStatusKeys } from "@md-code/styles/types";
 
 /**
  * The pure view-model of one row: which spans to draw, which paint its marks

@@ -13,7 +13,7 @@ import type { MeasuredRibbon, Ribbon } from "@md-code/sections/default/data-disp
 import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types";
 import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
 import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types";
-import { codeBoard } from "@md/styles/themes";
+import { codeBoard } from "@md-code/styles/themes";
 
 // ── ONE BLOCK BODY, N SLEEVES ──────────────────────────────────────────────
 //

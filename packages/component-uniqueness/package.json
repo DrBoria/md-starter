@@ -75,7 +75,7 @@
 		"@emotion/styled": "^11.0.0",
 		"@md-code/components": "workspace:*",
 		"@md-code/sections": "workspace:*",
-		"@md/styles": "workspace:*",
+		"@md-code/styles": "workspace:*",
 		"@mui/icons-material": "^7.0.0",
 		"@mui/material": "^7.0.0",
 		"@types/node": "^26.6.6",

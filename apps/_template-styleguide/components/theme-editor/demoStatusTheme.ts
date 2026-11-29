@@ -1,10 +1,10 @@
-import { liquidGlass, viking } from '@md/styles';
-import type { StatusPair, ThemeInterface } from '@md/styles/types';
+import { liquidGlass, viking } from '@md-code/styles';
+import type { StatusPair, ThemeInterface } from '@md-code/styles/types';
 
 /**
  * The styleguide's status vocabulary — PER THEME.
  *
- * Statuses are application-owned data (README §2, §3.4): `@md/styles` ships no
+ * Statuses are application-owned data (README §2, §3.4): `@md-code/styles` ships no
  * status name at all. A theme is a complete design context, so each demo theme
  * carries ITS OWN map. The colour literals below are the values of the retired
  * `viking` / `liquidGlass` legacy palette fields, inlined here (those contract

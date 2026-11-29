@@ -1,4 +1,4 @@
-import type { ThemeInterface } from "@md/styles/types";
+import type { ThemeInterface } from "@md-code/styles/types";
 
 /**
  * A theme is inert data, but it is written as a call so a bundler can drop it:

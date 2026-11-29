@@ -1,5 +1,5 @@
 import "styled-components";
-import type { ThemeInterface } from "@md/styles";
+import type { ThemeInterface } from "@md-code/styles";
 
 /*
  * DefaultTheme IS the @md contract. The code-diff board no longer carries a

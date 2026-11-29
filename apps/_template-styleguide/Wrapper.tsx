@@ -1,10 +1,10 @@
 import React from 'react';
-import * as colorThemes from '@md/styles/themes/colors';
+import * as colorThemes from '@md-code/styles/themes/colors';
 import { ModalProvider } from "@md-code/components/modals";
 import { LoggerProvider } from "@md-code/components/toasts";
 import { PageTitle } from "@md-code/components/typography";
-import { ThemeProvider } from '@md/styles';
-import type { ThemeInterface } from '@md/styles/types';
+import { ThemeProvider } from '@md-code/styles';
+import type { ThemeInterface } from '@md-code/styles/types';
 import {
     demoStatusThemes,
     withDemoStatusTheme,

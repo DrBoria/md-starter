@@ -67,7 +67,7 @@
 	"devDependencies": {
 		"@md-code/components": "workspace:*",
 		"@md-code/sections": "workspace:*",
-		"@md/styles": "workspace:*",
+		"@md-code/styles": "workspace:*",
 		"@types/node": "^26.6.6",
 		"@types/react": "^19.3.0",
 		"@types/react-dom": "^19.3.0",

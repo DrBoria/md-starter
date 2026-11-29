@@ -6,7 +6,7 @@ import { createTsProject, loadSourceFile, collectFileFacts } from "../../entitie
 import { EDGE_FACTS } from "../../entities/kinds";
 
 // A named import is judged where its NAME is declared, not at the barrel that
-// passes the name on: `import { codeEditor } from "@md/styles"` must reach
+// passes the name on: `import { codeEditor } from "@md-code/styles"` must reach
 // `packages/styles/themes/editor.ts`. These tests pin the walk itself — one
 // barrel, N barrels, `export { default as X }`, `export *`, a cycle, a name
 // nobody declares — and the edge each one produces.

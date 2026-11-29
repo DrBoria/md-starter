@@ -1,7 +1,7 @@
 ```jsx
 import { CodeView } from ".";
 import { ThemeProvider } from "styled-components";
-import { codeEditor } from "@md/styles";
+import { codeEditor } from "@md-code/styles";
 
 const sample = `export const sum = (a: number, b: number): number => {
   return a + b;
@@ -17,7 +17,7 @@ A titled snippet shows the head caption above the scrollable body:
 ```jsx
 import { CodeView } from ".";
 import { ThemeProvider } from "styled-components";
-import { codeEditor } from "@md/styles";
+import { codeEditor } from "@md-code/styles";
 
 const sample = `interface User {
   id: string;
@@ -35,7 +35,7 @@ A bad/good pair uses the theme's `colors.status` map: `tone="bad"` and
 ```jsx
 import { CodeView } from ".";
 import { ThemeProvider } from "styled-components";
-import { codeEditor } from "@md/styles";
+import { codeEditor } from "@md-code/styles";
 
 const before = `const total = items.reduce((a, b) => a + b);`;
 const after = `const total = items.reduce((a, b) => a + b, 0);`;
@@ -54,7 +54,7 @@ title them with `why`:
 ```jsx
 import { CodeView } from ".";
 import { ThemeProvider } from "styled-components";
-import { codeEditor } from "@md/styles";
+import { codeEditor } from "@md-code/styles";
 
 const snippet = `function clamp(n: number, lo: number, hi: number) {
   if (n < lo) return lo;

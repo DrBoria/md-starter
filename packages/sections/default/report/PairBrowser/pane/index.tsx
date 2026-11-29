@@ -1,5 +1,5 @@
 import { Empty } from "@md-code/components/empty";
-import { pairTheme } from "@md/styles";
+import { pairTheme } from "@md-code/styles";
 import React, { useEffect, useRef, useState } from "react";
 import { ThemeProvider } from "styled-components";
 

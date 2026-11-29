@@ -1,5 +1,5 @@
 {
-  "extends": "@md/tsconfig/next.json",
+  "extends": "@md-code/config/tsconfig/next.json",
   "compilerOptions": {
     "outDir": "./dist",
     "baseUrl": ".",
@@ -13,7 +13,7 @@
       "@md-code/sections/*": [
         "../../packages/sections/*"
       ],
-      "@md/styles/*": [
+      "@md-code/styles/*": [
         "../../packages/styles/*"
       ],
       "@md/api/*": [

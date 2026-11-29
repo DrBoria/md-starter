@@ -18,6 +18,7 @@
 	],
 	"exports": {
 		"./eslint": "./eslint/index.js",
+		"./eslint/*": "./eslint/*.js",
 		"./stylelint": "./stylelint/index.cjs",
 		"./tsconfig/*.json": "./tsconfig/*.json",
 		"./package.json": "./package.json"
@@ -72,6 +73,7 @@
 		}
 	},
 	"devDependencies": {
-		"@changesets/cli": "^2.27.0"
+		"@changesets/cli": "^2.27.0",
+		"typescript": "^5.6.3"
 	}
 }

@@ -3,8 +3,8 @@ import React from 'react';
 import { useRouter } from "next/router"
 import styled from "styled-components"
 import { Link } from "@md-code/components/link";
-import type { TWithBasicElementOffsets } from '@md/styles';
-import { withOffsetBottom, withOffsetsRight } from '@md/styles';
+import type { TWithBasicElementOffsets } from '@md-code/styles';
+import { withOffsetBottom, withOffsetsRight } from '@md-code/styles';
 
 const StyledLink = styled(Link) <TWithBasicElementOffsets>`
   background: transparent;

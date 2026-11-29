@@ -110,7 +110,7 @@ export default defineConfig({
 				/^@md-code\//,
 				// The theme contract is its own package: external, so ONE copy of the
 				// themes lands in a product bundle instead of one per package that
-				// draws with it. Every consumer declares `@md/styles` itself.
+				// draws with it. Every consumer declares `@md-code/styles` itself.
 				/^@md\/styles($|\/)/,
 				/^prismjs($|\/)/,
 				/^prism-themes($|\/)/,

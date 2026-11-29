@@ -2,7 +2,7 @@
 
 // Follows a NAME through a barrel to the file that DECLARES it.
 //
-// `import { codeEditor } from "@md/styles"` resolves to `packages/styles/index.ts`
+// `import { codeEditor } from "@md-code/styles"` resolves to `packages/styles/index.ts`
 // — the barrel, which only passes the name on. The law is about the code that
 // declares a theme, so the relation has to be judged where the name is BORN:
 // `export { default as codeEditor } from "./editor"` → `themes/index` →

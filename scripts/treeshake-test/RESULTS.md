@@ -27,7 +27,7 @@ library must never inline its own copy.
 Size delta (A − B, unminified): **2736 B** — that is the cost of
 adding `Input` to an app that already ships `Button`.
 
-> Note on minified size: the shared `@md/styles` chunk and the peer imports are
+> Note on minified size: the shared `@md-code/styles` chunk and the peer imports are
 > present in both bundles, so the delta is the honest per-component cost.
 
 ## Publication pre-flight entries (TAILS-1 §1)
@@ -44,11 +44,11 @@ sections by the resolver's module list (`modules.json`) against the package's
 
 | Entry | Raw | Gzip | Verdict | Packaged modules inside |
 | --- | --- | --- | --- | --- |
-| entry-styles-one | 10708 B | 3333 B | PASS | @md/styles/dist/colors-IZBT9MxM.js, @md/styles/dist/index.js, @md/styles/dist/themes-BFIwypCQ.js |
-| entry-styles-two | 11599 B | 3809 B | PASS | @md/styles/dist/colors-IZBT9MxM.js, @md/styles/dist/index.js, @md/styles/dist/themes-BFIwypCQ.js |
+| entry-styles-one | 10708 B | 3333 B | PASS | @md-code/styles/dist/colors-IZBT9MxM.js, @md-code/styles/dist/index.js, @md-code/styles/dist/themes-BFIwypCQ.js |
+| entry-styles-two | 11599 B | 3809 B | PASS | @md-code/styles/dist/colors-IZBT9MxM.js, @md-code/styles/dist/index.js, @md-code/styles/dist/themes-BFIwypCQ.js |
 | entry-components-three | 42055 B | 16257 B | PASS | @md-code/components/dist/button.js, @md-code/components/dist/chip.js, @md-code/components/dist/icons.js, @md-code/components/dist/loading.js, @md-code/components/dist/stack.js |
 | entry-sections-one | 1831 B | 818 B | PASS | @md-code/sections/dist/hamburger-menu.js |
-| entry-sections-report | 53203 B | 11443 B | REPORT (not a gate) | @md-code/components/dist/chip.js, @md-code/components/dist/code-view-tokenizer.js, @md-code/components/dist/diff-legend.js, @md-code/components/dist/empty.js, @md-code/components/dist/input.js, @md-code/components/dist/mono-text.js, @md-code/components/dist/nav-tabs.js, @md-code/components/dist/page-header.js, @md-code/components/dist/pager.js, @md-code/components/dist/score-panel.js, @md-code/components/dist/score-pills.js, @md-code/components/dist/stack.js, @md-code/components/dist/stat-grid.js, @md-code/components/dist/subtle-text.js, @md-code/components/dist/surface.js, @md-code/sections/dist/FolderStructure-D6x844U9.js, @md-code/sections/dist/board-cLYNkcgu.js, @md-code/sections/dist/gap-B2FXHnWW.js, @md-code/sections/dist/marks-B0ikyg8U.js, @md-code/sections/dist/model-CAvT-z-8.js, @md-code/sections/dist/report.js, @md-code/sections/dist/text-BPoY89bb.js, @md-code/utils/dist/format.js, @md-code/utils/dist/text-DLKysur2.js, @md-code/utils/dist/text.js, @md/styles/dist/colors-IZBT9MxM.js, @md/styles/dist/index.js, @md/styles/dist/themes-BFIwypCQ.js, @md/styles/dist/themes.js |
+| entry-sections-report | 53203 B | 11443 B | REPORT (not a gate) | @md-code/components/dist/chip.js, @md-code/components/dist/code-view-tokenizer.js, @md-code/components/dist/diff-legend.js, @md-code/components/dist/empty.js, @md-code/components/dist/input.js, @md-code/components/dist/mono-text.js, @md-code/components/dist/nav-tabs.js, @md-code/components/dist/page-header.js, @md-code/components/dist/pager.js, @md-code/components/dist/score-panel.js, @md-code/components/dist/score-pills.js, @md-code/components/dist/stack.js, @md-code/components/dist/stat-grid.js, @md-code/components/dist/subtle-text.js, @md-code/components/dist/surface.js, @md-code/sections/dist/FolderStructure-D6x844U9.js, @md-code/sections/dist/board-cLYNkcgu.js, @md-code/sections/dist/gap-B2FXHnWW.js, @md-code/sections/dist/marks-B0ikyg8U.js, @md-code/sections/dist/model-CAvT-z-8.js, @md-code/sections/dist/report.js, @md-code/sections/dist/text-BPoY89bb.js, @md-code/utils/dist/format.js, @md-code/utils/dist/text-DLKysur2.js, @md-code/utils/dist/text.js, @md-code/styles/dist/colors-IZBT9MxM.js, @md-code/styles/dist/index.js, @md-code/styles/dist/themes-BFIwypCQ.js, @md-code/styles/dist/themes.js |
 
 ### Resolved in TAILS-2: a derived theme no longer ships `baseTheme`
 
@@ -93,7 +93,7 @@ content-level check greps for a CSS fragment that only one component emits
 | ✅ | entry a (54121 B, 1577 modules): bundle emits Button styles | 0 0 10px color-mix |
 | ✅ | entry a (54121 B, 1577 modules): module graph has Input | @md-code/components/dist/input.js |
 | ✅ | entry a (54121 B, 1577 modules): bundle emits Input styles | caret-color |
-| ✅ | entry a (54121 B, 1577 modules): module graph has packaged @md/styles | @md/styles/dist/index.js |
+| ✅ | entry a (54121 B, 1577 modules): module graph has packaged @md-code/styles | @md-code/styles/dist/index.js |
 | ✅ | entry a (54121 B, 1577 modules): no Calendar module | @md-code/components/dist/calendar.js |
 | ✅ | entry a (54121 B, 1577 modules): no Radio module | @md-code/components/dist/radio.js |
 | ✅ | entry a (54121 B, 1577 modules): no Tabs module | @md-code/components/dist/tabs.js |
@@ -119,7 +119,7 @@ content-level check greps for a CSS fragment that only one component emits
 | ✅ | entry b (51385 B, 1576 modules): bundle emits Button styles | 0 0 10px color-mix |
 | ✅ | entry b (51385 B, 1576 modules): module graph does NOT have Input | @md-code/components/dist/input.js |
 | ✅ | entry b (51385 B, 1576 modules): bundle does NOT emit Input styles | caret-color |
-| ✅ | entry b (51385 B, 1576 modules): module graph has packaged @md/styles | @md/styles/dist/index.js |
+| ✅ | entry b (51385 B, 1576 modules): module graph has packaged @md-code/styles | @md-code/styles/dist/index.js |
 | ✅ | entry b (51385 B, 1576 modules): no Calendar module | @md-code/components/dist/calendar.js |
 | ✅ | entry b (51385 B, 1576 modules): no Radio module | @md-code/components/dist/radio.js |
 | ✅ | entry b (51385 B, 1576 modules): no Tabs module | @md-code/components/dist/tabs.js |
@@ -214,6 +214,6 @@ content-level check greps for a CSS fragment that only one component emits
 ## How to reproduce
 
 ```bash
-pnpm build            # dist/ for @md/styles, @md-code/components, @md-code/utils
+pnpm build            # dist/ for @md-code/styles, @md-code/components, @md-code/utils
 pnpm test:treeshake   # packs, installs into test-app/, builds, asserts
 ```

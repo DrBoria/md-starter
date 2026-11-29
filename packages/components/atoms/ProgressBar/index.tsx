@@ -1,7 +1,7 @@
 import React from "react";
 import styled from "styled-components";
-import type { TWithBasicElementOffsets, TFullWidth } from "@md/styles";
-import { withOffsetBottom, withOffsetsRight } from "@md/styles";
+import type { TWithBasicElementOffsets, TFullWidth } from "@md-code/styles";
+import { withOffsetBottom, withOffsetsRight } from "@md-code/styles";
 
 /**
  * The progress track: the contract's overlay layer as the empty track, outlined

@@ -25,7 +25,7 @@ import path from "node:path";
  */
 export const publishablePackages = [
   // Design system (UI family) — ESM-only, versioned together via a linked group.
-  "packages/styles", // @md/styles
+  "packages/styles", // @md-code/styles
   "packages/components", // @md-code/components
   "packages/sections", // @md-code/sections
   "packages/utils", // @md-code/utils
@@ -34,7 +34,7 @@ export const publishablePackages = [
   "packages/utils-uniqueness", // @md-code/utils-uniqueness
   "packages/entities-uniqueness", // @md-code/entities-uniqueness
   "packages/component-uniqueness", // @md-code/component-uniqueness
-  "packages/stylelint", // @md/stylelint-config
+  "packages/config", // @md-code/config
 ];
 
 /**
@@ -47,16 +47,6 @@ export const excludedPackages = [
     name: "md-starter",
     reason:
       "template-scaffolding CLI (`main: dist/index.js` is unbuilt in CI and it is not part of the design-system release)",
-  },
-  {
-    dir: "packages/eslint",
-    name: "@md/eslint",
-    reason: "private:true — internal shared ESLint config consumed via workspace:*",
-  },
-  {
-    dir: "packages/tsconfig",
-    name: "@md/tsconfig",
-    reason: "private:true — internal tsconfig presets consumed via workspace:*",
   },
   {
     dir: "packages/api",

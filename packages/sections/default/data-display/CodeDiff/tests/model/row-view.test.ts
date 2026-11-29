@@ -6,7 +6,7 @@ import type {
 	RowTextSpan,
 	TextRangeHighlight,
 } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
-import { codeBoard } from "@md/styles/themes";
+import { codeBoard } from "@md-code/styles/themes";
 
 // A glued lane holds several standing word marks (sign / abs / rounded) on the
 // SAME row. Hovering ONE word must outline ONLY that word's range (+ its twin),

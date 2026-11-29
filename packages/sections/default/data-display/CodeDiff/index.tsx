@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { ThemeProvider } from "styled-components";
 
-import { codeBoard } from "@md/styles/themes";
+import { codeBoard } from "@md-code/styles/themes";
 
 import { Board } from "./board/index";
 import type { BoardProps } from "./board/types";

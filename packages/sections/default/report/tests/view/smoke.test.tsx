@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { render, screen } from "@testing-library/react";
 import { ThemeProvider } from "styled-components";
-import { reportTheme } from "@md/styles/themes";
+import { reportTheme } from "@md-code/styles/themes";
 import { describe, expect, it } from "vitest";
 
 import { PairBrowser } from "@md-code/sections/default/report/PairBrowser/index";
