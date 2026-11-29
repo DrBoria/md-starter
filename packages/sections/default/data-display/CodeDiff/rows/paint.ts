@@ -1,4 +1,4 @@
-import type { RowTextSpan, TextRangeHighlight, Token } from "./types.js";
+import type { RowTextSpan, TextRangeHighlight, Token } from "./types";
 
 /**
  * Cut a line into the pieces it is drawn from: the owner's tokens (coloured by

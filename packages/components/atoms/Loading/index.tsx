@@ -1,5 +1,5 @@
 import React from "react";
-import { LoadingWrapper, LoaderContainer, StyledLoaderPicture } from "./styles.js";
+import { LoadingWrapper, LoaderContainer, StyledLoaderPicture } from "./styles";
 
 interface LoaderProps {
 	$size?: "small" | "medium" | "large";

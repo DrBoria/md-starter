@@ -1,11 +1,11 @@
-import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { Ribbon, RibbonEnd, RibbonSwept } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
-import { gapYOf } from "@md-code/sections/default/data-display/CodeDiff/ribbon/gap.js";
-import type { WaistInput } from "@md-code/sections/default/data-display/CodeDiff/ribbon/waist.js";
-import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
-import { round, ADJACENT, GAP_HALF } from "./constants.js";
-import type { MeasureArgs } from "./connectors.js";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import type { Ribbon, RibbonEnd, RibbonSwept } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
+import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types";
+import { gapYOf } from "@md-code/sections/default/data-display/CodeDiff/ribbon/gap";
+import type { WaistInput } from "@md-code/sections/default/data-display/CodeDiff/ribbon/waist";
+import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants";
+import { round, ADJACENT, GAP_HALF } from "./constants";
+import type { MeasureArgs } from "./connectors";
 /** A column's measured extent: its identity plus the box it occupies (or null
  *  when it is not on screen). The identity half is shared with every named
  *  column list; the box half is what measuring adds. */

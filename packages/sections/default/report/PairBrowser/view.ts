@@ -15,10 +15,10 @@
 import type {
 	LegacyColumn,
 	LegacyConnection,
-} from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
-import type { FlowInk } from "@md-code/sections/default/report/model/lanes/flow.js";
-import type { SnapshotBoard, SnapshotDeps } from "@md-code/sections/default/report/model/pair/snapshot/board.js";
-import type { ReportPair } from "@md-code/sections/default/report/model/types.js";
+} from "@md-code/sections/default/data-display/CodeDiff/model/index";
+import type { FlowInk } from "@md-code/sections/default/report/model/lanes/flow";
+import type { SnapshotBoard, SnapshotDeps } from "@md-code/sections/default/report/model/pair/snapshot/board";
+import type { ReportPair } from "@md-code/sections/default/report/model/types";
 
 /** Everything the board needs for one pair and one mode, already arranged. */
 export interface PairBoardView {

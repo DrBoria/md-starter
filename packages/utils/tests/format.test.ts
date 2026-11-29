@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bytes, fixed, location, percent, shareLabel } from "../format/index.js";
+import { bytes, fixed, location, percent, shareLabel } from "../format/index";
 
 describe("percent — a share written for people", () => {
 	it("rounds to whole percents without a rule", () => {

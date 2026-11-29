@@ -10,17 +10,17 @@
 // This is the uu engine: it lives in `./report/pair-lenses` because a report that
 // compares components (a snapshot) or entities (a link table) never draws it.
 
-import type { LegacyColumn, LegacyConnection } from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
-import type { LaneConnection, LaneKey } from "@md-code/sections/default/report/model/lanes/correspondence.js";
-import { correspondencesOf } from "@md-code/sections/default/report/model/lanes/correspondence.js";
-import type { FlowInk, FlowView } from "@md-code/sections/default/report/model/lanes/flow.js";
-import { flowOf } from "@md-code/sections/default/report/model/lanes/flow.js";
-import { astColumnsOf, astConnectionsOf } from "@md-code/sections/default/report/model/lanes/ast.js";
-import type { PaintedColumn, PaintedMark } from "@md-code/sections/default/report/model/pair/marks.js";
-import { columnOf } from "@md-code/sections/default/report/model/lanes/paint.js";
-import type { ReportPair, ReportPairRow } from "@md-code/sections/default/report/model/types.js";
-import type { LaneLike, PairBoardView, PairLanesContext } from "@md-code/sections/default/report/PairBrowser/view.js";
-import { legacyConnections } from "@md-code/sections/default/report/PairBrowser/view.js";
+import type { LegacyColumn, LegacyConnection } from "@md-code/sections/default/data-display/CodeDiff/model/index";
+import type { LaneConnection, LaneKey } from "@md-code/sections/default/report/model/lanes/correspondence";
+import { correspondencesOf } from "@md-code/sections/default/report/model/lanes/correspondence";
+import type { FlowInk, FlowView } from "@md-code/sections/default/report/model/lanes/flow";
+import { flowOf } from "@md-code/sections/default/report/model/lanes/flow";
+import { astColumnsOf, astConnectionsOf } from "@md-code/sections/default/report/model/lanes/ast";
+import type { PaintedColumn, PaintedMark } from "@md-code/sections/default/report/model/pair/marks";
+import { columnOf } from "@md-code/sections/default/report/model/lanes/paint";
+import type { ReportPair, ReportPairRow } from "@md-code/sections/default/report/model/types";
+import type { LaneLike, PairBoardView, PairLanesContext } from "@md-code/sections/default/report/PairBrowser/view";
+import { legacyConnections } from "@md-code/sections/default/report/PairBrowser/view";
 
 const AST_PLAIN = new Set(["1", "2", "3"]);
 

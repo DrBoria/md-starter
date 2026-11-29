@@ -8,8 +8,8 @@
 // not dropped: `fetchTicket` ↔ `fetchTirket` is a shared row at its similarity,
 // so the Methods tab paints the correspondence instead of reading 0%.
 
-import { score, correspondMethods } from "@md-code/entities-uniqueness/matcher/methods.js";
-import { ignoredOf } from "@md-code/entities-uniqueness/report/matchers/effective.js";
+import { score, correspondMethods } from "@md-code/entities-uniqueness/matcher/methods";
+import { ignoredOf } from "@md-code/entities-uniqueness/report/matchers/effective";
 
 const byName = (methods, ignored: Set<string>) => {
 	const map = new Map();

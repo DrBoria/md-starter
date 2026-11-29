@@ -10,12 +10,12 @@
 // the decision-maker folds into the signature verdict (a name is part of a
 // signature). The report shows it inside the Signature group, never on its own.
 
-import * as properties from "./properties.js";
-import * as methods from "./methods.js";
-import * as signature from "./signature.js";
-import * as values from "./values.js";
-import * as name from "./name.js";
-import * as inheritance from "./inheritance.js";
+import * as properties from "./properties";
+import * as methods from "./methods";
+import * as signature from "./signature";
+import * as values from "./values";
+import * as name from "./name";
+import * as inheritance from "./inheritance";
 import { createComparisonCache } from "./comparison-cache";
 
 // The comparison itself. With a per-run cache in `opts.comparisonCache` (see

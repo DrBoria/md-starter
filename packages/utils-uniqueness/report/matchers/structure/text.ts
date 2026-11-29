@@ -8,7 +8,7 @@
 
 import { PHRASES } from "./phrases";
 import { countLabel } from "./count";
-import { fill } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/phrases.js";
+import { fill } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/phrases";
 
 const lines = (values) => [...new Set(values ?? [])].sort((a: any, b: any) => a - b).join(",");
 

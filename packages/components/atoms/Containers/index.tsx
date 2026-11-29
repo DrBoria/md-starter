@@ -11,7 +11,7 @@ import {
 	MenuItemContainer,
 	Section,
 	TextContainer,
-} from "./styles.js";
+} from "./styles";
 
 export {
 	BasicSection,

@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 import { useTheme } from "styled-components";
 import type { DefaultTheme } from "styled-components";
 import type { StatusKeyOf } from "@md/styles";
-import { defaultHighlight } from "./highlight.js";
-import { Body, Frame, Head, Mark, Note } from "./styles.js";
+import { defaultHighlight } from "./highlight";
+import { Body, Frame, Head, Mark, Note } from "./styles";
 
 /**
  * One matched line range, RELATIVE to the snippet's first line (`from`/`to` are

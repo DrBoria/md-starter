@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { matchSignals } from "../matcher/index.js";
-import { decide, DEFAULT_WEIGHTS, DEFAULT_THRESHOLDS } from "../decision-maker.js";
+import { matchSignals } from "../matcher/index";
+import { decide, DEFAULT_WEIGHTS, DEFAULT_THRESHOLDS } from "../decision-maker";
 
 // Two unrelated seed fixtures sharing only a generic {id, name} shape. With
 // `id` in ignoredMembers, the only shared property name is `name` — a single

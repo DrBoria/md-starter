@@ -1,6 +1,6 @@
 "use strict";
 
-import { SIGNAL, KIND, KIND_LIST, TIER, severityOf } from "@md-code/entities-uniqueness/constants.js";
+import { SIGNAL, KIND, KIND_LIST, TIER, severityOf } from "@md-code/entities-uniqueness/constants";
 
 // The words the report uses for the five comparison groups. A signal is named
 // once here and read back by the terminal report, the HTML page and the log, so

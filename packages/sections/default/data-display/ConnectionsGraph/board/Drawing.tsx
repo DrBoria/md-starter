@@ -3,18 +3,18 @@
 // the arrows and boxes from it.
 
 import type { ReactElement, ReactNode } from "react";
-import { GraphSvg } from "./styles.js";
-import { NodeBox } from "./NodeBox.js";
-import { Edge, ArrowDefs } from "./EdgeLayer.js";
-import type { useZoomPan } from "./useZoomPan.js";
-import type { NodeColors } from "./theme.js";
+import { GraphSvg } from "./styles";
+import { NodeBox } from "./NodeBox";
+import { Edge, ArrowDefs } from "./EdgeLayer";
+import type { useZoomPan } from "./useZoomPan";
+import type { NodeColors } from "./theme";
 import type {
 	Box,
 	GraphEdge,
 	GraphNode,
 	Link,
 	Loop,
-} from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
+} from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
 
 // The SVG padding around the graph (graph units). Shared so the viewBox and the
 // inner translate never drift.

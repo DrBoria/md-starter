@@ -32,7 +32,8 @@
 		"./config": "./dist/config.js",
 		"./report": "./dist/report/index.js",
 		"./package.json": "./package.json",
-		"./*": "./dist/*"
+		"./*": "./dist/*.js",
+		"./*.js": "./dist/*.js"
 	},
 	"scripts": {
 		"format": "prettier --write \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",

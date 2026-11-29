@@ -1,12 +1,12 @@
 "use strict";
 
-import { TIER, DEFAULT_MIN_CLUSTER, MIN_PAIR_FLOOR, CANON_CONF_FLOOR } from "@md-code/utils-uniqueness/constants.js";
+import { TIER, DEFAULT_MIN_CLUSTER, MIN_PAIR_FLOOR, CANON_CONF_FLOOR } from "@md-code/utils-uniqueness/constants";
 
-import { pascalWords } from "@md-code/utils-uniqueness/normalize/words.js";
-import { matchStructure } from "@md-code/utils-uniqueness/matcher/structure.js";
-import { matchAst } from "@md-code/utils-uniqueness/matcher/tree.js";
-import { matchControlFlow } from "@md-code/utils-uniqueness/matcher/control-flow.js";
-import { signatureOf } from "@md-code/utils-uniqueness/normalize/subtree.js";
+import { pascalWords } from "@md-code/utils-uniqueness/normalize/words";
+import { matchStructure } from "@md-code/utils-uniqueness/matcher/structure";
+import { matchAst } from "@md-code/utils-uniqueness/matcher/tree";
+import { matchControlFlow } from "@md-code/utils-uniqueness/matcher/control-flow";
+import { signatureOf } from "@md-code/utils-uniqueness/normalize/subtree";
 
 // Two functions are "mutually similar" (and thus evidence of a missing shared
 // util) only when the composite of the body-shape signals is high. Structure

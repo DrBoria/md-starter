@@ -69,6 +69,11 @@
 			"types": "./dist/types/default/report/pair-snapshot/index.d.ts",
 			"import": "./dist/report-pair-snapshot.js",
 			"default": "./dist/report-pair-snapshot.js"
+		},
+		"./*": {
+			"types": "./dist/types/*.d.ts",
+			"import": "./dist/*.js",
+			"default": "./dist/*.js"
 		}
 	},
 	"typesVersions": {

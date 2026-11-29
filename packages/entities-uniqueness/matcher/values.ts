@@ -16,7 +16,7 @@
 // evidence and the decision-maker redistributes the weight.
 
 const round = (n) => Math.round(n * 1000) / 1000;
-import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning.js";
+import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning";
 import { effectiveMass } from "@md-code/utils/evidence";
 import { atLeast } from "@md-code/utils/math";
 

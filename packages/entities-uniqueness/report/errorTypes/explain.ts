@@ -15,7 +15,7 @@ import { SIGNALS } from "./vocabulary/labels";
 import { PHRASES, fill } from "./vocabulary/phrases";
 import { num, pct, showValue } from "./vocabulary/format";
 import { labelOfEvidence } from "./vocabulary/evidence";
-import { KIND, TIER, TONE } from "@md-code/entities-uniqueness/constants.js";
+import { KIND, TIER, TONE } from "@md-code/entities-uniqueness/constants";
 
 const chips = (evidence) =>
 	Object.entries(evidence ?? {})

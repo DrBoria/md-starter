@@ -12,7 +12,7 @@ import {
 	Placeholder,
 	SelectedValueWrapper,
 	Separator,
-} from "./styles.js";
+} from "./styles";
 
 export type TOption = {
 	label: string;

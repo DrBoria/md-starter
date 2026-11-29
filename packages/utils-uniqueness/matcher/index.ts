@@ -1,8 +1,8 @@
 "use strict";
 
 import { createStagedBound } from "@md-code/utils/algos";
-import { SIGNAL, TIER } from "@md-code/utils-uniqueness/constants.js";
-import { GROUPS, applicableOf, resolveThresholds, resolveWeights } from "@md-code/utils-uniqueness/decision-maker.js";
+import { SIGNAL, TIER } from "@md-code/utils-uniqueness/constants";
+import { GROUPS, applicableOf, resolveThresholds, resolveWeights } from "@md-code/utils-uniqueness/decision-maker";
 import { matchSignature } from "./signature";
 import { matchStructure } from "./structure";
 import { matchAst } from "./tree";

@@ -3,7 +3,7 @@ import { createRef } from "react";
 import type { JSX, RefObject } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";
-import { useScrollRepaint } from "@md-code/sections/default/data-display/CodeDiff/surface/hooks/scroll.js";
+import { useScrollRepaint } from "@md-code/sections/default/data-display/CodeDiff/surface/hooks/scroll";
 
 // ── THE PANE SCROLL REPAINTS SYNCHRONOUSLY ──────────────────────────────────
 //

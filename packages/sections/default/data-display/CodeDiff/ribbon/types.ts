@@ -1,5 +1,5 @@
-import type { Box, RowId } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { PlateauBox } from "./waist.js";
+import type { Box, RowId } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import type { PlateauBox } from "./waist";
 
 /**
  * ── RIBBON ─────────────────────────────────────────────────────────────────

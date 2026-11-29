@@ -2,15 +2,15 @@ import type {
 	Ribbon,
 	RibbonEnd,
 	RibbonTextAnchor,
-} from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
-import { oneSidedGap, placedIn } from "@md-code/sections/default/data-display/CodeDiff/ribbon/gap.js";
-import type { MarkRow, MemberLink, MemberLinkEnd } from "./types.js";
-import { cellText, normRowText } from "./text.js";
-import type { RowTexts } from "./text.js";
-import { locate } from "./locate.js";
-import type { Located, LocateArgs } from "./locate.js";
-import type { KeyedMark } from "./keys.js";
-import { pairTwins, columnIndex } from "./keys.js";
+} from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
+import { oneSidedGap, placedIn } from "@md-code/sections/default/data-display/CodeDiff/ribbon/gap";
+import type { MarkRow, MemberLink, MemberLinkEnd } from "./types";
+import { cellText, normRowText } from "./text";
+import type { RowTexts } from "./text";
+import { locate } from "./locate";
+import type { Located, LocateArgs } from "./locate";
+import type { KeyedMark } from "./keys";
+import { pairTwins, columnIndex } from "./keys";
 /** One link's located ends, as keyed marks ready for twin pairing. A name that
  *  exists on ONE side only still gets a lane (one end, one mark): an added or
  *  removed member is part of the comparison, not invisible. */

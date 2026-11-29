@@ -1,6 +1,6 @@
 "use strict";
 
-import { normalizeTree } from "./tree.js";
+import { normalizeTree } from "./tree";
 
 // ---------------------------------------------------------------------------
 // Subtree hashing: every normalized subtree is hashed by (kind, label,

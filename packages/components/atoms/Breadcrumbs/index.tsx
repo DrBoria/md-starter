@@ -1,5 +1,5 @@
 import React from "react";
-import { BreadcrumbContainer, BreadcrumbLink, ActiveBreadcrumb, ChevronIcon, HomeIcon } from "./styles.js";
+import { BreadcrumbContainer, BreadcrumbLink, ActiveBreadcrumb, ChevronIcon, HomeIcon } from "./styles";
 
 export type Breadcrumb = {
 	label: string;

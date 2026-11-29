@@ -1,6 +1,6 @@
 "use strict";
 
-import { CODE, FILTER } from "@md-code/utils-uniqueness/constants.js";
+import { CODE, FILTER } from "@md-code/utils-uniqueness/constants";
 
 // If the candidate already calls the canonical function (or vice versa), the
 // relationship is composition, not duplication — the candidate is reusing the

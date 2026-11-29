@@ -1,9 +1,9 @@
-import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { RibbonCaption } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
-import { waistOf } from "@md-code/sections/default/data-display/CodeDiff/ribbon/waist.js";
-import { round, CHAR_W, CAPTION_ASCENT, CAPTION_DESCENT } from "./constants.js";
-import { waistInputOf } from "./boxes.js";
-import type { MeasuredEnd, PairContext } from "./boxes.js";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import type { RibbonCaption } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
+import { waistOf } from "@md-code/sections/default/data-display/CodeDiff/ribbon/waist";
+import { round, CHAR_W, CAPTION_ASCENT, CAPTION_DESCENT } from "./constants";
+import { waistInputOf } from "./boxes";
+import type { MeasuredEnd, PairContext } from "./boxes";
 /** Fit a label to the corridor: truncate with "…" and keep the full text as
  *  the caption title (the renderer turns it into a <title> tooltip). */
 const fitCaption = (label: string, width: number): { text: string; title?: string } => {

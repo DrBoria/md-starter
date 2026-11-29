@@ -7,7 +7,7 @@ import {
 	SIGNAL_ORDER,
 	CODE_KEYWORDS,
 	CODE_BRANCH_WORDS,
-} from "@md-code/utils-uniqueness/constants.js";
+} from "@md-code/utils-uniqueness/constants";
 
 // WHY A ROW IS "SIMILAR" — the four groups, marked ON THE CODE.
 //

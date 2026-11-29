@@ -1,9 +1,9 @@
 import { percent } from "@md-code/utils/format";
 import React from "react";
 
-import { Dot, LegendLine, LegendRow, NoteRight } from "@md-code/sections/default/report/PairBrowser/styles.js";
-import type { ReportPairNames } from "@md-code/sections/default/report/model/lanes/types.js";
-import type { ReportPair } from "@md-code/sections/default/report/model/types.js";
+import { Dot, LegendLine, LegendRow, NoteRight } from "@md-code/sections/default/report/PairBrowser/styles";
+import type { ReportPairNames } from "@md-code/sections/default/report/model/lanes/types";
+import type { ReportPair } from "@md-code/sections/default/report/model/types";
 
 // ── WHAT THE BOARD'S TONES MEAN ─────────────────────────────────────────────
 //

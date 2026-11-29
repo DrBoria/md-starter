@@ -3,7 +3,7 @@
 // legend, and the board of a pair whose comparison is a LINK TABLE (this
 // report's pairs name their lanes; they carry no correspondence lines).
 
-import { SIGNALS } from "@md-code/entities-uniqueness/report/errorTypes/vocabulary/labels.js";
+import { SIGNALS } from "@md-code/entities-uniqueness/report/errorTypes/vocabulary/labels";
 import {
 	buildPairBoard,
 	type PairEngine,

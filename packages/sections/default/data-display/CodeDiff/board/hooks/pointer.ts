@@ -1,10 +1,10 @@
 import type { PointerEvent as ReactPointerEvent } from "react";
-import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { RowRef } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { ChainApi } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/chain.js";
-import type { Emitter } from "@md-code/sections/default/data-display/CodeDiff/board/events.js";
-import { charAt } from "@md-code/sections/default/data-display/CodeDiff/rows/caret.js";
-import { htmlOf } from "@md-code/sections/default/data-display/CodeDiff/surface/dom.js";
+import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
+import type { RowRef } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import type { ChainApi } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/chain";
+import type { Emitter } from "@md-code/sections/default/data-display/CodeDiff/board/events";
+import { charAt } from "@md-code/sections/default/data-display/CodeDiff/rows/caret";
+import { htmlOf } from "@md-code/sections/default/data-display/CodeDiff/surface/dom";
 
 /**
  * The board's pointer handlers: hovering a row/word names its chain, clicking a

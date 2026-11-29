@@ -6,8 +6,8 @@ import { Select } from "@md-code/components/select";
 import type { TOption } from "@md-code/components/select";
 import { SliderField } from "@md-code/components/slider-field";
 import { SubtleText } from "@md-code/components/subtle-text";
-import { SORTS } from "@md-code/sections/default/report/model/table.js";
-import type { KindCount, ReportSignal } from "@md-code/sections/default/report/model/types.js";
+import { SORTS } from "@md-code/sections/default/report/model/table";
+import type { KindCount, ReportSignal } from "@md-code/sections/default/report/model/types";
 import React from "react";
 
 // The filter block under the search box: which kind, which comparison groups

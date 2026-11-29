@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import { ThemeProvider } from "styled-components";
 import { Button } from "@md-code/components/button";
 import { codeEditor } from "@md/styles";
-import { CodeEditorContainer } from "./styles.js";
+import { CodeEditorContainer } from "./styles";
 
 // Dynamic import for CodeEditor to avoid SSR issues
 const CodeEditor = dynamic(() => import("@uiw/react-textarea-code-editor"), {

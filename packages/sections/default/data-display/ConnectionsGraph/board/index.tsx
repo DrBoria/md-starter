@@ -11,20 +11,20 @@ import {
 	buildGraph,
 	visibleIds,
 	loopKindsOf,
-} from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
+} from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
 import type {
 	EdgeKind,
 	GraphEdge,
 	GraphNode,
 	Box,
-} from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
-import { Canvas, Overlay, OverlayHead, PlacesHost, ZoomBar, ZoomBtn, Pct } from "./styles.js";
-import { Drawing } from "./Drawing.js";
-import type { DrawingScene } from "./Drawing.js";
-import { PAD } from "./Drawing.js";
-import { HoverLine, StatusLine } from "./Overlays.js";
-import { useZoomPan, ZOOM_MIN, ZOOM_MAX, ZOOM_STEP } from "./useZoomPan.js";
-import { chromeOf, edgeColorsOf, nodeColorsOf } from "./theme.js";
+} from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
+import { Canvas, Overlay, OverlayHead, PlacesHost, ZoomBar, ZoomBtn, Pct } from "./styles";
+import { Drawing } from "./Drawing";
+import type { DrawingScene } from "./Drawing";
+import { PAD } from "./Drawing";
+import { HoverLine, StatusLine } from "./Overlays";
+import { useZoomPan, ZOOM_MIN, ZOOM_MAX, ZOOM_STEP } from "./useZoomPan";
+import { chromeOf, edgeColorsOf, nodeColorsOf } from "./theme";
 
 /**
  * The generic connections-graph section.

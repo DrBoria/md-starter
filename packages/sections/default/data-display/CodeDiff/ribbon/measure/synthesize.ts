@@ -1,14 +1,14 @@
-import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { MeasuredRibbon, RibbonNatural } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
-import { plateauOf, sleevePath } from "@md-code/sections/default/data-display/CodeDiff/ribbon/waist.js";
-import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
-import { round, thicknessOf, GAP_HALF } from "./constants.js";
-import { measureEnds, sweptOf } from "./boxes.js";
-import type { MeasuredEnd, PairContext, RibbonColumnBox } from "./boxes.js";
-import { captionOf } from "./captions.js";
-import { connectorsOf, pairOf } from "./connectors.js";
-import type { MeasureArgs } from "./connectors.js";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import type { MeasuredRibbon, RibbonNatural } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
+import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types";
+import { plateauOf, sleevePath } from "@md-code/sections/default/data-display/CodeDiff/ribbon/waist";
+import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants";
+import { round, thicknessOf, GAP_HALF } from "./constants";
+import { measureEnds, sweptOf } from "./boxes";
+import type { MeasuredEnd, PairContext, RibbonColumnBox } from "./boxes";
+import { captionOf } from "./captions";
+import { connectorsOf, pairOf } from "./connectors";
+import type { MeasureArgs } from "./connectors";
 /** The nearest column a lone end continues into (none when it is the only one). */
 const nearestColumn = (ownColumn: string, ownBox: Box, columns: readonly RibbonColumnBox[]): RibbonColumnBox | null => {
 	const centre = (ownBox.left + ownBox.right) / 2;

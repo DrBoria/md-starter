@@ -1,6 +1,6 @@
 import React from "react";
 
-import { StatusBox } from "./styles.js";
+import { StatusBox } from "./styles";
 
 export interface StatusTextProps extends React.HTMLAttributes<HTMLSpanElement> {
 	/** A key of the nearest zone's `colors.status` — the ink of the text, else the section's content. */

@@ -9,8 +9,8 @@
 //
 // Blind to drawing: no colour, no width, no row id scheme beyond `n…`/`b…`.
 
-import type { ReportAstNode, ReportPair } from "@md-code/sections/default/report/model/types.js";
-import type { PaintedItem } from "@md-code/sections/default/report/model/pair/marks.js";
+import type { ReportAstNode, ReportPair } from "@md-code/sections/default/report/model/types";
+import type { PaintedItem } from "@md-code/sections/default/report/model/pair/marks";
 
 /** One AST node, addressed by the payload's own order. */
 export interface AstNode {

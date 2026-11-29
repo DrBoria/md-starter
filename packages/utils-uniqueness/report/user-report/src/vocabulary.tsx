@@ -11,7 +11,7 @@ import { Stat } from "@md-code/components/stat";
 import { Tone } from "@md-code/sections/report";
 import type { PairMode, ReportData, ReportMeta } from "@md-code/sections/report";
 import { fixed } from "@md-code/utils/format";
-import { SIGNALS } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/labels.js";
+import { SIGNALS } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/labels";
 import React from "react";
 
 /** The status key of a vocabulary word the report zone does not name itself. */

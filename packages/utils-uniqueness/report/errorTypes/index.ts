@@ -21,9 +21,9 @@
 
 import { kindOf, severityBadge } from "./vocabulary/labels";
 import { render, kindOfCode } from "./codes";
-import { CODE, KIND, SIDE, TIER, severityOf } from "@md-code/utils-uniqueness/constants.js";
-import { explain } from "@md-code/utils-uniqueness/decision-maker.js";
-import * as asks from "@md-code/utils-uniqueness/report/asks.js";
+import { CODE, KIND, SIDE, TIER, severityOf } from "@md-code/utils-uniqueness/constants";
+import { explain } from "@md-code/utils-uniqueness/decision-maker";
+import * as asks from "@md-code/utils-uniqueness/report/asks";
 
 const place = (item) => ({
 	name: item?.name ?? null,

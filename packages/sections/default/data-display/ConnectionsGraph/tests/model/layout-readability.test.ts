@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { buildGraph, edgeLines, COL } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
+import { buildGraph, edgeLines, COL } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
 import type {
 	Box,
 	GraphEdge,
 	GraphNode,
 	Link,
-} from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
+} from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
 
 // The canvas must stay readable: a label is drawn ABOVE or BELOW its own arrow,
 // and it may never sit on a box, on another arrow, or on another label. These

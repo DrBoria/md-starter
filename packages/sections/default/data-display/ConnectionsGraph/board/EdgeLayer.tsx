@@ -6,8 +6,8 @@
 // component here — `Edge` renders its primitives directly.
 
 import type { ReactElement } from "react";
-import { edgeLines } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
-import type { Box, Link } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
+import { edgeLines } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
+import type { Box, Link } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
 
 // The label lines of one edge: the kinds (crossed when broken), then the reach
 // mechanisms in the `via` colour.

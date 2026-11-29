@@ -3,9 +3,9 @@
 import {
 	styledDeclarations,
 	available as styledAvailable,
-} from "@md-code/component-uniqueness/playgrounds/styled-components.js";
-import { cssTextToStyles } from "./style.js";
-import { externalTagOf } from "./external-html.js";
+} from "@md-code/component-uniqueness/playgrounds/styled-components";
+import { cssTextToStyles } from "./style";
+import { externalTagOf } from "./external-html";
 
 const declarationsCache = new WeakMap();
 

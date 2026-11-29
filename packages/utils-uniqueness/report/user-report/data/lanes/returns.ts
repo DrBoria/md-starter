@@ -7,10 +7,10 @@
 // so they are a connection like any other.
 
 import { segmentPairs } from "@md-code/sections/code-diff/model";
-import { segmentsToEnds, stubConnection } from "./lane-data.js";
-import { percentOf } from "@md-code/utils-uniqueness/evidence.js";
-import { wordOf } from "@md-code/utils-uniqueness/report/user-report/data/word.js";
-import * as diff from "@md-code/utils-uniqueness/report/user-report/data/diff.js";
+import { segmentsToEnds, stubConnection } from "./lane-data";
+import { percentOf } from "@md-code/utils-uniqueness/evidence";
+import { wordOf } from "@md-code/utils-uniqueness/report/user-report/data/word";
+import * as diff from "@md-code/utils-uniqueness/report/user-report/data/diff";
 
 export const buildReturnLanes = (analysis: any, lineTexts: any, hidden: any): { connections: any[] } => {
 	const connections = [];

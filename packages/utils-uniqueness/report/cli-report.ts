@@ -12,8 +12,8 @@
 import { describeComp } from "./errorTypes";
 import { TIER_LABEL, signalOf } from "./errorTypes/vocabulary/labels";
 import { describe as describeMatchers } from "./matchers";
-import { KIND, TIER, SIDE, TONE, severityOf } from "@md-code/utils-uniqueness/constants.js";
-import { candidateIndex, lookupCandidate } from "@md-code/utils-uniqueness/normalize/candidate.js";
+import { KIND, TIER, SIDE, TONE, severityOf } from "@md-code/utils-uniqueness/constants";
+import { candidateIndex, lookupCandidate } from "@md-code/utils-uniqueness/normalize/candidate";
 
 import { takeNotices } from "./notices";
 

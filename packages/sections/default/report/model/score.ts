@@ -8,7 +8,7 @@ import type { ScoreFact, ScoreNote, ScorePanelProps, ScorePart } from "@md-code/
 import type { ScorePill } from "@md-code/components/score-pills";
 import { fixed, percent } from "@md-code/utils/format";
 
-import type { ReportDecision, ReportFinding } from "@md-code/sections/default/report/model/types.js";
+import type { ReportDecision, ReportFinding } from "@md-code/sections/default/report/model/types";
 
 /** A finding kind, a severity, a signal key or a note tone → a status key. */
 type StatusOf = (key: string) => string | undefined;

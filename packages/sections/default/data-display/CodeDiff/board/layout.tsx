@@ -1,5 +1,5 @@
 import styled from "styled-components";
-import type { BoardProps } from "./types.js";
+import type { BoardProps } from "./types";
 
 /**
  * The board's grid chrome: the frame, a column cell, and a corridor. Pure layout

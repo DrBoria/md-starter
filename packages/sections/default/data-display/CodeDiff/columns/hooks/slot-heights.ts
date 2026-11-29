@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { prefixSums } from "@md-code/sections/default/data-display/CodeDiff/columns/window.js";
+import { prefixSums } from "@md-code/sections/default/data-display/CodeDiff/columns/window";
 
 /**
  * Per-slot real heights, prefix-summed for the virtual list. A different row

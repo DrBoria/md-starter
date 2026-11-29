@@ -1,6 +1,6 @@
 "use strict";
 
-import { KIND, KIND_LIST } from "@md-code/utils-uniqueness/constants.js";
+import { KIND, KIND_LIST } from "@md-code/utils-uniqueness/constants";
 
 // The report BY FOLDER.
 //

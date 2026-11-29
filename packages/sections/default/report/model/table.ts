@@ -1,7 +1,7 @@
 // The findings table's order dial and its page size, plus the one sort that
 // applies them. The screen owns the drawer state; the ordering is data.
 
-import type { ReportFinding } from "./types.js";
+import type { ReportFinding } from "./types";
 
 /**
  * The order a reader can put the table in — the sort key the screen switches on

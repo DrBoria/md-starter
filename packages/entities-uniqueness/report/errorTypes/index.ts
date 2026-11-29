@@ -25,9 +25,9 @@
 import { kindOf, severityBadge } from "./vocabulary/labels";
 import { render, kindOfCode } from "./codes";
 import { explain } from "./explain";
-import { effectiveMembers } from "@md-code/entities-uniqueness/report/matchers/effective.js";
-import { CODE, KIND, SIDE, TIER, severityOf } from "@md-code/entities-uniqueness/constants.js";
-import * as asks from "@md-code/entities-uniqueness/report/asks.js";
+import { effectiveMembers } from "@md-code/entities-uniqueness/report/matchers/effective";
+import { CODE, KIND, SIDE, TIER, severityOf } from "@md-code/entities-uniqueness/constants";
+import * as asks from "@md-code/entities-uniqueness/report/asks";
 
 // An entity place: the report only needs where it is and what it is called.
 const place = (entity) => ({

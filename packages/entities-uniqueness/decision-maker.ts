@@ -21,7 +21,7 @@
 // `reason` always lists every signal's contribution so a score is explainable.
 
 import { DEFAULT_TUNING } from "./tuning";
-import { score as propertyScore, sharedTypeNames } from "./matcher/properties.js";
+import { score as propertyScore, sharedTypeNames } from "./matcher/properties";
 import { typesAgree } from "./matcher/type-key";
 
 const DEFAULT_WEIGHTS = DEFAULT_TUNING.weights;

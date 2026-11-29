@@ -1,7 +1,7 @@
 "use strict";
 
-import { render } from "@md-code/component-uniqueness/playgrounds/framework.js";
-import { isLayoutProp } from "./style.js";
+import { render } from "@md-code/component-uniqueness/playgrounds/framework";
+import { isLayoutProp } from "./style";
 
 const HTML_TAGS = new Set([
 	"html",

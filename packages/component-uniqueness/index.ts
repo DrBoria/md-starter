@@ -15,8 +15,8 @@ import {
 } from "./config";
 import { catalogGate, refreshCatalog, requestWarmFor } from "./self-catalog";
 import { overviewFor, recordFile, recordMatch } from "./overview";
-import { parseComponents, parseElements, setLiveSource } from "./playgrounds/framework.js";
-import { buildCandidate, buildElementCandidate } from "./normalize/candidate.js";
+import { parseComponents, parseElements, setLiveSource } from "./playgrounds/framework";
+import { buildCandidate, buildElementCandidate } from "./normalize/candidate";
 import { matchSignals } from "./matcher";
 import { getFrameworkMatcher } from "./matcher/framework";
 import { decide, bestOf } from "./decision-maker";

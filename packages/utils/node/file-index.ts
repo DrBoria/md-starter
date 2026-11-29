@@ -211,7 +211,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-import { walk } from "./files.js";
+import { walk } from "./files";
 
 /** Any value a section may store: exactly what survives a JSON round-trip. */
 export type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };

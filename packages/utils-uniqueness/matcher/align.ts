@@ -15,7 +15,7 @@
 // not a correspondence: two `var:const` with different content are two pieces,
 // not one broken piece.
 
-import { flowRarity, isInterchangeable } from "@md-code/utils-uniqueness/constants.js";
+import { flowRarity, isInterchangeable } from "@md-code/utils-uniqueness/constants";
 
 /** What makes two nodes the same CONSTRUCT (`var:const`, `call:log`). */
 const formOf = (node) => `${node.kind}:${node.keyword ?? node.label ?? ""}`;

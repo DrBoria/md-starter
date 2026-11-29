@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { ThemeProvider } from "styled-components";
 import { baseTheme } from "@md/styles/themes";
-import { FolderStructure } from "@md-code/sections/default/data-display/FolderStructure/index.js";
-import type { FolderNode } from "@md-code/sections/default/data-display/FolderStructure/types.js";
+import { FolderStructure } from "@md-code/sections/default/data-display/FolderStructure/index";
+import type { FolderNode } from "@md-code/sections/default/data-display/FolderStructure/types";
 
 // A synthetic by-folder dataset — no rule package, so the section is proven
 // generic. `findingsById` values are opaque bags: the section never reads them.

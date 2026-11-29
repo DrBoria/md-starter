@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import type { RibbonColumnBox } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure.js";
-import { sceneOf } from "@md-code/sections/default/data-display/CodeDiff/ribbon/scene.js";
-import { commitScene } from "@md-code/sections/default/data-display/CodeDiff/ribbon/svg.js";
-import type { RibbonContext } from "@md-code/sections/default/data-display/CodeDiff/ribbon/context.js";
-import type { ToneApi } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/tone.js";
-import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types.js";
-import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
-import { hoverSourceOf } from "@md-code/sections/default/data-display/CodeDiff/board/hooks/pointer.js";
+import type { RibbonColumnBox } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure";
+import { sceneOf } from "@md-code/sections/default/data-display/CodeDiff/ribbon/scene";
+import { commitScene } from "@md-code/sections/default/data-display/CodeDiff/ribbon/svg";
+import type { RibbonContext } from "@md-code/sections/default/data-display/CodeDiff/ribbon/context";
+import type { ToneApi } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/tone";
+import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
+import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types";
+import { hoverSourceOf } from "@md-code/sections/default/data-display/CodeDiff/board/hooks/pointer";
 import { codeBoard } from "@md/styles/themes";
 
 // ── ONE UNIT LIGHTS, OR THE WHOLE BLOCK ────────────────────────────────────

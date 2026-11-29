@@ -1,7 +1,7 @@
 "use strict";
 
-import { pascalWords, GENERIC_WORDS } from "@md-code/component-uniqueness/normalize/words.js";
-import { matchStructure } from "@md-code/component-uniqueness/matcher/structure.js";
+import { pascalWords, GENERIC_WORDS } from "@md-code/component-uniqueness/normalize/words";
+import { matchStructure } from "@md-code/component-uniqueness/matcher/structure";
 
 const DEFAULT_MIN_CLUSTER = 3;
 const MIN_PAIRWISE_STRUCTURE = 0.4;

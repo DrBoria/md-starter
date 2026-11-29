@@ -1,11 +1,11 @@
 import { useCallback } from "react";
 import type { ReactElement, ReactNode } from "react";
-import { useVirtualList } from "./hooks/virtual-list.js";
-import type { VirtualArgs } from "./hooks/virtual-list.js";
-import { useDomObserver } from "@md-code/sections/default/data-display/CodeDiff/surface/hooks/observer.js";
-import { useBoard } from "@md-code/sections/default/data-display/CodeDiff/board/provider.js";
-import { readSlotHeights } from "./slot-heights.js";
-import { Content, Scroller, Slot } from "./styles.js";
+import { useVirtualList } from "./hooks/virtual-list";
+import type { VirtualArgs } from "./hooks/virtual-list";
+import { useDomObserver } from "@md-code/sections/default/data-display/CodeDiff/surface/hooks/observer";
+import { useBoard } from "@md-code/sections/default/data-display/CodeDiff/board/provider";
+import { readSlotHeights } from "./slot-heights";
+import { Content, Scroller, Slot } from "./styles";
 
 /**
  * The scroller's scrollbar geometry — a board knob with no semantic theme home,

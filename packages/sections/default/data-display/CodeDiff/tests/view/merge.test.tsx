@@ -2,8 +2,8 @@
 import React, { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
-import { renderBoard, codeColumn } from "./helpers.js";
-import type { BoardAction, Ribbon } from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
+import { renderBoard, codeColumn } from "./helpers";
+import type { BoardAction, Ribbon } from "@md-code/sections/default/data-display/CodeDiff/model/index";
 
 // A 3-way merge is three columns + ribbons + connector actions. The board reports
 // the action; an external controller (here a useState) performs the merge and the

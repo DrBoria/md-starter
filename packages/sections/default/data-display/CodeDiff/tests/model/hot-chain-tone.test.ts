@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { BlockGroup, PaintGroup } from "@md-code/sections/default/data-display/CodeDiff/ribbon/plateau.js";
+import type { BlockGroup, PaintGroup } from "@md-code/sections/default/data-display/CodeDiff/ribbon/plateau";
 import {
 	cutGroups,
 	paintedBlocks,
 	paintGroups,
-} from "@md-code/sections/default/data-display/CodeDiff/ribbon/plateau.js";
-import type { ToneApi } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/tone.js";
-import type { PlateauBox } from "@md-code/sections/default/data-display/CodeDiff/ribbon/waist.js";
+} from "@md-code/sections/default/data-display/CodeDiff/ribbon/plateau";
+import type { ToneApi } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/tone";
+import type { PlateauBox } from "@md-code/sections/default/data-display/CodeDiff/ribbon/waist";
 
 // ── ONE HOVER, TWO TONES ──────────────────────────────────────────────────
 //

@@ -6,12 +6,12 @@
  * → the gap ABOVE the opposite block's last placed row; above → the gap BELOW
  * its first. Pure facts about row ids — no DOM, no colour.
  */
-import type { MarkRow, MemberLink, Located } from "./model.js";
-import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
-import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
+import type { MarkRow, MemberLink, Located } from "./model";
+import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types";
+import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants";
 
 const columnIndex = (columns: readonly string[], id: string): number => Math.max(0, columns.indexOf(id));
-import type { RibbonEnd } from "./types.js";
+import type { RibbonEnd } from "./types";
 
 const collectIds = (list: readonly MarkRow[], column: number, out: string[]): void => {
 	for (const row of list) {

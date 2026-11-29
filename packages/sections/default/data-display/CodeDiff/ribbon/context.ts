@@ -1,9 +1,9 @@
-import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types.js";
-import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { Ribbon } from "./types.js";
-import type { AnchorLookup, FoldBox } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
-import type { RibbonColumnBox } from "./measure.js";
-import type { ToneApi } from "./hooks/tone.js";
+import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import type { Ribbon } from "./types";
+import type { AnchorLookup, FoldBox } from "@md-code/sections/default/data-display/CodeDiff/surface/types";
+import type { RibbonColumnBox } from "./measure";
+import type { ToneApi } from "./hooks/tone";
 
 /**
  * THE one description of a painted backdrop: what is drawn (ribbons over

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types.js";
-import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
+import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types";
+import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
 import type { ThemeInterface, ThemeStatusKeys } from "@md/styles/types";
 
 /**

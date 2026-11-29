@@ -18,7 +18,7 @@
 // {score, evidence}. `analyze(left, right, decision)` arranges those facts into
 // one model per signal; `describe` produces the CLI lines. No re-deciding here.
 
-import { SIGNAL, SIGNAL_ORDER } from "@md-code/component-uniqueness/constants.js";
+import { SIGNAL, SIGNAL_ORDER } from "@md-code/component-uniqueness/constants";
 import * as structureModel from "./structure/model";
 import * as structureText from "./structure/text";
 import * as stylesModel from "./styles/model";

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { DefaultTheme } from "styled-components";
 
-import type { ThemeElements, ThemeOffsets, ThemeScreens, ThemeVariables } from "./themes/contract/index.js";
+import type { ThemeElements, ThemeOffsets, ThemeScreens, ThemeVariables } from "./themes/contract/index";
 
 /**
  * The theme contract: the single home of every type `@md/styles` publishes

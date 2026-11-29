@@ -1,6 +1,6 @@
 "use strict";
 
-import { KIND, SIDE, TIER } from "@md-code/utils-uniqueness/constants.js";
+import { KIND, SIDE, TIER } from "@md-code/utils-uniqueness/constants";
 
 // Grouping utilities BY SIMILARITY — the page's main axis.
 //

@@ -7,7 +7,7 @@
 
 const call = (node, method, ...args) => (typeof node[method] === "function" ? node[method](...args) : undefined);
 const nodeKind = (node) => (node && typeof node.getKind === "function" ? node.getKind() : null);
-import { token } from "./values.js";
+import { token } from "./values";
 
 const memberOf = (member) => {
 	const initializer = call(member, "getInitializer");

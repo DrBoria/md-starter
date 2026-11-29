@@ -13,7 +13,7 @@
 
 import * as z from "zod";
 import { SyntaxKind } from "ts-morph";
-import { canonicalType } from "@md-code/entities-uniqueness/normalizer/types.js";
+import { canonicalType } from "@md-code/entities-uniqueness/normalizer/types";
 
 // Base scalar builders: zod exports that are functions producing a primitive
 // type (z.string, z.number, ...). `z.coerce` is an object of the same, handled

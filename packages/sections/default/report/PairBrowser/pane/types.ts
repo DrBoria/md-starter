@@ -6,12 +6,12 @@
 
 import type { ReactNode } from "react";
 
-import type { SnapshotDeps } from "@md-code/sections/default/report/model/pair/snapshot/board.js";
-import type { ReportDecision, ReportFinding, ReportPair } from "@md-code/sections/default/report/model/types.js";
-import type { PairTokenize } from "@md-code/sections/default/report/PairBrowser/board/tokens.js";
-import type { PairMode } from "@md-code/sections/default/report/PairBrowser/modes.js";
-import type { PairNote } from "@md-code/sections/default/report/PairBrowser/pane/legend.js";
-import type { PairEngine } from "@md-code/sections/default/report/PairBrowser/view.js";
+import type { SnapshotDeps } from "@md-code/sections/default/report/model/pair/snapshot/board";
+import type { ReportDecision, ReportFinding, ReportPair } from "@md-code/sections/default/report/model/types";
+import type { PairTokenize } from "@md-code/sections/default/report/PairBrowser/board/tokens";
+import type { PairMode } from "@md-code/sections/default/report/PairBrowser/modes";
+import type { PairNote } from "@md-code/sections/default/report/PairBrowser/pane/legend";
+import type { PairEngine } from "@md-code/sections/default/report/PairBrowser/view";
 
 /** What the open pair needs: the finding, its board payload and the report's own rules. */
 export interface PairPanelProps {

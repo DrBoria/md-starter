@@ -13,12 +13,12 @@ import { fixed } from "@md-code/utils/format";
 import { ellipsisPath } from "@md-code/utils/text";
 import React from "react";
 
-import { buildHref } from "@md-code/sections/default/report/model/hash.js";
-import type { ReportData } from "@md-code/sections/default/report/model/types.js";
-import { Panel } from "@md-code/sections/default/report/Panel/index.js";
-import { Prose } from "@md-code/sections/default/report/Prose/index.js";
+import { buildHref } from "@md-code/sections/default/report/model/hash";
+import type { ReportData } from "@md-code/sections/default/report/model/types";
+import { Panel } from "@md-code/sections/default/report/Panel/index";
+import { Prose } from "@md-code/sections/default/report/Prose/index";
 
-import { Grid, NoteBlock, SignalGrid, SignalRuleSlot } from "./styles.js";
+import { Grid, NoteBlock, SignalGrid, SignalRuleSlot } from "./styles";
 
 // What the run found, in one screen: the counts, the shape of the problem (which
 // kinds of finding dominate) and the biggest similarity groups. A reader who

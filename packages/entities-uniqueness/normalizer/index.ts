@@ -13,10 +13,10 @@
 import { readFileSync } from "node:fs";
 import * as path from "node:path";
 import { Project, SyntaxKind, ts } from "ts-morph";
-import { canonicalType } from "./types.js";
-import { extractEnum } from "./enums.js";
-import { unionValues } from "./values.js";
-import { buildTree } from "./value-tree.js";
+import { canonicalType } from "./types";
+import { extractEnum } from "./enums";
+import { unionValues } from "./values";
+import { buildTree } from "./value-tree";
 
 // ── The program ─────────────────────────────────────────────────────────────
 //

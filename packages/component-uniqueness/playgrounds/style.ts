@@ -1,8 +1,8 @@
 "use strict";
 
 import { createRequire } from "node:module";
-import { normalizeOptions } from "@md-code/component-uniqueness/config.js";
-import { cssTextToStyles, styleObjectToText, mergeProfiles } from "@md-code/component-uniqueness/normalize/style.js";
+import { normalizeOptions } from "@md-code/component-uniqueness/config";
+import { cssTextToStyles, styleObjectToText, mergeProfiles } from "@md-code/component-uniqueness/normalize/style";
 
 // Style playgrounds pull in tailwind/scss compilers: load on demand.
 const lazyRequire = createRequire(__filename);

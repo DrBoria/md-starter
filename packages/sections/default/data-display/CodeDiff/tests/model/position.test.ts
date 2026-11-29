@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { measureRibbon, LABEL_THICKNESS } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure.js";
-import type { RibbonColumnBox } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure.js";
-import { positionRibbons } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/position.js";
-import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
-import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
+import { measureRibbon, LABEL_THICKNESS } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure";
+import type { RibbonColumnBox } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure";
+import { positionRibbons } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/position";
+import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants";
+import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types";
 
 // ONE LANE, ONE SLOT: lanes whose rows coincide must not print their plateaus
 // (and captions) on the same line. The position hook packs the waist into a

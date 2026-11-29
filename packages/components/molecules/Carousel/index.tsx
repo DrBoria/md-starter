@@ -6,8 +6,8 @@ import CircleImage from "@md-code/components/circle-image";
 import { PlainText, SectionTitle } from "@md-code/components/typography";
 import { debounce } from "@md-code/utils";
 import ArrowIcon from "./arrow.svg";
-import { useIsMobile } from "./useIsMobile.js";
-import { CarouselButton, CarouselPage, Container, Slide } from "./styles.js";
+import { useIsMobile } from "./useIsMobile";
+import { CarouselButton, CarouselPage, Container, Slide } from "./styles";
 
 type TCarouselSlide = {
 	url: string;

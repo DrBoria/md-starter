@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
-import { initialState } from "@md-code/sections/default/data-display/CodeDiff/board/types.js";
-import type { BoardState } from "@md-code/sections/default/data-display/CodeDiff/board/types.js";
-import type { RowRef } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { Emitter } from "@md-code/sections/default/data-display/CodeDiff/board/events.js";
+import { initialState } from "@md-code/sections/default/data-display/CodeDiff/board/types";
+import type { BoardState } from "@md-code/sections/default/data-display/CodeDiff/board/types";
+import type { RowRef } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import type { Emitter } from "@md-code/sections/default/data-display/CodeDiff/board/events";
 
 /**
  * The board's interaction state, controlled or internal. When the owner passes

@@ -1,4 +1,4 @@
-import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
+import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants";
 const round = (v: number): number => Math.round(v * 10) / 10;
 /** Band thicknesses by lane kind (see `RIBBON` for why each value). Exported so
  *  the slot packer's headroom uses the SAME label band budget. */

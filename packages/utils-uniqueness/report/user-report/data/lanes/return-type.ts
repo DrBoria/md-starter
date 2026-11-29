@@ -10,8 +10,8 @@
 // anchor when a side has no return expression).
 
 import { segmentPairs } from "@md-code/sections/code-diff/model";
-import { segmentsToEnds, stubConnection } from "./lane-data.js";
-import { pieceWord } from "@md-code/utils-uniqueness/evidence.js";
+import { segmentsToEnds, stubConnection } from "./lane-data";
+import { pieceWord } from "@md-code/utils-uniqueness/evidence";
 
 const textOfCell = (cell) =>
 	cell == null ? "" : cell.words ? cell.words.map((word) => word.text).join("") : (cell.text ?? "");

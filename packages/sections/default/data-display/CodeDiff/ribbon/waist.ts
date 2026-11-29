@@ -1,5 +1,5 @@
-import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants";
 
 /**
  * ── THE WAIST ──────────────────────────────────────────────────────────────

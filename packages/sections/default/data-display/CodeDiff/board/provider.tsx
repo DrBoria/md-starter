@@ -2,15 +2,15 @@ import { createContext, useContext, useMemo } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { useTheme } from "styled-components";
 import type { ThemeInterface, ThemeStatusKeys } from "@md/styles/types";
-import type { BoardProps, ResolvedConfig } from "./types.js";
-import { resolveConfig } from "@md-code/sections/default/data-display/CodeDiff/config.js";
-import { makeEmitter } from "./events.js";
-import type { Emitter } from "./events.js";
-import { useBoardState } from "./hooks/state.js";
-import type { BoardStateApi } from "./hooks/state.js";
-import { chromeOf } from "./chrome.js";
-import type { BoardChrome } from "./chrome.js";
-import { mergeBoard } from "@md-code/sections/default/data-display/CodeDiff/columns/merge.js";
+import type { BoardProps, ResolvedConfig } from "./types";
+import { resolveConfig } from "@md-code/sections/default/data-display/CodeDiff/config";
+import { makeEmitter } from "./events";
+import type { Emitter } from "./events";
+import { useBoardState } from "./hooks/state";
+import type { BoardStateApi } from "./hooks/state";
+import { chromeOf } from "./chrome";
+import type { BoardChrome } from "./chrome";
+import { mergeBoard } from "@md-code/sections/default/data-display/CodeDiff/columns/merge";
 
 /** A shared empty tone map, so an omitted `tones` prop never re-creates one. */
 const EMPTY_TONES: Readonly<Record<string, ThemeStatusKeys>> = {};

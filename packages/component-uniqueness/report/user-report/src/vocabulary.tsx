@@ -8,7 +8,7 @@
 // page does not read it.
 
 import { Stat } from "@md-code/components/stat";
-import { SIGNALS } from "@md-code/component-uniqueness/report/vocabulary/labels.js";
+import { SIGNALS } from "@md-code/component-uniqueness/report/vocabulary/labels";
 import { Tone } from "@md-code/sections/report";
 import type { PairMode, ReportData, ReportMeta } from "@md-code/sections/report";
 import { fixed } from "@md-code/utils/format";

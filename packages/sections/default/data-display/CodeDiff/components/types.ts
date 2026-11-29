@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import type { RowRef } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
+import type { RowRef } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
 
 /**
  * ── ACTIONS ────────────────────────────────────────────────────────────────

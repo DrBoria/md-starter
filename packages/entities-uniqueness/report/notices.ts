@@ -7,7 +7,7 @@
 // the end of the run.
 
 import { render } from "./errorTypes/codes";
-import { CODE } from "@md-code/entities-uniqueness/constants.js";
+import { CODE } from "@md-code/entities-uniqueness/constants";
 
 const NOTICES = [];
 

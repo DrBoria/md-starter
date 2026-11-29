@@ -10,15 +10,15 @@
 // snapshot row sits beside the line that produced it. Everything here is
 // arrangement: no affinity, no alignment, no colour.
 
-import { diffLines, locate, rangeOf } from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
-import type { LineRow } from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
+import { diffLines, locate, rangeOf } from "@md-code/sections/default/data-display/CodeDiff/model/index";
+import type { LineRow } from "@md-code/sections/default/data-display/CodeDiff/model/index";
 import type {
 	PaintedColumn,
 	PaintedItem,
 	PaintedMark,
-} from "@md-code/sections/default/report/model/pair/marks.js";
-import { flatten, spanOf, textOf } from "@md-code/sections/default/report/model/pair/text.js";
-import type { PairRange, ReportPair, ReportSnapshotRow } from "@md-code/sections/default/report/model/types.js";
+} from "@md-code/sections/default/report/model/pair/marks";
+import { flatten, spanOf, textOf } from "@md-code/sections/default/report/model/pair/text";
+import type { PairRange, ReportPair, ReportSnapshotRow } from "@md-code/sections/default/report/model/types";
 
 /** A mark that knows WHICH line it sits on (the index below is built from these). */
 export interface LineMark extends PaintedMark {

@@ -16,7 +16,7 @@ import * as path from "node:path";
 
 import { notice } from "./notices";
 import { render } from "./errorTypes/codes";
-import { CODE, WARN_PREFIX } from "@md-code/entities-uniqueness/constants.js";
+import { CODE, WARN_PREFIX } from "@md-code/entities-uniqueness/constants";
 
 class ReportedError extends Error {
 	reported: boolean;

@@ -4,8 +4,8 @@
 // `userProfile` → `"User Profile"`. The word breaks are `splitWords`'s, so both
 // functions agree on what a word is.
 
-import type { WordsRule } from "./splitWords.js";
-import { splitWords } from "./splitWords.js";
+import type { WordsRule } from "./splitWords";
+import { splitWords } from "./splitWords";
 
 /** Capitalise the first letter of a word, lower the rest. */
 const capitalise = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();

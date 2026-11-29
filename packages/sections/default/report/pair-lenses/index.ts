@@ -7,8 +7,8 @@
 // Importing `@md-code/sections/report` alone leaves every byte of this folder out
 // of the bundle.
 
-import type { PairEngine } from "@md-code/sections/default/report/PairBrowser/view.js";
-import { lanesOf } from "./board.js";
+import type { PairEngine } from "@md-code/sections/default/report/PairBrowser/view";
+import { lanesOf } from "./board";
 
 /** The pair engine of a report whose modes are correspondence lenses. */
 export const lensesEngine: PairEngine = { lanes: lanesOf };

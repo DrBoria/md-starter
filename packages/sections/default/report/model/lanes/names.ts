@@ -5,8 +5,8 @@
 // so a lane underlines the kind of name it is about and nothing else. Nothing is
 // searched for in the text: `column` is what the parser reported.
 
-import type { PairRange, ReportNameSite, ReportPair, ReportPairConnection } from "@md-code/sections/default/report/model/types.js";
-import { textOf } from "@md-code/sections/default/report/model/pair/text.js";
+import type { PairRange, ReportNameSite, ReportPair, ReportPairConnection } from "@md-code/sections/default/report/model/types";
+import { textOf } from "@md-code/sections/default/report/model/pair/text";
 
 /** A range while it is being paired: it also carries what makes two ranges the same name. */
 interface PendingRange extends PairRange {

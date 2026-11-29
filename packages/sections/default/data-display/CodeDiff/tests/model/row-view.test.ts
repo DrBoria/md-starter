@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { rowViewOf } from "@md-code/sections/default/data-display/CodeDiff/columns/paint.js";
-import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types.js";
+import { rowViewOf } from "@md-code/sections/default/data-display/CodeDiff/columns/paint";
+import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types";
 import type {
 	Row,
 	RowTextSpan,
 	TextRangeHighlight,
-} from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
+} from "@md-code/sections/default/data-display/CodeDiff/rows/types";
 import { codeBoard } from "@md/styles/themes";
 
 // A glued lane holds several standing word marks (sign / abs / rounded) on the

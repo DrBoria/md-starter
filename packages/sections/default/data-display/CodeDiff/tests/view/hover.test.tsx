@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
-import { renderBoard, codeColumn } from "./helpers.js";
-import type { Column, Ribbon } from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
+import { renderBoard, codeColumn } from "./helpers";
+import type { Column, Ribbon } from "@md-code/sections/default/data-display/CodeDiff/model/index";
 
 // HOVER = ONE CHAIN. A batch of independent rows (methods) must not light the
 // whole column; a nested group's HEADER lights its members (parent hint), a

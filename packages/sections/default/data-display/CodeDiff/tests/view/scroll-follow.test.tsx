@@ -1,26 +1,26 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
-import { renderBoard, codeColumn } from "./helpers.js";
+import { renderBoard, codeColumn } from "./helpers";
 import {
 	layoutColumn,
 	layoutLookup,
 	layoutRowBoxes,
-} from "@md-code/sections/default/data-display/CodeDiff/surface/measure.js";
-import { anchorKey } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
+} from "@md-code/sections/default/data-display/CodeDiff/surface/measure";
+import { anchorKey } from "@md-code/sections/default/data-display/CodeDiff/surface/types";
 import type {
 	AnchorLookup,
 	FoldBox,
 	SurfaceLayout,
-} from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
-import { measureRibbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure.js";
-import type { RibbonColumnBox } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure.js";
+} from "@md-code/sections/default/data-display/CodeDiff/surface/types";
+import { measureRibbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure";
+import type { RibbonColumnBox } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure";
 import type {
 	MeasuredRibbon,
 	Ribbon,
 	RibbonConnector,
-} from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
+} from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
 
 // ── FOLLOW: THE BACKDROP HAS NO SCROLL OF ITS OWN, IT FOLLOWS EVERY COLUMN ─
 //

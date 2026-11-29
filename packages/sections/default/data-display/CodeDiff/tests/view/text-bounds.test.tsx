@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
-import { renderBoard, codeColumn } from "./helpers.js";
+import { renderBoard, codeColumn } from "./helpers";
 
 // REGRESSION: row TEXT lives INSIDE its column cell. The corridor between
 // columns carries only ribbon geometry (an SVG underlay) — never a code glyph.

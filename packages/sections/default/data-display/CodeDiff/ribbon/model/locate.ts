@@ -1,6 +1,6 @@
-import type { RibbonTextAnchor } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { MarkRow } from "./types.js";
-import { cellText } from "./text.js";
+import type { RibbonTextAnchor } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
+import type { MarkRow } from "./types";
+import { cellText } from "./text";
 // `\b` in a JS regex is ASCII-word based (`\w` = [A-Za-z0-9_]): a boundary holds at
 // a position when exactly one of the two neighbouring characters is a word
 // character (nothing outside the string is one). Stated once, here, so finding a

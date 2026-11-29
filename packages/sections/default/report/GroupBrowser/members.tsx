@@ -1,9 +1,9 @@
 import { Chip } from "@md-code/components/chip";
 import { fixed } from "@md-code/utils/format";
 
-import { Ellipsis, MemberPath, MemberRow } from "./styles.js";
-import { buildHref } from "@md-code/sections/default/report/model/hash.js";
-import type { ReportMember } from "@md-code/sections/default/report/model/types.js";
+import { Ellipsis, MemberPath, MemberRow } from "./styles";
+import { buildHref } from "@md-code/sections/default/report/model/hash";
+import type { ReportMember } from "@md-code/sections/default/report/model/types";
 
 export interface MemberListProps {
 	/** The group whose members these are; its id is part of every link. */

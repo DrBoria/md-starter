@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { groupBlocks, wallBounds } from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping.js";
+import { groupBlocks, wallBounds } from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping";
 import type {
 	GroupingContext,
 	GroupingFold,
 	GroupingLane,
 	RowInterval,
-} from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping.js";
-import type { RibbonNatural } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
+} from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping";
+import type { RibbonNatural } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
 
 // ── ONE GROUPING LAW ───────────────────────────────────────────────────────
 //

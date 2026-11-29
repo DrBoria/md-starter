@@ -1,5 +1,5 @@
 ```tsx
-import { FindingsTable } from "@md-code/sections/default/report/FindingsTable/index.js";
+import { FindingsTable } from "@md-code/sections/default/report/FindingsTable";
 
 <FindingsTable
 	data={data}

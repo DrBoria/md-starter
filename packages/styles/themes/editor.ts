@@ -1,16 +1,16 @@
 import type { ThemeInterface } from "@md/styles/types";
-import { defineTheme } from "./contract/defineTheme.js";
-import animation from "./tokens/base/animation.js";
-import colors from "./tokens/base/colors.js";
-import effects from "./tokens/base/effects.js";
-import offsets from "./tokens/base/offsets.js";
-import shadows from "./tokens/base/shadows.js";
-import geometry, { border } from "./tokens/base/shape.js";
-import typography from "./tokens/base/typography.js";
-import elements from "./tokens/elements.js";
-import screens from "./tokens/screens.js";
-import variables from "./tokens/variables.js";
-import zIndexes from "./tokens/zIndexes.js";
+import { defineTheme } from "./contract/defineTheme";
+import animation from "./tokens/base/animation";
+import colors from "./tokens/base/colors";
+import effects from "./tokens/base/effects";
+import offsets from "./tokens/base/offsets";
+import shadows from "./tokens/base/shadows";
+import geometry, { border } from "./tokens/base/shape";
+import typography from "./tokens/base/typography";
+import elements from "./tokens/elements";
+import screens from "./tokens/screens";
+import variables from "./tokens/variables";
+import zIndexes from "./tokens/zIndexes";
 
 /**
  * A ZONE theme for the code-editing situation (README §2): a complete design

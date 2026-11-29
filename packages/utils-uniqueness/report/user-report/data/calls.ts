@@ -15,7 +15,7 @@
 import * as path from "node:path";
 
 // The regex, the keyword list and the expansion cap are vocabulary, not logic.
-import { CALL_SITE_RE, CALL_KEYWORDS, MAX_EXPANSIONS } from "@md-code/utils-uniqueness/constants.js";
+import { CALL_SITE_RE, CALL_KEYWORDS, MAX_EXPANSIONS } from "@md-code/utils-uniqueness/constants";
 
 const calledNames = (text) => {
 	const names = new Set();

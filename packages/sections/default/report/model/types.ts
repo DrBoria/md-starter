@@ -27,8 +27,8 @@ export type {
 	ReportPairRowMarks,
 	ReportPairSide,
 	ReportPairSpan,
-} from "@md-code/sections/default/report/model/pair/types.js";
-import type { ReportPair } from "@md-code/sections/default/report/model/pair/types.js";
+} from "@md-code/sections/default/report/model/pair/types";
+import type { ReportPair } from "@md-code/sections/default/report/model/pair/types";
 export type {
 	ReportAstBlock,
 	ReportAstNode,
@@ -43,7 +43,7 @@ export type {
 	ReportPairNames,
 	ReportSnapshot,
 	ReportSnapshotRow,
-} from "@md-code/sections/default/report/model/lanes/types.js";
+} from "@md-code/sections/default/report/model/lanes/types";
 
 /** One named place a finding compares: a local name and where it sits. */
 export interface ReportPlace {

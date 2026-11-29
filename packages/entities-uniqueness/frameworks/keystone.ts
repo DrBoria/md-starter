@@ -11,7 +11,7 @@
 // @keystone-6/core package, not a hardcoded word list.
 
 import { SyntaxKind } from "ts-morph";
-import { objectLiteralMembers } from "@md-code/entities-uniqueness/normalizer/index.js";
+import { objectLiteralMembers } from "@md-code/entities-uniqueness/normalizer/index";
 
 // Schema builders: @keystone-6/core exports that take a schema object literal
 // (list, relation).

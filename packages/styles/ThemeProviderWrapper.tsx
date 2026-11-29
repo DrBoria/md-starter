@@ -1,7 +1,7 @@
 import { ThemeProvider } from "styled-components";
 
-import { MediaProvider, ResetStyle } from "./theme-provider/styles.js";
-import type { ThemeProviderWrapperProps } from "./types.js";
+import { MediaProvider, ResetStyle } from "./theme-provider/styles";
+import type { ThemeProviderWrapperProps } from "./types";
 
 const ThemeProviderWrapper = ({ children, theme }: ThemeProviderWrapperProps) => (
 	<ThemeProvider theme={theme}>

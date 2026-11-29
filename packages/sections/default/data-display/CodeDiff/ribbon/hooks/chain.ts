@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import type { Ribbon, RibbonTextAnchor } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { RowRef } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
+import type { Ribbon, RibbonTextAnchor } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
+import type { RowRef } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
 
 /**
  * ── THE CHAIN ──────────────────────────────────────────────────────────────

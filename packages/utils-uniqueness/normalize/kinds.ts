@@ -6,7 +6,7 @@
 //
 // `KINDS` keeps its old name for the complete set; `AST_KINDS` is the same set.
 
-import { EXPRESSION_KINDS, JSX_KINDS, STATEMENT_KINDS, AST_KINDS } from "@md-code/utils-uniqueness/constants.js";
+import { EXPRESSION_KINDS, JSX_KINDS, STATEMENT_KINDS, AST_KINDS } from "@md-code/utils-uniqueness/constants";
 
 const KINDS = AST_KINDS;
 

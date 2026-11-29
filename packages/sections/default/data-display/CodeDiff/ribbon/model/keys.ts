@@ -1,4 +1,4 @@
-import type { RibbonTextAnchor } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
+import type { RibbonTextAnchor } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
 /** A mark carrying the identity the model gave it, before duplicates resolve.
  *  `duplicate` is mutable here: pairing writes the twin into the mark itself. */
 export interface KeyedMark extends Omit<RibbonTextAnchor, "duplicate"> {

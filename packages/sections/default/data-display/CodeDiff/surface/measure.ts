@@ -1,6 +1,6 @@
-import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import { anchorKey, anchorParts } from "./types.js";
-import type { AnchorLookup, FoldBox, SurfaceLayout } from "./types.js";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import { anchorKey, anchorParts } from "./types";
+import type { AnchorLookup, FoldBox, SurfaceLayout } from "./types";
 
 /**
  * The pure measurement of the backdrop: every `[data-anchor]` inside every

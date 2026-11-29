@@ -1,6 +1,6 @@
 import type { ThemeInterface } from "@md/styles/types";
-import { defineTheme } from "./contract/defineTheme.js";
-import { boardSurface } from "./tokens/board.js";
+import { defineTheme } from "./contract/defineTheme";
+import { boardSurface } from "./tokens/board";
 
 /**
  * A ZONE theme for the code-diff BOARD situation (README §2): the surface a board

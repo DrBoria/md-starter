@@ -1,6 +1,6 @@
 "use strict";
 
-import { KIND, SIDE, TIER } from "@md-code/component-uniqueness/constants.js";
+import { KIND, SIDE, TIER } from "@md-code/component-uniqueness/constants";
 
 // Grouping components BY SIMILARITY. A group is a CONNECTED COMPONENT of the
 // pair graph: every component reachable from another through a duplicate/similar

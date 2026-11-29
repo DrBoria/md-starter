@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { countBy, page, uniqueSorted, withPagination } from "../collection/index.js";
+import { countBy, page, uniqueSorted, withPagination } from "../collection/index";
 
 describe("countBy", () => {
 	it("counts items per key value, in first-seen order", () => {

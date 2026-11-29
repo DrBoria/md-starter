@@ -11,8 +11,8 @@ import {
 	type ReportData,
 } from "@md-code/sections/report";
 import { lensesEngine } from "@md-code/sections/report/pair-lenses";
-import { KIND_LIST } from "@md-code/utils-uniqueness/constants.js";
-import { KIND_TILES } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/labels.js";
+import { KIND_LIST } from "@md-code/utils-uniqueness/constants";
+import { KIND_TILES } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/labels";
 import React from "react";
 
 import { MODES, comparedNote, statsOf, statusOf, verdictNote } from "./vocabulary";

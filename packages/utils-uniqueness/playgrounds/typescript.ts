@@ -2,7 +2,7 @@
 
 import * as path from "node:path";
 import { Project, ts } from "ts-morph";
-import { columnAt, siteOf } from "@md-code/utils-uniqueness/normalize/node-position.js";
+import { columnAt, siteOf } from "@md-code/utils-uniqueness/normalize/node-position";
 
 // ---------------------------------------------------------------------------
 // Function discovery — EVERY function: top-level, nested, callbacks, and
@@ -1137,7 +1137,7 @@ const parseFunctions = (fileAbs) => {
 // Mirrors component-uniqueness `parseParts`.
 // ---------------------------------------------------------------------------
 
-import { MIN_PART_STATEMENTS } from "@md-code/utils-uniqueness/constants.js";
+import { MIN_PART_STATEMENTS } from "@md-code/utils-uniqueness/constants";
 
 const parseParts = (fileAbs, opts = {}) => {
 	const sourceFile = sourceFileFor(fileAbs);

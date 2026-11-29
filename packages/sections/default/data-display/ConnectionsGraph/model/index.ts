@@ -11,10 +11,10 @@
  * application vocabulary.
  */
 
-export { buildGraph, visibleIds, type Graph } from "./graph.js";
-export { computeDepths } from "./layout/columns.js";
-export { edgeLines, pillSize } from "./layout/edge-lines.js";
-export { COL, LINE, NAME_LINES, budgetOf, textFlow, titleLines, wrapText, type TextFlow } from "./layout/text-flow.js";
-export { loopKindsOf, type Loop } from "./loops.js";
-export type { GraphNode, GraphEdge, EdgeKind, Box, Point, Link } from "./layout/types.js";
-export type { BoxTone } from "./layout/types.js";
+export { buildGraph, visibleIds, type Graph } from "./graph";
+export { computeDepths } from "./layout/columns";
+export { edgeLines, pillSize } from "./layout/edge-lines";
+export { COL, LINE, NAME_LINES, budgetOf, textFlow, titleLines, wrapText, type TextFlow } from "./layout/text-flow";
+export { loopKindsOf, type Loop } from "./loops";
+export type { GraphNode, GraphEdge, EdgeKind, Box, Point, Link } from "./layout/types";
+export type { BoxTone } from "./layout/types";

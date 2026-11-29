@@ -1,6 +1,6 @@
 import { PlainText } from "@md-code/components/typography";
 
-import { StyledTextCell } from "./styles.js";
+import { StyledTextCell } from "./styles";
 
 type TNavigationCellProps = {
 	text: string;

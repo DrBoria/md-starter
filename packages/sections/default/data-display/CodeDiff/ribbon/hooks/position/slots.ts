@@ -2,9 +2,9 @@ import type {
 	Ribbon,
 	MeasuredRibbon,
 	RibbonNatural,
-} from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
+} from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants";
 /** A corridor slot: the vertical extent a lane's plateau claims (a Box without x). */
 type Slot = Pick<Box, "top" | "bottom">;
 

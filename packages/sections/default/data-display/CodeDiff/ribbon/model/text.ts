@@ -1,4 +1,4 @@
-import type { MarkCell } from "./types.js";
+import type { MarkCell } from "./types";
 export const cellText = (cell: MarkCell | null | undefined): string => {
 	if (cell == null) return "";
 	if (cell.words) return cell.words.map((word) => word.text).join("");

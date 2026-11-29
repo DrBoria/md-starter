@@ -8,7 +8,7 @@
 // a 2-property zod schema paired with another 2-property zod schema is dropped
 // while a 10-property pair is kept.
 
-import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning.js";
+import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning";
 
 const meat = (e) => (e.properties?.length || 0) + (e.methods?.length || 0);
 

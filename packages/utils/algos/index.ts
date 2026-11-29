@@ -17,13 +17,13 @@
 // probabilistic sketch. A caller that has to reproduce an exact answer keeps its
 // exactness; a MinHash/LSH shortlist would quietly change it.
 
-export { hash32 } from "./hash.js";
-export { createInvertedIndex } from "./inverted-index.js";
-export type { InvertedIndex, CooccurrenceVisitor } from "./inverted-index.js";
-export { containmentJoin } from "./containment-join.js";
-export type { ElementSet, ContainmentPair, ContainmentOptions } from "./containment-join.js";
-export { createUnionFind } from "./union-find.js";
-export { createPairTable } from "./pair-table.js";
-export type { PairTable } from "./pair-table.js";
-export { createStagedBound } from "./staged-bound.js";
-export type { BoundOutcome, StagedBound, StagedBoundConfig } from "./staged-bound.js";
+export { hash32 } from "./hash";
+export { createInvertedIndex } from "./inverted-index";
+export type { InvertedIndex, CooccurrenceVisitor } from "./inverted-index";
+export { containmentJoin } from "./containment-join";
+export type { ElementSet, ContainmentPair, ContainmentOptions } from "./containment-join";
+export { createUnionFind } from "./union-find";
+export { createPairTable } from "./pair-table";
+export type { PairTable } from "./pair-table";
+export { createStagedBound } from "./staged-bound";
+export type { BoundOutcome, StagedBound, StagedBoundConfig } from "./staged-bound";

@@ -2,7 +2,7 @@
 // query and one floor per comparison signal. Keeping the narrowing rules out of
 // React makes them checkable without a renderer, and keeps the screen a layout.
 
-import type { ReportPlace } from "@md-code/sections/default/report/model/types.js";
+import type { ReportPlace } from "@md-code/sections/default/report/model/types";
 
 /** The part of a verdict the filters read. */
 export interface FindingDecision {

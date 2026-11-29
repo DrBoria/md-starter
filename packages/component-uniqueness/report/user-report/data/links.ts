@@ -18,8 +18,8 @@
 //   name        the component names themselves
 
 import { wordOf } from "./word";
-import { tagAffinity } from "@md-code/component-uniqueness/normalize/dom.js";
-import { pctLabel } from "@md-code/component-uniqueness/evidence.js";
+import { tagAffinity } from "@md-code/component-uniqueness/normalize/dom";
+import { pctLabel } from "@md-code/component-uniqueness/evidence";
 import { stringSimilarity } from "@md-code/utils/similarity/type-similarity";
 import { offsetAfterKey } from "@md-code/utils/text";
 

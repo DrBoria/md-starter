@@ -1,7 +1,7 @@
-import type { Positioned } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/position.js";
-import type { AlphaSplit, ToneApi } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/tone.js";
-import { splitAlpha } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/tone.js";
-import type { PlateauBox } from "@md-code/sections/default/data-display/CodeDiff/ribbon/waist.js";
+import type { Positioned } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/position";
+import type { AlphaSplit, ToneApi } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/tone";
+import { splitAlpha } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/tone";
+import type { PlateauBox } from "@md-code/sections/default/data-display/CodeDiff/ribbon/waist";
 
 /**
  * ── ONE BLOCK, ONE MEMBERSHIP. ONE COLOUR, ONE COMPOSITING GROUP ───────────

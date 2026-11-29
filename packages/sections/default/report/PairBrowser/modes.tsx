@@ -1,7 +1,7 @@
 import React from "react";
 
-import { Bar, Dot, GutterChip, Mode, NoteRight } from "./styles.js";
-import { GUTTERS } from "@md-code/sections/default/report/model/gutter.js";
+import { Bar, Dot, GutterChip, Mode, NoteRight } from "./styles";
+import { GUTTERS } from "@md-code/sections/default/report/model/gutter";
 
 // ── THE MODE BAR ────────────────────────────────────────────────────────────
 //

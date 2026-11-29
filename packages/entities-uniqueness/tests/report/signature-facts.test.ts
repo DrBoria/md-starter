@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { analyze } from "../../report/matchers/index";
 import { signatureLinks } from "../../report/user-report/data/links";
-import type { SourceSpan } from "@md-code/entities-uniqueness/report/user-report/data/fact-links.js";
+import type { SourceSpan } from "@md-code/entities-uniqueness/report/user-report/data/fact-links";
 
 // ── W1e: SIGNATURE = one ribbon PER PARAMETER POSITION + one for the return ──
 //

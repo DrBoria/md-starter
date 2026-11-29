@@ -1,4 +1,4 @@
-import type { BoardConfig, ResolvedConfig } from "./board/types.js";
+import type { BoardConfig, ResolvedConfig } from "./board/types";
 
 /**
  * ── CONFIG ─────────────────────────────────────────────────────────────────

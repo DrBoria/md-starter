@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { diffLines } from "@md-code/sections/default/data-display/CodeDiff/rows/diff.js";
+import { diffLines } from "@md-code/sections/default/data-display/CodeDiff/rows/diff";
 import {
 	resolveLanes,
 	locate,
 	rangeOf,
 	pairTwins,
-} from "@md-code/sections/default/data-display/CodeDiff/ribbon/model.js";
-import { buildConnections } from "@md-code/sections/default/data-display/CodeDiff/ribbon/group.js";
-import type { KeyedMark, MemberLink, MarkRow } from "@md-code/sections/default/data-display/CodeDiff/ribbon/model.js";
+} from "@md-code/sections/default/data-display/CodeDiff/ribbon/model";
+import { buildConnections } from "@md-code/sections/default/data-display/CodeDiff/ribbon/group";
+import type { KeyedMark, MemberLink, MarkRow } from "@md-code/sections/default/data-display/CodeDiff/ribbon/model";
 
 // The model says WHICH members correspond; the view finds WHERE and pairs the
 // duplicate ranges. These lock the entities/utils-style behaviour.

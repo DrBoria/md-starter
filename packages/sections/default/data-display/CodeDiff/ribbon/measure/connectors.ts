@@ -1,10 +1,10 @@
-import type { Ribbon, RibbonConnector } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
-import { waistOf, waistPath } from "@md-code/sections/default/data-display/CodeDiff/ribbon/waist.js";
-import type { Waist, WaistInput } from "@md-code/sections/default/data-display/CodeDiff/ribbon/waist.js";
-import { round } from "./constants.js";
-import { connectorPath, waistInputOf } from "./boxes.js";
-import type { MeasuredEnd, PairContext, RibbonColumnBox } from "./boxes.js";
+import type { Ribbon, RibbonConnector } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
+import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types";
+import { waistOf, waistPath } from "@md-code/sections/default/data-display/CodeDiff/ribbon/waist";
+import type { Waist, WaistInput } from "@md-code/sections/default/data-display/CodeDiff/ribbon/waist";
+import { round } from "./constants";
+import { connectorPath, waistInputOf } from "./boxes";
+import type { MeasuredEnd, PairContext, RibbonColumnBox } from "./boxes";
 /** The waist of a pair of ends: the shared input and the band it produces.
  *  One computation per pair, so the connector path, the plateau and the
  *  sleeves can never disagree about where the flat middle is. */

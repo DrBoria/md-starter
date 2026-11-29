@@ -10,8 +10,8 @@ import {
 	buildHref,
 	type ReportData,
 } from "@md-code/sections/report";
-import { KIND_LIST } from "@md-code/component-uniqueness/constants.js";
-import { KIND_TILES } from "@md-code/component-uniqueness/report/vocabulary/labels.js";
+import { KIND_LIST } from "@md-code/component-uniqueness/constants";
+import { KIND_TILES } from "@md-code/component-uniqueness/report/vocabulary/labels";
 import React from "react";
 
 import { CLI_NOTE, engine, snapshotDeps } from "./engines";

@@ -1,7 +1,7 @@
 "use strict";
 
 import * as path from "node:path";
-import { pascalWords, GENERIC_WORDS } from "@md-code/component-uniqueness/normalize/words.js";
+import { pascalWords, GENERIC_WORDS } from "@md-code/component-uniqueness/normalize/words";
 
 const FUZZY_NAME_MIN_LEN = 5;
 const FUZZY_BASENAME_MIN_LEN = 4;

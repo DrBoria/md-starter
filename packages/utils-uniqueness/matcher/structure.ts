@@ -1,7 +1,7 @@
 "use strict";
 
-import { STRUCTURAL_KINDS, EVIDENCE_LIMITS, isInterchangeable, baseKind } from "@md-code/utils-uniqueness/constants.js";
-import { RELIABILITY, GROUP_WEIGHT, clamp01, coverageScore, runPieces } from "@md-code/utils-uniqueness/evidence.js";
+import { STRUCTURAL_KINDS, EVIDENCE_LIMITS, isInterchangeable, baseKind } from "@md-code/utils-uniqueness/constants";
+import { RELIABILITY, GROUP_WEIGHT, clamp01, coverageScore, runPieces } from "@md-code/utils-uniqueness/evidence";
 
 // ---------------------------------------------------------------------------
 // Group 2 — Structure.

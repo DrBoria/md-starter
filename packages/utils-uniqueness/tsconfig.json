@@ -14,7 +14,7 @@
 		"rootDir": ".",
 		"baseUrl": ".",
 		"paths": {
-			"@md-code/utils-uniqueness/*.js": ["./*.ts", "./*.tsx"],
+			"@md-code/utils-uniqueness/*": ["./*"],
 			"@md-code/utils-uniqueness/package.json": ["./package-metadata.d.ts"]
 		},
 		"skipLibCheck": true,

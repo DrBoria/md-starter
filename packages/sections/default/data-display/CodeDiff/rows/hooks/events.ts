@@ -1,6 +1,6 @@
 import { useCallback } from "react";
-import type { RowRef } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { Emitter } from "@md-code/sections/default/data-display/CodeDiff/board/events.js";
+import type { RowRef } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import type { Emitter } from "@md-code/sections/default/data-display/CodeDiff/board/events";
 
 /**
  * Row interaction: click / double-click / hover / context-menu are reported as

@@ -1,5 +1,5 @@
-import type { TextRangeHighlight } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { ReportPairNote } from "@md-code/sections/default/report/model/types.js";
+import type { TextRangeHighlight } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import type { ReportPairNote } from "@md-code/sections/default/report/model/types";
 
 // ── MARKS: THE CHARACTER RANGES A LANE PAINTS ───────────────────────────────
 //

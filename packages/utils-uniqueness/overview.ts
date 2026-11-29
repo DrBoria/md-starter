@@ -20,7 +20,7 @@ import * as path from "node:path";
 import * as fs from "node:fs";
 import { createRequire } from "node:module";
 
-import { candidateKey } from "./normalize/candidate.js";
+import { candidateKey } from "./normalize/candidate";
 
 // The report layer (and with it the compiled React bundle it inlines) is loaded
 // only when a page is actually written: a plain `pnpm lint` never pays for it.

@@ -1,12 +1,12 @@
-import type { Column } from "./types.js";
+import type { Column } from "./types";
 import type {
 	Row,
 	RowTextSpan,
 	TextRangeHighlight,
 	Token,
-} from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { BoardProps } from "@md-code/sections/default/data-display/CodeDiff/board/types.js";
-import { buildSpans } from "@md-code/sections/default/data-display/CodeDiff/rows/paint.js";
+} from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import type { BoardProps } from "@md-code/sections/default/data-display/CodeDiff/board/types";
+import { buildSpans } from "@md-code/sections/default/data-display/CodeDiff/rows/paint";
 import type { ThemeInterface, ThemeStatusKeys } from "@md/styles/types";
 
 /**

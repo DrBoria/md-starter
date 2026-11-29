@@ -1,6 +1,6 @@
 import React from "react";
 
-import { Block, Ink } from "./styles.js";
+import { Block, Ink } from "./styles";
 
 /** The action a finding recommends, drawn under its diff. */
 export interface ActionNoteProps {

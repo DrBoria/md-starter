@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { buildPairBoard } from "@md-code/sections/default/report/model/pair/board.js";
-import { marksFor, segmentMarksOf } from "@md-code/sections/default/report/model/pair/marks.js";
-import { flatten, spanOf, textOf } from "@md-code/sections/default/report/model/pair/text.js";
-import type { ReportPair } from "@md-code/sections/default/report/model/types.js";
+import { buildPairBoard } from "@md-code/sections/default/report/model/pair/board";
+import { marksFor, segmentMarksOf } from "@md-code/sections/default/report/model/pair/marks";
+import { flatten, spanOf, textOf } from "@md-code/sections/default/report/model/pair/text";
+import type { ReportPair } from "@md-code/sections/default/report/model/types";
 
 // The pair engine, as the three domains hand it over: the board is built from
 // code-diff's own alignment, so these tests state the CONTRACT the screens rely

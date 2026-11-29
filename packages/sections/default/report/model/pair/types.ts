@@ -5,15 +5,15 @@
 // each group reports. These are DATA shapes only — no view reads a colour, a
 // pixel or a metric from them.
 
-import type { ReportPlace } from "@md-code/sections/default/report/model/types.js";
+import type { ReportPlace } from "@md-code/sections/default/report/model/types";
 import type {
 	ReportDeclaration,
 	ReportFlowStep,
 	ReportPairAnalysis,
 	ReportSnapshot,
-} from "@md-code/sections/default/report/model/lanes/types.js";
-import type { Counter } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { MemberLink } from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
+} from "@md-code/sections/default/report/model/lanes/types";
+import type { Counter } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import type { MemberLink } from "@md-code/sections/default/data-display/CodeDiff/model/index";
 
 /** One side of a drawn pair: where it sits, and the lines themselves. */
 export interface ReportPairSide extends ReportPlace {
@@ -170,4 +170,4 @@ export type {
 	ReportPairNames,
 	ReportSnapshot,
 	ReportSnapshotRow,
-} from "@md-code/sections/default/report/model/lanes/types.js";
+} from "@md-code/sections/default/report/model/lanes/types";

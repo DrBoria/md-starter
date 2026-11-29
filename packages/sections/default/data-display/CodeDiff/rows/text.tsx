@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
-import type { RowTextSpan } from "./types.js";
-import { Paint } from "./styles.js";
+import type { RowTextSpan } from "./types";
+import { Paint } from "./styles";
 
 /** The dumb text of a row: coloured spans + painted ranges. Decides nothing. */
 

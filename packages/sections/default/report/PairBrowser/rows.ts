@@ -1,4 +1,4 @@
-import type { ReportFinding } from "@md-code/sections/default/report/model/types.js";
+import type { ReportFinding } from "@md-code/sections/default/report/model/types";
 
 // ── WHICH FINDINGS THIS SCREEN CAN OPEN ─────────────────────────────────────
 //

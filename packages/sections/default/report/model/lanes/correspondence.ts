@@ -7,10 +7,10 @@
 // are addressed by index — no left/right. Other tabs group rows by their verdict.
 // Nothing here words a match: every connection arrives with its label.
 
-import type { ReportPair, ReportPairEnd } from "@md-code/sections/default/report/model/types.js";
-import { nameRangesOf } from "@md-code/sections/default/report/model/lanes/names.js";
-import { segmentMarksOf } from "@md-code/sections/default/report/model/pair/marks.js";
-import type { RangedMark } from "@md-code/sections/default/report/model/pair/marks.js";
+import type { ReportPair, ReportPairEnd } from "@md-code/sections/default/report/model/types";
+import { nameRangesOf } from "@md-code/sections/default/report/model/lanes/names";
+import { segmentMarksOf } from "@md-code/sections/default/report/model/pair/marks";
+import type { RangedMark } from "@md-code/sections/default/report/model/pair/marks";
 
 /** The `pair` key a group's lanes live under. */
 export type LaneKey = "connections" | "structureConnections" | "controlFlowConnections";

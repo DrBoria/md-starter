@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
-import type { Row as RowModel, Counter, RowTextSpan } from "./types.js";
-import { RowText } from "./text.js";
+import type { Row as RowModel, Counter, RowTextSpan } from "./types";
+import { RowText } from "./text";
 import {
 	Above,
 	CounterAnchor,
@@ -12,9 +12,9 @@ import {
 	Plate,
 	SelectBox,
 	Text,
-} from "./styles.js";
-import { useBoard } from "@md-code/sections/default/data-display/CodeDiff/board/provider.js";
-import { ROW_METRICS } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
+} from "./styles";
+import { useBoard } from "@md-code/sections/default/data-display/CodeDiff/board/provider";
+import { ROW_METRICS } from "@md-code/sections/default/data-display/CodeDiff/constants";
 
 /**
  * Board geometry knobs the `@md` contract has no semantic home for (a control

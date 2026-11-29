@@ -16,21 +16,21 @@
 // the matched nodes into the connections between them. The board draws every
 // ribbon, band and mark — no geometry is computed here.
 
-import type { LineRow } from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
-import type { PaintedColumn } from "@md-code/sections/default/report/model/pair/marks.js";
-import type { ReportPair } from "@md-code/sections/default/report/model/types.js";
-import { matchRows } from "@md-code/sections/default/report/model/pair/snapshot/match.js";
-import type { SnapshotSignal } from "@md-code/sections/default/report/model/pair/snapshot/match.js";
-import { connectionsOf, labelOf, matchTextOf } from "@md-code/sections/default/report/model/pair/snapshot/lanes.js";
-import type { SnapshotLane } from "@md-code/sections/default/report/model/pair/snapshot/lanes.js";
+import type { LineRow } from "@md-code/sections/default/data-display/CodeDiff/model/index";
+import type { PaintedColumn } from "@md-code/sections/default/report/model/pair/marks";
+import type { ReportPair } from "@md-code/sections/default/report/model/types";
+import { matchRows } from "@md-code/sections/default/report/model/pair/snapshot/match";
+import type { SnapshotSignal } from "@md-code/sections/default/report/model/pair/snapshot/match";
+import { connectionsOf, labelOf, matchTextOf } from "@md-code/sections/default/report/model/pair/snapshot/lanes";
+import type { SnapshotLane } from "@md-code/sections/default/report/model/pair/snapshot/lanes";
 import {
 	codeColumnOf,
 	codeRowsOf,
 	matchColumnOf,
 	snapshotColumnOf,
-} from "@md-code/sections/default/report/model/pair/snapshot/rows.js";
-import { buildStylesBoard } from "@md-code/sections/default/report/model/pair/snapshot/styles.js";
-import type { CssComparison } from "@md-code/sections/default/report/model/pair/snapshot/styles.js";
+} from "@md-code/sections/default/report/model/pair/snapshot/rows";
+import { buildStylesBoard } from "@md-code/sections/default/report/model/pair/snapshot/styles";
+import type { CssComparison } from "@md-code/sections/default/report/model/pair/snapshot/styles";
 
 /** Everything the board needs for one pair and one snapshot signal. */
 export interface SnapshotBoard {

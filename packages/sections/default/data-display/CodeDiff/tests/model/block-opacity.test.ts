@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { measureRibbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure.js";
-import type { RibbonColumnBox } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure.js";
-import { positionRibbons } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/position.js";
-import type { Positioned } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/position.js";
-import { splitAlpha } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/tone.js";
-import type { ToneApi } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/tone.js";
-import { sceneOf } from "@md-code/sections/default/data-display/CodeDiff/ribbon/scene.js";
-import { commitScene } from "@md-code/sections/default/data-display/CodeDiff/ribbon/svg.js";
-import type { RibbonContext } from "@md-code/sections/default/data-display/CodeDiff/ribbon/context.js";
-import type { MeasuredRibbon, Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types.js";
-import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
+import { measureRibbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure";
+import type { RibbonColumnBox } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure";
+import { positionRibbons } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/position";
+import type { Positioned } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/position";
+import { splitAlpha } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/tone";
+import type { ToneApi } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/tone";
+import { sceneOf } from "@md-code/sections/default/data-display/CodeDiff/ribbon/scene";
+import { commitScene } from "@md-code/sections/default/data-display/CodeDiff/ribbon/svg";
+import type { RibbonContext } from "@md-code/sections/default/data-display/CodeDiff/ribbon/context";
+import type { MeasuredRibbon, Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
+import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types";
 import { codeBoard } from "@md/styles/themes";
 
 // ── ONE COLOUR, ONE ALPHA ──────────────────────────────────────────────────

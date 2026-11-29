@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-import { HamburgerButton, Overlay, SidebarContainer } from "./styles.js";
+import { HamburgerButton, Overlay, SidebarContainer } from "./styles";
 
 /**
  * The navigation section: a fixed hamburger button that slides an off-canvas

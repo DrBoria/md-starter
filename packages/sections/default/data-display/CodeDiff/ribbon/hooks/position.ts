@@ -24,5 +24,5 @@
  *      in block order (top of the topmost unit first), so coinciding blocks
  *      never fight for one slot.
  */
-export type { BoardBounds, Positioned } from "./position/slots.js";
-export { positionRibbons } from "./position/ribbons.js";
+export type { BoardBounds, Positioned } from "./position/slots";
+export { positionRibbons } from "./position/ribbons";

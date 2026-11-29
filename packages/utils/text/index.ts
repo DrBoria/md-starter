@@ -1,15 +1,15 @@
 // Working with written text: letter case, plurals, word breaks, and the
 // language a file path is written in.
 
-export { lowerCaseFirstLetter } from "./lowerCaseFirstLetter.js";
-export { offsetAfterKey } from "./offsetAfterKey.js";
-export { splitWords } from "./splitWords.js";
-export type { WordsRule } from "./splitWords.js";
-export { ellipsisPath } from "./ellipsisPath.js";
-export { languageOf } from "./language.js";
-export { tail } from "./tail.js";
-export { titleCase } from "./titleCase.js";
-export { toKebabCase } from "./toKebabCase.js";
-export { toPlural } from "./toPlural.js";
-export { toReadablePascalCase } from "./toReadablePascalCase.js";
-export { upperCaseFirstLetter } from "./upperCaseFirstLetter.js";
+export { lowerCaseFirstLetter } from "./lowerCaseFirstLetter";
+export { offsetAfterKey } from "./offsetAfterKey";
+export { splitWords } from "./splitWords";
+export type { WordsRule } from "./splitWords";
+export { ellipsisPath } from "./ellipsisPath";
+export { languageOf } from "./language";
+export { tail } from "./tail";
+export { titleCase } from "./titleCase";
+export { toKebabCase } from "./toKebabCase";
+export { toPlural } from "./toPlural";
+export { toReadablePascalCase } from "./toReadablePascalCase";
+export { upperCaseFirstLetter } from "./upperCaseFirstLetter";

@@ -9,8 +9,8 @@
 // never compute a position or a name in two slightly different ways.
 
 import { ts } from "ts-morph";
-import { TREE_KIND as K } from "@md-code/utils-uniqueness/constants.js";
-import { columnAt, siteOf } from "@md-code/utils-uniqueness/normalize/node-position.js";
+import { TREE_KIND as K } from "@md-code/utils-uniqueness/constants";
+import { columnAt, siteOf } from "@md-code/utils-uniqueness/normalize/node-position";
 
 const SK = ts.SyntaxKind;
 

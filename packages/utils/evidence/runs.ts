@@ -10,7 +10,7 @@
 // The folder stands alone: the weight of one match is spelled out from
 // `runIndices` and the clamp, with no import from a sibling folder.
 
-import type { Observation } from "./types.js";
+import type { Observation } from "./types";
 
 /** An item reduced to its two facts: where it is, and what kind it is. */
 interface Located {

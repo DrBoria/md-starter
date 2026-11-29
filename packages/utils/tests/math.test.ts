@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { atLeast, clamp01, ratio, saturate } from "../math/index.js";
+import { atLeast, clamp01, ratio, saturate } from "../math/index";
 
 describe("clamp01 — one number inside [0, 1]", () => {
 	it("keeps what is already inside", () => {

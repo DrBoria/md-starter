@@ -1,5 +1,5 @@
-import { normRowText, pairText, lineNumberOf, uniqueSortedLines, stepOfLine } from "./text.js";
-import type { RowTexts } from "./text.js";
+import { normRowText, pairText, lineNumberOf, uniqueSortedLines, stepOfLine } from "./text";
+import type { RowTexts } from "./text";
 export interface SegmentPair {
 	readonly left: number | string | { line?: number | string } | null;
 	readonly right: number | string | { line?: number | string } | null;

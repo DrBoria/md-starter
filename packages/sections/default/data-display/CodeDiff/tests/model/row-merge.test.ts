@@ -4,11 +4,11 @@ import {
 	mergeColumns,
 	rowAliases,
 	mergeBoard,
-} from "@md-code/sections/default/data-display/CodeDiff/columns/merge.js";
-import type { MergedRow } from "@md-code/sections/default/data-display/CodeDiff/columns/merge.js";
-import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types.js";
-import type { Row } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
+} from "@md-code/sections/default/data-display/CodeDiff/columns/merge";
+import type { MergedRow } from "@md-code/sections/default/data-display/CodeDiff/columns/merge";
+import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types";
+import type { Row } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
 
 // THE MERGE LAW (column/row display), tab-agnostic: adjacent rows whose
 // NORMALIZED TEXT is 100% identical collapse into ONE displayed row; 99% similar

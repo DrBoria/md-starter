@@ -2,7 +2,7 @@ import { PlainText } from "@md-code/components/typography";
 import type { TWithBasicElementOffsets } from "@md/styles";
 import React from "react";
 
-import { CardContainer, Content, Description, Footer, Image, ReadMore, Title } from "./styles.js";
+import { CardContainer, Content, Description, Footer, Image, ReadMore, Title } from "./styles";
 
 interface ICard extends TWithBasicElementOffsets {
 	image?: string;

@@ -14,12 +14,12 @@
 // This module builds ONE LANE PER MATCHED NODE — its five ends and the marks that
 // underline the same word in every column; the board module arranges the columns.
 
-import type { LineRow } from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
-import type { PairRange, ReportPairEnd } from "@md-code/sections/default/report/model/types.js";
-import { sameTag } from "@md-code/sections/default/report/model/pair/snapshot/match.js";
-import type { matchRows, SnapshotSignal } from "@md-code/sections/default/report/model/pair/snapshot/match.js";
-import { codeMark, pushMark, twinsOf, wordRangeOf } from "@md-code/sections/default/report/model/pair/snapshot/rows.js";
-import type { MarksByLine } from "@md-code/sections/default/report/model/pair/snapshot/rows.js";
+import type { LineRow } from "@md-code/sections/default/data-display/CodeDiff/model/index";
+import type { PairRange, ReportPairEnd } from "@md-code/sections/default/report/model/types";
+import { sameTag } from "@md-code/sections/default/report/model/pair/snapshot/match";
+import type { matchRows, SnapshotSignal } from "@md-code/sections/default/report/model/pair/snapshot/match";
+import { codeMark, pushMark, twinsOf, wordRangeOf } from "@md-code/sections/default/report/model/pair/snapshot/rows";
+import type { MarksByLine } from "@md-code/sections/default/report/model/pair/snapshot/rows";
 
 /** A range on a painted row: the pair range, on a row of a snapshot board. */
 export type SnapshotMark = PairRange;

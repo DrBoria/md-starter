@@ -12,8 +12,8 @@
 // Styles never invents its own alignment: a weak structure chain yields few
 // pairs, so styles cannot inflate a match the structure already doubted.
 
-import { compareCss } from "./css-matching.js";
-import { bestChain } from "./structure.js";
+import { compareCss } from "./css-matching";
+import { bestChain } from "./structure";
 
 const matchStyles = (candidate, canon) => {
 	const left = candidate.dom && candidate.dom.tree;

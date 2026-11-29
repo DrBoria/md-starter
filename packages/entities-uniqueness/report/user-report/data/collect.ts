@@ -10,17 +10,17 @@
 
 import * as path from "node:path";
 import * as pkg from "@md-code/entities-uniqueness/package.json";
-import { DEFAULT_WEIGHTS, DEFAULT_THRESHOLDS } from "@md-code/entities-uniqueness/decision-maker.js";
+import { DEFAULT_WEIGHTS, DEFAULT_THRESHOLDS } from "@md-code/entities-uniqueness/decision-maker";
 
-import { describeComp } from "@md-code/entities-uniqueness/report/errorTypes/index.js";
-import { findingText } from "@md-code/entities-uniqueness/report/cli-report.js";
-import { SIGNALS } from "@md-code/entities-uniqueness/report/errorTypes/vocabulary/labels.js";
+import { describeComp } from "@md-code/entities-uniqueness/report/errorTypes/index";
+import { findingText } from "@md-code/entities-uniqueness/report/cli-report";
+import { SIGNALS } from "@md-code/entities-uniqueness/report/errorTypes/vocabulary/labels";
 import { buildGroups } from "./groups";
 import { buildFolders } from "./folders";
 import * as source from "./source";
-import { analyze } from "@md-code/entities-uniqueness/report/matchers/index.js";
+import { analyze } from "@md-code/entities-uniqueness/report/matchers/index";
 import { linksBySignal } from "./links";
-import { KIND } from "@md-code/entities-uniqueness/constants.js";
+import { KIND } from "@md-code/entities-uniqueness/constants";
 
 // A filtered-out pair is informational: the decision panel explains why, and a
 // side-by-side of rows a filter has already dismissed would only inflate the page.

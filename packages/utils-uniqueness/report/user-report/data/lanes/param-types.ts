@@ -12,7 +12,7 @@
 // numerator must draw as a lane, not as a mismatch.
 
 import { segmentPairs } from "@md-code/sections/code-diff/model";
-import { segmentsToEnds, stubConnection } from "./lane-data.js";
+import { segmentsToEnds, stubConnection } from "./lane-data";
 
 export const buildParamTypeLanes = (
 	analysis: any,

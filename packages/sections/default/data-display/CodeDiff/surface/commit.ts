@@ -1,6 +1,6 @@
-import type { SurfaceLayout } from "./types.js";
-import { layoutKey } from "./measure.js";
-import { commitIfChanged } from "./gate.js";
+import type { SurfaceLayout } from "./types";
+import { layoutKey } from "./measure";
+import { commitIfChanged } from "./gate";
 
 /**
  * The commit gate of a measured layout: a measurement is accepted only when

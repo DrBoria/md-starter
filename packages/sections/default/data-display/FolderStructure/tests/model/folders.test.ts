@@ -7,8 +7,8 @@ import {
 	selectFolder,
 	subtreeFindingIds,
 	visibleFolders,
-} from "@md-code/sections/default/data-display/FolderStructure/model.js";
-import type { FolderNode } from "@md-code/sections/default/data-display/FolderStructure/types.js";
+} from "@md-code/sections/default/data-display/FolderStructure/model";
+import type { FolderNode } from "@md-code/sections/default/data-display/FolderStructure/types";
 
 // A tiny synthetic tree: root → src → src/app → src/app/order, plus an empty
 // folder. Non-application data, so the model is proven generic.

@@ -2,7 +2,7 @@
 
 // The BEHAVIOR model: the events each component handles, side by side.
 
-import { buildSet } from "@md-code/component-uniqueness/report/matchers/set-model.js";
+import { buildSet } from "@md-code/component-uniqueness/report/matchers/set-model";
 
 const build = (left, right, signal) => {
 	if (!left || !right) return null;

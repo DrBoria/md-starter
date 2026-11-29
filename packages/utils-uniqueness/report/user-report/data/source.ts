@@ -13,8 +13,8 @@
 
 import * as fs from "node:fs";
 
-import { notice } from "@md-code/utils-uniqueness/report/notices.js";
-import { PHRASES, fill } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/phrases.js";
+import { notice } from "@md-code/utils-uniqueness/report/notices";
+import { PHRASES, fill } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/phrases";
 
 const cache = new Map();
 

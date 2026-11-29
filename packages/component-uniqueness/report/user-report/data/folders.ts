@@ -1,6 +1,6 @@
 "use strict";
 
-import { KIND_LIST } from "@md-code/component-uniqueness/constants.js";
+import { KIND_LIST } from "@md-code/component-uniqueness/constants";
 
 // The report BY FOLDER. Findings are rolled up into the directory tree they live
 // in — every folder carries the count of each kind of finding BELOW it. Only the

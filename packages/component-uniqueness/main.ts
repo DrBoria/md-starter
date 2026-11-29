@@ -26,9 +26,9 @@ import {
 	parseComponents as parseComponentsViaEntrypoint,
 	parseElements as parseElementsViaEntrypoint,
 	parseParts as parsePartsViaEntrypoint,
-} from "./playgrounds/framework.js";
-import { buildCandidate, buildElementCandidate } from "./normalize/candidate.js";
-import { tagAffinity } from "./normalize/dom.js";
+} from "./playgrounds/framework";
+import { buildCandidate, buildElementCandidate } from "./normalize/candidate";
+import { tagAffinity } from "./normalize/dom";
 import { matchSignals } from "./matcher";
 import { getFrameworkMatcher } from "./matcher/framework";
 import { decide, bestOf } from "./decision-maker";

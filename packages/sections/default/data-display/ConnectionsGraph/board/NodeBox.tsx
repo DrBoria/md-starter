@@ -6,14 +6,14 @@
 // `renderExtra` slot, so the core needs no application shapes.
 
 import type { ReactElement, ReactNode } from "react";
-import { budgetOf, textFlow } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
+import { budgetOf, textFlow } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
 import type {
 	GraphNode,
 	Box,
 	BoxTone,
 	Loop,
-} from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
-import type { NodeColors } from "./theme.js";
+} from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
+import type { NodeColors } from "./theme";
 
 // Monospace advances ~0.6em per character; clip rather than overflow the box. A
 // single line that still does not fit its ONE slot is cut at the last whole

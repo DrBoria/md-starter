@@ -4,10 +4,10 @@ import { ThemeProvider } from "styled-components";
 import { reportTheme } from "@md/styles/themes";
 import { describe, expect, it } from "vitest";
 
-import { PairBrowser } from "@md-code/sections/default/report/PairBrowser/index.js";
-import { lensesEngine } from "@md-code/sections/default/report/pair-lenses/index.js";
-import { ReportShell } from "@md-code/sections/default/report/ReportShell/index.js";
-import type { ReportData, ReportPair } from "@md-code/sections/default/report/model/types.js";
+import { PairBrowser } from "@md-code/sections/default/report/PairBrowser/index";
+import { lensesEngine } from "@md-code/sections/default/report/pair-lenses/index";
+import { ReportShell } from "@md-code/sections/default/report/ReportShell/index";
+import type { ReportData, ReportPair } from "@md-code/sections/default/report/model/types";
 
 // The section reads the nearest `@md` contract theme; the tests install the
 // committed report zone theme around it, exactly like the report root does.

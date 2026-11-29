@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ellipsisPath, languageOf, offsetAfterKey, splitWords, tail, titleCase } from "../text/index.js";
+import { ellipsisPath, languageOf, offsetAfterKey, splitWords, tail, titleCase } from "../text/index";
 
 describe("splitWords — a written name in its words", () => {
 	it("breaks camelCase and PascalCase at the capital letters", () => {

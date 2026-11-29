@@ -16,9 +16,9 @@
 // its 9 nodes is worth 5 matched nodes, not zero. Longer blocks and rarer kinds are
 // worth more (`FLOW_RARITY`), so two `try` blocks outrank five `call`s.
 
-import { signatureOf } from "@md-code/utils-uniqueness/normalize/subtree.js";
+import { signatureOf } from "@md-code/utils-uniqueness/normalize/subtree";
 import { alignForms, alignWeighed, formOf, weightOf } from "./align";
-import { STATEMENT_KINDS } from "@md-code/utils-uniqueness/constants.js";
+import { STATEMENT_KINDS } from "@md-code/utils-uniqueness/constants";
 
 const walk = (node, at) => {
 	if (!node) return;

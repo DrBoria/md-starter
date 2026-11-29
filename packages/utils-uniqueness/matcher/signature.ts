@@ -1,9 +1,9 @@
 "use strict";
 
-import { namesOf, commonNames, nameSimilarity } from "@md-code/utils-uniqueness/normalize/words.js";
-import { compareObjects } from "@md-code/utils-uniqueness/normalize/object.js";
-import { roleOf } from "@md-code/utils-uniqueness/normalize/signature.js";
-import { GROUP_WEIGHT, RELIABILITY, coverageScore } from "@md-code/utils-uniqueness/evidence.js";
+import { namesOf, commonNames, nameSimilarity } from "@md-code/utils-uniqueness/normalize/words";
+import { compareObjects } from "@md-code/utils-uniqueness/normalize/object";
+import { roleOf } from "@md-code/utils-uniqueness/normalize/signature";
+import { GROUP_WEIGHT, RELIABILITY, coverageScore } from "@md-code/utils-uniqueness/evidence";
 
 // ---------------------------------------------------------------------------
 // Group 1 — Signature / Parameters. WEIGHTED COVERAGE.

@@ -12,11 +12,11 @@
 // A block index is ONE matched pair, so both sides of it are the same subject: a
 // lane built per side lit three columns on the left and left the duplicate dark.
 
-import type { PairRange, ReportPair, ReportPairEnd, ReportPairRow, ReportPairSpan } from "@md-code/sections/default/report/model/types.js";
-import type { PaintedColumn, PaintedMark } from "@md-code/sections/default/report/model/pair/marks.js";
-import { columnOf } from "@md-code/sections/default/report/model/lanes/paint.js";
-import { astItemsOf, astRootOf, eachNode } from "@md-code/sections/default/report/model/lanes/tree.js";
-import type { AstNode } from "@md-code/sections/default/report/model/lanes/tree.js";
+import type { PairRange, ReportPair, ReportPairEnd, ReportPairRow, ReportPairSpan } from "@md-code/sections/default/report/model/types";
+import type { PaintedColumn, PaintedMark } from "@md-code/sections/default/report/model/pair/marks";
+import { columnOf } from "@md-code/sections/default/report/model/lanes/paint";
+import { astItemsOf, astRootOf, eachNode } from "@md-code/sections/default/report/model/lanes/tree";
+import type { AstNode } from "@md-code/sections/default/report/model/lanes/tree";
 
 /** One ribbon of the AST board: the block, its ends, and the heads it underlines. */
 export interface AstLane {

@@ -1,6 +1,6 @@
 "use strict";
 
-import { ROW, DIFF_CONTEXT, MAX_WORD_TOKENS, WORD_TOKEN_RE } from "@md-code/utils-uniqueness/constants.js";
+import { ROW, DIFF_CONTEXT, MAX_WORD_TOKENS, WORD_TOKEN_RE } from "@md-code/utils-uniqueness/constants";
 
 // The diff engine behind the viewer.
 //

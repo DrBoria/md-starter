@@ -6,7 +6,7 @@
 // role — and the section may depend on `@md-code/components` only, so the report
 // hands its own in. Same for the string similarity the style board captions use.
 
-import { compareCss } from "@md-code/component-uniqueness/matcher/css-matching.js";
+import { compareCss } from "@md-code/component-uniqueness/matcher/css-matching";
 import { buildPairBoard } from "@md-code/sections/report";
 import type { PairEngine } from "@md-code/sections/report";
 import { snapshotEngine } from "@md-code/sections/report/pair-snapshot";

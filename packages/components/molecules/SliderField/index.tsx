@@ -1,7 +1,7 @@
 import React from "react";
 import { MonoText } from "@md-code/components/mono-text";
 
-import { FieldBox, RangeInput } from "./styles.js";
+import { FieldBox, RangeInput } from "./styles";
 
 export interface SliderFieldProps {
 	/** The id of the range input; the box is its `<label>`, so the caption names it. */

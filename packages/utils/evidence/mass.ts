@@ -7,8 +7,8 @@
 // The walk is the same one `runPieces` uses (shared `runIndices`), only with the
 // unit weight — one source of truth for where a run restarts.
 
-import { runDiscount, runIndices } from "./runs.js";
-import type { Observation } from "./types.js";
+import { runDiscount, runIndices } from "./runs";
+import type { Observation } from "./types";
 
 /**
  * The sum of the run-discounted UNIT observations: every item is worth 1.0

@@ -5,17 +5,17 @@
 // marks and twins (`resolveLanes`). This module only arranges the result into the
 // columns/items code-diff renders — it never computes a range or pairs a row.
 
-import { diffLines, resolveLanes } from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
+import { diffLines, resolveLanes } from "@md-code/sections/default/data-display/CodeDiff/model/index";
 import type {
 	LegacyColumn,
 	LegacyItem,
 	LineRow,
 	MemberLink,
 	Ribbon,
-} from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
-import { marksFor } from "@md-code/sections/default/report/model/pair/marks.js";
-import { flatten, spanOf, textOf } from "@md-code/sections/default/report/model/pair/text.js";
-import type { ReportPair } from "@md-code/sections/default/report/model/types.js";
+} from "@md-code/sections/default/data-display/CodeDiff/model/index";
+import { marksFor } from "@md-code/sections/default/report/model/pair/marks";
+import { flatten, spanOf, textOf } from "@md-code/sections/default/report/model/pair/text";
+import type { ReportPair } from "@md-code/sections/default/report/model/types";
 
 /** One column of items: only the rows that carry a cell in this column. */
 const columnOf = (

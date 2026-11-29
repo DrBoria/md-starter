@@ -1,7 +1,7 @@
 "use strict";
 
 import { tokensOf } from "./matcher/a11y";
-import { NON_SEMANTIC_TAGS } from "./normalize/dom.js";
+import { NON_SEMANTIC_TAGS } from "./normalize/dom";
 import { DUPLICATE_GATES, GATE_LIMITS, SIMILAR_GATES, VETO } from "./constants";
 import { hasEnoughEvidence, significantDomNodeCount, structureMass, structureMeasured } from "./evidence";
 

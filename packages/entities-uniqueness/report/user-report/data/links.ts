@@ -23,7 +23,7 @@ import { wordOf } from "./word";
 import { valuesLinks } from "./values";
 import { factLinks, findKeyColon } from "./fact-links";
 import type { FactSpec, SourceSpan } from "./fact-links";
-import { pctLabel } from "@md-code/entities-uniqueness/evidence.js";
+import { pctLabel } from "@md-code/entities-uniqueness/evidence";
 import { stringSimilarity, typeSimilarity } from "@md-code/utils/similarity/type-similarity";
 
 // THE COLOR MODEL: a correspondence is a DUPLICATE — red, at the DEGREE the two

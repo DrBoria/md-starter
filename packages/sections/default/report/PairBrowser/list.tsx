@@ -1,14 +1,14 @@
 import { Empty } from "@md-code/components/empty";
 import { Input } from "@md-code/components/input";
 import { Pagination } from "@md-code/components/pagination";
-import { Panel } from "@md-code/sections/default/report/Panel/index.js";
+import { Panel } from "@md-code/sections/default/report/Panel/index";
 import { Chip } from "@md-code/components/chip";
 import { fixed } from "@md-code/utils/format";
 import { ellipsisPath } from "@md-code/utils/text";
 import React from "react";
 
-import { Item, ItemConf, ItemHead, ItemMeta, ItemName, List } from "./styles.js";
-import type { ReportFinding } from "@md-code/sections/default/report/model/types.js";
+import { Item, ItemConf, ItemHead, ItemMeta, ItemName, List } from "./styles";
+import type { ReportFinding } from "@md-code/sections/default/report/model/types";
 
 // ── THE LIST OF FINDINGS ────────────────────────────────────────────────────
 //

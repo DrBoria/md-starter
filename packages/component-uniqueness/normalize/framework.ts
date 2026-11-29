@@ -1,6 +1,6 @@
 "use strict";
 
-import { INTERACTIVE_TAGS, isPascalCase } from "./dom.js";
+import { INTERACTIVE_TAGS, isPascalCase } from "./dom";
 
 const EVENT_PREFIX = /^(on|ng|v-on:|@)/;
 

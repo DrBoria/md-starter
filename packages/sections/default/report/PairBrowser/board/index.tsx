@@ -5,15 +5,15 @@
 // the look. The pair zone theme is installed by the pair panel above, so a pair
 // can be embedded in any page without repainting it (README §2/§6).
 
-import { Board as CodeDiff } from "@md-code/sections/default/data-display/CodeDiff/board/index.js";
-import { adaptLegacyBoard } from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
-import { gutterFor } from "@md-code/sections/default/report/model/gutter.js";
-import type { SnapshotDeps } from "@md-code/sections/default/report/model/pair/snapshot/board.js";
-import type { ReportPair } from "@md-code/sections/default/report/model/types.js";
-import { defaultTokenize } from "@md-code/sections/default/report/PairBrowser/board/tokens.js";
-import type { PairTokenize } from "@md-code/sections/default/report/PairBrowser/board/tokens.js";
-import { viewOf } from "@md-code/sections/default/report/PairBrowser/view.js";
-import type { PairEngine } from "@md-code/sections/default/report/PairBrowser/view.js";
+import { Board as CodeDiff } from "@md-code/sections/default/data-display/CodeDiff/board/index";
+import { adaptLegacyBoard } from "@md-code/sections/default/data-display/CodeDiff/model/index";
+import { gutterFor } from "@md-code/sections/default/report/model/gutter";
+import type { SnapshotDeps } from "@md-code/sections/default/report/model/pair/snapshot/board";
+import type { ReportPair } from "@md-code/sections/default/report/model/types";
+import { defaultTokenize } from "@md-code/sections/default/report/PairBrowser/board/tokens";
+import type { PairTokenize } from "@md-code/sections/default/report/PairBrowser/board/tokens";
+import { viewOf } from "@md-code/sections/default/report/PairBrowser/view";
+import type { PairEngine } from "@md-code/sections/default/report/PairBrowser/view";
 import { pairTheme } from "@md/styles";
 import React from "react";
 

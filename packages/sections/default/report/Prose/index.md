@@ -1,5 +1,5 @@
 ```tsx
-import { Prose } from "@md-code/sections/default/report/Prose/index.js";
+import { Prose } from "@md-code/sections/default/report/Prose";
 
 <Prose>
   <PlainText $tone="dim">{note}</PlainText>

@@ -1,11 +1,11 @@
-import { normRowText } from "@md-code/sections/default/data-display/CodeDiff/ribbon/model.js";
-import type { Column } from "./types.js";
-import type { Row, RowId } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
+import { normRowText } from "@md-code/sections/default/data-display/CodeDiff/ribbon/model";
+import type { Column } from "./types";
+import type { Row, RowId } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
 import type {
 	Ribbon,
 	RibbonEnd,
 	RibbonTextAnchor,
-} from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
+} from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
 
 /**
  * ── THE MERGE LAW (generic column/row display, tab-agnostic) ───────────────

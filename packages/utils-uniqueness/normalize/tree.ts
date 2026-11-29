@@ -7,7 +7,7 @@ import {
 	RENAMED_KINDS,
 	SIDE_EFFECTS,
 	STRUCTURE_BY_SIZE_NODES,
-} from "@md-code/utils-uniqueness/constants.js";
+} from "@md-code/utils-uniqueness/constants";
 
 // ── THE TREE, READ FOUR WAYS ───────────────────────────────────────────────
 //

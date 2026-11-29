@@ -7,10 +7,10 @@
 // separate Name group). One row per corresponding method, `same` when the
 // canonical shape key matches.
 
-import { score, sigKey, shapesAgree, signatureFacts } from "@md-code/entities-uniqueness/matcher/signature.js";
-import { correspondMethods } from "@md-code/entities-uniqueness/matcher/method-pairs.js";
-import { score as nameScore, tokenize } from "@md-code/entities-uniqueness/matcher/name.js";
-import { ignoredOf } from "@md-code/entities-uniqueness/report/matchers/effective.js";
+import { score, sigKey, shapesAgree, signatureFacts } from "@md-code/entities-uniqueness/matcher/signature";
+import { correspondMethods } from "@md-code/entities-uniqueness/matcher/method-pairs";
+import { score as nameScore, tokenize } from "@md-code/entities-uniqueness/matcher/name";
+import { ignoredOf } from "@md-code/entities-uniqueness/report/matchers/effective";
 
 const byName = (methods, ignored: Set<string>) => {
 	const map = new Map();

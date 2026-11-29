@@ -14,8 +14,8 @@
 
 import * as mobx from "mobx";
 import { SyntaxKind } from "ts-morph";
-import { objectLiteralMembers } from "@md-code/entities-uniqueness/normalizer/index.js";
-import { buildTree } from "@md-code/entities-uniqueness/normalizer/value-tree.js";
+import { objectLiteralMembers } from "@md-code/entities-uniqueness/normalizer/index";
+import { buildTree } from "@md-code/entities-uniqueness/normalizer/value-tree";
 
 // Store builders: mobx exports whose name is a builder that takes an object
 // literal (makeAutoObservable, makeObservable, observable, observableShallow,

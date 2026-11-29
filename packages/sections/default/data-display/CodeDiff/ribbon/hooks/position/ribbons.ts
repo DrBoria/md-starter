@@ -1,10 +1,10 @@
-import type { Ribbon, MeasuredRibbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { FoldBox } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
-import type { GroupingKeyOf } from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping.js";
-import { slotOf } from "./slots.js";
-import type { BoardBounds, Positioned, Lane } from "./slots.js";
-import { allocate } from "./allocate.js";
-import type { AllocContext } from "./allocate.js";
+import type { Ribbon, MeasuredRibbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
+import type { FoldBox } from "@md-code/sections/default/data-display/CodeDiff/surface/types";
+import type { GroupingKeyOf } from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping";
+import { slotOf } from "./slots";
+import type { BoardBounds, Positioned, Lane } from "./slots";
+import { allocate } from "./allocate";
+import type { AllocContext } from "./allocate";
 /**
  * Allocate one corridor slot per lane. `measure(ribbon, shift, thickness,
  * plateau)` re-measures a lane at its packed band: `plateau` is the ABSOLUTE

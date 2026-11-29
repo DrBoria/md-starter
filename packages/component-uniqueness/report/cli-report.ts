@@ -8,7 +8,7 @@
 import { describeComp } from "./errorTypes";
 import { TIER_LABEL, signalOf } from "./vocabulary/labels";
 import { describe as describeMatchers } from "./matchers";
-import { KIND, TONE, TIER, severityOf } from "@md-code/component-uniqueness/constants.js";
+import { KIND, TONE, TIER, severityOf } from "@md-code/component-uniqueness/constants";
 
 const loc = (p) => (p?.line ? `\`${p.path}:${p.line}\`` : `\`${p?.path ?? "—"}\``);
 

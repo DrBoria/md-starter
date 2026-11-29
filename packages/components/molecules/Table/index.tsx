@@ -5,11 +5,11 @@ import type { TOption } from "@md-code/components/select";
 import { Select } from "@md-code/components/select";
 import { Pagination } from "@md-code/components/pagination";
 
-import { StickyHeaderCell, StyledHeaderCell } from "./TableCels/styles.js";
-import { Grid, PaginationContainer, Scroll } from "./styles.js";
+import { StickyHeaderCell, StyledHeaderCell } from "./TableCels/styles";
+import { Grid, PaginationContainer, Scroll } from "./styles";
 
 /** The cells are the table's own public surface: a row is built from them. */
-export { ContentCell } from "./TableCels/index.js";
+export { ContentCell } from "./TableCels/index";
 
 interface HeaderColumn {
 	text: string;

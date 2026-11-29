@@ -1,5 +1,5 @@
-import type { RibbonNatural } from "./types.js";
-import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
+import type { RibbonNatural } from "./types";
+import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants";
 
 /**
  * ── GROUPING: ONE LAW, NO MODES ────────────────────────────────────────────

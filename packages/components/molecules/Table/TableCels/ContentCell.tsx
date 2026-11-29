@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import React from "react";
 
-import { StyledTextCell } from "./styles.js";
+import { StyledTextCell } from "./styles";
 
 interface ContentCellProps {
 	/** What the cell shows: an atom, a line of text, a fragment of the design system. */

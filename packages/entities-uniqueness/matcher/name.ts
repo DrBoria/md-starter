@@ -7,7 +7,7 @@
 // camelCase / snake_case / punctuation so `user_profile` and `UserProfile`
 // compare on the same tokens.
 
-import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning.js";
+import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning";
 
 const tokenize = (name) => {
 	const s = String(name || "")

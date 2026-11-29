@@ -10,9 +10,9 @@
 // The two inks of a step row are the caller's: a model states the pieces, the
 // zone theme says what they look like (README §3.4/§5).
 
-import type { LaneConnection } from "@md-code/sections/default/report/model/lanes/correspondence.js";
-import type { PaintedColumn, PaintedMark } from "@md-code/sections/default/report/model/pair/marks.js";
-import type { PairRange, ReportFlowStep, ReportPair } from "@md-code/sections/default/report/model/types.js";
+import type { LaneConnection } from "@md-code/sections/default/report/model/lanes/correspondence";
+import type { PaintedColumn, PaintedMark } from "@md-code/sections/default/report/model/pair/marks";
+import type { PairRange, ReportFlowStep, ReportPair } from "@md-code/sections/default/report/model/types";
 
 /** The column id of the step numbers: a caption strip between the two sides. */
 export const FLOW_COLUMN = "2";

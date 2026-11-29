@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { combine, effectiveMass, runDiscount, runPieces, weigh } from "../evidence/index.js";
+import { combine, effectiveMass, runDiscount, runPieces, weigh } from "../evidence/index";
 
 /** The retention every test below states explicitly: each further item of a run halves. */
 const HALF = 0.5;

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { debounce } from "../function/index.js";
+import { debounce } from "../function/index";
 
 afterEach(() => {
 	vi.useRealTimers();

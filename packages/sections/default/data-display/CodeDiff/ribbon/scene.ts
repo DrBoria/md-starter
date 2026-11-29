@@ -1,10 +1,10 @@
-import type { Ribbon, MeasuredRibbon } from "./types.js";
-import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import { measureRibbon } from "./measure.js";
-import { positionRibbons } from "./hooks/position.js";
-import type { Positioned, BoardBounds } from "./hooks/position.js";
-import { groupHintPath } from "./svg.js";
-import type { RibbonContext } from "./context.js";
+import type { Ribbon, MeasuredRibbon } from "./types";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import { measureRibbon } from "./measure";
+import { positionRibbons } from "./hooks/position";
+import type { Positioned, BoardBounds } from "./hooks/position";
+import { groupHintPath } from "./svg";
+import type { RibbonContext } from "./context";
 
 /**
  * The backdrop scene: measure every ribbon against the live layout and

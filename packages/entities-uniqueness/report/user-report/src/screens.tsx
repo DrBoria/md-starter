@@ -7,8 +7,8 @@ import {
 	buildHref,
 	type ReportData,
 } from "@md-code/sections/report";
-import { KIND_LIST } from "@md-code/entities-uniqueness/constants.js";
-import { KIND_TILES } from "@md-code/entities-uniqueness/report/errorTypes/vocabulary/labels.js";
+import { KIND_LIST } from "@md-code/entities-uniqueness/constants";
+import { KIND_TILES } from "@md-code/entities-uniqueness/report/errorTypes/vocabulary/labels";
 import React from "react";
 
 import { CLI_NOTE, defaultMode, engine, percentOf, signatureNote } from "./engines";

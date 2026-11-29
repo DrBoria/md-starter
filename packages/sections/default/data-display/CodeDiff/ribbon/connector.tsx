@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
-import type { RibbonConnector as Connector } from "./types.js";
-import { Holder } from "./styles.js";
-import { useBoard } from "@md-code/sections/default/data-display/CodeDiff/board/provider.js";
+import type { RibbonConnector as Connector } from "./types";
+import { Holder } from "./styles";
+import { useBoard } from "@md-code/sections/default/data-display/CodeDiff/board/provider";
 
 /** The universal centering idiom: pin an absolutely-positioned anchor on its
  *  point by shifting half its own box back. No theme token describes

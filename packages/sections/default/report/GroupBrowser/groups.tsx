@@ -2,10 +2,10 @@ import { Empty } from "@md-code/components/empty";
 import { SubtleText } from "@md-code/components/subtle-text";
 import { fixed, location } from "@md-code/utils/format";
 
-import { GroupRow, GroupTitle } from "./styles.js";
+import { GroupRow, GroupTitle } from "./styles";
 import { Chip } from "@md-code/components/chip";
-import { buildHref } from "@md-code/sections/default/report/model/hash.js";
-import type { ReportGroup } from "@md-code/sections/default/report/model/types.js";
+import { buildHref } from "@md-code/sections/default/report/model/hash";
+import type { ReportGroup } from "@md-code/sections/default/report/model/types";
 
 export interface GroupListProps {
 	groups: readonly ReportGroup[];

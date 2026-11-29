@@ -1,9 +1,9 @@
 import { useLayoutEffect } from "react";
 import type { RefObject } from "react";
-import { useLayoutState } from "./layout-state.js";
-import type { LayoutState } from "./layout-state.js";
-import { useDomObserver } from "./observer.js";
-import { settleMeasure } from "@md-code/sections/default/data-display/CodeDiff/surface/settle.js";
+import { useLayoutState } from "./layout-state";
+import type { LayoutState } from "./layout-state";
+import { useDomObserver } from "./observer";
+import { settleMeasure } from "@md-code/sections/default/data-display/CodeDiff/surface/settle";
 
 /**
  * The lifecycle of the backdrop measurement: measure on mount, on every

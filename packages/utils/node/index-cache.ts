@@ -50,8 +50,8 @@ import * as crypto from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 
-import { openIndex } from "./file-index.js";
-import type { FileStamp, FileStatus, FlushResult, IndexStats } from "./file-index.js";
+import { openIndex } from "./file-index";
+import type { FileStamp, FileStatus, FlushResult, IndexStats } from "./file-index";
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 

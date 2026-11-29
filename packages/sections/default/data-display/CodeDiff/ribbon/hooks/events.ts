@@ -1,6 +1,6 @@
 import { useCallback } from "react";
-import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { Emitter } from "@md-code/sections/default/data-display/CodeDiff/board/events.js";
+import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
+import type { Emitter } from "@md-code/sections/default/data-display/CodeDiff/board/events";
 
 /**
  * Ribbon interaction: hover focuses the whole chain, click reports the ribbon

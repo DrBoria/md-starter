@@ -1,4 +1,4 @@
-import type { LineCell, LineRow } from "@md-code/sections/default/data-display/CodeDiff/rows/diff.js";
+import type { LineCell, LineRow } from "@md-code/sections/default/data-display/CodeDiff/rows/diff";
 /** One row/cell as mark resolution needs it: the comparison's own row shape,
  *  widened only where a fold may nest rows. */
 export type MarkCell = Omit<LineCell, "no"> & { readonly no: number | string };

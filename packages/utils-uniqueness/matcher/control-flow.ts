@@ -21,8 +21,8 @@
 // structure ONLY in how it COUNTS the chain (longest/heaviest ordered).
 // ---------------------------------------------------------------------------
 
-import { coverageScore, runPieces } from "@md-code/utils-uniqueness/evidence.js";
-import { flowRarity, isInterchangeable, baseKind } from "@md-code/utils-uniqueness/constants.js";
+import { coverageScore, runPieces } from "@md-code/utils-uniqueness/evidence";
+import { flowRarity, isInterchangeable, baseKind } from "@md-code/utils-uniqueness/constants";
 
 // Rarer kind → heavier edge. The ORDER is the vocabulary's (`constants →
 // FLOW_RARITY`), not something read off these two bodies: the same step must

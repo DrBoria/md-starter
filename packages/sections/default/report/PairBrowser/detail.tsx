@@ -1,9 +1,9 @@
-import { Panel } from "@md-code/sections/default/report/Panel/index.js";
+import { Panel } from "@md-code/sections/default/report/Panel/index";
 import React from "react";
 import styled from "styled-components";
 import type { DefaultTheme } from "styled-components";
 
-import type { ReportPair } from "@md-code/sections/default/report/model/types.js";
+import type { ReportPair } from "@md-code/sections/default/report/model/types";
 
 type Themed = { theme: DefaultTheme };
 const edge = (p: Themed): string => p.theme.colors.status?.edge?.background ?? p.theme.colors.highlighted;

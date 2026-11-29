@@ -8,9 +8,9 @@
 
 import { wordOf } from "./word";
 import { findKeyColon } from "./fact-links";
-import { pieceWord } from "@md-code/entities-uniqueness/evidence.js";
+import { pieceWord } from "@md-code/entities-uniqueness/evidence";
 import { stringSimilarity } from "@md-code/utils/similarity/type-similarity";
-import { sourceText } from "@md-code/entities-uniqueness/report/matchers/values/leaf-paths.js";
+import { sourceText } from "@md-code/entities-uniqueness/report/matchers/values/leaf-paths";
 
 // Find a value's text at or after the cursor. A value repeated on one line
 // (`["a", "a"]`) advances the column, not the line.

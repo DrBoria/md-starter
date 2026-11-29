@@ -2,7 +2,7 @@ import React from "react";
 import { Loader } from "@md-code/components/loading";
 import type { StatusKeyOf } from "@md/styles";
 import type { DefaultTheme } from "styled-components";
-import { StateContainer, StatusDot } from "./styles.js";
+import { StateContainer, StatusDot } from "./styles";
 
 /**
  * Legacy `state` vocabulary mapped to the closest contract status key. The key

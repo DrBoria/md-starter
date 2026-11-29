@@ -14,9 +14,9 @@ import type {
 	ReportPair,
 	ReportPairCell,
 	ReportPairRow,
-} from "@md-code/sections/default/report/model/types.js";
-import type { PaintedColumn, PaintedMark, PaintedNote } from "@md-code/sections/default/report/model/pair/marks.js";
-import { textOf } from "@md-code/sections/default/report/model/pair/text.js";
+} from "@md-code/sections/default/report/model/types";
+import type { PaintedColumn, PaintedMark, PaintedNote } from "@md-code/sections/default/report/model/pair/marks";
+import { textOf } from "@md-code/sections/default/report/model/pair/text";
 
 // ── THE MARK PAINT OF ONE ROW, AND ONE COLUMN OF ROWS ───────────────────────
 //

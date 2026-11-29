@@ -6,8 +6,8 @@
 // and friends) — it is never hardcoded here. Property *types* are compared via
 // the canonical type string, so `string | null` ≡ `string?`.
 
-import { GENERIC_TYPES } from "@md-code/entities-uniqueness/normalizer/index.js";
-import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning.js";
+import { GENERIC_TYPES } from "@md-code/entities-uniqueness/normalizer/index";
+import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning";
 import { typesAgree } from "./type-key";
 
 // ── Per-entity views: built ONCE per (entity, ignored-set) ──────────────────

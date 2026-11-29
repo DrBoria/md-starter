@@ -3,15 +3,15 @@ import { pairTheme } from "@md/styles";
 import React, { useEffect, useRef, useState } from "react";
 import { ThemeProvider } from "styled-components";
 
-import { PairBoard } from "@md-code/sections/default/report/PairBrowser/board/index.js";
-import { SNAPSHOT_MODES } from "@md-code/sections/default/report/PairBrowser/view.js";
-import { PairDetail } from "@md-code/sections/default/report/PairBrowser/detail.js";
-import { PairModes } from "@md-code/sections/default/report/PairBrowser/modes.js";
-import { PairLegend } from "./legend.js";
-import { BoardSlot, Frame, Head, HeadCell } from "@md-code/sections/default/report/PairBrowser/styles.js";
-import { gutterFor } from "@md-code/sections/default/report/model/gutter.js";
-import type { PairPanelProps } from "./types.js";
-import type { ReportDecision } from "@md-code/sections/default/report/model/types.js";
+import { PairBoard } from "@md-code/sections/default/report/PairBrowser/board/index";
+import { SNAPSHOT_MODES } from "@md-code/sections/default/report/PairBrowser/view";
+import { PairDetail } from "@md-code/sections/default/report/PairBrowser/detail";
+import { PairModes } from "@md-code/sections/default/report/PairBrowser/modes";
+import { PairLegend } from "./legend";
+import { BoardSlot, Frame, Head, HeadCell } from "@md-code/sections/default/report/PairBrowser/styles";
+import { gutterFor } from "@md-code/sections/default/report/model/gutter";
+import type { PairPanelProps } from "./types";
+import type { ReportDecision } from "@md-code/sections/default/report/model/types";
 
 // ── ONE PAIR, DRAWN ─────────────────────────────────────────────────────────
 //

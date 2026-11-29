@@ -6,8 +6,8 @@
 // steps line up" — a step that lines up somewhere else is not a run.
 
 import { PHRASES } from "./phrases";
-import { fill } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/phrases.js";
-import { flowWord } from "@md-code/utils-uniqueness/constants.js";
+import { fill } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/phrases";
+import { flowWord } from "@md-code/utils-uniqueness/constants";
 
 const text = (model) => {
 	if (!model) return [];

@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useTheme } from "styled-components";
-import { defaultCountKinds, resolveFindings, selectFinding, selectFolder, visibleFolders } from "./model.js";
-import { chromeOf, toneOf } from "./theme.js";
+import { defaultCountKinds, resolveFindings, selectFinding, selectFolder, visibleFolders } from "./model";
+import { chromeOf, toneOf } from "./theme";
 import {
 	CountBadge,
 	Counts,
@@ -19,8 +19,8 @@ import {
 	Stack,
 	Subtle,
 	Title,
-} from "./styles.js";
-import type { FolderCountKind, FolderStructureProps } from "./types.js";
+} from "./styles";
+import type { FolderCountKind, FolderStructureProps } from "./types";
 
 /**
  * `FolderStructure` — the report organised BY FOLDER, as a generic section.
@@ -165,5 +165,5 @@ export {
 	selectFolder,
 	subtreeFindingIds,
 	visibleFolders,
-} from "./model.js";
-export type { FolderCountKind, FolderCounts, FolderNode, FolderStructureProps, ResolvedFinding } from "./types.js";
+} from "./model";
+export type { FolderCountKind, FolderCounts, FolderNode, FolderStructureProps, ResolvedFinding } from "./types";

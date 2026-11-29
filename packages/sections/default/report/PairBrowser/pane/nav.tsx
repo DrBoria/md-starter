@@ -1,8 +1,8 @@
 import React from "react";
 
-import { NavLink, NavRow, Spent } from "./styles.js";
-import type { PairPanelProps } from "./types.js";
-import type { ReportFinding } from "@md-code/sections/default/report/model/types.js";
+import { NavLink, NavRow, Spent } from "./styles";
+import type { PairPanelProps } from "./types";
+import type { ReportFinding } from "@md-code/sections/default/report/model/types";
 
 // ── THE WAY OUT OF ONE PAIR ─────────────────────────────────────────────────
 //

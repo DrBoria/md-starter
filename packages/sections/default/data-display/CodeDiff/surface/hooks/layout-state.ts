@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState } from "react";
 import type { RefObject } from "react";
-import type { SurfaceLayout } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
-import { measureLayout } from "@md-code/sections/default/data-display/CodeDiff/surface/measure.js";
-import { commitLayout } from "@md-code/sections/default/data-display/CodeDiff/surface/commit.js";
+import type { SurfaceLayout } from "@md-code/sections/default/data-display/CodeDiff/surface/types";
+import { measureLayout } from "@md-code/sections/default/data-display/CodeDiff/surface/measure";
+import { commitLayout } from "@md-code/sections/default/data-display/CodeDiff/surface/commit";
 
 /**
  * The committed layout of the backdrop: measure the live element, then accept

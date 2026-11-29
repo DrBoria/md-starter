@@ -1,16 +1,16 @@
 import { Empty } from "@md-code/components/empty";
 import { SubtleText } from "@md-code/components/subtle-text";
-import { Panel } from "@md-code/sections/default/report/Panel/index.js";
+import { Panel } from "@md-code/sections/default/report/Panel/index";
 import { Chip } from "@md-code/components/chip";
 import { fixed, location } from "@md-code/utils/format";
 import { ellipsisPath } from "@md-code/utils/text";
 import React from "react";
 
-import { PairPane } from "./index.js";
-import { Body, Loc, Locs, MemberMeta, MemberTab, Message, Stand, Switcher, SwitcherLabel } from "./styles.js";
-import { Nav } from "./nav.js";
-import type { PairPanelProps } from "./types.js";
-import { PairMembers } from "./members.js";
+import { PairPane } from "./index";
+import { Body, Loc, Locs, MemberMeta, MemberTab, Message, Stand, Switcher, SwitcherLabel } from "./styles";
+import { Nav } from "./nav";
+import type { PairPanelProps } from "./types";
+import { PairMembers } from "./members";
 
 // ── THE OPEN PAIR, IN FULL ──────────────────────────────────────────────────
 //

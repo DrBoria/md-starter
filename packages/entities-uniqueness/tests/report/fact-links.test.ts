@@ -3,12 +3,12 @@ import { offsetAfterKey } from "@md-code/utils/text";
 import {
 	factLinks,
 	findKeyColon,
-} from "@md-code/entities-uniqueness/report/user-report/data/fact-links.js";
+} from "@md-code/entities-uniqueness/report/user-report/data/fact-links";
 import type {
 	FactRow,
 	FactSpec,
 	SourceSpan,
-} from "@md-code/entities-uniqueness/report/user-report/data/fact-links.js";
+} from "@md-code/entities-uniqueness/report/user-report/data/fact-links";
 
 // A scored fact becomes a link anchored on the exact range it was scored on:
 // the NAME inside its quotes, or the TYPE after the name's colon. These lock

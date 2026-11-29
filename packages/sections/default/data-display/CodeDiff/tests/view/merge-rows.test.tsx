@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
-import { renderBoard, codeColumn } from "./helpers.js";
-import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
+import { renderBoard, codeColumn } from "./helpers";
+import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/model/index";
 
 // THE MERGE LAW, through the real board: adjacent identical-text rows render as
 // ONE row (with a truthful gutter range); 99%-similar rows stay two; ribbon ends

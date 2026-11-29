@@ -1,13 +1,13 @@
 "use strict";
 
-import { pascalWords } from "@md-code/utils-uniqueness/normalize/words.js";
+import { pascalWords } from "@md-code/utils-uniqueness/normalize/words";
 import {
 	DEFAULT_PAIR_FLOOR,
 	MIN_APP_CLUSTER,
 	AST_COPY_FLOOR,
 	MIN_COPY_PARAMS,
 	GATE_LIMITS,
-} from "@md-code/utils-uniqueness/constants.js";
+} from "@md-code/utils-uniqueness/constants";
 
 // The app↔app mode surfaces functions that are near-identical copies of *each
 // other*, with no canonical anchor — the cross-file duplication the canonical

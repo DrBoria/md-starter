@@ -25,8 +25,8 @@ import {
 	setTsConfig,
 	tsConfigFor,
 	whenReady,
-} from "./playgrounds/typescript.js";
-import { buildCandidate, buildPartCandidate } from "./normalize/candidate.js";
+} from "./playgrounds/typescript";
+import { buildCandidate, buildPartCandidate } from "./normalize/candidate";
 import { matchSignals } from "./matcher";
 import { decide, isTrash, trashScore } from "./decision-maker";
 import * as dropUsages from "./filter/usages";

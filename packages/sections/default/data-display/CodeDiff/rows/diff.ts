@@ -5,10 +5,10 @@
  * over tokens so only the differing identifier is marked. A row holds one cell
  * per column — never left/right. Long equal runs are folded with context kept.
  */
-import { lcsOps } from "./lcs.js";
-import type { Op } from "./lcs.js";
-import { DIFF, ROW, WORD_TOKEN_RE } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
-import type { RowType } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
+import { lcsOps } from "./lcs";
+import type { Op } from "./lcs";
+import { DIFF, ROW, WORD_TOKEN_RE } from "@md-code/sections/default/data-display/CodeDiff/constants";
+import type { RowType } from "@md-code/sections/default/data-display/CodeDiff/constants";
 
 // The row vocabulary and the diff limits have ONE home (`../constants.ts`); they
 // are re-exported so this module's own importers keep reading them from here.

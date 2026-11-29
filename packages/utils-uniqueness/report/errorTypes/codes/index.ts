@@ -15,10 +15,10 @@
 //
 // A new kind of finding is one entry here — not a sentence in five files.
 
-import { PHRASES, fill } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/phrases.js";
-import { MESSAGES } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/messages.js";
-import { kindOf } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/labels.js";
-import { CODE, KIND } from "@md-code/utils-uniqueness/constants.js";
+import { PHRASES, fill } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/phrases";
+import { MESSAGES } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/messages";
+import { kindOf } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/labels";
+import { CODE, KIND } from "@md-code/utils-uniqueness/constants";
 
 // `kind` is the finding class the code belongs to (it decides the colour and the
 // grouping in both reports). `sentence` turns parameters into the one wording.

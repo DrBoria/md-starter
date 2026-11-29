@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
-import { Bar, ChipButton, Dot, LegendRow } from "./styles.js";
-import { useBoard } from "@md-code/sections/default/data-display/CodeDiff/board/provider.js";
-import { ATOM } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
+import { Bar, ChipButton, Dot, LegendRow } from "./styles";
+import { useBoard } from "@md-code/sections/default/data-display/CodeDiff/board/provider";
+import { ATOM } from "@md-code/sections/default/data-display/CodeDiff/constants";
 
 // Small reusable atoms: typography, chip, toolbar, legend. No feature logic.
 

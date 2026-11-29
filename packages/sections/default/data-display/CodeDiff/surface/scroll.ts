@@ -1,4 +1,4 @@
-import type { SyncGroup } from "@md-code/sections/default/data-display/CodeDiff/columns/types.js";
+import type { SyncGroup } from "@md-code/sections/default/data-display/CodeDiff/columns/types";
 
 /**
  * The pure wiring of synced scroll: tie every pane of a group to whichever

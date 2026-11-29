@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { diffLines, diffWords } from "@md-code/sections/default/data-display/CodeDiff/rows/diff.js";
+import { diffLines, diffWords } from "@md-code/sections/default/data-display/CodeDiff/rows/diff";
 
 // The diff engine aligns two texts into rows (LCS over lines) and, inside a
 // changed row, an LCS over tokens. These lock the core alignment behaviour.

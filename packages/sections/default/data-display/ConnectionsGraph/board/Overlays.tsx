@@ -5,9 +5,9 @@
 // injects them through `renderPlaces` / `renderEdgeDetail`.
 
 import type { ReactElement, ReactNode } from "react";
-import { Line } from "./styles.js";
-import type { GraphEdge } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index.js";
-import type { GraphChrome } from "./theme.js";
+import { Line } from "./styles";
+import type { GraphEdge } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
+import type { GraphChrome } from "./theme";
 
 type HoverLineProps = {
 	edge: GraphEdge;

@@ -13,7 +13,7 @@
 //   target — the place the repair points at (path + range), when it has one.
 
 import { PHRASES, fill } from "./errorTypes/vocabulary/phrases";
-import { ACTION } from "@md-code/utils-uniqueness/constants.js";
+import { ACTION } from "@md-code/utils-uniqueness/constants";
 
 const useCanonical = (canon) => ({
 	action: ACTION.UseCanonical,

@@ -6,4 +6,4 @@
  * manifest declared this subpath but shipped no module for it; the sections
  * copy makes the declaration real without adding runtime code.
  */
-export type * from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
+export type * from "@md-code/sections/default/data-display/CodeDiff/model/index";

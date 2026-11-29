@@ -10,7 +10,7 @@
 // The rows are DATA, not logic: label readers and child collectors are the small
 // named answers in `node.js`, reused by every row that needs them.
 
-import { TREE_KIND as K } from "@md-code/utils-uniqueness/constants.js";
+import { TREE_KIND as K } from "@md-code/utils-uniqueness/constants";
 import { SK, calleeName, assignTarget, jsxTagName, templatePart, receiverOf, opOf } from "./node";
 
 const kids = (list, map) => (list || []).map((child) => map(child)).filter(Boolean);

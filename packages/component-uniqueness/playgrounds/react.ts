@@ -5,14 +5,14 @@ import * as path from "node:path";
 import { createRequire } from "node:module";
 import * as ts from "typescript";
 import { entries } from "remeda";
-import * as style from "@md-code/component-uniqueness/normalize/style.js";
+import * as style from "@md-code/component-uniqueness/normalize/style";
 import {
 	styleObjectToCssText,
 	isPascalCase,
 	isHtmlTag,
 	INTERACTIVE_TAGS,
-} from "@md-code/component-uniqueness/normalize/dom.js";
-import { knownRenderTag, externalTagOf } from "@md-code/component-uniqueness/normalize/external-html.js";
+} from "@md-code/component-uniqueness/normalize/dom";
+import { knownRenderTag, externalTagOf } from "@md-code/component-uniqueness/normalize/external-html";
 
 const MAX_UNFOLD_DEPTH = 12;
 const MAX_TREE_NODES = 1500;

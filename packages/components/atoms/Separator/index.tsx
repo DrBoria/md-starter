@@ -1,6 +1,6 @@
 import React from "react";
 
-import { SeparatorRule } from "./styles.js";
+import { SeparatorRule } from "./styles";
 
 export interface SeparatorProps extends React.HTMLAttributes<HTMLDivElement> {
 	/** A key of the nearest zone's `colors.status` — the rule's ink, else the muted content mix. */

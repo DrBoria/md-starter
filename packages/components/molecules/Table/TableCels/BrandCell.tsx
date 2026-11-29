@@ -1,7 +1,7 @@
 import Avatar from "@md-code/components/avatar";
 import { PlainText } from "@md-code/components/typography";
 
-import { OneLineCell } from "./styles.js";
+import { OneLineCell } from "./styles";
 
 type TBrandCellProps = {
 	text: string;

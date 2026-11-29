@@ -1,11 +1,11 @@
 import type { ThemeInterface } from "@md/styles/types";
-import { defineTheme } from "./contract/defineTheme.js";
-import offsets from "./tokens/base/offsets.js";
-import typography from "./tokens/base/typography.js";
-import elements from "./tokens/elements.js";
-import screens from "./tokens/screens.js";
-import variables from "./tokens/variables.js";
-import zIndexes from "./tokens/zIndexes.js";
+import { defineTheme } from "./contract/defineTheme";
+import offsets from "./tokens/base/offsets";
+import typography from "./tokens/base/typography";
+import elements from "./tokens/elements";
+import screens from "./tokens/screens";
+import variables from "./tokens/variables";
+import zIndexes from "./tokens/zIndexes";
 
 // The viking silhouette, shared by the entity shape and the imprint fragment
 // (the imprint is computed from the theme's own values, README §5.4).

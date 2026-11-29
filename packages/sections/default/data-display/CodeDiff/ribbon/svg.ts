@@ -1,12 +1,12 @@
-import type { MeasuredRibbon } from "./types.js";
-import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { Positioned } from "./hooks/position.js";
+import type { MeasuredRibbon } from "./types";
+import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import type { Positioned } from "./hooks/position";
 import type { ThemeInterface } from "@md/styles/types";
-import type { RibbonContext } from "./context.js";
-import type { Scene } from "./scene.js";
-import { blockGroups, cutGroups, paintedBlocks, paintGroups } from "./plateau.js";
-import { paintGroup, pathOf, silhouettePaths, SVG_NS } from "./paint.js";
-import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants.js";
+import type { RibbonContext } from "./context";
+import type { Scene } from "./scene";
+import { blockGroups, cutGroups, paintedBlocks, paintGroups } from "./plateau";
+import { paintGroup, pathOf, silhouettePaths, SVG_NS } from "./paint";
+import { RIBBON } from "@md-code/sections/default/data-display/CodeDiff/constants";
 
 /**
  * The backdrop layers: corridor-only hints and the COMMIT ORDER over the

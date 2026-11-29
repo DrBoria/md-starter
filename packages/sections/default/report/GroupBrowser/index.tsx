@@ -2,20 +2,20 @@ import { Empty } from "@md-code/components/empty";
 import { Input } from "@md-code/components/input";
 import { Stack } from "@md-code/components/stack";
 import { SubtleText } from "@md-code/components/subtle-text";
-import { ActionNote } from "@md-code/sections/default/report/Action/index.js";
-import { CanonicalLine, HeadLine, Message, OpenLink, Place } from "@md-code/sections/default/report/Detail/index.js";
-import { Panel } from "@md-code/sections/default/report/Panel/index.js";
+import { ActionNote } from "@md-code/sections/default/report/Action/index";
+import { CanonicalLine, HeadLine, Message, OpenLink, Place } from "@md-code/sections/default/report/Detail/index";
+import { Panel } from "@md-code/sections/default/report/Panel/index";
 import { Chip } from "@md-code/components/chip";
 import { fixed, location } from "@md-code/utils/format";
 import React, { useState } from "react";
 
-import { Layout, MemberScroll } from "./styles.js";
-import { GroupList } from "./groups.js";
-import { MemberList } from "./members.js";
-import { PairPane } from "@md-code/sections/default/report/PairBrowser/pane/index.js";
-import { buildHref } from "@md-code/sections/default/report/model/hash.js";
-import type { ReportFinding, ReportPair } from "@md-code/sections/default/report/model/types.js";
-import type { ReportScreenProps } from "@md-code/sections/default/report/model/screen.js";
+import { Layout, MemberScroll } from "./styles";
+import { GroupList } from "./groups";
+import { MemberList } from "./members";
+import { PairPane } from "@md-code/sections/default/report/PairBrowser/pane/index";
+import { buildHref } from "@md-code/sections/default/report/model/hash";
+import type { ReportFinding, ReportPair } from "@md-code/sections/default/report/model/types";
+import type { ReportScreenProps } from "@md-code/sections/default/report/model/screen";
 
 // Findings grouped BY SIMILARITY: one group per thing that is being reinvented
 // (a canonical value matched by several locals), plus the structural groups the

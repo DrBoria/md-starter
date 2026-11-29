@@ -3,13 +3,13 @@
 // own zone `ThemeProvider` (in FA that is the report zone). The pure layout
 // model is the sibling `./model` entry.
 
-import { ConnectionsGraph } from "./board/index.js";
+import { ConnectionsGraph } from "./board/index";
 
 export { ConnectionsGraph };
-export type { ConnectionsGraphProps } from "./board/index.js";
+export type { ConnectionsGraphProps } from "./board/index";
 
 // The generic public types + the layout helper a consumer may reuse.
-export type { GraphNode, GraphEdge, EdgeKind, Box, Point, Link } from "./model/index.js";
-export { buildGraph, visibleIds, loopKindsOf } from "./model/index.js";
+export type { GraphNode, GraphEdge, EdgeKind, Box, Point, Link } from "./model/index";
+export { buildGraph, visibleIds, loopKindsOf } from "./model/index";
 
 export default ConnectionsGraph;

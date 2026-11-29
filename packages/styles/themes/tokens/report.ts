@@ -1,14 +1,14 @@
 import type { StatusPair, ThemeInterface } from "@md/styles/types";
-import animation from "./base/animation.js";
-import effects from "./base/effects.js";
-import offsets from "./base/offsets.js";
-import shadows from "./base/shadows.js";
-import geometry from "./base/shape.js";
-import typography from "./base/typography.js";
-import elements from "./elements.js";
-import screens from "./screens.js";
-import variables from "./variables.js";
-import zIndexes from "./zIndexes.js";
+import animation from "./base/animation";
+import effects from "./base/effects";
+import offsets from "./base/offsets";
+import shadows from "./base/shadows";
+import geometry from "./base/shape";
+import typography from "./base/typography";
+import elements from "./elements";
+import screens from "./screens";
+import variables from "./variables";
+import zIndexes from "./zIndexes";
 
 /**
  * The report zone's DATA (README §2, §3.4): the measured palette, type scale,

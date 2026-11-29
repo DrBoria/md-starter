@@ -8,7 +8,7 @@
 // own — the same rule the board follows, from the same model.
 
 import { PHRASES } from "./phrases";
-import { fill } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/phrases.js";
+import { fill } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/phrases";
 
 // [kind, label, block, kids, start, …] — the rows a block covers on one side.
 const linesOf = (node, block, out = []) => {

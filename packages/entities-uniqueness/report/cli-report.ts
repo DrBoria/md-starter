@@ -14,7 +14,7 @@
 import { describeComp } from "./errorTypes";
 import { TIER_LABEL, signalOf } from "./errorTypes/vocabulary/labels";
 import { describe as describeMatchers } from "./matchers";
-import { KIND, TIER, TONE } from "@md-code/entities-uniqueness/constants.js";
+import { KIND, TIER, TONE } from "@md-code/entities-uniqueness/constants";
 import { takeNotices } from "./notices";
 
 const table = (headers, rows) => {

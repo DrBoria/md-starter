@@ -1,2 +1,2 @@
-import { StyledHeader as Header } from "./styles.js";
+import { StyledHeader as Header } from "./styles";
 export { Header };

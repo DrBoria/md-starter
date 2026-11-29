@@ -1,6 +1,6 @@
 "use strict";
 
-import { isPascalCase, tagAffinity, GENERIC_CONTAINER_TAGS } from "@md-code/component-uniqueness/normalize/dom.js";
+import { isPascalCase, tagAffinity, GENERIC_CONTAINER_TAGS } from "@md-code/component-uniqueness/normalize/dom";
 
 const CONFLICT_PENALTY = 0.6;
 const NEAR_IDENTICAL_CEILING = 0.98;

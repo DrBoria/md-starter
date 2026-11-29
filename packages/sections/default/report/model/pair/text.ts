@@ -3,7 +3,7 @@
 // What one side of one row says, and how a pair's rows are laid out for the
 // board. Pure: no colour, no React, no knowledge of what a lane is.
 
-import type { LineRow, Span } from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
+import type { LineRow, Span } from "@md-code/sections/default/data-display/CodeDiff/model/index";
 
 /**
  * The text one side of a row holds: a word list when the engine split it, else

@@ -1,25 +1,25 @@
 import { useRef } from "react";
 import type { ReactElement } from "react";
-import type { BoardProps } from "./types.js";
-import { BoardProvider, useBoard } from "./provider.js";
-import { Frame, templateOf } from "./layout.js";
-import { BoardColumns } from "./columns.js";
-import { Surface } from "@md-code/sections/default/data-display/CodeDiff/surface/index.js";
-import { useSurfaceMeasure } from "@md-code/sections/default/data-display/CodeDiff/surface/hooks/measure.js";
+import type { BoardProps } from "./types";
+import { BoardProvider, useBoard } from "./provider";
+import { Frame, templateOf } from "./layout";
+import { BoardColumns } from "./columns";
+import { Surface } from "@md-code/sections/default/data-display/CodeDiff/surface/index";
+import { useSurfaceMeasure } from "@md-code/sections/default/data-display/CodeDiff/surface/hooks/measure";
 import {
 	useScrollRepaint,
 	useSyncedScroll,
-} from "@md-code/sections/default/data-display/CodeDiff/surface/hooks/scroll.js";
-import { useRibbonTone } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/tone.js";
-import { useRibbonChain } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/chain.js";
-import { useRibbonPaint } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/paint.js";
-import { useRibbonGeometry } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/geometry.js";
-import { useRowGroups } from "@md-code/sections/default/data-display/CodeDiff/rows/hooks/groups.js";
-import { useBoardFocus } from "./hooks/focus.js";
-import { useBoardPointer, ribbonAt, hoverSourceOf } from "./hooks/pointer.js";
-import { elementOf } from "@md-code/sections/default/data-display/CodeDiff/surface/dom.js";
-import { Actions } from "@md-code/sections/default/data-display/CodeDiff/components/Actions.js";
-import { Toolbar } from "@md-code/sections/default/data-display/CodeDiff/components/atoms.js";
+} from "@md-code/sections/default/data-display/CodeDiff/surface/hooks/scroll";
+import { useRibbonTone } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/tone";
+import { useRibbonChain } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/chain";
+import { useRibbonPaint } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/paint";
+import { useRibbonGeometry } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/geometry";
+import { useRowGroups } from "@md-code/sections/default/data-display/CodeDiff/rows/hooks/groups";
+import { useBoardFocus } from "./hooks/focus";
+import { useBoardPointer, ribbonAt, hoverSourceOf } from "./hooks/pointer";
+import { elementOf } from "@md-code/sections/default/data-display/CodeDiff/surface/dom";
+import { Actions } from "@md-code/sections/default/data-display/CodeDiff/components/Actions";
+import { Toolbar } from "@md-code/sections/default/data-display/CodeDiff/components/atoms";
 
 /**
  * The composition root: columns over a backdrop, ribbons painted between them.

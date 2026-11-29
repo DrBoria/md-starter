@@ -8,12 +8,12 @@
 // A screen never paints a colour of its own: `statusOf` maps a finding's kind to
 // a key of the nearest zone's `colors.status`, and the zone decides the ink.
 
-import type { SnapshotDeps } from "@md-code/sections/default/report/model/pair/snapshot/board.js";
-import type { ReportData, ReportDecision, ReportPair } from "@md-code/sections/default/report/model/types.js";
-import type { PairTokenize } from "@md-code/sections/default/report/PairBrowser/board/tokens.js";
-import type { PairMode } from "@md-code/sections/default/report/PairBrowser/modes.js";
-import type { PairNote } from "@md-code/sections/default/report/PairBrowser/pane/legend.js";
-import type { PairEngine } from "@md-code/sections/default/report/PairBrowser/view.js";
+import type { SnapshotDeps } from "@md-code/sections/default/report/model/pair/snapshot/board";
+import type { ReportData, ReportDecision, ReportPair } from "@md-code/sections/default/report/model/types";
+import type { PairTokenize } from "@md-code/sections/default/report/PairBrowser/board/tokens";
+import type { PairMode } from "@md-code/sections/default/report/PairBrowser/modes";
+import type { PairNote } from "@md-code/sections/default/report/PairBrowser/pane/legend";
+import type { PairEngine } from "@md-code/sections/default/report/PairBrowser/view";
 import type { ReactNode } from "react";
 
 /** What a report screen needs: the payload, the route, and the report's own rules. */

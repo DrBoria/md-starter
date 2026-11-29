@@ -5,8 +5,8 @@
 // through `render()` here: the terminal report, the HTML page and the ESLint
 // message all agree. A new kind of finding is one entry here.
 
-import { PHRASES, fill } from "@md-code/component-uniqueness/report/vocabulary/phrases.js";
-import { CODE, KIND } from "@md-code/component-uniqueness/constants.js";
+import { PHRASES, fill } from "@md-code/component-uniqueness/report/vocabulary/phrases";
+import { CODE, KIND } from "@md-code/component-uniqueness/constants";
 
 const CODES = {
 	[CODE.Duplicate]: { kind: KIND.Duplicate, sentence: (p) => fill(PHRASES.duplicate, p) },

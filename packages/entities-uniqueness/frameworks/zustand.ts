@@ -8,7 +8,7 @@
 
 import * as zustand from "zustand";
 import { SyntaxKind } from "ts-morph";
-import { objectLiteralMembers } from "@md-code/entities-uniqueness/normalizer/index.js";
+import { objectLiteralMembers } from "@md-code/entities-uniqueness/normalizer/index";
 
 // Store creators exported by zustand: create, createStore, useStore.
 const CREATE_CALLS = new Set(Object.keys(zustand).filter((k) => /^(create|createStore|useStore)$/.test(k)));

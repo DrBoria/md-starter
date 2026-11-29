@@ -1,8 +1,8 @@
 "use strict";
 
-import { normalizeDom } from "./dom.js";
-import { normalizeFramework } from "./framework.js";
-import { rawClassTokens } from "@md-code/component-uniqueness/playgrounds/framework.js";
+import { normalizeDom } from "./dom";
+import { normalizeFramework } from "./framework";
+import { rawClassTokens } from "@md-code/component-uniqueness/playgrounds/framework";
 
 const buildCandidate = (comp, config) => ({
 	...comp,

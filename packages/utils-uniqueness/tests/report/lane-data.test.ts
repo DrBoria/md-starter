@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
 	segmentsToEnds,
 	stubConnection,
-} from "@md-code/utils-uniqueness/report/user-report/data/lanes/lane-data.js";
+} from "@md-code/utils-uniqueness/report/user-report/data/lanes/lane-data";
 
 // A lane's flat `{ column, items }` ends are DERIVED from its segments, so a
 // reader can never disagree with the picture about which rows a lane covers.

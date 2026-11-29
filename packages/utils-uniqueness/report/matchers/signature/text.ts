@@ -8,7 +8,7 @@
 // twice.
 
 import { PHRASES } from "./phrases";
-import { fill } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/phrases.js";
+import { fill } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/phrases";
 
 // ` · 67%` while the piece does not fully correspond, nothing when it does —
 // a piece that corresponds exactly has no number to show.

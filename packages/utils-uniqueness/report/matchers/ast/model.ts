@@ -16,9 +16,9 @@
 // is the whole picture: rows, lanes and ranges are all derived from it — never from
 // comparing rows or from an exact-subtree hash.
 
-import { matchBlocks, formOf, massOf } from "@md-code/utils-uniqueness/matcher/blocks.js";
-import { matchAst } from "@md-code/utils-uniqueness/matcher/tree.js";
-import { correspondence, GROUP_WEIGHT, saturate, percentOf } from "@md-code/utils-uniqueness/evidence.js";
+import { matchBlocks, formOf, massOf } from "@md-code/utils-uniqueness/matcher/blocks";
+import { matchAst } from "@md-code/utils-uniqueness/matcher/tree";
+import { correspondence, GROUP_WEIGHT, saturate, percentOf } from "@md-code/utils-uniqueness/evidence";
 
 const countNodes = (node) => {
 	if (!node) return 0;

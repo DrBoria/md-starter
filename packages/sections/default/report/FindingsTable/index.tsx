@@ -5,15 +5,15 @@ import { SubtleText } from "@md-code/components/subtle-text";
 import { Stack } from "@md-code/components/stack";
 import { ContentCell } from "@md-code/components/table";
 import Table from "@md-code/components/table";
-import { Panel } from "@md-code/sections/default/report/Panel/index.js";
-import { passesFilters } from "@md-code/sections/default/report/model/filters.js";
-import { PAGE_SIZE, sortFindings } from "@md-code/sections/default/report/model/table.js";
-import type { FindingsTableProps } from "@md-code/sections/default/report/model/screen.js";
-import type { ReportSignal } from "@md-code/sections/default/report/model/types.js";
+import { Panel } from "@md-code/sections/default/report/Panel/index";
+import { passesFilters } from "@md-code/sections/default/report/model/filters";
+import { PAGE_SIZE, sortFindings } from "@md-code/sections/default/report/model/table";
+import type { FindingsTableProps } from "@md-code/sections/default/report/model/screen";
+import type { ReportSignal } from "@md-code/sections/default/report/model/types";
 import React, { useEffect, useMemo, useState } from "react";
 
-import { FindingsRow } from "./Row/index.js";
-import { FindingsToolbar } from "./Toolbar/index.js";
+import { FindingsRow } from "./Row/index";
+import { FindingsToolbar } from "./Toolbar/index";
 
 // Every finding, flat — the one screen where a reader narrows thousands of rows
 // down to the handful worth opening.

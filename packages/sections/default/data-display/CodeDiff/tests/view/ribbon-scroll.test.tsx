@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
-import { renderBoard, codeColumn } from "./helpers.js";
-import { paneOf } from "@md-code/sections/default/data-display/CodeDiff/surface/scroll.js";
-import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
+import { renderBoard, codeColumn } from "./helpers";
+import { paneOf } from "@md-code/sections/default/data-display/CodeDiff/surface/scroll";
+import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/model/index";
 
 // ── W1a: ONE SCROLL — THE BACKDROP NEVER SCROLLS ON ITS OWN ────────────────
 //

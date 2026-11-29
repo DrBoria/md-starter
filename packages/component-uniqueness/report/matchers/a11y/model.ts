@@ -2,7 +2,7 @@
 
 // The A11Y model: the ARIA roles/attributes and test ids each component carries.
 
-import { buildSet } from "@md-code/component-uniqueness/report/matchers/set-model.js";
+import { buildSet } from "@md-code/component-uniqueness/report/matchers/set-model";
 
 const build = (left, right, signal) => {
 	if (!left || !right) return null;

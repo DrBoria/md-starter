@@ -7,7 +7,7 @@
  * crowded, the POSITION hook shifts the flat middle (waist) down between rows;
  * the caption rides the plateau, so text and road never separate.
  */
-export { LABEL_THICKNESS, CAPTION_MIN } from "./measure/constants.js";
-export type { RibbonColumnBox } from "./measure/boxes.js";
-export { measureRibbon } from "./measure/synthesize.js";
-export type { MeasureArgs } from "./measure/connectors.js";
+export { LABEL_THICKNESS, CAPTION_MIN } from "./measure/constants";
+export type { RibbonColumnBox } from "./measure/boxes";
+export { measureRibbon } from "./measure/synthesize";
+export type { MeasureArgs } from "./measure/connectors";

@@ -6,7 +6,7 @@
 // they carry. A pair is shown with its agreement % unless the two tags are
 // exactly equal or synonyms — then no number (they ARE the same thing).
 
-import type { ReportSnapshotRow } from "@md-code/sections/default/report/model/types.js";
+import type { ReportSnapshotRow } from "@md-code/sections/default/report/model/types";
 
 /** Which snapshot a board draws: the built DOM, the announcement, or the styles. */
 export type SnapshotSignal = "structure" | "a11y" | "styles";

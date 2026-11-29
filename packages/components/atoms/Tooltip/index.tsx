@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ToolTipContainer, ToolTipText } from "./styles.js";
+import { ToolTipContainer, ToolTipText } from "./styles";
 
 // Interface for Tooltip component props
 interface TooltipProps {

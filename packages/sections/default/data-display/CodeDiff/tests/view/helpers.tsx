@@ -1,8 +1,8 @@
 import type { ReactElement } from "react";
 import { ThemeProvider } from "styled-components";
 import { codeBoard } from "@md/styles/themes";
-import { Board } from "@md-code/sections/default/data-display/CodeDiff/board/index.js";
-import type { BoardProps, Column, Ribbon } from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
+import { Board } from "@md-code/sections/default/data-display/CodeDiff/board/index";
+import type { BoardProps, Column, Ribbon } from "@md-code/sections/default/data-display/CodeDiff/model/index";
 
 // The board reads the nearest `@md` contract theme; the tests install the
 // committed `codeBoard` zone theme around it, exactly like the section does.

@@ -1,13 +1,13 @@
-import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types.js";
-import type { Ribbon, MeasuredRibbon } from "./types.js";
-import type { SurfaceLayout, AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
+import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types";
+import type { Ribbon, MeasuredRibbon } from "./types";
+import type { SurfaceLayout, AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types";
 import {
 	layoutColumn,
 	layoutLookup,
 	readScrollTops,
-} from "@md-code/sections/default/data-display/CodeDiff/surface/measure.js";
-import { measureRibbon } from "./measure.js";
-import type { RibbonColumnBox } from "./measure.js";
+} from "@md-code/sections/default/data-display/CodeDiff/surface/measure";
+import { measureRibbon } from "./measure";
+import type { RibbonColumnBox } from "./measure";
 
 /**
  * The pure geometry of every ribbon against a measured layout + scroll: the

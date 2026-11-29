@@ -5,7 +5,7 @@ import path from "node:path";
 
 import { analyze } from "../../report/matchers/index";
 import { propertyLinks } from "../../report/user-report/data/links";
-import type { SourceSpan } from "@md-code/entities-uniqueness/report/user-report/data/fact-links.js";
+import type { SourceSpan } from "@md-code/entities-uniqueness/report/user-report/data/fact-links";
 
 const require = createRequire(import.meta.url);
 const normalizer = require("../../dist/normalizer/index.js");

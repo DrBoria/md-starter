@@ -1,6 +1,6 @@
 import React from "react";
 
-import { LinkAnchor } from "./styles.js";
+import { LinkAnchor } from "./styles";
 
 export interface TextLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
 	/** A key of the nearest zone's `colors.status` — the ink of the link, else the section's. */

@@ -18,15 +18,15 @@
 //   * the counts are the arrays themselves (`params.length`), not copies;
 //   * `same*` flags are gone — a reader compares two values, the code does too.
 
-import { diffWords } from "@md-code/utils-uniqueness/report/user-report/data/diff.js";
+import { diffWords } from "@md-code/utils-uniqueness/report/user-report/data/diff";
 import {
 	nameSimilarity,
 	namesOf,
 	bagSimilarity,
 	commonNames,
 	wordSites,
-} from "@md-code/utils-uniqueness/normalize/words.js";
-import { returnsSimOf, signatureFacts } from "@md-code/utils-uniqueness/matcher/signature.js";
+} from "@md-code/utils-uniqueness/normalize/words";
+import { returnsSimOf, signatureFacts } from "@md-code/utils-uniqueness/matcher/signature";
 
 const sideOf = (signature, fallbackName) => ({
 	name: signature?.name ?? fallbackName ?? "",

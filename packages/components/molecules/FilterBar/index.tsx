@@ -1,6 +1,6 @@
 import React from "react";
 
-import { Bar, FilterRow } from "./styles.js";
+import { Bar, FilterRow } from "./styles";
 
 /** One line of the bar: the caption that names a control group, then its controls. */
 export interface FilterBarRow {

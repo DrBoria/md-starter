@@ -8,9 +8,9 @@
 // the SAME way the matcher scores them: shared keys by name, renamed objects
 // POSITIONALLY — otherwise a full-match pair showed zero shared rows.
 
-import { score } from "@md-code/entities-uniqueness/matcher/values.js";
+import { score } from "@md-code/entities-uniqueness/matcher/values";
 import { leavesOf, sourceText } from "./leaf-paths";
-import { ignoredOf } from "@md-code/entities-uniqueness/report/matchers/effective.js";
+import { ignoredOf } from "@md-code/entities-uniqueness/report/matchers/effective";
 
 // One row per value of the union of two closed sets. `left`/`right` carry the
 // value TEXT so the view can locate and paint the exact word.

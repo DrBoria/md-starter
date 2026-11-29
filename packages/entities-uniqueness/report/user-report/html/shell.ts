@@ -4,7 +4,7 @@
 // ONE file, so the overview can be written anywhere and opened straight from
 // disk — no server, no network, no sidecar files.
 
-import { getBundle } from "@md-code/entities-uniqueness/report/user-report/build/bundle.js";
+import { getBundle } from "@md-code/entities-uniqueness/report/user-report/build/bundle";
 
 const escapeForScript = (text) => String(text).replace(/<\/script/gi, "<\\/script");
 

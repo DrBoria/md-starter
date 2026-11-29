@@ -1,6 +1,6 @@
 import React from "react";
 
-import { Container, StyledButton } from "./styles.js";
+import { Container, StyledButton } from "./styles";
 
 /**
  * The empty-state section for a missing entity list: it names what is missing

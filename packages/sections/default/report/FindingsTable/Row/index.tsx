@@ -7,10 +7,10 @@ import { SubtleText } from "@md-code/components/subtle-text";
 import { TextLink } from "@md-code/components/text-link";
 import { ContentCell } from "@md-code/components/table";
 import { Highlighted } from "@md-code/components/typography";
-import { buildHref } from "@md-code/sections/default/report/model/hash.js";
-import { scorePillsOf } from "@md-code/sections/default/report/model/score.js";
-import { confidenceOf } from "@md-code/sections/default/report/model/table.js";
-import type { ReportFinding } from "@md-code/sections/default/report/model/types.js";
+import { buildHref } from "@md-code/sections/default/report/model/hash";
+import { scorePillsOf } from "@md-code/sections/default/report/model/score";
+import { confidenceOf } from "@md-code/sections/default/report/model/table";
+import type { ReportFinding } from "@md-code/sections/default/report/model/types";
 import { fixed, location } from "@md-code/utils/format";
 import React from "react";
 

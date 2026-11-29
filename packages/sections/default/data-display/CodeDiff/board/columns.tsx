@@ -1,14 +1,14 @@
 import type { ReactElement } from "react";
-import type { BoardProps } from "./types.js";
-import { Cell, Corridor } from "./layout.js";
-import { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/index.js";
-import { RibbonConnector } from "@md-code/sections/default/data-display/CodeDiff/ribbon/connector.js";
-import { Actions } from "@md-code/sections/default/data-display/CodeDiff/components/Actions.js";
-import { useBoard } from "./provider.js";
-import type { ConnectedMap } from "@md-code/sections/default/data-display/CodeDiff/columns/types.js";
-import type { TextRangeHighlight } from "@md-code/sections/default/data-display/CodeDiff/rows/types.js";
-import type { RibbonGeometry } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/geometry.js";
-import type { SurfaceLayout } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
+import type { BoardProps } from "./types";
+import { Cell, Corridor } from "./layout";
+import { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/index";
+import { RibbonConnector } from "@md-code/sections/default/data-display/CodeDiff/ribbon/connector";
+import { Actions } from "@md-code/sections/default/data-display/CodeDiff/components/Actions";
+import { useBoard } from "./provider";
+import type { ConnectedMap } from "@md-code/sections/default/data-display/CodeDiff/columns/types";
+import type { TextRangeHighlight } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
+import type { RibbonGeometry } from "@md-code/sections/default/data-display/CodeDiff/ribbon/hooks/geometry";
+import type { SurfaceLayout } from "@md-code/sections/default/data-display/CodeDiff/surface/types";
 
 /**
  * The columns row of the board: one cell per column, a corridor after some of

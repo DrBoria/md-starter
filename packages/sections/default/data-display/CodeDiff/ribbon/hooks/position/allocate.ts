@@ -2,19 +2,19 @@ import type {
 	Ribbon,
 	MeasuredRibbon,
 	RibbonNatural,
-} from "@md-code/sections/default/data-display/CodeDiff/ribbon/types.js";
-import type { FoldBox } from "@md-code/sections/default/data-display/CodeDiff/surface/types.js";
-import { LABEL_THICKNESS } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure.js";
-import { groupBlocks, wallBounds } from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping.js";
+} from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
+import type { FoldBox } from "@md-code/sections/default/data-display/CodeDiff/surface/types";
+import { LABEL_THICKNESS } from "@md-code/sections/default/data-display/CodeDiff/ribbon/measure";
+import { groupBlocks, wallBounds } from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping";
 import type {
 	GroupingBlock,
 	GroupingContext,
 	GroupingKeyOf,
 	RowInterval,
 	WallBounds,
-} from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping.js";
-import { pack } from "./slots.js";
-import type { Lane, Slot, BoardBounds, Positioned } from "./slots.js";
+} from "@md-code/sections/default/data-display/CodeDiff/ribbon/grouping";
+import { pack } from "./slots";
+import type { Lane, Slot, BoardBounds, Positioned } from "./slots";
 interface AllocContext {
 	readonly measured: readonly { ribbon: Ribbon; shape: MeasuredRibbon }[];
 	readonly measure: (ribbon: Ribbon, shift: number, thickness: number, plateau?: number) => MeasuredRibbon | null;

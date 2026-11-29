@@ -5,7 +5,7 @@
 // the sentence, the sentence from the vocabulary, and the place it points at.
 
 import { PHRASES, fill } from "./vocabulary/phrases";
-import { ACTION } from "@md-code/component-uniqueness/constants.js";
+import { ACTION } from "@md-code/component-uniqueness/constants";
 
 const useCanonical = (left, right) => ({
 	action: ACTION.UseCanonical,

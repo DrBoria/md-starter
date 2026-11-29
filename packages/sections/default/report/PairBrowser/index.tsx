@@ -1,16 +1,16 @@
 import React, { useEffect, useMemo, useState } from "react";
 
-import { LIST_PAGE, PairList } from "./list.js";
-import { PairPanel as Panel } from "./pane/panel.js";
-import type { PairMode } from "./modes.js";
-import type { PairNote } from "./pane/legend.js";
-import { matches, viewable } from "./rows.js";
-import { Layout } from "./styles.js";
-import type { PairTokenize } from "./board/tokens.js";
-import { buildHref } from "@md-code/sections/default/report/model/hash.js";
-import type { PairEngine } from "./view.js";
-import type { SnapshotDeps } from "@md-code/sections/default/report/model/pair/snapshot/board.js";
-import type { ReportData, ReportDecision, ReportPair } from "@md-code/sections/default/report/model/types.js";
+import { LIST_PAGE, PairList } from "./list";
+import { PairPanel as Panel } from "./pane/panel";
+import type { PairMode } from "./modes";
+import type { PairNote } from "./pane/legend";
+import { matches, viewable } from "./rows";
+import { Layout } from "./styles";
+import type { PairTokenize } from "./board/tokens";
+import { buildHref } from "@md-code/sections/default/report/model/hash";
+import type { PairEngine } from "./view";
+import type { SnapshotDeps } from "@md-code/sections/default/report/model/pair/snapshot/board";
+import type { ReportData, ReportDecision, ReportPair } from "@md-code/sections/default/report/model/types";
 
 // ── ONE PAIR, FULL SIZE ─────────────────────────────────────────────────────
 //

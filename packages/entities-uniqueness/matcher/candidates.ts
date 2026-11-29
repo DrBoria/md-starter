@@ -15,8 +15,8 @@
 // rawMetrics is always { jaccard, overlap, sizeDiff } so a downstream decision is
 // explainable from the geometry alone.
 
-import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning.js";
-import { sameSymbol } from "@md-code/entities-uniqueness/filter/same-symbol.js";
+import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning";
+import { sameSymbol } from "@md-code/entities-uniqueness/filter/same-symbol";
 import { entityNameSet, ignoredOf, sharedTypeNames } from "./properties";
 import { blocksFor, pairCounts } from "./blocking";
 

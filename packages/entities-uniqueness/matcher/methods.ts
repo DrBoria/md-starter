@@ -5,7 +5,7 @@
 // Method *names* drive the score; whether shared methods agree on signature is
 // a separate signal (see ./signature.js). `ignoredMembers` is config-supplied.
 
-import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning.js";
+import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning";
 import { correspondMethods, pairedWeight, pairMethods } from "./method-pairs";
 import { ignoredOf } from "./properties";
 

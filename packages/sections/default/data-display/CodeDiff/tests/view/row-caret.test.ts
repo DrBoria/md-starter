@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
-import { charAt } from "@md-code/sections/default/data-display/CodeDiff/rows/caret.js";
+import { charAt } from "@md-code/sections/default/data-display/CodeDiff/rows/caret";
 
 // REGRESSION: the row's line-number plate ("14") is a sibling of the code text
 // inside the row. It must NOT contribute to the caret offset — otherwise every

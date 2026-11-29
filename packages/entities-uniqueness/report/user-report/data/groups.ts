@@ -1,6 +1,6 @@
 "use strict";
 
-import { KIND, SIDE, TIER } from "@md-code/entities-uniqueness/constants.js";
+import { KIND, SIDE, TIER } from "@md-code/entities-uniqueness/constants";
 
 // Grouping entities BY SIMILARITY — the page's main axis.
 //

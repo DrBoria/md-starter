@@ -7,11 +7,11 @@ import {
 	layoutColumn,
 	layoutRowBoxes,
 	layoutFolds,
-} from "@md-code/sections/default/data-display/CodeDiff/surface/measure.js";
-import { sceneOf } from "@md-code/sections/default/data-display/CodeDiff/ribbon/scene.js";
-import type { PaintedExtent } from "@md-code/sections/default/data-display/CodeDiff/ribbon/scene.js";
-import { commitScene } from "@md-code/sections/default/data-display/CodeDiff/ribbon/svg.js";
-import type { RibbonContext } from "@md-code/sections/default/data-display/CodeDiff/ribbon/context.js";
+} from "@md-code/sections/default/data-display/CodeDiff/surface/measure";
+import { sceneOf } from "@md-code/sections/default/data-display/CodeDiff/ribbon/scene";
+import type { PaintedExtent } from "@md-code/sections/default/data-display/CodeDiff/ribbon/scene";
+import { commitScene } from "@md-code/sections/default/data-display/CodeDiff/ribbon/svg";
+import type { RibbonContext } from "@md-code/sections/default/data-display/CodeDiff/ribbon/context";
 import type { ThemeInterface } from "@md/styles/types";
 
 /**

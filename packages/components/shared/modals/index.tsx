@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ModalContext } from "./useModal.js";
+import { ModalContext } from "./useModal";
 
 export interface IModalButton {
 	name: string;
@@ -52,5 +52,5 @@ export const ModalProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 export { ModalContext };
 export { CentralModal } from "@md-code/components/central-modal";
 export { FullScreenModal } from "@md-code/components/full-screen-modal";
-export { useModal } from "./useModal.js";
-export * from "./styles.js";
+export { useModal } from "./useModal";
+export * from "./styles";

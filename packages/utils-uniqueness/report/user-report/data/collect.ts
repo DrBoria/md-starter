@@ -8,24 +8,24 @@
 
 import * as path from "node:path";
 import * as pkg from "@md-code/utils-uniqueness/package.json";
-import { DEFAULT_WEIGHTS, DEFAULT_THRESHOLDS } from "@md-code/utils-uniqueness/decision-maker.js";
+import { DEFAULT_WEIGHTS, DEFAULT_THRESHOLDS } from "@md-code/utils-uniqueness/decision-maker";
 
-import { describeComp } from "@md-code/utils-uniqueness/report/errorTypes/index.js";
-import { findingText } from "@md-code/utils-uniqueness/report/cli-report.js";
-import { SIGNALS, kindOf, severityBadge } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/labels.js";
+import { describeComp } from "@md-code/utils-uniqueness/report/errorTypes/index";
+import { findingText } from "@md-code/utils-uniqueness/report/cli-report";
+import { SIGNALS, kindOf, severityBadge } from "@md-code/utils-uniqueness/report/errorTypes/vocabulary/labels";
 import { buildGroups } from "./groups";
 import { buildFolders } from "./folders";
 import { buildIndex, entryOf, expansionsFor } from "./calls";
 import * as source from "./source";
 import * as diff from "./diff";
 import { annotate } from "./annotate";
-import { analyze } from "@md-code/utils-uniqueness/report/matchers/index.js";
-import { alignSteps, weightsOf } from "@md-code/utils-uniqueness/matcher/control-flow.js";
-import { sitesByKind } from "@md-code/utils-uniqueness/normalize/tree.js";
-import { candidateIndex, lookupCandidate } from "@md-code/utils-uniqueness/normalize/candidate.js";
-import { countLabel } from "@md-code/utils-uniqueness/report/matchers/structure/count.js";
-import { FLOW_KINDS, flowRarity, flowWord } from "@md-code/utils-uniqueness/constants.js";
-import { declarationOf } from "@md-code/utils-uniqueness/report/matchers/signature/declaration.js";
+import { analyze } from "@md-code/utils-uniqueness/report/matchers/index";
+import { alignSteps, weightsOf } from "@md-code/utils-uniqueness/matcher/control-flow";
+import { sitesByKind } from "@md-code/utils-uniqueness/normalize/tree";
+import { candidateIndex, lookupCandidate } from "@md-code/utils-uniqueness/normalize/candidate";
+import { countLabel } from "@md-code/utils-uniqueness/report/matchers/structure/count";
+import { FLOW_KINDS, flowRarity, flowWord } from "@md-code/utils-uniqueness/constants";
+import { declarationOf } from "@md-code/utils-uniqueness/report/matchers/signature/declaration";
 import {
 	KIND,
 	ROW,
@@ -33,7 +33,7 @@ import {
 	EXPANSION_MIN_CONFIDENCE,
 	STRUCTURAL_KINDS,
 	severityOf,
-} from "@md-code/utils-uniqueness/constants.js";
+} from "@md-code/utils-uniqueness/constants";
 // W2R — the ONE gluing law lives in the owner (code-diff / sections); this data
 // feed only emits facts. `segmentPairs` / `pairLinesByText` are its implementation.
 import { segmentPairs, type RowTexts } from "@md-code/sections/code-diff/model";
@@ -42,7 +42,7 @@ import { buildReturnLanes } from "./lanes/returns";
 import { buildParamTypeLanes } from "./lanes/param-types";
 import { buildReturnTypeLanes } from "./lanes/return-type";
 import { countBy } from "@md-code/utils/collection";
-import { segmentsToEnds, stubConnection } from "./lanes/lane-data.js";
+import { segmentsToEnds, stubConnection } from "./lanes/lane-data";
 
 // A filtered-out pair is informational: the decision panel explains why, and a
 // side-by-side of rows a filter has already dismissed would only inflate the

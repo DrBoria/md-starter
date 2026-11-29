@@ -5,7 +5,7 @@ import { pipe, map } from "remeda";
 // The kinds that form the control-flow sequence — the ordered skeleton of the
 // body (branch / loop / return / throw / call / assign / await / yield). The list
 // is vocabulary: see ../constants section 5c.
-import { FLOW_KINDS } from "@md-code/utils-uniqueness/constants.js";
+import { FLOW_KINDS } from "@md-code/utils-uniqueness/constants";
 
 // ---------------------------------------------------------------------------
 // Control-flow sequence: an ordered, name-independent trace of the structural

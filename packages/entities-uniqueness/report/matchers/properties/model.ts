@@ -7,9 +7,9 @@
 // shared row (and `same` when the canonical type agrees too), a name on one side
 // only is a surplus row. This is the whole comparison material the board draws.
 
-import { score } from "@md-code/entities-uniqueness/matcher/properties.js";
-import { typesAgree } from "@md-code/entities-uniqueness/matcher/type-key.js";
-import { ignoredOf } from "@md-code/entities-uniqueness/report/matchers/effective.js";
+import { score } from "@md-code/entities-uniqueness/matcher/properties";
+import { typesAgree } from "@md-code/entities-uniqueness/matcher/type-key";
+import { ignoredOf } from "@md-code/entities-uniqueness/report/matchers/effective";
 
 const byName = (props) => {
 	const map = new Map();

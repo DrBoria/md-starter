@@ -1,9 +1,9 @@
 import { SubtleText } from "@md-code/components/subtle-text";
-import { Panel } from "@md-code/sections/default/report/Panel/index.js";
+import { Panel } from "@md-code/sections/default/report/Panel/index";
 import { fixed, location } from "@md-code/utils/format";
 
-import { MemberPlace, MemberRow } from "./styles.js";
-import type { ReportMember } from "@md-code/sections/default/report/model/types.js";
+import { MemberPlace, MemberRow } from "./styles";
+import type { ReportMember } from "@md-code/sections/default/report/model/types";
 
 export interface PairMembersProps {
 	members: readonly ReportMember[];

@@ -10,18 +10,18 @@
 
 import * as path from "node:path";
 import * as pkg from "@md-code/component-uniqueness/package.json";
-import { DEFAULT_WEIGHTS, DEFAULT_THRESHOLDS } from "@md-code/component-uniqueness/decision-maker.js";
+import { DEFAULT_WEIGHTS, DEFAULT_THRESHOLDS } from "@md-code/component-uniqueness/decision-maker";
 
-import { describeComp } from "@md-code/component-uniqueness/report/errorTypes/index.js";
-import { findingText } from "@md-code/component-uniqueness/report/cli-report.js";
-import { SIGNALS } from "@md-code/component-uniqueness/report/vocabulary/labels.js";
+import { describeComp } from "@md-code/component-uniqueness/report/errorTypes/index";
+import { findingText } from "@md-code/component-uniqueness/report/cli-report";
+import { SIGNALS } from "@md-code/component-uniqueness/report/vocabulary/labels";
 import { buildGroups } from "./groups";
 import { buildFolders } from "./folders";
 import * as source from "./source";
-import { analyze } from "@md-code/component-uniqueness/report/matchers/index.js";
+import { analyze } from "@md-code/component-uniqueness/report/matchers/index";
 import { linksBySignal } from "./links";
 import { snapshotOf } from "./snapshot";
-import { KIND } from "@md-code/component-uniqueness/constants.js";
+import { KIND } from "@md-code/component-uniqueness/constants";
 
 // A pair (duplicate/similar) and a copied part are shown side-by-side; a missing
 // cluster, raw-html element and filtered-out pair are informational rows.

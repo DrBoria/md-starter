@@ -5,7 +5,7 @@ import { PageHeader } from "@md-code/components/page-header";
 import { GlobalStyles } from "@md/styles";
 import React from "react";
 
-import { Frame, LegendBar, Main } from "./styles.js";
+import { Frame, LegendBar, Main } from "./styles";
 
 export interface ReportShellProps {
 	/** What this report is (a repo name, a tool and its version). */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clusterMatches } from "../matcher/cluster.js";
+import { clusterMatches } from "../matcher/cluster";
 
 // Entities and matches are shaped like the pipeline output: clusterMatches only
 // reads a.id, a.name, b.id, b.name and decision.confidence.

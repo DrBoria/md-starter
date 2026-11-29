@@ -1,4 +1,4 @@
-import type { FolderCountKind, FolderNode, ResolvedFinding } from "./types.js";
+import type { FolderCountKind, FolderNode, ResolvedFinding } from "./types";
 
 /**
  * The by-folder tree, as pure functions.

@@ -18,11 +18,11 @@
 // Components compare an app (local) component against a canonical one. The left
 // side is the app component, the right side the canonical it should reuse.
 
-import { kindOf, severityBadge } from "@md-code/component-uniqueness/report/vocabulary/labels.js";
-import { render, kindOfCode } from "@md-code/component-uniqueness/report/codes/index.js";
-import { explain } from "@md-code/component-uniqueness/report/explain.js";
-import { CODE, KIND, SIDE, severityOf } from "@md-code/component-uniqueness/constants.js";
-import * as asks from "@md-code/component-uniqueness/report/asks.js";
+import { kindOf, severityBadge } from "@md-code/component-uniqueness/report/vocabulary/labels";
+import { render, kindOfCode } from "@md-code/component-uniqueness/report/codes/index";
+import { explain } from "@md-code/component-uniqueness/report/explain";
+import { CODE, KIND, SIDE, severityOf } from "@md-code/component-uniqueness/constants";
+import * as asks from "@md-code/component-uniqueness/report/asks";
 
 // A component place: the report only needs where it is and what it is called.
 const place = (comp) => ({

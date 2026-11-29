@@ -1,5 +1,5 @@
 ```tsx
-import { Panel } from "@md-code/sections/default/report/Panel/index.js";
+import { Panel } from "@md-code/sections/default/report/Panel";
 
 <Panel heading="Findings (136)" actions={<span>sorted by confidence</span>}>
   <FindingsTable data={data} />

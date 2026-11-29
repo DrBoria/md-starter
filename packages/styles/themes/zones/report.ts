@@ -1,6 +1,6 @@
 import type { ThemeInterface } from "@md/styles/types";
-import { defineTheme } from "../contract/defineTheme.js";
-import { reportColors, reportSurface } from "../tokens/report.js";
+import { defineTheme } from "../contract/defineTheme";
+import { reportColors, reportSurface } from "../tokens/report";
 
 /**
  * A ZONE theme for the REPORT situation (README §2): a dense, dark, code-first

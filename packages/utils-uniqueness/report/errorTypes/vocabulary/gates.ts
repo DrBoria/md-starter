@@ -8,7 +8,7 @@
 // `GATE_LIMITS` so the sentence can never quote a number the engine no longer
 // uses.
 
-import { VETO, GATE_LIMITS } from "@md-code/utils-uniqueness/constants.js";
+import { VETO, GATE_LIMITS } from "@md-code/utils-uniqueness/constants";
 import { PHRASES, fill } from "./phrases";
 import { num } from "./format";
 

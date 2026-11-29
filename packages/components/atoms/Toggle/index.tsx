@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { LucideIcon } from "@md-code/components/icons";
-import { MainContainer, ToggleContent, Title, ArrowContainer, ChildrensContainer } from "./styles.js";
+import { MainContainer, ToggleContent, Title, ArrowContainer, ChildrensContainer } from "./styles";
 
 interface ToggleProps {
 	children: React.ReactNode;

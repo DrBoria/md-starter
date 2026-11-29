@@ -1,8 +1,8 @@
-import type { MeasuredRibbon } from "./types.js";
-import type { Positioned } from "./hooks/position.js";
-import { paintKey, paintedHot } from "./plateau.js";
-import type { BlockGroup, PaintGroup } from "./plateau.js";
-import type { PlateauBox } from "./waist.js";
+import type { MeasuredRibbon } from "./types";
+import type { Positioned } from "./hooks/position";
+import { paintKey, paintedHot } from "./plateau";
+import type { BlockGroup, PaintGroup } from "./plateau";
+import type { PlateauBox } from "./waist";
 
 /**
  * The backdrop PAINTERS: ONE compositing group per COLOUR — every body and

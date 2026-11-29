@@ -9,9 +9,9 @@
 // score does not count.
 
 import { segmentPairs, pairLinesByText } from "@md-code/sections/code-diff/model";
-import { segmentsToEnds, stubConnection } from "./lane-data.js";
-import { percentOf } from "@md-code/utils-uniqueness/evidence.js";
-import { wordOf } from "@md-code/utils-uniqueness/report/user-report/data/word.js";
+import { segmentsToEnds, stubConnection } from "./lane-data";
+import { percentOf } from "@md-code/utils-uniqueness/evidence";
+import { wordOf } from "@md-code/utils-uniqueness/report/user-report/data/word";
 
 export const buildNameLanes = (analysis: any, lineTexts: any, hidden: any): { connections: any[]; rowTones: any[] } => {
 	const names = analysis?.signature?.names;

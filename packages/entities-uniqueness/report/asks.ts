@@ -12,7 +12,7 @@
 //   target — the place the repair points at (path + range), when it has one.
 
 import { PHRASES, fill } from "./errorTypes/vocabulary/phrases";
-import { ACTION } from "@md-code/entities-uniqueness/constants.js";
+import { ACTION } from "@md-code/entities-uniqueness/constants";
 
 const useShared = (left, right) => ({
 	action: ACTION.UseShared,

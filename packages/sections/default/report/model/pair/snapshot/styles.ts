@@ -7,8 +7,8 @@
 // the color the same? The COMPARISON is the engine's (which properties matter for
 // an element role is a matcher rule), so the comparator is INJECTED.
 
-import type { PaintedColumn } from "@md-code/sections/default/report/model/pair/marks.js";
-import type { ReportPair } from "@md-code/sections/default/report/model/types.js";
+import type { PaintedColumn } from "@md-code/sections/default/report/model/pair/marks";
+import type { ReportPair } from "@md-code/sections/default/report/model/types";
 import {
 	codeColumnOf,
 	codeMark,
@@ -17,11 +17,11 @@ import {
 	pushMark,
 	twinsOf,
 	wordRangeOf,
-} from "@md-code/sections/default/report/model/pair/snapshot/rows.js";
-import type { MarksByLine } from "@md-code/sections/default/report/model/pair/snapshot/rows.js";
-import { matchRows } from "@md-code/sections/default/report/model/pair/snapshot/match.js";
-import type { SnapshotBoard } from "@md-code/sections/default/report/model/pair/snapshot/board.js";
-import type { SnapshotLane, SnapshotMark } from "@md-code/sections/default/report/model/pair/snapshot/lanes.js";
+} from "@md-code/sections/default/report/model/pair/snapshot/rows";
+import type { MarksByLine } from "@md-code/sections/default/report/model/pair/snapshot/rows";
+import { matchRows } from "@md-code/sections/default/report/model/pair/snapshot/match";
+import type { SnapshotBoard } from "@md-code/sections/default/report/model/pair/snapshot/board";
+import type { SnapshotLane, SnapshotMark } from "@md-code/sections/default/report/model/pair/snapshot/lanes";
 
 /** One resolved property, as the engine compared it. */
 export interface CssComparisonRow {

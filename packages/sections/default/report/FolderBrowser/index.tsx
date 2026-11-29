@@ -1,20 +1,20 @@
 import { SubtleText } from "@md-code/components/subtle-text";
-import { FolderStructure } from "@md-code/sections/default/data-display/FolderStructure/index.js";
-import { ActionNote } from "@md-code/sections/default/report/Action/index.js";
-import { HeadLine, Message, OpenLink } from "@md-code/sections/default/report/Detail/index.js";
+import { FolderStructure } from "@md-code/sections/default/data-display/FolderStructure/index";
+import { ActionNote } from "@md-code/sections/default/report/Action/index";
+import { HeadLine, Message, OpenLink } from "@md-code/sections/default/report/Detail/index";
 import { Chip } from "@md-code/components/chip";
 import { fixed, location } from "@md-code/utils/format";
 import React from "react";
 import { ThemeProvider, useTheme } from "styled-components";
 
 import { ScorePanel } from "@md-code/components/score-panel";
-import { RowConf, RowLoc } from "./styles.js";
+import { RowConf, RowLoc } from "./styles";
 import { reportPanelTheme } from "@md/styles/themes";
-import { PairPane } from "@md-code/sections/default/report/PairBrowser/pane/index.js";
-import { buildHref } from "@md-code/sections/default/report/model/hash.js";
-import { scorePanelOf } from "@md-code/sections/default/report/model/score.js";
-import type { ReportFinding, ReportPair } from "@md-code/sections/default/report/model/types.js";
-import type { ReportScreenProps } from "@md-code/sections/default/report/model/screen.js";
+import { PairPane } from "@md-code/sections/default/report/PairBrowser/pane/index";
+import { buildHref } from "@md-code/sections/default/report/model/hash";
+import { scorePanelOf } from "@md-code/sections/default/report/model/score";
+import type { ReportFinding, ReportPair } from "@md-code/sections/default/report/model/types";
+import type { ReportScreenProps } from "@md-code/sections/default/report/model/screen";
 
 // The report BY FOLDER — a thin wrapper around `@md-code/sections/folder-structure`.
 //

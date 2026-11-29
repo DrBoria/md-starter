@@ -12,7 +12,7 @@
 // verdict in the report (see report/matchers/signature) — the engine keeps it as
 // the always-on `name` bonus in the decision-maker, not a tab.
 
-import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning.js";
+import { DEFAULT_TUNING } from "@md-code/entities-uniqueness/tuning";
 import { correspondMethods } from "./method-pairs";
 import { typesAgree } from "./type-key";
 

@@ -14,8 +14,8 @@ import {
 } from "./config";
 import { canonicalRoot } from "@md-code/utils/node/index-cache";
 import { catalogGate, refreshCatalog, requestWarmFor } from "./self-catalog";
-import { parseFunctions, setLiveSource } from "./playgrounds/typescript.js";
-import { buildCandidate } from "./normalize/candidate.js";
+import { parseFunctions, setLiveSource } from "./playgrounds/typescript";
+import { buildCandidate } from "./normalize/candidate";
 import { matchSignals } from "./matcher";
 import { decide } from "./decision-maker";
 import { applyFilters, findParts } from "./main";

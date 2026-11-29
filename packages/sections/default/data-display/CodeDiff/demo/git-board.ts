@@ -5,7 +5,7 @@
  * every row is emitted, equal rows are named by no ribbon, and the board folds
  * those unconnected runs itself.
  */
-import { diffLines } from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
+import { diffLines } from "@md-code/sections/default/data-display/CodeDiff/model/index";
 import type {
 	Column,
 	Row,
@@ -13,7 +13,7 @@ import type {
 	ExplanationNote,
 	Ribbon,
 	RibbonEnd,
-} from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
+} from "@md-code/sections/default/data-display/CodeDiff/model/index";
 
 type Cell = { text?: string; words?: readonly { text: string; changed: boolean }[] } | null;
 

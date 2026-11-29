@@ -1,5 +1,5 @@
 import type { ThemeInterface } from "@md/styles/types";
-import offsets, { basicOffset } from "./offsets.js";
+import offsets, { basicOffset } from "./offsets";
 
 const variables = {
 	border: {

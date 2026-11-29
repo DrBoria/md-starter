@@ -22,15 +22,15 @@
 //                         — they are trash on their own and must stay visible.
 // ---------------------------------------------------------------------------
 
-import { isTrash, TRASH_THRESHOLD, SUSPICIOUS_THRESHOLD } from "@md-code/utils-uniqueness/decision-maker.js";
-import { pascalWords } from "@md-code/utils-uniqueness/normalize/words.js";
+import { isTrash, TRASH_THRESHOLD, SUSPICIOUS_THRESHOLD } from "@md-code/utils-uniqueness/decision-maker";
+import { pascalWords } from "@md-code/utils-uniqueness/normalize/words";
 
 // A shape cluster of 2+ is a group of mutual one-liners; a size-1 cluster is
 // a SINGLETON — still trash on its own (a valueless one-liner is worth
 // inlining even without a twin), but flagged so the report can tell the two
 // apart. Dropping singletons made real trash invisible (isAmended and its
 // siblings never reached the report).
-import { MIN_TRASH_CLUSTER } from "@md-code/utils-uniqueness/constants.js";
+import { MIN_TRASH_CLUSTER } from "@md-code/utils-uniqueness/constants";
 
 const shapeKey = (tree) => {
 	const collapse = (node) => {

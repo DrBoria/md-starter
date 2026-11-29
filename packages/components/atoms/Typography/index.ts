@@ -8,6 +8,6 @@ import {
 	StyledDescriptionText as DescriptionText,
 	StyledHeaderText as HeaderText,
 	basicFont,
-} from "./styles.js";
+} from "./styles";
 
 export { PageTitle, SubTitle, SectionTitle, PlainText, Highlighted, Label, DescriptionText, HeaderText, basicFont };

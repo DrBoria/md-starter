@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
-import { renderBoard, codeColumn } from "./helpers.js";
-import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/model/index.js";
+import { renderBoard, codeColumn } from "./helpers";
+import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/model/index";
 
 // THE RIBBON IS ONE ENTITY, committed to the DOM: each ribbon is ONE path
 // covering its rows and the corridor; no separate band elements exist; hover
