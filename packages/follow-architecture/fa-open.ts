@@ -165,8 +165,33 @@ const configSnapshot = (args: OpenArgs): Json => {
 	return copy;
 };
 
+// ONE CONFIG HASH per architecture object and scope. The rule asks for the
+// fingerprint once per linted file, and the snapshot it is taken over deep-copies
+// the whole architecture (every section, shape and rule) and hashes it — thousands
+// of copies of the same bytes in one run (measured: `configSnapshot` alone 1.1 s of a
+// 6:44 products pass, plus the hashing). The architecture object is per (root,
+// config) — the rule path caches it that way — so its IDENTITY is the key; the values
+// that are not in the object travel in the inner key, or a second config block would
+// read the first one's hash.
+const configHashes = new WeakMap<Arch, Map<string, string>>();
+
+const configHashOf = (args: OpenArgs): string => {
+	const key = `${args.root}\u0000${args.arch.similarity ?? DEFAULT_SIMILARITY}\u0000${JSON.stringify(args.scope)}`;
+	let perArch = configHashes.get(args.arch);
+	if (perArch === undefined) {
+		perArch = new Map();
+		configHashes.set(args.arch, perArch);
+	}
+	const known = perArch.get(key);
+	if (known !== undefined) return known;
+	const value = hashJson(configSnapshot(args));
+	perArch.set(key, value);
+
+	return value;
+};
+
 const toolFingerprintFor = (args: OpenArgs): string => {
-	const configHash = hashJson(configSnapshot(args));
+	const configHash = configHashOf(args);
 	const key = `${args.root}\u0000${configHash}`;
 	const known = toolCache.get(key);
 	if (known !== undefined) return known;

@@ -35,6 +35,31 @@ const componentUniqueness = require("@md-code/component-uniqueness");
 // configs no longer carry it, which is why the rule is scanned once, not 7 times.
 const architectureConfig = require("../eslint/architecture.js");
 
+// The architecture rule's report is the FOURTH overview, so it answers to the same
+// one switch as the three below — stated HERE, because the shared config
+// (`../eslint/architecture.js`) reads `LINT_OVERVIEW` itself and passes the variable
+// straight through as a PATH (`LINT_OVERVIEW === "1" ? … : process.env.LINT_OVERVIEW`).
+// `LINT_OVERVIEW=0` — this pass, which wants no report — is a non-empty string, so the
+// rule got `"0"` as its output file: every products run rebuilt the whole overview, a
+// SECOND walk of every linted file plus a 7.8 MB document renamed into a file called
+// `0` at the repo root, once at exit and again at every 1 s debounce the run tripped.
+// Measured on this workload: 54 s of a 6:44 pass — the largest single cost this pass
+// paid for a document nobody asked for.
+const FA_RULE = "md-code/follow-architecture";
+const architectureBlocks = architectureConfig.map((block) => {
+	const rule = block.rules?.[FA_RULE];
+	if (!rule) return block;
+	const [severity, options] = rule;
+
+	return {
+		...block,
+		rules: {
+			...block.rules,
+			[FA_RULE]: [severity, { ...options, exportPath: overviewPath("architecture-overview.html") }],
+		},
+	};
+});
+
 // Linted: workspace source only — and "workspace" is the SCAN scope, not a
 // second opinion about it. `ignore.ts` owns both lists and this config only
 // states them to ESLint: the directory names it never walks (`IGNORE_DIRS`) and
@@ -56,7 +81,7 @@ const CU_FOLDERS = ["packages/components/atoms", "packages/components/molecules"
 
 export default [
 	{ ignores: IGNORED },
-	...architectureConfig,
+	...architectureBlocks,
 	{
 		files: ["**/*.ts", "**/*.tsx"],
 		// No type-aware parserOptions on purpose: these rules read the sources

@@ -79,10 +79,30 @@ const stateKey = (repoRoot: string, opts: RuleOptions): string => `${repoRoot}\u
 // or the architecture object itself. A bare object option is the raw config
 // (the rule's own schema accepts it); `loadArchitecture` reads its `file` key
 // or builds from it.
+// ONE ARCHITECTURE per config file and per rule option that is not in the file.
+// `create()` runs once per linted FILE and the gate asks for the architecture before
+// anything else, so loading it fresh per file meant re-reading the YAML and rebuilding
+// every section, shape, alias map and derived table thousands of times in one run
+// (measured: `archOf` 5.0 s of a 6:44 products pass). The key holds what changes what
+// the architecture MEANS: two config blocks that differ in `similarity` or
+// `barrelDepth` get two objects, so neither can read the other's numbers back.
+const archCache = new Map<string, Arch>();
+
+const cachedArch = (repoRoot: string, config: string, opts: RuleOptions): Arch => {
+	const file = path.isAbsolute(config) ? config : path.resolve(repoRoot, config);
+	const similarity = typeof opts.similarity === "number" ? opts.similarity : DEFAULT_SIMILARITY;
+	const key = `${file}\u0000${similarity}\u0000${barrelDepthOf(opts)}`;
+	const known = archCache.get(key);
+	if (known !== undefined) return known;
+	const arch = loadArchitecture(file);
+	archCache.set(key, arch);
+
+	return arch;
+};
+
 const archOf = (repoRoot: string, opts: RuleOptions): Arch => {
 	const config = opts.config;
-	if (typeof config === "string")
-		return loadArchitecture(path.isAbsolute(config) ? config : path.resolve(repoRoot, config));
+	if (typeof config === "string") return cachedArch(repoRoot, config, opts);
 	if (config != null) return loadArchitecture(config);
 
 	return loadArchitecture(opts);
