@@ -1,5 +1,5 @@
 import styled, { css, keyframes } from "styled-components";
-import { withSpaceBetween } from "@md/styles";
+import { withSpaceBetween } from "@md-code/styles";
 
 // --- Animations ---
 /** Backdrop fade-in while the modal opens. Timing is the modal's own anatomy. */

@@ -26,7 +26,7 @@ repository (see [`docs/screenshots/README.md`](docs/screenshots/README.md)):
 
 | Package                         | Purpose                                                                                                                                                                                                | npm                                                                | Repository                                                                      |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
-| `@md/styles`                    | Theme contract, themes and CSS variables — the law of the design system                                                                                                                                | [npm](https://www.npmjs.com/package/@md/styles)                    | [DrBoria/md-styled](https://github.com/DrBoria/md-styled)                       |
+| `@md-code/styles`                    | Theme contract, themes and CSS variables — the law of the design system                                                                                                                                | [npm](https://www.npmjs.com/package/@md-code/styles)                    | [DrBoria/md-styled](https://github.com/DrBoria/md-styled)                       |
 | `@md-code/components`           | React component library (one subpath per component)                                                                                                                                                    | [npm](https://www.npmjs.com/package/@md-code/components)           | [DrBoria/md-components](https://github.com/DrBoria/md-components)               |
 | `@md-code/sections`             | Composite React sections (code diff, folder structure, connections graph, …)                                                                                                                           | [npm](https://www.npmjs.com/package/@md-code/sections)             | [DrBoria/md-sections](https://github.com/DrBoria/md-sections)                   |
 | `@md-code/utils`                | Generic primitives — a small, policy-free lodash                                                                                                                                                       | [npm](https://www.npmjs.com/package/@md-code/utils)                | [DrBoria/md-utils](https://github.com/DrBoria/md-utils)                         |
@@ -84,7 +84,7 @@ tabs (overview, tree, graph, rules, findings for Follow Architecture).
 ## Rules of the repository
 
 - **Design system** — [`packages/styles/README.md`](packages/styles/README.md) is the
-  contract: code stores logic, not values. `@md/styles` owns themes and CSS variables and the
+  contract: code stores logic, not values. `@md-code/styles` owns themes and CSS variables and the
   other packages may not hard-code what it defines.
 - **Architecture** — [`architecture.yaml`](architecture.yaml) declares the zones, allowed
   relations and rules; [`packages/follow-architecture/README.md`](packages/follow-architecture/README.md)
@@ -98,7 +98,7 @@ tabs (overview, tree, graph, rules, findings for Follow Architecture).
 md-starter/
 ├── apps/                  # Next.js, Keystone, Expo and styleguide templates + infrastructure app
 ├── packages/              # design system, tools and configs (table above)
-│   ├── styles/            # @md/styles   — themes, CSS variables, the contract
+│   ├── styles/            # @md-code/styles   — themes, CSS variables, the contract
 │   ├── components/        # @md-code/components
 │   ├── sections/          # @md-code/sections
 │   ├── utils/             # @md-code/utils

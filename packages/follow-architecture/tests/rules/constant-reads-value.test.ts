@@ -47,7 +47,11 @@ describe("a constant may read a value from a module homed to another entity", ()
 describe("the symmetry holds for every entity a value may live in", () => {
 	// These permissions are entity-based (`{ entity: constant }`), so the path only has to be a path the
 	// entity's action is asserted over; the entities list on the facts is what decides.
-	it.each(["state", "sharedTypes"])("`%s` admits a `constant` reader", (entity) => {
+	it("`state` refuses a `constant` reader (the container is written by a handler, read by the UI)", () => {
+		expect(constantMayRead("state", "packages/example/value.ts")).toBe(false);
+	});
+
+	it.each(["sharedTypes"])("`%s` admits a `constant` reader", (entity) => {
 		expect(constantMayRead(entity, "packages/example/value.ts")).toBe(true);
 	});
 });

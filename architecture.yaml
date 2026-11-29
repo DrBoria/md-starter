@@ -16,6 +16,7 @@ aliases:
   "@md-code/utils-uniqueness": packages/utils-uniqueness
   "@md-code/entities-uniqueness": packages/entities-uniqueness
   "@md-code/component-uniqueness": packages/component-uniqueness
+  "@md-code/config": packages/config
 
 # ── entities ────────────────────────────────────────────────────────────────
 #
@@ -24,6 +25,10 @@ aliases:
 # of an object literal, not a piece, so the colour FAMILIES are not entities: they
 # are facts of the token (`name`, `value`, `css`) and the pairing with the
 # property that reads it is a rule (`proper-naming`).
+#
+# An entity file states ONLY permissions. Anything else the model has to say about
+# an entity — a theme prop, a class, a hook in an atom, a style block outside the
+# atoms — is a rule below, and a rule speaks as a finding.
 
 entities:
   # ── module boundaries ──────────────────────────────────────────────────────
@@ -88,6 +93,15 @@ entities:
   # it declares (`cases`, `asserts`) — so the entity is recognisable by its own
   # facts, not by its folder. A TYPE-ONLY import of a runner is not a reading of a
   # test runner: a module that only borrows a test type is ordinary code.
+  # ── the entry point ────────────────────────────────────────────────────────
+  # An ENTRY is a module that only WIRES: it imports what a package offers and
+  # calls it at the top level (`bin/*.ts` in a product). It declares nothing — no
+  # function, class or binding — so no PIECE carries an entity there, and the
+  # module ITSELF is the thing the entity describes: a file, like a barrel, and
+  # read from the file's facts because there is nothing else to read.
+  # Asked after the tests (whatever lives in a test file is the test's code) and
+  # before the UI kinds: a module that declares a component has a function in it
+  # and is not an entry.
   - slug: testCode
     name: test
     infer:
@@ -100,9 +114,9 @@ entities:
           - framework: { test: { cases: { gt: 0 } } }
           - framework: { test: { asserts: { gt: 0 } } }
     actions:
-      # A form is not a boundary: any code may import, export, declare, call, mutate,
-      # assign, read or type-import it. The boundaries are between KINDS — the UI
-      # layers, the theme, the data layer — and they are stated on those entities.
+      # Nothing to permit: the form itself is not a boundary, so every relation is
+      # open. What is NOT open about a form is a rule (`no-classes`, `atom-hooks`,
+      # `pure-function-in-atom`), and a rule speaks as a finding, not as a wall.
       import:
         where: [{ node: root }]
       export:
@@ -119,49 +133,6 @@ entities:
         where: [{ node: root }]
       typeImport:
         where: [{ node: root }]
-  # ── the entry point ────────────────────────────────────────────────────────
-  # An ENTRY is a module that only WIRES: it imports what a package offers and
-  # calls it at the top level (`bin/*.ts` in a product). It declares nothing — no
-  # function, class or binding — so no PIECE carries an entity there, and the
-  # module ITSELF is the thing the entity describes: a file, like a barrel, and
-  # read from the file's facts because there is nothing else to read.
-  # Asked after the tests (whatever lives in a test file is the test's code) and
-  # before the UI kinds: a module that declares a component has a function in it
-  # and is not an entry.
-  - slug: entry
-    name: entry point
-    infer:
-      - kind: { own: { is: { equals: SourceFile } } }
-      # Nothing is declared here: no binding, no function, no class, no type.
-      - kind:
-          descendants:
-            none: { is: { in: [FunctionDeclaration, ArrowFunction, FunctionExpression, ClassDeclaration, VariableDeclaration, InterfaceDeclaration, TypeAliasDeclaration, EnumDeclaration] } }
-      # Something is BROUGHT IN — an entry wires, it is not an empty module…
-      - imports: { length: { gt: 0 } }
-      # …and nothing goes out: a file whose exports leave is a barrel or a module.
-      - exports: { length: { equals: 0 } }
-    actions:
-      # A form is not a boundary: any code may import, export, declare, call, mutate,
-      # assign, read or type-import it. The boundaries are between KINDS — the UI
-      # layers, the theme, the data layer — and they are stated on those entities.
-      import:
-        where: [{ node: root }]
-      export:
-        where: [{ node: root }]
-      declare:
-        where: [{ node: root }]
-      call:
-        where: [{ node: root }]
-      mutate:
-        where: [{ node: root }]
-      assign:
-        where: [{ node: root }]
-      read:
-        where: [{ node: root }]
-      typeImport:
-        where: [{ node: root }]
-    report:
-      description: "An entry point only imports and calls at the top level; it declares nothing of its own, so the module is the subject."
   # ── the UI is three kinds of code ──────────────────────────────────────────
   # An entity says what a piece IS, by facts — never by its folder. The folder is
   # the node's job (`nodes` below): an atom declared outside an `atoms` home is a
@@ -187,6 +158,40 @@ entities:
   # A provider rendered from inside a component (a nested zone) is not a mount:
   # the component is an atom, a molecule or a section first, and it does not get
   # to import a theme.
+  - slug: entry
+    name: entry point
+    infer:
+      - kind: { own: { is: { equals: SourceFile } } }
+      # Nothing is declared here: no binding, no function, no class, no type.
+      - kind:
+          descendants:
+            none: { is: { in: [FunctionDeclaration, ArrowFunction, FunctionExpression, ClassDeclaration, VariableDeclaration, InterfaceDeclaration, TypeAliasDeclaration, EnumDeclaration] } }
+      # Something is BROUGHT IN — an entry wires, it is not an empty module…
+      - imports: { length: { gt: 0 } }
+      # …and nothing goes out: a file whose exports leave is a barrel or a module.
+      - exports: { length: { equals: 0 } }
+    actions:
+      # Nothing to permit: the form itself is not a boundary, so every relation is
+      # open. What is NOT open about a form is a rule (`no-classes`, `atom-hooks`,
+      # `pure-function-in-atom`), and a rule speaks as a finding, not as a wall.
+      import:
+        where: [{ node: root }]
+      export:
+        where: [{ node: root }]
+      declare:
+        where: [{ node: root }]
+      call:
+        where: [{ node: root }]
+      mutate:
+        where: [{ node: root }]
+      assign:
+        where: [{ node: root }]
+      read:
+        where: [{ node: root }]
+      typeImport:
+        where: [{ node: root }]
+    report:
+      description: "An entry point only imports and calls at the top level; it declares nothing of its own, so the module is the subject."
   - slug: themeProvider
     name: theme provider
     infer:
@@ -242,76 +247,41 @@ entities:
         where: [{ entity: testCode }]
     report:
       description: "The theme mount is where a theme is imported and passed to `<ThemeProvider theme={…}>`; everywhere else the theme is read, never imported."
-  - slug: section
-    name: section
-    infer:
-      - framework: { component: { equals: true } }
-      - or:
-          - location: { node: sections }
-          - location: { node: apps }
-          - location: { node: fa-report }
-          - location: { node: uu-report }
-          - location: { node: eu-report }
-          - location: { node: cu-report }
-    actions:
-      # A section is composed by another section or mounted by the application
-      # (`themeProvider`); it is given the theme and never reaches for a token table
-      # or the data layer's transport. Writing into a section's binding is a test's.
-      declare:
-        where: [{ entity: section }]
-      export:
-        where: [{ entity: section }, { entity: barrel }, { entity: testCode }]
-      import:
-        where: [{ entity: section }, { entity: testCode }, { entity: barrel }, { entity: styleBlock }, { entity: themeProvider }]
-      call:
-        where: [{ entity: section }, { entity: testCode }, { entity: barrel }, { entity: styleBlock }, { entity: themeProvider }]
-      read:
-        where: [{ entity: section }, { entity: testCode }, { entity: barrel }, { entity: styleBlock }, { entity: themeProvider }]
-      typeImport:
-        where: [{ entity: section }, { entity: testCode }, { entity: barrel }, { entity: styleBlock }, { entity: themeProvider }]
-      mutate:
-        where: [{ entity: testCode }]
-      assign:
-        where: [{ entity: testCode }]
-    report:
-      description: "A section composes molecules and carries the logic of one place; it is declared in a section home and never imported by an atom or a molecule."
-
-  - slug: molecule
-    name: molecule
-    infer:
-      - framework: { component: { equals: true } }
-      # Renders a component from ANOTHER module: that is what "combines atoms" is
-      # in the facts. A `styled` element and a hook call are not components.
-      - framework: { links: { any: { module: { isSet: true } } } }
-    actions:
-      # A molecule is composed by a section or another molecule, never by an atom;
-      # it is given the theme. Writing into a molecule's binding is a test's.
-      declare:
-        where: [{ entity: molecule }]
-      export:
-        where: [{ entity: molecule }, { entity: barrel }, { entity: testCode }]
-      import:
-        where: [{ entity: molecule }, { entity: section }, { entity: testCode }, { entity: barrel }, { entity: styleBlock }, { entity: themeProvider }]
-      call:
-        where: [{ entity: molecule }, { entity: section }, { entity: testCode }, { entity: barrel }, { entity: styleBlock }, { entity: themeProvider }]
-      read:
-        where: [{ entity: molecule }, { entity: section }, { entity: testCode }, { entity: barrel }, { entity: styleBlock }, { entity: themeProvider }]
-      typeImport:
-        where: [{ entity: molecule }, { entity: section }, { entity: testCode }, { entity: barrel }, { entity: styleBlock }, { entity: themeProvider }]
-      mutate:
-        where: [{ entity: testCode }]
-      assign:
-        where: [{ entity: testCode }]
-    report:
-      description: "A molecule combines atoms (it renders a component from another module) and is declared in a `molecules` home; it is never imported by an atom."
-
   - slug: atom
     name: atom
     infer:
-      - framework: { component: { equals: true } }
-      # …and renders NO component from another module.
+      # An atom is a styled block — `styled.*\`…\`` or `css\`…\`` — written ANYWHERE:
+      # the style half of a leaf is what the word means, and a style block outside
+      # an atoms home is `styled-block-outside-atoms`' finding, not another kind.
+      # `createGlobalStyle`/`injectGlobal`/`keyframes` are NOT here: a global
+      # style belongs to the theme package, and a keyframes tag is a constant.
+      #
+      # …or a component declared in a place where leaves are kept: the atoms, the
+      # textures (a decorative surface), `shared` (the modal, the toast, the
+      # report chrome) and the native components. Both shapes are ONE `or`: an
+      # entity's `infer` entries are ANDed, and a leaf only has to be one of them.
+      - or:
+          - framework:
+              css:
+                templates:
+                  any:
+                    tag: { or: [{ matches: "styled*" }, { startsWith: "css" }] }
+          - and:
+              - framework: { component: { equals: true } }
+              - or:
+                  - location: { path: { startsWith: "@md-code/components/atoms/" } }
+                  - location: { path: { startsWith: "packages/components/textures/" } }
+                  - location: { path: { startsWith: "packages/components/shared/" } }
+                  - location: { node: native-components }
+      # …but the THEME package writes its own sheets: the provider's reset, the
+      # global sheet and the themes themselves are not leaves. A style block there
+      # is the theme's own, and `theme.variables` is readable exactly there.
       - not:
-          framework: { links: { any: { module: { isSet: true } } } }
+          location:
+            path:
+              or:
+                - { startsWith: "@md/styles/themes/" }
+                - { in: ["@md/styles/GlobalStyles.ts"] }
     actions:
       # An atom is composed by anything above it — a molecule, a section, the
       # application — and is given the theme. Writing into an atom's binding is a test's.
@@ -320,13 +290,13 @@ entities:
       export:
         where: [{ entity: atom }, { entity: barrel }, { entity: testCode }]
       import:
-        where: [{ entity: atom }, { entity: molecule }, { entity: section }, { entity: testCode }, { entity: barrel }, { entity: styleBlock }, { entity: themeProvider }]
+        where: [{ entity: atom }, { entity: molecule }, { entity: section }, { entity: testCode }, { entity: barrel }]
       call:
-        where: [{ entity: atom }, { entity: molecule }, { entity: section }, { entity: testCode }, { entity: barrel }, { entity: styleBlock }, { entity: themeProvider }]
+        where: [{ entity: atom }, { entity: molecule }, { entity: section }, { entity: testCode }, { entity: barrel }]
       read:
-        where: [{ entity: atom }, { entity: molecule }, { entity: section }, { entity: testCode }, { entity: barrel }, { entity: styleBlock }, { entity: themeProvider }]
+        where: [{ entity: atom }, { entity: molecule }, { entity: section }, { entity: testCode }, { entity: barrel }]
       typeImport:
-        where: [{ entity: atom }, { entity: molecule }, { entity: section }, { entity: testCode }, { entity: barrel }, { entity: styleBlock }, { entity: themeProvider }]
+        where: [{ entity: atom }, { entity: molecule }, { entity: section }, { entity: testCode }, { entity: barrel }]
       mutate:
         where: [{ entity: testCode }]
       assign:
@@ -334,40 +304,6 @@ entities:
     report:
       description: "An atom is the smallest renderable thing: it renders no component from another module, and it is declared in an `atoms` home."
 
-  # DATA ACCESS: the code that makes a REQUEST. Recognised by the call it makes —
-  # `calls.module` is the module the callee was imported from, so the fact is "this
-  # piece talks to the transport". No folder takes part: `formatDate()` and
-  # `useQueryList()` are both "a function returning a value", and only the second
-  # one calls the client.
-  #
-  # An entity is what a piece IS; the node below is only where it may live, so moving
-  # the data layer to another folder is a one-line change here.
-  - slug: apiRequest
-    name: data access
-    infer:
-      - calls: { any: { module: { startsWith: &transport "@apollo/client" } } }
-    actions:
-      # WHO MAY REACH THE DATA LAYER: a section, another request, a test. This list
-      # IS the difference between the UI kinds — an atom and a molecule are not on
-      # it: the data layer has no look, so they never import it.
-      declare:
-        where: [{ entity: apiRequest }]
-      export:
-        where: [{ entity: apiRequest }, { entity: barrel }, { entity: testCode }]
-      import:
-        where: [{ entity: section }, { entity: apiRequest }, { entity: pureFunction }, { entity: testCode }]
-      call:
-        where: [{ entity: section }, { entity: apiRequest }, { entity: pureFunction }, { entity: testCode }]
-      read:
-        where: [{ entity: section }, { entity: apiRequest }, { entity: pureFunction }, { entity: testCode }]
-      typeImport:
-        where: [{ entity: section }, { entity: apiRequest }, { entity: pureFunction }, { entity: sharedTypes }, { entity: testCode }]
-      mutate:
-        where: [{ entity: testCode }]
-      assign:
-        where: [{ entity: testCode }]
-    report:
-      description: "Reaching the data layer is a section's job — this API may be called from a section, never from a presentation component."
   # ── the theme and the tables it is made of ──────────────────────────────────
   # A THEME is the one object that carries every token table. It is recognised by
   # how it is BUILT — `defineTheme(() => ({…}))` or `withStatuses(…)` — or by its
@@ -417,18 +353,24 @@ entities:
       #     makes it one, not the name it is spelled with:
       #     `${(value: DefaultTheme) => value.colors.section}` is the same door as
       #     `${({ theme }) => theme.colors.section}`;
-      #   · the hook, called INSIDE a component (an atom, a molecule, a section or
-      #     the mount itself) — `const theme = useTheme()`.
+      #   · the hook, called INSIDE the code that composes (a molecule, a section
+      #     or the mount itself) — `const theme = useTheme()`.
       # `props.theme` is NOT a door: a component that receives the theme as a prop
       # relays the whole palette through its signature and cannot be used outside
       # a provider that passes it. Reading a theme's groups is also how another
       # theme is assembled and how a helper computes with a design value. Writing
       # into a theme is nobody's job — a theme is replaced, never patched.
       read:
-        where: [{ entity: theme }, { entity: themeProvider }, { entity: atom }, { entity: molecule }, { entity: section }, { entity: styleBlock }, { entity: testCode }]
+        where: [{ entity: theme }, { entity: themeProvider }, { entity: atom }, { entity: molecule }, { entity: section }, { entity: testCode }]
         scopeAccess:
+          # The styled block's callback — the parameter's TYPE is the door. An atom
+          # reads its design values HERE and nowhere else.
           - { scope: function, type: styled-components.DefaultTheme }
-          - { scope: function, entity: [atom, molecule, section, themeProvider], segments: [useTheme] }
+          # `useTheme()` is a door for the code that COMPOSES (a molecule, a
+          # section, the mount): an atom has one door, and it is the callback.
+          - { scope: function, entity: [molecule, section, themeProvider], segments: [useTheme] }
+          # `theme.variables` and the token tables are read through a `theme` object
+          # handed to a callback (`({ theme }) => theme.colors.section`).
           - { scope: object, segments: [theme] }
       call:
         where: [{ entity: theme }, { entity: pureFunction }, { entity: testCode }]
@@ -442,61 +384,65 @@ entities:
       description: "A theme is the design context of a situation (README §2): it carries every token table and is declared by the consumer that decides the look, then handed to `<ThemeProvider theme={…}>`. A component never imports it — it reads the theme it was given."
       fix:
         message: "Delete the import: read `theme` in the styled block's callback or call `useTheme()`; the application passes the theme in."
-  - slug: zIndexes
-    name: zIndexes
+  # THE VARIABLES are the theme's SHAPE rather than its values: the css custom
+  # properties `ThemeProvider` publishes (`--border-radius`, `--sidebar-width`) plus
+  # the measurements they are computed from. Exactly one file declares them.
+  - slug: styleVariables
+    name: theme variables
     infer:
-      - location: { path: { in: ["@md/styles/themes/tokens/zIndexes.ts"] } }
+      - location: { path: { in: ["@md/styles/themes/tokens/variables.ts"] } }
     actions:
       declare:
-        where: [{ entity: zIndexes }]
+        where: [{ entity: styleVariables }]
       export:
-        where: [{ entity: zIndexes }]
-      # A TOKEN TABLE IS PRIVATE TO THE THEMES. Only a theme imports it (a theme
-      # carries the table as `zIndex`), only the theme package's own table file
-      # exports it, only a theme reads it — not the barrel, not a test: a test reads
-      # the theme. A component never touches the file: it reaches the values through
-      # the theme it was handed, and the chains below are its way in.
+        where: [{ entity: styleVariables }, { entity: barrel }, { entity: testCode }]
       import:
-        where: [{ entity: theme }]
+        where: [{ entity: theme }, { entity: themeProvider }, { entity: testCode }]
       read:
-        where: [{ entity: theme }]
+        where: [{ entity: theme }, { entity: themeProvider }, { entity: testCode }]
         scopeAccess:
-          - { scope: object, segments: [theme, zIndex] }
-          - { scope: object, segments: [props, theme, zIndex] }
-          - { scope: function, segments: [useTheme, zIndex] }
+          - { scope: object, segments: [theme] }
       call:
-        where: [{ entity: theme }, { entity: testCode }]
+        where: [{ entity: theme }, { entity: themeProvider }, { entity: testCode }]
       mutate:
         where: [{ entity: testCode }]
       assign:
         where: [{ entity: testCode }]
       typeImport:
-        where: [{ entity: theme }, { entity: testCode }]
+        where: [{ entity: theme }, { entity: themeProvider }, { entity: testCode }]
     report:
-      description: "The layer table (`zIndex`) is a theme's private table: only a theme imports, exports or reads it. A component reaches its values through the theme it was handed (`theme.zIndex…`)."
+      description: "The theme's variables are the shape a provider publishes: only the theme package reads them (`theme.variables…`), and only its own styles turn them into custom properties."
+      fix:
+        message: "Read `theme.variables` from the theme you were handed; do not import the variables module."
 
-  - slug: colors
-    name: colors
+  # ── state ──────────────────────────────────────────────────────────────────
+  # A STATE container: the value a state factory returns — React's
+  # `createContext(…)`, a hook's own `useState(…)`, or a mobx-state-tree model
+  # (`t.model` / `t.custom`). It is a VALUE that code reads and handlers write, not
+  # behaviour. The infer names the FACTORY (generic: any state factory answers the
+  # same), never a library import path, so a second store library needs only its
+  # origin added here.
+  - slug: themeTokens
+    name: theme tokens
     infer:
-      - location: { path: { in: ["@md/styles/themes/tokens/base/colors.ts"] } }
+      - location: { path: { startsWith: "@md/styles/themes/tokens/" } }
     actions:
       declare:
-        where: [{ entity: colors }]
+        where: [{ entity: themeTokens }]
       export:
-        where: [{ entity: colors }]
-      # A TOKEN TABLE IS PRIVATE TO THE THEMES. Only a theme imports it (a theme
-      # carries the table as `colors`), only the theme package's own table file
-      # exports it, only a theme reads it — not the barrel, not a test: a test reads
-      # the theme. A component never touches the file: it reaches the values through
-      # the theme it was handed, and the chains below are its way in.
+        where: [{ entity: themeTokens }, { entity: barrel }, { entity: testCode }]
+      # A TABLE IS PRIVATE TO THE THEMES. Only a theme imports it (a theme carries
+      # the table under its own key), only the theme package's own table files
+      # export it — and a component never touches the FILE: it reaches the values
+      # through the theme it was handed, which is a property read, not a relation.
       import:
-        where: [{ entity: theme }]
+        where: [{ entity: theme }, { entity: themeTokens }, { entity: barrel }, { entity: testCode }]
       read:
-        where: [{ entity: theme }]
+        where: [{ entity: theme }, { entity: themeTokens }, { entity: testCode }]
         scopeAccess:
-          - { scope: object, segments: [theme, colors] }
-          - { scope: object, segments: [props, theme, colors] }
-          - { scope: function, segments: [useTheme, colors] }
+          - { scope: object, segments: [theme] }
+          - { scope: function, type: styled-components.DefaultTheme }
+          - { scope: function, entity: [molecule, section], segments: [useTheme] }
       call:
         where: [{ entity: theme }, { entity: testCode }]
       mutate:
@@ -506,271 +452,9 @@ entities:
       typeImport:
         where: [{ entity: theme }, { entity: testCode }]
     report:
-      description: "The color table (`colors`) is a theme's private table: only a theme imports, exports or reads it. A component reaches its values through the theme it was handed (`theme.colors…`)."
-
-  - slug: shadows
-    name: shadows
-    infer:
-      - location: { path: { in: ["@md/styles/themes/tokens/base/shadows.ts"] } }
-    actions:
-      declare:
-        where: [{ entity: shadows }]
-      export:
-        where: [{ entity: shadows }]
-      # A TOKEN TABLE IS PRIVATE TO THE THEMES. Only a theme imports it (a theme
-      # carries the table as `shadows`), only the theme package's own table file
-      # exports it, only a theme reads it — not the barrel, not a test: a test reads
-      # the theme. A component never touches the file: it reaches the values through
-      # the theme it was handed, and the chains below are its way in.
-      import:
-        where: [{ entity: theme }]
-      read:
-        where: [{ entity: theme }]
-        scopeAccess:
-          - { scope: object, segments: [theme, shadows] }
-          - { scope: object, segments: [props, theme, shadows] }
-          - { scope: function, segments: [useTheme, shadows] }
-      call:
-        where: [{ entity: theme }, { entity: testCode }]
-      mutate:
-        where: [{ entity: testCode }]
-      assign:
-        where: [{ entity: testCode }]
-      typeImport:
-        where: [{ entity: theme }, { entity: testCode }]
-    report:
-      description: "The shadow table (`shadows`) is a theme's private table: only a theme imports, exports or reads it. A component reaches its values through the theme it was handed (`theme.shadows…`)."
-
-  - slug: animation
-    name: animation
-    infer:
-      - location: { path: { in: ["@md/styles/themes/tokens/base/animation.ts"] } }
-    actions:
-      declare:
-        where: [{ entity: animation }]
-      export:
-        where: [{ entity: animation }]
-      # A TOKEN TABLE IS PRIVATE TO THE THEMES. Only a theme imports it (a theme
-      # carries the table as `animation`), only the theme package's own table file
-      # exports it, only a theme reads it — not the barrel, not a test: a test reads
-      # the theme. A component never touches the file: it reaches the values through
-      # the theme it was handed, and the chains below are its way in.
-      import:
-        where: [{ entity: theme }]
-      read:
-        where: [{ entity: theme }]
-        scopeAccess:
-          - { scope: object, segments: [theme, animation] }
-          - { scope: object, segments: [props, theme, animation] }
-          - { scope: function, segments: [useTheme, animation] }
-      call:
-        where: [{ entity: theme }, { entity: testCode }]
-      mutate:
-        where: [{ entity: testCode }]
-      assign:
-        where: [{ entity: testCode }]
-      typeImport:
-        where: [{ entity: theme }, { entity: testCode }]
-    report:
-      description: "The animation table (`animation`) is a theme's private table: only a theme imports, exports or reads it. A component reaches its values through the theme it was handed (`theme.animation…`)."
-
-  - slug: offsets
-    name: offsets
-    infer:
-      - location: { path: { in: ["@md/styles/themes/tokens/base/offsets.ts"] } }
-    actions:
-      declare:
-        where: [{ entity: offsets }]
-      export:
-        where: [{ entity: offsets }]
-      # A TOKEN TABLE IS PRIVATE TO THE THEMES. Only a theme imports it (a theme
-      # carries the table as `offsets`), only the theme package's own table file
-      # exports it, only a theme reads it — not the barrel, not a test: a test reads
-      # the theme. A component never touches the file: it reaches the values through
-      # the theme it was handed, and the chains below are its way in.
-      import:
-        where: [{ entity: theme }]
-      read:
-        where: [{ entity: theme }]
-        scopeAccess:
-          - { scope: object, segments: [theme, offsets] }
-          - { scope: object, segments: [props, theme, offsets] }
-          - { scope: function, segments: [useTheme, offsets] }
-      call:
-        where: [{ entity: theme }, { entity: testCode }]
-      mutate:
-        where: [{ entity: testCode }]
-      assign:
-        where: [{ entity: testCode }]
-      typeImport:
-        where: [{ entity: theme }, { entity: testCode }]
-    report:
-      description: "The offset table (`offsets`) is a theme's private table: only a theme imports, exports or reads it. A component reaches its values through the theme it was handed (`theme.offsets…`)."
-
-  - slug: effects
-    name: effects
-    infer:
-      - location: { path: { in: ["@md/styles/themes/tokens/base/effects.ts"] } }
-    actions:
-      declare:
-        where: [{ entity: effects }]
-      export:
-        where: [{ entity: effects }]
-      # A TOKEN TABLE IS PRIVATE TO THE THEMES. Only a theme imports it (a theme
-      # carries the table as `effects`), only the theme package's own table file
-      # exports it, only a theme reads it — not the barrel, not a test: a test reads
-      # the theme. A component never touches the file: it reaches the values through
-      # the theme it was handed, and the chains below are its way in.
-      import:
-        where: [{ entity: theme }]
-      read:
-        where: [{ entity: theme }]
-        scopeAccess:
-          - { scope: object, segments: [theme, effects] }
-          - { scope: object, segments: [props, theme, effects] }
-          - { scope: function, segments: [useTheme, effects] }
-      call:
-        where: [{ entity: theme }, { entity: testCode }]
-      mutate:
-        where: [{ entity: testCode }]
-      assign:
-        where: [{ entity: testCode }]
-      typeImport:
-        where: [{ entity: theme }, { entity: testCode }]
-    report:
-      description: "The effect table (`effects`) is a theme's private table: only a theme imports, exports or reads it. A component reaches its values through the theme it was handed (`theme.effects…`)."
-
-  - slug: typography
-    name: typography
-    infer:
-      - location: { path: { in: ["@md/styles/themes/tokens/base/typography.ts"] } }
-    actions:
-      declare:
-        where: [{ entity: typography }]
-      export:
-        where: [{ entity: typography }]
-      # A TOKEN TABLE IS PRIVATE TO THE THEMES. Only a theme imports it (a theme
-      # carries the table as `font`), only the theme package's own table file
-      # exports it, only a theme reads it — not the barrel, not a test: a test reads
-      # the theme. A component never touches the file: it reaches the values through
-      # the theme it was handed, and the chains below are its way in.
-      import:
-        where: [{ entity: theme }]
-      read:
-        where: [{ entity: theme }]
-        scopeAccess:
-          - { scope: object, segments: [theme, font] }
-          - { scope: object, segments: [props, theme, font] }
-          - { scope: function, segments: [useTheme, font] }
-      call:
-        where: [{ entity: theme }, { entity: testCode }]
-      mutate:
-        where: [{ entity: testCode }]
-      assign:
-        where: [{ entity: testCode }]
-      typeImport:
-        where: [{ entity: theme }, { entity: testCode }]
-    report:
-      description: "The typography table (`font`) is a theme's private table: only a theme imports, exports or reads it. A component reaches its values through the theme it was handed (`theme.font…`)."
-
-  - slug: elements
-    name: elements
-    infer:
-      - location: { path: { in: ["@md/styles/themes/tokens/elements.ts"] } }
-    actions:
-      declare:
-        where: [{ entity: elements }]
-      export:
-        where: [{ entity: elements }]
-      # A TOKEN TABLE IS PRIVATE TO THE THEMES. Only a theme imports it (a theme
-      # carries the table as `elements`), only the theme package's own table file
-      # exports it, only a theme reads it — not the barrel, not a test: a test reads
-      # the theme. A component never touches the file: it reaches the values through
-      # the theme it was handed, and the chains below are its way in.
-      import:
-        where: [{ entity: theme }]
-      read:
-        where: [{ entity: theme }]
-        scopeAccess:
-          - { scope: object, segments: [theme, elements] }
-          - { scope: object, segments: [props, theme, elements] }
-          - { scope: function, segments: [useTheme, elements] }
-      call:
-        where: [{ entity: theme }, { entity: testCode }]
-      mutate:
-        where: [{ entity: testCode }]
-      assign:
-        where: [{ entity: testCode }]
-      typeImport:
-        where: [{ entity: theme }, { entity: testCode }]
-    report:
-      description: "The element table (`elements`) is a theme's private table: only a theme imports, exports or reads it. A component reaches its values through the theme it was handed (`theme.elements…`)."
-
-  - slug: screens
-    name: screens
-    infer:
-      - location: { path: { in: ["@md/styles/themes/tokens/screens.ts"] } }
-    actions:
-      declare:
-        where: [{ entity: screens }]
-      export:
-        where: [{ entity: screens }]
-      # A TOKEN TABLE IS PRIVATE TO THE THEMES. Only a theme imports it (a theme
-      # carries the table as `screens`), only the theme package's own table file
-      # exports it, only a theme reads it — not the barrel, not a test: a test reads
-      # the theme. A component never touches the file: it reaches the values through
-      # the theme it was handed, and the chains below are its way in.
-      import:
-        where: [{ entity: theme }]
-      read:
-        where: [{ entity: theme }]
-        scopeAccess:
-          - { scope: object, segments: [theme, screens] }
-          - { scope: object, segments: [props, theme, screens] }
-          - { scope: function, segments: [useTheme, screens] }
-      call:
-        where: [{ entity: theme }, { entity: testCode }]
-      mutate:
-        where: [{ entity: testCode }]
-      assign:
-        where: [{ entity: testCode }]
-      typeImport:
-        where: [{ entity: theme }, { entity: testCode }]
-    report:
-      description: "The screen table (`screens`) is a theme's private table: only a theme imports, exports or reads it. A component reaches its values through the theme it was handed (`theme.screens…`)."
-
-  - slug: geometry
-    name: geometry
-    infer:
-      - location: { path: { in: ["@md/styles/themes/tokens/base/shape.ts"] } }
-    actions:
-      declare:
-        where: [{ entity: geometry }]
-      export:
-        where: [{ entity: geometry }]
-      # A TOKEN TABLE IS PRIVATE TO THE THEMES. Only a theme imports it (a theme
-      # carries the table as `geometry`), only the theme package's own table file
-      # exports it, only a theme reads it — not the barrel, not a test: a test reads
-      # the theme. A component never touches the file: it reaches the values through
-      # the theme it was handed, and the chains below are its way in.
-      import:
-        where: [{ entity: theme }]
-      read:
-        where: [{ entity: theme }]
-        scopeAccess:
-          - { scope: object, segments: [theme, geometry] }
-          - { scope: object, segments: [props, theme, geometry] }
-          - { scope: function, segments: [useTheme, geometry] }
-      call:
-        where: [{ entity: theme }, { entity: testCode }]
-      mutate:
-        where: [{ entity: testCode }]
-      assign:
-        where: [{ entity: testCode }]
-      typeImport:
-        where: [{ entity: theme }, { entity: testCode }]
-    report:
-      description: "The geometry table (`geometry`) is a theme's private table: only a theme imports, exports or reads it. A component reaches its values through the theme it was handed (`theme.geometry…`)."
+      description: "A token table is a theme's private vocabulary: a theme assembles it, and a component reaches its values through the theme it was handed (`theme.colors…`), never through the file."
+      fix:
+        message: "Import the table only where a theme is assembled; everywhere else read it from `theme` — in the styled block's callback, or through `useTheme()`."
 
   # A HANDLER: the component's internal logic — the function a click or a
   # keystroke runs. Recognised by FACTS, not by folder: a function-shaped piece
@@ -784,6 +468,39 @@ entities:
   # `pureFunction`: a function value has no name of its own, so the only fact that
   # can describe it is its position. A handler has no home of its own — it lives
   # beside the component it belongs to, like a pure function.
+  - slug: state
+    name: state
+    infer:
+      - kind:
+          own: { is: { equals: VariableDeclaration } }
+          initializer:
+            is: { equals: CallExpression }
+            origin: { in: [createContext, t.model, t.custom, useState] }
+    actions:
+      export:
+        where: [{ entity: barrel }, { entity: testCode }]
+      # The code that COMPOSES declares the state and calls the handler that writes
+      # it: a molecule, a section. A test declares one too.
+      declare:
+        where: [{ entity: molecule }, { entity: section }, { entity: testCode }]
+      import:
+        where: [{ entity: molecule }, { entity: section }, { entity: handler }, { entity: barrel }, { entity: testCode }]
+      call:
+        where: [{ entity: molecule }, { entity: section }, { entity: handler }, { entity: barrel }, { entity: testCode }]
+      read:
+        where: [{ entity: molecule }, { entity: section }, { entity: handler }, { entity: barrel }, { entity: testCode }]
+      typeImport:
+        where: [{ entity: molecule }, { entity: section }, { entity: handler }, { entity: barrel }, { entity: testCode }]
+      # WRITING is the handler's job — nobody else touches the value. A write in a
+      # test is a test's business.
+      mutate:
+        where: [{ entity: handler }, { entity: testCode }]
+      assign:
+        where: [{ entity: handler }, { entity: testCode }]
+    report:
+      description: "A state container holds the value the UI reads; only handlers and other state write into it."
+
+  # ── a shareable declaration ───────────────────────────────────────────────
   - slug: handler
     name: handler
     infer:
@@ -799,12 +516,16 @@ entities:
           - framework: { handler: { equals: true } }
           # A hook call is the component's own state/effect logic.
           - calls: { any: { action: { startsWith: "use" } } }
+          # A write through a state setter. The setter call belongs to the function
+          # it happens IN — an inline arrow owns its own write — so the one that
+          # writes is the handler, not the component that renders the button.
+          - assignments: { any: { state: { equals: true } } }
           # The naming conventions are a fallback, not the definition.
           - name: { or: [{ startsWith: "on" }, { startsWith: "handle" }] }
     actions:
-      # A form is not a boundary: any code may import, export, declare, call, mutate,
-      # assign, read or type-import it. The boundaries are between KINDS — the UI
-      # layers, the theme, the data layer — and they are stated on those entities.
+      # Nothing to permit: the form itself is not a boundary, so every relation is
+      # open. What is NOT open about a form is a rule (`no-classes`, `atom-hooks`,
+      # `pure-function-in-atom`), and a rule speaks as a finding, not as a wall.
       import:
         where: [{ node: root }]
       export:
@@ -821,71 +542,6 @@ entities:
         where: [{ node: root }]
       typeImport:
         where: [{ node: root }]
-  # ── state ──────────────────────────────────────────────────────────────────
-  # A STATE container: the value a state factory returns — React's
-  # `createContext(…)` or a mobx-state-tree model (`t.model` / `t.custom`). It is
-  # a VALUE that code reads and handlers write, not behaviour. The infer names the
-  # FACTORY (generic: any state factory answers the same), never a library import
-  # path, so a second store library needs only its origin added here.
-  - slug: state
-    name: state
-    infer:
-      - kind:
-          own: { is: { equals: VariableDeclaration } }
-          initializer:
-            is: { equals: CallExpression }
-            origin: { in: [createContext, t.model, t.custom] }
-    actions:
-      # A form is not a boundary: any code may import, export, declare, call, mutate,
-      # assign, read or type-import it. The boundaries are between KINDS — the UI
-      # layers, the theme, the data layer — and they are stated on those entities.
-      import:
-        where: [{ node: root }]
-      export:
-        where: [{ node: root }]
-      declare:
-        where: [{ node: root }]
-      call:
-        where: [{ node: root }]
-      mutate:
-        where: [{ node: root }]
-      assign:
-        where: [{ node: root }]
-      read:
-        where: [{ node: root }]
-      typeImport:
-        where: [{ node: root }]
-    report:
-      description: "A state container holds the value the UI reads; only handlers and other state write into it."
-
-  # ── a style block ─────────────────────────────────────────────────────────────
-  # `const Box = styled.div\`…\`` — the style half of a component. It lives next to
-  # the component that renders it (the component's `styles.ts`), reads the theme it
-  # is handed and is declared nowhere else: not in a theme, not in a helper module.
-  - slug: styleBlock
-    name: style block
-    infer:
-      - kind: { own: { is: { equals: VariableDeclaration } } }
-      - framework: { css: { templates: { length: { gt: 0 } } } }
-    actions:
-      import:
-        where: [{ node: root }]
-      export:
-        where: [{ node: root }]
-      call:
-        where: [{ node: root }]
-      read:
-        where: [{ node: root }]
-      typeImport:
-        where: [{ node: root }]
-      mutate:
-        where: [{ node: root }]
-      assign:
-        where: [{ node: root }]
-      declare:
-        where: [{ node: root }]
-    report:
-      description: "A style block is the style half of a component: it lives in the component's own folder and reads the theme it was handed."
   # ── a pure function and a data record ──────────────────────────────────────
   # A PURE FUNCTION is a DECLARED, NAMED function and nothing else: a
   # `function f() {}` (FunctionDeclaration), a method, or an arrow / function
@@ -910,107 +566,9 @@ entities:
               - kind: { parent: { is: { equals: VariableDeclaration } } }
       - framework: { component: { not: { equals: true } } }
     actions:
-      # A form is not a boundary: any code may import, export, declare, call, mutate,
-      # assign, read or type-import it. The boundaries are between KINDS — the UI
-      # layers, the theme, the data layer — and they are stated on those entities.
-      import:
-        where: [{ node: root }]
-      export:
-        where: [{ node: root }]
-      declare:
-        where: [{ node: root }]
-      call:
-        where: [{ node: root }]
-      mutate:
-        where: [{ node: root }]
-      assign:
-        where: [{ node: root }]
-      read:
-        where: [{ node: root }]
-      typeImport:
-        where: [{ node: root }]
-  # A CLASS is a declaration of its own kind: `class ReportedError extends Error`
-  # names itself, holds its members and is read by whoever constructs it — the
-  # file around it is not the subject, the same way a function is not the file.
-  # A class EXPRESSION counts when a NAME is bound to it (`const X = class Y {…}`);
-  # an anonymous `class {…}` handed to a call is that call's ARGUMENT, the same
-  # reading `pureFunction` uses for an arrow.
-  - slug: class
-    name: class
-    infer:
-      - or:
-          - kind: { own: { is: { equals: ClassDeclaration } } }
-          - and:
-              - kind: { own: { is: { equals: ClassExpression } } }
-              - kind: { own: { name: { isSet: true } } }
-    actions:
-      # A form is not a boundary: any code may import, export, declare, call, mutate,
-      # assign, read or type-import it. The boundaries are between KINDS — the UI
-      # layers, the theme, the data layer — and they are stated on those entities.
-      import:
-        where: [{ node: root }]
-      export:
-        where: [{ node: root }]
-      declare:
-        where: [{ node: root }]
-      call:
-        where: [{ node: root }]
-      mutate:
-        where: [{ node: root }]
-      assign:
-        where: [{ node: root }]
-      read:
-        where: [{ node: root }]
-      typeImport:
-        where: [{ node: root }]
-    report:
-      description: "A class is a declaration with a name and members of its own; it is a form, not a layer."
-  # A DATA RECORD is an object or array literal a module keeps (a thresholds map,
-  # a column list), bound to a name or published as `export default {…}` — an
-  # export assignment has no binding of its own, so the export IS its declaration
-  # and the exported expression is its initializer (`ast/variables.ts`).
-  # It is not a boundary: like every form, any code may use it.
-  - slug: data
-    name: data record
-    infer:
-      - kind: { own: { is: { in: [VariableDeclaration, ExportAssignment] } } }
-      - kind: { initializer: { is: { in: [ObjectLiteralExpression, ArrayLiteralExpression] } } }
-    actions:
-      import:
-        where: [{ node: root }]
-      export:
-        where: [{ node: root }]
-      call:
-        where: [{ node: root }]
-      read:
-        where: [{ node: root }]
-      typeImport:
-        where: [{ node: root }]
-      mutate:
-        where: [{ node: root }]
-      assign:
-        where: [{ node: root }]
-      declare:
-        where: [{ node: root }]
-    report:
-      description: "A data record is an object or array literal a module keeps; it is a form, not a layer."
-  - slug: sharedTypes
-    name: shared type
-    infer:
-      - or:
-          - kind: { own: { is: { in: [InterfaceDeclaration, TypeAliasDeclaration] } } }
-          # An AMBIENT declaration holds no value: `export const name: string;` in a
-          # `.d.ts` names a type of the module's surface, not a constant. Without
-          # an initializer there is nothing to compute, so the declaration is a
-          # type, and the type is shared with whoever imports it.
-          - and:
-              - kind: { own: { is: { equals: VariableDeclaration } } }
-              - kind: { initializer: { isNull: true } }
-              - location: { path: { endsWith: ".d.ts" } }
-    actions:
-      # A form is not a boundary: any code may import, export, declare, call, mutate,
-      # assign, read or type-import it. The boundaries are between KINDS — the UI
-      # layers, the theme, the data layer — and they are stated on those entities.
+      # Nothing to permit: the form itself is not a boundary, so every relation is
+      # open. What is NOT open about a form is a rule (`no-classes`, `atom-hooks`,
+      # `pure-function-in-atom`), and a rule speaks as a finding, not as a wall.
       import:
         where: [{ node: root }]
       export:
@@ -1041,6 +599,144 @@ entities:
   # A `styled`/`css` tagged template is deliberately NOT here: it is a style BLOCK,
   # governed by the css-fact rules, not a plain value. Only the `keyframes`
   # tag (an animation VALUE) belongs to this entity.
+  - slug: sharedTypes
+    name: shared type
+    infer:
+      - or:
+          - kind: { own: { is: { in: [InterfaceDeclaration, TypeAliasDeclaration] } } }
+          # An AMBIENT declaration holds no value: `export const name: string;` in a
+          # `.d.ts` names a type of the module's surface, not a constant. Without
+          # an initializer there is nothing to compute, so the declaration is a
+          # type, and the type is shared with whoever imports it.
+          - and:
+              - kind: { own: { is: { equals: VariableDeclaration } } }
+              - kind: { initializer: { isNull: true } }
+              - location: { path: { endsWith: ".d.ts" } }
+    actions:
+      # Nothing to permit: the form itself is not a boundary, so every relation is
+      # open. What is NOT open about a form is a rule (`no-classes`, `atom-hooks`,
+      # `pure-function-in-atom`), and a rule speaks as a finding, not as a wall.
+      import:
+        where: [{ node: root }]
+      export:
+        where: [{ node: root }]
+      declare:
+        where: [{ node: root }]
+      call:
+        where: [{ node: root }]
+      mutate:
+        where: [{ node: root }]
+      assign:
+        where: [{ node: root }]
+      read:
+        where: [{ node: root }]
+      typeImport:
+        where: [{ node: root }]
+  - slug: section
+    name: section
+    infer:
+      # A section is known by WHERE it is: the section package, an application, a
+      # product's report. The home says what the piece is — not its shape, which a
+      # section shares with a molecule (`framework.component`).
+      - or:
+          - location: { path: { startsWith: "@md-code/sections/" } }
+          - location: { path: { startsWith: "apps/" } }
+          - location: { path: { matches: "packages/*/report/**" } }
+    actions:
+      # A section is composed by another section or mounted by the application
+      # (`themeProvider`); it is given the theme and never reaches for a token table
+      # or the data layer's transport. Writing into a section's binding is a test's.
+      declare:
+        where: [{ entity: section }]
+      export:
+        where: [{ entity: section }, { entity: barrel }, { entity: testCode }]
+      import:
+        where: [{ entity: section }, { entity: testCode }, { entity: barrel }]
+      call:
+        where: [{ entity: section }, { entity: testCode }, { entity: barrel }]
+      read:
+        where: [{ entity: section }, { entity: testCode }, { entity: barrel }]
+      typeImport:
+        where: [{ entity: section }, { entity: testCode }, { entity: barrel }]
+      mutate:
+        where: [{ entity: testCode }]
+      assign:
+        where: [{ entity: testCode }]
+    report:
+      description: "A section composes molecules and carries the logic of one place; it is declared in a section home and never imported by an atom or a molecule."
+
+  - slug: molecule
+    name: molecule
+    infer:
+      # A molecule is known by WHERE it is: the `molecules` home of a component
+      # package. A piece there that renders nothing is still a molecule — its home
+      # is what it is, and a molecule that imports another molecule is a rule's
+      # finding, not a different kind.
+      - location: { path: { startsWith: "@md-code/components/molecules/" } }
+    actions:
+      # A molecule is composed by a section or another molecule, never by an atom;
+      # it is given the theme. Writing into a molecule's binding is a test's.
+      declare:
+        where: [{ entity: molecule }]
+      export:
+        where: [{ entity: molecule }, { entity: barrel }, { entity: testCode }]
+      import:
+        where: [{ entity: section }, { entity: testCode }, { entity: barrel }]
+      call:
+        where: [{ entity: section }, { entity: testCode }, { entity: barrel }]
+      read:
+        where: [{ entity: section }, { entity: testCode }]
+      typeImport:
+        where: [{ entity: section }, { entity: testCode }, { entity: barrel }]
+      mutate:
+        where: [{ entity: testCode }]
+      assign:
+        where: [{ entity: testCode }]
+    report:
+      description: "A molecule combines atoms (it renders a component from another module) and is declared in a `molecules` home; it is never imported by an atom."
+
+  # DATA ACCESS: the code that makes a REQUEST. Recognised by the call it makes —
+  # `calls.module` is the module the callee was imported from, so the fact is "this
+  # piece talks to the transport". No folder takes part: `formatDate()` and
+  # `useQueryList()` are both "a function returning a value", and only the second
+  # one calls the client.
+  #
+  # An entity is what a piece IS; the node below is only where it may live, so moving
+  # the data layer to another folder is a one-line change here.
+  - slug: apiRequest
+    name: data access
+    infer:
+      - calls: { any: { module: { startsWith: &transport "@apollo/client" } } }
+    actions:
+      # WHO MAY REACH THE DATA LAYER: a section, another request, a test. This list
+      # IS the difference between the UI kinds — an atom and a molecule are not on
+      # it: the data layer has no look, so they never import it.
+      declare:
+        where: [{ entity: apiRequest }]
+      export:
+        where: [{ entity: apiRequest }, { entity: barrel }, { entity: testCode }]
+      import:
+        where: [{ entity: section }, { entity: apiRequest }, { entity: pureFunction }, { entity: testCode }]
+      call:
+        where: [{ entity: section }, { entity: apiRequest }, { entity: pureFunction }, { entity: testCode }]
+      read:
+        where: [{ entity: section }, { entity: apiRequest }, { entity: pureFunction }, { entity: testCode }]
+      typeImport:
+        where: [{ entity: section }, { entity: apiRequest }, { entity: pureFunction }, { entity: sharedTypes }, { entity: testCode }]
+      mutate:
+        where: [{ entity: testCode }]
+      assign:
+        where: [{ entity: testCode }]
+    report:
+      description: "Reaching the data layer is a section's job — this API may be called from a section, never from a presentation component."
+  # ── the theme's token tables ───────────────────────────────────────────────
+  # The tables ARE the theme's vocabulary: `zIndex`, `border`, `shadows`,
+  # `animation`, `colors`, `effects`, `geometry`, `font`, `screens`, `offsets`,
+  # `elements`. They are ONE entity because they are one thing — a private table of
+  # design values that a theme assembles and nobody else touches by file. Which
+  # table a value belongs to is a fact of the value (`name`, `value`, `css`), not a
+  # second kind of code. The table's placement is stated by the node it lives in
+  # (`styles-tokens`, `styles-tokens-base`); this entity states the permissions.
   - slug: constant
     name: constant
     infer:
@@ -1065,18 +761,21 @@ entities:
           # ElementAccessExpression is a member read with an index where the name
           # is not a static property — `const file = process.argv[2]` — read once,
           # at load, like any other name.
+          # An OBJECT or ARRAY literal is a value a module keeps — a thresholds map,
+          # a column list, a token group: the same kind of name as `const N = 5`, and
+          # the shape the deleted `data` entity used to hold.
           - kind:
               initializer:
-                is: { in: [StringLiteral, NumericLiteral, TrueKeyword, FalseKeyword, NullKeyword, NoSubstitutionTemplateLiteral, RegularExpressionLiteral, Identifier, CallExpression, PropertyAccessExpression, ElementAccessExpression, NewExpression, BinaryExpression, PrefixUnaryExpression] }
+                is: { in: [StringLiteral, NumericLiteral, TrueKeyword, FalseKeyword, NullKeyword, NoSubstitutionTemplateLiteral, RegularExpressionLiteral, Identifier, CallExpression, PropertyAccessExpression, ElementAccessExpression, NewExpression, BinaryExpression, PrefixUnaryExpression, ObjectLiteralExpression, ArrayLiteralExpression] }
           # a keyframes tag is an animation value; styled/css tags are style blocks
           # and are excluded by naming only the `keyframes` origin.
           - and:
               - kind: { initializer: { is: { equals: TaggedTemplateExpression } } }
               - kind: { initializer: { origin: { equals: keyframes } } }
     actions:
-      # A form is not a boundary: any code may import, export, declare, call, mutate,
-      # assign, read or type-import it. The boundaries are between KINDS — the UI
-      # layers, the theme, the data layer — and they are stated on those entities.
+      # Nothing to permit: the form itself is not a boundary, so every relation is
+      # open. What is NOT open about a form is a rule (`no-classes`, `atom-hooks`,
+      # `pure-function-in-atom`), and a rule speaks as a finding, not as a wall.
       import:
         where: [{ node: root }]
       export:
@@ -1112,20 +811,19 @@ nodes:
   - slug: apps
     name: apps
     parent: root
-    entity: [atom, molecule, section, theme, themeProvider, barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [atom, molecule, section, theme, themeProvider, barrel, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*"]
   - slug: packages
     name: packages
     parent: root
     children: [components, sections, styles, utils, api, native, eslint, tsconfig, stylelint, cli, infrastructure, follow-architecture, utils-uniqueness, entities-uniqueness, component-uniqueness]
   # ── the component package: an atom in `atoms/<Name>/`, a molecule in
-  # `molecules/<Name>/`, and nothing else. `shared/` and `textures/` are not
-  # declared on purpose: a component there is reported with the folder it
-  # belongs to.
+  # `molecules/<Name>/`, the shared leaves in `textures/` and `shared/`, and
+  # nothing else.
   - slug: components
     name: "@md-code/components"
     parent: packages
-    entity: [barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, pureFunction, constant, sharedTypes, handler, state, testCode]
     children:
       - { name: package.json }
       - { name: README.md }
@@ -1153,26 +851,42 @@ nodes:
   - slug: components-atom
     name: "{PascalCase}"
     parent: components-atoms
-    entity: [atom, barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [atom, barrel, constant, sharedTypes, testCode]
   - slug: components-molecules
     name: molecules
     parent: components
     children:
       - "{PascalCase}"
       - { name: index.ts, entity: barrel }
+  # A TEXTURE is a decorative surface (`Paper`, `Cloud`) — a leaf like an atom, and
+  # it is declared as one: same entity list, same rules.
+  - slug: components-textures
+    name: textures
+    parent: components
+    children:
+      - "{PascalCase}"
+      - { name: index.tsx, entity: barrel }
+  # One texture: a leaf like an atom — its own style and nothing else.
+  - slug: components-texture
+    name: "{PascalCase}"
+    parent: components-textures
+    entity: [atom, barrel, constant, sharedTypes, testCode]
+  # `shared/` holds the leaves more than one place renders — the modal, the toast,
+  # the report chrome — grouped by what they are.
+  - slug: components-shared
+    name: shared
+    parent: components
+    entity: [atom, molecule, barrel, constant, sharedTypes, pureFunction, handler, state, testCode]
   # One molecule, its own style blocks, types, hooks and helpers — and nothing of
   # another kind: no atom and no section inside a molecule's folder.
   - slug: components-molecule
     name: "{PascalCase}"
     parent: components-molecules
-    entity: [molecule, barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
-  # ── the section package: families (`default`) → categories → one section per
-  # folder. A category also holds the model its sections share and its tests.
-  # No atom and no molecule here: those live in the component package.
+    entity: [molecule, barrel, constant, sharedTypes, pureFunction, handler, state, testCode]
   - slug: sections
     name: "@md-code/sections"
     parent: packages
-    entity: [barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, pureFunction, constant, sharedTypes, handler, state, testCode]
     children:
       - { name: package.json }
       - { name: README.md }
@@ -1184,29 +898,19 @@ nodes:
       - { name: vitest.config.ts }
       - "*.d.ts"
       - { name: index.tsx, entity: barrel }
-      - "{kebab-case}"
-  - slug: sections-family
-    name: "{kebab-case}"
-    parent: sections
-    children:
-      - { name: index.tsx, entity: barrel }
-      - { name: index.md }
-      - "{kebab-case}"
-  - slug: sections-category
-    name: "{kebab-case}"
-    parent: sections-family
-    entity: [barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
-  # One section, its own style blocks, types, hooks and helpers. A part that
-  # renders other components is a molecule and belongs in the component package.
+      - "{PascalCase}"
+  # One section, its own types, hooks and helpers. A part that renders other
+  # components is a molecule and belongs in the component package; a styled block
+  # is an atom, and a section that writes one is `styled-block-outside-atoms`.
   - slug: sections-section
     name: "{PascalCase}"
-    parent: sections-category
-    entity: [section, barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    parent: sections
+    entity: [section, barrel, constant, sharedTypes, pureFunction, handler, state, testCode]
   # ── the native shell: its provider and its components.
   - slug: native
     name: "@md/native"
     parent: packages
-    entity: [barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, pureFunction, constant, sharedTypes, handler, state, testCode]
     children:
       - { name: package.json }
       - { name: eslint.config.js }
@@ -1222,13 +926,13 @@ nodes:
   - slug: native-component
     name: "{PascalCase}"
     parent: native-components
-    entity: [atom, molecule, class, styleBlock, sharedTypes, constant, handler, state, testCode]
+    entity: [atom, molecule, sharedTypes, constant, handler, state, testCode]
   # ── the theme package: the contract, the reference themes, the token tables,
   # the provider. Nothing that belongs to a consumer.
   - slug: styles
     name: "@md/styles"
     parent: packages
-    entity: [barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [themeProvider, atom, barrel, pureFunction, constant, sharedTypes, handler, state, testCode]
     children:
       - { name: package.json }
       - { name: README.md }
@@ -1240,7 +944,7 @@ nodes:
       - types.ts
       - styled.d.ts
       - styled-native-shim.d.ts
-      - GlobalStyles.ts
+      - { name: GlobalStyles.ts, entity: constant }
       - { name: ThemeProviderWrapper.tsx, entity: themeProvider }
       - theme-provider
       - helpers
@@ -1248,61 +952,70 @@ nodes:
       - themes
   # The style fragments a package composes: one exported `css` fragment per
   # file, and the barrel that names them.
+  # A `css` fragment is an ATOM — the style half of a leaf — so a helper module is
+  # an atoms home, and every `css` template written next to it is reported by
+  # `styled-block-outside-atoms`: a fragment a component composes belongs beside
+  # that component.
   - slug: styles-helpers
     name: helpers
     parent: styles
+    entity: [atom, barrel, constant, sharedTypes]
     children:
       - { name: index.ts, entity: barrel }
-      - { name: font.ts, entity: styleBlock }
-      - { name: fullWidth.ts, entity: styleBlock }
-      - { name: offsets.ts, entity: styleBlock }
-      - { name: spaceBetween.ts, entity: styleBlock }
+      - { name: font.ts, entity: atom }
+      - { name: fullWidth.ts, entity: atom }
+      - { name: offsets.ts, entity: atom }
+      - { name: spaceBetween.ts, entity: atom }
   # The reference themes: exactly the three files. A theme declared next to them
   # is a consumer's theme parked in the theme package.
   - slug: styles-themes
     name: themes
     parent: styles
     children:
-      - { name: baseTheme.ts, entity: [theme, constant, pureFunction, class] }
-      - { name: viking.ts, entity: [theme, constant, pureFunction, class] }
-      - { name: liquidGlass.ts, entity: [theme, constant, pureFunction, class] }
-      - { name: board.ts, entity: [theme, constant, pureFunction, class] }
-      - { name: editor.ts, entity: [theme, constant, pureFunction, class] }
+      - { name: baseTheme.ts, entity: [theme, constant, pureFunction] }
+      - { name: viking.ts, entity: [theme, constant, pureFunction] }
+      - { name: liquidGlass.ts, entity: [theme, constant, pureFunction] }
+      - { name: board.ts, entity: [theme, constant, pureFunction] }
+      - { name: editor.ts, entity: [theme, constant, pureFunction] }
       - { name: colors.ts, entity: barrel }
       - { name: index.ts, entity: barrel }
       - contract
       - types
       - tokens
       - zones
-  # A token table: exactly one file per table.
+  # A token table: exactly one file per table, all of them `themeTokens` — plus the
+  # `variables.ts` every theme publishes its shape from. The zone themes
+  # (`board`, `report`) are themes like the reference ones.
   - slug: styles-tokens
     name: tokens
     parent: styles-themes
+    entity: [themeTokens, styleVariables]
     children:
-      - { name: zIndexes.ts, entity: zIndexes }
-      - { name: elements.ts, entity: elements }
-      - { name: offsets.ts, entity: offsets }
-      - { name: screens.ts, entity: screens }
-      - { name: board.ts, entity: [theme, constant, pureFunction, class] }
-      - { name: report.ts, entity: [theme, constant, pureFunction, class] }
-      - { name: variables.ts, entity: [data, constant] }
+      - { name: zIndexes.ts, entity: themeTokens }
+      - { name: elements.ts, entity: themeTokens }
+      - { name: offsets.ts, entity: themeTokens }
+      - { name: screens.ts, entity: themeTokens }
+      - { name: board.ts, entity: theme }
+      - { name: report.ts, entity: theme }
+      - { name: variables.ts, entity: [styleVariables] }
       - base
   - slug: styles-tokens-base
     name: base
     parent: styles-tokens
+    entity: [themeTokens]
     children:
-      - { name: animation.ts, entity: animation }
-      - { name: colors.ts, entity: colors }
-      - { name: effects.ts, entity: effects }
-      - { name: offsets.ts, entity: offsets }
-      - { name: shadows.ts, entity: shadows }
-      - { name: shape.ts, entity: geometry }
-      - { name: typography.ts, entity: typography }
+      - { name: animation.ts, entity: themeTokens }
+      - { name: colors.ts, entity: themeTokens }
+      - { name: effects.ts, entity: themeTokens }
+      - { name: offsets.ts, entity: themeTokens }
+      - { name: shadows.ts, entity: themeTokens }
+      - { name: shape.ts, entity: themeTokens }
+      - { name: typography.ts, entity: themeTokens }
   # ── the rest of the packages
   - slug: utils
     name: "@md-code/utils"
     parent: packages
-    entity: [barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, pureFunction, constant, sharedTypes, handler, state, testCode]
     children:
       - "*"
       - { name: index.ts, entity: barrel }
@@ -1312,38 +1025,38 @@ nodes:
   - slug: api
     name: "@md/api"
     parent: packages
-    entity: [apiRequest, barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [apiRequest, barrel, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*"]
   - slug: cli
     name: cli
     parent: packages
-    entity: [barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*"]
   - slug: infrastructure
     name: infrastructure
     parent: packages
-    entity: [barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*"]
   - slug: eslint
     name: eslint
     parent: packages
-    entity: [barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*"]
   - slug: tsconfig
     name: tsconfig
     parent: packages
-    entity: [barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*"]
   - slug: stylelint
     name: stylelint
     parent: packages
-    entity: [barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*"]
   # ── the four products (the engines behind uu / cu / eu / fa)
   - slug: follow-architecture
     name: "@md-code/follow-architecture"
     parent: packages
-    entity: [barrel, entry, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, entry, pureFunction, constant, sharedTypes, handler, state, testCode]
     children:
       - report
       - { name: plugin.ts, entity: barrel }
@@ -1352,7 +1065,7 @@ nodes:
   - slug: utils-uniqueness
     name: "@md-code/utils-uniqueness"
     parent: packages
-    entity: [barrel, entry, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, entry, pureFunction, constant, sharedTypes, handler, state, testCode]
     children:
       - report
       - "*"
@@ -1360,7 +1073,7 @@ nodes:
   - slug: entities-uniqueness
     name: "@md-code/entities-uniqueness"
     parent: packages
-    entity: [barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, pureFunction, constant, sharedTypes, handler, state, testCode]
     children:
       - report
       - "*"
@@ -1368,7 +1081,7 @@ nodes:
   - slug: component-uniqueness
     name: "@md-code/component-uniqueness"
     parent: packages
-    entity: [barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [barrel, pureFunction, constant, sharedTypes, handler, state, testCode]
     children:
       - report
       - "*"
@@ -1379,22 +1092,22 @@ nodes:
   - slug: fa-report
     name: report
     parent: follow-architecture
-    entity: [section, theme, themeProvider, barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [section, theme, themeProvider, barrel, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*", "*.ts", "*.tsx"]
   - slug: uu-report
     name: report
     parent: utils-uniqueness
-    entity: [section, theme, themeProvider, barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [section, theme, themeProvider, barrel, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*", "*.ts", "*.tsx"]
   - slug: eu-report
     name: report
     parent: entities-uniqueness
-    entity: [section, theme, themeProvider, barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [section, theme, themeProvider, barrel, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*", "*.ts", "*.tsx"]
   - slug: cu-report
     name: report
     parent: component-uniqueness
-    entity: [section, theme, themeProvider, barrel, styleBlock, data, pureFunction, class, constant, sharedTypes, handler, state, testCode]
+    entity: [section, theme, themeProvider, barrel, pureFunction, constant, sharedTypes, handler, state, testCode]
     children: ["*", "*.ts", "*.tsx"]
 
 rules:
@@ -1566,6 +1279,10 @@ rules:
             - location: { path: { contains: "/tests/" } }
             - location: { fileName: { matches: "*.test.*" } }
             - location: { fileName: { matches: "*.spec.*" } }
+            # …and the CONSUMER may mount it: a product's report and the application
+            # are where the theme is installed (README §2). Below them the theme is read.
+            - location: { path: { startsWith: "apps/" } }
+            - location: { path: { matches: "packages/*/report/**" } }
         report:
           code: remove
           description: "`{basename}` imports `ThemeProvider` — a component mounts no theme. The theme is installed once by the consumer that decides the look; below it the theme is read, never installed."
@@ -1779,7 +1496,7 @@ rules:
       - { entity: atom }
       - { entity: molecule }
       - { entity: section }
-    ignore: ["packages/**/tests/**", "**/*.test.*"]
+    ignore: ["packages/**/tests/**", "**/*.test.*", "packages/styles/theme-provider/**"]
     infer:
       # a) a reading the grammar REJECTS (e.g. `blur(10px)` reaching
       #    `background-image`): the provider's value is wrong for the property.
@@ -2072,6 +1789,149 @@ rules:
   # second source of values next to `packages/styles`. Tailwind is not used
   # anywhere in this repository; one class-list token that Tailwind recognises
   # is a finding, in any package, for any property.
+  # ── the model's laws about a KIND of code ──────────────────────────────────
+  # A theme is not a prop. The provider hands the theme down; the code that styles
+  # reads it — the styled block's callback (an atom's ONE door) or `useTheme()` in
+  # the code that composes. A component whose signature carries the theme relays the
+  # whole palette through its parent and cannot be used outside a provider that
+  # passes it.
+  - id: no-theme-props
+    where: [{ entity: atom }, { entity: molecule }, { entity: section }]
+    infer:
+      - framework:
+          themeProps:
+            any: { attribute: { isSet: true } }
+        report:
+          code: rewrite
+          description: "`{path}:{line}` hands the theme on as `{attribute}` of `{target}`. The theme is not a prop: a provider hands it, the styled block's callback or `useTheme()` reads it."
+          fix:
+            message: "Read the theme where the value is used — `${({ theme }) => …}` inside the styled block — and delete the prop from the signature and the call site."
+
+  # THE THEME'S OWN ARITHMETIC IS NOT A LEAF'S. `theme.variables…` is the theme
+  # package's private table (spacing, radii, header heights): the global sheet that
+  # builds the provider's custom properties reads it, and a leaf reads the tokens
+  # the theme was built FROM. A leaf that reaches into `variables` has crossed into
+  # the provider's own layer.
+  - id: no-theme-variables
+    where: [{ entity: atom }]
+    ignore: ["packages/styles/theme-provider/**"]
+    infer:
+      - framework:
+          css:
+            templates:
+              any:
+                declarations:
+                  any:
+                    reads:
+                      any:
+                        text: { contains: "theme.variables." }
+        report:
+          code: rewrite
+          description: "`{path}:{line}` reads `theme.variables` in an atom. `variables` is the provider's own table — a leaf reads the tokens the theme is made of."
+          fix:
+            message: "Use a token instead (`theme.offsets…`, `theme.geometry…`, `theme.font…`), or move the arithmetic into the theme package's global sheet."
+
+  # A STYLE IS NOT A STRING. CSS assembled in a template literal (or a quoted
+  # string) is invisible to every rule, cannot be theme-typed and is handed to the
+  # browser as text: the same declarations written as a `styled` block are a fact
+  # the engine can read.
+  - id: no-css-strings
+    where: [{ entity: atom }, { entity: molecule }, { entity: section }]
+    infer:
+      - framework:
+          css:
+            strings:
+              any: { selector: { isSet: true } }
+        report:
+          code: rewrite
+          description: "`{path}:{line}` builds CSS as a string (`{selector}` is spelled in it). A style written as text cannot read the theme, be typed, or be seen by any rule."
+          fix:
+            message: "Write the declarations as a `styled` block (or a `css` fragment) instead of assembling a string."
+
+  # A `<style>` element is the same bypass from the other side: the browser is
+  # handed text instead of a component.
+  - id: no-style-tag
+    where: [{ entity: atom }, { entity: molecule }, { entity: section }]
+    infer:
+      - framework:
+          jsx:
+            any: { tag: { equals: style } }
+        report:
+          code: remove
+          description: "`{path}:{line}` renders a `<style>` element. Style belongs in a `styled` block, not in text handed to the browser."
+          fix:
+            message: "Delete the `<style>` element and express the same declarations as a `styled` block (the theme is available in its callback)."
+
+  # AN ATOM HAS ONE HOOK: `useRef` (a handle on a node it renders). State, effects
+  # and every other hook are logic, and logic lives in the code that composes — a
+  # molecule or a section.
+  - id: atom-hooks
+    where: [{ entity: atom }]
+    infer:
+      - calls:
+          any:
+            action: { startsWith: "use", not: { equals: useRef } }
+        report:
+          code: move
+          description: "`{what}` calls `{action}` in an atom. An atom has one hook — `useRef` — and no logic: state, effects and the rest belong to the molecule or the section that composes it."
+          fix:
+            message: "Move the hook into the molecule/section that renders this atom, or into a handler it passes down."
+
+  # A PURE FUNCTION IS NOT AN ATOM'S PART either: an atom renders, and the helpers
+  # that compute for it belong to whoever composes it.
+  - id: pure-function-in-atom
+    where: [{ entity: atom }]
+    infer:
+      - kind:
+          own: { is: { in: [FunctionDeclaration, MethodDeclaration, ArrowFunction, FunctionExpression] } }
+        name: { isSet: true }
+        location: { piece: { isNull: true } }
+        # …and it is not the atom ITSELF: `export function Input()` IS the leaf,
+        # and the leaf is exactly what an atoms folder holds.
+        framework: { component: { not: { equals: true } } }
+        report:
+          code: move
+          description: "`{what}` is a declared function in an atom. An atom is a leaf that renders: the code that computes belongs to the molecule or the section that composes it."
+          fix:
+            message: "Move the function to the molecule/section (or a `pure function` home), and keep the atom to its markup and its styled block."
+
+  # CLASSES ARE GONE from this codebase: the model is functions, bindings and
+  # types. A `class` (or a named class expression) is a declaration of another
+  # style — reported, not permitted.
+  - id: no-classes
+    infer:
+      - kind:
+          own: { is: { in: [ClassDeclaration, ClassExpression] } }
+        report:
+          code: rewrite
+          description: "`{what}` declares a class. This codebase is written with functions, bindings and types; a class is a form nothing here reads."
+          fix:
+            message: "Rewrite it as a function plus a type (a factory returning an object, or a set of functions), and delete the class."
+
+  # A STYLED BLOCK IS AN ATOM. `styled.*` and `css` fragments written outside an
+  # atoms home (a molecule's `styles.ts`, a section, a theme package helper) split
+  # a leaf's style away from its home: the component that renders it must be able
+  # to read it, and a leaf is where both halves live.
+  - id: styled-block-outside-atoms
+    infer:
+      - framework:
+          css:
+            templates:
+              any:
+                tag: { or: [{ matches: "styled*" }, { startsWith: "css" }] }
+        # …and it is not the theme package's OWN style: the contract styles its
+        # provider and its global sheet, and neither is a leaf a component renders.
+        not:
+          or:
+            - location: { path: { startsWith: "@md/styles/theme-provider/" } }
+            - location: { path: { in: ["@md/styles/GlobalStyles.ts"] } }
+            - location: { path: { startsWith: "@md-code/components/atoms/" } }
+        report:
+          code: move
+          description: "`{what}` is a styled block outside an atoms home: it belongs in `packages/components/atoms/<Name>`. A style block IS an atom: it lives beside the leaf it styles, not in the molecule or the section that renders it."
+          fix:
+            message: "Move the component and its style into `atoms/<Name>/` (or express the styling inside the atom that already owns it)."
+
   - id: no-tailwind
     ignore: ["packages/**/tests/**"]
     infer:

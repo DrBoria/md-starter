@@ -1,4 +1,4 @@
-import type { ThemeInterface } from "@md/styles/types";
+import type { ThemeInterface } from "@md-code/styles/types";
 
 /**
  * The board's presentation chrome, resolved ONCE from the nearest `@md`

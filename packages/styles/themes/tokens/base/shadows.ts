@@ -1,4 +1,4 @@
-import type { ThemeInterface } from "@md/styles/types";
+import type { ThemeInterface } from "@md-code/styles/types";
 
 const shadows = {
 	section: "0 2px 4px rgba(0,0,0,0.1)",

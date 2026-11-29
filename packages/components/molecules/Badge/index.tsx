@@ -1,7 +1,7 @@
 import React from "react";
 
 import { Loader } from "@md-code/components/loading";
-import type { StatusKeyOf } from "@md/styles";
+import type { StatusKeyOf } from "@md-code/styles";
 import styled from "styled-components";
 import type { DefaultTheme } from "styled-components";
 

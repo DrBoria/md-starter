@@ -74,13 +74,16 @@ const statementExport = (
 // binding, the export is a pass-through of that module.
 const assignmentExport = (ea: ExportAssignment, importMap: ReadonlyMap<string, string>): ExportFact => {
 	const text = ea.getExpression()?.getText() ?? "";
+	// `export default Nub` publishes the LOCAL NAME `Nub` — the one thing a reader
+	// (or a name question) needs to find the declaration behind the default.
+	const bare = /^[A-Za-z_$][\w$]*$/.test(text) ? text : null;
 
 	return {
 		form: ea.isExportEquals() ? "equals" : "default",
 		named: [],
 		source: null,
 		from: text ? (importMap.get(text) ?? null) : null,
-		name: null,
+		name: bare,
 		line: startLine(ea),
 		piece: enclosingPiece(ea),
 	};

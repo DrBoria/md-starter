@@ -10,7 +10,7 @@ import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/rib
 import type { Column } from "@md-code/sections/default/data-display/CodeDiff/columns/types";
 import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
 import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types";
-import { codeBoard } from "@md/styles/themes";
+import { codeBoard } from "@md-code/styles/themes";
 
 // ── A HOT CHAIN BURNS WHOLE ───────────────────────────────────────────────
 //

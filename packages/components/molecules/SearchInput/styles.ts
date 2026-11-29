@@ -3,8 +3,8 @@ import styled, { css } from "styled-components";
 
 import { Button } from "@md-code/components/button";
 
-import type { TWithBasicElementOffsets } from "@md/styles";
-import { withOffsetBottom, withOffsetsRight } from "@md/styles";
+import type { TWithBasicElementOffsets } from "@md-code/styles";
+import { withOffsetBottom, withOffsetsRight } from "@md-code/styles";
 
 /** The search trigger button inherits the Button look without its own border. */
 export const ButtonWrapper = styled(Button)`

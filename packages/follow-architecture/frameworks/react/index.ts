@@ -13,7 +13,7 @@
 //             as everything it received. This is props drilling as a NUMBER, so
 //             a rule says `gt: 3` or `gt: 10` without any engine change.
 
-import { Node, type JsxAttribute, type JsxElement, type JsxSelfClosingElement, type JsxOpeningElement } from "ts-morph";
+import { Node, type VariableDeclaration, type JsxAttribute, type JsxElement, type JsxSelfClosingElement, type JsxOpeningElement } from "ts-morph";
 import { SK } from "@md-code/follow-architecture/entities/ast/tree";
 import { climbFrom } from "@md-code/follow-architecture/entities/ast/climb";
 import { distinctFlat } from "@md-code/follow-architecture/utils/distinct";
@@ -235,6 +235,74 @@ const handlerNamesOf = (own: JsxElementFact[], names: ReadonlySet<string>): Set<
 	return handlers;
 };
 
+// The names a binding pattern declares: `{ theme }`, `[a, b]`, `props as P`.
+const bindingNamesOf = (node: Node): string[] => {
+	if (Node.isIdentifier(node)) return [String(node.getText())];
+	if (Node.isObjectBindingPattern(node) || Node.isArrayBindingPattern(node))
+		return node
+			.getElements()
+			.flatMap((element) => (Node.isBindingElement(element) ? bindingNamesOf(element.getNameNode()) : []));
+
+	return [];
+};
+
+// The local names inside one function that HOLD the theme: `useTheme()` itself,
+// and then every binding whose initializer mentions one of the names found so
+// far (`const t = useTheme()`, `const c = t.colors`, `const x = t as TTheme`).
+// The walk repeats until nothing new appears, so a chain of locals is one fact
+// however many hops it takes.
+// The names one declaration holds when its initializer mentions the theme — the
+// hook itself or a binding that already holds it. One pass; `themeNamesIn` repeats
+// it until nothing new appears.
+const addHeldNames = (declaration: VariableDeclaration, names: string[]): void => {
+	const initializer = declaration.getInitializer();
+	if (!initializer) return;
+	const text = String(initializer.getText());
+	if (!text.includes("useTheme(") && !names.some((name) => mentions(text, name))) return;
+	for (const name of bindingNamesOf(declaration.getNameNode())) if (!names.includes(name)) names.push(name);
+};
+
+const themeNamesIn = (fn: Node): string[] => {
+	const declarations = fn.getDescendantsOfKind(SK.VariableDeclaration);
+	const names: string[] = [];
+	for (let pass = 0; pass < 4; pass += 1) {
+		const before = names.length;
+		for (const declaration of declarations) addHeldNames(declaration, names);
+		if (names.length === before) break;
+	}
+
+	return names;
+};
+
+// Per function (by start line, the same key the elements carry), the theme names
+// it holds.
+const themeBindingsOf = (sf: NonNullable<FacetContext["sf"]>): Map<number, string[]> => {
+	const out = new Map<number, string[]>();
+	const functions: Node[] = [
+		...sf.getDescendantsOfKind(SK.FunctionDeclaration),
+		...sf.getDescendantsOfKind(SK.FunctionExpression),
+		...sf.getDescendantsOfKind(SK.ArrowFunction),
+		...sf.getDescendantsOfKind(SK.MethodDeclaration),
+	];
+	for (const fn of functions) out.set(fn.getStartLineNumber(), themeNamesIn(fn));
+
+	return out;
+};
+
+// The attributes that HAND DOWN a value the function read from the theme: the
+// attribute, the element it is written on, and the line. A prop whose value
+// mentions one of the theme names is the theme travelling as a prop.
+const themePropsOf = (own: JsxElementFact[], themeNames: string[]): { line: number | null; attribute: string; target: string | null }[] => {
+	if (!themeNames.length) return [];
+	const found: { line: number | null; attribute: string; target: string | null }[] = [];
+	for (const element of own)
+		for (const attribute of element.attributes)
+			if (themeNames.some((name) => mentions(attribute.value ?? "", name)))
+				found.push({ line: element.line, attribute: attribute.name, target: element.tag });
+
+	return found;
+};
+
 // One rendered element, owned by the nearest enclosing function's start line.
 type OwnedElement = { pos: number; owner: number | null; facts: JsxElementFact };
 
@@ -260,6 +328,7 @@ const enrich = (candidates: Candidate[], ctx: FacetContext): Candidate[] => {
 	const { sf } = ctx;
 	if (!sf) return candidates;
 	const elements = elementsOf(sf);
+	const themeBindings = themeBindingsOf(sf);
 	const names = new Set(candidates.map((candidate) => candidate.name).filter((name): name is string => Boolean(name)));
 	// A handler is named where the event is wired, once for the whole file.
 	const handlers = handlerNamesOf(
@@ -278,6 +347,7 @@ const enrich = (candidates: Candidate[], ctx: FacetContext): Candidate[] => {
 			component: own.length > 0,
 			jsx: own,
 			props: received,
+			themeProps: themePropsOf(own, startLine === null ? [] : (themeBindings.get(startLine) ?? [])),
 			forwarded: forwardedOf(own, received),
 			links: linksOf(own, ctx, names),
 			handler: candidate.name ? handlers.has(candidate.name) : false,

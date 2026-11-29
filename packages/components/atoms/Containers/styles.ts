@@ -1,6 +1,6 @@
 import styled, { css } from "styled-components";
-import type { TFullWidth, TWithBasicElementOffsets } from "@md/styles";
-import { withFullWidth, withOffsetBottom, withOffsetsRight } from "@md/styles";
+import type { TFullWidth, TWithBasicElementOffsets } from "@md-code/styles";
+import { withFullWidth, withOffsetBottom, withOffsetsRight } from "@md-code/styles";
 
 export type ContainerProps = {
 	children?: React.ReactNode;
@@ -24,7 +24,7 @@ export type TSectionProps = {
 	$noHeightLimit?: boolean;
 } & ContainerProps;
 
-import type { ThemeInterface } from "@md/styles";
+import type { ThemeInterface } from "@md-code/styles";
 
 /**
  * The basic page section: a section surface with the theme padding rhythm, the

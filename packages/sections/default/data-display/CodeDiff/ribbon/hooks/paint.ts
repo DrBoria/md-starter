@@ -12,7 +12,7 @@ import { sceneOf } from "@md-code/sections/default/data-display/CodeDiff/ribbon/
 import type { PaintedExtent } from "@md-code/sections/default/data-display/CodeDiff/ribbon/scene";
 import { commitScene } from "@md-code/sections/default/data-display/CodeDiff/ribbon/svg";
 import type { RibbonContext } from "@md-code/sections/default/data-display/CodeDiff/ribbon/context";
-import type { ThemeInterface } from "@md/styles/types";
+import type { ThemeInterface } from "@md-code/styles/types";
 
 /**
  * Imperative paint of the backdrop: the scene (ribbon-scene) decides the washes

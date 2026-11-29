@@ -28,9 +28,9 @@ const toRel = (repoRoot: string, filePath: string): string => norm(path.relative
 // what TypeScript's `paths` expresses in two entries: the alias itself and its
 // subpaths (`alias/x` → `folder/x`).
 //
-// An alias that names a FILE (`"@md/styles": packages/styles/index.ts`) is the
+// An alias that names a FILE (`"@md-code/styles": packages/styles/index.ts`) is the
 // common case, and its subpaths go through that file's DIRECTORY: `index.ts/*`
-// names a folder that cannot exist, so `@md/styles/themes/viking` never resolved
+// names a folder that cannot exist, so `@md-code/styles/themes/viking` never resolved
 // and the checker failed on it later. Where a target sits is the alias module's
 // answer (`folderOf`), not a second reading of it here.
 const pathsOf = (aliases?: Aliases): Record<string, string[]> => {

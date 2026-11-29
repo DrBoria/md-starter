@@ -1,7 +1,7 @@
 // How much horizontal room the middle of a diff board gets, by column count.
 //
 // This is the board's GEOMETRY, not a colour: it is computed from how many
-// columns the pair has, and the board takes it as a prop — `@md/styles` knows
+// columns the pair has, and the board takes it as a prop — `@md-code/styles` knows
 // nothing about it (README §5 keeps the contract to tokens and themes).
 
 /** Gutter width in pixels, keyed by the number of columns on screen. */

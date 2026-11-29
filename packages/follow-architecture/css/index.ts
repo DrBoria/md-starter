@@ -27,16 +27,16 @@
 // hand".
 
 import * as path from "node:path";
-import { type Project, type SourceFile, type TaggedTemplateExpression } from "ts-morph";
+import { type Node, type Project, type SourceFile, type TaggedTemplateExpression } from "ts-morph";
 import { SK } from "@md-code/follow-architecture/entities/ast/tree";
-import type { Candidate } from "@md-code/follow-architecture/entities/facts";
+import type { Candidate, CssFacts, CssTemplateFact } from "@md-code/follow-architecture/entities/facts";
 import * as configError from "@md-code/follow-architecture/report/configErrors";
 import { attachClasses } from "./syntax/styled/markup";
 import { isStyleTag } from "./syntax/styled/tags";
 import { attach } from "@md-code/follow-architecture/frameworks/facet";
 import { tokenize } from "@md-code/follow-architecture/utils/tokenize";
 import { hostOf } from "@md-code/follow-architecture/utils/host";
-import { templateSource, expressionNodesOf, leadingCommentOf, type LeadingComment } from "./syntax/styled/template";
+import { templateSource, templateLiteralSource, expressionNodesOf, leadingCommentOf, type LeadingComment } from "./syntax/styled/template";
 import type { DocumentFacts } from "./syntax/styled/document";
 import { resolveDeclaration, type ResolveContext } from "./value/resolve";
 import { scopeFromFacts, scopeFromProject, withObjects, type ObjectLiteral } from "./value/scope";
@@ -222,18 +222,80 @@ const styledTemplates = (sf: SourceFile): TaggedTemplateExpression[] =>
 // caller attaches the style facts once. The namespace is written through
 // `frameworks/facet#attach`, so a component or test reading already on the
 // candidate is kept and the style facts sit beside it.
+// CSS written as a STRING: a plain literal or an UNTAGGED template whose text the
+// grammar reads as CSS. Same gate as a template — the text decides, not the
+// syntax it was written in — so a rule about hand-written style has one fact to
+// read wherever the style was spelled. The fact names the line and the first
+// selector, so a sentence can point at the rule it builds.
+type CssStringFact = {
+	line: number;
+	start: number;
+	selector: string | null;
+	declarations: DocumentFacts["declarations"];
+};
+
+type StringSource = { text: string; line: number; start: number };
+
+// Every string a file spells that parses as CSS, with its place: the untagged
+// templates (a `≠` tag's template was read as a template already), and the plain
+// string literals — the `matchedCss` shape.
+const stringSources = (sf: SourceFile): StringSource[] => {
+	const untagged = (node: Node): boolean => node.getParent()?.getKind() !== SK.TaggedTemplateExpression;
+	const out: StringSource[] = [];
+	const keep = (text: string, node: Node): void => {
+		if (untagged(node)) out.push({ text, line: node.getStartLineNumber(), start: node.getStart() });
+	};
+	for (const node of sf.getDescendantsOfKind(SK.NoSubstitutionTemplateLiteral)) keep(node.getLiteralText(), node);
+	for (const node of sf.getDescendantsOfKind(SK.StringLiteral)) keep(node.getLiteralValue(), node);
+	for (const node of sf.getDescendantsOfKind(SK.TemplateExpression)) keep(templateLiteralSource(node).text, node);
+
+	return out;
+};
+
+const cssStringFacts = (sf: SourceFile): CssStringFact[] =>
+	stringSources(sf)
+		.filter((source) => isStylesheet(source.text))
+		.map((source) => {
+			const facts = cssLanguage().facts(source.text, { exprs: [] });
+
+			return {
+				line: source.line,
+				start: source.start,
+				selector: facts.rules[0]?.selector ?? null,
+				declarations: facts.declarations,
+			};
+		});
+
+const attachEach = <T>(
+	candidates: Candidate[],
+	entries: readonly T[],
+	lineOf: (entry: T) => number,
+	into: (css: CssFacts, entry: T) => CssFacts,
+): void => {
+	for (const entry of entries) {
+		const host = hostOf(candidates, lineOf(entry));
+		if (!host) continue;
+		attach(host, { css: into(host.framework?.css ?? {}, entry) });
+	}
+};
+
+const withTemplate = (css: CssFacts, template: CssTemplateFact): CssFacts => ({
+	...css,
+	templates: [...(Array.isArray(css.templates) ? css.templates : []), template],
+});
+
+const withString = (css: CssFacts, string: CssStringFact): CssFacts => ({
+	...css,
+	strings: [...(Array.isArray(css.strings) ? css.strings : []), string],
+});
+
 const attachToCandidates = (
 	candidates: Candidate[],
 	{ sf, record = false }: { sf: SourceFile; record?: boolean },
 ): Candidate[] => {
-	for (const template of styledTemplates(sf).map((node) => templateFacts(node, { record }))) {
-		const host = hostOf(candidates, template.line);
-		if (!host) continue;
-		const css = host.framework?.css ?? {};
-		const templates = Array.isArray(css.templates) ? css.templates : [];
-		attach(host, { css: { ...css, templates: [...templates, template] } });
-	}
+	attachEach(candidates, styledTemplates(sf).map((node) => templateFacts(node, { record })), (t) => t.line, withTemplate);
 	attachClasses(candidates, { sf });
+	attachEach(candidates, cssStringFacts(sf), (string) => string.line, withString);
 
 	return candidates;
 };

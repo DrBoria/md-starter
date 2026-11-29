@@ -3,7 +3,7 @@
 ```jsx
 import { PageContainer, BasicSection } from "../Containers";
 import { PageTitle, Highlighted, SubTitle, SectionTitle, PlainText, Label } from ".";
-import { viking } from "@md/styles";
+import { viking } from "@md-code/styles";
 
 <PageContainer>
   <BasicSection>

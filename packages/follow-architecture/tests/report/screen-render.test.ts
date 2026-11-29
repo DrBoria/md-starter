@@ -109,12 +109,12 @@ describe("the Graph screen draws every entity that has code", () => {
 	});
 
 	it("draws the number of places on the arrows, not just the kind", () => {
-		const html = render(React.createElement(GraphScreen, { data: state.data, params: { entity: "data" } }));
+		const html = render(React.createElement(GraphScreen, { data: state.data, params: { entity: "constant" } }));
 		expect(html).toMatch(/×\d+/);
 	});
 
 	it("labels a kind ONCE per box, with the count of all its arrows", () => {
-		const html = render(React.createElement(GraphScreen, { data: state.data, params: { entity: "data" } }));
+		const html = render(React.createElement(GraphScreen, { data: state.data, params: { entity: "constant" } }));
 		const ids = [...html.matchAll(/data-ribbon="([^"]+)"/g)].map((m) => m[1]);
 		expect(ids.length).toBeGreaterThan(0);
 		// One pill per (box, kind) — both directions and both sides in one, so the
@@ -154,8 +154,8 @@ describe("with nothing to draw the screen says why", () => {
 	});
 
 	it("explains an empty filter instead of an empty canvas", () => {
-		const html = render(React.createElement(GraphScreen, { data: state.data, params: { entity: "data", kind: "mutate" } }));
-		expect(html).toContain('data-node="data"');
+		const html = render(React.createElement(GraphScreen, { data: state.data, params: { entity: "constant", kind: "mutate" } }));
+		expect(html).toContain('data-node="constant"');
 		expect(html).toMatch(/No mutate relation touches .* in this scan — clear the filter/);
 	});
 });

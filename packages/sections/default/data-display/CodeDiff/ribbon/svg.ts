@@ -1,7 +1,7 @@
 import type { MeasuredRibbon } from "./types";
 import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
 import type { Positioned } from "./hooks/position";
-import type { ThemeInterface } from "@md/styles/types";
+import type { ThemeInterface } from "@md-code/styles/types";
 import type { RibbonContext } from "./context";
 import type { Scene } from "./scene";
 import { blockGroups, cutGroups, paintedBlocks, paintGroups } from "./plateau";

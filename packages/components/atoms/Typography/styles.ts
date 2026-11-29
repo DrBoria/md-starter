@@ -1,6 +1,6 @@
 import styled from "styled-components";
-import type { TWithBasicElementOffsets } from "@md/styles";
-import { withOffsetBottom, withOffsetsRight, basicFont } from "@md/styles";
+import type { TWithBasicElementOffsets } from "@md-code/styles";
+import { withOffsetBottom, withOffsetsRight, basicFont } from "@md-code/styles";
 
 export { basicFont };
 

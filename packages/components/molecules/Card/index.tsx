@@ -1,5 +1,5 @@
 import { PlainText } from "@md-code/components/typography";
-import type { TWithBasicElementOffsets } from "@md/styles";
+import type { TWithBasicElementOffsets } from "@md-code/styles";
 import React from "react";
 
 import { CardContainer, Content, Description, Footer, Image, ReadMore, Title } from "./styles";

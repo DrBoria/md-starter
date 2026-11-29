@@ -1,6 +1,6 @@
 import { Surface } from "@md-code/components/surface";
 import type { SurfaceProps } from "@md-code/components/surface";
-import { reportPanelTheme } from "@md/styles/themes";
+import { reportPanelTheme } from "@md-code/styles/themes";
 import React from "react";
 
 /**

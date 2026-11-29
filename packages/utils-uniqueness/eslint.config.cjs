@@ -1,7 +1,7 @@
 // The package's ORDINARY rule set. `base.js` is the repo's standard rules
 // (eslint:recommended + both typescript-eslint recommended sets, security,
 // `any`/`as unknown`/suppression bans); it is required by path, not by the
-// `@md/eslint` package name, so resolution never depends on how pnpm hoists
+// `@md-code/config` package name, so resolution never depends on how pnpm hoists
 // workspace links.
 //
 // The three uniqueness products ARE wired here (below): that is what makes them
@@ -11,8 +11,8 @@
 // the repo-wide `reports/*-catalog.json` artifacts still come from the one
 // full-repo products pass. The architecture rule is NOT wired here: it builds a
 // repo-wide ts-morph state per process, i.e. one full scan per package.
-const baseConfig = require("../eslint/base.js");
-const productsConfig = require("../eslint/products.js");
+const baseConfig = require("../config/eslint/base.js");
+const productsConfig = require("../config/eslint/products.js");
 // The parser comes from `../eslint/products.js` (the last fragment): this
 // package has no `@typescript-eslint/parser` of its own to resolve.
 

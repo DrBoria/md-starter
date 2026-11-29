@@ -61,7 +61,7 @@ const moveRightInitialAnimationRule = css`
 
 const CLOUD_WIDTH_FACTOR = 5;
 
-import type { ThemeInterface } from "@md/styles";
+import type { ThemeInterface } from "@md-code/styles";
 
 const CloudContainer = styled.div<ICloudProps & { theme: ThemeInterface }>`
 	position: absolute;

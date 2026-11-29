@@ -2,7 +2,7 @@
 
 // Follows a NAME through a barrel to the file that DECLARES it.
 //
-// `import { codeEditor } from "@md/styles"` resolves to `packages/styles/index.ts`
+// `import { codeEditor } from "@md-code/styles"` resolves to `packages/styles/index.ts`
 // — the barrel, which only passes the name on. The law is about the code that
 // declares a theme, so the relation has to be judged where the name is BORN:
 // `export { default as codeEditor } from "./editor"` → `themes/index` →
@@ -132,6 +132,19 @@ const factsOf = (ctx: ChainCtx, rel: string): ModuleFacts | null => {
 	return facts;
 };
 
+// The `export { … }` statement that names `name`, and what it says: the name is
+// declared HERE (`export { a }`), or it is re-exported from a module under the name
+// that module knows (`export { default as codeEditor }` publishes `codeEditor` and
+// declares `default`).
+const namedWhere = (facts: ModuleFacts, name: string): Where | null => {
+	const named = facts.exports.find((exp) => exp.form === "named" && (exp.named ?? []).includes(name));
+	if (!named) return null;
+	if (!named.from) return { kind: "here" };
+	const at = (named.named ?? []).indexOf(name);
+
+	return { kind: "re-export", file: named.from, name: named.original?.[at] ?? name };
+};
+
 // What this module says about `name`, in the order TypeScript reads it: an
 // explicit export first (named, then `default`), then the module's own
 // declarations, then the star re-exports — a name is "found in the star" only
@@ -139,14 +152,8 @@ const factsOf = (ctx: ChainCtx, rel: string): ModuleFacts | null => {
 const whereOf = (facts: ModuleFacts, name: string): Where => {
 	const namespace = facts.exports.find((exp) => exp.form === "namespace" && (exp.named ?? []).includes(name));
 	if (namespace) return { kind: "module", file: namespace.from ?? "" };
-	const named = facts.exports.find((exp) => exp.form === "named" && (exp.named ?? []).includes(name));
-	if (named) {
-		if (!named.from) return { kind: "here" };
-		const at = (named.named ?? []).indexOf(name);
-		// The name AFTER `as` is the caller's; the one BEFORE it is what the
-		// declaring module knows (`export { default as codeEditor }`).
-		return { kind: "re-export", file: named.from, name: named.original?.[at] ?? name };
-	}
+	const named = namedWhere(facts, name);
+	if (named) return named;
 	if (name === "default") {
 		const def = facts.exports.find((exp) => exp.form === "default" || exp.form === "equals");
 		if (def) return def.from ? { kind: "re-export", file: def.from, name: "default" } : { kind: "here" };
@@ -167,24 +174,53 @@ const inside = (ctx: ChainCtx, file: string | null | undefined): file is string 
 // already seen and how many barrels it has crossed.
 type Step = { rel: string; name: string; seen: Set<string>; steps: number };
 
-const walk = (ctx: ChainCtx, step: Step): string | null => {
-	const { rel, name, seen, steps } = step;
-	if (steps > (ctx.barrelDepth ?? DEFAULT_BARREL_DEPTH)) return null;
-	const key = `${rel}#${name}`;
-	if (seen.has(key)) return null;
-	seen.add(key);
-	const facts = factsOf(ctx, rel);
+const walk = (ctx: ChainCtx, step: Step): string | null => endedAt(ctx, step)?.file ?? null;
+
+// The last step of the walk: the file that DECLARES the name, and the name IT
+// knows it by (`export { default as codeEditor }` publishes `codeEditor` and
+// declares `default`). A caller that has to find the declaration itself — not just
+// the file it lives in — needs both halves.
+// Enter the step: the depth limit and the cycle guard, then the module's facts.
+const entered = (ctx: ChainCtx, step: Step): ModuleFacts | null => {
+	if (step.steps > (ctx.barrelDepth ?? DEFAULT_BARREL_DEPTH)) return null;
+	const key = `${step.rel}#${step.name}`;
+	if (step.seen.has(key)) return null;
+	step.seen.add(key);
+
+	return factsOf(ctx, step.rel);
+};
+
+// The next step the answer names: the module a namespace export wraps, or the
+// file (and the name it knows) a re-export points at.
+const nextStep = (ctx: ChainCtx, step: Step, where: Where): { file: string; name: string } | null => {
+	if (where.kind === "none" || where.kind === "here") return null;
+	if (!inside(ctx, where.file)) return null;
+	if (where.kind === "module") return { file: where.file, name: step.name };
+	const name = where.kind === "star" ? step.name : where.name;
+
+	return endedAt(ctx, { rel: where.file, name, seen: step.seen, steps: step.steps + 1 });
+};
+
+// The last step of the walk: the file that DECLARES the name, and the name IT
+// knows it by (`export { default as codeEditor }` publishes `codeEditor` and
+// declares `default`). A caller that has to find the declaration itself — not just
+// the file it lives in — needs both halves.
+const endedAt = (ctx: ChainCtx, step: Step): { file: string; name: string } | null => {
+	const facts = entered(ctx, step);
 	if (!facts) return null;
-	const where = whereOf(facts, name);
-	if (where.kind === "here") return rel;
-	if (where.kind === "module") return inside(ctx, where.file) ? where.file : null;
-	if (where.kind === "re-export" || where.kind === "star") {
-		if (!inside(ctx, where.file)) return null;
+	const where = whereOf(facts, step.name);
+	if (where.kind === "here") return { file: step.rel, name: step.name };
 
-		return walk(ctx, { rel: where.file, name: where.kind === "star" ? name : where.name, seen, steps: steps + 1 });
+	return nextStep(ctx, step, where);
+};
+
+// One name, one walk, answered with its LAST step (see `endedAt`).
+const declaringName = (ctx: ChainCtx, module: string, name: string): { file: string; name: string } | null => {
+	try {
+		return endedAt(ctx, { rel: module, name, seen: new Set<string>(), steps: 0 });
+	} catch {
+		return null;
 	}
-
-	return null;
 };
 
 // The declaring file of each name, in the names' own order (`null` = unknown).
@@ -202,5 +238,5 @@ const declaringFiles = (ctx: ChainCtx, module: string, names: readonly string[])
 const declaringExportFiles = (ctx: ChainCtx, from: string, names: readonly string[]): (string | null)[] =>
 	declaringFiles(ctx, from, names);
 
-export { declaringFiles, declaringExportFiles, DEFAULT_BARREL_DEPTH };
+export { declaringFiles, declaringExportFiles, declaringName, DEFAULT_BARREL_DEPTH };
 export type { ChainCtx };

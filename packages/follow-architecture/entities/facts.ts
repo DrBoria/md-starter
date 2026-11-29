@@ -131,6 +131,10 @@ type AssignmentFact = {
 	param?: boolean;
 	onThis?: boolean;
 	local?: boolean;
+	// The write is a call on a state SETTER (`const [count, setCount] = useState(…)`):
+	// the value it changes is a container of this file, and the edge it forms is
+	// judged against the entity that container IS.
+	state?: boolean;
 	relation?: string | null;
 };
 
@@ -183,7 +187,18 @@ type CssClassFact = ClassFact & { line?: number | null; readonly [key: string]: 
 
 // `framework.css`: the templates read from the file's tagged templates. Optional —
 // a file with no style block carries none.
-type CssFacts = { templates?: CssTemplateFact[] };
+// CSS written as a STRING instead of a styled block: a plain literal or an
+// untagged template whose text the grammar reads as CSS. The same reading as a
+// template, minus the tag — no theme, no review, no home.
+type CssStringFact = {
+	line?: number | null;
+	start?: number;
+	selector?: string | null;
+	declarations?: { readonly [key: string]: FieldValue }[];
+	readonly [key: string]: FieldValue;
+};
+
+type CssFacts = { templates?: CssTemplateFact[]; strings?: CssStringFact[] };
 
 // `framework.tailwind`: the class lists read from a class attribute. Optional, and
 // separate from `css` because a class list is a different reading (utilities, not
@@ -215,6 +230,10 @@ type JsxElementFact = {
 	spreads: string[];
 };
 
+// One attribute that passes a theme value down: the attribute, the element it is
+// written on, and the line it is written at.
+type ThemePropFact = { line: number | null; attribute: string; target: string | null };
+
 // One way a piece hands work to another: the target's name and, when it is
 // imported, the module it is declared in (`null` means the same file). A
 // rendered component and a called function are the SAME link shape — the depth
@@ -236,6 +255,10 @@ type FrameworkFacts = {
 	props?: string[];
 	forwarded?: string[];
 	jsx?: JsxElementFact[];
+	// Attributes whose expression reads a value that came out of `useTheme()`: the
+	// theme handed to a child as a prop, which is the one way a look travels
+	// without being read where it is used.
+	themeProps?: ThemePropFact[];
 	links?: Link[];
 	// This piece is referenced by an event attribute (`onClick={close}`) — the
 	// framework's convention, not a name list. An entity infers from it like any fact.
@@ -356,8 +379,10 @@ export type {
 	LocationFact,
 	ConstructorParam,
 	CssTemplateFact,
+	CssStringFact,
 	CssClassFact,
 	CssFacts,
+	ThemePropFact,
 	TailwindFacts,
 	TestFacts,
 	JsxElementFact,

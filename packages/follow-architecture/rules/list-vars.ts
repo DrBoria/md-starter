@@ -96,6 +96,29 @@ const spanVars = (vars: ReportVars, hit: readonly FieldValue[]): void => {
 // Every string field the matched items carry becomes a placeholder; `{what}`
 // names the thing the rule caught; the tested field prints as the words it
 // caught. Then one level down, into the items themselves.
+// `{line}`: the line of the first matched fact that carries one, so a sentence can
+// point at the exact attribute/string it is about. A number is not a placeholder
+// elsewhere, so this is the one numeric var and it never overwrites the finding's
+// own line.
+const lineOfHit = (hit: readonly FieldValue[]): number | null => {
+	const located = hit.find((item) => isObj(item) && typeof item.line === "number");
+	if (isObj(located) && typeof located.line === "number") return located.line;
+
+	return null;
+};
+
+// The words the sentence is ABOUT: the matched item's name, and the field the walk
+// descended through (`css` items print as their tag or selector).
+const wordVars = (vars: ReportVars, hit: readonly FieldValue[], field: string): void => {
+	if (vars.what == null) {
+		const named = spokenOf(hit, (x) => (isObj(x) ? x.name : undefined));
+		if (named) vars.what = named;
+	}
+	if (vars[field] != null) return;
+	const spokenItems = spokenOf(hit, itemWord);
+	if (spokenItems) vars[field] = spokenItems;
+};
+
 const hitVars = (
 	vars: ReportVars,
 	hit: readonly FieldValue[],
@@ -116,14 +139,15 @@ const hitVars = (
 		const found = spokenOf(hit, (x) => (isObj(x) ? x[key] : undefined));
 		if (found) vars[key] = found;
 	}
-	if (vars.what == null) {
-		const named = spokenOf(hit, (x) => (isObj(x) ? x.name : undefined));
-		if (named) vars.what = named;
+	// `{line}`: the line of the first matched fact that carries one, so a sentence
+	// can point at the exact attribute/string it is about. A number is not a
+	// placeholder elsewhere, so this is the one numeric var and it never overwrites
+	// the finding's own line.
+	if (vars.line == null) {
+		const line = lineOfHit(hit);
+		if (line != null) vars.line = line;
 	}
-	if (vars[walk.field] == null) {
-		const spokenItems = spokenOf(hit, itemWord);
-		if (spokenItems) vars[walk.field] = spokenItems;
-	}
+	wordVars(vars, hit, walk.field);
 	spanVars(vars, hit);
 	if (isObj(walk.walkFilter)) for (const item of hit) listFactVars(vars, item, walk.walkFilter, walk.scope);
 };

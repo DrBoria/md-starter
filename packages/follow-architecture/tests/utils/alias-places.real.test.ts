@@ -10,7 +10,7 @@ import { createTsProject, loadSourceFile } from "../../entities/ast";
 
 // The same aliases, against the real repository: a package that publishes
 // subpaths (`@md-code/components`, `@md-code/sections`) must resolve to the source
-// of the subpath, and a plain folder alias (`@md/styles`) must keep working.
+// of the subpath, and a plain folder alias (`@md-code/styles`) must keep working.
 
 const REPO = "/home/legion/Documents/fun/md-starter";
 const SKIP = new Set(["node_modules", "dist", ".git"]);
@@ -49,7 +49,7 @@ describe("the repository's own aliases", () => {
 	});
 
 	it("a folder alias resolves the folder's entry file", () => {
-		expect(resolve("@md/styles/themes")).toBe("packages/styles/themes/index.ts");
+		expect(resolve("@md-code/styles/themes")).toBe("packages/styles/themes/index.ts");
 	});
 
 	it("an import of the repository itself resolves as before", () => {

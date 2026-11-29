@@ -8,7 +8,7 @@ import type { RibbonContext } from "@md-code/sections/default/data-display/CodeD
 import type { Ribbon } from "@md-code/sections/default/data-display/CodeDiff/ribbon/types";
 import type { Box } from "@md-code/sections/default/data-display/CodeDiff/rows/types";
 import type { AnchorLookup } from "@md-code/sections/default/data-display/CodeDiff/surface/types";
-import { codeBoard } from "@md/styles/themes";
+import { codeBoard } from "@md-code/styles/themes";
 
 // ── OPACITY IS A COLOUR FACT, NOT A BLOCK FACT ─────────────────────────────
 // Two blocks of ONE wall may paint the SAME colour; their sleeves cross in the

@@ -1,7 +1,7 @@
 import Image from "next-image-export-optimizer";
 import React, { forwardRef } from "react";
 import styled from "styled-components";
-import type { ThemeInterface, ZIndexName } from "@md/styles";
+import type { ThemeInterface, ZIndexName } from "@md-code/styles";
 
 type ICircleImageProps = {
 	src: string;

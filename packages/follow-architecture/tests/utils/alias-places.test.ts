@@ -63,7 +63,7 @@ const fixture = () => {
 const aliases = {
 	"@md-code/components": "packages/components",
 	"@md/legacy": "packages/legacy",
-	"@md/styles": "packages/styles/index.ts",
+	"@md-code/styles": "packages/styles/index.ts",
 };
 
 describe("splitAlias — which alias a specifier names", () => {
@@ -94,7 +94,7 @@ describe("locateAlias — where a specifier points", () => {
 
 	it("an ENTRY FILE alias is its folder plus the file itself", () => {
 		const { root, repoFiles } = fixture();
-		expect(locateAlias(aliases, "@md/styles", "", { repoRoot: root, repoFiles })).toEqual({
+		expect(locateAlias(aliases, "@md-code/styles", "", { repoRoot: root, repoFiles })).toEqual({
 			dirs: ["packages/styles"],
 			files: ["packages/styles/index.ts"],
 		});
@@ -175,7 +175,7 @@ describe("expandPattern — a config glob with its alias expanded", () => {
 
 	it("an alias glob becomes the package's folder", () => {
 		expect(expandPattern(aliases, "@md-code/components/**")).toBe("packages/components/**");
-		expect(expandPattern(aliases, "@md/styles/themes/**")).toBe("packages/styles/themes/**");
+		expect(expandPattern(aliases, "@md-code/styles/themes/**")).toBe("packages/styles/themes/**");
 	});
 
 	it("`@pkg/*` lists the package's public sources when the run has a scanned set", () => {
@@ -193,11 +193,11 @@ describe("expandPattern — a config glob with its alias expanded", () => {
 
 	it("a trailing `/` is a prefix, so it survives the expansion", () => {
 		expect(expandPattern(aliases, "@md-code/components/")).toBe("packages/components/");
-		expect(expandPattern(aliases, "@md/styles/themes/")).toBe("packages/styles/themes/");
+		expect(expandPattern(aliases, "@md-code/styles/themes/")).toBe("packages/styles/themes/");
 	});
 
 	it("a prefix names the folder, never the alias's entry file", () => {
-		expect(expandPattern(aliases, "@md/styles/")).toBe("packages/styles/");
+		expect(expandPattern(aliases, "@md-code/styles/")).toBe("packages/styles/");
 	});
 
 	it("an unknown `@` specifier is a config error, not silence", () => {
@@ -224,14 +224,14 @@ describe("nodes: a name or child that is an alias specifier", () => {
 	});
 
 	it("an aliased child is written relative to the node's folder", () => {
-		const t = buildTree([{ slug: "packages", name: "packages", children: ["@md/styles"] }], aliases);
+		const t = buildTree([{ slug: "packages", name: "packages", children: ["@md-code/styles"] }], aliases);
 		expect(t.bySlug.packages.children.map((c) => c.name)).toEqual(["styles"]);
 		expect(t.bySlug.packages.children[0].folder).toBe(true);
 	});
 
 	it("a child outside its node's folder is a config error", () => {
 		expect(() =>
-			buildTree([{ slug: "apps", name: "apps", children: ["@md/styles"] }], aliases),
+			buildTree([{ slug: "apps", name: "apps", children: ["@md-code/styles"] }], aliases),
 		).toThrow(/outside the node's own folder/);
 	});
 
@@ -251,7 +251,7 @@ describe("rules: `where` and `location` filters through the alias map", () => {
 	});
 
 	it("`ignore` glob", () => {
-		const rule = normalizeRule({ id: "x", ignore: "@md/styles/themes/colors.ts" }, null, aliases);
+		const rule = normalizeRule({ id: "x", ignore: "@md-code/styles/themes/colors.ts" }, null, aliases);
 		expect(rule.ignore[0]).toEqual({ type: "glob", glob: "packages/styles/themes/colors.ts" });
 	});
 
@@ -266,7 +266,7 @@ describe("rules: `where` and `location` filters through the alias map", () => {
 
 	it("`location.path.in` in an entity's `infer`", () => {
 		const entities = normalizeEntities(
-			[{ slug: "token", infer: [{ location: { path: { in: ["@md/styles/themes/tokens/base/colors.ts"] } } }] }],
+			[{ slug: "token", infer: [{ location: { path: { in: ["@md-code/styles/themes/tokens/base/colors.ts"] } } }] }],
 			aliases,
 		);
 		expect(entities.token.infer[0]).toEqual({

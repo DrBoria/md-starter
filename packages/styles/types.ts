@@ -4,7 +4,7 @@ import type { DefaultTheme } from "styled-components";
 import type { ThemeElements, ThemeOffsets, ThemeScreens, ThemeVariables } from "./themes/contract/index";
 
 /**
- * The theme contract: the single home of every type `@md/styles` publishes
+ * The theme contract: the single home of every type `@md-code/styles` publishes
  * (`ThemeInterface`, `StatusPair`, the status-key helpers) and of the prop types
  * its own helpers and provider read (`TFullWidth`, `ThemeProviderWrapperProps`).
  * TypeScript checks the theme's STRUCTURE — fields present, status keys legal —

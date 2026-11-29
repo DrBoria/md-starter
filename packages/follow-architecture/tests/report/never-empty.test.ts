@@ -104,7 +104,7 @@ describe("a real scan gives every entity a graph", () => {
 	});
 
 	it("gives the entities the owner named their arrows back", () => {
-		for (const slug of ["data", "handler", "pureFunction", "constant", "sharedTypes", "styleBlock", "atom", "molecule", "section", "testCode", "barrel", "theme"]) {
+		for (const slug of ["constant", "handler", "pureFunction", "sharedTypes", "themeTokens", "atom", "molecule", "section", "testCode", "barrel", "theme"]) {
 			const row = observedOf().filter((r) => r.to === slug).length;
 			const out = observedOf().filter((r) => r.from === slug).length;
 			expect({ slug, arrows: row + out }).not.toEqual({ slug, arrows: 0 });
@@ -112,8 +112,8 @@ describe("a real scan gives every entity a graph", () => {
 		}
 	});
 
-	it("draws `data record` as importing code reads it, and `atom` as imported", () => {
-		const reads = observedOf().filter((r) => r.kind === "read" && r.to === "data");
+	it("draws `constant` as importing code reads it, and `atom` as imported", () => {
+		const reads = observedOf().filter((r) => r.kind === "read" && r.to === "constant");
 		expect(reads.length).toBeGreaterThan(0);
 		const intoAtom = observedOf().filter((r) => r.kind === "import" && r.to === "atom");
 		expect(intoAtom.some((r) => r.from === "molecule" || r.from === "section")).toBe(true);

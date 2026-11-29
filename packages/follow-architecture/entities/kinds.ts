@@ -50,7 +50,9 @@ type Edge = {
 	entity: string | null;
 	action?: string | null;
 };
-type EdgeInput = Omit<Edge, "entity">;
+// An edge the producers build: every field but the entity, which `edgeOf` fills —
+// from the producer when the candidate's own kind is known, else from the name.
+type EdgeInput = Omit<Edge, "entity"> & { entity?: string | null };
 type EdgeProducer = (facts: Facts) => Edge[];
 
 // The entity of the piece of code a fact belongs to, by the piece's name.
@@ -66,7 +68,14 @@ const lineOf = (c: Candidate): number => c.lines?.[0] ?? 1;
 
 // The shape EVERY edge has: the target, the piece it belongs to and whether the
 // target is a library, plus the structured `fact` and its sentence.
-const edgeOf = (facts: Facts, edge: EdgeInput): Edge => ({ ...edge, entity: entityOfPiece(facts, edge.piece) });
+// The entity the edge SPEAKS with: the piece's own kind when the producer knows it
+// (a candidate's entity survives a name it does not have — an inline arrow handed
+// to `onClick` is a handler, not "the module scope"), else the candidate the piece
+// name points at.
+const edgeOf = (facts: Facts, edge: EdgeInput): Edge => ({
+	...edge,
+	entity: edge.entity ?? entityOfPiece(facts, edge.piece),
+});
 
 const callsOf = (facts: Facts): Edge[] =>
 	(facts.candidates ?? []).flatMap((c) =>
@@ -78,8 +87,16 @@ const callsOf = (facts: Facts): Edge[] =>
 					line: lineOf(c),
 					action: call.action,
 					piece: c.name ?? null,
+					entity: c.entity ?? null,
 					external: !isRepoModule(facts, call.module),
-					fact: { kind: "call", action: call.action ?? null, module: call.module, with: call.arguments ?? [] },
+					fact: {
+						kind: "call",
+						action: call.action ?? null,
+						origin: call.origin ?? null,
+						bare: Boolean(call.bare),
+						module: call.module,
+						with: call.arguments ?? [],
+					},
 					what: `calls \`${call.action}\` of \`${call.module}\``,
 				}),
 			)
@@ -126,6 +143,7 @@ const assignmentEdge = (facts: Facts, c: Candidate, a: AssignmentFact, mutate: b
 		path: writePath(facts, a, mutate),
 		line: a.line ?? lineOf(c),
 		piece: c.name ?? null,
+		entity: c.entity ?? null,
 		external: writeExternal(facts, a, mutate),
 		// THE FACT — what the code did, as data.
 		fact: {
@@ -134,6 +152,9 @@ const assignmentEdge = (facts: Facts, c: Candidate, a: AssignmentFact, mutate: b
 			module: a.module ?? null,
 			method: a.method ?? null,
 			onThis: Boolean(a.onThis),
+			// A write through a state setter: the value it changes is a container,
+			// and the container's entity — not the file it lives in — is the target.
+			state: Boolean(a.state),
 		},
 		what: writeWhat({ target: a.target, module: a.module, method: a.method, onThis: Boolean(a.onThis), mutate }),
 	});
@@ -289,6 +310,9 @@ const importWhat = (imp: ImportFact, file: string | null, names: string[] | null
 
 // Everything a named import touches: the module it wrote (for the names that
 // stayed) plus the file each group of names is declared in.
+const keptNames = (imp: ImportFact, grouped: boolean, stayed: string[]): string[] =>
+	grouped ? stayed : (imp.named ?? []);
+
 const importEdges = (
 	facts: Facts,
 	imp: ImportFact,
@@ -307,13 +331,17 @@ const importEdges = (
 	};
 	const edges: Edge[] = [];
 	const stayed = (imp.named ?? []).filter((_, at) => !groups.size || !(imp.declaring?.[at] && imp.declaring[at] !== imp.resolved));
+	// The names the import kept for this file: the plain edge names them too, so a
+	// judge can ask WHO the name belongs to (`nodes/finally/name-owner`) instead of
+	// reading the folder. The sentence still says only what was imported.
+	const kept = keptNames(imp, groups.size > 0, stayed);
 	if (stayed.length || !groups.size) {
 		edges.push(
 			edgeOf(facts, {
 				path: imp.resolved ?? null,
 				...base,
 				external: !isRepoModule(facts, imp.resolved),
-				fact: factOf(imp.resolved ?? null, groups.size ? stayed : null),
+				fact: factOf(imp.resolved ?? null, kept),
 				what: importWhat(imp, null, null),
 			}),
 		);

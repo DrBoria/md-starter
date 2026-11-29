@@ -1,7 +1,7 @@
 ```jsx
 import { PageContainer, BasicSection, HeadingContainer } from ".";
 import { PlainText, SectionTitle } from "../Typography";
-import { viking } from "@md/styles";
+import { viking } from "@md-code/styles";
 
 <PageContainer>
   Page Container (Viking Background)

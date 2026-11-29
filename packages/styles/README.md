@@ -248,7 +248,7 @@ current theme does not declare is then a TypeScript error instead of a silent
 fallback.
 
 ```ts
-// @md/styles — the contract is generic over its status keys
+// @md-code/styles — the contract is generic over its status keys
 export interface ThemeInterface<TStatus extends string = string> {
   colors: { status?: Partial<Record<TStatus, StatusPair>> };
 }
@@ -284,7 +284,7 @@ export interface BadgeProps<TTheme extends DefaultTheme = DefaultTheme> {
 }
 ```
 
-- **The library stays open.** `TStatus = string`, so `@md/styles` and every
+- **The library stays open.** `TStatus = string`, so `@md-code/styles` and every
   app that does not augment `DefaultTheme` compile with any status string —
   the keystone template keeps compiling untouched.
 - **An augmented app gets its own union.** Unknown keys fail: in the

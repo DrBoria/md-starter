@@ -1,4 +1,4 @@
-import type { ThemeInterface } from "@md/styles";
+import type { ThemeInterface } from "@md-code/styles";
 import React from "react";
 import { ThemeProvider } from "styled-components";
 

@@ -2,7 +2,7 @@ import { DiffLegend } from "@md-code/components/diff-legend";
 import { NavTabs } from "@md-code/components/nav-tabs";
 import type { NavTab } from "@md-code/components/nav-tabs";
 import { PageHeader } from "@md-code/components/page-header";
-import { GlobalStyles } from "@md/styles";
+import { GlobalStyles } from "@md-code/styles";
 import React from "react";
 
 import { Frame, LegendBar, Main } from "./styles";

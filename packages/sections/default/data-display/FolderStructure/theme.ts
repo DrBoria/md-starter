@@ -1,4 +1,4 @@
-import type { StatusPair, ThemeInterface } from "@md/styles/themes/types";
+import type { StatusPair, ThemeInterface } from "@md-code/styles/themes/types";
 
 /**
  * Resolve the section's non-entity colours from the NEAREST `@md` theme.

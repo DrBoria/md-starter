@@ -2,7 +2,7 @@
 // import { PageContainer, BasicSection, HeadingContainer } from ".";
 import { PlainText, SectionTitle } from "../Typography";
 import ThemeProviderNative from "../../ThemeProviderNative";
-import { viking } from "@md/styles/themes";
+import { viking } from "@md-code/styles/themes";
 
 <ThemeProviderNative>
   <>

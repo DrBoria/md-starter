@@ -18,6 +18,12 @@ import type { Finding } from "./entities/findings";
 // One misfit piece: its name and the line it starts on.
 type Misfit = { name: string; line: number };
 
+// Entities whose misfit is already said better by a RULE: a styled block outside
+// `atoms/` is `styled-block-outside-atoms`' finding, and it names the destination
+// (`belongs in packages/components/atoms/<Name>`) as well as the home. Reporting
+// the same piece twice would be two voices on one decision.
+const RULE_SPEAKS: ReadonlySet<string> = new Set(["atom"]);
+
 // Is this candidate a misfit? An entity's report is about a NAME: an anonymous
 // function is the argument or the body of something else, and naming it would
 // produce a sentence with a hole in it. An entity nobody declares, or one with no
@@ -29,7 +35,7 @@ const misfitEntityOf = (c: Candidate, arch: Arch, rel: string): string | null =>
 		[
 			(x) => Boolean(x.entity && arch.entities?.[x.entity] && x.name),
 			(x) => homesOf(arch, x.entity ?? "").length > 0,
-			(x) => !fitsEntity(x.entity ?? "", arch, rel),
+			(x) => !RULE_SPEAKS.has(x.entity ?? "") && !fitsEntity(x.entity ?? "", arch, rel),
 		],
 		(x) => x.entity ?? null,
 	);

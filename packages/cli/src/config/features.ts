@@ -17,9 +17,9 @@ export const FEATURES: FeatureDef[] = [
 	// --- CORE PACKAGES ---
 	{
 		id: "eslint",
-		label: "ESLint Linting (@md/eslint)",
+		label: "ESLint Linting (@md-code/config)",
 		category: "core",
-		packageJsonKeys: ["@md/eslint", "eslint-config-prettier", "eslint"],
+		packageJsonKeys: ["@md-code/config", "eslint-config-prettier", "eslint"],
 		filesToRemove: ["packages/eslint"],
 	},
 	{
@@ -31,16 +31,16 @@ export const FEATURES: FeatureDef[] = [
 	},
 	{
 		id: "tsconfig",
-		label: "TypeScript Config (@md/tsconfig)",
+		label: "TypeScript Config (@md-code/config)",
 		category: "core",
-		packageJsonKeys: ["@md/tsconfig"],
+		packageJsonKeys: ["@md-code/config"],
 		filesToRemove: ["packages/tsconfig"],
 	},
 	{
 		id: "styles",
-		label: "Styles & Themes (@md/styles)",
+		label: "Styles & Themes (@md-code/styles)",
 		category: "core",
-		packageJsonKeys: ["@md/styles"],
+		packageJsonKeys: ["@md-code/styles"],
 		filesToRemove: ["packages/styles"],
 	},
 	{

@@ -194,7 +194,7 @@ the middle of each list are cut):
 ```yaml
 aliases:
   "@md-code/components": packages/components
-  "@md/styles": packages/styles/index.ts
+  "@md-code/styles": packages/styles/index.ts
 
 entities:
   - slug: barrel
@@ -455,6 +455,37 @@ never restates a folder.
 A piece no entity describes is granted nothing: every relation it makes is refused,
 and the finding names that piece.
 
+### The model: entities, homes and the owner of a name
+
+The schema describes a DESIGN SYSTEM, and it does so in one direction: an entity file
+states only what a kind of code may do, and everything else about that code is a rule —
+a rule speaks as a finding, never as a wall. Nothing about a form is a boundary, so a
+form's every relation is open; what is NOT open is a rule (`no-classes`, `atom-hooks`,
+`pure-function-in-atom`), and the same holds for a styled block outside an atoms home
+(`styled-block-outside-atoms`) or a CSS string spelled in TypeScript (`no-css-strings`).
+
+The sixteen entities are the vocabulary of that design system: `barrel`, `testCode`,
+`entry`, `themeProvider`, `atom`, `theme`, `styleVariables`, `themeTokens`, `state`,
+`handler`, `pureFunction`, `sharedTypes`, `section`, `molecule`, `apiRequest`,
+`constant`. Location is how a piece is RECOGNISED for the three UI kinds — an `atom` is
+a styled/css template host or a component under `atoms/`, `textures/` or `shared/`; a
+`molecule` is code under `molecules/`; a `section` is code under `packages/sections`,
+`apps/` or a product's `report/` — and the order of the entities is the priority: the
+first claim wins, so `state` and `handler` are recognised before the UI kind a folder
+would give them.
+
+A piece whose entity has a home but does not sit in it is a FINDING (one per entity per
+file): the code is right, its address is not, and the report names the address.
+
+**An edge is judged by the OWNER of the name it carries.** An atom that imports `Card`
+imports a MOLECULE — not "every entity that happens to have a home in that folder". The
+declaring file is asked which entity the name belongs to (`nodes/finally/name-owner`),
+at most four re-export hops; when the name cannot be followed — a side-effect import, a
+namespace import, a name the chain lost — the folder's entities answer and ANY refusal
+is enough, because the name is not there to say which entity the reader meant. An owner
+that declares nothing for that relation is not an answer either (silence is not a wall
+for code the schema never spoke about), so the folder answers in its place.
+
 ### `scopeAccess`
 
 Data a component is GIVEN — a theme, a store, a locale — is never imported by the code
@@ -535,7 +566,7 @@ never written twice and never resolved two different ways.
 ```yaml
 aliases:
   "@md-code/components": packages/components      # a FOLDER: everything under it is the package
-  "@md/styles": packages/styles/index.ts          # an ENTRY FILE: the package still lives in its folder
+  "@md-code/styles": packages/styles/index.ts          # an ENTRY FILE: the package still lives in its folder
 ```
 
 One alias function answers four consumers, and nothing else reads `aliases`:
@@ -553,7 +584,7 @@ One alias function answers four consumers, and nothing else reads `aliases`:
 3. **rule `where` / `ignore`** — a glob that starts with `@` is expanded:
    `ignore: ["@md-code/components/**"]` reads as `packages/components/**`;
 4. **`location` filters** — every string inside a `location` subtree:
-   `location: { path: { startsWith: "@md/styles/" } }`.
+   `location: { path: { startsWith: "@md-code/styles/" } }`.
 
 A trailing `/` is a PREFIX and keeps its slash; `@pkg/*` means every public source of
 that package; an alias with several places expands to a `{a,b}` brace alternation in a
@@ -892,7 +923,7 @@ the target's location. An ambiguous location yields `null` — the engine never 
 ### `imports`, `exports` and `declaring`
 
 A name is judged where it is DECLARED, not at the module that passes it on. `import {
-codeEditor } from "@md/styles"` names the package's `index.ts`, but the file that
+codeEditor } from "@md-code/styles"` names the package's `index.ts`, but the file that
 declares `codeEditor` is the theme file — and that is the file a relation is about. So
 every import and re-export fact carries the answer:
 
@@ -1190,17 +1221,21 @@ How to read one arrow:
 | hover | the exact sentence of the first place, with its `file:line` (`imports \`src/x.ts\`` — `src/reader.ts:2`) |
 | click a box | opens that entity (`#graph?entity=<slug>`) |
 
-The arrows do not carry the labels — the **kinds** do. Every arrow of one kind at one
-box is ONE **ribbon**: its arrows share one port on the box and one lane in the strip
-between the columns, so they run together and fan out only where they land. One ribbon
-per (box, side, kind), one **pill** per (box, kind) — `typeImport ×109` (every place of
-that kind at the box, both ways), `✕ import ×2` (red: every one of them refused),
-`import ×6 · ✕2` (mixed) — and no arrow has a label of its own. The ribbons of a box
-stand in the order of the kind chips (`declare`, `export`, `import`, `call`, `read`,
-`typeImport`…), so a ribbon sits where its chip sits. Pointing at a pill lights every
-arrow of its kind at that box and names the boxes it reaches under the drawing
-(`atom · typeImport ×109 · ✕2: barrel ×11, class ×10, constant ×10, +8 more`); pointing
-at a kind **chip** does the same for the ribbons of that kind at the selected entity.
+The arrows do not carry the labels — the **kinds** do, and only ONE box carries the
+numbers: the selected entity's. Every arrow of one kind at one box is ONE **ribbon**:
+its arrows share one port on the box and one lane in the strip between the columns, so
+they run together and fan out only where they land. One ribbon per (box, side, kind),
+and one **pill per relation kind on the selected entity's box** — `typeImport ×127 · ✕93`
+(every place of that kind at the entity, both ways, and how many of them are refused),
+`✕ import ×2` (red: every one of them refused) — and no arrow has a label of its own.
+**The other boxes carry no counts**: a `typeImport ×11` repeated on every barrel, class
+and constant the entity reaches says nothing the one pill does not — the details are in
+the foot caption on hover, which names the boxes the pill reaches
+(`atom · typeImport ×127 · ✕93: barrel ×11, class ×10, constant ×10, +8 more`). The
+ribbons of a box stand in the order of the kind chips (`declare`, `export`, `import`,
+`call`, `read`, `typeImport`…), so a ribbon sits where its chip sits. Pointing at a pill
+lights every arrow of its kind at that box; pointing at a kind **chip** does the same for
+the ribbons of that kind at the selected entity.
 
 The default canvas is calm on purpose: one arrow per (source, target, kind) — an
 observed relation and a declared hint about the same pair are one solid wire, a dashed

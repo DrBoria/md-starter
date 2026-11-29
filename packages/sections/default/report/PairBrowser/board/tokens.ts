@@ -9,7 +9,7 @@
 
 import { tokensOf } from "@md-code/components/code-view/tokenizer";
 import { languageOf } from "@md-code/utils/text";
-import { pairTheme } from "@md/styles";
+import { pairTheme } from "@md-code/styles";
 
 /** One coloured piece of a source line: the text and the ink it is drawn in. */
 export interface PairToken {

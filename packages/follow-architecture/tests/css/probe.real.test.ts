@@ -18,7 +18,7 @@ const walk = (dir: string, out: string[] = []): string[] => {
 };
 
 const aliases = {
-	"@md/styles": "packages/styles/index.ts",
+	"@md-code/styles": "packages/styles/index.ts",
 	"@md-code/components": "packages/components/index.ts",
 	"@md-code/sections": "packages/sections/index.ts",
 	"@md-code/utils": "packages/utils/index.ts",

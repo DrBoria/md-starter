@@ -8,7 +8,8 @@
 import { checkWhere, entitiesAtPath, dirOf, accessorLabel } from "@md-code/follow-architecture/entities/location";
 import { targetCapsFor } from "@md-code/follow-architecture/entities/tree/index";
 import { RELATION, type Edge, type Facts } from "@md-code/follow-architecture/entities/kinds";
-import { worstWhenAllRefuse } from "@md-code/follow-architecture/utils/verdicts";
+import { isObj } from "@md-code/follow-architecture/entities/queries";
+import { ownerEntityOf } from "./name-owner";
 import { permissionOf } from "@md-code/follow-architecture/utils/permission";
 import { allowedPlaces, type AllowedPlace } from "./entities";
 import { recordJudged } from "@md-code/follow-architecture/report/observed";
@@ -48,13 +49,58 @@ const sourceEntitiesOf = (edge: Edge, fileEntities: readonly string[]): string[]
 	return edge.piece && !edge.entity ? [] : own;
 };
 
-// The entities the TARGET may be judged by: a self-statement keeps the source's
-// own entities; anything else asks the tree what is declared at the target path.
-const targetEntitiesOf = (edge: Edge, jctx: JudgeCtx, selfStatement: boolean): string[] => {
-	if (!selfStatement) return entitiesAtPath(jctx.arch, edge.path);
-	if (edge.entity) return [edge.entity];
+// The entity a write through a state setter is judged against: the container is
+// declared IN THE CODE (`useState`), not in the tree, so the tree cannot name it
+// — the write fact does. `state` is the schema's own container entity, exactly
+// like `testCode`: a name the engine knows, and only when the config declares it.
+const STATE_ENTITY = "state";
+const writtenEntityOf = (edge: Edge, arch: JudgeCtx["arch"]): string | null => {
+	const fact = edge.fact;
+	if (!isObj(fact) || fact.state !== true) return null;
 
-	return jctx.fileEntities.length ? jctx.fileEntities : entitiesAtPath(jctx.arch, edge.path);
+	return arch.entities?.[STATE_ENTITY] ? STATE_ENTITY : null;
+};
+
+// The entities the TARGET may be judged by, and whether they are the ONE owner the
+// edge's name names.
+//
+// An edge that carries a name is judged by the entity of the DECLARATION that name
+// points at ("you imported a molecule"), because the folder's answer includes the
+// open neighbours every folder has — `constant`, `pureFunction`, `barrel` — and one
+// of them grants anything, so a folder-wide judgment can never refuse. An edge that
+// names nothing (`import "x"`, `import * as ns`, a name the re-export chain could
+// not follow) keeps the folder's answer, and there EVERY refusing entity is enough:
+// the name is not there to say which entity the reader meant.
+type Targets = { slugs: string[]; owned: boolean };
+
+const targetsOf = (edge: Edge, jctx: JudgeCtx, selfStatement: boolean): Targets => {
+	const written = writtenEntityOf(edge, jctx.arch);
+	if (written) return { slugs: [written], owned: true };
+	if (!selfStatement) {
+		const owned = ownerEntityOf(jctx.arch, jctx.ctx.repoFiles ?? [], edge, jctx.ctx.facts);
+
+		return owned ? { slugs: [owned], owned: true } : { slugs: entitiesAtPath(jctx.arch, edge.path), owned: false };
+	}
+	if (edge.entity) return { slugs: [edge.entity], owned: true };
+
+	return {
+		slugs: jctx.fileEntities.length ? jctx.fileEntities : entitiesAtPath(jctx.arch, edge.path),
+		owned: false,
+	};
+};
+
+// The refusal that explains the edge: the only target when the name named one,
+// else the first refusing entity of the folder (`rankPairs` picks the best-spoken
+// one). `null` means nobody refused — the relation is allowed.
+const refusalOf = (targets: Targets, pairs: Pair[]): Pair | null => {
+	if (targets.owned) return pairs.find((p) => p.violation) ?? null;
+	// No name: the folder speaks — and it speaks only when EVERY entity of the
+	// path refuses. A folder always keeps an open neighbour (`constant`,
+	// `pureFunction`), so an edge without a name is silent unless the place itself
+	// allows nothing of the kind.
+	if (!pairs.length || pairs.some((p) => !p.violation)) return null;
+
+	return [...pairs].sort(rankPairs)[0] ?? null;
 };
 
 // The scope one action is judged in: the file's facts, the source's entities,
@@ -172,12 +218,25 @@ const groupOf = (edge: Edge, pair: Pair, jctx: JudgeCtx, all: AllowedPlace[]): R
 // the graph draws them, and this is the only place both halves are still together.
 // Judge one edge: every target entity's verdict, ranked; when ALL refuse, the
 // best-explaining one names the group.
+// A DECLARATION is not a relation to something else: the piece IS the thing, so
+// "may an entity declare its own kind" is answered by the piece's existence, not
+// by a wall. What a declaration may be LIMITED to is a location, and that is the
+// entity's `declare` list — judged for the file it sits in, not against itself.
+// The same for an EXPORT: a piece published from the file that holds it is not a
+// boundary crossing either — the barrel it also has to reach is a separate edge.
+const publishesItself = (edge: Edge, jctx: JudgeCtx, targets: Targets): boolean =>
+	(jctx.kind === RELATION.DECLARE || jctx.kind === RELATION.EXPORT) &&
+	Boolean(edge.entity) &&
+	targets.slugs.includes(edge.entity ?? "");
+
 const judgeEdge = (edge: Edge, jctx: JudgeCtx): EdgeJudgment | null => {
 	const sourceEntities = sourceEntitiesOf(edge, jctx.fileEntities);
 	const selfStatement = edge.path === jctx.ctx.rel;
-	const pairs = targetEntitiesOf(edge, jctx, selfStatement).map((slug) => pairOf(slug, edge, sourceEntities, jctx));
+	const targets = targetsOf(edge, jctx, selfStatement);
+	if (publishesItself(edge, jctx, targets)) return null;
+	const pairs = targets.slugs.map((slug) => pairOf(slug, edge, sourceEntities, jctx));
 	recordJudged({ kind: jctx.kind, file: jctx.ctx.rel, line: edge.line ?? 1, sentence: edge.what }, sourceEntities, pairs);
-	const worst = worstWhenAllRefuse(pairs, rankPairs);
+	const worst = refusalOf(targets, pairs);
 	if (!worst) return null;
 	const places = allowedPlaces(worst.action.where, jctx.arch, worst.caps);
 	const group = groupOf(edge, worst, jctx, places);
