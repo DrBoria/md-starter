@@ -564,6 +564,13 @@ can call by name, the second exists only where it was passed to. `entities:` is 
 priority order, so the value-shaped entity is asked FIRST — written the other way round, every
 inline callback would also be a "declared named function" and the distinction would never fire.
 
+A CLASS is a declaration of its own kind: `class ReportedError extends Error` names
+itself, holds its members and is constructed by whoever needs it — the file around
+it is not the subject, exactly as a function is not. A class EXPRESSION counts when
+a NAME is bound to it (`const X = class Y {…}`); an anonymous `class {…}` handed to
+a call is that call's argument, the same reading `handler` gets. (`class` in this
+repo.)
+
 #### …and `imports`/`exports` belong to the FILE: the module is a subject too
 
 The `imports` and `exports` of a file describe the MODULE — the file as a whole —
@@ -591,9 +598,18 @@ entry's `createRoot(…)` — and that is the rule every relation already follow
 module scope: `sourceEntitiesOf` lets such a relation stand when ANY entity present
 in the file allows it.
 
-Two consequences worth knowing. `barrel` is a property of a FILE (`index.*` that
-only re-exports), so it is present exactly once per barrel — and a comment can
-never match it, because comments are candidates but have no facts of a barrel.
+Two consequences worth knowing. `barrel` is a property of a FILE (`index.*` whose
+every export is a RE-EXPORT — by name, by namespace, wholesale, or a
+`export default <identifier>` that hands on a binding it imported — and which
+declares nothing of its own), so it is present exactly once per barrel — and a
+comment can never match it, because comments are candidates but have no facts of a
+barrel. A default that DECLARES a value here (`export default {}`, `export default
+formValues`) is the module's own code, not a surface: it is not a barrel. An ENTRY
+POINT is the module subject on the other side of the same coin: `bin/utils-uniqueness.ts`
+imports what the package offers and calls it at the top level, declaring nothing, so
+there is no piece for an entity to describe and the MODULE is the entity (`entry` in
+this repo). A file that declares anything at all — a binding, a function, a class, a
+type — is not an entry.
 `themeProvider` is then the module that brings the provider in AND the component
 that RENDERS it (`<ThemeProvider>`, `<ThemeProviderWrapper>`, whatever specifier it
 came from), while the `node`/`data` constants of the same entry file keep their
