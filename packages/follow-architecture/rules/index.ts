@@ -312,9 +312,9 @@ const namedEntitySlugs = (invs: readonly Rule[], out: Set<string> = new Set()): 
 	return out;
 };
 
-// Every css template the file's candidates carry.
+// Every css template the file's candidates carry (`framework.css.*`).
 const templatesOf = (ctx: FileContext): { declarations?: FieldValue }[] =>
-	(ctx.facts?.candidates ?? []).flatMap((candidate) => candidate.css?.templates ?? []);
+	(ctx.facts?.candidates ?? []).flatMap((candidate) => candidate.framework?.css?.templates ?? []);
 
 // Materialise `resolution` on the file's css templates for a rule that
 // reads it. The objects are the literals of the entities the rule NAMES — a

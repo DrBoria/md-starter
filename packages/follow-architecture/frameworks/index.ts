@@ -17,15 +17,19 @@ import { reasonOf } from "@md-code/follow-architecture/utils/reason";
 import * as react from "./react";
 import * as vue from "./vue";
 import * as angular from "./angular";
+import * as test from "./test";
 import type { Candidate } from "@md-code/follow-architecture/entities/facts";
 import type { FacetContext, FrameworkFacet } from "./facet";
 
 // The built-in facets, by id. Adding a framework is a module plus an entry here —
-// the engine never changes.
+// the engine never changes. `test` is a reader like the others: it reads the same
+// file for a different question, and the order is what makes `id` deterministic
+// (a component reading wins over the test reading on the same candidate).
 const REGISTRY: Record<string, () => FrameworkFacet> = {
 	react: () => react,
 	vue: () => vue,
 	angular: () => angular,
+	test: () => test,
 };
 
 let cache: FrameworkFacet[] | null = null;

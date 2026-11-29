@@ -192,7 +192,7 @@ const recordContext = (
 // template node's, found by the position the fact kept.
 const restoreTemplates = (candidates: readonly Candidate[], rel: string, project: Project): void => {
 	for (const candidate of candidates) {
-		for (const template of candidate.css?.templates ?? []) restoreResolution(template, rel, project);
+		for (const template of candidate.framework?.css?.templates ?? []) restoreResolution(template, rel, project);
 	}
 };
 

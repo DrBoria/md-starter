@@ -33,13 +33,15 @@ const runOn = (fact) => {
 	const facts = {
 		entities: ["atom"],
 		entity: { theme: [{}] },
-		css: {
-			templates: [
-				{
-					declarations: [{ prop: fact?.prop ?? "z-index", literals, vars: [], exprs: [] }],
-					literals,
-				},
-			],
+		framework: {
+			css: {
+				templates: [
+					{
+						declarations: [{ prop: fact?.prop ?? "z-index", literals, vars: [], exprs: [] }],
+						literals,
+					},
+				],
+			},
 		},
 	};
 	const out = [];

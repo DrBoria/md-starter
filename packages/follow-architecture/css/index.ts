@@ -12,8 +12,8 @@
 //                       and the content gate
 //   syntax/<other>/     another stylesheet language with its own variable
 //                       notation (`$x`), registered beside the first
-//   syntax/styled/      one tagged template's text + expression map, the document
-//                       reader, and the class attribute
+//   syntax/styled/      one tagged template's text + expression map, the style
+//                       tags, the document reader, and the class attribute
 //   syntax/tailwind/    class names, read through Tailwind itself
 //   value/              what a value resolves to (pieces, fold, path, scope)
 //   index.ts            this file: the entry points the pipeline calls
@@ -32,6 +32,8 @@ import { SK } from "@md-code/follow-architecture/entities/ast/tree";
 import type { Candidate } from "@md-code/follow-architecture/entities/facts";
 import * as configError from "@md-code/follow-architecture/report/configErrors";
 import { attachClasses } from "./syntax/styled/markup";
+import { isStyleTag } from "./syntax/styled/tags";
+import { attach } from "@md-code/follow-architecture/frameworks/facet";
 import { tokenize } from "@md-code/follow-architecture/utils/tokenize";
 import { hostOf } from "@md-code/follow-architecture/utils/host";
 import { templateSource, expressionNodesOf, leadingCommentOf, type LeadingComment } from "./syntax/styled/template";
@@ -201,14 +203,25 @@ const stylesheetFacts = (rel: string, text: string): DocumentFacts | null => {
 
 // Every CSS template in the file, as its own fact set. ANY tagged template is
 // offered to the grammar: the ones whose substituted text reads as CSS become
-// facts, the rest (SQL, GraphQL, prose, …) do not. The tag's name is recorded
-// as a fact, never used as the gate.
+// facts, the rest (SQL, GraphQL, prose, …) do not. The tag's name is recorded as a
+// fact and never decides for a body that has text — with ONE exception: a template
+// whose tag is a styled-components style word AND whose substituted text is
+// nothing but blanks is a stylesheet all the same, because a body made only of
+// `${…}` IS the style block (`css`${…}``), its declarations living inside the
+// interpolation. See `syntax/styled/tags`.
 const styledTemplates = (sf: SourceFile): TaggedTemplateExpression[] =>
-	sf.getDescendantsOfKind(SK.TaggedTemplateExpression).filter((node) => isStylesheet(templateSource(node).text));
+	sf.getDescendantsOfKind(SK.TaggedTemplateExpression).filter((node) => {
+		const { text } = templateSource(node);
 
-// The one entry point the pipeline calls: attach `css.*` to the candidates —
-// templates first, then the class lists (CSS written in an attribute rather than
-// in a template). Same facet, same call: a caller attaches `css.*` once.
+		return isStylesheet(text) || (text.trim() === "" && isStyleTag(node.getTag().getText()));
+	});
+
+// The one entry point the pipeline calls: attach `framework.css.*` to the
+// candidates — templates first, then the class lists (`framework.tailwind.*`, CSS
+// written in an attribute rather than in a template). Same facet, same call: a
+// caller attaches the style facts once. The namespace is written through
+// `frameworks/facet#attach`, so a component or test reading already on the
+// candidate is kept and the style facts sit beside it.
 const attachToCandidates = (
 	candidates: Candidate[],
 	{ sf, record = false }: { sf: SourceFile; record?: boolean },
@@ -216,8 +229,9 @@ const attachToCandidates = (
 	for (const template of styledTemplates(sf).map((node) => templateFacts(node, { record }))) {
 		const host = hostOf(candidates, template.line);
 		if (!host) continue;
-		host.css = host.css && Array.isArray(host.css.templates) ? host.css : { templates: [] };
-		host.css.templates?.push(template);
+		const css = host.framework?.css ?? {};
+		const templates = Array.isArray(css.templates) ? css.templates : [];
+		attach(host, { css: { ...css, templates: [...templates, template] } });
 	}
 	attachClasses(candidates, { sf });
 
@@ -230,7 +244,7 @@ const attachToCandidates = (
 // what pins the file's whole project in memory for the rest of the run.
 const forgetResolutions = (candidates: readonly Candidate[]): void => {
 	for (const candidate of candidates)
-		for (const template of candidate.css?.templates ?? []) RESOLUTIONS.delete(template);
+		for (const template of candidate.framework?.css?.templates ?? []) RESOLUTIONS.delete(template);
 };
 
 // The surface the rest of the tool uses — nothing else. The readers themselves are

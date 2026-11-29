@@ -1,10 +1,12 @@
 "use strict";
 
-// WHICH CANDIDATE IS A PIECE, and which piece an entity still has to describe:
-// the scope a binding lives in, the value-shaped pieces the css-fact rules own,
-// the module-scope `let` that `no-hidden-store` owns, and the test a described
-// piece passes. `pipeline-unclassified` asks the question; the answer lives here
-// once, so the phase reads as the demand it makes and nothing else.
+// THE FORMS A PIECE TAKES, and which piece an entity still has to describe: the
+// scope a binding lives in, the value-shaped pieces the css-fact rules own, the
+// module-scope `let` that `no-hidden-store` owns, and the test a described piece
+// passes. `pipeline-unclassified` asks the question; the answer lives here once,
+// so the phase reads as the demand it makes and nothing else. (The file was
+// `pipeline-unclassified.kinds.ts` — a name that repeated its neighbour's and said
+// "kinds" where it means the FORMS a candidate is judged by.)
 
 import type { Candidate } from "./entities/facts";
 
@@ -68,10 +70,9 @@ const governedByValues = (c: Candidate): boolean => VALUE_INITIALIZERS.has(c.kin
 // line after `const X =` — so the NAME is what identifies the piece.
 type Described = { lines: ReadonlySet<number>; names: ReadonlySet<string> };
 const isClassified = (c: Candidate, described: Described): boolean =>
-	Boolean(c.entity) ||
-	described.lines.has(c.lines?.[0] ?? 1) ||
-	(c.name != null && described.names.has(c.name));
-const governedByValuesOrCss = (c: Candidate): boolean => Boolean(c.css?.templates?.length) || governedByValues(c);
+	Boolean(c.entity) || described.lines.has(c.lines?.[0] ?? 1) || (c.name != null && described.names.has(c.name));
+const governedByValuesOrCss = (c: Candidate): boolean =>
+	Boolean(c.framework?.css?.templates?.length) || governedByValues(c);
 
 // A module-scope binding the language lets change is a HIDDEN STORE: `let`/`var`
 // at the top of a module outlives every call and is writable from every
@@ -80,11 +81,7 @@ const governedByValuesOrCss = (c: Candidate): boolean => Boolean(c.css?.template
 // asks the wrong question. Inside a function or a block the binding is a local,
 // and its owner answers for it.
 const hiddenStore = (c: Candidate): boolean => c.mutable === true && atModuleScope(c);
-const unclassifiedPiece = (
-	c: Candidate,
-	described: Described,
-	touching: ReadonlySet<string>,
-): boolean =>
+const unclassifiedPiece = (c: Candidate, described: Described, touching: ReadonlySet<string>): boolean =>
 	!isClassified(c, described) &&
 	isPiece(c) &&
 	Boolean(c.name) &&

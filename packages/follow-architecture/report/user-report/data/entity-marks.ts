@@ -24,7 +24,7 @@ const rangePush =
 // A declaration's line: template-relative when it sits in a template,
 // file-relative when it is a class on an attribute.
 const declarationMark = (item: CssHit, c: Candidate, start: number, push: Push): void => {
-	const templates = c.css?.templates ?? [];
+	const templates = c.framework?.css?.templates ?? [];
 	const template = templates.find((t) => (t.declarations ?? []).some((d) => d === item));
 	const base = template ? (template.startLine ?? template.line ?? start) - start - 1 : 0;
 	const at = base + numberField(item, "line", 1);

@@ -17,7 +17,7 @@ import { findingFrom } from "./report/cli-report";
 import { speakOnce } from "./utils/speak";
 import { fieldOf, isList, isObj } from "./utils/field";
 import { entitiesOfChild } from "./nodes/child-entities";
-import { governedByValues, unclassifiedPiece, type Described } from "./pipeline-unclassified.kinds";
+import { governedByValues, unclassifiedPiece, type Described } from "./piece-forms";
 import type { Arch, ArchChild } from "./entities/architecture";
 import type { FileContext } from "./entities/context";
 import type { Candidate } from "./entities/facts";
@@ -190,7 +190,7 @@ const reexportOnly = (scene: { ctx: FileContext }): boolean => {
 // A file whose every piece is DATA or a style fragment holds no behaviour to
 // entity: its values are judged by the css-fact rules.
 const isValuePiece = (c: Candidate): boolean =>
-	governedByValues(c) || Boolean(c.entity) || Boolean(c.css?.templates?.length);
+	governedByValues(c) || Boolean(c.entity) || Boolean(c.framework?.css?.templates?.length);
 const onlyValuePieces = (candidates: readonly Candidate[]): boolean =>
 	candidates.length > 0 && candidates.every(isValuePiece);
 

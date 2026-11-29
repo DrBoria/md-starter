@@ -41,8 +41,10 @@ const RULES = [
 		when: { entity: { theme: { length: { gt: 0 } } } },
 		infer: [
 			{
-				css: {
-					templates: { any: { declarations: { any: { resolution: { resolvedValues: { length: { gte: 0 } } } } } } },
+				framework: {
+					css: {
+						templates: { any: { declarations: { any: { resolution: { resolvedValues: { length: { gte: 0 } } } } } } },
+					},
 				},
 			},
 		],
@@ -139,7 +141,7 @@ describe("a file's facts as a record", () => {
 	// no-op until a check restored it by position.
 	it("registers no CSS capability when reading for a record", () => {
 		const record = recordOf("src/box.tsx");
-		const template = record.candidates.flatMap((candidate) => candidate.css?.templates ?? [])[0];
+		const template = record.candidates.flatMap((candidate) => candidate.framework?.css?.templates ?? [])[0];
 		const keys = (): string[] =>
 			(template.declarations ?? []).map((decl) => Object.getOwnPropertyNames(decl).join(","));
 		const before = keys();
@@ -160,7 +162,9 @@ describe("a file's facts as a record", () => {
 			// The file's syntax is handed in, as the run's one-file path does: that is
 			// where the checker's answers are asked when the index has none stored.
 			const sf = project.getSourceFile(abs(rel)) ?? null;
-			const fromRecord = flat(checkRecord(roundTrip(recordOf(rel)), { arch, project, repoFiles, dedupe: new Map(), sf }));
+			const fromRecord = flat(
+				checkRecord(roundTrip(recordOf(rel)), { arch, project, repoFiles, dedupe: new Map(), sf }),
+			);
 
 			expect(fromRecord).toEqual(fromFile);
 		}
@@ -190,13 +194,18 @@ describe("a file's facts as a record", () => {
 		expect(before?.references ?? null).toBeNull();
 
 		const findings = flat(
-			checkRecord(record, { arch, project, repoFiles, dedupe: new Map(), sf: project.getSourceFile(abs("src/alone.ts")) ?? null }),
+			checkRecord(record, {
+				arch,
+				project,
+				repoFiles,
+				dedupe: new Map(),
+				sf: project.getSourceFile(abs("src/alone.ts")) ?? null,
+			}),
 		);
 		const helper = record.candidates.find((candidate) => candidate.name === "aloneHelper");
 
 		expect(helper?.references).toEqual(expect.objectContaining({ total: 0 }));
 		expect(rulesOf(findings)).toContain("unused-export");
-
 	});
 
 	// The position is the link back to the syntax: the checks find the declaration
@@ -206,12 +215,21 @@ describe("a file's facts as a record", () => {
 		const live = collectFacts(abs("src/kinds.ts"), arch, project, repoFiles, true, false).candidates;
 		const record = roundTrip(recordOf("src/kinds.ts"));
 		flat(
-			checkRecord(record, { arch, project, repoFiles, dedupe: new Map(), sf: project.getSourceFile(abs("src/kinds.ts")) ?? null }),
+			checkRecord(record, {
+				arch,
+				project,
+				repoFiles,
+				dedupe: new Map(),
+				sf: project.getSourceFile(abs("src/kinds.ts")) ?? null,
+			}),
 		);
 
-		const key = (candidate: Candidate): string => `${String(candidate.name)}@${String(candidate.at)}:${String(candidate.len)}`;
+		const key = (candidate: Candidate): string =>
+			`${String(candidate.name)}@${String(candidate.at)}:${String(candidate.len)}`;
 		const answers = new Map(
-			record.candidates.filter((candidate) => candidate.at !== undefined).map((candidate) => [key(candidate), candidate.references ?? null]),
+			record.candidates
+				.filter((candidate) => candidate.at !== undefined)
+				.map((candidate) => [key(candidate), candidate.references ?? null]),
 		);
 		const asked = live.filter((candidate) => candidate.name != null && candidate.at !== undefined);
 

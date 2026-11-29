@@ -926,9 +926,11 @@ infer:
 
 `imports[].declaring` is also what lets `themeProvider` be recognised through the theme package's barrel (`declaring: { any: { equals: packages/styles/ThemeProviderWrapper.tsx } }`), not only by the library specifier.
 
-The `framework` facet answers with `links`: one entry per component a piece RENDERS — `{ name, module }`, where `module` is the file that declares the rendered component and `null` means "this same file". `framework.links` is the composition graph: `entities/ast/depth.ts` walks it to build the call-depth chain (how deep a piece sits inside other pieces), entity infer reads it (`{ framework: { links: { any: { module: { isSet: true } } } } }` — "it renders an imported component, so it is a molecule, not an atom"), and the report draws it. Without an import map — a walk that was handed no `importMap` — the list is EMPTY, never guessed.
+**The `framework` namespace** holds every fact a reader that is NOT the TypeScript AST contributes — the component readings (`framework.jsx`, `framework.props`, `framework.forwarded`, `framework.handler`, `framework.links`, `framework.component`, `framework.id`), the style readings (`framework.css`, `framework.tailwind`) and the test reading (`framework.test`). One namespace, one branch per reader; the chapter [Facets — one namespace, several readers](#facets--one-namespace-several-readers) is the whole of it.
 
-**One walk over one file.** Loading the syntax, collecting the candidates, attaching the facets (`framework`, `css`, the depth chain), reading the file's facts and classifying them is a single function — `code-entities/walk.ts` `walkFile(file)` — and its one context names everything a consumer may say: `rel`, `arch`, `repoRoot`, `repoFiles`, `aliases`, `project`, `sf`, `text` (the editor's buffer), `usage` (the checker facts), `record` (keep template positions, register no capability) and `depth`. The CLI pipeline, the editor/ESLint project index and the report's entity cards call it and nothing else: the order of the steps is the engine's, so the same file classifies the same way everywhere. (Before, each of the three assembled the steps by hand — which is how the cards came to classify a molecule as an atom: they never handed the framework facet an import map.)
+`framework.links` is what the component readers put there: one entry per component a piece RENDERS — `{ name, module }`, where `module` is the file that declares the rendered component and `null` means "this same file". It is the composition graph: `entities/ast/depth.ts` walks it to build the call-depth chain (how deep a piece sits inside other pieces), entity infer reads it (`{ framework: { links: { any: { module: { isSet: true } } } } }` — "it renders an imported component, so it is a molecule, not an atom"), and the report draws it. Without an import map — a walk that was handed no `importMap` — the list is EMPTY, never guessed.
+
+**One walk over one file.** Loading the syntax, collecting the candidates, attaching the readers' facts (`framework.*` — the component, style and test readings — and the depth chain), reading the file's facts and classifying them is a single function — `code-entities/walk.ts` `walkFile(file)` — and its one context names everything a consumer may say: `rel`, `arch`, `repoRoot`, `repoFiles`, `aliases`, `project`, `sf`, `text` (the editor's buffer), `usage` (the checker facts), `record` (keep template positions, register no capability) and `depth`. The CLI pipeline, the editor/ESLint project index and the report's entity cards call it and nothing else: the order of the steps is the engine's, so the same file classifies the same way everywhere. (Before, each of the three assembled the steps by hand — which is how the cards came to classify a molecule as an atom: they never handed the framework facet an import map.)
 
 Everything a piece DOES is a **relation** (`entities/kinds.js`), and the eight relations are the whole vocabulary: `import`, `export`, `declare`, `call`, `mutate`, `assign`, `read`, `typeImport`. There is no second way to say "it writes" or "it is exported".
 
@@ -946,6 +948,110 @@ infer:
 `targetEntity` is the same question answered in entity vocabulary: the entity whose home covers the target's location — the `entity:` a node declares for that path. An ambiguous location yields `null` — the engine never guesses.
 
 `nested` is set on function-like / loop descendants: `true` when nested inside another function-like node. A descendant is the same descriptor as every other `kind` facet, one level deeper (`depth`).
+
+## Facets — one namespace, several readers
+
+The engine knows TypeScript. It does not know React, Vue, Angular, styled-components, Tailwind or Vitest — and it must not: a project that uses none of them pays nothing, and a project that uses two gets both readings of the same file without a second mode, a second config or a second pass. A **facet** is the module that knows: a reader of the same AST that says what its own world calls the things it sees.
+
+Every one of them writes into the SAME place. A candidate carries ONE namespace for facts that are not the AST's own — `framework` — and a reader owns a branch of it:
+
+| branch | written by | answers |
+| --- | --- | --- |
+| `framework.id` | the component readers (`react`, `vue`, `angular`) and the test reader | whose reading this is: `react` / `vue` / `angular` / `test` |
+| `framework.component`, `framework.props`, `framework.forwarded`, `framework.jsx`, `framework.handler` | the component readers | what the piece renders and hands down |
+| `framework.links` | the component readers | the components it renders (`{ name, module }`) — the composition graph |
+| `framework.css.templates` | the style facet (`css/`) | the CSS a tagged template holds |
+| `framework.tailwind.classes` | the style facet (`css/`) | the class list a class attribute holds, each class already read as a utility |
+| `framework.test` | the test reader (`frameworks/test/`) | which runner the file was written for, and what it declares |
+
+A rule therefore names the reading, never the reader: `framework.css.templates`, `framework.tailwind.classes`, `framework.test.runner`. There is no second facade beside `framework` — not `css` on the candidate, not `test` at the top, not `framework2`. A fact that is not the AST's is reachable at exactly one path, so a filter written once keeps working when the reader behind it changes.
+
+### The registry — `frameworks/index.ts`
+
+A framework module lives in `frameworks/<id>/index.ts` and exports a `FrameworkFacet`:
+
+```ts
+interface FrameworkFacet {
+	id: string;                                    // the word `framework.id` carries
+	applies(ctx: FacetContext): boolean;           // the cheap gate: read the path / the text
+	enrich(candidates: Candidate[], ctx: FacetContext): Candidate[];
+	classAttributes?: string[];                    // `className`, `class` — the words a class list is written into
+}
+```
+
+`REGISTRY` is the list — `react`, `vue`, `angular`, `test` — and adding a framework is one module plus one entry, with no change to the engine, to the pipeline or to the report. `applies` is asked first and answers from the path or the text (`/\.(tsx|jsx)$/` or a JSX tag for `react`); only a file that applies is enriched, so a `.ts` helper pays one predicate.
+
+**`classAttributes` is the reason the style facet can stay framework-blind.** A class list is written into `className` in React and `class` in a template; the css facet does not spell either word — it asks the registry for the union and reads the attribute the reader named. The vocabulary stays with the framework that owns it.
+
+**The style facet is deliberately NOT in the registry.** `css/` reads structure, not a framework — a tagged template is a tagged template in a `.ts`, a `.tsx` or a `.vue` file — so it is a facet in the sense that matters (a separate reader writing into `framework.*`) without being a module the registry dispatches to: no `applies` gate could narrow it, and it must run for every file it can read. It writes `framework.css` / `framework.tailwind` and never `framework.id`: a file is `react` because a component reader said so, not because it holds CSS.
+
+### `framework.css` and `framework.tailwind` — the style reading
+
+A template becomes a fact when its SUBSTITUTED text reads as CSS — `${…}` is replaced by blanks and the result goes through the CSS grammar (`css/syntax/css/gate.ts`), so SQL, JSON and prose in a tagged template stay unread whatever the tag is called. The one exception is a body with NO text left: `` css`${({ $fullWidth }) => ($fullWidth ? "width: 100%" : "")}` `` substitutes to blanks, which gives the grammar nothing to recognise, yet is a style block all the same (its declarations live inside the interpolation). For that case only, and only when the tag is a styled-components word (`css`, `styled`, `styled.*`, `keyframes`, `createGlobalStyle`, `injectGlobal`), the tag decides — see `css/syntax/styled/tags.ts`. A `css`-tagged sentence is still a sentence; a blank `styled.div` is still a style block.
+
+| fact | holds |
+| --- | --- |
+| `framework.css.templates[]` | `tag`, `line`, `startLine`, `comment` (the doc above the declaration), `declarations[]`, `rules[]`, `literals[]`, `vars[]`, `exprs[]` — the whole document reading, plus the blank's index back to the expression it quoted |
+| `framework.tailwind.classes[]` | one entry per class token: `raw`, `variants`, `utility`, `base`, `value`, `arbitrary`, `negative`, `known` (`true` / `false` / `null` when this class list cannot be judged), `properties`, `line` |
+
+`known` is the Tailwind engine's answer to "is this a utility this project's config knows", so the fact a rule reads is `{ framework: { tailwind: { classes: { any: { known: { equals: true } } } } } }` — "a second styling system is in use here" — and the rule above it needs no vocabulary of its own.
+
+### `framework.test` — the test reading
+
+A test file is a file that imports a test API from a module that RUNS it, or calls one:
+
+| fact | holds |
+| --- | --- |
+| `framework.test.runner` | `vitest` (`import { it } from "vitest"`) or `jest` (`from "@jest/globals"`), `null` when nobody was imported |
+| `framework.test.cases` | `it` / `test` calls (`it.each([...])(…)` is ONE case) |
+| `framework.test.asserts` | `expect` calls |
+| `framework.test.hooks` | the hooks the file installs, by name (`beforeEach`, …) |
+| `framework.test.snapshots` | `toMatchSnapshot` / `toMatchInlineSnapshot` — counted as assertions too |
+| `framework.test.mocks` | `vi.*` / `jest.*` mock calls |
+
+**A TYPE-only import is a TypeScript reading, not a test.** `import type { Mock } from "vitest"` binds nothing at runtime, so the file is not a test file however the type is used; `import { type Mock, describe } from "vitest"` IS one, because a value came along. That is the same rule the engine applies to `import` vs `typeImport`, spelled once in the reader (`hasValueBinding`).
+
+The facts are the FILE's — a test file is a test file in every piece it declares, the way the vue and angular gates attach their base to every candidate — which is what lets an entity be defined on what a file DOES instead of where it lives:
+
+```yaml
+# architecture.yaml — a test file is test code because a runner was read,
+# not because it sits in a `tests/` folder
+- slug: testCode
+  infer:
+    - framework: { test: { runner: { isSet: true } } }
+    - framework: { test: { cases: { gt: 0 } } }
+    - framework: { test: { asserts: { gt: 0 } } }
+    - location: { path: { matches: "**/*.test.ts*" } }
+```
+
+The location branches stay — a fixture under `tests/` is test code whether or not it calls anything — but they are no longer the only way in.
+
+### One candidate, several readers
+
+A `.tsx` test renders components AND runs tests, so two readers write the same candidate. They do not fight: `attach()` (`frameworks/facet.ts`) MERGES into `framework`, never replaces it, so the react reading keeps `jsx`/`props` and the test reading sits beside it as `framework.test`. `framework.id` names the file's reading deterministically — the component readers run before the test reader, so a component reading wins, and the test reader writes `test` only where nobody else spoke.
+
+**A reader that throws is isolated, and reported once.** `applies` and `enrich` are each wrapped, so a broken facet cannot take a file's analysis down with it: the file keeps every other fact it had, and the run prints one notice — `test facts are incomplete for a/card.tsx: <reason>` — instead of a stack trace per file. A reader is a guest: it may add facts and may fail, but it may never edit the AST facts or hide a file from the rules.
+
+### The rules are the point
+
+None of this is metadata for its own sake: the facts exist so an architecture can be stated in them. The same namespace answers all three kinds of question —
+
+```yaml
+# "a style block that is not documented" — the style reading
+- candidates: { any: { framework: { css: { templates: { any: { comment: { isNull: true } } } } } } }
+
+# "a colour written as a literal instead of a token" — the style reading
+- framework: { css: { templates: { any: { literals: { any: { kind: { in: [dimension, hash, number] } } } } } } }
+
+# "a test that pins no output" — the test reading (both lines in one mapping = AND)
+- framework:
+    test:
+      cases: { gt: 0 }
+      snapshots: { equals: 0 }
+
+# "a legacy styling system in a styled-components repo" — the Tailwind reading
+- framework: { tailwind: { classes: { any: { known: { equals: true } } } } }
+```
 
 ## Report
 

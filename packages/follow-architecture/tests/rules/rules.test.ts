@@ -313,28 +313,30 @@ describe("rules — resolution facts feed the highlight", () => {
 	it("a rejected reading exposes its span and the offending value", () => {
 		const facts = {
 			entity: { theme: [{}] },
-			css: {
-				templates: [
-					{
-						declarations: [
-							{
-								prop: "width",
-								resolution: {
-									resolvedValues: [
-										{
-											value: "calc(2+)",
-											object: null,
-											mediaVariant: null,
-											valid: false,
-											problems: [{ kind: "math", span: { start: 0, end: 8 }, detail: null }],
-										},
-									],
-									unresolved: [],
+			framework: {
+				css: {
+					templates: [
+						{
+							declarations: [
+								{
+									prop: "width",
+									resolution: {
+										resolvedValues: [
+											{
+												value: "calc(2+)",
+												object: null,
+												mediaVariant: null,
+												valid: false,
+												problems: [{ kind: "math", span: { start: 0, end: 8 }, detail: null }],
+											},
+										],
+										unresolved: [],
+									},
 								},
-							},
-						],
-					},
-				],
+							],
+						},
+					],
+				},
 			},
 		};
 		const inv = {
@@ -342,9 +344,13 @@ describe("rules — resolution facts feed the highlight", () => {
 			when: { entity: { theme: { length: { gt: 0 } } } },
 			infer: [
 				{
-					css: {
-						templates: {
-							any: { declarations: { any: { resolution: { resolvedValues: { any: { valid: { equals: false } } } } } } },
+					framework: {
+						css: {
+							templates: {
+								any: {
+									declarations: { any: { resolution: { resolvedValues: { any: { valid: { equals: false } } } } } },
+								},
+							},
 						},
 					},
 				},
@@ -363,20 +369,22 @@ describe("rules — resolution facts feed the highlight", () => {
 	it("an unresolved part matches on its `kind`", () => {
 		const facts = {
 			entity: { theme: [{}] },
-			css: {
-				templates: [
-					{
-						declarations: [
-							{
-								prop: "padding",
-								resolution: {
-									resolvedValues: [],
-									unresolved: [{ kind: "undeclared-var", text: "var(--missing)", name: "--missing" }],
+			framework: {
+				css: {
+					templates: [
+						{
+							declarations: [
+								{
+									prop: "padding",
+									resolution: {
+										resolvedValues: [],
+										unresolved: [{ kind: "undeclared-var", text: "var(--missing)", name: "--missing" }],
+									},
 								},
-							},
-						],
-					},
-				],
+							],
+						},
+					],
+				},
 			},
 		};
 		const inv = {
@@ -384,10 +392,14 @@ describe("rules — resolution facts feed the highlight", () => {
 			when: { entity: { theme: { length: { gt: 0 } } } },
 			infer: [
 				{
-					css: {
-						templates: {
-							any: {
-								declarations: { any: { resolution: { unresolved: { any: { kind: { not: { equals: "absent" } } } } } } },
+					framework: {
+						css: {
+							templates: {
+								any: {
+									declarations: {
+										any: { resolution: { unresolved: { any: { kind: { not: { equals: "absent" } } } } } },
+									},
+								},
 							},
 						},
 					},

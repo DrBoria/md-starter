@@ -62,14 +62,14 @@ export const Plain = () => <div />;`);
 		const card = candidates.find((c) => c.name === "Card" && c.kind.own.is === "ArrowFunction");
 		const plain = candidates.find((c) => c.name === "Plain" && c.kind.own.is === "ArrowFunction");
 
-		expect(card.css.classes.map((c) => c.raw)).toEqual(["flex", "p-4"]);
-		expect(plain.css).toBeUndefined();
+		expect(card.framework.tailwind.classes.map((c) => c.raw)).toEqual(["flex", "p-4"]);
+		expect(plain.framework).toBeUndefined();
 	});
 
 	it("a computed class is not guessed at", () => {
 		const candidates = candidatesOf("export const Card = ({ on }) => <div className={on ? 'a' : 'b'} />;");
 
-		expect(candidates.find((c) => c.name === "Card" && c.kind.own.is === "ArrowFunction").css).toBeUndefined();
+		expect(candidates.find((c) => c.name === "Card" && c.kind.own.is === "ArrowFunction").framework).toBeUndefined();
 	});
 
 	it("a class list written once as a const string is read through its name", () => {
@@ -77,11 +77,11 @@ export const Plain = () => <div />;`);
 export const Card = () => <div className={ButtonTheme} />;`);
 
 		const card = candidates.find((c) => c.name === "Card" && c.kind.own.is === "ArrowFunction");
-		expect(card.css.classes.map((c) => c.raw)).toEqual(["text-[#fff]", "border", "p-2", "md:hover:p-4"]);
+		expect(card.framework.tailwind.classes.map((c) => c.raw)).toEqual(["text-[#fff]", "border", "p-2", "md:hover:p-4"]);
 		// The arbitrary value is still flagged — the reading is the same one.
-		expect(card.css.classes.find((c) => c.raw === "text-[#fff]").arbitrary).toBe(true);
+		expect(card.framework.tailwind.classes.find((c) => c.raw === "text-[#fff]").arbitrary).toBe(true);
 		// Every class carries the line of the ATTRIBUTE that uses it.
-		expect(card.css.classes.every((c) => c.line === 2)).toBe(true);
+		expect(card.framework.tailwind.classes.every((c) => c.line === 2)).toBe(true);
 	});
 
 	it("a reassigned binding is not a static class list", () => {
@@ -89,7 +89,7 @@ export const Card = () => <div className={ButtonTheme} />;`);
 cls = "p-4";
 export const Card = () => <div className={cls} />;`);
 
-		expect(candidates.find((c) => c.name === "Card" && c.kind.own.is === "ArrowFunction").css).toBeUndefined();
+		expect(candidates.find((c) => c.name === "Card" && c.kind.own.is === "ArrowFunction").framework).toBeUndefined();
 	});
 
 	it("a template with interpolation is not a static class list", () => {
@@ -97,6 +97,6 @@ export const Card = () => <div className={cls} />;`);
 const cls = \`flex \${size}\`;
 export const Card = () => <div className={cls} />;`);
 
-		expect(candidates.find((c) => c.name === "Card" && c.kind.own.is === "ArrowFunction").css).toBeUndefined();
+		expect(candidates.find((c) => c.name === "Card" && c.kind.own.is === "ArrowFunction").framework).toBeUndefined();
 	});
 });

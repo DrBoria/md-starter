@@ -12,7 +12,8 @@ import { checkFile } from "../../pipeline";
 // Base rules must fire on REAL component code — styled-components and React in the
 // same file — using the facts the facets attach and the filters the config already
 // has. Nothing here is a CSS-specific check: each rule is an `infer` over
-// `css.*` / `framework.*`, exactly like a rule over `kind`.
+// `framework.*` (a component reader, a style reader, a test reader), exactly like a
+// rule over `kind`.
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "fa-facets-"));
 
@@ -33,32 +34,35 @@ nodes:
 rules:
   - id: css-block-documented
     infer:
-      - css:
-          templates:
-            any:
-              comment: { isNull: true }
+      - framework:
+          css:
+            templates:
+              any:
+                comment: { isNull: true }
         report:
           code: add
           description: "no comment above the style block"
 
   - id: css-no-raw-values
     infer:
-      - css:
-          templates:
-            any:
-              literals:
-                any:
-                  kind: { equals: hash }
+      - framework:
+          css:
+            templates:
+              any:
+                literals:
+                  any:
+                    kind: { equals: hash }
         report:
           code: rewrite
           description: "raw colour"
 
   - id: tailwind-no-arbitrary
     infer:
-      - css:
-          classes:
-            any:
-              arbitrary: { equals: true }
+      - framework:
+          tailwind:
+            classes:
+              any:
+                arbitrary: { equals: true }
         report:
           code: rewrite
           description: "arbitrary tailwind value"

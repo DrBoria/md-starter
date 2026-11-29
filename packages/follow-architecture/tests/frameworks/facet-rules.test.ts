@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 const require = createRequire(import.meta.url);
 import { classifyEntities } from "../../code-entities/classify";
 
-// The point of the facets: a rule written against `framework.*` or `css.*` needs
+// The point of the facets: a rule written against `framework.*` needs
 // NO new machinery — the same `queries` / `location` / `kind` / `length` / `gt`
 // that already work on `kind` and `calls` work here, because the facets put their
 // readings into the candidate as plain facts.
@@ -56,20 +56,30 @@ describe("facets — rules read them like any other fact", () => {
 	it("a code entity can be defined on style literals and on the design-system variables", () => {
 		const entities = {
 			hardcodedStyle: {
-				infer: [{ css: { templates: { any: { declarations: { any: { literals: { length: { gt: 0 } } } } } } } }],
+				infer: [
+					{
+						framework: { css: { templates: { any: { declarations: { any: { literals: { length: { gt: 0 } } } } } } } },
+					},
+				],
 			},
 			themedStyle: {
-				infer: [{ css: { templates: { any: { declarations: { any: { vars: { length: { gt: 0 } } } } } } } }],
+				infer: [
+					{ framework: { css: { templates: { any: { declarations: { any: { vars: { length: { gt: 0 } } } } } } } } },
+				],
 			},
 		};
 
 		const literals = { kind: "number", raw: "4px" };
 		const candidates = [
 			fn("Box", {
-				css: { templates: [{ declarations: [{ prop: "padding", literals: [literals], vars: [], exprs: [] }] }] },
+				framework: {
+					css: { templates: [{ declarations: [{ prop: "padding", literals: [literals], vars: [], exprs: [] }] }] },
+				},
 			}),
 			fn("Panel", {
-				css: { templates: [{ declarations: [{ prop: "padding", literals: [], vars: ["--gap"], exprs: [] }] }] },
+				framework: {
+					css: { templates: [{ declarations: [{ prop: "padding", literals: [], vars: ["--gap"], exprs: [] }] }] },
+				},
 			}),
 		];
 

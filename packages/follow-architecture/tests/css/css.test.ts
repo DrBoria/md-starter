@@ -155,19 +155,19 @@ export const Words = prose\`
 
 	it("a CSS template is read whatever its tag is called", () => {
 		const [global, motion] = candidatesOf();
-		expect(global.css.templates).toHaveLength(1);
-		expect(global.css.templates[0].tag).toBe("createGlobalStyle");
-		expect(global.css.templates[0].declarations.map((decl) => decl.prop)).toEqual(["color"]);
-		expect(motion.css.templates).toHaveLength(1);
-		expect(motion.css.templates[0].tag).toBe("keyframes");
-		expect(motion.css.templates[0].declarations.map((decl) => decl.prop)).toEqual(["opacity", "opacity"]);
+		expect(global.framework.css.templates).toHaveLength(1);
+		expect(global.framework.css.templates[0].tag).toBe("createGlobalStyle");
+		expect(global.framework.css.templates[0].declarations.map((decl) => decl.prop)).toEqual(["color"]);
+		expect(motion.framework.css.templates).toHaveLength(1);
+		expect(motion.framework.css.templates[0].tag).toBe("keyframes");
+		expect(motion.framework.css.templates[0].declarations.map((decl) => decl.prop)).toEqual(["opacity", "opacity"]);
 	});
 
 	it("a template in another language is not CSS, whatever its tag is called", () => {
 		const [, , query, data, words] = candidatesOf();
-		expect(query.css).toBeUndefined();
-		expect(data.css).toBeUndefined();
-		expect(words.css).toBeUndefined();
+		expect(query.framework).toBeUndefined();
+		expect(data.framework).toBeUndefined();
+		expect(words.framework).toBeUndefined();
 	});
 });
 

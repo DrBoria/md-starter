@@ -14,6 +14,7 @@ import { SK } from "@md-code/follow-architecture/entities/ast/tree";
 import { literalTextOf } from "@md-code/follow-architecture/entities/ast/variables";
 import type { Candidate } from "@md-code/follow-architecture/entities/facts";
 import { classAttributes } from "@md-code/follow-architecture/frameworks/index";
+import { attach } from "@md-code/follow-architecture/frameworks/facet";
 import { resolveReference } from "@md-code/follow-architecture/utils/resolve";
 import { dispatchOn } from "@md-code/follow-architecture/utils/dispatch";
 import { hostOf } from "@md-code/follow-architecture/utils/host";
@@ -65,15 +66,19 @@ const classLiteralOf = (candidates: readonly Candidate[], attribute: JsxAttribut
 	);
 };
 
-// Attach one class list to the piece that declares it. The attribute's own line
-// travels with every class it carries: a report can point at the exact line the
-// class list is written on.
+// Attach one class list to the piece that declares it, as `framework.tailwind` —
+// a class list is a different reading from a template (utilities, not
+// declarations), so it has its own branch of the one namespace. The attribute's
+// own line travels with every class it carries: a report can point at the exact
+// line the class list is written on.
 const attachClassList = (candidates: readonly Candidate[], attribute: JsxAttribute, literal: string): void => {
 	const line = attribute.getStartLineNumber();
 	const host = hostOf(candidates, line);
 	if (!host) return;
-	host.css = host.css ?? {};
-	host.css.classes = [...(host.css.classes ?? []), ...classFacts(literal).map((fact) => ({ ...fact, line }))];
+	const tailwind = host.framework?.tailwind ?? {};
+	const classes = Array.isArray(tailwind.classes) ? tailwind.classes : [];
+	const added = classFacts(literal).map((fact) => ({ ...fact, line }));
+	attach(host, { tailwind: { ...tailwind, classes: [...classes, ...added] } });
 };
 
 // Every opening element, whichever spelling it uses. WHICH attribute holds the

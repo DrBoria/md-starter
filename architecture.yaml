@@ -1,7 +1,9 @@
 # md-starter — same shape as every architecture.yaml: facts come from the engine,
-# policy is written here. Components are described by the framework facet
-# (`framework.*`), styles by the css facet (`css.*`); no rule below knows a
-# framework or a stylesheet language by name.
+# policy is written here. Every non-TypeScript reader writes into ONE namespace,
+# `framework.*`: a component reader (`framework.id`, `framework.jsx`, …), the style
+# reader (`framework.css.*`, `framework.tailwind.*`), the test reader
+# (`framework.test.*`). No rule below knows a framework or a stylesheet language by
+# name.
 
 aliases:
   "@md/styles": packages/styles/index.ts
@@ -79,6 +81,13 @@ entities:
   # ── test code ───────────────────────────────────────────────────────────────
   # Asked early: whatever lives in a test file, a `tests/` folder or a fixture is
   # the test's own code — a fixture that imitates an atom is still a fixture.
+  #
+  # WHERE a file lives is one answer, WHAT it does is the other: a file that runs
+  # tests outside `tests/` is still test code. The `test` reader leaves
+  # `framework.test.*` on such a file — the runner it imports (`runner`) and what
+  # it declares (`cases`, `asserts`) — so the entity is recognisable by its own
+  # facts, not by its folder. A TYPE-ONLY import of a runner is not a reading of a
+  # test runner: a module that only borrows a test type is ordinary code.
   - slug: testCode
     name: test
     infer:
@@ -87,6 +96,9 @@ entities:
           - location: { path: { matches: "packages/*/tests/**" } }
           - location: { path: { matches: "**/fixtures/**" } }
           - location: { path: { matches: "@md/styles/TestingErrors/**" } }
+          - framework: { test: { runner: { isSet: true } } }
+          - framework: { test: { cases: { gt: 0 } } }
+          - framework: { test: { asserts: { gt: 0 } } }
     actions:
       # A form is not a boundary: any code may import, export, declare, call, mutate,
       # assign, read or type-import it. The boundaries are between KINDS — the UI
@@ -854,7 +866,7 @@ entities:
     name: style block
     infer:
       - kind: { own: { is: { equals: VariableDeclaration } } }
-      - css: { templates: { length: { gt: 0 } } }
+      - framework: { css: { templates: { length: { gt: 0 } } } }
     actions:
       import:
         where: [{ node: root }]
@@ -1612,7 +1624,12 @@ rules:
   - id: one-responsibility
     infer:
       - and:
-          - candidates: { any: { css: { templates: { length: { gt: 0 } } } } }
+          - candidates:
+              any:
+                framework:
+                  css:
+                    templates:
+                      length: { gt: 0 }
           - candidates: { any: { framework: { component: { equals: true } } } }
         report:
           code: split
@@ -1673,10 +1690,11 @@ rules:
   # published component without a JSDoc is a signature with no promise.
   - id: proper-documentation
     infer:
-      - css:
-          templates:
-            any:
-              comment: { isNull: true }
+      - framework:
+          css:
+            templates:
+              any:
+                comment: { isNull: true }
         report:
           code: add
           description: "`{what}` declares a style block with no comment above it: why these values, and why they are not theme values, is invisible."
@@ -1707,18 +1725,19 @@ rules:
   - id: proper-naming
     when: { entity: { theme: { length: { gt: 0 } } } }
     infer:
-      - css:
-          templates:
-            any:
-              declarations:
-                any:
-                  prop: { in: [color, fill, stroke] }
-                  rule: { not: { matches: "*:*" } }
-                  reads:
-                    any:
-                      text:
-                        contains: "theme.colors."
-                        not: { endsWith: "Content" }
+      - framework:
+          css:
+            templates:
+              any:
+                declarations:
+                  any:
+                    prop: { in: [color, fill, stroke] }
+                    rule: { not: { matches: "*:*" } }
+                    reads:
+                      any:
+                        text:
+                          contains: "theme.colors."
+                          not: { endsWith: "Content" }
         report:
           code: rewrite
           description: "`{what}` paints glyphs (`color`, `fill`, `stroke`) with a palette colour that is not a `…Content` token — the surface colour is on the text."
@@ -1728,18 +1747,19 @@ rules:
       # is the zone's outline, drawn in the zone's CONTENT colour so it is visible
       # on the surface (user decision: there is no separate "text colour", only
       # section/content; content in border is legal, README §4.1).
-      - css:
-          templates:
-            any:
-              declarations:
-                any:
-                  prop: { notIn: [color, fill, stroke, border, border-color, border-top, border-bottom, border-left, border-right, border-top-color, border-bottom-color, border-left-color, border-right-color, border-block, border-inline, border-block-color, border-inline-color, outline, outline-color] }
-                  rule: { not: { matches: "*:*" } }
-                  reads:
-                    any:
-                      text:
-                        contains: "theme.colors."
-                        endsWith: "Content"
+      - framework:
+          css:
+            templates:
+              any:
+                declarations:
+                  any:
+                    prop: { notIn: [color, fill, stroke, border, border-color, border-top, border-bottom, border-left, border-right, border-top-color, border-bottom-color, border-left-color, border-right-color, border-block, border-inline, border-block-color, border-inline-color, outline, outline-color] }
+                    rule: { not: { matches: "*:*" } }
+                    reads:
+                      any:
+                        text:
+                          contains: "theme.colors."
+                          endsWith: "Content"
         report:
           code: rewrite
           description: "`{what}` paints a surface (a background, a shadow) with a `…Content` token — the colour made to be READ is used as the thing to read on."
@@ -1763,15 +1783,16 @@ rules:
     infer:
       # a) a reading the grammar REJECTS (e.g. `blur(10px)` reaching
       #    `background-image`): the provider's value is wrong for the property.
-      - css:
-          templates:
-            any:
-              declarations:
-                any:
-                  resolution:
-                    resolvedValues:
-                      any:
-                        valid: { equals: false }
+      - framework:
+          css:
+            templates:
+              any:
+                declarations:
+                  any:
+                    resolution:
+                      resolvedValues:
+                        any:
+                          valid: { equals: false }
         report:
           code: rewrite
           description: "`{what}` resolves `{prop}` to `{value}` in provider `{provider}`, which the CSS grammar rejects: the theme value or the property is wrong (README §5.6)."
@@ -1779,15 +1800,16 @@ rules:
             message: "Fix the THEME value (a new theme/variable, README §7) or the property the component feeds it to — do not hardcode a value."
       # b) a FIXED path some provider does not carry: the provider is incomplete,
       #    not the component. Blame the provider and complete it to the contract.
-      - css:
-          templates:
-            any:
-              declarations:
-                any:
-                  resolution:
-                    unresolved:
-                      any:
-                        kind: { equals: absent }
+      - framework:
+          css:
+            templates:
+              any:
+                declarations:
+                  any:
+                    resolution:
+                      unresolved:
+                        any:
+                          kind: { equals: absent }
         report:
           code: rewrite
           description: "`{what}` reads `{prop}` from a path provider `{provider}` does not declare — that theme is incomplete: complete it to the contract (README §5.6)."
@@ -1795,15 +1817,16 @@ rules:
             message: "Declare the missing path in the provider's own literal. A status key belongs in that theme's `colors.status` map (README §3.4) — do not fall back to a palette token."
       # c) any other part that never reaches a concrete value: an undeclared
       #    variable, a broken `calc()`, an unreadable expression.
-      - css:
-          templates:
-            any:
-              declarations:
-                any:
-                  resolution:
-                    unresolved:
-                      any:
-                        kind: { not: { equals: absent } }
+      - framework:
+          css:
+            templates:
+              any:
+                declarations:
+                  any:
+                    resolution:
+                      unresolved:
+                        any:
+                          kind: { not: { equals: absent } }
         report:
           code: rewrite
           description: "`{what}` writes `{prop}` whose value never reaches a concrete reading (`{kind}`) — a part could not be resolved (README §5.6)."
@@ -1817,18 +1840,19 @@ rules:
       #    rhythm/gap/colour a theme owns (a full box, a viewport unit, a full
       #    turn). FLAG: this is the one place the config still names CSS values,
       #    because "is this number a theme value?" has no grammar-only answer.
-      - css:
-          templates:
-            any:
-              literals:
-                any:
-                  kind: { in: [dimension, hash, number, percentage] }
-                  text: { notIn: ["0", "1px", "100%", "50%", "100vh", "100vw", "1fr", "50vh", "50vw", "0deg", "360deg"] }
-                  # Motion values are theme-owned FRAGMENTS (README §4.3), not
-                  # typed singles. `flex-*`, `order` and grid placement are the
-                  # component's own STRUCTURE the README lets it decide (§4.4);
-                  # `z-index` is NOT here — a layer is `zIndex.*`, so it fires.
-                  prop: { notIn: [transition, transition-duration, transition-delay, transition-timing-function, animation, animation-duration, animation-delay, animation-timing-function, animation-iteration-count, flex, flex-grow, flex-shrink, flex-basis, order, grid-row, grid-row-start, grid-row-end, grid-column, grid-column-start, grid-column-end, grid-area, grid-template-columns, grid-template-rows] }
+      - framework:
+          css:
+            templates:
+              any:
+                literals:
+                  any:
+                    kind: { in: [dimension, hash, number, percentage] }
+                    text: { notIn: ["0", "1px", "100%", "50%", "100vh", "100vw", "1fr", "50vh", "50vw", "0deg", "360deg"] }
+                    # Motion values are theme-owned FRAGMENTS (README §4.3), not
+                    # typed singles. `flex-*`, `order` and grid placement are the
+                    # component's own STRUCTURE the README lets it decide (§4.4);
+                    # `z-index` is NOT here — a layer is `zIndex.*`, so it fires.
+                    prop: { notIn: [transition, transition-duration, transition-delay, transition-timing-function, animation, animation-duration, animation-delay, animation-timing-function, animation-iteration-count, flex, flex-grow, flex-shrink, flex-basis, order, grid-row, grid-row-start, grid-row-end, grid-column, grid-column-start, grid-column-end, grid-area, grid-template-columns, grid-template-rows] }
         report:
           code: rewrite
           description: "`{what}` types a raw value into its CSS (`{literals}`) — `packages/styles` owns every offset, colour and size."
@@ -1839,21 +1863,22 @@ rules:
       #    `theme.offsets.elementContent * 11` — is the theme's value changed
       #    outside the theme. The design system owns formulas: a value that is
       #    "the token, plus something" is a token the theme is missing.
-      - css:
-          templates:
-            any:
-              declarations:
-                any:
-                  pieces:
-                    where:
-                      filter: { kind: { equals: expr }, text: { matches: "*theme.*" } }
-                      by:
-                        any:
-                          or:
-                            - { text: { matches: "* + *" } }
-                            - { text: { matches: "* - *" } }
-                            - { text: { matches: "* * *" } }
-                            - { text: { matches: "*/ *" } }
+      - framework:
+          css:
+            templates:
+              any:
+                declarations:
+                  any:
+                    pieces:
+                      where:
+                        filter: { kind: { equals: expr }, text: { matches: "*theme.*" } }
+                        by:
+                          any:
+                            or:
+                              - { text: { matches: "* + *" } }
+                              - { text: { matches: "* - *" } }
+                              - { text: { matches: "* * *" } }
+                              - { text: { matches: "*/ *" } }
         report:
           code: rewrite
           description: "`{what}` computes a style value from a theme reading with arithmetic — the theme owns its values (README §3.1); a token that needs an offset is a token the theme is missing."
@@ -2050,10 +2075,11 @@ rules:
   - id: no-tailwind
     ignore: ["packages/**/tests/**"]
     infer:
-      - css:
-          classes:
-            any:
-              known: { equals: true }
+      - framework:
+          tailwind:
+            classes:
+              any:
+                known: { equals: true }
         report:
           code: rewrite
           description: "`{what}` uses a Tailwind utility (`{classes}`): Tailwind is not used anywhere in this repository — the design system is `packages/styles`."

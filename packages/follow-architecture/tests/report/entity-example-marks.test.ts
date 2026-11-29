@@ -22,18 +22,22 @@ const ARCH = {
 			name: "inverting style",
 			infer: [
 				{
-					css: {
-						templates: {
-							any: {
-								declarations: { any: { rule: { matches: "*:*" }, prop: { in: ["background", "background-color"] } } },
+					framework: {
+						css: {
+							templates: {
+								any: {
+									declarations: { any: { rule: { matches: "*:*" }, prop: { in: ["background", "background-color"] } } },
+								},
 							},
 						},
 					},
 				},
 				{
-					css: {
-						templates: {
-							any: { declarations: { any: { rule: { matches: "*:*" }, prop: { in: ["color", "fill", "stroke"] } } } },
+					framework: {
+						css: {
+							templates: {
+								any: { declarations: { any: { rule: { matches: "*:*" }, prop: { in: ["color", "fill", "stroke"] } } } },
+							},
 						},
 					},
 				},
@@ -42,9 +46,11 @@ const ARCH = {
 		{
 			slug: "cssVariable",
 			name: "css variable",
-			infer: [{ css: { templates: { any: { declarations: { any: { vars: { length: { gt: 0 } } } } } } } }],
+			infer: [
+				{ framework: { css: { templates: { any: { declarations: { any: { vars: { length: { gt: 0 } } } } } } } } },
+			],
 		},
-		{ slug: "styledBlock", name: "style block", infer: [{ css: { templates: { length: { gt: 0 } } } }] },
+		{ slug: "styledBlock", name: "style block", infer: [{ framework: { css: { templates: { length: { gt: 0 } } } } }] },
 	],
 	nodes: [{ slug: "root", name: ".", children: ["**"] }],
 };

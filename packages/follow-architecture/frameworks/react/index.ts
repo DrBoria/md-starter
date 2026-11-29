@@ -24,7 +24,7 @@ import type {
 	ParameterFact,
 	DescendantFact,
 } from "@md-code/follow-architecture/entities/facts";
-import type { FacetContext } from "@md-code/follow-architecture/frameworks/facet";
+import { attach, type FacetContext } from "@md-code/follow-architecture/frameworks/facet";
 
 const id = "react";
 
@@ -273,7 +273,7 @@ const enrich = (candidates: Candidate[], ctx: FacetContext): Candidate[] => {
 		const own = elements.filter((entry) => startLine !== null && entry.owner === startLine).map((entry) => entry.facts);
 		const received = receivedOf(candidate);
 
-		candidate.framework = {
+		attach(candidate, {
 			id,
 			component: own.length > 0,
 			jsx: own,
@@ -281,7 +281,7 @@ const enrich = (candidates: Candidate[], ctx: FacetContext): Candidate[] => {
 			forwarded: forwardedOf(own, received),
 			links: linksOf(own, ctx, names),
 			handler: candidate.name ? handlers.has(candidate.name) : false,
-		};
+		});
 	}
 
 	return candidates;

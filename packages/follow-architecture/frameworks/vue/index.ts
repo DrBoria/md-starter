@@ -10,13 +10,13 @@
 // against `framework.*` behave predictably until the markup reading lands.
 
 import type { Candidate } from "@md-code/follow-architecture/entities/facts";
-import type { FacetContext } from "@md-code/follow-architecture/frameworks/facet";
+import { attach, type FacetContext } from "@md-code/follow-architecture/frameworks/facet";
 
 const id = "vue";
 
 const enrich = (candidates: Candidate[]): Candidate[] => {
 	for (const candidate of candidates) {
-		candidate.framework = { id, component: false, props: [], forwarded: [] };
+		attach(candidate, { id, component: false, props: [], forwarded: [] });
 	}
 
 	return candidates;

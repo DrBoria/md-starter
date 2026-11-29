@@ -108,9 +108,9 @@ const branchOf = (sub: FieldValue): FieldValue => {
 
 // `{what}` for a piece with no name of its own: what it IS and where it starts,
 // so the sentence can still be followed to a line.
-const describePiece = (c: { lines?: number[]; css?: { templates?: { tag?: string }[] } }): string => {
+const describePiece = (c: { lines?: number[]; framework?: { css?: { templates?: { tag?: string }[] } } }): string => {
 	const line = c.lines?.[0] ?? 1;
-	const tag = c.css?.templates?.[0]?.tag ?? null;
+	const tag = c.framework?.css?.templates?.[0]?.tag ?? null;
 
 	return tag ? `the ${tag} block at line ${line}` : `the code at line ${line}`;
 };
