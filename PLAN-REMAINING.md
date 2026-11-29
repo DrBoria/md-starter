@@ -1,11 +1,11 @@
 # План: сначала архитектура (FA), потом всё остальное
 
-Статус на 2026-11-29 05:50. Активный этап — A (настройка FA). Этапы B и C — строго по порядку
+Статус на 2026-11-29 07:20. Этап A — настроен, ждёт приёмки владельца (A6). Этапы B и C — строго по порядку
 после A; внутри этапов порядок действий мой. Коммиты — после каждого сданного шага (закон 14).
 
 ## 0. Где мы сейчас
 
-- Ветка `refactor/design-system`, HEAD `52f12a7`; push не делался.
+- Ветка `refactor/design-system`, HEAD `b324640`; push не делался.
   - `2f4b037` feat(follow-architecture): блок FA — модель «сущность + дом», алиасы одной функцией,
     цепочка баррелей, закон «компонент не монтирует тему», область линта, README, тесты.
   - `139bd68` refactor(ts-modules): кодмод «импорты без `.js`» (416 файлов).
@@ -14,12 +14,15 @@
   - `40bce81` FA-CONFIG-1: законы 11–13 в yaml/движке (`no-hidden-store`, формы, kinds-only узлы, фасады).
   - `cbc5765` FA-CONFIG-2: сущности `class`/`entry point`, barrel с default, долг линта движка.
   - `d5aef86` docs(plan); `52f12a7` fix(lint): products-конфиг = один список игнора, `lint` ждёт сборки fa.
+  - `46c7e2f` FA-FRAMEWORK (`framework.css/tailwind/test.*`, `piece-forms.ts`).
+  - `3b43bc1` FA-DOC: README FA по коду (1429 строк, `tests/readme.test.ts` 43/43).
+  - `b324640` FA-SPEED: products-фаза 5:09, линт 5:32 / 1,55 ГБ; CLI 2:09 / 1,9 ГБ.
 - Рабочее дерево: только `M PUBLISHING.md` (файл владельца — не трогать).
 - B0 — ЗЕЛЁНЫЙ: `pnpm typecheck` 19/21 (только `@md/native` TS5101 — предсуществующее),
   `turbo run test --filter './packages/*' --concurrency=1` 20/20 (utils 224, sections 344, uu 364,
   cu 194, eu 406, fa 716).
-- Активный агент: FA-FRAMEWORK (A2, бриф `.artifacts/briefs/fa-framework.md`). Следом: A3 DOC, A5 FA-SPEED
-  (бриф готов), контрольный замер линта → новый стандарт → A6 приёмка.
+- Активных агентов нет. A6: отчёт владельцу (HTML `reports/architecture/overview.html` от 07:12: 1070 находок,
+  1604 файлов) → «ок» → этап B.
 - Пути: все записи — `/home/legion/Documents/fun/md-starter/...`; cwd агентов — тот же. Никаких
   файлов вне `md-starter` (иначе владелец получает approve на каждую запись).
 
@@ -41,9 +44,12 @@
 8. Линт анализирует ТОЛЬКО: cu, eu, fa, uu, utils, tsconfig, lint (`packages/eslint`), sections, components,
    styles. Всё остальное — в игнор одним списком (`ignore.ts` `IGNORE_PATHS`; его читают CLI, ESLint-правило и
    products-конфиг): `apps/**`, `packages/{api,native,cli,infrastructure,stylelint}/**`, `scripts/**`, `**/*.js`,
-   `**/*.cjs`, `**/*.mjs`. Тесты — в области. Стандарт владельца: **6:04, пик 4,53 ГБ, products 1577** (l1-after).
-   Замер c3 (после FA-THEME-2/CONFIG, `52f12a7`): 7:18 / 2,55 ГБ / products 1809 — products-фаза 6:29 против
-   5:28 → замедление = баг → A5 FA-SPEED (бриф `.artifacts/briefs/fa-speed.md`), паритет находок обязателен.
+   `**/*.cjs`, `**/*.mjs`. Тесты — в области. Стандарт владельца: 6:04 / 4,53 ГБ (l1-after) — ПЕРЕВЫПОЛНЕН после
+   A5: **`pnpm lint` (тёплый индекс, HEAD `b324640`): 5:32,62, пик 1 649 684 КБ (1,55 ГиБ), 2617 problems
+   (turbo-фаза: utils 55, styles 4, components 59, sections 11, cu 227, uu 211, eu 212, fa 26; products-фаза
+   5:09 / 1812)** — замер c4 (`.artifacts/lint/c4-lint.log`). Это новый стандарт: медленнее — баг.
+   Корень старых 4,53 ГБ: `LINT_OVERVIEW=0` — непустая строка → правило перестраивало overview HTML на каждом
+   debounce (исправлено в FA-SPEED).
 9. `framework.*` — пространство фактов, читаемое тем же движком запросов: react, vue (angular не расширяем),
    `framework.css.*` (css/scss/styled), `framework.tailwind.*`, `framework.test.*` (jest/vitest).
 10. Тесты — vitest; тесты не тестируют ThemeProvider, если это тесты секции. `require` в тестах —
@@ -100,12 +106,25 @@ structure 13 → 7: 4 молекулы в `atoms/*` (истинные → B1), 3
 Хвост: `apps/_template-keystone` `ci:check:code` вызывает `pnpm lint` (apps вне области — вопрос владельцу);
 корневой `node_modules/.bin/eslint` — битый симлинк (`pnpm install`).
 
-### A5. FA-SPEED — авто после A3 (бриф `.artifacts/briefs/fa-speed.md`)
-Профиль (`--cpu-prof`) products-фазы и CLI, топ-3 хотспота, паритет находок по ключу file+ruleId+line+message;
-цель: products ≤ 5:28, CLI не медленнее 2:43. После: контрольный замер → стандарт в законе 8 → коммит.
+### A2. FA-FRAMEWORK — СДАН (в `46c7e2f`)
+`framework.css.*` (переезд из `css.*`; css-шаблоны только из интерполяций — `styles/helpers/*` — читаются),
+`framework.tailwind.*`, `framework.test.*` (ридер `frameworks/test/index.ts`, `attach()` в `frameworks/facet.ts`);
+1070 → 1073 (+6 истинных `proper-documentation` на невидимых раньше style-блоках), пик 2,18 ГБ (−14 %);
+`pipeline-unclassified.kinds.ts` → `piece-forms.ts`. vitest 83/736.
 
-### A6. Приёмка — владелец
-Свежий HTML (только разрешённые области) + таблицы «что ловится / что шум / что уходит в B» → «ок» → этап B.
+### A3. DOC — СДАН (в `3b43bc1`)
+README FA переписан по коду: порядок разделов, без повторов (`css.*`, `procedure`, `themeMount` убраны),
+31 таблица, 22 примера; `tests/readme.test.ts` 43/43.
+
+### A5. FA-SPEED — СДАН (в `b324640`)
+Профиль: 13,5 % CPU products-фазы уходило на перестройку overview HTML (`LINT_OVERVIEW=0` — непустая строка);
+кэш архитектуры (`config-state.ts` `cachedArch`) и хеша конфига (`fa-open.ts` `configHashOf`) на прогон.
+Products 5:44 → 5:09, CLI 2:43 → 2:09 (1,99 ГБ), паритет находок (1070 + 1 необъяснённый `no-large-folders`
+на `uu/tests` 40 файлов — проверить в B4). Замер c4 — стандарт в законе 8.
+
+### A6. Приёмка — владелец (ЖДЁМ)
+Свежий HTML `reports/architecture/overview.html` (1070: rule 1032 / entity 34 / structure 4), таблицы в отчёте.
+После «ок»: этап B.
 
 ## 3. Этап B — правки по списку FA (порциями, каждая — коммит)
 0. B0 — СДЕЛАНО (зелёное, см. §0). Урок: тесты пакетов — `turbo run test … --concurrency=1`, один корневой
