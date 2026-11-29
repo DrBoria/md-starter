@@ -239,3 +239,57 @@ describe("classifyEntities — an entity may be recognised by what the FILE depe
 		expect(candidates[0].entity).toBe("inHostDir");
 	});
 });
+
+describe("classifyEntities — the FILE is a subject of its own, a piece is asked about itself", () => {
+	// A mount is a property of the file: the `const`s beside the render, the
+	// comments, the callbacks are not the mount, and a comment inside a barrel is
+	// not the barrel. `imports`/`exports` therefore answer for the MODULE, one entry
+	// per entity, and never for a declaration that happens to live in the same file.
+	const entities = {
+		providerMount: { infer: [{ imports: { any: { source: { equals: "styled-components" } } } }] },
+		barrel: { infer: [{ exports: { length: { gt: 0 } } }] },
+		plainConst: { infer: [{ kind: { own: { is: { equals: "VariableDeclaration" } } } }] },
+	};
+	const mountFile = {
+		kind: { own: { is: "SourceFile" }, descendants: [] },
+		imports: [{ source: "styled-components", named: [], imported: [], line: 1 }],
+		exports: [],
+		path: { dir: "src", name: "main" },
+	};
+
+	it("adds the module's entity beside the pieces, which keep their own", () => {
+		const constDecl = { kind: { own: { is: "VariableDeclaration" } }, name: "node", line: 8 };
+		const { present, candidates } = classifyEntities([constDecl], entities, undefined, mountFile);
+
+		expect(candidates[0].entity).toBe("plainConst");
+		expect(present).toContain("providerMount");
+	});
+
+	it("never lets a piece answer with the file's imports", () => {
+		const { candidates } = classifyEntities([fn("mount"), fn("other")], entities, undefined, mountFile);
+
+		expect(candidates.map((c) => c.entity)).not.toContain("providerMount");
+	});
+
+	it("names the module's entity once, however many pieces the file holds", () => {
+		const pieces = [fn("a"), fn("b"), fn("c")];
+		const { present } = classifyEntities(pieces, entities, undefined, mountFile);
+
+		expect(present.filter((e) => e === "providerMount")).toEqual(["providerMount"]);
+	});
+
+	it("does not turn a comment into the entity its file is", () => {
+		const barrelFile = { ...mountFile, imports: [], exports: [{ form: "equals", line: 1 }] };
+		const comment = { kind: { own: { is: "SingleLineCommentTrivia" } }, name: null, line: 3 };
+		const { present, candidates } = classifyEntities([comment], entities, undefined, barrelFile);
+
+		expect(candidates[0].entity).toBeNull();
+		expect(present).toEqual(["barrel"]);
+	});
+
+	it("asks no file question when the engine hands it no file facts", () => {
+		const { present } = classifyEntities([fn("a")], entities, undefined, null);
+
+		expect(present).toEqual([]);
+	});
+});

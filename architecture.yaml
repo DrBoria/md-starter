@@ -125,6 +125,19 @@ entities:
     name: theme provider
     infer:
       - or:
+          # A COMPONENT that RENDERS the provider is the mount. Which module the
+          # element came from decides nothing: `styled-components`, its native
+          # entry and the theme package's wrapper are one element. A component
+          # that only imports the name (to hand it on, or a file that happens to
+          # hold the import) renders nothing and stays what it is.
+          - framework:
+              component: { equals: true }
+              jsx: { any: { tag: { in: [ThemeProvider, ThemeProviderWrapper] } } }
+          # …or the MODULE that mounts it: an entry file renders the provider at
+          # its top level (`createRoot(node).render(<ThemeProvider …>)`). A file's
+          # `imports` are the MODULE's facts — the `const`s beside the render keep
+          # their own form (a `constant`, a `data`) and are not the mount.
+          #
           # The library itself — the web package and its native entry. The name is
           # matched AS WRITTEN: `import { ThemeProvider as TP }` mounts the same
           # provider, so the alias renames the binding, never the symbol.

@@ -75,11 +75,22 @@ const byName = (candidates: readonly Candidate[]): Map<string, Candidate> => {
 	return map;
 };
 
+// What the caller adds to the match scope: `pieceOnly` turns the file-fact
+// fallback (`imports`/`exports`) off, so a PIECE is asked about itself only.
+// Classification sets it — an entity names a piece or the module, and the
+// module's imports are not the piece's (see `code-entities/classify`).
+type ScopeExtra = { pieceOnly?: boolean };
+
 // One classification pass: every candidate gets the first entity whose infer
 // matches (YAML order wins). Reports whether any entity moved.
-const assignEntities = (candidates: Candidate[], entities: Entities, arch?: Arch | null): boolean => {
+const assignEntities = (
+	candidates: Candidate[],
+	entities: Entities,
+	arch?: Arch | null,
+	extra?: ScopeExtra,
+): boolean => {
 	const defs = definitionsOf(entities);
-	const scope = arch ? { arch } : undefined;
+	const scope = arch || extra ? { ...(arch ? { arch } : {}), ...(extra ?? {}) } : undefined;
 	let changed = false;
 	for (const c of candidates) {
 		const entity = firstMatch(c, defs, scope ?? c);
@@ -97,13 +108,14 @@ const resolvePass = (
 	entities: Entities,
 	names: ReadonlyMap<string, Candidate>,
 	arch?: Arch | null,
+	extra?: ScopeExtra,
 ): boolean => {
 	for (const c of candidates) {
 		if (!Array.isArray(c.calls)) continue;
 		for (const call of c.calls) call.targetEntity = entityOfTarget(call, names, arch);
 	}
 
-	return assignEntities(candidates, entities, arch);
+	return assignEntities(candidates, entities, arch, extra);
 };
 
 // Classify each candidate's entity (first matching entity in YAML order wins)
@@ -115,6 +127,9 @@ const resolvePass = (
 // the same entry interface as `location.allowedFrom`) can resolve node
 // declarations.
 //
+// `extra` (optional) is written into the same scope — `{ pieceOnly: true }`
+// asks each candidate about ITSELF and never about the file it lives in.
+//
 // Entity assignment and call-target resolution feed each other: an entity may be
 // inferred from the entities of the callees (`calls.some.targetEntity`), while a
 // callee's entity is what `targetEntity` resolves to. The passes repeat until
@@ -125,16 +140,17 @@ const enrichWithEntities = (
 	candidates: Candidate[],
 	entities: Entities | null | undefined,
 	arch?: Arch | null,
+	extra?: ScopeExtra,
 ): Candidate[] => {
 	if (!Object.keys(entities ?? {}).length) return candidates;
 	const defs = entities ?? {};
 	const names = byName(candidates);
 
-	assignEntities(candidates, defs, arch);
+	assignEntities(candidates, defs, arch, extra);
 	for (const c of candidates) {
 		c.parentEntity = c.location?.piece ? (names.get(c.location.piece)?.entity ?? null) : null;
 	}
-	untilStable(() => resolvePass(candidates, defs, names, arch), 4);
+	untilStable(() => resolvePass(candidates, defs, names, arch, extra), 4);
 
 	return candidates;
 };

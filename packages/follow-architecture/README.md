@@ -549,6 +549,41 @@ refused, and the finding says so by naming that piece. A piece that reaches
 nothing is not asked — silence there is the absence of a question, not
 permission.
 
+#### …and `imports`/`exports` belong to the FILE: the module is a subject too
+
+The `imports` and `exports` of a file describe the MODULE — the file as a whole —
+and never a declaration inside it. A `const` that happens to live beside
+`createRoot(node).render(<ThemeProvider …>)` is a `constant`, not the mount; a
+comment inside a barrel is a comment, not a barrel. Classification therefore asks
+two questions, in this order:
+
+1. every candidate is asked about ITSELF (`pieceOnly`): its `kind`, `name`,
+   `calls`, `lines`, `location` — never its file's `imports` or `exports`;
+2. the FILE is asked about itself: the same `infer` list, first match wins, run
+   over the file's facts (`kind.own.is === "SourceFile"`, `location`,
+   `imports`/`exports`). The match is the module's entity and joins the file's
+   `present` once, beside whatever the pieces got.
+
+So an `imports` filter in `infer` describes the MODULE. A repo that wants a PIECE
+judged by what its file brings in says so explicitly —
+`{ file: { imports: { any: { source: { equals: "vscode" } } } } }` — which reads the
+candidate's own `file` fact and is how "host adapter, not a helper" is written. The
+implicit key is the module's; the explicit `file.<key>` is the opt-in.
+
+A module entity is not a piece: it has no `name` and no `lines`, and no finding
+ever names it. It speaks for what no declaration owns — an `export * from`, an
+entry's `createRoot(…)` — and that is the rule every relation already followed at
+module scope: `sourceEntitiesOf` lets such a relation stand when ANY entity present
+in the file allows it.
+
+Two consequences worth knowing. `barrel` is a property of a FILE (`index.*` that
+only re-exports), so it is present exactly once per barrel — and a comment can
+never match it, because comments are candidates but have no facts of a barrel.
+`themeProvider` is then the module that brings the provider in AND the component
+that RENDERS it (`<ThemeProvider>`, `<ThemeProviderWrapper>`, whatever specifier it
+came from), while the `node`/`data` constants of the same entry file keep their
+own form.
+
 ### `where` — one mechanism, used everywhere
 
 A node is STRUCTURE only: paths, allowed children, `closed`, and which entity its
@@ -685,9 +720,22 @@ Most architecture laws are not rules. They are answers to two questions the tree
             - { scope: function, type: styled-components.DefaultTheme }   # ({ theme }) => theme.colors.x
             - { scope: function, entity: [atom, molecule, organism], segments: [useTheme] }  # useTheme().colors.x
     - slug: themeProvider                 # the one place a theme is imported and passed in
-      # the mount is taken from the library itself or through the theme package's
-      # barrel — and judged where the NAME is declared (`declaring:`)
-      infer: [{ imports: { any: { source: { in: [styled-components, styled-components/native] }, imported: { any: { equals: ThemeProvider } } } } }]
+      # the mount is a COMPONENT that renders the provider — the import-source
+      # specifier decides nothing — or the MODULE that imports it (a file's
+      # `imports` are the module's facts); judged where the NAME is declared
+      # (`declaring:`), so the theme package's barrel is the same import
+      infer:
+        - or:
+            - framework:                 # the COMPONENT that RENDERS it
+                component: { equals: true }
+                jsx: { any: { tag: { in: [ThemeProvider, ThemeProviderWrapper] } } }
+            - imports:                   # …or the MODULE that imports it
+                any:
+                  source: { in: [styled-components, styled-components/native] }
+                  imported: { any: { equals: ThemeProvider } }
+        # …plus the two branches of this repository: `declaring: { equals:
+        # packages/styles/ThemeProviderWrapper.tsx }`, and `framework.links` for
+        # the wrapper rendered under another name.
     # …a token table (colors, zIndexes) is a theme's private table: imported by
     # `theme` alone, reached by everything else as `theme.colors.x`.
   ```
@@ -805,7 +853,7 @@ Every facet is the same descriptor — `{ is, name, line }` plus what that node 
 
 Plus, for a declaration: `exported` (is it written with `export`), `mutable` (may the binding be reassigned — `let`/`var`), `extends`, `implements`, `members`, `constructorParams` for classes, `references` / `implementations` (the checker's answer, not the tree's), and `file` (the facts of the file it lives in).
 
-**A piece has no `imports` or `exports` of its own — and asking for them answers with its file's.** Those two facts belong to the file, and a law about what a piece BRINGS IN ("a component mounts no theme") or sends out is a law about the file it lives in, so `entities/queries.ts` falls back to `item.file` for them: `{ imports: { any: { source: { equals: "styled-components" } } } }` written on a candidate reads the candidate's file. The same fallback answers the PLACE question: a candidate is judged at its file's `location`, never as a place of its own. Everything else (`kind`, `name`, `calls`, …) stays the piece's. `file.<key>` is the explicit spelling of the same read (`{ file: { imports: … } }`) — "this function depends on the IDE API, so it is a host adapter, not a helper" — and is the only form that survives a candidate the engine hands no file facts.
+**`imports` and `exports` are the FILE's — a piece never answers with them.** Those two facts belong to the file as a whole, so an `imports` filter describes the MODULE: `{ imports: { any: { source: { equals: "styled-components" } } } }` in an entity's `infer` says "the file that brings the provider in", and classification asks it of the file, never of the `const` beside the render (`code-entities/classify.ts`). A candidate still carries its file as `file`, so a PIECE can be judged by what its file brings in — explicitly: `{ file: { imports: { any: { source: { equals: "vscode" } } } } }` is "this function depends on the IDE API, so it is a host adapter, not a helper". That spelling reads the candidate's own `file` fact directly and is the only form a piece answers with. Everything else (`kind`, `name`, `calls`, …) is the piece's own either way. The PLACE question is the same for both subjects: a candidate is judged at its file's `location`.
 
 **A name is judged where it is DECLARED, not at the module that passes it on.** `import { codeEditor } from "@md/styles"` names `packages/styles/index.ts`, but the file that declares `codeEditor` is `packages/styles/themes/editor.ts` — and that is the file a relation is about. So every import and re-export fact carries the answer:
 

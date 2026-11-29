@@ -305,9 +305,12 @@ const matchList = (list: readonly FieldValue[], op: string, expected: FieldValue
 const FILE_KEYS = new Set(["imports", "exports"]);
 // …unless the asker says it is asking about the PIECE and nothing else
 // (`pieceOnly`): a rule check must not turn a file-wide law into one finding per
-// declaration the file contains, and the file's own answer was already asked
-// first. Entity classification does not set it — an entity IS recognised by what
-// its file brings in.
+// declaration the file contains, and entity classification asks every piece about
+// itself — the `const` beside a mount is not the mount, a comment inside a barrel
+// is not the barrel. The MODULE is a subject of its own (`classify.ts` asks the
+// file's facts), and there `imports`/`exports` are its own. The explicit
+// `{ file: { imports: … } }` spelling reads `item.file` directly and therefore still
+// answers for a piece — the opt-in, never the default.
 const fileFactOf = (item: FieldValue, key: string, scope: QueryScope): FieldValue => {
 	if (!FILE_KEYS.has(key) || !isObj(item)) return undefined;
 	if (isObj(scope) && scope.pieceOnly === true) return undefined;

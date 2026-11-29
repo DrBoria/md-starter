@@ -47,6 +47,7 @@ const analysis = (rel: string) => {
 
 	return {
 		present: classified.present,
+		pieces: classified.candidates,
 		facts: fileFacts,
 		imports: EDGE_FACTS.import(facts),
 		typeImports: EDGE_FACTS.typeImport(facts),
@@ -78,14 +79,36 @@ describe("a named import through the real barrels", () => {
 	});
 
 	// The mount imports the theme and the chain must reach it — that is what
-	// `theme.import` judges. The file is allowed to hold it only once the mount is
-	// recognised as `themeProvider` (Part 2); until then the edge is all this test
-	// can honestly pin.
+	// `theme.import` judges. The file is allowed to hold it because the file itself
+	// is the mount (`themeProvider`), not because some piece of it is one.
 	it("reaches the file declaring `reportTheme` from a page's mount", () => {
 		const file = analysis("packages/utils-uniqueness/report/user-report/src/main.tsx");
 		const edge = file.imports.find((e) => e.what.includes("`reportTheme`"));
 
 		expect(edge?.path).toBe("packages/styles/themes/zones/report.ts");
+		expect(file.present).toContain("themeProvider");
+	});
+
+	it("reads every mounting entry as the mount — and only the entry as the mount", () => {
+		for (const rel of [
+			"packages/follow-architecture/report/user-report/src/main.tsx",
+			"packages/utils-uniqueness/report/user-report/src/main.tsx",
+			"packages/entities-uniqueness/report/user-report/src/main.tsx",
+			"packages/component-uniqueness/report/user-report/src/main.tsx",
+		]) {
+			const file = analysis(rel);
+
+			expect(file.present).toContain("themeProvider");
+			// The `node`/`data`/`root` constants and the render callback are not the mount.
+			expect(file.pieces.filter((p) => p.entity === "themeProvider")).toEqual([]);
+		}
+	});
+
+	it("finds exactly one barrel in a barrel that also holds comments", () => {
+		const file = analysis("packages/styles/index.ts");
+
+		expect(file.present).toEqual(["barrel"]);
+		expect(file.pieces.filter((p) => p.entity === "barrel")).toEqual([]);
 	});
 
 	it("does not drag Button's `Loader` anywhere it may not be", () => {
