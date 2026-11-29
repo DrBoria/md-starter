@@ -1,11 +1,11 @@
 # План: сначала архитектура (FA), потом всё остальное
 
-Статус на 2026-11-29 05:20. Активный этап — A (настройка FA). Этапы B и C — строго по порядку
+Статус на 2026-11-29 05:50. Активный этап — A (настройка FA). Этапы B и C — строго по порядку
 после A; внутри этапов порядок действий мой. Коммиты — после каждого сданного шага (закон 14).
 
 ## 0. Где мы сейчас
 
-- Ветка `refactor/design-system`, HEAD `cbc5765`; push не делался.
+- Ветка `refactor/design-system`, HEAD `52f12a7`; push не делался.
   - `2f4b037` feat(follow-architecture): блок FA — модель «сущность + дом», алиасы одной функцией,
     цепочка баррелей, закон «компонент не монтирует тему», область линта, README, тесты.
   - `139bd68` refactor(ts-modules): кодмод «импорты без `.js`» (416 файлов).
@@ -13,12 +13,13 @@
   - `fd05e4c` chore: registry `emit-types.mjs`.
   - `40bce81` FA-CONFIG-1: законы 11–13 в yaml/движке (`no-hidden-store`, формы, kinds-only узлы, фасады).
   - `cbc5765` FA-CONFIG-2: сущности `class`/`entry point`, barrel с default, долг линта движка.
+  - `d5aef86` docs(plan); `52f12a7` fix(lint): products-конфиг = один список игнора, `lint` ждёт сборки fa.
 - Рабочее дерево: только `M PUBLISHING.md` (файл владельца — не трогать).
 - B0 — ЗЕЛЁНЫЙ: `pnpm typecheck` 19/21 (только `@md/native` TS5101 — предсуществующее),
   `turbo run test --filter './packages/*' --concurrency=1` 20/20 (utils 224, sections 344, uu 364,
   cu 194, eu 406, fa 716).
-- Активных агентов нет. Следом: контрольный замер линта (запущен 05:17, `.artifacts/lint/c1*.log`),
-  затем A2 FA-FRAMEWORK (бриф `.artifacts/briefs/fa-framework.md`).
+- Активный агент: FA-FRAMEWORK (A2, бриф `.artifacts/briefs/fa-framework.md`). Следом: A3 DOC, A5 FA-SPEED
+  (бриф готов), контрольный замер линта → новый стандарт → A6 приёмка.
 - Пути: все записи — `/home/legion/Documents/fun/md-starter/...`; cwd агентов — тот же. Никаких
   файлов вне `md-starter` (иначе владелец получает approve на каждую запись).
 
@@ -38,10 +39,11 @@
 6. Aliases — одна функция для четырёх мест (резолвер, nodes, `where`/`ignore` правил, фильтры сущностей).
 7. Настройки инструмента — НЕ в `architecture.yaml`: ESLint-опции правила (`config-options.ts`) и CLI-флаги.
 8. Линт анализирует ТОЛЬКО: cu, eu, fa, uu, utils, tsconfig, lint (`packages/eslint`), sections, components,
-   styles. Всё остальное — в игнор одним списком (`ignore.ts` `IGNORE_PATHS`; его читают CLI и ESLint):
-   `apps/**`, `packages/{api,native,cli,infrastructure,stylelint}/**`, `scripts/**`, `**/*.js`, `**/*.cjs`,
-   `**/*.mjs`. **Стандарт скорости `pnpm lint` (тёплый индекс): 6:04, пик 4,53 ГБ** (до игнора — 6:13,
-   4,58 ГБ; turbo-фаза 35 с, products-фаза 5:28, 1577 problems). Медленнее — баг, быстрее — молодец.
+   styles. Всё остальное — в игнор одним списком (`ignore.ts` `IGNORE_PATHS`; его читают CLI, ESLint-правило и
+   products-конфиг): `apps/**`, `packages/{api,native,cli,infrastructure,stylelint}/**`, `scripts/**`, `**/*.js`,
+   `**/*.cjs`, `**/*.mjs`. Тесты — в области. Стандарт владельца: **6:04, пик 4,53 ГБ, products 1577** (l1-after).
+   Замер c3 (после FA-THEME-2/CONFIG, `52f12a7`): 7:18 / 2,55 ГБ / products 1809 — products-фаза 6:29 против
+   5:28 → замедление = баг → A5 FA-SPEED (бриф `.artifacts/briefs/fa-speed.md`), паритет находок обязателен.
 9. `framework.*` — пространство фактов, читаемое тем же движком запросов: react, vue (angular не расширяем),
    `framework.css.*` (css/scss/styled), `framework.tailwind.*`, `framework.test.*` (jest/vitest).
 10. Тесты — vitest; тесты не тестируют ThemeProvider, если это тесты секции. `require` в тестах —
@@ -90,11 +92,17 @@ structure 13 → 7: 4 молекулы в `atoms/*` (истинные → B1), 3
 баррели/`declaring`, одна функция обхода, опции правила/CLI, закрытые списки узлов, формы функций,
 `no-hidden-store`, область линта → коммит.
 
-### A4. Игнор + замер линта — СДЕЛАНО (в `2f4b037`; стандарт в законе 8)
-Контрольный замер после A1c/A1d запущен 05:17 (`pnpm index:warm` → `/usr/bin/time -v pnpm lint`,
-`.artifacts/lint/c1.log`): ожидание 6:04 / 4,53 ГБ (движок и yaml изменились).
+### A4. Игнор + замер линта — СДЕЛАНО (`2f4b037`, `52f12a7`; числа в законе 8)
+Замеры: c1 (`40bce81`/`cbc5765`) — регрессия: `lint:products` передавал `apps` → ESLint «all files ignored» →
+35 с, rc 2; c2 — `apps` убран: 4:18 / 2,45 ГБ / 977 (но `**/tests/**` был исключён FA-CONFIG-1 и 4 пакета
+падали из-за гонки `dist/ignore.js`); c3 — тесты возвращены, гонка устранена (`turbo.json` `lint.dependsOn`
+`@md-code/follow-architecture#build`): 7:18 / 2,55 ГБ / 1809. Остаток: products-фаза медленнее стандарта → A5.
 Хвост: `apps/_template-keystone` `ci:check:code` вызывает `pnpm lint` (apps вне области — вопрос владельцу);
 корневой `node_modules/.bin/eslint` — битый симлинк (`pnpm install`).
+
+### A5. FA-SPEED — авто после A3 (бриф `.artifacts/briefs/fa-speed.md`)
+Профиль (`--cpu-prof`) products-фазы и CLI, топ-3 хотспота, паритет находок по ключу file+ruleId+line+message;
+цель: products ≤ 5:28, CLI не медленнее 2:43. После: контрольный замер → стандарт в законе 8 → коммит.
 
 ### A6. Приёмка — владелец
 Свежий HTML (только разрешённые области) + таблицы «что ловится / что шум / что уходит в B» → «ок» → этап B.
