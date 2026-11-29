@@ -1,11 +1,11 @@
 # План: сначала архитектура (FA), потом всё остальное
 
-Статус на 2026-11-29 07:20. Этап A — настроен, ждёт приёмки владельца (A6). Этапы B и C — строго по порядку
+Статус на 2026-11-29 13:35. Этап A — настроен, ждёт приёмки владельца (A6). Этапы B и C — строго по порядку
 после A; внутри этапов порядок действий мой. Коммиты — после каждого сданного шага (закон 14).
 
 ## 0. Где мы сейчас
 
-- Ветка `refactor/design-system`, HEAD `b324640`; push не делался.
+- Ветка `refactor/design-system`, HEAD `cd48509`; push не делался.
   - `2f4b037` feat(follow-architecture): блок FA — модель «сущность + дом», алиасы одной функцией,
     цепочка баррелей, закон «компонент не монтирует тему», область линта, README, тесты.
   - `139bd68` refactor(ts-modules): кодмод «импорты без `.js`» (416 файлов).
@@ -17,12 +17,15 @@
   - `46c7e2f` FA-FRAMEWORK (`framework.css/tailwind/test.*`, `piece-forms.ts`).
   - `3b43bc1` FA-DOC: README FA по коду (1429 строк, `tests/readme.test.ts` 43/43).
   - `b324640` FA-SPEED: products-фаза 5:09, линт 5:32 / 1,55 ГБ; CLI 2:09 / 1,9 ГБ.
+  - `68c63af` docs(plan): A2/A3/A5 сданы, A6 ждём.
+  - `cd48509` FA-GRAPH: граф сущностей рисует наблюдаемые связи; читаемая раскладка (A7).
 - Рабочее дерево: только `M PUBLISHING.md` (файл владельца — не трогать).
 - B0 — ЗЕЛЁНЫЙ: `pnpm typecheck` 19/21 (только `@md/native` TS5101 — предсуществующее),
-  `turbo run test --filter './packages/*' --concurrency=1` 20/20 (utils 224, sections 344, uu 364,
-  cu 194, eu 406, fa 716).
-- Активных агентов нет. A6: отчёт владельцу (HTML `reports/architecture/overview.html` от 07:12: 1070 находок,
-  1604 файлов) → «ок» → этап B.
+  `turbo run test --filter './packages/*' --concurrency=1` 20/20 (utils 224, sections 344 → 359, uu 364,
+  cu 194, eu 406, fa 716 → 755).
+- Активных агентов нет. A6: отчёт владельцу (HTML `reports/architecture/overview.html` от 13:14: 1070 находок,
+  1610 файлов; живой мост `http://127.0.0.1:4317/` — `.artifacts/orch/fa/browser/server.mjs`, команды `cmd.mjs`)
+  → «ок» → этап B.
 - Пути: все записи — `/home/legion/Documents/fun/md-starter/...`; cwd агентов — тот же. Никаких
   файлов вне `md-starter` (иначе владелец получает approve на каждую запись).
 
@@ -88,16 +91,6 @@ uu 16, cu 13, eu 7), kinds-only узлы, `--files <папка>`, `*.config.ts`,
 structure 13 → 7: 4 молекулы в `atoms/*` (истинные → B1), 3 × `styles/helpers/*` (css только из
 интерполяций → A2). vitest fa 81/716, tsc 0, eslint изменённых файлов 0.
 
-### A2. FA-FRAMEWORK — следующий (бриф `.artifacts/briefs/fa-framework.md`)
-`framework.css.*` (переезд из `css.*`; css-шаблоны только из интерполяций — `styles/helpers/*`),
-`framework.tailwind.*`, `framework.test.*`; `testCode` — ИЛИ по фактам; правила на `framework.css.*`;
-переименование `pipeline-unclassified.kinds.ts` → `piece-forms.ts`; тесты, гейты, полный прогон → коммит.
-
-### A3. DOC — авто после A2: подробный README FA по финальному коду
-Модель фактов (piece vs file, каждый фасет и смысл, пример фильтра), операторы, `$ref`/scope, `framework.*`,
-баррели/`declaring`, одна функция обхода, опции правила/CLI, закрытые списки узлов, формы функций,
-`no-hidden-store`, область линта → коммит.
-
 ### A4. Игнор + замер линта — СДЕЛАНО (`2f4b037`, `52f12a7`; числа в законе 8)
 Замеры: c1 (`40bce81`/`cbc5765`) — регрессия: `lint:products` передавал `apps` → ESLint «all files ignored» →
 35 с, rc 2; c2 — `apps` убран: 4:18 / 2,45 ГБ / 977 (но `**/tests/**` был исключён FA-CONFIG-1 и 4 пакета
@@ -123,8 +116,29 @@ Products 5:44 → 5:09, CLI 2:43 → 2:09 (1,99 ГБ), паритет наход
 на `uu/tests` 40 файлов — проверить в B4). Замер c4 — стандарт в законе 8.
 
 ### A6. Приёмка — владелец (ЖДЁМ)
-Свежий HTML `reports/architecture/overview.html` (1070: rule 1032 / entity 34 / structure 4), таблицы в отчёте.
-После «ок»: этап B.
+Свежий HTML `reports/architecture/overview.html` (13:14, 1070: rule 1032 / entity 34 / structure 4), таблицы в отчёте.
+Проверять в браузере: Overview, Nodes, Entities → Graph View (data record, theme, barrel, atom, testCode),
+Rules, Findings. После «ок»: этап B.
+
+### A7. FA-GRAPH — СДАН (в `cd48509`)
+Жалоба владельца (m07514): Graph View «0 nodes · 0 edges» — граф рисовал только объявленные разрешения
+(у форм `where: root` = 0 рёбер), без бокса сущности и без того, что код делает. Сделано: `report/observed.ts`
+(одна Map на файл, без `let`) собирает каждое оценённое ребро (`recordJudged` в `relations-edge.ts` до
+фильтра отказов), `access.observed` — агрегат `(kind, from, to)` с `count`/`broken`/`sample`, слияние с
+объявленными в `graph-entities.ts` (объявлено-не-наблюдено → пунктир; наблюдено-отказано → красное с числом);
+бокс сущности всегда; пустой граф объясняет почему. Раскладка ConnectionsGraph: числа на рёбрах
+(`kind ×N`, `✕ kind ×N`, без `×0`), подсказки `column` (выбранная = 1, кто использует = 0, что использует = 2),
+естественная высота бокса в общих строках, `board/open-view.ts`: старт левый-верхний угол,
+`min(100 %, fit по ширине)` (≥ 50 %, иначе 100 % + скролл), пан всегда; `start: "natural" | "fit"` на сцену —
+Nodes остаётся fit. Числа: observed 1215 пар / 523 тыс. мест / 8529 отказов; data 26·187, theme 25·112,
+barrel 27·135; находки 1070 = паритет; A/B CLI (`.artifacts/orch/fa/ab-time.log`): HEAD 2:40 / 2,11 ГБ против
+рабочего дерева 2:38 / 2,12 ГБ; `pnpm lint` 5:44 / 1,54 ГБ / 1811 (стандарт 5:32 / 1,55 ГБ). Тесты:
+`never-empty` (5), `observed-pairs` (8), `screen-render` (4) — на HEAD красные; `explicit-columns` (6);
+fa 86/755, sections 41/359. Урок (m07563): на каждый класс бага — регрессионный тест, красный на HEAD;
+сдавать только после собственных скриншотов.
+Известный хвост: экран Nodes (`#/tree`) — карта 21 657 × 8325, «fit» даёт 3 % (полоска), при 100 % — срез
+без коробок: нужна переделка раскладки дерева (коробки, читаемый масштаб, скролл) — отдельный шаг в B2;
+у хабов (data record ~105 исходящих, testCode ~150) пилюли между колонками — плотная стена, читается по hover.
 
 ## 3. Этап B — правки по списку FA (порциями, каждая — коммит)
 0. B0 — СДЕЛАНО (зелёное, см. §0). Урок: тесты пакетов — `turbo run test … --concurrency=1`, один корневой
@@ -134,7 +148,8 @@ Products 5:44 → 5:09, CLI 2:43 → 2:09 (1,99 ГБ), паритет наход
    `textures`); дубли `shared/report-ui`, `Containers`; `Button` тянет `Loading` (25,6 КБ); CSS-долг;
    тест-стенд; `ThemeProvider` в 7 файлах components/sections (закон 4, `no-theme-mount-in-a-component`).
 2. `packages/sections`: отчёт (`PairBrowser` — REPORT-2d), `CodeDiff`, `ConnectionsGraph`, `FolderStructure`;
-   `styles.ts`-подчасти; `ThemeProvider` в секциях → потребитель.
+   `styles.ts`-подчасти; `ThemeProvider` в секциях → потребитель; экран Nodes отчёта FA — переделка раскладки
+   карты (21 657 × 8325: fit 3 % — полоска) под закон «скролл, а не ужатие» (A7).
 3. `packages/styles`: STYLES-2 по `.artifacts/styles2/DESIGN.md` — зоны → потребители, один `zIndex`,
    системный шрифт, тесты с нуля; зоновые темы (`themes/board.ts`, `editor.ts`, `zones/*` — entity-находки) → потребители.
 4. Продукты uu/eu/cu/fa: `let` уровня модуля → `const`/замыкание (закон 11, `no-hidden-store` 81),
@@ -151,11 +166,10 @@ Products 5:44 → 5:09, CLI 2:43 → 2:09 (1,99 ГБ), паритет наход
 (lockfile устарел), clean untracked.
 
 ## 5. Что нужно от владельца сейчас
-1. Сообщить: кодмод `139bd68` и блоки FA (`2f4b037`…`cbc5765`) закоммичены; B0 зелёный.
-2. Приёмка A6 после A2/A3: свежий HTML + таблицы.
-3. `ci:check:code` в `apps/_template-keystone` вызывает удалённый `pnpm lint` — убрать/заменить на `tsc --noEmit`?
-4. `fa-report/.../components/GraphView.tsx` монтирует тему внутри отчёта FA (8 `no-theme-mount`) — правка в B4?
-5. Ускорение products-фазы линта (5:28 из 6:04) — после A, без потери находок.
+1. Приёмка A6: свежий HTML (13:14) + живой мост `http://127.0.0.1:4317/` (открыть во встроенном браузере).
+2. `ci:check:code` в `apps/_template-keystone` вызывает удалённый `pnpm lint` — убрать/заменить на `tsc --noEmit`?
+3. `fa-report/.../components/GraphView.tsx` монтирует тему внутри отчёта FA (8 `no-theme-mount`) — правка в B4?
+4. `no-large-folders` на `uu/tests` (40 файлов) — принять как долг B4 или поднять порог?
 
 ## 6. Фоновые мелочи (не блокируют)
 INDEX-8 (чистка секций индекса), fa в `products.js`, осиротевший `next` pid 2078216, мост телефона не
