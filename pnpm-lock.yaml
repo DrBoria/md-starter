@@ -800,7 +800,7 @@ importers:
   packages/component-uniqueness:
     dependencies:
       '@md-code/utils':
-        specifier: ^0.0.4
+        specifier: workspace:^
         version: link:../utils
       eslint:
         specifier: '>=8.40.0'
@@ -831,16 +831,16 @@ importers:
         specifier: ^11.0.0
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1))(@types/react@19.3.0)(react@19.3.1)
       '@md-code/components':
-        specifier: ^0.0.3
+        specifier: workspace:^
         version: link:../components
       '@md-code/config':
-        specifier: ^0.0.1
-        version: 0.0.1(@md-code/component-uniqueness@packages+component-uniqueness)(@md-code/entities-uniqueness@packages+entities-uniqueness)(@md-code/follow-architecture@packages+follow-architecture)(@md-code/utils-uniqueness@packages+utils-uniqueness)(jiti@2.7.0)(postcss@8.5.32)(typescript@5.6.3)
+        specifier: workspace:^
+        version: link:../config
       '@md-code/sections':
-        specifier: ^0.0.4
+        specifier: workspace:^
         version: link:../sections
       '@md-code/styles':
-        specifier: ^0.0.1
+        specifier: workspace:^
         version: link:../styles
       '@mui/icons-material':
         specifier: ^7.0.0
@@ -882,11 +882,11 @@ importers:
   packages/components:
     dependencies:
       '@md-code/styles':
-        specifier: ^0.0.1
+        specifier: workspace:^
         version: link:../styles
       '@md-code/utils':
-        specifier: ^0.0.3
-        version: 0.0.3
+        specifier: workspace:^
+        version: link:../utils
       '@uiw/react-textarea-code-editor':
         specifier: ^3.1.0
         version: 3.1.2(@babel/runtime@7.29.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -922,8 +922,8 @@ importers:
         specifier: ^9.9.1
         version: 9.39.5
       '@md-code/config':
-        specifier: ^0.0.1
-        version: 0.0.1(@md-code/component-uniqueness@packages+component-uniqueness)(@md-code/entities-uniqueness@packages+entities-uniqueness)(@md-code/follow-architecture@packages+follow-architecture)(@md-code/utils-uniqueness@packages+utils-uniqueness)(jiti@2.7.0)(postcss@8.5.32)(typescript@5.6.3)
+        specifier: workspace:^
+        version: link:../config
       '@types/node':
         specifier: 22.13.10
         version: 22.13.10
@@ -988,14 +988,14 @@ importers:
         specifier: ^9.9.1
         version: 9.39.5
       '@md-code/component-uniqueness':
-        specifier: ^0.3.0
-        version: 0.3.2(eslint@9.39.5(jiti@2.7.0))
+        specifier: workspace:^
+        version: link:../component-uniqueness
       '@md-code/entities-uniqueness':
-        specifier: ^0.3.0
-        version: 0.3.2(@types/react@19.3.0)(eslint@9.39.5(jiti@2.7.0))(immer@11.2.10)(react@19.3.1)
+        specifier: workspace:^
+        version: link:../entities-uniqueness
       '@md-code/utils-uniqueness':
-        specifier: ^0.3.0
-        version: 0.3.2(eslint@9.39.5(jiti@2.7.0))
+        specifier: workspace:^
+        version: link:../utils-uniqueness
       '@typescript-eslint/eslint-plugin':
         specifier: ^7.18.0
         version: 7.18.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3)
@@ -1043,7 +1043,7 @@ importers:
   packages/entities-uniqueness:
     dependencies:
       '@md-code/utils':
-        specifier: ^0.0.4
+        specifier: workspace:^
         version: link:../utils
       '@reduxjs/toolkit':
         specifier: ^2.13.0
@@ -1074,16 +1074,16 @@ importers:
         version: 5.1.0(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)
     devDependencies:
       '@md-code/components':
-        specifier: ^0.0.3
+        specifier: workspace:^
         version: link:../components
       '@md-code/config':
-        specifier: ^0.0.1
-        version: 0.0.1(@md-code/component-uniqueness@packages+component-uniqueness)(@md-code/entities-uniqueness@packages+entities-uniqueness)(@md-code/follow-architecture@packages+follow-architecture)(@md-code/utils-uniqueness@packages+utils-uniqueness)(jiti@2.7.0)(postcss@8.5.32)(typescript@5.6.3)
+        specifier: workspace:^
+        version: link:../config
       '@md-code/sections':
-        specifier: ^0.0.4
+        specifier: workspace:^
         version: link:../sections
       '@md-code/styles':
-        specifier: ^0.0.1
+        specifier: workspace:^
         version: link:../styles
       '@types/node':
         specifier: ^26.6.6
@@ -1116,7 +1116,7 @@ importers:
   packages/follow-architecture:
     dependencies:
       '@md-code/utils':
-        specifier: ^0.0.4
+        specifier: workspace:^
         version: link:../utils
       '@typescript-eslint/parser':
         specifier: ^8.71.0
@@ -1162,22 +1162,22 @@ importers:
         version: 24.0.0
     devDependencies:
       '@md-code/component-uniqueness':
-        specifier: ^0.3.0
+        specifier: workspace:^
         version: link:../component-uniqueness
       '@md-code/components':
-        specifier: ^0.0.3
+        specifier: workspace:^
         version: link:../components
       '@md-code/entities-uniqueness':
-        specifier: ^0.3.0
+        specifier: workspace:^
         version: link:../entities-uniqueness
       '@md-code/sections':
-        specifier: ^0.0.4
+        specifier: workspace:^
         version: link:../sections
       '@md-code/styles':
-        specifier: ^0.0.1
+        specifier: workspace:^
         version: link:../styles
       '@md-code/utils-uniqueness':
-        specifier: ^0.3.0
+        specifier: workspace:^
         version: link:../utils-uniqueness
       '@types/node':
         specifier: ^26.6.6
@@ -1284,14 +1284,14 @@ importers:
   packages/sections:
     dependencies:
       '@md-code/components':
-        specifier: ^0.0.3
+        specifier: workspace:^
         version: link:../components
       '@md-code/styles':
-        specifier: ^0.0.1
+        specifier: workspace:^
         version: link:../styles
       '@md-code/utils':
-        specifier: ^0.0.3
-        version: 0.0.3
+        specifier: workspace:^
+        version: link:../utils
     devDependencies:
       '@changesets/cli':
         specifier: ^2.27.0
@@ -1303,8 +1303,8 @@ importers:
         specifier: ^9.9.1
         version: 9.39.5
       '@md-code/config':
-        specifier: ^0.0.1
-        version: 0.0.1(@md-code/component-uniqueness@packages+component-uniqueness)(@md-code/entities-uniqueness@packages+entities-uniqueness)(@md-code/follow-architecture@packages+follow-architecture)(@md-code/utils-uniqueness@packages+utils-uniqueness)(jiti@2.7.0)(postcss@8.5.32)(typescript@5.6.3)
+        specifier: workspace:^
+        version: link:../config
       '@testing-library/react':
         specifier: ^16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1379,8 +1379,8 @@ importers:
         specifier: ^9.9.1
         version: 9.39.5
       '@md-code/config':
-        specifier: ^0.0.1
-        version: 0.0.1(@md-code/component-uniqueness@packages+component-uniqueness)(@md-code/entities-uniqueness@packages+entities-uniqueness)(@md-code/follow-architecture@packages+follow-architecture)(@md-code/utils-uniqueness@packages+utils-uniqueness)(jiti@2.7.0)(postcss@8.5.32)(typescript@5.6.3)
+        specifier: workspace:^
+        version: link:../config
       '@types/node':
         specifier: 22.13.10
         version: 22.13.10
@@ -1427,8 +1427,8 @@ importers:
         specifier: ^2.27.0
         version: 2.31.1(@types/node@22.13.10)
       '@md-code/config':
-        specifier: ^0.0.1
-        version: 0.0.1(@md-code/component-uniqueness@packages+component-uniqueness)(@md-code/entities-uniqueness@packages+entities-uniqueness)(@md-code/follow-architecture@packages+follow-architecture)(@md-code/utils-uniqueness@packages+utils-uniqueness)(jiti@2.7.0)(postcss@8.5.32)(typescript@5.6.3)
+        specifier: workspace:^
+        version: link:../config
       '@types/node':
         specifier: ^22.13.10
         version: 22.13.10
@@ -1451,7 +1451,7 @@ importers:
   packages/utils-uniqueness:
     dependencies:
       '@md-code/utils':
-        specifier: ^0.0.4
+        specifier: workspace:^
         version: link:../utils
       eslint:
         specifier: '>=8.40.0'
@@ -1467,16 +1467,16 @@ importers:
         version: 24.0.0
     devDependencies:
       '@md-code/components':
-        specifier: ^0.0.3
+        specifier: workspace:^
         version: link:../components
       '@md-code/config':
-        specifier: ^0.0.1
-        version: 0.0.1(@md-code/component-uniqueness@packages+component-uniqueness)(@md-code/entities-uniqueness@packages+entities-uniqueness)(@md-code/follow-architecture@packages+follow-architecture)(@md-code/utils-uniqueness@packages+utils-uniqueness)(jiti@2.7.0)(postcss@8.5.32)(typescript@5.6.3)
+        specifier: workspace:^
+        version: link:../config
       '@md-code/sections':
-        specifier: ^0.0.4
+        specifier: workspace:^
         version: link:../sections
       '@md-code/styles':
-        specifier: ^0.0.1
+        specifier: workspace:^
         version: link:../styles
       '@types/node':
         specifier: ^26.6.6
@@ -4136,64 +4136,6 @@ packages:
   '@manypkg/tools@2.1.2':
     resolution: {integrity: sha512-6QEf6yqFbETdwGITKq57aYoPfX/3K8XFNwsAlx0C1M7o8cb79sv1M3w+tWuWvIcSbNqrLF7OD7YpZMVVz335hQ==}
     engines: {node: '>=20.0.0'}
-
-  '@md-code/component-uniqueness@0.3.2':
-    resolution: {integrity: sha512-UJMu9OYbO9+Gvf8FwFzNRPilz3u2w3/FwOyPhXs2y2rwOcphWl/e25bKvAApoPbMfvUre5WY9GQK6+QFuYrFTQ==}
-    engines: {node: '>=18'}
-    hasBin: true
-    peerDependencies:
-      '@md-code/sections': ^0.3.0
-      eslint: '>=8.40.0'
-    peerDependenciesMeta:
-      '@md-code/sections':
-        optional: true
-
-  '@md-code/config@0.0.1':
-    resolution: {integrity: sha512-CLnih+x6ilpifnEp88+2/2kk55TaxGm0zD6zodBi69n7gBmPcdqCJ5VrMiPDT7b6+rj9UC0IMc7ScArwLEAJ4w==}
-    engines: {node: '>=18'}
-    peerDependencies:
-      '@md-code/component-uniqueness': ^0.3.0
-      '@md-code/entities-uniqueness': ^0.3.0
-      '@md-code/follow-architecture': ^0.3.0
-      '@md-code/utils-uniqueness': ^0.3.0
-    peerDependenciesMeta:
-      '@md-code/component-uniqueness':
-        optional: true
-      '@md-code/entities-uniqueness':
-        optional: true
-      '@md-code/follow-architecture':
-        optional: true
-      '@md-code/utils-uniqueness':
-        optional: true
-
-  '@md-code/entities-uniqueness@0.3.2':
-    resolution: {integrity: sha512-Y+owzgXXmQDulM85WQNZ+p6qRFnxynrLCKNYFo6//H7abiF9VI+iqmaq/Gyh3zXOiYrQQUiyacWUDJgE2qoXDg==}
-    engines: {node: '>=18'}
-    hasBin: true
-    peerDependencies:
-      '@md-code/sections': ^0.3.0
-      eslint: '>=8.40.0'
-    peerDependenciesMeta:
-      '@md-code/sections':
-        optional: true
-
-  '@md-code/utils-uniqueness@0.3.2':
-    resolution: {integrity: sha512-2DQ0vXnzxig611/5gnf5tZd0XRJqWT91/wVpUPELfMgU2gQLXnpACdUP2jYCjec1/r6P21byrGCOTwmkw5oHRw==}
-    engines: {node: '>=18'}
-    hasBin: true
-    peerDependencies:
-      '@md-code/sections': ^0.3.0
-      eslint: '>=8.40.0'
-    peerDependenciesMeta:
-      '@md-code/sections':
-        optional: true
-
-  '@md-code/utils@0.0.2':
-    resolution: {integrity: sha512-bogwC1n6TAdZcr5VGCUjkcLeiMoGjAOn1rKtuJNNwcCrZnyoBH2V4/jXZnRwb4EAeoiXFZYQlSgSCOiY99LN9A==}
-
-  '@md-code/utils@0.0.3':
-    resolution: {integrity: sha512-tbllAEvbhgTHz65VwfajSwsjjVvLZfbcDM56QyQJ6f9ksrPcDN65CPNo8+hfUl9qjzJpELJ2xGEbiyCMT086Ew==}
-    engines: {node: '>=18'}
 
   '@modelcontextprotocol/sdk@1.12.0':
     resolution: {integrity: sha512-m//7RlINx1F3sz3KqwY1WWzVgTcYX52HYk4bJ1hkBXV3zccAEth+jRvG8DBRrdaQuRsPAJOx2MH3zaHNCKL7Zg==}
@@ -18215,80 +18157,6 @@ snapshots:
       tinyglobby: 0.2.17
       yaml: 2.9.1
 
-  '@md-code/component-uniqueness@0.3.2(eslint@9.39.5(jiti@2.7.0))':
-    dependencies:
-      '@md-code/utils': 0.0.2
-      eslint: 9.39.5(jiti@2.7.0)
-      jsdom: 29.1.1(@noble/hashes@1.8.0)
-      minimatch: 9.0.9
-      remeda: 2.62.2
-      tailwindcss: 4.3.5
-      ts-morph: 24.0.0
-      typescript: 5.6.3
-    transitivePeerDependencies:
-      - '@noble/hashes'
-      - canvas
-
-  '@md-code/config@0.0.1(@md-code/component-uniqueness@packages+component-uniqueness)(@md-code/entities-uniqueness@packages+entities-uniqueness)(@md-code/follow-architecture@packages+follow-architecture)(@md-code/utils-uniqueness@packages+utils-uniqueness)(jiti@2.7.0)(postcss@8.5.32)(typescript@5.6.3)':
-    dependencies:
-      '@eslint/eslintrc': 3.3.7
-      '@eslint/js': 9.39.5
-      '@typescript-eslint/eslint-plugin': 7.18.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3)
-      '@typescript-eslint/parser': 7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3)
-      eslint: 9.39.5(jiti@2.7.0)
-      eslint-plugin-anti-trojan-source: 1.1.7
-      eslint-plugin-import: 2.32.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0))
-      eslint-plugin-security: 3.0.1
-      globals: 15.15.0
-      postcss-styled-syntax: 0.6.4(postcss@8.5.32)
-      stylelint: 16.26.1(typescript@5.6.3)
-      stylelint-config-standard: 36.0.1(stylelint@16.26.1(typescript@5.6.3))
-      stylelint-declaration-strict-value: 1.12.1(stylelint@16.26.1(typescript@5.6.3))
-      stylelint-order: 6.0.4(stylelint@16.26.1(typescript@5.6.3))
-    optionalDependencies:
-      '@md-code/component-uniqueness': link:packages/component-uniqueness
-      '@md-code/entities-uniqueness': link:packages/entities-uniqueness
-      '@md-code/follow-architecture': link:packages/follow-architecture
-      '@md-code/utils-uniqueness': link:packages/utils-uniqueness
-    transitivePeerDependencies:
-      - eslint-import-resolver-typescript
-      - eslint-import-resolver-webpack
-      - jiti
-      - postcss
-      - supports-color
-      - typescript
-
-  '@md-code/entities-uniqueness@0.3.2(@types/react@19.3.0)(eslint@9.39.5(jiti@2.7.0))(immer@11.2.10)(react@19.3.1)':
-    dependencies:
-      '@md-code/utils': 0.0.2
-      '@reduxjs/toolkit': 2.15.0(@types/react@19.3.0)(react@19.3.1)
-      class-validator: 0.15.1
-      eslint: 9.39.5(jiti@2.7.0)
-      minimatch: 9.0.9
-      mobx: 7.1.7
-      ts-morph: 28.0.0
-      typescript: 5.6.3
-      zod: 4.6.7
-      zustand: 5.1.0(@types/react@19.3.0)(immer@11.2.10)(react@19.3.1)
-    transitivePeerDependencies:
-      - '@types/react'
-      - immer
-      - react
-      - react-redux
-      - use-sync-external-store
-
-  '@md-code/utils-uniqueness@0.3.2(eslint@9.39.5(jiti@2.7.0))':
-    dependencies:
-      '@md-code/utils': 0.0.2
-      eslint: 9.39.5(jiti@2.7.0)
-      minimatch: 9.0.9
-      remeda: 2.62.2
-      ts-morph: 24.0.0
-
-  '@md-code/utils@0.0.2': {}
-
-  '@md-code/utils@0.0.3': {}
-
   '@modelcontextprotocol/sdk@1.12.0':
     dependencies:
       ajv: 6.15.0
@@ -19176,7 +19044,9 @@ snapshots:
     transitivePeerDependencies:
       - '@babel/core'
       - '@babel/preset-env'
+      - bufferutil
       - supports-color
+      - utf-8-validate
 
   '@react-native/normalize-colors@0.74.89': {}
 
@@ -23061,7 +22931,7 @@ snapshots:
       '@typescript-eslint/parser': 7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3)
       eslint: 9.39.5(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
-      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))
+      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0)(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-import: 2.32.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-jsx-a11y: 6.10.2(eslint@9.39.5(jiti@2.7.0))
       eslint-plugin-react: 7.37.5(eslint@9.39.5(jiti@2.7.0))
@@ -23085,7 +22955,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)):
+  eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0)(eslint@9.39.5(jiti@2.7.0)):
     dependencies:
       '@nolyfill/is-core-module': 1.0.39
       debug: 4.4.3
@@ -23100,14 +22970,14 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-module-utils@2.14.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)):
+  eslint-module-utils@2.14.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0)):
     dependencies:
       debug: 3.2.7
     optionalDependencies:
       '@typescript-eslint/parser': 7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3)
       eslint: 9.39.5(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
-      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))
+      eslint-import-resolver-typescript: 3.10.1(eslint-plugin-import@2.32.0)(eslint@9.39.5(jiti@2.7.0))
     transitivePeerDependencies:
       - supports-color
 
@@ -23139,7 +23009,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 9.39.5(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
-      eslint-module-utils: 2.14.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1(eslint-plugin-import@2.32.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0)))(eslint@9.39.5(jiti@2.7.0))
+      eslint-module-utils: 2.14.0(@typescript-eslint/parser@7.18.0(eslint@9.39.5(jiti@2.7.0))(typescript@5.6.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-typescript@3.10.1)(eslint@9.39.5(jiti@2.7.0))
       hasown: 2.0.4
       is-core-module: 2.17.0
       is-glob: 4.0.3

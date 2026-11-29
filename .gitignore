@@ -171,3 +171,9 @@ packages/component-uniqueness/
 /VISUAL-ACCEPTANCE-CRITERIA.md
 /scripts/eslint-tarball-test/REPORT.md
 /scripts/treeshake-test/RESULTS.md
+
+# Separate projects under apps/ with a git repository of their own
+apps/md-prettify/
+apps/md-search/
+apps/DebugMCP/
+apps/Jabberwock/
