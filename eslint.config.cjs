@@ -17,6 +17,7 @@ const REPOSITORY_IGNORE = [
 	"apps/**",
 	"packages/api/**",
 	"packages/native/**",
+	"packages/vscode-extension-devtool-mcp/**", // a separate project of its own: its own architecture.yaml, not linted here
 	"packages/cli/**",
 	"packages/infrastructure/**",
 	"packages/stylelint/**",
