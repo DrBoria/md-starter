@@ -34,9 +34,17 @@ const renderGraph = (over: Record<string, unknown> = {}): ReturnType<typeof rend
 	);
 
 describe("ConnectionsGraph — rendering", () => {
-	it("draws a box per node and an arrow per edge", () => {
+	it("draws a box per node and every wire in the calm hairline at rest", () => {
 		renderGraph();
 		expect(document.querySelectorAll("[data-node]").length).toBe(3);
+		expect(document.querySelectorAll("[data-edge]").length).toBe(2);
+		const path = document.querySelector('[data-edge="app->lib"] path') as SVGPathElement;
+		expect(path.getAttribute("stroke-width")).toBe("1");
+		expect(path.getAttribute("stroke-opacity")).toBe("0.35");
+	});
+
+	it("draws an arrow per edge on the `all` chip", () => {
+		renderGraph({ focusKind: "all" });
 		expect(document.querySelectorAll("[data-edge]").length).toBe(2);
 	});
 
@@ -47,15 +55,16 @@ describe("ConnectionsGraph — rendering", () => {
 		expect(screen.getByTitle("Fit the whole graph")).toBeTruthy();
 	});
 
-	it("shows the status line counts when nothing is hovered", () => {
+	it("shows the status line counts and the hover hint when nothing is hovered", () => {
 		renderGraph();
 		const status = document.querySelector("[data-status]");
 		expect(status?.textContent).toContain("3 nodes");
 		expect(status?.textContent).toContain("2 edges");
+		expect(status?.textContent).toContain("click a box for its boundary");
 	});
 
 	it("colours an arrow from its kind's status tone", () => {
-		renderGraph();
+		renderGraph({ focusKind: "all" });
 		const path = document.querySelector('[data-edge="app->lib"] path') as SVGPathElement;
 		expect(path.getAttribute("stroke")).toBe(codeBoard.colors.status?.changed?.content);
 	});
@@ -71,14 +80,15 @@ describe("ConnectionsGraph — ribbons", () => {
 		expect(document.querySelector('[data-ribbon="lib|calls"]')).toBeTruthy();
 	});
 
-	it("lights the whole ribbon of a hovered pill and lets the others step back", () => {
+	it("lights the whole ribbon of a hovered pill and leaves other kinds calm", () => {
 		renderGraph();
 		fireEvent.mouseEnter(document.querySelector('[data-ribbon="app|imports"]') as Element);
 		const mine = document.querySelector('[data-edge="app->lib"] path') as SVGPathElement;
-		const other = document.querySelector('[data-edge="lib->utils"] path') as SVGPathElement;
 		expect(mine.getAttribute("stroke-width")).toBe("2");
 		expect(mine.getAttribute("stroke-opacity")).toBe("1");
-		expect(other.getAttribute("stroke-opacity")).toBe("0.1");
+		const other = document.querySelector('[data-edge="lib->utils"] path') as SVGPathElement;
+		expect(other.getAttribute("stroke-width")).toBe("1");
+		expect(other.getAttribute("stroke-opacity")).toBe("0.35");
 	});
 
 	it("names the boxes the hovered ribbon reaches, with their numbers", () => {
@@ -92,9 +102,12 @@ describe("ConnectionsGraph — ribbons", () => {
 	it("lights every ribbon of the kind the consumer points at (its own chip)", () => {
 		renderGraph({ focusKind: "calls" });
 		const calls = document.querySelector('[data-edge="lib->utils"] path') as SVGPathElement;
-		const imports = document.querySelector('[data-edge="app->lib"] path') as SVGPathElement;
 		expect(calls.getAttribute("stroke-width")).toBe("2");
-		expect(imports.getAttribute("stroke-opacity")).toBe("0.1");
+		expect(calls.getAttribute("stroke-opacity")).toBe("1");
+		// Only the pointed-at kind is lit: every other wire stays calm behind it.
+		const other = document.querySelector('[data-edge="app->lib"] path') as SVGPathElement;
+		expect(other.getAttribute("stroke-width")).toBe("1");
+		expect(other.getAttribute("stroke-opacity")).toBe("0.35");
 	});
 });
 
@@ -104,18 +117,22 @@ describe("ConnectionsGraph — the calm canvas", () => {
 		{ from: "app", to: "utils", kind: "calls", broken: true },
 	];
 
-	it("keeps the default canvas a hairline at a third opacity", () => {
+	it("draws every wire calm by default, and the `all` chip is that same calm", () => {
 		renderGraph();
+		expect(document.querySelectorAll("[data-edge]").length).toBe(2);
+		renderGraph({ focusKind: "all" });
 		const path = document.querySelector('[data-edge="app->lib"] path') as SVGPathElement;
 		expect(path.getAttribute("stroke-width")).toBe("1");
 		expect(path.getAttribute("stroke-opacity")).toBe("0.35");
 	});
 
-	it("hides a refused arrow until its own kind is pointed at", () => {
+	it("never draws a refused pair as a wire: its count lives on the pill", () => {
 		renderGraph({ edges: refused });
 		expect(document.querySelector('[data-edge="app->utils"]')).toBeNull();
+		renderGraph({ edges: refused, focusKind: "all" });
+		expect(document.querySelector('[data-edge="app->utils"]')).toBeNull();
 		renderGraph({ edges: refused, focusKind: "calls" });
-		expect(document.querySelectorAll('[data-edge="app->utils"]').length).toBe(1);
+		expect(document.querySelector('[data-edge="app->utils"]')).toBeNull();
 	});
 });
 
@@ -136,5 +153,51 @@ describe("ConnectionsGraph — focus & interaction", () => {
 	it("does not throw when a zoom button is pressed", () => {
 		renderGraph();
 		expect(() => fireEvent.click(screen.getByTitle("Zoom in"))).not.toThrow();
+	});
+});
+
+describe("ConnectionsGraph — the tree of one central box", () => {
+	// The reader selected `app`: its relations are ONE trunk per kind with a
+	// branch per target, and only the centre wears the pills.
+	const tree = { keep: ["app"] };
+
+	it("draws the centre's trunk and branch calm at rest, and the targets stay bare", () => {
+		renderGraph(tree);
+		expect(document.querySelectorAll("[data-trunk]").length).toBe(1);
+		expect(document.querySelectorAll("[data-edge]").length).toBe(1);
+		const trunk = document.querySelector('[data-trunk="app|right|imports"] path') as SVGPathElement;
+		expect(trunk.getAttribute("stroke-width")).toBe("1");
+		expect(trunk.getAttribute("stroke-opacity")).toBe("0.35");
+		// ONE pill: the centre's `imports`. `lib`'s own `calls` pill is gone with
+		// its branch (that pair does not touch the centre).
+		expect(document.querySelectorAll("[data-ribbon]").length).toBe(1);
+		expect(document.querySelector('[data-ribbon="app|imports"]')).toBeTruthy();
+	});
+
+	it("draws ONE trunk per (side, kind) and one horizontal branch per target", () => {
+		renderGraph({ ...tree, focusKind: "all" });
+		expect(document.querySelectorAll("[data-trunk]").length).toBe(1);
+		expect(document.querySelector('[data-trunk="app|right|imports"]')).toBeTruthy();
+		expect(document.querySelectorAll("[data-edge]").length).toBe(1);
+		const d = document.querySelector('[data-edge="app->lib"] path')?.getAttribute("d") ?? "";
+		// `M x,y H tx` — one horizontal run at the target's own port height.
+		expect(d).toMatch(/^M[\d.]+,([\d.]+) H[\d.]+$/);
+	});
+
+	it("leaves the centre's tree calm while another kind is pointed at", () => {
+		renderGraph({ ...tree, focusKind: "calls" });
+		const trunk = document.querySelector('[data-trunk="app|right|imports"] path') as SVGPathElement;
+		expect(trunk.getAttribute("stroke-width")).toBe("1");
+		expect(trunk.getAttribute("stroke-opacity")).toBe("0.35");
+		expect(document.querySelectorAll("[data-edge]").length).toBe(1);
+	});
+
+	it("lights a kind from its centre pill: that trunk and its branches only", () => {
+		renderGraph(tree);
+		fireEvent.mouseEnter(document.querySelector('[data-ribbon="app|imports"]') as Element);
+		expect(document.querySelector('[data-trunk="app|right|imports"]')).toBeTruthy();
+		expect(document.querySelector('[data-edge="app->lib"]')).toBeTruthy();
+		const path = document.querySelector('[data-edge="app->lib"] path') as SVGPathElement;
+		expect(path.getAttribute("stroke-width")).toBe("2");
 	});
 });

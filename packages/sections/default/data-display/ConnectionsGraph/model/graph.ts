@@ -11,6 +11,8 @@ import { heightMaker, bandSpace, positionsOf } from "./layout/geometry";
 import { lanesOf } from "./layout/lanes";
 import { cellsOf, placeRibbons, ribbonGapOf, ribbonMarginOf } from "./layout/ribbons";
 import { boxPillsOf, pillBlockOf } from "./layout/pills";
+import { treeOf } from "./layout/tree";
+import type { Trunk } from "./layout/tree";
 import type { BoxPill } from "./layout/pills";
 import { foldEdges } from "./fold";
 import type { GraphNode, GraphEdge, Box, Link, Ribbon } from "./layout/types";
@@ -74,6 +76,7 @@ type Graph = {
 	height: number;
 	columns: Map<number, GraphNode[]>;
 	links: Link[];
+	trunks: Trunk[];
 	ribbons: Ribbon[];
 	pills: BoxPill[];
 	loops: never[];
@@ -88,9 +91,11 @@ const routeAll = (scene: {
 	plans: ReturnType<typeof plansOf>;
 	kindOrder: readonly string[];
 	loopsOf: (id: string) => number;
+	centre?: string | null;
 }): {
 	positions: Map<string, Box>;
 	links: Link[];
+	trunks: Trunk[];
 	ribbons: Ribbon[];
 	pills: BoxPill[];
 	band: number;
@@ -99,7 +104,7 @@ const routeAll = (scene: {
 	margin: number;
 	bottomSpace: number;
 } => {
-	const { nodes, columns, plans, kindOrder, loopsOf } = scene;
+	const { nodes, columns, plans, kindOrder, loopsOf, centre } = scene;
 	const { above, below } = assignLanes(plans);
 	const cells = cellsOf(plans, kindOrder);
 	const folded = [...cells.values()].flat();
@@ -115,34 +120,84 @@ const routeAll = (scene: {
 	const hinted = nodes.some((n) => n.column != null);
 	const { positions, band, top } = positionsOf(columns, heightOf, gap, topSpace + air, hinted, margin);
 	const { ribbons, portY } = placeRibbons(cells, positions);
-	const pills = boxPillsOf(ribbons, positions, kindOrder);
+	const pills = boxPillsOf(ribbons, positions, kindOrder, centre ?? null);
 	const { out, in: inn } = lanesOf(plans, positions, gap);
-	const links = linksOf(plans, { positions, portY, out, in: inn, bottomLaneY: top + band + PAD });
-	return { positions, links, ribbons, pills, band, top, gap, margin, bottomSpace: bottomSpace + air };
+	let links = linksOf(plans, { positions, portY, out, in: inn, bottomLaneY: top + band + PAD });
+	// With a central box the canvas is a TREE, not a web: one trunk per (side,
+	// kind) off the centre's own port, one branch per target, and one pill per
+	// kind on the centre — the targets stay bare.
+	let trunks: Trunk[] = [];
+	if (centre && positions.has(centre)) {
+		const cb = positions.get(centre) ?? { x: 0, y: 0, w: 0, h: 0 };
+		const laneOf = (side: "left" | "right", kind: string): number | undefined =>
+			out.get(ribbonKey(centre, side, kind)) ?? inn.get(ribbonKey(centre, side, kind));
+		const portOfKind = (id: string, side: "left" | "right", kind: string, edge: GraphEdge): number => {
+			const own = ribbons.find((r) => r.box === id && r.side === side && r.kind === kind);
+			return own ? own.y : portY(id, side, edge);
+		};
+		// The centre's pill column lives in the same strip as its lanes: the trunk
+		// keeps clear of it, or the kind's own label would sit on its own wire.
+		const pillEdge = (side: "left" | "right"): number | null => {
+			const mine = pills.filter((p) => p.box === centre);
+			const onSide = mine.filter((p) => (side === "right" ? p.rect.x >= cb.x + cb.w : p.rect.x + p.rect.w <= cb.x));
+			if (!onSide.length) return null;
+			const xs = onSide.map((p) => (side === "right" ? p.rect.x + p.rect.w : p.rect.x));
+			return side === "right" ? Math.max(...xs) + 10 : Math.min(...xs) - 10;
+		};
+		// One trunk per kind, each on its own x: kinds stack OUTWARD from the pill
+		// column (or take their ribbon lane when the column is not on that side),
+		// so six kinds read as six wires instead of one shared vertical.
+		const laneXOf = new Map<string, number>();
+		const laneX = (id: string, side: "left" | "right", kind: string, _edge: GraphEdge): number => {
+			const key = `${side}|${kind}`;
+			const known = laneXOf.get(key);
+			if (known !== undefined) return known;
+			const hit = laneOf(side, kind);
+			const clear = pillEdge(side);
+			const box = positions.get(id) ?? { x: 0, y: 0, w: 0, h: 0 };
+			let x: number;
+			if (clear !== null) {
+				const n = [...laneXOf.keys()].filter((k) => k.startsWith(`${side}|`)).length;
+				x = side === "right" ? clear + n * 14 : clear - n * 14;
+			} else if (hit !== undefined) {
+				x = hit;
+			} else {
+				const n = [...laneXOf.keys()].filter((k) => k.startsWith(`${side}|`)).length;
+				x = side === "right" ? box.x + box.w + 12 + n * 6 : box.x - 12 - n * 6;
+			}
+			laneXOf.set(key, x);
+			return x;
+		};
+		const tree = treeOf(plans, { centre, positions, portY, portOfKind, laneX });
+		links = tree.branches;
+		trunks = tree.trunks;
+	}
+	return { positions, links, trunks, ribbons, pills, band, top, gap, margin, bottomSpace: bottomSpace + air };
 };
 
 const buildGraph = (
 	nodes: readonly GraphNode[],
 	edges: readonly GraphEdge[],
-	options: { loopsOf?: (id: string) => number; kindOrder?: readonly string[] } = {},
+	options: { loopsOf?: (id: string) => number; kindOrder?: readonly string[]; centre?: string | null } = {},
 ): Graph => {
 	// The FA report sends an observed relation and a declared-only hint about the
 	// same pair as two edges: one wire each, never two parallel ones.
 	const wires = foldEdges(edges);
 	const { columns, rank } = columnsOf(nodes, wires);
 	const plans = plansOf(nodes, wires, rank);
-	const { positions, links, ribbons, pills, band, top, gap, margin, bottomSpace } = routeAll({
+	const { positions, links, trunks, ribbons, pills, band, top, gap, margin, bottomSpace } = routeAll({
 		nodes,
 		columns,
 		plans,
 		kindOrder: options.kindOrder ?? [],
 		loopsOf: options.loopsOf ?? (() => 0),
+		centre: options.centre ?? null,
 	});
 
 	const width = margin * 2 + (Math.max(...[...columns.keys()], 0) + 1) * (COL.width + gap) - gap;
 	const height = top + band + bottomSpace;
 
-	return { positions, width, height, columns, links, ribbons, pills, loops: [], rank };
+	return { positions, width, height, columns, links, trunks, ribbons, pills, loops: [], rank };
 };
 
 // Nodes worth drawing: everything touched by an edge, plus the focus and its

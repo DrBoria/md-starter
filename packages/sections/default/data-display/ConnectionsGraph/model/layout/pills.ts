@@ -1,18 +1,21 @@
-// THE PILLS. ONE pill per (box, kind): both directions and both sides of a kind
-// add up to a single label on the box (`import ×117`), because a reader asks how
-// much import a box has, not how much leaves and how much enters. The arrow on
-// every line says which way it goes; the side carrying more instances holds the
-// pill; the boxes it reaches are named in the caption under the drawing.
+// THE PILLS. The canvas has ONE box that carries the counts: the selected entity
+// (the tree's centre). It wears ONE pill per kind — `typeImport ×127 · ✕93` —
+// with both directions and both sides of that kind added up, because a reader
+// asks how much `typeImport` the entity has, not how much leaves and how much
+// enters. The other boxes carry NO counts: a `typeImport ×11` on every barrel
+// the entity reaches is the same fact repeated, so the pairs are named in the
+// caption under the drawing when the reader points at the one pill.
 
 import { pillWidthOf, textOf } from "./ribbon-words";
 import type { Box, Ribbon, RibbonSeat } from "./types";
 
 /**
- * ONE PILL PER (box, kind): both directions and both sides of a kind add up to a
- * single label on the box (`import ×117`), because the reader asks "how much
- * import does this box have", not "how much leaves and how much enters". The
- * side is the one carrying the most instances; the arrow on each line still
- * says which way it goes.
+ * ONE PILL PER KIND ON THE CENTRE BOX: both directions and both sides of a kind
+ * add up to a single label on the selected entity's box (`import ×117`), because
+ * the reader asks "how much import does this entity have", not "how much leaves
+ * and how much enters". The other boxes stay bare — the boxes a pill reaches are
+ * in the caption under the drawing. The side is the one carrying the most
+ * instances; the arrow on each line still says which way it goes.
  */
 export interface BoxPill {
 	/** The box it stands on. */
@@ -85,8 +88,11 @@ const sideOf = (group: readonly Ribbon[]): Ribbon["side"] => {
 };
 
 /**
- * ONE pill per (box, kind), printed on the side carrying more instances, the
- * kinds spread over the box's own height in the caller's vocabulary order.
+ * ONE pill per kind on the CENTRE box (`centre`), printed on the side carrying
+ * more instances, the kinds spread over the box's own height in the caller's
+ * vocabulary order. Every other box carries no counts. Without a centre (a
+ * plain graph is drawn and nothing is selected) every box keeps its pills, so a
+ * consumer that selects nothing is not left without the numbers.
  * Never more pills than the vocabulary has kinds, never two closer than
  * `PILL_STEP`. Each ribbon of the group points at the same rectangle.
  */
@@ -94,6 +100,7 @@ export const boxPillsOf = (
 	ribbons: readonly Ribbon[],
 	positions: Map<string, Box>,
 	kindOrder: readonly string[] = [],
+	centre: string | null = null,
 ): BoxPill[] => {
 	const byBox = new Map<string, Ribbon[]>();
 	for (const r of ribbons) {
@@ -103,6 +110,8 @@ export const boxPillsOf = (
 	}
 	const pills: BoxPill[] = [];
 	for (const [box, list] of byBox) {
+		// Only the selected entity wears the numbers: its targets stay bare.
+		if (centre && box !== centre) continue;
 		const rect = positions.get(box);
 		if (!rect) continue;
 		const kinds = [...new Set(list.map((r) => r.kind))].sort((a, b) => orderOf(kindOrder, a) - orderOf(kindOrder, b));

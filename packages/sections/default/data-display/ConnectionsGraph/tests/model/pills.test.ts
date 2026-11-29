@@ -7,10 +7,11 @@ import {
 } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
 import type { Box, GraphEdge, GraphNode } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
 
-// THE PILLS. One kind at one box is ONE label — `import ×117` — however many
-// arrows, directions and sides it has. These tests pin that: one pill per
-// (box, kind), the directions summed, the side of the heavier direction, and a
-// stack that stays inside the box's own height.
+// THE PILLS. The selected entity's box is the ONE box that wears the counts:
+// one kind there is ONE label — `import ×117` — however many arrows, directions,
+// sides and targets it has, and the boxes it reaches stay bare. These tests pin
+// that: one pill per kind on the centre, the directions summed, no arrow in the
+// text, the refused part only when something is refused.
 
 const node = (id: string, column?: number): GraphNode => ({ id, label: id, ...(column == null ? {} : { column }) });
 
@@ -24,14 +25,14 @@ const edge = (from: string, to: string, kind: string, over: Partial<GraphEdge> =
 
 const targets = (n: number): string[] => Array.from({ length: n }, (_, i) => `t${i}`);
 
-const g = (): ReturnType<typeof buildGraph> => {
+const g = (centre: string | null = null): ReturnType<typeof buildGraph> => {
 	const nodes = [node("atom", 1), ...targets(3).map((id) => node(id, 2)), node("user", 0)];
 	const edges = [
 		...targets(3).map((id) => edge("atom", id, "typeImport", { count: 4 })),
 		edge("atom", "user", "import"),
 		edge("user", "atom", "read"),
 	];
-	return buildGraph(nodes, edges, { kindOrder: ["import", "read", "typeImport"] });
+	return buildGraph(nodes, edges, { kindOrder: ["import", "read", "typeImport"], centre });
 };
 
 const boxOf = (graph: ReturnType<typeof buildGraph>, id: string): Box =>
@@ -85,6 +86,33 @@ describe("pills: one per box and kind", () => {
 		const rects = graph.pills.filter((p) => p.box === "atom").map((p) => p.rect);
 		const last = rects[rects.length - 1];
 		expect((rects[0].y + last.y + last.h) / 2).toBeCloseTo(box.y + box.h / 2, 6);
+	});
+
+	it("keeps the counts on the selected entity's box and nowhere else", () => {
+		const graph = g("atom");
+		expect(graph.pills.length).toBeGreaterThan(0);
+		expect(new Set(graph.pills.map((p) => p.box))).toEqual(new Set(["atom"]));
+		// One pill per kind, never two for one kind, and no arrow anywhere in the text.
+		const keys = graph.pills.map((p) => `${p.box}|${p.kind}`);
+		expect(new Set(keys).size).toBe(keys.length);
+		expect(graph.pills.map((p) => textOfPill(p))).toEqual(["import ×1", "read ×1", "typeImport ×12"]);
+		for (const p of graph.pills) expect(textOfPill(p)).not.toMatch(/→/);
+		// The boxes it reaches carry no counts of their own.
+		expect(graph.pills.some((p) => p.box === "user" || p.box === "t0")).toBe(false);
+	});
+
+	it("prints the refused part only when the architecture refuses something", () => {
+		const nodes = [node("atom", 1), node("ok", 2), node("bad", 2), node("nope", 2)];
+		const edges = [
+			edge("atom", "ok", "typeImport", { count: 3 }),
+			edge("atom", "bad", "typeImport", { count: 4, broken: true }),
+			edge("atom", "nope", "import", { broken: true }),
+		];
+		const graph = buildGraph(nodes, edges, { centre: "atom" });
+		const mixed = graph.pills.find((p) => p.kind === "typeImport");
+		expect(textOfPill(mixed!)).toBe("typeImport ×7 · ✕4");
+		const refused = graph.pills.find((p) => p.kind === "import");
+		expect(textOfPill(refused!)).toBe("✕ import ×1");
 	});
 
 	it("names the boxes a pill reaches, heaviest first", () => {

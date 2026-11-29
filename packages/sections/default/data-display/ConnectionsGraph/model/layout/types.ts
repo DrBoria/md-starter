@@ -73,6 +73,9 @@ export interface GraphEdge {
 	count?: number;
 	/** Declared but never observed: the wire is dashed and dimmed (optional). */
 	muted?: boolean;
+	/** Refused instances folded INTO this wire: the pill says `kind ×N · ✕b`, the
+	 *  wire itself stays solid because at least one of its instances was observed. */
+	refused?: number;
 	/** An extra sentence the consumer's own hover line (`renderEdgeDetail`) reads. */
 	detail?: string;
 }
@@ -99,7 +102,14 @@ export type Point = [number, number];
 
 /** One routed arrow: its edge, its corners and its SVG path. The arrow carries no
  *  label of its own — its kind's ribbon does (see `Ribbon`). */
-export type Link = { edge: GraphEdge; kind: string; points: Point[]; path: string };
+export type Link = {
+	edge: GraphEdge;
+	kind: string;
+	points: Point[];
+	path: string;
+	/** The pair runs INTO the central box: its arrowhead is on the trunk's base. */
+	inward?: boolean;
+};
 
 /** One member of a ribbon: an arrow of the ribbon's kind, its other end, and the
  *  y it starts at on the box side. */

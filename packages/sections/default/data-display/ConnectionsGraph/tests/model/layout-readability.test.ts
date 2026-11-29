@@ -109,3 +109,54 @@ describe("layout: pills and arrows never collide", () => {
 		expect(g.ribbons.filter((r) => r.box === "src")).toHaveLength(24);
 	});
 });
+
+describe("layout: the tree of the central box", () => {
+	const n = (id: string): GraphNode => ({ id, label: id });
+
+	it("gives each (side, kind) ONE trunk and each target one horizontal branch", () => {
+		const nodes = ["keep", "p", "q", "r", "far"].map(n);
+		const edges: GraphEdge[] = [
+			{ from: "keep", to: "p", kind: "import" },
+			{ from: "keep", to: "q", kind: "import" },
+			{ from: "keep", to: "r", kind: "import" },
+			{ from: "p", to: "keep", kind: "call" },
+			// A pair with no centre at either end has no tree to hang on.
+			{ from: "q", to: "far", kind: "call" },
+		];
+		const g = buildGraph(nodes, edges, { centre: "keep" });
+		// One trunk per (side, kind) at the centre — never one per pair.
+		const seen = new Set(g.trunks.map((t) => `${t.side}|${t.kind}`));
+		expect(seen.size).toBe(g.trunks.length);
+		// The columns put one target on the centre's left and two on its right, so
+		// the SAME kind has one trunk per side — never one trunk per pair.
+		const imports = g.trunks.filter((t) => t.kind === "import");
+		expect(imports.reduce((sum, t) => sum + t.count, 0)).toBe(3);
+		// Branches: one per pair that touches the centre — never one per box pair.
+		expect(g.links.length).toBe(4);
+		for (const l of g.links) {
+			expect(l.points[0][1]).toBe(l.points[1][1]);
+			expect(l.inward).toBe(l.edge.to === "keep");
+		}
+		// Only the centre wears pills, and one per kind.
+		expect(new Set(g.pills.map((p) => p.box))).toEqual(new Set(["keep"]));
+		// The trunk spans the branches and starts on the centre's own port.
+		for (const t of imports) {
+			const ys = g.links.filter((l) => l.edge.kind === "import" && l.points[0][0] === t.x).map((l) => l.points[0][1]);
+			expect(t.count).toBe(ys.length);
+			expect(t.topY).toBeLessThanOrEqual(Math.min(...ys));
+			expect(t.bottomY).toBeGreaterThanOrEqual(Math.max(...ys));
+		}
+	});
+
+	it("keeps its branches off the boxes", () => {
+		const nodes = ["keep", "a", "b", "c", "d", "e"].map(n);
+		const edges: GraphEdge[] = ["a", "b", "c", "d", "e"].map((to) => ({ from: "keep", to, kind: "import" }));
+		const g = buildGraph(nodes, edges, { centre: "keep" });
+		for (const l of g.links) {
+			for (const [id, b] of g.positions) {
+				if (id === "keep" || id === l.edge.to) continue;
+				expect(hitsSegment([l.points[0], l.points[1]], b)).toBe(false);
+			}
+		}
+	});
+});

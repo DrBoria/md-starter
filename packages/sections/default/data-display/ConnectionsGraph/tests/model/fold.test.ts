@@ -28,10 +28,21 @@ describe("foldEdges: one wire per pair", () => {
 		expect(folded[0].count).toBe(3);
 	});
 
-	it("keeps a refused pair apart from a working one", () => {
-		const folded = foldEdges([edge({ count: 1 }), edge({ count: 2, broken: true })]);
-		expect(folded).toHaveLength(2);
-		expect(folded.filter((e) => e.broken === true)[0].count).toBe(2);
+	it("keeps ONE wire when a pair is both observed and refused — the refusal rides on the pill", () => {
+		// Two parallel pink `typeImport` lines (solid + dashed) are what the owner
+		// called a wall: the refusal is a fact about the pair, not a second pair.
+		const folded = foldEdges([edge({ count: 109 }), edge({ count: 2, broken: true })]);
+		expect(folded).toHaveLength(1);
+		expect(folded[0].broken).toBeUndefined();
+		expect(folded[0].count).toBe(111);
+		expect(folded[0].refused).toBe(2);
+	});
+
+	it("keeps the dash when every instance of the pair is refused", () => {
+		const folded = foldEdges([edge({ count: 1, broken: true }), edge({ count: 2, broken: true })]);
+		expect(folded).toHaveLength(1);
+		expect(folded[0].broken).toBe(true);
+		expect(folded[0].count).toBe(3);
 	});
 
 	it("never folds two different kinds or two different targets", () => {

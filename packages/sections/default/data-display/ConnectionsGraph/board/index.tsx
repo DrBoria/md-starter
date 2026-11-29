@@ -121,14 +121,18 @@ export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => 
 		width,
 		height: graphH,
 		links,
+		trunks,
 		pills,
 	} = useMemo(
 		() =>
 			buildGraph(drawNodes, drawEdges, {
 				loopsOf,
 				kindOrder: edgeKinds.map((k) => k.key),
+				// The tree grows out of ONE box: the neighbour the consumer kept
+				// (the entity the reader selected), else the focused box.
+				centre: keep[0] ?? focusBox ?? focus,
 			}),
-		[drawNodes, drawEdges, loopsOf, edgeKinds],
+		[drawNodes, drawEdges, loopsOf, edgeKinds, keep, focusBox, focus],
 	);
 	// A box's human name, for the ribbon line's target list.
 	const labelOf = useMemo(() => {
@@ -182,6 +186,7 @@ export const ConnectionsGraph = (props: ConnectionsGraphProps): ReactElement => 
 		growOnWide,
 		positions,
 		links,
+		trunks,
 		pills,
 		colors: nodeColors,
 		fontFamily: theme.font.family.text,

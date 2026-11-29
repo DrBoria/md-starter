@@ -13,6 +13,7 @@
 
 export { buildGraph, visibleIds, type Graph } from "./graph";
 export { foldEdges } from "./fold";
+export { treeOf, type Branch, type Trunk } from "./layout/tree";
 export { computeDepths } from "./layout/columns";
 export { edgeLines, pillSize } from "./layout/edge-lines";
 export { targetsOf } from "./layout/ribbon-words";

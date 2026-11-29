@@ -61,9 +61,10 @@ describe("ribbons: the split", () => {
 			edge("a", "c", "import", { count: 1 }),
 		];
 		const g = buildGraph(nodes, edges);
-		// Two arrows to `c` of the same kind are two seats of the same ribbon.
+		// The two arrows to `c` of the same kind are ONE wire: an observed instance
+		// and a refused one never draw side by side — the refusal is on the pill.
 		const out = g.ribbons.find((r) => r.box === "a" && r.dir === "out" && r.kind === "import");
-		expect(out?.seats).toHaveLength(3);
+		expect(out?.seats).toHaveLength(2);
 		expect(out?.count).toBe(7);
 		expect(out?.broken).toBe(2);
 		expect(out?.text).toBe("import ×7 · ✕2");

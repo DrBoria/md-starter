@@ -5,7 +5,7 @@
 import type { ReactElement, ReactNode } from "react";
 import { GraphSvg } from "./styles";
 import { NodeBox } from "./NodeBox";
-import { Edge, ArrowDefs } from "./EdgeLayer";
+import { Edge, ArrowDefs, TrunkLine } from "./EdgeLayer";
 import { RibbonPills } from "./RibbonPills";
 import type { useZoomPan } from "./useZoomPan";
 import type { NodeColors } from "./theme";
@@ -17,6 +17,7 @@ import type {
 	GraphNode,
 	Link,
 	Loop,
+	Trunk,
 } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
 
 // The SVG padding around the graph (graph units). Shared so the viewBox and the
@@ -39,6 +40,7 @@ export interface DrawingScene {
 	growOnWide: boolean;
 	positions: Map<string, Box>;
 	links: Link[];
+	trunks: Trunk[];
 	pills: BoxPill[];
 	colors: NodeColors;
 	fontFamily: string;
@@ -58,18 +60,47 @@ export interface DrawingScene {
 // A kind the reader may point at: an arrow's merged kinds count as its kind.
 const ofKind = (edge: GraphEdge, kind: string): boolean => (edge.kinds ?? [edge.kind]).includes(kind) || edge.kind === kind;
 
-// Which arrows are lit: every arrow of the pill under the pointer, the arrow
-// under the pointer, or every arrow of a kind the filter is pointing at.
-const litOf = (
+// The consumer's `all` chip: the one sentinel that means "the whole calm canvas".
+export const ALL_KINDS = "all";
+
+// How one wire looks right now: not drawn at all, the calm hairline, or lit.
+// Every tree is on the canvas at rest in the calm hairline; the reader lights ONE
+// kind by pointing at its chip, its pill or one of its wires, and the rest stay
+// calm behind it. A REFUSED pair is never a wire of its own: its instances are
+// the `✕` count on the centre's pill.
+type Look = "skip" | "calm" | "active";
+
+// The same question for a TRUNK: it is one kind's whole reach, so it keeps that
+// kind's answer (lit when the kind is lit, gone otherwise).
+const lookOfKind = (
+	kind: string,
+	broken: boolean,
+	hover: GraphEdge | null,
+	hoverRibbon: BoxPill | null,
+	focusKind: string | null | undefined,
+): Look => {
+	if (broken) return "skip";
+	if (focusKind && focusKind !== ALL_KINDS) return kind === focusKind ? "active" : "calm";
+	if (hoverRibbon) return hoverRibbon.kind === kind ? "active" : "calm";
+	if (hover) return ofKind(hover, kind) ? "active" : "calm";
+	return "calm";
+};
+
+const lookOf = (
 	edge: GraphEdge,
 	hover: GraphEdge | null,
 	hoverRibbon: BoxPill | null,
 	focusKind: string | null | undefined,
-): boolean => {
-	if (hoverRibbon) return seatsOfPill(hoverRibbon).some((s) => s.edge === edge);
-	if (hover) return hover === edge;
-	if (focusKind) return ofKind(edge, focusKind);
-	return false;
+): Look => {
+	const broken = edge.broken === true;
+	if (broken) return "skip";
+	if (focusKind && focusKind !== ALL_KINDS) return ofKind(edge, focusKind) ? "active" : "calm";
+	if (hoverRibbon) {
+		if (edge.kind !== hoverRibbon.kind) return "calm";
+		return seatsOfPill(hoverRibbon).some((s) => s.edge === edge) ? "active" : "calm";
+	}
+	if (hover) return hover === edge ? "active" : "calm";
+	return "calm";
 };
 
 const Drawing = ({ scene }: { scene: DrawingScene }): ReactElement => {
@@ -87,6 +118,7 @@ const Drawing = ({ scene }: { scene: DrawingScene }): ReactElement => {
 		growOnWide,
 		positions,
 		links,
+		trunks,
 		pills,
 		colors,
 		fontFamily,
@@ -97,11 +129,6 @@ const Drawing = ({ scene }: { scene: DrawingScene }): ReactElement => {
 		renderNodeExtra,
 	} = scene;
 	const svgHeight = `${Math.max(growOnWide ? height * 2 : height, 260)}px`;
-	// A ribbon or a chip is being pointed at: everything the reader is NOT looking
-	// at steps back to a hairline, so one kind of relation reads as one wire.
-	// Refused arrows stay off the canvas until their own kind is pointed at —
-	// the pill already says how many there are.
-	const dimmed = hoverRibbon !== null || Boolean(focusKind);
 	return (
 		<GraphSvg
 			ref={zp.setSvgEl}
@@ -116,17 +143,29 @@ const Drawing = ({ scene }: { scene: DrawingScene }): ReactElement => {
 		>
 			<ArrowDefs colors={vertices.colors} broken={vertices.broken} />
 			<g transform={`translate(${PAD.x},${PAD.y})`}>
+				{trunks.map((t) => {
+					const look = lookOfKind(t.kind, !t.solid, hover, hoverRibbon, focusKind);
+					if (look === "skip") return null;
+					return (
+						<TrunkLine
+							key={`t${t.side}|${t.kind}`}
+							trunk={t}
+							colorOf={vertices.colorOf}
+							brokenColor={vertices.broken}
+							active={look === "active"}
+						/>
+					);
+				})}
 				{links.map((link, i) => {
-					const active = litOf(link.edge, hover, hoverRibbon, focusKind);
-					if (link.edge.broken === true && !active) return null;
+					const look = lookOf(link.edge, hover, hoverRibbon, focusKind);
+					if (look === "skip") return null;
 					return (
 						<Edge
 							key={`l${i}`}
 							link={link}
 							colorOf={vertices.colorOf}
 							brokenColor={vertices.broken}
-							active={active}
-							dimmed={dimmed && !active}
+							active={look === "active"}
 							onHover={setHover}
 						/>
 					);

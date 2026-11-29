@@ -1,8 +1,8 @@
-// THE PILLS: ONE pill per (box, kind) — never on the wire, never one per arrow,
-// never one per direction: `import ×117` covers everything of that kind at that
-// box, both ways. The side it sits on is the one carrying more instances; the
-// boxes it reaches are named under the drawing when the reader points at it
-// (the section's ribbon line).
+// THE PILLS: ONE pill per kind on the CENTRE box — never on the wire, never one
+// per arrow, never one per direction, never one on a target: `import ×117`
+// covers everything of that kind at the selected entity, both ways. The other
+// boxes carry no counts; the boxes the pill reaches are named under the drawing
+// when the reader points at it (the section's ribbon line).
 
 import type { ReactElement } from "react";
 import { brokenOfPill, countOfPill, textOfPill } from "@md-code/sections/default/data-display/ConnectionsGraph/model/index";
@@ -74,7 +74,7 @@ const RibbonPill = ({
 	);
 };
 
-/** Every box's pills, drawn after the wires and before the boxes. */
+/** The centre box's pills, drawn after the wires and before the boxes. */
 const RibbonPills = ({ pills, colorOf, brokenColor, bg, fontFamily, lit, onHover }: RibbonPillsProps): ReactElement => (
 	<>
 		{pills.map((pill) => (

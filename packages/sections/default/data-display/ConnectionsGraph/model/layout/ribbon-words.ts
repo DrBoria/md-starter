@@ -10,9 +10,10 @@ import type { GraphEdge, Ribbon, RibbonSeat } from "./types";
 // observed one is the places that do it.
 export const instancesOf = (edge: GraphEdge): number => Math.max(edge.count ?? 1, 1);
 
-// The text of the one pill: the kind and how many instances the box has — the
-// direction is on the lines, the list of targets is in the caption under the
-// drawing, so the pill stays short enough to sit on a box.
+// The text of the one pill: the kind and how many instances the selected entity
+// has (and how many of them the architecture refuses) — the direction is on the
+// lines, the list of targets is in the caption under the drawing, so the pill
+// stays short enough to sit on a box.
 export const textOf = (kind: string, count: number, broken: number): string => {
 	if (count > 0 && broken >= count) return `✕ ${kind} ×${count}`;
 	if (broken > 0) return `${kind} ×${count} · ✕${broken}`;
@@ -23,7 +24,7 @@ export const pillWidthOf = (text: string): number => text.length * CHAR_W + 10;
 // What a ribbon's members add up to.
 export const countOf = (r: Ribbon): void => {
 	r.count = r.seats.reduce((sum, s) => sum + instancesOf(s.edge), 0);
-	r.broken = r.seats.reduce((sum, s) => sum + (s.edge.broken ? instancesOf(s.edge) : 0), 0);
+	r.broken = r.seats.reduce((sum, s) => sum + (s.edge.broken ? instancesOf(s.edge) : (s.edge.refused ?? 0)), 0);
 	r.others = new Set(r.seats.map((s) => s.other)).size;
 	r.text = textOf(r.kind, r.count, r.broken);
 };
