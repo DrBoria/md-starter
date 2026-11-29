@@ -1,5 +1,7 @@
 # @md-code/entities-uniqueness
 
+![Overview](../../docs/screenshots/eu-overview.png)
+
 ESLint rule and CLI that find semantically close **entities** — classes, interfaces, type
 aliases, object literals, factory functions, and framework shapes (zod schemas, mobx stores,
 redux/zustand state, class-validator models) — across a set of files.

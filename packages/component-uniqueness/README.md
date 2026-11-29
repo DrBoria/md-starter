@@ -1,5 +1,7 @@
 # @md-code/component-uniqueness
 
+![Overview](../../docs/screenshots/cu-overview.png)
+
 ESLint rule and CLI that find components, raw HTML and copied JSX blocks that duplicate a
 component you already have in your design system. The package is an ordinary npm module: one
 runtime dependency (`@md-code/utils`), `typescript` as a peer-range dependency, and

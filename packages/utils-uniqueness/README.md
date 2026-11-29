@@ -1,5 +1,7 @@
 # @md-code/utils-uniqueness
 
+![Overview](../../docs/screenshots/uu-overview.png)
+
 ESLint rule and CLI that find utility functions which duplicate a canonical util you already
 have in your shared utils folder. The package is an ordinary npm module: one dependency
 (`@md-code/utils`), one optional peer (`@md-code/sections`, only for the HTML overview).
