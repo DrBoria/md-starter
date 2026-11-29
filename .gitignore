@@ -145,3 +145,14 @@ scripts/treeshake-test/test-app/package-lock.json
 .serena/
 # scratch reports (FA overview etc.)
 reports/
+
+# Split packages: each folder is its own git repository (nested), not part of md-starter
+packages/config/
+packages/utils/
+packages/styles/
+packages/components/
+packages/sections/
+packages/follow-architecture/
+packages/utils-uniqueness/
+packages/entities-uniqueness/
+packages/component-uniqueness/
