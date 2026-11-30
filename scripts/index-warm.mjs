@@ -8,12 +8,13 @@
 // the middle of an edit. So the rules refuse to do it, say so once, and ask for this
 // script instead (see `packages/utils/node/index-warm.ts`). This is the script.
 //
-// WHAT IT RUNS, AND WITH WHICH ARGUMENTS: the arguments are the rule options of
-// `packages/config/eslint/products.js` — the same file the editor loads — not a copy of the
-// values. That is load-bearing: each tool stamps the index records it writes with a
+// WHAT IT RUNS, AND WITH WHICH ARGUMENTS: the arguments are the rule options of the
+// root ESLint config — read through the one shared reader
+// (`@md-code/utils/node/eslint-config`), the same code the tools' own CLIs use — not a copy of
+// the values. That is load-bearing: each tool stamps the index records it writes with a
 // fingerprint (its version, its options, a hash of its own dist), and a warm run with
 // different arguments writes facts the rule will not accept, leaving the workspace
-// cold forever. Read from the products file, the two agree by construction.
+// cold forever. Read from the config, the two agree by construction.
 //
 // One run per workspace: the rule side checks the same lock file before spawning, and
 // the authoritative claim is `wx` here. A lock older than the TTL, or whose pid is
@@ -23,12 +24,16 @@
 // is one line in the log, never a crash: this script must be safe to leave running in
 // the background of an editor.
 //
-// Usage: node scripts/index-warm.mjs [--root <dir>] [--verbose]
+// Usage: node scripts/index-warm.mjs [--root <dir>] [--index <path|off>] [--verbose]
+//
+// Every flag is an override of what the config says: `--root` is the workspace, `--index`
+// the file to warm. No flag at all warms the workspace of the cwd by its own config.
 
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const LOCK_DIR = ".turbo/md-code";
 const LOG_FILE = "index-warm.log";
@@ -127,6 +132,11 @@ const claim = () => {
 process.chdir(ROOT);
 process.env.LINT_PRODUCTS = "1";
 
+// This script's own checkout: a consumer repository has no `packages/*/dist`, and the
+// tools it warms are OURS. The step binaries are therefore looked up under the warmed
+// root first (a workspace warms its own builds) and under this checkout second.
+const SELF = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
 const loadProducts = () => {
 	const require = createRequire(path.join(ROOT, "package.json"));
 	const file = path.join(ROOT, "packages", "config", "eslint", "products.js");
@@ -145,12 +155,65 @@ const optionsOf = (products, rule) => {
 	return null;
 };
 
+// The settings come from the root ESLint config — the file the editor actually loads —
+// through the one shared reader (`@md-code/utils/node/eslint-config`), so the warm run and
+// the rules cannot be given different folders, a different report directory or a different
+// index. The reader is ESM from the utils build; a checkout without that build falls back
+// to the products file, which is what this script read before.
+const importReader = async () => {
+	const file = path.join(SELF, "packages", "utils", "dist", "node", "eslint-config.js");
+	if (!fs.existsSync(file)) return null;
+
+	return import(pathToFileURL(file).href);
+};
+
+const productSettings = () => {
+	const products = loadProducts();
+	if (products === null) return null;
+	const utils = optionsOf(products, "md-code-utils/utils-uniqueness");
+	const entities = optionsOf(products, "md-code-entities/entities-uniqueness");
+	const components = optionsOf(products, "md-code-components/component-uniqueness");
+	if (utils === null || entities === null || components === null) return null;
+
+	return { file: null, indexPath: utils.indexPath ?? null, tools: { utils, entities, components } };
+};
+
+const settingsOf = async () => {
+	const reader = await importReader();
+	if (reader === null) {
+		process.stderr.write("index-warm: no packages/utils build — the ESLint config cannot be read, the products file is used\n");
+
+		return productSettings();
+	}
+	try {
+		const settings = await reader.readMdCodeSettings({ root: ROOT });
+		if (settings.file !== null) return settings;
+	} catch (error) {
+		process.stderr.write(`index-warm: ${path.basename(String(error?.file ?? "eslint config"))} could not be read (${error?.message ?? error}) — the products file is used\n`);
+
+		return productSettings();
+	}
+	process.stderr.write("index-warm: no eslint config found, using defaults\n");
+
+	return productSettings();
+};
+
 const absolute = (value) => (typeof value === "string" && value.length > 0 ? path.resolve(ROOT, value) : null);
 
+const mainOf = (step) => {
+	for (const base of [ROOT, SELF]) {
+		const main = path.join(base, step.packageDir, step.entry ?? path.join("dist", "main.js"));
+		if (fs.existsSync(main)) return main;
+	}
+
+	return null;
+};
+
 const run = (step) => {
-	const main = path.join(ROOT, step.packageDir, step.entry ?? path.join("dist", "main.js"));
-	if (!fs.existsSync(main)) {
-		log(`${step.name}: no build at ${path.relative(ROOT, main)} — skipped`);
+	const main = mainOf(step);
+	if (main === null) {
+		const where = path.join(step.packageDir, step.entry ?? path.join("dist", "main.js"));
+		log(`${step.name}: no build at ${where} — skipped`);
 
 		return;
 	}
@@ -178,43 +241,48 @@ const run = (step) => {
 	log(`${step.name}: ${how} in ${seconds}s`);
 };
 
-const main = () => {
+const main = async () => {
 	if (!claim()) return 0;
 	try {
-		const products = loadProducts();
-		if (products === null) {
+		const settings = await settingsOf();
+		if (settings === null) {
 			log(`${LABEL}: no packages/config/eslint/products.js under ${ROOT} — nothing started`);
 
 			return 0;
 		}
-		const utils = optionsOf(products, "md-code-utils/utils-uniqueness");
-		const entities = optionsOf(products, "md-code-entities/entities-uniqueness");
-		const components = optionsOf(products, "md-code-components/component-uniqueness");
-		if (utils === null || entities === null || components === null) {
-			log(`${LABEL}: the products file does not wire all three rules — nothing started`);
+		// `--index` is the override the rules' own CLIs get: the same file, picked here
+		// when a run has to be pointed somewhere the config does not know about.
+		const option = valueOf("--index") ?? settings.indexPath ?? DEFAULT_INDEX;
+		const index = option === false || option === "off" || option === "none" ? null : absolute(option);
+		if (index === null) {
+			log(`${LABEL}: index off — nothing started`);
 
 			return 0;
 		}
-		const index = absolute(utils.indexPath ?? DEFAULT_INDEX);
+		const tools = settings.tools ?? {};
+		const utils = tools.utils ?? null;
+		const entities = tools.entities ?? null;
+		const components = tools.components ?? null;
 		const common = ["--index-only", "--no-config", "--repo-root", ".", "--index", index];
 		// `exportPath` is absent when the products file is built with `exportDir: false`:
 		// then the catalogue is the tool's own default and `--out` stays unsaid.
-		const out = (options) => (typeof options.exportPath === "string" ? ["--out", options.exportPath] : []);
+		const out = (options) => (typeof options?.exportPath === "string" ? ["--out", options.exportPath] : []);
+		const roots = (value) => (Array.isArray(value) ? value.join(":") : "");
 		const steps = [
-			{
+			utils === null ? null : {
 				name: "utils-uniqueness",
 				packageDir: "packages/utils-uniqueness",
-				args: [...common, "--roots", (utils.utilsFolder ?? []).join(":"), ...out(utils)],
+				args: [...common, "--roots", roots(utils.utilsFolder), ...out(utils)],
 			},
-			{
+			components === null ? null : {
 				name: "component-uniqueness",
 				packageDir: "packages/component-uniqueness",
-				args: [...common, "--roots", (components.componentsFolder ?? []).join(":"), ...out(components)],
+				args: [...common, "--roots", roots(components.componentsFolder), ...out(components)],
 			},
-			{
+			entities === null ? null : {
 				name: "entities-uniqueness",
 				packageDir: "packages/entities-uniqueness",
-				args: [...common, "--roots", (entities.roots ?? []).join(":"), ...out(entities)],
+				args: [...common, "--roots", roots(entities.roots), ...out(entities)],
 			},
 			{
 				name: "follow-architecture",
@@ -231,8 +299,11 @@ const main = () => {
 				entry: path.join("scripts", "fa.mjs"),
 				args: ["--index", index, "--out", path.join(ROOT, ".turbo/md-code/fa-warm.md")],
 			},
-		];
-		log(`${LABEL}: warm start (root ${ROOT})`);
+		].filter((step) => step !== null);
+		if (utils === null || entities === null || components === null) {
+			log(`${LABEL}: the config does not wire all three uniqueness rules — the missing ones are skipped`);
+		}
+		log(`${LABEL}: warm start (root ${ROOT}, index ${path.isAbsolute(index) ? path.relative(ROOT, index) : index})`);
 		for (const step of steps) run(step);
 		log(`${LABEL}: warm done`);
 
@@ -246,4 +317,4 @@ const main = () => {
 	}
 };
 
-process.exitCode = main();
+process.exitCode = await main();

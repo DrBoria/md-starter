@@ -53,6 +53,15 @@ const { products } = require("@md-code/config/eslint");
 const OVERVIEW = process.env.LINT_OVERVIEW === "1";
 const overviewDir = OVERVIEW ? "reports" : false;
 
+// The ONE index of this repository, named once. It is not derived from the reports folder
+// above: `.turbo/md-code/file-index.jsonl` is the file `pnpm index:warm` has been writing
+// for this repository all along (952 MB of it), and a config change that quietly moved the
+// tools to `reports/index/...` would make every file report "index is not built" until the
+// whole workspace was warmed again. One name, all four rules, the warm script, and the
+// CLIs that read this file — a difference between any two of them is a workspace that
+// never gets warm.
+const INDEX_PATH = ".turbo/md-code/file-index.jsonl";
+
 // The three uniqueness rules must be THIS workspace's builds. `pnpm index:warm`
 // warms `.turbo/md-code/file-index.jsonl` with the packages in this tree, and a
 // record answers only the tool build whose fingerprint wrote it; the config
@@ -75,6 +84,7 @@ const config = [
 	// options — its scope, its index, its overview page.
 	...fa.configs.with({
 		ignores: REPOSITORY_IGNORE,
+		indexPath: INDEX_PATH,
 		overview: OVERVIEW ? "reports/architecture-overview.html" : false,
 	}),
 	// The three uniqueness products, wired by the config package that documents the
@@ -87,6 +97,8 @@ const config = [
 			componentsFolder: ["packages/components/atoms", "packages/components/molecules", "packages/sections"],
 			entitiesRoots: ["."],
 			exportDir: "reports",
+			// The catalogues go to `reports/`, the index does not: see `INDEX_PATH`.
+			indexPath: INDEX_PATH,
 			overview: overviewDir,
 		})
 		.map((block) => ({ ...block, plugins: { ...block.plugins, ...workspaceTools } })),
