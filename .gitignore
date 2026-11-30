@@ -177,3 +177,6 @@ apps/md-prettify/
 apps/md-search/
 apps/DebugMCP/
 apps/Jabberwock/
+
+# questions for the owner, written by the orchestrator (never committed)
+ATTENTION.md
