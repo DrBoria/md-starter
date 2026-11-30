@@ -1,1 +1,0 @@
-export {getDateFromNow} from './date';

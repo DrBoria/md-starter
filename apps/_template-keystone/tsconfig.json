@@ -1,5 +1,5 @@
 {
-  "extends": "@md/tsconfig/next.json",
+  "extends": "@md-code/config/tsconfig/next.json",
   "compilerOptions": {
     "outDir": "./dist",
     "baseUrl": ".",
@@ -10,19 +10,16 @@
       "@_app_original": [
         ".keystone/admin/pages/_app_original"
       ],
-      "@md/sections/*": [
+      "@md-code/sections/*": [
         "../../packages/sections/*"
       ],
-      "@md/components/*": [
-        "../../packages/components/*"
-      ],
-      "@md/styles/*": [
+      "@md-code/styles/*": [
         "../../packages/styles/*"
       ],
       "@md/api/*": [
         "../../packages/api/*"
       ],
-      "@md/utils/*": [
+      "@md-code/utils/*": [
         "../../packages/utils/*"
       ]
     }

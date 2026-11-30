@@ -50,7 +50,7 @@ export const User = list<BaseListTypeInfo>({
       // by adding isIndexed: 'unique', we're saying that no user can have the same email as another user
       isIndexed: "unique",
       /* ui: {
-        views: "@md/sections/keystone/CustomFields/Text/views",
+        views: "@/admin/sections/CustomFields/Text/views",
       }, */
     }),
 

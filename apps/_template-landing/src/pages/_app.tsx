@@ -1,11 +1,11 @@
 import React from 'react';
-import { ThemeProvider } from '@md/styles'
+import { ThemeProvider } from '@md-code/styles'
 import type { ApolloClient, NormalizedCacheObject } from '@apollo/client';
 import { ApolloProvider } from '@apollo/client';
 import { apolloClient } from '@md/api/graphql'
 import type { AppProps } from 'next/app'
-import { Paper, PaperContainer, PaperTexture } from '@md/components/textures';
-import { HamburgerMenu } from '@md/sections';
+import { Paper, PaperContainer, PaperTexture } from '@md-code/components/textures';
+import { HamburgerMenu } from '@md-code/sections/hamburger-menu';
 
 export default function App({ Component, pageProps }: AppProps) {
   return (

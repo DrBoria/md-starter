@@ -8,8 +8,8 @@ const {assetExts, sourceExts} = defaultConfig.resolver;
 // Tell Metro where to look for dependencies and watch folders
 const extraNodeModules = new Proxy(
   {
-    '@md/utils': path.resolve(__dirname, '../../packages/utils'),
-    '@md/styles': path.resolve(__dirname, '../../packages/styles'), 
+    '@md-code/utils': path.resolve(__dirname, '../../packages/utils'),
+    '@md-code/styles': path.resolve(__dirname, '../../packages/styles'), 
     '@md/native': path.resolve(__dirname, '../../packages/native'),
   },
   {

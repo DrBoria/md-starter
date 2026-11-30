@@ -8,14 +8,17 @@ import { useList } from "@keystone-6/core/admin-ui/context";
 import type { DeserializedValue } from "@keystone-6/core/admin-ui/utils";
 
 import type { TSession, IOption, TSideBarModalDataKeystone } from "@/types";
-import { BasicSection, DescriptionText, Label, Select, Button } from "@md/components";
-import { useModal } from "@md/components";
-import { LinkInForm } from "@md/components";
+import { BasicSection } from "@md-code/components/containers";
+import { DescriptionText, Label } from "@md-code/components/typography";
+import { Select } from "@md-code/components/select";
+import { Button } from "@md-code/components/button";
+import { useModal } from "@md-code/components/modals";
+import { LinkInForm } from "@md-code/components/link";
 import { getWhereParameters } from "./utils";
 import { useQueryList, useQueryListItem } from "@md/api/graphql";
 import type { QueryResult } from "@apollo/client";
 import { useQuery } from "@apollo/client";
-import { toReadablePascalCase } from "@md/utils";
+import { toReadablePascalCase } from "@md-code/utils";
 
 export interface IListName {
   listName: string;

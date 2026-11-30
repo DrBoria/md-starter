@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import styled, { css } from "styled-components";
-import { SectionTitle } from "@md/components";
+import { SectionTitle } from "@md-code/components/typography";
 
 const DashboardCardContainer = styled.div`
   min-width: ${({ theme }) => theme.elements.form.minWidth};
@@ -27,12 +27,12 @@ const DashboardCardContainer = styled.div`
     background-image: ${theme.effects?.texture};
     border: none;
     border-radius: 0;
-    clip-path: ${theme.geometry?.ragged};
-    box-shadow: ${theme.effects?.depth?.outer?.medium};
+    clip-path: ${theme.geometry?.shape};
+    box-shadow: ${theme.shadows.notification};
     padding: ${theme.variables?.offsets?.elementContent?.desktop || 20}px;
 
     &:hover:not(:has(svg:hover)) {
-        box-shadow: ${theme.effects?.depth?.outer?.strong}, inset 0 0 0 1px ${theme.colors.highlighted};
+        box-shadow: ${theme.shadows.notification}, inset 0 0 0 1px ${theme.colors.highlighted};
         transform: translateY(-2px);
         transition: all 0.2s ease;
     }
@@ -56,7 +56,7 @@ const CreateLink = styled(Link)`
   transition: background-color 80ms linear;
 
   &:hover {
-    color: ${({ theme }) => theme.colors.highlightedText};
+    color: ${({ theme }) => theme.colors.highlightedContent};
     background-color: ${({ theme }) => theme.colors.highlighted};
   }
 
@@ -77,8 +77,8 @@ const CreateLink = styled(Link)`
     
     &:hover {
         background-color: ${theme.colors.highlighted};
-        color: ${theme.colors.highlightedText};
-        box-shadow: ${theme.effects?.glow?.medium};
+        color: ${theme.colors.highlightedContent};
+        box-shadow: 0 0 15px color-mix(in srgb, ${theme.colors.highlighted} 50%, transparent), 0 0 30px color-mix(in srgb, ${theme.colors.highlighted} 20%, transparent);
     }
   `}
 `;

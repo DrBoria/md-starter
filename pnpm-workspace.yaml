@@ -1,3 +1,9 @@
 packages:
+  # Separate projects that live under apps/ with a git repository and a workspace
+  # of their own: not workspace projects of md-starter.
   - "apps/*"
+  - "!apps/md-prettify"
+  - "!apps/md-search"
+  - "!apps/DebugMCP"
+  - "!apps/Jabberwock"
   - "packages/*"

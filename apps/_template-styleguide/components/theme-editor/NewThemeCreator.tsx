@@ -1,6 +1,8 @@
 import React from 'react';
-import { BasicSection, Button, OneLineContainer, SectionTitle } from "@md/components";
-import { ThemeProvider } from "@md/styles";
+import { BasicSection, OneLineContainer } from "@md-code/components/containers";
+import { Button } from "@md-code/components/button";
+import { SectionTitle } from "@md-code/components/typography";
+import { ThemeProvider } from "@md-code/styles";
 import { PalettePreview } from "./PalettePreview";
 
 const NewThemeCreator = ({ newThemeName, onNewThemeNameChange, onSave, palettes }) => (

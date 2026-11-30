@@ -5,7 +5,7 @@ import type {
   ReactiveVar,
 } from "@apollo/client";
 import { gql, makeVar, useApolloClient } from "@apollo/client";
-import type { ITabs, TConditionalField } from "@md/sections/keystone";
+import type { ITabs, TConditionalField } from "@/admin/sections";
 
 /**
  *

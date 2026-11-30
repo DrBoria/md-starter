@@ -1,14 +1,9 @@
 {
-    "extends": "@md/tsconfig/base.json",
-    "compilerOptions": {
-        "outDir": "./dist",
-        "rootDir": "."
-    },
-    "include": [
-        "**/*.ts"
-    ],
-    "exclude": [
-        "node_modules",
-        "dist"
-    ]
+	"extends": "@md-code/config/tsconfig/base.json",
+	"compilerOptions": {
+		"outDir": "./dist",
+		"rootDir": "."
+	},
+	"include": ["**/*.ts"],
+	"exclude": ["node_modules", "dist"]
 }

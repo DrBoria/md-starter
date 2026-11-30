@@ -10,7 +10,7 @@
 //   PlainText,
 //   Label,
 // } from ".";
-import { viking } from "@md/styles/themes";
+import { viking } from "@md-code/styles/themes";
 import ThemeProviderNative from "../../ThemeProviderNative";
 
 <ThemeProviderNative>

@@ -1,7 +1,14 @@
 import React from 'react';
-import * as colorThemes from '@md/styles/themes/colors';
-import { ModalProvider, LoggerProvider, PageTitle } from '@md/components';
-import { ThemeProvider } from '@md/styles';
+import * as colorThemes from '@md-code/styles/themes/colors';
+import { ModalProvider } from "@md-code/components/modals";
+import { LoggerProvider } from "@md-code/components/toasts";
+import { PageTitle } from "@md-code/components/typography";
+import { ThemeProvider } from '@md-code/styles';
+import type { ThemeInterface } from '@md-code/styles/types';
+import {
+    demoStatusThemes,
+    withDemoStatusTheme,
+} from './components/theme-editor/demoStatusTheme';
 
 const Wrapper = ({ children }: { children: React.ReactNode }) => {
     const childrenArray = React.useMemo(() => React.Children.toArray(children), [children]);
@@ -23,20 +30,25 @@ const Wrapper = ({ children }: { children: React.ReactNode }) => {
 
     const validThemes = Object.entries(colorThemes).filter(
         ([key, theme]) => typeof theme === 'object' && key !== 'default' && (theme as { colors: { section: string } }).colors?.section
-    );
+    ) as [string, ThemeInterface][];
 
     return (
-        <ThemeProvider key="root-theme-provider" theme={colorThemes.viking}>
+        <ThemeProvider key="root-theme-provider" theme={demoStatusThemes.viking}>
             <ModalProvider>
                 <LoggerProvider>
-                    {validThemes.map(([themeName, theme]) => (
-                        <ThemeProvider key={themeName} theme={theme}>
-                            <div style={{ background: `${(theme as { colors: { section: string } }).colors.section}`, marginBottom: '16px' }}>
-                                <PageTitle>{themeName}</PageTitle>
-                                {children}
-                            </div>
-                        </ThemeProvider>
-                    ))}
+                    {validThemes.map(([themeName, theme]) => {
+                        // Each zone provider gets ITS OWN status map (README §2, §3.4).
+                        // Unknown themes still get a typed (empty) map.
+                        const zoneTheme = demoStatusThemes[themeName] ?? withDemoStatusTheme(theme);
+                        return (
+                            <ThemeProvider key={themeName} theme={zoneTheme}>
+                                <div style={{ background: `${theme.colors.section}`, marginBottom: '16px' }}>
+                                    <PageTitle>{themeName}</PageTitle>
+                                    {children}
+                                </div>
+                            </ThemeProvider>
+                        );
+                    })}
                 </LoggerProvider>
             </ModalProvider>
         </ThemeProvider>

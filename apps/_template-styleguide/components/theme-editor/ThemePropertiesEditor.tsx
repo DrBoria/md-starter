@@ -1,5 +1,7 @@
 import React from 'react';
-import { Toggle, Input, SectionTitle } from "@md/components";
+import { Toggle } from "@md-code/components/toggle";
+import { Input } from "@md-code/components/input";
+import { SectionTitle } from "@md-code/components/typography";
 import styled from "styled-components";
 
 const ColorInput = styled.input`

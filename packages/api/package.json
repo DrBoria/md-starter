@@ -1,18 +1,27 @@
 {
-  "name": "@md/api",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "@apollo/client": "^3.11.5",
-    "@apollo/react-hooks": "^4.0.0",
-    "@md/types": "workspace:*",
-    "@md/utils": "workspace:*"
-  }
+	"name": "@md/api",
+	"version": "1.0.0",
+	"description": "",
+	"main": "index.js",
+	"scripts": {
+		"format": "prettier --write \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
+		"format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
+		"test": "echo \"no tests\""
+	},
+	"keywords": [],
+	"author": "",
+	"license": "ISC",
+	"peerDependencies": {
+		"@keystone-6/core": ">=6.3.0 <7"
+	},
+	"devDependencies": {
+		"@keystone-6/core": "6.3.0"
+	},
+	"dependencies": {
+		"@apollo/client": "^3.11.5",
+		"@apollo/react-hooks": "^4.0.0",
+		"@md-code/utils": "workspace:*",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
+	}
 }

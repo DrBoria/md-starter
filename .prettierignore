@@ -1,0 +1,31 @@
+# Dependencies and build output
+node_modules
+dist
+.next
+.turbo
+coverage
+*.tsbuildinfo
+
+# Generated reports / artifacts (HTML, JSON, screenshots)
+reports
+.artifacts
+screenshots
+
+# Generated sources
+**/*.generated.*
+packages/cli/templates
+
+# Keystone emits this schema with `//` comments, which Prettier's GraphQL
+# parser rejects outright (`--check` exits 2 instead of 1).
+**/*.graphql
+
+# Tool metadata, not project source
+.agent
+.serena
+
+# Changelogs are written by changesets
+CHANGELOG.md
+**/CHANGELOG.md
+
+# Lockfile
+pnpm-lock.yaml

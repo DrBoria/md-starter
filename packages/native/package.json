@@ -1,29 +1,35 @@
 {
-  "name": "@md/native",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.ts",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "lint": "eslint",
-    "lint:fix": "eslint . --fix && stylelint '**/*.{css,ts,tsx}' --fix"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "@md/styles": "workspace:*",
-    "@md/utils": "workspace:*",
-    "@types/react": "^19.2.4",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "react-native": "0.83.1",
-    "react-router-native": "^6.30.0",
-    "styled-components": "^6.3.9"
-  },
-  "devDependencies": {
-    "@md/eslint": "workspace:*",
-    "@react-native-community/cli": "^20.1.1",
-    "react-native-svg-transformer": "^1.5.3"
-  }
+	"name": "@md/native",
+	"version": "1.0.0",
+	"description": "",
+	"main": "index.ts",
+	"scripts": {
+		"typecheck": "tsc -p tsconfig.json --noEmit",
+		"format": "prettier --write \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
+		"format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
+		"test": "echo \"no tests\""
+	},
+	"keywords": [],
+	"author": "",
+	"license": "ISC",
+	"dependencies": {
+		"@md-code/styles": "workspace:*",
+		"@md-code/utils": "workspace:*",
+		"react-native": "0.83.1",
+		"react-router-native": "^6.30.0"
+	},
+	"devDependencies": {
+		"@md-code/config": "workspace:*",
+		"@react-native-community/cli": "^20.1.1",
+		"@types/react": "^19.3.0",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"react-native-svg-transformer": "^1.5.3",
+		"styled-components": "^6.6.0"
+	},
+	"peerDependencies": {
+		"react": ">=18 <20",
+		"react-dom": ">=18 <20",
+		"styled-components": ">=6 <7"
+	}
 }

@@ -24,14 +24,14 @@ Select what to add:
     *   **Native**: Expo / React Native mobile app.
     *   **UI Kit**: Styleguidist library.
 2.  **Shared Package / Feature**:
-    *   Add or update shared libraries like `@md/components`, `@md/utils`, `@md/ui-kit` (Native), etc.
+    *   Add or update shared libraries like `@md-code/components`, `@md-code/utils`, `@md/ui-kit` (Native), etc.
 
 
 ## ✨ Features
 
 *   **Sculptor Pattern**: Clones full templates and prunes unused code/components based on your choices.
 *   **Polymorphic Infrastructure**: Automatically generates Terraform (CDKTF) for AWS, GCP, Azure, or Custom servers.
-*   **Monorepo Ready**: Turborepo, PNPM, shared packages (`@md/components`, `@md/utils`).
+*   **Monorepo Ready**: Turborepo, PNPM, shared packages (`@md-code/components`, `@md-code/utils`).
 
 ## Documentation
 
