@@ -31,9 +31,9 @@ repository (see [`docs/screenshots/README.md`](docs/screenshots/README.md)):
 | `@md-code/sections`             | Composite React sections (code diff, folder structure, connections graph, …)                                                                                                                           | [npm](https://www.npmjs.com/package/@md-code/sections)             | [DrBoria/md-sections](https://github.com/DrBoria/md-sections)                   |
 | `@md-code/utils`                | Generic primitives — a small, policy-free lodash                                                                                                                                                       | [npm](https://www.npmjs.com/package/@md-code/utils)                | [DrBoria/md-utils](https://github.com/DrBoria/md-utils)                         |
 | `@md-code/follow-architecture`  | ESLint rule + CLI: checks code against `architecture.yaml` and renders the architecture overview                                                                                                       | [npm](https://www.npmjs.com/package/@md-code/follow-architecture)  | [DrBoria/follow-architecture](https://github.com/DrBoria/follow-architecture)   |
-| `@md-code/utils-uniqueness`     | ESLint rule + CLI: finds app functions that duplicate a canonical util                                                                                                                                 | [npm](https://www.npmjs.com/package/@md-code/utils-uniqueness)     | [DrBoria/utils-uniqueness](https://github.com/DrBoria/utils-uniqueness)         |
-| `@md-code/component-uniqueness` | ESLint rule + CLI: finds components, raw HTML and JSX blocks that duplicate a design-system component                                                                                                  | [npm](https://www.npmjs.com/package/@md-code/component-uniqueness) | [DrBoria/component-uniqueness](https://github.com/DrBoria/component-uniqueness) |
-| `@md-code/entities-uniqueness`  | ESLint rule + CLI: finds near-duplicate entities (classes, types, zod, stores) across the included set                                                                                                 | [npm](https://www.npmjs.com/package/@md-code/entities-uniqueness)  | [DrBoria/entities-uniqueness](https://github.com/DrBoria/entities-uniqueness)   |
+| `@md-code/utils-uniqueness`     | ESLint rule: finds app functions that duplicate a canonical util                                                                                                                                 | [npm](https://www.npmjs.com/package/@md-code/utils-uniqueness)     | [DrBoria/utils-uniqueness](https://github.com/DrBoria/utils-uniqueness)         |
+| `@md-code/component-uniqueness` | ESLint rule: finds components, raw HTML and JSX blocks that duplicate a design-system component                                                                                                  | [npm](https://www.npmjs.com/package/@md-code/component-uniqueness) | [DrBoria/component-uniqueness](https://github.com/DrBoria/component-uniqueness) |
+| `@md-code/entities-uniqueness`  | ESLint rule: finds near-duplicate entities (classes, types, zod, stores) across the included set                                                                                                 | [npm](https://www.npmjs.com/package/@md-code/entities-uniqueness)  | [DrBoria/entities-uniqueness](https://github.com/DrBoria/entities-uniqueness)   |
 | `@md/config`                    | Shared configs: `@md/config/eslint` (named exports `base`, `browser`, `next`, `node`, `products`, `reactNative`), `@md/config/tsconfig/<base\|next\|react\|react-native>.json`, `@md/config/stylelint` | [npm](https://www.npmjs.com/package/@md/config)                    | [DrBoria/md-config](https://github.com/DrBoria/md-config)                       |
 
 ## Template quick start
@@ -54,32 +54,39 @@ plain server. The generator lives in `packages/cli`, the cloud constructs in
 ```bash
 pnpm lint        # ESLint everywhere; the @md-code rules run as part of it
 pnpm test        # vitest across the workspace
-pnpm index:warm  # warm the shared file index the @md-code rules read (.turbo/md-code/file-index.jsonl)
 ```
 
-Each tool also renders a self-contained HTML overview of what it found. Build the package
-once (`pnpm --filter <pkg> run build`), then:
+The three uniqueness rules have no command of their own: `eslint .` is it. Each is an
+ordinary ESLint plugin with one option object — the rule's output is the standard ESLint
+output, and a group of duplicates is one multi-line message. Every key, its default and the
+message formats are documented in the package's own README:
+
+| Rule                 | Canonical folder option | README                                                                              |
+| -------------------- | ----------------------- | ----------------------------------------------------------------------------------- |
+| utils-uniqueness     | `utilsFolder`           | [`packages/utils-uniqueness/README.md`](packages/utils-uniqueness/README.md)         |
+| component-uniqueness | `componentsFolder`      | [`packages/component-uniqueness/README.md`](packages/component-uniqueness/README.md) |
+| entities-uniqueness  | `entitiesFolder`        | [`packages/entities-uniqueness/README.md`](packages/entities-uniqueness/README.md)   |
+
+A canonical folder may leave the project (`../../packages/utils`): it is indexed and compared
+like a folder inside it, and its paths are printed relative to the lint root.
+
+Each rule also renders a self-contained HTML page of what it found. The page is **off by
+default**; turn it on with `overviewPath` in the rule's options:
+
+```js
+"md-code-utils/utils-uniqueness": ["error", { utilsFolder: ["src/utils"], overviewPath: "reports/utils-overview.html" }]
+```
+
+follow-architecture has a CLI of its own beside the rule. Build the package once
+(`pnpm --filter @md-code/follow-architecture run build`), then run its `bin/` entry:
 
 ```bash
-# follow-architecture (the report this repository also uses for `pnpm lint`)
-node packages/follow-architecture/dist/main.js --overview reports/architecture/overview.html
-
-# utils-uniqueness
-node packages/utils-uniqueness/dist/main.js --repo-root . --roots packages/utils \
-  --app-roots packages:apps --index off --overview reports/uu-overview.html
-
-# component-uniqueness
-node packages/component-uniqueness/dist/main.js --repo-root . \
-  --roots packages/components/atoms:packages/components/molecules:packages/sections \
-  --app-roots packages:apps --index off --overview reports/cu-overview.html
-
-# entities-uniqueness
-node packages/entities-uniqueness/dist/main.js --repo-root . --roots packages \
-  --index off --overview reports/eu-overview.html
+node packages/follow-architecture/dist/bin/follow-architecture.js --config architecture.yaml --overview reports/architecture/overview.html
 ```
 
 The overviews are single files with no external assets: open them in a browser and use the
-tabs (overview, tree, graph, rules, findings for Follow Architecture).
+tabs (overview, tree, graph, rules, findings for Follow Architecture; summary, by folder,
+findings and a two-sided diff with member tabs for the uniqueness rules).
 
 ## Rules of the repository
 

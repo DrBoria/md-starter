@@ -1,0 +1,207 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "cu-warm-tests",
+			"type": "shell",
+			"command": "cd packages/component-uniqueness && node node_modules/vitest/vitest.mjs run tests/references.test.ts tests/options.test.ts tests/output.test.ts --no-file-parallelism > /home/legion/Documents/fun/md-starter/.artifacts/analysis/cu-warm-tests.log 2>&1; echo \"EXIT:$?\"; tail -30 /home/legion/Documents/fun/md-starter/.artifacts/analysis/cu-warm-tests.log",
+			"group": "test"
+		},
+		{
+			"label": "eu-warm-tests",
+			"type": "shell",
+			"command": "cd packages/entities-uniqueness && node node_modules/typescript/bin/tsc -p tsconfig.json --noEmit && node node_modules/typescript/bin/tsc -p tsconfig.json; echo \"BUILD_EXIT:$?\"; node node_modules/vitest/vitest.mjs run tests/references.test.ts tests/options.test.ts tests/output.test.ts --no-file-parallelism > /home/legion/Documents/fun/md-starter/.artifacts/analysis/eu-warm-tests.log 2>&1; echo \"TEST_EXIT:$?\"; tail -35 /home/legion/Documents/fun/md-starter/.artifacts/analysis/eu-warm-tests.log",
+			"group": "test"
+		},
+		{
+			"label": "stand-cu-eu-cold-warm",
+			"type": "shell",
+			"command": "cd apps/Jabberwock && for n in cu eu; do for r in cold warm; do s=$(date +%s%3N); NODE_OPTIONS=--max-old-space-size=2048 pnpm exec eslint -c /home/legion/Documents/fun/md-starter/.artifacts/analysis/cfg/$n.cjs . -f json -o /home/legion/Documents/fun/md-starter/.artifacts/analysis/out/$n-$r-dec.json > /dev/null 2> /home/legion/Documents/fun/md-starter/.artifacts/analysis/out/$n-$r-dec.err; code=$?; e=$(date +%s%3N); echo \"$n $r exit=$code ms=$((e-s))\"; cp reports/$([ $n = cu ] && echo component || echo entities)-overview.html /home/legion/Documents/fun/md-starter/.artifacts/analysis/out/$n-$r-dec.html; done; done",
+			"group": "test"
+		},
+		{
+			"label": "stand-eu-cold-warm",
+			"type": "shell",
+			"command": "cd apps/Jabberwock && for r in cold warm; do s=$(date +%s%3N); NODE_OPTIONS=--max-old-space-size=2048 pnpm exec eslint -c /home/legion/Documents/fun/md-starter/.artifacts/analysis/cfg/eu.cjs . -f json -o /home/legion/Documents/fun/md-starter/.artifacts/analysis/out/eu-$r-dec.json > /dev/null 2> /home/legion/Documents/fun/md-starter/.artifacts/analysis/out/eu-$r-dec.err; code=$?; e=$(date +%s%3N); echo \"eu $r exit=$code ms=$((e-s))\"; cp reports/entities-overview.html /home/legion/Documents/fun/md-starter/.artifacts/analysis/out/eu-$r-dec.html; done",
+			"group": "test"
+		},
+		{
+			"label": "stand-eu-timed",
+			"type": "shell",
+			"command": "cd apps/Jabberwock && rm -f node_modules/.cache/md-code/entities-uniqueness/entities.sqlite node_modules/.cache/md-code/entities-uniqueness/entities.sqlite-wal node_modules/.cache/md-code/entities-uniqueness/entities.sqlite-shm && for r in cold warm; do s=$(date +%s%3N); NODE_OPTIONS=--max-old-space-size=2048 pnpm exec eslint -c /home/legion/Documents/fun/md-starter/.artifacts/analysis/cfg/eu.cjs . -f json -o /home/legion/Documents/fun/md-starter/.artifacts/analysis/out/eu-$r-dec.json > /dev/null 2> /home/legion/Documents/fun/md-starter/.artifacts/analysis/out/eu-$r-dec.err; code=$?; e=$(date +%s%3N); echo \"eu $r exit=$code ms=$((e-s))\" >> /home/legion/Documents/fun/md-starter/.artifacts/analysis/out/eu-timing.txt; cp reports/entities-overview.html /home/legion/Documents/fun/md-starter/.artifacts/analysis/out/eu-$r-dec.html; done; cat /home/legion/Documents/fun/md-starter/.artifacts/analysis/out/eu-timing.txt",
+			"group": "test"
+		},
+		{
+			"label": "lint-touched-files",
+			"type": "shell",
+			"command": "pnpm exec eslint packages/component-uniqueness/index/warm.ts packages/component-uniqueness/index/store.ts packages/component-uniqueness/findings.ts packages/component-uniqueness/tests/output.test.ts packages/component-uniqueness/tests/support/output/page.ts packages/entities-uniqueness/index/warm.ts packages/entities-uniqueness/index/store.ts packages/entities-uniqueness/report/findings.ts packages/entities-uniqueness/tests/output.test.ts packages/entities-uniqueness/tests/support/output/page.ts; echo \"ESLINT_EXIT:$?\"",
+			"group": "test"
+		},
+		{
+			"label": "cu-final-verify",
+			"type": "shell",
+			"command": "cd packages/component-uniqueness && node node_modules/typescript/bin/tsc -p tsconfig.json --noEmit && node node_modules/typescript/bin/tsc -p tsconfig.json; echo \"BUILD_EXIT:$?\"; node node_modules/vitest/vitest.mjs run tests/references.test.ts tests/options.test.ts tests/output.test.ts --no-file-parallelism > /home/legion/Documents/fun/md-starter/.artifacts/analysis/cu-final-tests.log 2>&1; echo \"TEST_EXIT:$?\"; tail -12 /home/legion/Documents/fun/md-starter/.artifacts/analysis/cu-final-tests.log",
+			"group": "test"
+		},
+		{
+			"label": "eu-final-verify",
+			"type": "shell",
+			"command": "cd packages/entities-uniqueness && node node_modules/typescript/bin/tsc -p tsconfig.json --noEmit && node node_modules/typescript/bin/tsc -p tsconfig.json; echo \"BUILD_EXIT:$?\"; node node_modules/vitest/vitest.mjs run tests/references.test.ts tests/options.test.ts tests/output.test.ts --no-file-parallelism > /home/legion/Documents/fun/md-starter/.artifacts/analysis/eu-final-tests.log 2>&1; echo \"TEST_EXIT:$?\"; tail -12 /home/legion/Documents/fun/md-starter/.artifacts/analysis/eu-final-tests.log",
+			"group": "test"
+		},
+		{
+			"label": "lint-final",
+			"type": "shell",
+			"command": "cd packages/component-uniqueness && node node_modules/eslint/bin/eslint.js index/warm.ts index/store.ts findings.ts tests/output.test.ts tests/support/output/page.ts > /home/legion/Documents/fun/md-starter/.artifacts/analysis/cu-lint2.log 2>&1; echo \"CU_ESLINT_EXIT:$?\" >> /home/legion/Documents/fun/md-starter/.artifacts/analysis/cu-lint2.log; cd ../entities-uniqueness && node node_modules/eslint/bin/eslint.js index/warm.ts index/store.ts report/findings.ts tests/output.test.ts tests/support/output/page.ts > /home/legion/Documents/fun/md-starter/.artifacts/analysis/eu-lint2.log 2>&1; echo \"EU_ESLINT_EXIT:$?\" >> /home/legion/Documents/fun/md-starter/.artifacts/analysis/eu-lint2.log; echo LINT_ALL_DONE",
+			"group": "test"
+		},
+		{
+			"label": "lint-tests-only",
+			"type": "shell",
+			"command": "cd packages/component-uniqueness && node node_modules/eslint/bin/eslint.js tests/output.test.ts tests/support/output/page.ts > /home/legion/Documents/fun/md-starter/.artifacts/analysis/cu-lint3.log 2>&1; echo \"CU_EXIT:$?\" >> /home/legion/Documents/fun/md-starter/.artifacts/analysis/cu-lint3.log; cd ../entities-uniqueness && node node_modules/eslint/bin/eslint.js tests/output.test.ts tests/support/output/page.ts > /home/legion/Documents/fun/md-starter/.artifacts/analysis/eu-lint3.log 2>&1; echo \"EU_EXIT:$?\" >> /home/legion/Documents/fun/md-starter/.artifacts/analysis/eu-lint3.log; echo DONE",
+			"group": "test"
+		},
+		{
+			"label": "cu-verify-final",
+			"type": "shell",
+			"command": "cd packages/component-uniqueness && node node_modules/typescript/bin/tsc -p tsconfig.json --noEmit && node node_modules/typescript/bin/tsc -p tsconfig.json; echo \"BUILD_EXIT:$?\"; node node_modules/vitest/vitest.mjs run tests/references.test.ts tests/options.test.ts tests/output.test.ts --no-file-parallelism > /home/legion/Documents/fun/md-starter/.artifacts/analysis/cu-verify.log 2>&1; echo \"TEST_EXIT:$?\"; grep -E \"Test Files|Tests |FAIL\" /home/legion/Documents/fun/md-starter/.artifacts/analysis/cu-verify.log",
+			"group": "test"
+		},
+		{
+			"label": "eu-verify-final",
+			"type": "shell",
+			"command": "cd packages/entities-uniqueness && node node_modules/typescript/bin/tsc -p tsconfig.json --noEmit && node node_modules/typescript/bin/tsc -p tsconfig.json; echo \"BUILD_EXIT:$?\"; node node_modules/vitest/vitest.mjs run tests/references.test.ts tests/options.test.ts tests/output.test.ts --no-file-parallelism > /home/legion/Documents/fun/md-starter/.artifacts/analysis/eu-verify.log 2>&1; echo \"TEST_EXIT:$?\"; grep -E \"Test Files|Tests |FAIL\" /home/legion/Documents/fun/md-starter/.artifacts/analysis/eu-verify.log",
+			"group": "test"
+		},
+		{
+			"label": "uu-b1-tests",
+			"type": "shell",
+			"command": "cd /home/legion/Documents/fun/md-starter/packages/utils-uniqueness && node node_modules/vitest/vitest.mjs run tests/references.test.ts tests/options.test.ts tests/output.test.ts --no-file-parallelism > /home/legion/Documents/fun/md-starter/.artifacts/cycle/b1-uu/tests.log 2>&1; echo \"TEST_EXIT:$?\"; grep -E \"Test Files|Tests |FAIL\" /home/legion/Documents/fun/md-starter/.artifacts/cycle/b1-uu/tests.log | tail -10",
+			"group": "test"
+		},
+		{
+			"label": "uu-b1-bundle",
+			"type": "shell",
+			"command": "cd /home/legion/Documents/fun/md-starter/packages/utils-uniqueness && node scripts/build-report-bundle.mjs > /home/legion/Documents/fun/md-starter/.artifacts/cycle/b1-uu/bundle.log 2>&1; echo \"BUNDLE_EXIT:$?\"; tail -3 /home/legion/Documents/fun/md-starter/.artifacts/cycle/b1-uu/bundle.log",
+			"group": "build"
+		},
+		{
+			"label": "uu-b1-keys",
+			"type": "shell",
+			"command": "cd /home/legion/Documents/fun/md-starter/packages/utils-uniqueness && wc -l constants.ts config/defaults.ts index/options.ts index/workflow.ts report/user-report/build/bundle.ts tests/options.test.ts && node -e 'const d=require(\"./dist/config/defaults.js\"); console.log(Object.keys(d.DEFAULTS).join(\", \")); console.log(JSON.stringify({indexPath:d.SCHEMA.properties.indexPath,indexFile:d.SCHEMA.properties.indexFile,bundleFile:d.SCHEMA.properties.bundleFile})); console.log(d.DEFAULTS.indexPath, d.DEFAULTS.indexFile, d.DEFAULTS.bundleFile);'",
+			"group": "test"
+		},
+		{
+			"label": "uu-b1-fp",
+			"type": "shell",
+			"command": "cd /home/legion/Documents/fun/md-starter/packages/utils-uniqueness && grep -n \"indexPath: path.relative\\|indexFile: o.indexFile\\|const rest = {\\|digest(JSON.stringify\" index/workflow.ts",
+			"group": "test"
+		},
+		{
+			"label": "uu-b1-review",
+			"type": "shell",
+			"command": "cd /home/legion/Documents/fun/md-starter/packages/utils-uniqueness && sed -n '443,475p' constants.ts && echo '--- bundle.ts ---' && cat report/user-report/build/bundle.ts && echo '--- eslint max-len? ---' && grep -n \"max-len\\|printWidth\" eslint.config.cjs ../../eslint.config.cjs .prettierrc* 2>/dev/null | head",
+			"group": "test"
+		},
+		{
+			"label": "uu-b1-lint",
+			"type": "shell",
+			"command": "cd /home/legion/Documents/fun/md-starter/packages/utils-uniqueness && ls ../../.prettierrc* ../../prettier.config* .prettierrc* 2>/dev/null; grep -n \"prettier\\|max-len\" eslint.config.cjs 2>/dev/null | head -5; timeout 600 node node_modules/eslint/bin/eslint.js config/defaults.ts index/options.ts index/workflow.ts report/user-report/build/bundle.ts tests/options.test.ts > /home/legion/Documents/fun/md-starter/.artifacts/cycle/b1-uu/lint.log 2>&1; echo \"LINT_EXIT:$?\"; tail -20 /home/legion/Documents/fun/md-starter/.artifacts/cycle/b1-uu/lint.log",
+			"group": "test"
+		},
+		{
+			"label": "uu-b1-show",
+			"type": "shell",
+			"command": "cd /home/legion/Documents/fun/md-starter/packages/utils-uniqueness && sed -n '50,95p' config/defaults.ts && echo '--- options.ts 88-112 ---' && sed -n '88,112p' index/options.ts && echo '--- test tail ---' && sed -n '108,125p' tests/options.test.ts",
+			"group": "test"
+		},
+		{
+			"label": "uu-b1-final",
+			"type": "shell",
+			"command": "cd /home/legion/Documents/fun/md-starter/packages/utils-uniqueness && node node_modules/typescript/bin/tsc -p tsconfig.json; echo \"TSC_EXIT:$?\"; node node_modules/vitest/vitest.mjs run tests/references.test.ts tests/options.test.ts tests/output.test.ts --no-file-parallelism > /home/legion/Documents/fun/md-starter/.artifacts/cycle/b1-uu/final-tests.log 2>&1; echo \"TEST_EXIT:$?\"; grep -E \"Test Files|Tests \" /home/legion/Documents/fun/md-starter/.artifacts/cycle/b1-uu/final-tests.log; node scripts/build-report-bundle.mjs; echo \"BUNDLE_EXIT:$?\"; echo '=== AUDIT ==='; grep -rnE \"\\\"[A-Za-z0-9_.-]+\\.(json|js|cjs|mjs|sqlite|html)\\\"\" --include=*.ts --include=*.tsx . | grep -vE \"node_modules|/dist/|/tests/|/reports/|\\.d\\.ts:|from \\\"|from '|import\\(|require\\(\"",
+			"group": "test"
+		},
+		{
+			"label": "uu-b1-lint-constants",
+			"type": "shell",
+			"command": "cd /home/legion/Documents/fun/md-starter/packages/utils-uniqueness && timeout 600 node node_modules/eslint/bin/eslint.js constants.ts > /home/legion/Documents/fun/md-starter/.artifacts/cycle/b1-uu/lint-constants.log 2>&1; echo \"LINT_EXIT:$?\"; tail -12 /home/legion/Documents/fun/md-starter/.artifacts/cycle/b1-uu/lint-constants.log",
+			"group": "test"
+		},
+		{
+			"label": "eslint-plugin-b1-build",
+			"type": "shell",
+			"command": "cd packages/eslint-plugin && node node_modules/typescript/bin/tsc -p tsconfig.json; echo \"BUILD_EXIT:$?\""
+		},
+		{
+			"label": "noop",
+			"type": "shell",
+			"command": "true"
+		},
+		{
+			"label": "utils-tests-after",
+			"type": "shell",
+			"command": "cd /home/legion/Documents/fun/md-starter/packages/utils && node node_modules/vitest/vitest.mjs run > /home/legion/Documents/fun/md-starter/.artifacts/cycle/b1-uu/utils-tests-after.log 2>&1; echo \"TEST_EXIT:$?\"; grep -E \"Test Files|Tests |FAIL|✕\" /home/legion/Documents/fun/md-starter/.artifacts/cycle/b1-uu/utils-tests-after.log | tail -30",
+			"group": "test"
+		},
+		{
+			"label": "uu-b1-final",
+			"type": "shell",
+			"command": "cd /home/legion/Documents/fun/md-starter/packages/utils-uniqueness && node node_modules/typescript/bin/tsc -p tsconfig.json; echo \"TSC_EXIT:$?\"; node node_modules/vitest/vitest.mjs run tests/references.test.ts tests/options.test.ts tests/output.test.ts --no-file-parallelism > /home/legion/Documents/fun/md-starter/.artifacts/cycle/b1-uu/final-tests.log 2>&1; echo \"TEST_EXIT:$?\"; grep -E \"Test Files|Tests \" /home/legion/Documents/fun/md-starter/.artifacts/cycle/b1-uu/final-tests.log; node scripts/build-report-bundle.mjs; echo \"BUNDLE_EXIT:$?\"; echo '=== AUDIT ==='; grep -rnE \"\\\"[A-Za-z0-9_.-]+\\.(json|js|cjs|mjs|sqlite|html)\\\"\" --include=*.ts --include=*.tsx . | grep -vE \"node_modules|/dist/|/tests/|/reports/|\\.d\\.ts:|from \\\"|from '|import\\(|require\\(\"",
+			"group": "test"
+		},
+		{
+			"label": "eslint-plugin: lint changed files",
+			"type": "shell",
+			"command": "node node_modules/eslint/bin/eslint.js packages/eslint-plugin/index/worker.ts packages/eslint-plugin/rule/index.ts packages/eslint-plugin/config/index.ts packages/eslint-plugin/report/cli/index.ts packages/eslint-plugin/error-handler.ts; echo \"LINT_EXIT:$?\""
+		},
+		{
+			"label": "eslint-plugin: lint changed files",
+			"type": "shell",
+			"command": "node node_modules/.pnpm/eslint@9.39.5_jiti@2.7.0/node_modules/eslint/bin/eslint.js packages/eslint-plugin/index/worker.ts packages/eslint-plugin/rule/index.ts packages/eslint-plugin/config/index.ts packages/eslint-plugin/report/cli/index.ts packages/eslint-plugin/error-handler.ts; echo \"LINT_EXIT:$?\""
+		},
+		{
+			"label": "uu-b1-final",
+			"type": "shell",
+			"command": "cd /home/legion/Documents/fun/md-starter/packages/utils-uniqueness && node node_modules/typescript/bin/tsc -p tsconfig.json; echo \"TSC_EXIT:$?\"; node node_modules/vitest/vitest.mjs run tests/references.test.ts tests/options.test.ts tests/output.test.ts --no-file-parallelism > /home/legion/Documents/fun/md-starter/.artifacts/cycle/b1-uu/final-tests.log 2>&1; echo \"TEST_EXIT:$?\"; grep -E \"Test Files|Tests \" /home/legion/Documents/fun/md-starter/.artifacts/cycle/b1-uu/final-tests.log; node scripts/build-report-bundle.mjs; echo \"BUNDLE_EXIT:$?\""
+		},
+		{
+			"label": "uu-b1-final",
+			"type": "shell",
+			"command": "cd /home/legion/Documents/fun/md-starter/packages/utils-uniqueness && node node_modules/typescript/bin/tsc -p tsconfig.json; echo \"TSC_EXIT:$?\"; node node_modules/vitest/vitest.mjs run tests/references.test.ts tests/options.test.ts tests/output.test.ts --no-file-parallelism > /home/legion/Documents/fun/md-starter/.artifacts/cycle/b1-uu/final-tests.log 2>&1; echo \"TEST_EXIT:$?\"; grep -E \"Test Files|Tests \" /home/legion/Documents/fun/md-starter/.artifacts/cycle/b1-uu/final-tests.log; node scripts/build-report-bundle.mjs; echo \"BUNDLE_EXIT:$?\""
+		},
+		{
+			"label": "uu-typebudget-build",
+			"type": "shell",
+			"command": "cd /home/legion/Documents/fun/md-starter/packages/utils-uniqueness && node node_modules/typescript/bin/tsc -p tsconfig.json 2>&1 | head -20",
+			"group": "build"
+		},
+		{
+			"label": "eslint-plugin-build-final",
+			"type": "shell",
+			"command": "cd /home/legion/Documents/fun/md-starter/packages/eslint-plugin && node node_modules/typescript/bin/tsc -p tsconfig.json 2>&1 | head -20; echo \"BUILD_EXIT=$?\"",
+			"group": "build"
+		},
+		{
+			"label": "uu-final-consumer-run",
+			"type": "shell",
+			"command": "cd /home/legion/Documents/fun/md-starter; timeout 400 node --expose-gc packages/eslint-plugin/dist/index/cli.js apps/Jabberwock 2>&1 | tee /tmp/uu-final-run.log; echo \"EXIT=$?\"; grep -E \"FATAL|heap|signal|of.*files\" /tmp/uu-final-run.log | tail -10",
+			"group": "test"
+		},
+		{
+			"label": "build-all-packages",
+			"type": "shell",
+			"command": "set +u; cd /home/legion/Documents/fun/md-starter; for p in eslint-plugin utils entities-uniqueness utils-uniqueness component-uniqueness follow-architecture; do echo \"=== BUILD $p ===\"; (cd packages/$p && node node_modules/typescript/bin/tsc -p tsconfig.json 2>&1 | head -15; echo \"EXIT:$?\"); done",
+			"group": "build"
+		},
+		{
+			"label": "probe-ts-morph-api",
+			"type": "shell",
+			"command": "cd /home/legion/Documents/fun/md-starter/packages/component-uniqueness && node - <<'PROBE'\nconst ts = require(\"typescript\");\nconst tm = require(\"ts-morph\");\nconst { Project, Node, SyntaxKind } = tm;\nconst guards = [\"isParenthesizedExpression\",\"isAsExpression\",\"isTypeAssertion\",\"isTypeAssertionExpression\",\"isSatisfiesExpression\",\"isNonNullExpression\",\"isJsxFragment\",\"isJsxExpression\",\"isJsxText\",\"isJsxAttribute\",\"isJsxSpreadAttribute\",\"isJsxOpeningElement\",\"isJsxSelfClosingElement\",\"isJsxElement\",\"isJsxOpeningFragment\",\"isJsxClosingFragment\",\"isJsxNamespacedName\",\"isJsxText\",\"isConditionalExpression\",\"isBinaryExpression\",\"isArrayLiteralExpression\",\"isCallExpression\",\"isArrowFunction\",\"isFunctionExpression\",\"isFunctionDeclaration\",\"isBlock\",\"isReturnStatement\",\"isVariableStatement\",\"isVariableDeclaration\",\"isObjectLiteralExpression\",\"isObjectBindingPattern\",\"isPropertyAssignment\",\"isMethodDeclaration\",\"isPropertyAccessExpression\",\"isElementAccessExpression\",\"isIdentifier\",\"isTemplateExpression\",\"isTemplateSpan\",\"isStringLiteral\",\"isNoSubstitutionTemplateLiteral\",\"isReturnStatement\",\"isSpreadElement\",\"isShorthandPropertyAssignment\",\"isPrefixUnaryExpression\",\"isNumericLiteral\",\"isExpressionStatement\"];\nfor (const g of guards) console.log(g, typeof Node[g]);\n\nconst kinds = [\"PlusToken\",\"MinusToken\",\"EqualsToken\",\"AmpersandAmpersandToken\",\"BarBarToken\",\"QuestionQuestionToken\",\"PlusTokenEquals\",\"AmpersandToken\",\"BarToken\",\"LessThanToken\",\"GreaterThanToken\"];\nfor (const k of kinds) console.log(\"Kind\", k, SyntaxKind[k]);\n\n// Build a tiny .tsx project and probe a few nodes' shapes.\nconst project = new Project({ skipAddingFilesFromTsConfig: true, compilerOptions: { jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS } });\nconst sf = project.createSourceFile(\"probe.tsx\", `import styled from \"styled-components\";\nconst Row = styled.div\\`color: red;\\`;\nexport const C = () => {\n  const x = 1;\n  const obj = { a: 1, b: \"q\" };\n  function F(y){ return <div>{y}</div>; }\n  return <Row {...obj} a=\"1\" className={`\\`c\\`} z={(v)=>v}>\n    {x ? <b/> : <i/>}\n    {x && <u/>}\n    {x || <p/>}\n    <span style={{color:\"red\"}} />{[<q key=\"1\"/>]}\n  </Row>;\n};\nconst G = { body: () => <em/> };\nlet h = <w/>; h = h as any; h = (<h2>) as JSX.Element;\n`);\nconst found = {};\nsf.forEachDescendant((n) => {\n  const t = n.getKindName();\n  if ([\"ParenthesizedExpression\",\"AsExpression\",\"TypeAssertion\",\"SatisfiesExpression\",\"NonNullExpression\",\"JsxFragment\",\"JsxExpression\",\"JsxText\",\"JsxAttribute\",\"JsxSpreadAttribute\",\"JsxOpeningElement\",\"JsxSelfClosingElement\",\"JsxElement\",\"JsxOpeningFragment\",\"JsxClosingFragment\",\"ConditionalExpression\",\"BinaryExpression\",\"ArrayLiteralExpression\",\"CallExpression\",\"ArrowFunction\",\"FunctionExpression\",\"FunctionDeclaration\",\"Block\",\"ReturnStatement\",\"VariableStatement\",\"VariableDeclaration\",\"ObjectLiteralExpression\",\"ObjectBindingPattern\",\"PropertyAssignment\",\"MethodDeclaration\",\"PropertyAccessExpression\",\"Identifier\",\"TemplateExpression\",\"TemplateSpan\",\"StringLiteral\",\"NoSubstitutionTemplateLiteral\",\"SpreadElement\",\"ShorthandPropertyAssignment\",\"PrefixUnaryExpression\",\"NumericLiteral\",\"ExpressionStatement\"].includes(t) && !found[t]) {\n    found[t] = n;\n  }\n});\nconsole.log(\"found kinds:\", Object.keys(found).join(\",\"));\n// Attributes of the opening element\nconst opening = sf.getDescendantsOfKind(SyntaxKind.JsxOpeningElement)[0];\nconsole.log(\"opening.getAttributes() isArray:\", Array.isArray(opening.getAttributes()), \"len:\", opening.getAttributes().length);\n// tag name node\nconsole.log(\"opening.getTagNameNode() kind:\", opening.getTagNameNode().getKindName());\n// JsxText text\nconst jsxText = sf.getDescendantsOfKind(SyntaxKind.JsxText)[0];\nconsole.log(\"JsxText .text:\", JSON.stringify(jsxText?.getText()));\n// line API\nconsole.log(\"opening.getStartLineNumber():\", opening.getStartLineNumber());\nconsole.log(\"getLineAndColumnAtPos:\", typeof sf.getLineAndColumnAtPos);\nconst pos = sf.getLineAndColumnAtPos(opening.getStart());\nconsole.log(\"getLineAndColumnAtPos start line:\", pos.line, \"col:\", pos.column);\n// PrefixUnary operator\nconst prefix = sf.getDescendantsOfKind(SyntaxKind.PrefixUnaryExpression)[0];\nconsole.log(\"PrefixUnary has?\", !!prefix);\n// Template\nconst tpl = sf.getDescendantsOfKind(SyntaxKind.TemplateExpression)[0];\nconsole.log(\"tpl.getHead().compilerNode.text:\", JSON.stringify(tpl.getHead().getLiteral().getText()));\nconst span = tpl.getTemplateSpans()[0];\nconsole.log(\"span literal:\", span.getLiteral().getText(), \"expr kind:\", span.getExpression().getKindName());\n// String literal quote\nconst sl = sf.getDescendantsOfKind(SyntaxKind.StringLiteral)[0];\nconsole.log(\"sl.getText() keeps quotes:\", JSON.stringify(sl.getText()), \"compilerNode.text:\", JSON.stringify(sl.compilerNode.text));\n// ObjectLiteralExpression props\nconst obj = Object.values(found).find(n=>n.getKindName()===\"ObjectLiteralExpression\");\nconsole.log(\"obj.getProperties() len:\", obj.getProperties().length);\n// variable decl\nconst vd = Object.values(found).find(n=>n.getKindName()===\"VariableDeclaration\");\nconsole.log(\"vd.getNameNode().getText():\", vd.getNameNode().getText(), \"init kind:\", vd.getInitializer()?.getKindName());\n// function decl params\nconst fd = Object.values(found).find(n=>n.getKindName()===\"FunctionDeclaration\");\nconsole.log(\"fd params:\", fd.getParameters().length, \"param.name kind:\", fd.getParameters()[0].getNameNode().getKindName());\n// imports\nconst imps = sf.getImports();\nconsole.log(\"imports len:\", imps.length);\nconst imp = imps[0];\nconsole.log(\"module specifier:\", imp.getModuleSpecifier()?.getText(), imp.getModuleSpecifier()?.compilerNode.text);\nconst clause = imp.getImportClause();\nconsole.log(\"default:\", clause.getDefaultImport()?.getText());\nPROBE"
+		},
+		{
+			"label": "cu-index-probe-parent",
+			"type": "shell",
+			"command": "cd /home/legion/Documents/fun/md-starter && timeout 500 node --expose-gc packages/eslint-plugin/dist/index/cli.js apps/Jabberwock > .artifacts/cycle/batch-03/run-16/cu-consumer-run.log 2>&1; echo \"RUN_EXIT:$?\"; tail -5 .artifacts/cycle/batch-03/run-16/cu-consumer-run.log"
+		}
+	]
+}

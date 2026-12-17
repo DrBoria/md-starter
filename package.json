@@ -6,13 +6,8 @@
     "dev": "turbo dev",
     "start": "turbo start",
     "prod": "turbo prod",
-    "lint": "LINT_PRODUCTS=0 turbo run lint --continue; lint_exit=$?; turbo run lint:products --filter=@md-code/follow-architecture; products_exit=$?; [ $lint_exit -eq 0 ] && exit $products_exit; exit $lint_exit",
+    "lint": "eslint",
     "lint:fix": "turbo lint:fix",
-    "index:warm": "node scripts/index-warm.mjs",
-    "check:links": "node scripts/check-workspace-links.mjs",
-    "postinstall": "node scripts/check-workspace-links.mjs",
-    "architecture": "node scripts/fa.mjs",
-    "lint:overview": "LINT_PRODUCTS=0 turbo run lint --continue; lint_exit=$?; turbo run lint:products:overview --filter=@md-code/follow-architecture; products_exit=$?; [ $lint_exit -eq 0 ] && exit $products_exit; exit $lint_exit",
     "typecheck": "turbo run typecheck",
     "check:all": "turbo run build typecheck lint test format:check",
     "test": "turbo test",
@@ -21,16 +16,24 @@
     "format:check": "prettier --check \"packages/**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path .prettierignore --cache --cache-location .turbo/.prettier-cache",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "release": "pnpm build && changeset publish",
-    "check:packages": "node scripts/check-packages.mjs",
-    "test:treeshake": "node scripts/treeshake-test/run.mjs",
-    "test:tarball-eslint": "node scripts/eslint-tarball-test/run.mjs"
+    "release": "pnpm build && changeset publish"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@changesets/cli": "^3.0.3",
+    "@eslint/eslintrc": "^3.1.0",
+    "@eslint/js": "^9.9.1",
+    "@md-code/component-uniqueness": "workspace:*",
+    "@md-code/entities-uniqueness": "workspace:*",
     "@md-code/follow-architecture": "workspace:*",
-    "@md-code/config": "workspace:*",
+    "@md-code/utils-uniqueness": "workspace:*",
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/parser": "^7.18.0",
+    "eslint": "^9.22.0",
+    "eslint-plugin-anti-trojan-source": "^1.1.1",
+    "eslint-plugin-import": "^2.29.1",
+    "eslint-plugin-security": "^3.0.1",
+    "playwright": "^1.65.2",
     "postcss-styled-syntax": "^0.7.1",
     "prettier": "^3.3.3",
     "publint": "^0.3.25",
@@ -45,7 +48,7 @@
   },
   "packageManager": "pnpm@10.18.3",
   "engines": {
-    "node": ">=18"
+    "node": ">=22.13.0"
   },
   "dependencies": {
     "@babel/runtime": "^7.25.0"

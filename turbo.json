@@ -24,43 +24,6 @@
     "lint": {
       "dependsOn": ["@md-code/follow-architecture#build", "^build", "^lint"],
       "outputs": [],
-      "env": ["LINT_PRODUCTS"],
-      "cache": true
-    },
-    "lint:products": {
-      "dependsOn": ["build", "^build"],
-      "inputs": [
-        "$TURBO_ROOT$/packages/**",
-        "$TURBO_ROOT$/apps/**",
-        "$TURBO_ROOT$/architecture.yaml",
-        "$TURBO_ROOT$/pnpm-workspace.yaml",
-        "!$TURBO_ROOT$/packages/**/dist/**",
-        "!$TURBO_ROOT$/packages/**/node_modules/**",
-        "!$TURBO_ROOT$/packages/**/reports/**",
-        "!$TURBO_ROOT$/packages/**/tests/**"
-      ],
-      "outputs": ["$TURBO_ROOT$/reports/*-catalog.json"],
-      "cache": true
-    },
-    "lint:products:overview": {
-      "dependsOn": ["build", "^build"],
-      "inputs": [
-        "$TURBO_ROOT$/packages/**",
-        "$TURBO_ROOT$/apps/**",
-        "$TURBO_ROOT$/architecture.yaml",
-        "$TURBO_ROOT$/pnpm-workspace.yaml",
-        "!$TURBO_ROOT$/packages/**/dist/**",
-        "!$TURBO_ROOT$/packages/**/node_modules/**",
-        "!$TURBO_ROOT$/packages/**/reports/**",
-        "!$TURBO_ROOT$/packages/**/tests/**"
-      ],
-      "outputs": [
-        "$TURBO_ROOT$/reports/utils-overview.html",
-        "$TURBO_ROOT$/reports/entities-overview.html",
-        "$TURBO_ROOT$/reports/component-overview.html",
-        "$TURBO_ROOT$/reports/architecture-overview.html",
-        "$TURBO_ROOT$/reports/*-catalog.json"
-      ],
       "cache": true
     },
     "typecheck": {

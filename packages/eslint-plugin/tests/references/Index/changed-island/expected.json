@@ -1,0 +1,10 @@
+{
+	"findings": [
+		{
+			"path": "a.ts",
+			"line": 1,
+			"code": "duplicate",
+			"severity": "error"
+		}
+	]
+}

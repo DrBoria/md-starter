@@ -1,0 +1,7 @@
+node_modules/
+out/
+*.tgz
+reports/
+dist/
+.artifacts/
+.turbo/

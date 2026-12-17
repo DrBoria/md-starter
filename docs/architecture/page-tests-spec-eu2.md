@@ -1,0 +1,45 @@
+# Дополнение к ТЗ page-tests-spec.md — правила владельца по видам находок (02.12, после этапа eu)
+
+Владелец просмотрел страницы eu и сформулировал правила. Они обязательны для eu сейчас и для cu/uu на их этапах.
+
+## 1. Один файл-комбинация = одна находка
+- В Findings **одна строка на пару файлов (A, B)** — независимо от того, что CLI печатает две диагностики на пару (по одной на каждую сторону). Сейчас на странице две строки «Route → Route 0.92» (зелёная и фиолетовая) — это одна пара, показанная дважды. Убрать.
+- **Ни при каких условиях одна и та же комбинация файлов не может попасть в две находки.** Если пара вошла в группу — отдельных строк duplicate/partial для неё нет. Если попала в error duplicate — она там и только там; error и warning взаимоисключающие. Это правило тестировать black-box: по всем строкам Findings (и по каталогу) множество неупорядоченных пар {A,B} не содержит повторов; множества пар kind=duplicate, kind=partial и пар внутри групп попарно не пересекаются; множества пар tier=error и tier=warning не пересекаются.
+- Бейдж вида у строки ровно один: `Duplicate` / `Group` / `Partial` + отдельный бейдж seriousness `Error` / `Warning`. Никаких вторых цветов «Part» (зелёный/фиолетовый — это была сторона local/canonical; стороной ряд не различается).
+
+## 2. Findings имеет виды (типы), но не отдельные страницы
+Внутри Findings — чипы/секции видов: `duplicate (n) · group (n) · partial (n)` (`kind-chip[data-kind][data-count]`), переключают список; строки выбранного вида — с бейджем этого вида. Отдельных страниц «Group of duplicates» / «Partials» нет.
+
+## 3. Group — отдельная логика
+- Группа = **одно и то же совпадение у пачки файлов (3+)**: 3–4 файла, которые являются полными дублями друг друга (одинаковая форма), «сросшиеся» в одну находку.
+- Открытая группа: **слева один файл (канон) и его код не меняется; справа — кнопки переключения на другой член группы (те же кнопки, где сейчас `← Route ← group`), при переключении в правой колонке заменяется код выбранного члена, левая остаётся**. Опции сравнения — те же, что у duplicate.
+- Число членов = числу файлов группы из CLI/каталога; все пары группы = C(n,2) (или те, что дал движок — проверить по каталогу).
+- Фикстуры: 2 группы НАСТОЯЩИХ дублей (полное совпадение, члены ≥ порога error) из ≥ 3 файлов, реальные, байт-в-байт. Взять из реального прогона `reports/entities-catalog.json` (155 групп): выбрать группы, где все пары — полные дубли (kind duplicate); одна error-группа, одна warning-группа, если у полных дублей бывают warning (см. п. 4); иначе две error-группы разного размера (3 и 4+). Листы `groupOfDuplicates/<sign>`.
+- То, что сейчас лежит в `groupOfDuplicates/methods` (4 класса md-search, совпадение 0.58–0.81 — partials) и `groupOfDuplicates/properties` (TableCels 0.35–0.52) — группами НЕ является; см. п. 4/5.
+
+## 4. Вид находки определяется геометрией, seriousness — порогами
+- **duplicate** — два файла совпадают целиком: все члены A входят в B и все члены B входят в A (properties/methods/signature/values/inheritance — по каждому сравниваемому сигналу множества равны). Пример владельца: `Route` ↔ `Route` (component-uniqueness ↔ utils-uniqueness, Properties 100%, одинаковые key/label/nav) — это ПОЛНЫЙ дубль, а не partial, хотя confidence 0.92 попал в полосу «extract».
+- **partial** — часть файла дублирует другой файл целиком по какому-то сигналу: **100% чего-то у одного файла (100% методов, 100% properties и т.д.) дублируют НЕ 100% другого** — строгое подмножество (A ⊂ B или B ⊂ A). Пример: `FileNode` ⊂ `LeafTreeItemNode` по signature (все методы FileNode есть в LeafTreeItemNode, у того больше).
+- **group** — п. 3.
+- **seriousness (error | warning)** — только по порогам пользователя из конфига (`thresholds.error`, `thresholds.warn`): confidence ≥ error → error; ≥ warn → warning; ниже warn → не находка. Вид и seriousness независимы: duplicate может быть warning, partial — error.
+- Это меняет decision-maker eu (сегодня вид = полоса confidence: error/extract/similar): вид — по геометрии (равенство множеств ↔ strict subset ↔ группа), seriousness — по порогам. CLI-словарь (findings.ts `duplicate|extract|similar`-сообщения, phrases.ts) привести к тому же: сообщение говорит duplicate/partial/group так же, как страница; формулировку блока отчёта (`A repeats B — 1.00 confidence…` для duplicate, `A and B share a large part of their shape…` для partial) оставить, «similar» убрать (ниже warn — не находка).
+- Порога-тест остаётся (два прогона с разными `thresholds.error/warn`): меняется только seriousness, вид не меняется.
+
+## 5. Фикстуры eu после этого (ПОПРАВКА ВЛАДЕЛЬЦА 02.12: НЕ 6 всего, а 2 листа на каждый признак в каждом кейсе)
+- Структура: `tests/references/{Duplicates,NOT_Duplicates}/{duplicates,groupOfDuplicates,partials}/<sign>/…` — в каждой папке `<sign>` ровно **2 листа** (не 3, не 1). Признаки — все, что существуют по факту прогона, включая удалённые агентом: `duplicates/{methods, inheritance, signature, values, …}` (signature = та же пара WorkspaceConfiguration с топ-сигналом signature; values = пара с топ-сигналом values), `groupOfDuplicates/{methods, properties, history}` (history = группа из 4 файлов с общим признаком history/свойств, 8 находок), `partials/{properties, routes, groupOfDuplicates}` (partials/groupOfDuplicates = копия реального ScorePanel — лист groupOfDuplicates внутри partials: несколько файлов, у которых ЧАСТЬ совпадает). Всё реальные файлы байт-в-байт из Jabberwock / md-search / md-starter, README с `путь:строка` и тем, как нашёл прогон.
+- Виды по геометрии (п. 4) применяются к каждому листу: внутри `duplicates/<sign>` пары обязаны быть duplicate (равные множества), внутри `partials/<sign>` — strict subset; в `groupOfDuplicates/<sign>` — 2 листа групп 3+ полных дублей (п. 3). Если в старом листе (например groupOfDuplicates/methods с классами md-search 0.58–0.81) пары по геометрии — partial, а не группа, лист переложить в `partials/<sign>` или заменить файлы на настоящую группу — и написать в README почему.
+- `NOT_Duplicates/…` — та же структура, по 2 листа на признак, реальные, ниже warn или разные формы.
+- Удалённые agent'ом листья (duplicates/signature, duplicates/values, groupOfDuplicates/history, partials/groupOfDuplicates) — восстановить из реальных файлов (git их не знал — tests/references не tracked; источники указаны в старых README-описаниях отчёта агента и в прогонах: `.artifacts/jw/before.txt`, `reports/entities-catalog.json`).
+- Обновить `references.test.ts` (ожидания = прогон).
+
+## 6. Страница: куда кладёт HTML
+Каждый тест, открывающий страницу, сохраняет её `overview.html` в `.artifacts/accept/html/<Duplicates|NOT_Duplicates>-<case>-<sign>[-<вариант>].html` рядом со скриншотами (не только в /tmp). Владелец открывает эти файлы.
+
+## 7. Каноническая формулировка — ОДНА везде (владелец, 02.12)
+Всюду — и в диагностике ESLint (терминал, `--format json` message), и в markdown-отчёте, и на странице — одно сообщение вида: **`A repeats B — 1.00 confidence that these are the same shape`** (для partial: `A and B share a large part of their shape — 0.92 (92%). A shared type is worth extracting.`; для group: канон и члены, та же форма). `findings.ts` (`Entity "A" is a duplicate of "B" in …`) перевести на текст блока отчёта (`phrases.ts`), а не наоборот; «similar»-формулировки убрать.
+
+## 8. eu-hang-fix (владелец: «да, можно делать») — в конце этапа eu
+Симптом: `cd packages/entities-uniqueness && touch constants.ts && pnpm exec eslint . --format json -o /tmp/x.json` по большому скоупу (1395 файлов) печатает markdown-отчёт за ~15 с, пишет каталог/страницу, но процесс НЕ выходит (ждать > 15 мин), JSON не записан; главный поток заблокирован синхронно (setInterval в процессе не срабатывает ни разу) — синхронное ожидание `Atomics.wait` в `packages/utils/node/worker.ts` (цикл ~:285–330, `SLICE_MS 250`, `STALL_MS 60_000`, `DEFAULT_TIMEOUT_MS 30 мин`); `workerEntry` ~:166–220 (`post` → flag + postMessage + notify; `finish` закрывает порт). Через программный API (`new ESLint().lintFiles`, путь `wait:false`) всё выходит нормально — зависает только путь `wait: true` (правило вызывает `runBuild({wait:true})` и ждёт «done», а оно не доходит; после убийства в базе state ready, т.е. воркер завершил запись). Задача: найти точное место (почему «done» не доходит до ждущего родителя: порядок flag/notify, `Atomics.notify` до `wait`, закрытие port, `unref`, исключение в воркере после `finish`, `worker.unref()` в CLI-пути), убрать причину минимально, добавить black-box тест «eslint на N файлах завершается ≤ 120 с и пишет JSON» (искусственная папка из ~300 копий фикстуры во tmp, не по репозиторию; таймаут + SIGKILL, как в `runReferenceSheet`), прогнать тесты eu и utils.
+
+## Порядок
+Сначала п. 4 + 7 (decision-maker + CLI-словарь + фикстуры п. 5 + references.test), затем п. 1–3 (страница, группа, тесты правил), затем п. 6, затем п. 8; проверки как в ТЗ (typecheck/build/vitest --no-file-parallelism только в eu и utils); отчёт по той же форме + таблица «пары → вид → seriousness» для каждого листа + что было причиной зависания (файл:строка).

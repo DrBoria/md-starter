@@ -1,0 +1,32 @@
+{
+	"servers": {
+		"chrome-devtools": {
+			"type": "stdio",
+			"command": "npx",
+			"args": ["-y", "chrome-devtools-mcp@latest"]
+                },
+                "serena": {
+                        "type": "stdio",
+                        "command": "/home/legion/.local/bin/serena",
+                        "args": [
+                                "start-mcp-server",
+                                "--context=vscode",
+                                "--agent-interface",
+                                "tools",
+                                "--enable-web-dashboard",
+                                "false",
+                                "--project",
+                                "${workspaceFolder}"
+                        ]
+                },
+                "codescan": {
+                        "type": "stdio",
+                        "command": "/home/legion/.local/bin/codescan",
+                        "args": [
+                                "mcp-serve",
+                                "--root",
+                                "${workspaceFolder}"
+                        ]
+                }
+        }
+}
