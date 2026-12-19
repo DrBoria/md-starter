@@ -6,9 +6,8 @@ dist
 coverage
 *.tsbuildinfo
 
-# Generated reports / artifacts (HTML, JSON, screenshots)
+# Generated reports (HTML, JSON, screenshots)
 reports
-.artifacts
 screenshots
 
 # Generated sources

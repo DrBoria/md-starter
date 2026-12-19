@@ -1,190 +1,170 @@
 "use strict";
 
-// THE OVERVIEW PAGE, WRITTEN FROM ONE PLACE — a Gateway from what a rule knows
-// to the one file a reader opens. Every md-code rule that has a page brings what
-// is its own: the payload, the page title, the id the page's script reads the
-// payload by, and where its compiled bundle is read from. This module brings the
-// three steps every one of them would otherwise repeat: render, write, say so.
+// packages/eslint-plugin/report/html/index.ts — the atomic HTML output
+// (`SagaOutput.htmlPayload`), part of "interception and classification of Saga failures,
+// WAL quick_check, the single CLI (context.report) and the atomic HTML output"
+// (§1.2). The report is NOT written to the DB (§1.4, step 6): the HTML is the only way
+// to see the run. Domain-blind: the payload is passed by the caller (the product),
+// the plugin only serializes it and puts the file down atomically.
 //
-// The payload is written IN PIECES, never as one string: `JSON.stringify(data)`
-// is a string the size of the whole report held beside the data it was made
-// from, and the peak of the two is what a large project died of. Each record is
-// serialized on its own and handed to the writer. The bytes are the bytes
-// `JSON.stringify` produces — same keys in the same order, no spaces,
-// `undefined` members skipped — so a caller may still ask for one string.
+// ATOMICITY: the content is written to a temporary file next to the destination with
+// a `.tmp` extension, and only after the full write is the file `rename`-ed
+// into place — a reader never opens half a report, and
+// a failure leaves the destination directory clean: neither a `.tmp`-leftover nor half
+// a file.
 
 import { closeSync, mkdirSync, openSync, renameSync, rmSync, writeSync } from "node:fs";
-import * as path from "node:path";
+import { dirname, resolve } from "node:path";
 
-import { logError } from "@md-code/eslint-plugin/report/cli";
+/** A server-side page renderer: view module specifier and payload -> static HTML markup. */
+export type ReportPageRenderer = (viewModule: string, payload: unknown) => string;
 
-/** What the page is built from: the data, the compiled script, and the two names the page's own script reads. */
-export type PageParts = {
-	/** The payload the page reads: plain JSON, or an object whose big members are lists (`length` and `at(i)`). */
-	data: unknown;
-	/** The compiled page script, as text. Each rule reads its own bundle and hands it over. */
-	bundle: string;
-	/** The `<title>` of the page, the rule's own words. */
-	title: string;
-	/** The `id` of the `<script type="application/json">` the page's script reads. */
-	payloadId: string;
-};
-
-const escapeForScript = (text: string): string => text.replace(/<\/script/gi, "<\\/script");
-
-// AN ARRAY IS NOT REQUIRED, A LIST IS: a member that answers `length` and
-// `at(i)` is walked the same way, which is how a page whose records live on
-// disk is serialized without ever holding the array of them.
-const isList = (value: unknown): value is readonly unknown[] | { length: number; at(index: number): unknown } =>
-	Array.isArray(value) ||
-	(value !== null &&
-		typeof value === "object" &&
-		typeof (value as { length?: unknown }).length === "number" &&
-		typeof (value as { at?: unknown }).at === "function");
-
-/** The JSON of a value, piece by piece — the bytes of `JSON.stringify`, never one string. */
-function* jsonChunks(value: unknown): Generator<string> {
-	if (isList(value)) {
-		yield "[";
-		const list = Array.isArray(value) ? null : value;
-		const length = Array.isArray(value) ? value.length : list.length;
-		for (let i = 0; i < length; i += 1) {
-			if (i > 0) yield ",";
-			const item = list ? list.at(i) : value[i];
-
-			// An element JSON cannot express is `null` inside an array, exactly as `JSON.stringify` writes it.
-			yield* jsonChunks(item === undefined ? null : item);
-		}
-		yield "]";
-
-		return;
-	}
-	if (value !== null && typeof value === "object") {
-		// A value with its own `toJSON` is a leaf: a Date or a typed record serializes the way `JSON.stringify` would.
-		if (typeof (value as { toJSON?: unknown }).toJSON === "function") {
-			yield JSON.stringify(value);
-
-			return;
-		}
-		yield "{";
-		let first = true;
-		for (const key of Object.keys(value)) {
-			// A key JSON cannot express is omitted, exactly as `JSON.stringify` omits it.
-			if ((value as Record<string, unknown>)[key] === undefined) continue;
-			yield first ? `${JSON.stringify(key)}:` : `,${JSON.stringify(key)}:`;
-			first = false;
-			yield* jsonChunks((value as Record<string, unknown>)[key]);
-		}
-		yield "}";
-
-		return;
-	}
-	const text = JSON.stringify(value);
-	yield text === undefined ? "null" : text;
+/** Optional hooks of one `writeHtmlReport` call. */
+export interface WriteHtmlReportOptions {
+	readonly render?: ReportPageRenderer;
 }
 
+/** The core envelope of the report payload: one entry per product that returned a payload. */
+interface ReportProductEntry {
+	readonly namespace: string;
+	readonly htmlViewModule?: string;
+	readonly payload: unknown;
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+	typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** Read the core envelope only; the product payloads inside it are never inspected. */
+const productsOf = (payload: unknown): readonly ReportProductEntry[] => {
+	if (!isRecord(payload) || !Array.isArray(payload["products"])) return [];
+	const entries: ReportProductEntry[] = [];
+	for (const item of payload["products"]) {
+		if (!isRecord(item)) continue;
+		const namespace = item["namespace"];
+		if (typeof namespace !== "string") continue;
+		const htmlViewModule = typeof item["htmlViewModule"] === "string" ? item["htmlViewModule"] : undefined;
+		entries.push({ namespace, htmlViewModule, payload: item["payload"] });
+	}
+
+	return entries;
+};
+
+const registeredRenderers = new Map<string, ReportPageRenderer>();
+
 /**
- * The page, piece by piece: the head, the payload (one escaped piece per
- * record — a `</script` can only occur inside a piece, never across two), the
- * bundle, the tail. The pieces joined are the whole page.
+ * Register the server-side view renderer of one view module (`null` removes it).
+ * Every product registers its own `htmlViewModule`, so a run with several products
+ * in one process renders each entry with its own view.
  */
-export function pagePartsOf(parts: PageParts): Generator<string> {
-	const head = `<!doctype html>
+export const registerReportPageRenderer = (
+	viewModule: string,
+	renderer: ReportPageRenderer | null,
+): void => {
+	if (renderer === null) {
+		registeredRenderers.delete(viewModule);
+		return;
+	}
+	registeredRenderers.set(viewModule, renderer);
+};
+
+/**
+ * The single server-side rendering seam: the report writer calls it for every product
+ * entry that names an `htmlViewModule`; the renderer registered for that module draws
+ * the product's own view. With no renderer registered for the module it returns an
+ * empty string and the page keeps the JSON payload plus an empty mount point.
+ */
+export const renderReportPage = (viewModule: string, payload: unknown): Promise<string> | string => {
+	const renderer = registeredRenderers.get(viewModule);
+	if (renderer === undefined) return "";
+
+	return renderer(viewModule, payload);
+};
+
+/** Escape a namespace value before putting it into an HTML attribute. */
+const escapeAttribute = (text: string): string =>
+	text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/**
+ * Render the product entries server-side to static markup when a renderer is
+ * registered or passed through `options.render`; an empty string otherwise (the
+ * mount point stays empty and the JSON payload remains the source of truth).
+ */
+const renderStaticMarkup = (payload: unknown, options: WriteHtmlReportOptions | undefined): string => {
+	const perCall = options?.render;
+	if (perCall === undefined && registeredRenderers.size === 0) return "";
+	const parts: string[] = [];
+	for (const product of productsOf(payload)) {
+		if (product.htmlViewModule === undefined) continue;
+		const rendered =
+			perCall !== undefined
+				? perCall(product.htmlViewModule, product.payload)
+				: renderReportPage(product.htmlViewModule, product.payload);
+		if (typeof rendered !== "string") {
+			throw new Error(
+				"report/html: the report page renderer returned a Promise; the synchronous report writer cannot await it",
+			);
+		}
+		if (rendered === "") continue;
+		parts.push(`<section data-report-namespace="${escapeAttribute(product.namespace)}">${rendered}</section>`);
+	}
+
+	return parts.join("\n");
+};
+
+/** The page head and the root container: one for all reports of the run. */
+const htmlHead = (staticMarkup: string): string => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${parts.title}</title>
+<title>md-code report</title>
 </head>
 <body>
-<div id="root"></div>
-<script type="application/json" id="${parts.payloadId}">`;
-
-	function* all(): Generator<string> {
-		yield head;
-		for (const chunk of jsonChunks(parts.data)) yield escapeForScript(chunk);
-		yield `</script>
-<script>${escapeForScript(parts.bundle)}</script>
-</body>
-</html>
-`;
-	}
-
-	return all();
-}
-
-/** The whole page as one string, for a caller that has nowhere to stream to (a test, a preview). */
-export function renderPage(parts: PageParts): string {
-	return [...pagePartsOf(parts)].join("");
-}
+<div id="report">${staticMarkup}</div>
+<script type="application/json" id="md-code-report">`;
 
 /**
- * Write the page to `outPath`, atomically: the pieces go to a temporary file
- * beside it, and the file is moved into place only when every piece is
- * written — a reader never opens a half page, and a failure leaves no file.
+ * Serialize `htmlPayload` into `<script type="application/json">` text.
+ * `undefined` members are skipped, as in `JSON.stringify`; `null` remains.
  */
-export function writePage(outPath: string, parts: PageParts): { path: string; bytes: number } {
-	const abs = path.resolve(outPath);
-	mkdirSync(path.dirname(abs), { recursive: true });
-	const tmp = `${abs}.${process.pid}.tmp`;
-	const fd = openSync(tmp, "w");
-	let bytes = 0;
-	let failed: unknown = null;
-	try {
-		for (const chunk of pagePartsOf(parts)) {
-			// `writeSync` of a string takes the position before the encoding; `null` = write at the current end.
-			const written = writeSync(fd, chunk, null, "utf8");
-			if (written < Buffer.byteLength(chunk, "utf8")) throw new Error(`the page could not be written whole: ${tmp}`);
-			bytes += written;
-		}
-	} catch (error) {
-		failed = error;
-	} finally {
-		closeSync(fd);
-	}
-	// A page that could not be written whole leaves nothing behind: not a half file, not its temporary one.
-	if (failed !== null) {
-		rmSync(tmp, { force: true });
-		throw failed;
-	}
-	renameSync(tmp, abs);
+const payloadText = (payload: unknown): string => {
+	const text = JSON.stringify(payload);
 
-	return { path: abs, bytes };
-}
-
-/** What a rule that writes its page needs from this module, and nothing else. */
-export type PageWriter = {
-	/** Render the whole page as one string. */
-	render: (data: unknown) => string;
-	/** Write the page atomically and return where and how big. */
-	write: (outPath: string, data: unknown) => { path: string; bytes: number };
+	return text === undefined ? "null" : text;
 };
 
-/** The page writer of one rule: its title, its payload id and its bundle, bound once. */
-export function pageWriterOf(rule: Omit<PageParts, "data">): PageWriter {
-	const of = (data: unknown): PageParts => ({ ...rule, data });
-
-	return { render: (data) => renderPage(of(data)), write: (outPath, data) => writePage(outPath, of(data)) };
-}
-
-/** The one sentence a page that could not be written is reported in. */
-export const PAGE_WRITE_FAILED = "the overview page could not be written";
+/** Text that is safe to insert into `</script>`, not closing the page prematurely. */
+const escapeForScript = (text: string): string => text.replace(/<\/script/gi, "<\\/script");
 
 /**
- * Write the page when a path is configured, and say so — once, on stderr, the
- * way every failure of these rules is said — when it could not be. `false` or
- * `null` writes nothing and says nothing: that is the rule's choice, not a
- * failure. The lint goes on either way: the page is a courtesy, the matches
- * are the result.
+ * Write the HTML report `payload` to `outPath` atomically: a `.tmp` temporary file
+ * next to the destination, then `rename`. Returns the absolute path and size.
+ * On a failure the temporary file is removed, the destination
+ * directory stays empty, and the exception is re-thrown to the caller (whoever
+ * decides how to report it).
  */
-export function writeOverview(outPath: string | false | null, writer: PageWriter, data: unknown): string | null {
-	if (!outPath) return null;
+export const writeHtmlReport = (
+	outPath: string,
+	payload: unknown,
+	options?: WriteHtmlReportOptions,
+): { readonly path: string; readonly bytes: number } => {
+	const abs = resolve(outPath);
+	mkdirSync(dirname(abs), { recursive: true });
+	const tmpPath = `${abs}.${process.pid}.tmp`;
+	const staticMarkup = renderStaticMarkup(payload, options);
+	const body = `${htmlHead(staticMarkup)}\n${escapeForScript(payloadText(payload))}</script>\n</body>\n</html>\n`;
+	const fd = openSync(tmpPath, "w");
+	let bytes = 0;
 	try {
-		return writer.write(outPath, data).path;
+		// `writeSync` with a string writes the full text in one call; count bytes for the report.
+		bytes = writeSync(fd, body, null, "utf8");
+		closeSync(fd);
 	} catch (error) {
-		const reason = error instanceof Error ? error.message : String(error ?? "");
-		logError(reason ? `${PAGE_WRITE_FAILED} (${outPath}): ${reason}` : `${PAGE_WRITE_FAILED} (${outPath})`);
-
-		return null;
+		closeSync(fd);
+		rmSync(tmpPath, { force: true });
+		throw error;
 	}
-}
+	renameSync(tmpPath, abs);
+
+	return { path: abs, bytes };
+};

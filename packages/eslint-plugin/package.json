@@ -14,14 +14,19 @@
     "CHANGELOG.md"
   ],
   "exports": {
-    "./rule": "./dist/rule/index.js",
+    ".": "./dist/index.js",
     "./rule/types": "./dist/rule/types.js",
-    "./config": "./dist/config/index.js",
-    "./config/aliases": "./dist/config/aliases/index.js",
-    "./index/worker": "./dist/index/worker.js",
+    "./rule/relation-codes": "./dist/rule/relation-codes.js",
+    "./rule/record-stream": "./dist/rule/record-stream.js",
+    "./rule/pair-matching": "./dist/rule/pair-matching.js",
+    "./rule/session": "./dist/rule/session.js",
+    "./rule/create-saga-rule": "./dist/rule/create-saga-rule.js",
     "./report/cli": "./dist/report/cli/index.js",
     "./report/html": "./dist/report/html/index.js",
     "./error-handler": "./dist/error-handler.js",
+    "./storage": "./dist/storage/index.js",
+    "./paths": "./dist/paths/index.js",
+    "./runner": "./dist/runner/index.js",
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -30,9 +35,7 @@
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "build": "npm run clean && tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run",
-    "lint": "eslint .",
-    "prepublishOnly": "npm run build && vitest run --no-file-parallelism"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@md-code/utils": "workspace:^",

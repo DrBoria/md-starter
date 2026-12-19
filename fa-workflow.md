@@ -16,14 +16,12 @@ FA не сравнивает пары и не считает сходство. �
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Поток 1** — записи | кэш `index.sqlite`, слой **L1** (нормализация) | таблица `record_blobs`; каждая запись — блоб `msgpackr` + `zstd` | **проекции одной нормальной формы** — по одной на продукт под своим `namespace_id`: у FA — куски, их поля, литералы | кодек считает форму один раз на запись; тап FA берёт из неё свою проекцию; один проход на батч | правило (`runSaga`), когда маска отобрало запись — через `readBlob(recordId)`; читается по одной, целиком в память не грузится |
 | **Поток 2** — индекс | кэш `index.csr.bin`, слой **L2** (индекс) | `PostingCSR`: TypedArray в памяти, снятый с диска | только **ключи → номера записей**. Самих строк и значений здесь нет | тап эмитит ключи; плагин собирает CSR и пишет снимок | маски BitSet (`runSaga`) |
-| **Поток 2** — связи | кэш `index.csr.bin`, слой **L2** | `EdgeCSR`: тот же снимок | **рёбра** между файлами | плагин | L0b (импортёры), классификация |
+| **Поток 2** — отношения | кэш `index.csr.bin`, слой **L2** | `EdgeCSR`: тот же снимок | **отношения между кусками**, восемь видов (§2.5) | плагин | все четыре продукта, каждый своё (§2.5) |
 | **Кэш файлов** | слой **L0** (файловый, плагина) | таблица `files` в `index.sqlite` | `content_hash`, `exported_api_hash`, `mtime_ms`, `size_bytes` каждого файла | плагин (`rule/session.ts`) | тёплый прогон: решил, что устарело |
 | **Кэш решений** | слои **L3** (фильтр и матчер), **L4** (политика) | `match_cache`, `verdicts_cache` в `index.sqlite` | готовые match и verdict — **у CU/UU/EU** | их `runSaga` | тёплый прогон при `CACHE_HIT` |
 | **Только память** | не кэш: один прогон | объекты на время `runSaga` | сущности, `resolution`, маски BitSet, остаточные проверки, **verdict FA** | `runSaga` FA | Decision Maker → `SagaOutput` |
 
 У FA нет своих строк в `match_cache` / `verdicts_cache`: он не сравнивает пары, и его match считаются каждый прогон заново (стадия 5).
-
-**Цель и сегодня — не одно и то же.** Шесть стадий, `runSaga`, `SagaOutput` и `verdictsDelta` — это целевой контракт единого документа (§1.4), который плагин `@md-code/eslint-plugin` ещё не принял. Сегодня FA — самостоятельный ESLint-плагин (`packages/follow-architecture/index.ts` экспортирует `plugin, rule, rules`), его правило собирает результат через `findingFrom` (`report/finding-from.ts`) в `FindingItem` и отдаёт ESLint через `context.report()`. Разбор ниже — целевая архитектура, применённая к FA: шесть стадий проведены на четырёх файлах так, как они должны работать.
 
 Правило: **Поток 2 отвечает «где искать», Поток 1 — «что там написано».** Ни одно значение не дублируется в оба места.
 
@@ -38,13 +36,13 @@ FA не сравнивает пары и не считает сходство. �
 | # | Таблица | Ключ | Что лежит для FA | 201 | 202 | 203 | 204 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 2 | `namespaces` | `namespace_id` | продукт `fa` | 1 строка | | | |
-| 3 | `layer_versions` | `namespace_id` | хеши L1–L4 FA | 1 строка | | | |
+| 3 | `layer_versions` | `namespace_id` | продуктовые хеши L2–L4 FA; `l1Normalize` — общий, один на всех, в `run_meta` | 1 строка | | | |
 | 4 | `files` | `file_id` | хеши файлов | `PromoBox.tsx` | `PromoPanel.tsx` | `PromoTag.tsx` | `promo.ts` |
 | 5 | `records` | `record_id` | описатель каждой записи | `PromoBox`, `Section`, `Title`, `Row`, `Label`, `TrackButton` — 6 записей | `PromoPanel` | `PromoTag`, `Label` | `promoTheme` |
 | 6 | `record_blobs` | `record_id` | тело записи: `imports`, `exports`, `kind`, `location`, `framework.*` | блоки каждого куска | | | |
 | 7 | `posting_dict` | `feature_id` | ключи `fa:infer:*` и `fa:entity:*` — собраны компилятором из YAML | по одному `feature_id` на ключ | | | |
 | 8 | `postings` | `namespace_id`, `feature_id`, `record_id` | ключ → запись → кратность | `…literals.any.kind=dimension` → 201, count 7 | `…tailwind.classes.any.known=true` → 202, count 12 | `…pieces.where.kind=expr` → 203, count 3 | |
-| 9 | `edges` | `namespace_id`, `src_*`, `dst_*`, `target_symbol`, `edge_kind` | рёбра | 201 → `atoms/Badge/index.tsx#Badge`, `RENDER_COMPONENT` | то же | — | — |
+| 9 | `edges` | `src_file_id`, `src_record_id`, `dst_file_id` (NULL — цель вне репозитория), `target_symbol`, `edge_kind`, `subkind`, `flags`; **без `namespace_id`** | отношения между кусками — общие, одно ребро на все продукты (единый документ §4.3): `edge_kind` — одно из восьми, `subkind` — подвид | 201 → `atoms/Badge/index.tsx#Badge`, `call`, подвид `framework` | то же ребро, а не вторая копия | — | — |
 | 10 | `match_cache` | `namespace_id`, `l3_match_hash`, `record_a`, `record_b` | **FA не пишет** — он не сравнивает пары | — | — | — | — |
 | 11 | `verdicts_cache` | `namespace_id`, `l4_policy_hash`, `record_a`, `record_b` | **FA не пишет** — verdict живёт один прогон | — | — | — | — |
 
@@ -58,11 +56,11 @@ FA не сравнивает пары и не считает сходство. �
 | | `counts` | `Uint16Array` | `postingCount` | `[5, 1, 7, 3, 2, 1, 12, 3, 5]` |
 | | `dfRanks` | `Uint32Array` | `featureCount` | ранг редкости ключа |
 | | `stopFlags` | `Uint8Array` | `featureCount` | 1 = ключ слишком частый |
-| `EdgeCsrView` | `fwdOffsets` | `Uint32Array` | `nodeCount + 1` | границы прямых рёбер по файлам |
+| `EdgeCsrView` | `fwdOffsets` | `Uint32Array` | `nodeCount + 1` | границы прямых отношений куска (src-узел → его исходящие) |
 | | `dstNodeIds` | `Uint32Array` | `edgeCount` | файл `Badge/index.tsx` — цель обоих рёбер |
-| | `edgeMeta` | `Uint32Array` | `edgeCount` | `namespace_id = fa`, `edge_kind = RENDER_COMPONENT`, `flags` — в одном слове |
+| | `edgeMeta` | `Uint32Array` | `edgeCount` | `edge_kind` = отношение (`call` для `PromoBox → Badge`), `subkind` (`framework`), `flags` — в одном слове; `namespace_id` в нём нет — ребро общее |
 | | `labelIds` | `Uint32Array` | `edgeCount` | индекс строки `Badge` в `labelTable` |
-| | `revOffsets`, `revSrcIds`, `revEdgeIdx` | `Uint32Array` | `nodeCount + 1`, `edgeCount` | обратные рёбра: кто рендерит `Badge` — 201 и 202 |
+| | `revOffsets`, `revSrcIds`, `revEdgeIdx` | `Uint32Array` | `nodeCount + 1`, `edgeCount` | обратные отношения: кто вызывает `Badge` отношением `call` — 201 и 202 |
 
 Индекс FA читается масками BitSet: один ключ `fa:infer:*` → один срез `PostingCsrView` → одна маска. Запись читается из `record_blobs` через `readBlob(recordId)` только для тех записей, которые назвала маска.
 
@@ -169,15 +167,18 @@ export const promoTheme = {
 
 **Кэш.** Читает: `files` (слой L0) — чтобы узнать, какие файлы изменились; на холодном прогоне — ничего. Пишет: `record_blobs` в `index.sqlite` (слой L1, кэш `index.sqlite`) — по одной строке на запись: проекция нормальной формы для FA, сжатая `msgpackr` + `zstd`.
 
-Один проход `ts-morph` по файлу, дальше — три приёма, одни и те же для каждого куска (единый документ §2.6):
+Один проход `ts-morph` по файлу. Дальше — **две разные работы, и делает их не один и тот же участник** (единый документ §1.2, §2.3, §2.6):
 
-1. **Слой 1 — как написано.** Ридеры TypeScript читают синтаксис: импорты, экспорты, объявление и его вид (`ts.SyntaxKind`). Не-TS ридеры (компонентов, стилей, тестов) читают то, что написано в их диалекте, и пишут в **одно общее пространство** `framework.*` — так велит первая строка `architecture.yaml`:
+- **общий слой строит кодек `@md-code/utils/normalize/` — один раз на файл, до любого продукта**: слой 1 (как написано) и слой 2 (нормальная форма) каждого куска **и отношения куска** (`import`, `typeImport`, `export`, `declare`, `call`, `read`, `mutate`, `assign`). У результата нет префикса и нет `namespace_id` — он один и тот же для CU, UU, EU и FA. Вызывает кодек IndexRunner плагина, не тап.
+- **продуктовый слой строит тап FA — проекцию готовой формы под вопрос `architecture.yaml`** (слой 3), и только её. Тап не парсит, не нормализует и отношений не считает: он берёт куски из `NormalizedFile` и выбирает из них то, о чём спрашивают правила.
+
+1. **Слой 1 — как написано.** Читается синтаксис: импорты, экспорты, объявление и его вид (`ts.SyntaxKind`). Не-TS виды исходника (разметка компонента, стили, тесты) читаются в их диалекте — и всё это попадает в **одно пространство полей записи** `framework.*`, так велит первая строка `architecture.yaml`:
 
    > Every non-TypeScript reader writes into ONE namespace, `framework.*`.
 
-   Это не «индекс по фреймворку» и не отдельные таблицы для React, Vue или Angular: одна запись, один набор полей, какими бы ридерами они ни были прочитаны. Какой ридер работает — решает конфигурация продукта, а не запись: в этом репозитории он один — React. Второй `architecture.yaml` (у `md-prettify`) не читает `framework.*` вообще — там все правила синтаксические.
-2. **Слой 2 — нормальная форма.** Один stateless-кодек на вид исходника считает форму **один раз на запись**, не зная ни одного продукта: тело функции — `ts-canonical-ir.ts` (единый документ §2.5), значение в CSS — `canonical-css.ts`, токен класса — `tailwind-css.ts` / `styled-css.ts`, разметка — `react-html.ts`. Канонизация — две ступени: эквивалентность даёт **один узел** (`c ? a : b` и `if (c) x = a; else x = b;`; `styled.section` и `<section>`; `p-[14px]` и `padding: 14px`), близость — **разные узлы одного семейства** (`switch` и цепочка `if`; `div` / `main` / `section`). Каждый узел формы несёт `origin` — обратную ссылку на узел оригинала.
-3. **Слой 3 — проекция FA.** Тап FA берёт из формы то, о чём спрашивают YAML-правила, и добавляет слой 1 целиком — потому что FA судит оригинал: `kind` (`own`, `parent`, `ancestors`, `descendants`, `chain`) и `location`. В записи FA слой 1 и результат кодека стоят **в одном поле**: у литерала `text: 18px` — как написано (слой 1), а `kind: dimension` — вид, который знает css-tree (слой 2); у токена `raw: "p-[14px]"` — как написано, `known: true` — словарь Tailwind (слой 2). Точного числа (`canonicalNumeric`) и узла дерева в записи FA нет — это проекции CU. Правилу FA нужен текст для сообщения и вид для запроса, а не число.
+   Это не «индекс по фреймворку» и не отдельные таблицы для React, Vue или Angular: одна запись, один набор полей, какими бы ни были исходники. Какой кодек разметки работает — решает конфигурация продукта, а не запись: в этом репозитории он один — React. Второй `architecture.yaml` (у `md-prettify`) не читает `framework.*` вообще — там все правила синтаксические.
+2. **Слой 2 — нормальная форма и отношения.** Один stateless-кодек на вид исходника считает форму **один раз на файл**: тело функции — `ts-canonical-ir.ts` (единый документ §2.5), значение в CSS — `canonical-css.ts`, токен класса — `tailwind-css.ts` / `styled-css.ts`, разметка — `react-html.ts`. Тот же вызов кодека возвращает **отношения куска** — что этот кусок делает с другими: `PromoBox` `import`-ит `Badge`, `call`-ит его в разметке (подвид `framework`), `Section` `call`-ит `styled.section` (подвид `styles`) и `assign`-ит литерал свойству `padding`. Канонизация — две ступени: эквивалентность даёт **один узел** (`c ? a : b` и `if (c) x = a; else x = b;`; `styled.section` и `<section>`; `p-[14px]` и `padding: 14px`), близость — **разные узлы одного семейства** (`switch` и цепочка `if`; `div` / `main` / `section`). Каждый узел формы несёт `origin` — обратную ссылку на узел оригинала.
+3. **Слой 3 — проекция FA.** Тап FA берёт из **готовой** формы то, о чём спрашивают YAML-правила, и добавляет слой 1 целиком — потому что FA судит оригинал: `kind` (`own`, `parent`, `ancestors`, `descendants`, `chain`) и `location`. В записи FA слой 1 и результат кодека стоят **в одном поле**: у литерала `text: 18px` — как написано (слой 1), а `kind: dimension` — вид, который знает css-tree (слой 2); у токена `raw: "p-[14px]"` — как написано, `known: true` — словарь Tailwind (слой 2). Точного числа (`canonicalNumeric`) и узла дерева в записи FA нет — это проекции CU. Правилу FA нужен текст для сообщения и вид для запроса, а не число. **Отношения тап в запись не кладёт** — они уходят в общую таблицу `edges` через IndexRunner (стадия 2, §2.5).
 
 **Что в записи FA из какого слоя — для четырёх записей этого разбора:
 
@@ -186,6 +187,8 @@ export const promoTheme = {
 | `Section` (201) | `tag: styled.section`, `pieces: text 18px` | `CanonicalCssDecl { prop: padding, canonicalNumeric: 18, sourceDialect: styled-components }` | `cu:styles:prop:padding`, точное `18px` — матчер `css_numeric` | `literals[].kind = dimension`, `text = 18px` — ветка (d) |
 | `PromoPanel` (202) | `raw: "p-[14px]"`, `known: true` | `CanonicalCssDecl { prop: padding, canonicalNumeric: 14, sourceDialect: tailwind, sourceToken: p-[14px] }` | тот же ключ `cu:styles:prop:padding`, точное `14px` | `classes.any.known = true` — `no-tailwind` |
 | `PromoBox` (201) | `jsx[].tag = Section`, `attributes[].name = onMouseEnter` | узел `section` с атрибутом `onMouseEnter` | `cu:dom:tag:section`; behavior: `event_handler` | `jsx[]` как написано, `framework.handler` |
+| синоним тега | `jsx[].tag = b` / `strong` | **эквивалентность — кодек** `react-html.ts`: нативный `b` читается как узел `strong` (и `i` как `em`) — один узел | `dom_tag` match, evidence 1.0 | слой 1 хранит тег **как написано**: `b` и `strong` — два разных имени, YAML их различает |
+| контейнер | `jsx[].tag = article` / `div` | **близость — таблица** `utils/normalize/markup/tag-closeness.ts`: два разных узла, 0.7; `h2` ↔ `div` — 0.2 | `article~div` — match, evidence 0.7; `h2~div` — 0.2 | `article` и `div` — два разных имени; таблицу близости FA **не читает** (evidence в FA нет) |
 
 Одна декларация `padding` — две проекции одной формы: CU берёт точное число и сравнивает `14 / 18`, FA — вид значения и текст для сообщения. Форма посчитана один раз; ни одно значение не считалось дважды. UU эти записи не читает: он сравнивает тела функций, а `PromoBox` и `PromoPanel` тела не считают — только возвращают разметку. EU читает у них только вид узла (`ArrowFunction`, 219) — сущности здесь нет.
 
@@ -198,7 +201,7 @@ export const promoTheme = {
 | Шаг | Кто | Что происходит | На примере 201 |
 | :--- | :--- | :--- | :--- |
 | 1. Словарь | ts-morph | у каждого узла уже есть имя вида и числовой код | `PromoBox` — `ArrowFunction`, код 219 |
-| 2. Слой 1 | `kindFact()` (`tree.ts`) | имя узла пишется в запись строкой: `kind.own.is`, `parent.is`, `ancestors[].is`, `descendants[].is`; код — в `records.kind_code` | `"own": { "is": "ArrowFunction" }`, `"parent": { "is": "VariableDeclaration" }` |
+| 2. Слой 1 | `kindFact()` (`normalize/tap.ts`) | имя узла пишется в запись строкой: `kind.own.is`, `parent.is`, `ancestors[].is`, `descendants[].is`; код — в `records.kind_code` | `"own": { "is": "ArrowFunction" }`, `"parent": { "is": "VariableDeclaration" }` |
 | 3. Поток 2 | компилятор YAML | на **каждое** имя из запроса — свой ключ: `fa:infer:kind.<путь>.is=<имя>`; `in` — объединение масок ключей, `none` — `NOT` над ним | `fa:infer:kind.descendants.any.is=FunctionDeclaration`, `…=ArrowFunction`, `…=FunctionExpression`, `…=ClassDeclaration`, `…=VariableDeclaration` |
 | 4. Вопрос | `matches()` | то же чтение, что у `where` и `infer`: сравнить `is` записи с именем **строго** | 201: `descendants.any.is = ArrowFunction` — нет; `VariableDeclaration` — да |
 
@@ -230,21 +233,44 @@ export const promoTheme = {
 
 **Что здесь не захардожено.** Ни одного имени в коде: список живёт в YAML, имена — в словаре парсера, ключи собирает компилятор. Добавить в список `InterfaceDeclaration` — одна строка в YAML; при следующем прогоне появится ключ `fa:infer:kind.descendants.any.is=InterfaceDeclaration`, а код не изменится.
 
-**Что одинаково, а что нет — по правилу двух ступеней** (единый документ §2.5): `function f() {…}` и `const f = () => {…}` в слое 1 — **разные** имена (`FunctionDeclaration` и `ArrowFunction`), и YAML их различает; в нормальной форме — **один узел**, функция, пока в теле нет `this` и `arguments`. Так же `while` и `for`: слой 1 — разные имена, нормальная форма — один узел `LOOP` (`while` и `for (; c;)`) или два подвида одного семейства (`LOOP{for}`, когда есть.init и шаг). FA судит слой 1 и видит разницу; UU судит нормальную форму и не видит.
+**Что одинаково, а что нет — по правилу двух ступеней** (единый документ §2.5). **E — эквивалентность**: одно и то же → один узел, evidence 1.0. **C — близость**: похожее, но не то же → два узла, evidence из таблицы близости. **N — не то**: evidence 0. Формат таблицы тот же, что в едином документе: запись A, запись B, ступень, во что превращается каждая, evidence.
+
+| # | Запись A | Запись B | Ступень | A → | B → | evidence |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| F1 | `c ? a : b` в присваивании | `if (c) x = a; else x = b;` | **E** | `SELECT` | `SELECT` | 1.0 |
+| F2 | `return c ? a : b;` | `if (c) { return a; } else { return b; }` | **E** | `RETURN` ×2 (выходы) + `SELECT` ×1 | `RETURN` ×2 + `SELECT` ×1 | 1.0 |
+| F3 | `function f() {…}` | `const f = () => {…}` (без `this` / `arguments`) | **E** | функция | функция | 1.0 |
+| F4 | `<b>x</b>` | `<strong>x</strong>` | **E** | `strong` | `strong` | 1.0 |
+| F5 | цепочка `if / else if` | `switch (x) {…}` | **C** | `BRANCH{if}` | `BRANCH{switch}` | **0.8** |
+| F6 | `<article>` | `<div>` | **C** | `article` | `div` | **0.7** |
+| F7 | `<h2>` | `<div>` | **C** | `h2` | `div` | **0.2** |
+| F8 | `<section>` | `<div>` | **N** | `section` | `div` | **0** |
+
+**Два вопроса — два слоя.** «Сколько выходов у функции?» — поведение, отвечает нормальная форма (слой 2): у F2 обе записи дают 2 выхода и один узел, и ни один продукт разницы не видит. «Сколько слов `return` написано?» — запись, отвечает слой 1: у A одно слово, у B три. Правило YAML спрашивает запись — и ответ получает из **слоя 1**, а не из нормальной формы. На `calcScore` из `duplicates.md` (полный разбор — единый документ, «Пример 5 (FA)»):
+
+| Правило YAML | Откуда ответ | A | B |
+| :--- | :--- | :--- | :--- |
+| `returnExits > 3` — «сколько выходов у функции» | слой 2: нормальная форма | **3** | **3** |
+| `returns.count > 1` — «не больше одного слова `return`» | слой 1: узлы `ReturnStatement` оригинала | **1** — не находит | **3** — находит |
+| `select.count` — «сколько выборов значения написано» | слой 1: `ConditionalExpression` + `IfStatement` + `SwitchStatement` оригинала | **10** (`ternary` 7, `if` 3, `switch` 0) | **8** (`ternary` 0, `if` 7, `switch` 1) |
+| `branchCount` — «сколько ветвлений осталось в форме» | слой 2: `ir.branches` — то, что не свёрнуто в `SELECT` | **0** (все три `if` — с присваиванием) | **0** (`switch` — выбор значения → `SELECT`, K13; пять `if` с присваиванием и хвост `if / else` с `return` свёрнуты) |
+
+Поведение одно — правило `returnExits` их не различает, правило `returns` различает: второе спрашивает запись. Слой 1 и слой 2 не смешиваются: если счёт `return` взять из нормальной формы, правило ответит неверно; если из-за правила разворачивать нормальную форму, она перестанет быть одной для всех. Для сравнения пар (UU) тернарник и `if`-цепочка с `return` — один узел: там спрашивают о поведении.
+
 
 #### 1.1. Что из исходника куда попадает
 
-| Строка исходника (201) | Слой 1 — кто читает | Словарь или кодек | Поле записи FA | Значение |
-| :--- | :--- | :--- | :--- | :--- |
-| `import styled from "styled-components"` | TS | словарь: `ts.SyntaxKind` (`ImportDeclaration`) | `imports[]` | `{ form: import, source: styled-components }` |
-| `import { Badge } from "@md-code/components/atoms/Badge"` | TS + `PathCanonicalizer` | словарь: `ts.SyntaxKind`; путь — `aliases` | `imports[]`, `framework.links[]` | алиас `@md-code/components` → `packages/components/atoms/Badge/index.tsx` |
-| `const Section = styled.section\`…\`` | TS + ридер стилей | вид узла — словарь: `VariableDeclaration` (260); текст шаблона — кодек `styled-css.ts` → CSS-декларации | кусок `Section` → `framework.css.templates[]` | `tag: styled.section`, 3 декларации |
-| `padding: 18px` | разбор значения | кодек `canonical-css.ts` → `CanonicalCssDecl { prop: padding, kind: dimension, canonicalNumeric: 18 }`; имена `padding` и `dimension` — словарь css-tree | `declarations[].literals[]` | `{ kind: dimension, text: 18px, prop: padding }` |
-| `box-shadow: 0 1px 3px #00000020` | разбор значения | кодек `canonical-css.ts` — по одному `CanonicalCssDecl` на значение | `declarations[].literals[]` | четыре литерала: `0`, `1px`, `3px`, `#00000020` |
-| `export const PromoBox = () => (…)` | TS + ридер компонентов | вид узла — словарь: `ArrowFunction` (219); тело — кодек `ts-canonical-ir.ts` → `CanonicalFunctionIR` | `exports[]`, кусок `PromoBox` → `framework.component` | `true` |
-| `<Section onMouseEnter={open}>` | ридер JSX | кодек `react-html.ts` → `CanonicalHtmlTree` (узел `section`, атрибут `onMouseEnter`); тег — словарь HTML | `framework.jsx[]` | `{ tag: Section, attributes: [{ name: onMouseEnter, value: {open} }] }` |
-| `<Badge tone="muted" count={2} />` | ридер JSX + импорты файла | кодек `react-html.ts`; ссылка — `aliases` | `framework.jsx[]`, `framework.links[]` | `{ name: Badge, module: packages/components/atoms/Badge/index.tsx }` |
-| `onClick={toggle}` | ридер JSX | кодек `react-html.ts` — атрибут события | кусок `toggle` → `framework.handler` | `true` |
+| Строка исходника (201) | Слой 1 — кто читает | Словарь или кодек | Поле записи FA | Значение | Отношение → цель (общая `edges`) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `import styled from "styled-components"` | TS | словарь: `ts.SyntaxKind` (`ImportDeclaration`) | `imports[]` | `{ form: import, source: styled-components }` | `import` → `node_modules/styled-components` |
+| `import { Badge } from "@md-code/components/atoms/Badge"` | TS + `PathCanonicalizer` | словарь: `ts.SyntaxKind`; путь — `aliases` | `imports[]`, `framework.links[]` | алиас `@md-code/components` → `packages/components/atoms/Badge/index.tsx` | `import` → `packages/components/atoms/Badge/index.tsx` |
+| `const Section = styled.section\`…\`` | TS + ридер стилей | вид узла — словарь: `VariableDeclaration` (260); текст шаблона — кодек `styled-css.ts` → CSS-декларации | кусок `Section` → `framework.css.templates[]` | `tag: styled.section`, 3 декларации | `call`, подвид `styles` → `styled.section` |
+| `padding: 18px` | разбор значения | кодек `canonical-css.ts` → `CanonicalCssDecl { prop: padding, kind: dimension, canonicalNumeric: 18 }`; имена `padding` и `dimension` — словарь css-tree | `declarations[].literals[]` | `{ kind: dimension, text: 18px, prop: padding }` | `assign` → `padding` |
+| `box-shadow: 0 1px 3px #00000020` | разбор значения | кодек `canonical-css.ts` — по одному `CanonicalCssDecl` на значение | `declarations[].literals[]` | четыре литерала: `0`, `1px`, `3px`, `#00000020` | `assign` → `box-shadow` |
+| `export const PromoBox = () => (…)` | TS + ридер компонентов | вид узла — словарь: `ArrowFunction` (219); тело — кодек `ts-canonical-ir.ts` → `CanonicalFunctionIR` | `exports[]`, кусок `PromoBox` → `framework.component` | `true` | — (`export` в словаре — для реэкспорта `export … from`) |
+| `<Section onMouseEnter={open}>` | ридер JSX | кодек `react-html.ts` → `CanonicalHtmlTree` (узел `section`, атрибут `onMouseEnter`); тег — словарь HTML | `framework.jsx[]` | `{ tag: Section, attributes: [{ name: onMouseEnter, value: {open} }] }` | `call`, подвид `framework` → `Section`; `read` → `open` |
+| `<Badge tone="muted" count={2} />` | ридер JSX + импорты файла | кодек `react-html.ts`; ссылка — `aliases` | `framework.jsx[]`, `framework.links[]` | `{ name: Badge, module: packages/components/atoms/Badge/index.tsx }` | `call`, подвид `framework` → `Badge`; `assign` → `tone` |
+| `onClick={toggle}` | ридер JSX | кодек `react-html.ts` — атрибут события | кусок `toggle` → `framework.handler` | `true` | `read` → `toggle` |
 
 То же для 202: ридер class-атрибута читает `className`, словарь Tailwind узнаёт каждый токен (`raw`, `known`), кодек `tailwind-css.ts` приводит его к CSS-декларации — а в запись FA токен попадает **как написано**: `framework.tailwind.classes[]`.
 
@@ -256,12 +282,12 @@ export const promoTheme = {
 export interface NormalizerTap<TConfig> {
   readonly namespace: string;
   readonly needsTypeChecker: boolean;
-  readonly extract: (
-    fileKey: string,
-    sourceFile: SourceFile,
-    checker: TypeChecker | null,
-    config: TConfig,
-  ) => readonly EmittedRecord[];
+  /**
+   * Project the FINISHED normal form under the product's question (§1.2: the tap is not a
+   * normalizer). It receives `NormalizedFile`, not a raw `SourceFile`: the codec already
+   * ran once for the whole file, and the relations are not the tap's business at all.
+   */
+  readonly extract: (file: NormalizedFile, checker: TypeChecker | null, config: TConfig) => readonly EmittedRecord[];
 }
 ```
 
@@ -279,14 +305,10 @@ export interface EmittedRecord {
   readonly formHash: bigint;
   readonly stream1Form: unknown;
   readonly stream2Postings: ReadonlyArray<{ readonly keyHash: bigint; readonly count: number }>;
-  readonly stream2Edges: ReadonlyArray<{
-    readonly targetFileKey: string | null;
-    readonly targetSymbol: string;
-    readonly edgeKind: number;
-    readonly flags: number;
-  }>;
+  // No edges here: the relations are counted by the level-1 codec once per file and are
+  // written to `edges` by the IndexRunner, without a namespace (§2.6 step 2, §4.3 "Who
+  // builds": "taps do not see them and do not return them").
 }
-
 ```
 
 **Тип один. Разное — только то, что тап положил в `stream1Form`.** Остальные поля одинаковые у всех продуктов:
@@ -300,11 +322,12 @@ export interface EmittedRecord {
 | `formHash` | хеш формы: совпал — пересчитывать нечего | `records.form_hash` | — |
 | **`stream1Form`** | **Поток 1** — тело записи. Единственное поле, где продукты отличаются | `record_blobs.form_blob` | кэш `index.sqlite`, слой **L1** |
 | **`stream2Postings`** | **Поток 2** — ключи и их кратность | `postings` → `PostingCSR` | кэш `index.csr.bin`, слой **L2** |
-| **`stream2Edges`** | **Поток 2** — рёбра к другим файлам | `edges` → `EdgeCSR` | кэш `index.csr.bin`, слой **L2** |
+
+**Отношений куска в записи нет.** Они общие (`import`, `typeImport`, `export`, `declare`, `call`, `read`, `mutate`, `assign`; §2.5): их считает кодек уровня 1 один раз на файл вместе с нормальной формой, и пишет их IndexRunner в `edges` без `namespace_id` — мимо тапов. Тап FA их не видит и не возвращает; в `EmittedRecord` поля для них нет.
 
 #### 1.3. Записи 201 и 202 — `EmittedRecord` тапа FA
 
-Тот же тип, дословно из документа (§1.4): `localKey` … `formHash`, затем три поля продукта. Тап FA один раз прошёл `PromoBox.tsx` и вернул массив записей — по одной на кусок файла. Показана запись куска `PromoBox` (стиль-блоки `Section`, `Title`, `Row`, `Label`, `TrackButton` — отдельные записи того же типа):
+Тот же тип, дословно из документа (§1.4): `localKey` … `formHash`, затем два поля продукта — `stream1Form` и `stream2Postings` (отношений в записи нет: они общие, в `edges`). Кодек один раз прошёл `PromoBox.tsx`, и тап FA спроецировал из готовой нормальной формы массив записей — по одной на кусок файла. Показана запись куска `PromoBox` (стиль-блоки `Section`, `Title`, `Row`, `Label`, `TrackButton` — отдельные записи того же типа):
 
 ```json
 {
@@ -352,9 +375,6 @@ export interface EmittedRecord {
     { "keyString": "fa:infer:framework.css.templates.any.declarations.any.literals.any.kind=hash",      "keyHash": "0x…", "count": 3 },
     { "keyString": "fa:infer:framework.css.templates.any.declarations.any.literals.any.kind=number",    "keyHash": "0x…", "count": 2 },
     { "keyString": "fa:infer:framework.css.templates.any.comment=null",                                 "keyHash": "0x…", "count": 5 }
-  ],
-  "stream2Edges": [
-    { "targetFileKey": "packages/components/atoms/Badge/index.tsx", "targetSymbol": "Badge", "edgeKind": 1, "flags": 0 }
   ]
 }
 ```
@@ -364,13 +384,12 @@ export interface EmittedRecord {
 | Поле | Откуда берётся | Куда попадает |
 | :--- | :--- | :--- |
 | `kindCode` | числовой код вида узла из словаря `ts.SyntaxKind`: `ArrowFunction` = 219, `VariableDeclaration` = 260; то же, что `kind.own.is`, только числом. Код — не наш: у каждого вида узла он уже есть у парсера | `records.kind_code` |
-| `kind` | уже посчитано `kindFact()` (`tree.ts`) — **слой 1, как написано**; каждое `is` — имя вида узла строкой, взятое у парсера (`getKindName()`), один в один, без перевода; `chain` — `depth.ts`: `PromoBox → Badge` через импорт | `stream1Form` → `record_blobs` |
+| `kind` | уже посчитано тапом FA (`normalize/tap.ts`, `kindFact()`) — **слой 1, как написано**; каждое `is` — имя вида узла строкой, взятое у парсера (`getKindName()`), один в один, без перевода; `chain` — тем же тапом: `PromoBox → Badge` через импорт | `stream1Form` → `record_blobs` |
 | `location`, `imports`, `exports` | TS-ридер; `resolved` — через `aliases` и `utils/fs` | `stream1Form` |
 | `framework.*` | ридер компонентов — **одно пространство** для всех не-TS ридеров | `stream1Form` |
 | `stream2Postings` | ключи `fa:infer:*`, собранные компилятором из YAML; `keyHash = blake2b64(keyString)` — вычисляется, в тексте не приводится | `postings` → `PostingCsrView` |
-| `stream2Edges` | ребро рендера: `PromoBox → Badge` | `edges` → `EdgeCsrView` |
 
-`localKey`…`formHash` — общие поля типа `EmittedRecord`. Отличается только `stream1Form`: FA положил туда то, что файл **написал** (`framework.*`), а ключи и рёбра (`stream2Postings`, `stream2Edges`) — уже показанные в стадии 2.
+`localKey`…`formHash` — общие поля типа `EmittedRecord`. Отличается только `stream1Form`: FA положил туда то, что файл **написал** (`framework.*`), а ключи (`stream2Postings`) — продуктовые, их эмитит тап FA. Отношений в печати записи нет: они **общие** — их посчитал кодек уровня 1 один раз на файл (`PromoBox → Badge` — `call`, подвид `framework`) и они ушли в `edges` без `namespace_id` (стадия 2, §2.5). FA читает их из общего `EdgeCsrView`, а в свою запись не кладёт.
 
 Записи стиль-блоков — тот же тип; в `stream1Form` у них `framework.css.templates[]`:
 
@@ -403,8 +422,7 @@ export interface EmittedRecord {
     { "keyString": "fa:infer:framework.css.templates.any.declarations.any.literals.any.kind=dimension", "keyHash": "0x…", "count": 2 },
     { "keyString": "fa:infer:framework.css.templates.any.declarations.any.literals.any.kind=hash",      "keyHash": "0x…", "count": 1 },
     { "keyString": "fa:infer:framework.css.templates.any.comment=null",                                 "keyHash": "0x…", "count": 1 }
-  ],
-  "stream2Edges": []
+  ]
 }
 ```
 
@@ -476,9 +494,6 @@ export interface EmittedRecord {
   },
   "stream2Postings": [
     { "keyString": "fa:infer:framework.tailwind.classes.any.known=true", "keyHash": "0x…", "count": 12 }
-  ],
-  "stream2Edges": [
-    { "targetFileKey": "packages/components/atoms/Badge/index.tsx", "targetSymbol": "Badge", "edgeKind": 1, "flags": 0 }
   ]
 }
 ```
@@ -515,7 +530,7 @@ export interface EmittedRecord {
 
 ### Стадия 2. index — инвертированный индекс и связи (Поток 2)
 
-**Кэш.** Читает: `index.csr.bin` (слой L2) — `PostingCSR` и `EdgeCSR` одним куском в память. Пишет: ключи и рёбра новых записей в таблицы `postings`, `edges` (`index.sqlite`), затем плагин пересобирает из них `index.csr.bin`. Читает `files`/`layer_versions` — не этот шаг, а `planNamespaceInvalidation` (раздел «Тёплый прогон»).
+**Кэш.** Читает: `index.csr.bin` (слой L2) — `PostingCSR` и `EdgeCSR` одним куском в память. Пишет: продуктовые ключи в `postings` (их эмитит тап) и **общие отношения** в `edges` (их посчитал кодек уровня 1 один раз на файл, без `namespace_id`, и пишет их IndexRunner — мимо тапов), затем плагин пересобирает из них `index.csr.bin`. Читает `files`/`layer_versions` — не этот шаг, а `planNamespaceInvalidation` (раздел «Тёплый прогон»).
 
 У FA есть тот же инвертированный индекс, что у CU, UU и EU, — **`PostingCSR`**. Это и есть «Поток 2». Разница между продуктами только в том, откуда берутся ключи: у CU/EU/UU список ключей задан в коде продукта, у FA он **собран из `architecture.yaml`** на старте. Один индекс, одно хранилище; своего FA не держит.
 
@@ -592,17 +607,28 @@ kind=percentage →  [0,0,0,0,0,…]
 
 #### 2.5. Связи — `EdgeCSR`
 
-**Где лежит.** Рядом с `PostingCSR`, в том же `index.csr.bin`; в SQLite — таблица `edges`. Это **Поток 2**: направленный граф, по ребру на каждую связь файла с другим файлом. Обход в обе стороны — прямой (`fwdOffsets`) и обратный (`revOffsets`).
+**Где лежит.** Рядом с `PostingCSR`, в том же `index.csr.bin`; в SQLite — таблица `edges`. Это **Поток 2**: направленный граф отношений между кусками, по ребру на каждое отношение куска к другому куску. Обход в обе стороны — прямой (`fwdOffsets`) и обратный (`revOffsets`).
+
+**Словарь отношений один для всего языка** (единый документ §4.3): `import`, `typeImport`, `export`, `declare`, `call`, `read`, `mutate`, `assign`. Своих имён рёбер у FA нет, как ни у одного продукта. Отношения — часть нормальной формы: какой кодек в `@md-code/utils/normalize/` какое отношение считает — таблица в едином документе, §2.6 «Отношения — часть нормальной формы». FA их только читает. Для записи 201:
+
+| Что написано (201) | Отношение | Цель (`target_symbol`) |
+| :--- | :--- | :--- |
+| `import { Badge } from "@md-code/components/atoms/Badge"` | `import` | `packages/components/atoms/Badge/index.tsx` |
+| `<Badge tone="muted" count={2} />` в разметке | `call` | `packages/components/atoms/Badge/index.tsx#Badge` |
+| `import styled from "styled-components"` | `import` | `node_modules/styled-components` — пакет, конкретный подмодуль; `dst_file_id` пуст |
+| `` styled.section`…` `` (запись `Section`) | `call`, подвид `styles` | `styled.section` — вызов конструктора стилевого блока |
+| `padding: 18px` в `styled.section` (запись `Section`) | `assign` | свойству `padding` присваивается литерал — `declare` в CSS только «объявлен блок» |
+| `gap: ${({ theme }) => theme.offsets.tagGap}` (203) | `read` | `theme.offsets.tagGap` — путь темы; `flags` несёт путь `scopeAccess` |
 
 ```text
-src    = 201
-target = packages/components/atoms/Badge/index.tsx#Badge
-kind   = renders
+src     = 201 (PromoBox)
+target  = packages/components/atoms/Badge/index.tsx#Badge
+edgeKind = call        ← компонент вызывает компонент; «рендера» как отдельного вида ребра нет
 ```
 
-Кто читает: L0b (импортёры изменённого файла — по `revOffsets`), классификация `molecule`/`atom` (ссылка на модуль другого файла — стадия 3).
+Кто читает — все четыре продукта, каждый своё (единый документ §4.3 «Отношения»): L0b (импортёры изменённого файла — по `revOffsets`, отношение `import`), классификация `molecule`/`atom` (`call`-отношение к компоненту другого модуля — стадия 3), CU — тот же `call` для фильтра `same-import`, FA — все отношения по матрице `actions`. Рёбра считает кодек **один раз на кусок** и пишет IndexRunner без `namespace_id`; FA их не строит и не копирует к себе.
 
-Импорт `styled-components` остаётся строкой в `imports[]` Потока 1: у него нет файла в репозитории, ребра нет.
+**Цель вне файлов проекта.** У отношения цель — не всегда файл репозитория: `Math.pow`, `styled-components`, символ из `node_modules`. Кодек пишет цель как в исходнике; канонизатор путей (единый документ §1.3) превращает её в один из трёх видов: файл проекта — канонический ключ; пакет — `node_modules/<пакет>/<подмодуль>` (именно подмодуль: `lodash/string` и `lodash` — разные цели); глобальный объект — `global#<имя>`. Для последних двух `dst_file_id` пуст, и L0b таких рёбер не читает — файла, чьи импортёры искать, нет.
 
 ---
 
@@ -610,7 +636,7 @@ kind   = renders
 
 Стадия `filter` в FA — это исполнение `where` и `entities[].infer` тем же `matches()`, что и правила: гейты `ignore` / `where` / `when` — запросы того же языка (единый документ §4.0).
 
-**Кэш.** Читает: Поток 1 (`record_blobs`, слой L1) — запись файла и записи провайдеров; `EdgeCSR` (слой L2) — связи с другими файлами. Пишет: **ничего** — результат живёт один прогон.
+**Кэш.** Читает: Поток 1 (`record_blobs`, слой L1) — запись файла и записи провайдеров; `EdgeCSR` (слой L2) — отношения к другим кускам. Пишет: **ничего** — результат живёт один прогон.
 
 Эти поля **не пишутся с записью и не попадают в индекс**. Их считает `runSaga` FA, когда все записи и связи уже собраны. **Где лежат:** только в памяти, на время одного `runSaga`; после возврата `SagaOutput` они исчезают. Изменится YAML или запись — считаются заново.
 
@@ -628,10 +654,10 @@ kind   = renders
 | `entry` | нет: `exports.length > 0` | нет | нет |
 | `themeProvider` | нет: нет `ThemeProvider` в `jsx` и в `imports` | нет | нет |
 | `section` | нет: `component: true`, но `location.node = components-molecule` — не дом секции | нет | нет |
-| `molecule` | **да**: `component: true` и `links.any.module` задан (`Badge` из другого модуля) | **да** | нет: `links` пуст — `Label` из этого же файла |
+| `molecule` | **да**: `component: true` и есть отношение `call` (подвид `framework`) к компоненту другого модуля — в записи это `links.any.module` (`Badge` из другого модуля) | **да** | нет: `links` пуст — `Label` из этого же файла, отношения `call` к чужому компоненту нет |
 | `atom` | — | — | **да**: `component: true` и ни одного компонента из другого модуля |
 
-Дальше по порядку для остальных кусков файла: `Section`, `Title`, `Row`, `Label`, `TrackButton` (201) и `Label` (203) — каждый `styleBlock`; `toggle`, на который ссылается `onClick`, — `handler`. Файл 204: объектный литерал `promoTheme`, члены которого — таблицы токенов, — `theme`.
+Дальше по порядку для остальных кусков файла: `Section`, `Title`, `Row`, `Label`, `TrackButton` (201) и `Label` (203) — каждый `styleBlock`; `fontSize` (203, `const fontSize = "16px"`) — `constant`: это именованное объявление в файле, и по правилу куска (единый документ §2.6) оно кусок. `toggle`, на который ссылается `onClick`, куском **не является**: в файле 201 он не объявлен, на него только ссылаются (`onClick={toggle}` — отношение `read`). Файл 204: объектный литерал `promoTheme`, члены которого — таблицы токенов, — `theme`.
 
 #### 3.2. `resolution` — только для трёх «чтений»
 
@@ -757,7 +783,7 @@ Verdict — **не индекс**. Это вывод текущего прого
 
 #### 5.3. Verdict
 
-Что в match, то и в verdict: у ветки (d) — стиль-блок и его литералы, у `no-tailwind` — токены, у `one-responsibility` — сущности файла. По одному на правило и место — десять строк. Поля — те же, что документ называет для FA: `rule`, ветка правила, `what`, найденное, `severity`.
+Что в match, то и в verdict: у ветки (d) — стиль-блок и его литералы, у `no-tailwind` — токены, у `one-responsibility` — сущности файла. По одному на правило и место — десять строк по трём разбираемым правилам (`proper-values`, `no-tailwind`, `one-responsibility`); остальные правила на тех же записях (`proper-documentation` — пять блоков без комментария; `no-name-repeats-its-neighbours`, `no-props-drilling`, `place-where-it-called` — на этой четвёрке файлов срабатывают тоже) дают свои строки — здесь не разбираются. Поля — те же, что документ называет для FA: `rule`, ветка правила, `what`, найденное, `severity`.
 
 ```json
 [
@@ -770,7 +796,7 @@ Verdict — **не индекс**. Это вывод текущего прого
   { "rule": "proper-values", "entry": "b", "what": "Label", "prop": "gap", "provider": "promoTheme", "severity": "error" },
   { "rule": "proper-values", "entry": "d", "what": "Label", "literals": ["11"], "severity": "error" },
   { "rule": "proper-values", "entry": "e", "what": "Label", "prop": "padding", "severity": "error" },
-  { "rule": "one-responsibility", "what": "PromoTag.tsx", "entities": ["styleBlock", "atom"] }
+  { "rule": "one-responsibility", "what": "PromoTag.tsx", "entities": ["styleBlock", "atom", "constant"], "severity": "error" }
 ]
 ```
 
@@ -806,9 +832,7 @@ Verdict — **не индекс**. Это вывод текущего прого
 
 **Кэш.** Читает: verdict из памяти (стадия 5). Пишет: **ничего** — у FA нет `verdicts_cache`, verdict не сохраняется между прогонами.
 
-**Сегодня** FA — отдельный ESLint-плагин: результат проверки собирается в finding (`findingFrom`, `report/finding-from.ts`) и уходит в ESLint. Контракта `runSaga → SagaOutput` в его коде нет — разбор ниже описывает цель.
-
-**В целевом контракте** (§1.4 единого документа) эти же verdict уходят из `runSaga` как `SagaOutput.diagnostics` (`fileKey, line, column, messageId, data`), а плагин делает две вещи: `context.report()` по каждому verdict и HTML-страницу (`htmlPayload` → `report/html`). FA в `verdictsDelta` не пишет — у него нет пары, `recordB` был бы пуст. В базе verdict FA не живёт ни сегодня, ни в цели.
+Verdict FA уходят из `runSaga` как `SagaOutput.diagnostics` (`fileKey, line, column, messageId, data`), а плагин делает две вещи: `context.report()` по каждому verdict и HTML-страницу (`htmlPayload` → `report/html`). FA в `verdictsDelta` не пишет — у него нет пары, `recordB` был бы пуст. В базе verdict FA не живёт.
 
 ---
 
@@ -856,17 +880,17 @@ CU, чтобы сравнивать, стирает диалект: `p-[14px]` �
 
 **Чтобы знать, что устарело, кэш хранит хеши.** Документ (§3.1) делит их на пять слоёв — дальше по тексту они всюду названы этими буквами:
 
-> Механизм инкрементального обновления разделён на файловый слой **L0** (общий для всех правил, исполняется в `@md-code/eslint-plugin/rule/session.ts`) и четыре продуктовых слоя **L1–L4** (хешируются в каждом продукте единой функцией `@md-code/utils/hash/layer-hash.ts`, сравниваются с `layer_versions` в SQLite и запускают только минимально необходимые стадии).
+> Механизм инкрементального обновления разделён на **файловый слой L0** (общий для всех правил, исполняется в `@md-code/eslint-plugin/rule/session.ts`), **общий слой L1 (нормализация)** — один на все четыре продукта: один кодек, один результат на файл, один хеш **без namespace** — и **продуктовые слои L2–L4** (у каждого продукта свои; хешируются в продукте единой функцией `@md-code/utils/hash/layer-hash.ts` и сравниваются с `layer_versions` в SQLite).
 
 | Слой | Как в документе | Что это | Хеш | Где хранится | Кто создаёт |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **L0** | файловый слой | **не хеш, а проверка самих файлов**: изменился ли файл на диске. Две проверки: **L0a** — содержимое (`mtime_ms`, `size_bytes` → `content_hash`), **L0b** — экспортный граф (`exported_api_hash` + обратные рёбра) | нет | `files` в `index.sqlite` | плагин (`rule/session.ts`) |
-| **L1** | нормализация | «какую версию ридеров и какие ридеры использовали, чтобы получить записи» | `l1Normalize` | `layer_versions` | продукт (`compileConfig`) |
+| **L1** | нормализация | «какую версию ридеров и какие ридеры использовали, чтобы получить записи» — **общая для всех четырёх**, без префикса продукта | `l1Normalize` | `run_meta` (одно значение на всех) | общий кодек; хеш без namespace |
 | **L2** | индекс | «какие ключи должны быть в индексе и связях» | `l2Index` | `layer_versions` | продукт |
 | **L3** | фильтр и матчер | «какие фильтры, версии матчеров и гейты» | `l3Match` | `layer_versions` | продукт |
 | **L4** | политика | «веса и пороги» (CU/EU/UU) или «лимиты, `actions`, политики YAML» (FA) | `l4Policy` | `layer_versions` | продукт |
 
-Четыре хеша вместе — это `LayerHashVector` (§1.4): `{ l1Normalize, l2Index, l3Match, l4Policy }`. Для каждого namespace хранится своя строка в `layer_versions`, и это `prev` для `planNamespaceInvalidation`.
+Три продуктовых хеша вместе — это `NamespaceLayerHashes` (§1.4): `{ l2Index, l3Match, l4Policy }`; у каждого namespace своя строка в `layer_versions`, и это `prev` для `planNamespaceInvalidation`. Общий `l1Normalize` — один на всех, лежит в `run_meta`; его смена даёт `L1_FULL_NORMALIZE` всем четырём.
 
 **Зачем так.** Слой — это ступень конвейера: L1 — записи, L2 — индекс, L3 — матчеры, L4 — решение. Хеш слоя говорит: «то, что эта ступень выдала в прошлый раз, ещё правильно». Не совпал — ступень и все нижестоящие пересчитываются; совпал — их результат читается из кэша готовым.
 
@@ -886,7 +910,7 @@ CU, чтобы сравнивать, стирает диалект: `p-[14px]` �
 | :--- | :--- | :--- | :--- |
 | 1 | `createSagaRule` | `packages/eslint-plugin/rule/create-saga-rule.ts` | обёртка правила; вызывает `withSagaErrorHandler` и входит в сеанс |
 | 2 | **`getOrRunSession`** | `packages/eslint-plugin/rule/session.ts` | **загружает готовый индекс**, если он есть: открывает WAL, читает `layer_versions`, проецирует `index.csr.bin` в память |
-| 3 | `compileConfig` | продукт (`SagaRulePlugin`) | читает опции; считает вектор слоёв — `hashConfigLayer` для `l1Normalize`, `l2Index`, `l3Match`, `l4Policy`; отдаёт `normalizerTap` и, если есть, `reindexFromStream1` |
+| 3 | `compileConfig` | продукт (`SagaRulePlugin`) | читает опции; считает вектор слоёв — `hashConfigLayer` для продуктовых `l2Index`, `l3Match`, `l4Policy` (`l1Normalize` — общий, считается один раз без namespace); отдаёт `normalizerTap` и, если есть, `reindexFromStream1` |
 | 4 | **`planNamespaceInvalidation`** | `packages/eslint-plugin/rule/session.ts` | сверяет загруженное с текущим состоянием и **решает, с какого слоя начинать** — для каждого namespace отдельно |
 | 5 | `runSinglePassBatch` | `packages/eslint-plugin/runner/index-runner.ts` | **только если план — `L1_FULL_NORMALIZE` или есть грязные файлы**: парсит их один раз, ведёт через тапы |
 | 6 | `runSaga` | продукт | матч / правила / Decision Maker; возвращает `SagaOutput` |
@@ -900,9 +924,9 @@ CU, чтобы сравнивать, стирает диалект: `p-[14px]` �
 | Что | Откуда | Как | Зачем |
 | :--- | :--- | :--- | :--- |
 | `PostingCSR` — ключи → записи | `index.csr.bin` | один последовательным чтением, `TypedArray` поверх буфера без копирования | поиск по ключам (`offsets`, `recordIds`, `counts`) — стадия 2 |
-| `EdgeCSR` — рёбра, прямые и обратные | `index.csr.bin` | то же | `links[].module`, импортёры по `revOffsets` — стадия 2, L0b |
+| `EdgeCSR` — общие отношения, прямые и обратные (один на все продукты) | `index.csr.bin` | то же | отношения всех восьми видов: `call` → `same-import`, `import` → `shared-usages`, `links[].module`; импортёры по `revOffsets` — стадия 2, L0b |
 | `dfRanks`, `stopFlags` | `index.csr.bin` | то же | ранги редкости ключей, замороженные с прошлого прогона |
-| `layer_versions` — `l1Normalize`, `l2Index`, `l3Match`, `l4Policy` по каждому namespace | `index.sqlite` | одна строка на namespace | это `prev` для `planNamespaceInvalidation` |
+| `layer_versions` — продуктовые `l2Index`, `l3Match`, `l4Policy` по каждому namespace; `run_meta` — общий `l1Normalize` | `index.sqlite` | одна строка на namespace + одна запись на всех | это `prev` для `planNamespaceInvalidation` |
 | `files` — `content_hash`, `exported_api_hash`, `mtime_ms`, `size_bytes` каждого файла | `index.sqlite` | построчно | L0a и L0b сверяют с ними текущие файлы |
 | `record_blobs` — записи | `index.sqlite` | по одной, когда правилу нужна запись: `readBlob(recordId)` в `SagaStreamContext` | не держать все записи в памяти |
 | `match_cache`, `verdicts_cache` | `index.sqlite` | при плане `CACHE_HIT` | готовые ответы CU/UU/EU |
@@ -915,16 +939,16 @@ CU, чтобы сравнивать, стирает диалект: `p-[14px]` �
 
 ```typescript
 // packages/eslint-plugin/rule/session.ts
-planNamespaceInvalidation(prev, next, hasDirtyFiles)
+planNamespaceInvalidation(l1Changed, prev, next, hasDirtyFiles)
   → "CACHE_HIT" | "L4_POLICY_ONLY" | "L3_MATCH_AND_POLICY" | "L2_REINDEX_FROM_STREAM1" | "L1_FULL_NORMALIZE"
 ```
 
-Вектор слоёв — четыре хеша `LayerHashVector` (определение — в «Что такое кэш и откуда L0–L4» выше). `planNamespaceInvalidation` сравнивает `prev` с `next` и по первому несовпавшему слою называет план. Что делает каждый слой, когда его хеш изменился:
+План namespace: сначала общий `l1Changed` (один на прогон), затем `prev`/`next` его `NamespaceLayerHashes` — по первому несовпавшему слою план и называется. Что делает каждый слой, когда его хеш изменился:
 
 | Слой | Где живёт результат слоя | Что пересчитывается, когда хеш изменился | План |
 | :--- | :--- | :--- | :--- |
-| **L1 — нормализация** | `record_blobs` (записи всех namespace) | записи переписываются заново — `runSinglePassBatch` по всем файлам, **только тап этого namespace** | `L1_FULL_NORMALIZE` |
-| **L2 — индекс** | `postings`, `edges` → **`PostingCSR`**, **`EdgeCSR`** в `index.csr.bin` | ключи пересобираются **из готовых записей** — `reindexFromStream1` читает `record_blobs`, без парсинга | `L2_REINDEX_FROM_STREAM1` |
+| **L1 — нормализация** | `record_blobs` (записи всех namespace) | общий слой: **кодек один раз на файл** (форма и отношения), затем **все активные тапы** пересобирают свои проекции; `l1Normalize` один на всех, поэтому план — у всех четырёх | `L1_FULL_NORMALIZE` |
+| **L2 — индекс** | `postings`, `edges` → **`PostingCSR`**, **`EdgeCSR`** в `index.csr.bin` | продуктовые ключи пересобираются **из готовых записей** — `reindexFromStream1` читает `record_blobs`, без парсинга; общие отношения `edges` — одна копия, обновляется по изменениям | `L2_REINDEX_FROM_STREAM1` |
 | **L3 — фильтр и матчер** | `match_cache` (CU/EU/UU); маски BitSet (FA) | пары заново прогоняются через матчеры; для FA пересобираются маски | `L3_MATCH_AND_POLICY` |
 | **L4 — политика** | `verdicts_cache` (CU/EU/UU); verdict FA — только в памяти | `runSaga` отвечает по новым правилам на готовых match; ни TS, ни матчеры не вызываются | `L4_POLICY_ONLY` |
 | всё совпало | — | ничего | `CACHE_HIT` |
@@ -948,7 +972,7 @@ planNamespaceInvalidation(prev, next, hasDirtyFiles)
 | L0a (файловый слой плагина) | `files` | `content_hash` не совпал → `dirtyFileIds = {201}` |
 | L0b (файловый слой плагина) | `EdgeCSR.revOffsets` | `exported_api_hash` тот же → импортёры не добавляются |
 | L1 — нормализация | `runSinglePassBatch(dirtyFileIds, activeTaps)` | 201 парсится **один раз**; нормальная форма каждого куска считается **один раз**; `tap.extract` вызывается у **каждого** активного тапа — FA, CU, UU, EU берут из неё свою проекцию и пишут по записи в `record_blobs` |
-| L2 — индекс | `emitCuStylePostings` / `emitFaDynamicPostings` (тап) → `postings`, `edges` | старые строки записи 201 удаляются, новые пишутся; `index.csr.bin` пересобирается атомарно (`.tmp` → rename) |
+| L2 — индекс | тапы эмитят продуктовые ключи → `postings`; кодек — общие отношения → `edges`, одна копия на все четыре продукта | старые строки записи 201 удаляются, новые пишутся; `index.csr.bin` пересобирается атомарно (`.tmp` → rename) |
 | L3 — фильтр и матчер | `runSaga` каждого продукта | FA: классификация, `resolution`, verdict — заново. CU: пересчитываются **пары с 201**, `match_cache` остальных пар переиспользуется |
 | L4 — политика | — | `l4Policy` не менялся — не тронут |
 
@@ -970,43 +994,27 @@ planNamespaceInvalidation(prev, next, hasDirtyFiles)
 | **`rules`**: `ignore`, `where`, `when` | `l3Match` + `l4Policy` | `L3_MATCH_AND_POLICY` — маски BitSet пересобираются по новым гейтам | **нет** |
 | **`rules`**: новый предикат по **уже прочитанным** полям — например `comment: { isNull: true }` | `l2Index` + `l4Policy` | `L2_REINDEX_FROM_STREAM1` — **`reindexFromStream1`** читает готовые `record_blobs` и эмитит новый ключ. `runSinglePassBatch` не вызывается | **нет** |
 | **`entities`**: `infer` по уже прочитанным полям | `l2Index` + `l4Policy` | то же: классификация идёт в `runSaga` по записям | **нет** |
-| **Новый путь, которого в записи нет** — правило читает `framework.test.runner`, а ридер тестов не был включён | `l1Normalize` (capabilities) + `l2Index` + `l4Policy` | `L1_FULL_NORMALIZE` — но **только тап FA**: `runSinglePassBatch` перепарсивает файлы, спрашивая только FA | да, один раз |
+| **Новый путь, которого в записи нет** — правило читает `framework.test.runner`, а ридер тестов не был включён | `l1Normalize` (capabilities) + `l2Index` + `l4Policy` | `L1_FULL_NORMALIZE` — общий слой (форма и отношения) пересчитывается **кодеком один раз на файл**, и в том же проходе **все четыре тапа** пересобирают проекции: `l1Normalize` один на всех | да, один раз |
 
 `aliases` меняет резолвинг путей → пересобираются рёбра `EdgeCSR` (слой L2 — индекс). `nodes` меняет дерево папок → `location.node` пересчитывается в `runSaga`.
 
-Почему правка YAML не трогает CU/UU/EU: вектор слоёв считается **на продукт**. Изменился `l4Policy` FA — пересчитывается FA.
+Почему правка YAML не трогает CU/UU/EU: **продуктовые** слои считаются на продукт — изменился `l4Policy` FA, пересчитывается FA. Исключение — **L1 (нормализация)**: она общая, её правка (новая capability, версия кодека) задевает все четыре.
 
-### Сценарий 4. Изменилась версия нормализатора CU
+### Сценарий 4. Изменилась версия кодека (нормализатора)
 
-Выпустили CU с новым ридером styled-блоков. `l1Normalize` у CU меняется, у FA — нет. План для CU — `L1_FULL_NORMALIZE`, для FA — `CACHE_HIT`. `runSinglePassBatch` ведёт через батч **только тап CU**. Записи и verdict FA не трогаются.
+Кодек один на всех — `@md-code/utils/normalize/` (общий слой без префикса, §1.2). Выпустили новую версию с новым кодеком styled-блоков: `l1Normalize` меняется **у всех продуктов** — это одна и та же версия кодека. План для каждого namespace — `L1_FULL_NORMALIZE`. `runSinglePassBatch` вызывает кодек **один раз на файл**, проекцию берёт каждый тап: запись переписывается у каждого продукта.
 
-Это следствие того, что у каждого namespace своя запись: если бы FA читал форму CU, правка нормализатора CU переписывала бы и данные FA.
+Если capability включил только FA (например, `framework.test.runner`, §3.3 «Случай 4c»), L1 всё равно **одна на всех**: `l1Normalize` — общий хеш без namespace, он меняется у всех четырёх → `L1_FULL_NORMALIZE` каждому, и в том же проходе все четыре тапа пересобирают проекции.
 
 ### Пересчёт на нашей четвёрке файлов
 
 | Что изменилось | `runSinglePassBatch` | Записи | Индекс | `runSaga` |
 | :--- | :--- | :--- | :--- | :--- |
 | ничего | не вызывается | — | — | из прошлого прогона |
-| `PromoBox.tsx` (тело) | 201 | 201 — fa, cu, uu, eu | постинги и рёбра 201 | FA — заново; CU — пары с 201 |
+| `PromoBox.tsx` (тело) | 201 — кодек один раз, затем четыре тапа | 201 — fa, cu, uu, eu | продуктовые постинги 201; общие рёбра 201 — одна копия | FA — заново; CU — пары с 201 |
 | `PromoBox.tsx` (экспорт) | 201 + импортёры | те же | те же | те же |
 | `promo.ts` (тема) | 204 | 204 | постинги 204 | FA: `resolution` записи 203 — заново |
 | YAML: `gt: 200` → `250` | не вызывается | — | — | FA — по новым правилам |
 | YAML: новый `comment isNull` | не вызывается | — | ключ через `reindexFromStream1` | FA — заново |
-| YAML: включён ридер тестов | все, только тап FA | FA | FA | FA |
-| `runSinglePassBatch` | только тап FA | `record_blobs` FA | `PostingCSR` / `EdgeCSR` FA | FA |
-| версия нормализатора CU | все файлы, только тап CU | `record_blobs` CU | `PostingCSR` / `EdgeCSR` CU | CU; FA — `CACHE_HIT` |
-
-### Место в документе, которое этот разбор подсвечил
-
-**1. Буква L в документе — три разных вещи.** Уровни пакетов названы «Уровень 1/2/3» и подписаны `L1`/`L2`/`L3` на диаграмме §1.2 (L1 — `@md-code/utils`, L2 — плагин, L3 — продукты). Слои конвейера названы L0–L4 в §3.1. Кэш процессора — «помещается в L1-кэш ядра CPU» в §2.2 и §4. Три разных предмета под одними буквами. В этом разборе L — всегда слой конвейера, как в §3.1.
-
-**2. Грязные файлы и план** (§3.2). Раньше при `hasDirtyFiles` функция возвращала `L2_REINDEX_FROM_STREAM1` до того, как сравнить `l3Match` и `l4Policy`, — одновременная правка файла и YAML не поднимала план до `L3_MATCH_AND_POLICY` / `L4_POLICY_ONLY`. Теперь `hasDirtyFiles` проверяется **последним**: план называет самый глубокий изменившийся слой по вектору, а дельта-нормализация `dirtyFileIds` исполняется при любом плане, кроме `CACHE_HIT`. Поэтому сценарии 2 и 3 складываются: правка `PromoBox.tsx` вместе с правкой гейтов даёт `L3_MATCH_AND_POLICY`, и 201 перепарсивается в том же прогоне.
-
-**3. Что именно хеширует `l3Match`** — в документе дважды по-разному: тип `LayerHashVector` (§1.4) говорит «фильтры + версии матчеров + `ignoredMembers`», таблица §3.1 добавляет «или `ignore`/`where` гейты FA». Здесь принято по таблице §3.1 (гейты — в L3), так как сценарий 3 §3.3 относит изменение гейтов к L3.
-
----
-
-### Два места в YAML, которые этот разбор подсвечил
-
-1. **`calc(${theme.offsets.elementContent} * 11)` попадает и в (d) (число `11`), и в (e).** Одна декларация — два match. Если `11` — множитель генератора, а не размер, список исключений (d) его не покрывает.
-2. **Отдельный `.scss`-файл не имеет сущности**, а `proper-values` ограничен `where: atom / molecule / section`. Стилевый файл модуля правило не осматривает — так ли задумано?
+| YAML: включён ридер тестов | все файлы: кодек один раз, проекции — все четыре тапа | `record_blobs` всех четырёх | `PostingCSR` всех четырёх; `EdgeCSR` — общий | все четыре продукта |
+| версия кодека (общая для всех) | все файлы: кодек один раз, проекция — у каждого продукта | `record_blobs` всех четырёх | `PostingCSR` всех четырёх; `EdgeCSR` — общий | все четыре продукта |

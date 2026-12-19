@@ -1,8 +1,8 @@
 "use strict";
 
 // The repository's ESLint config: plain flat config, the eslint-plugin-prettier way —
-// global ignores, the public presets, the three md-code plugins, and the list of what
-// this repository does not lint.
+// global ignores, the public presets, the four md-code product rules, and the list of
+// what this repository does not lint.
 
 const { FlatCompat } = require("@eslint/eslintrc");
 const js = require("@eslint/js");
@@ -11,9 +11,16 @@ const tsParser = require("@typescript-eslint/parser");
 const importPlugin = require("eslint-plugin-import");
 const security = require("eslint-plugin-security");
 
-const entities = require("@md-code/entities-uniqueness").plugin;
-const components = require("@md-code/component-uniqueness").plugin;
-const utils = require("@md-code/utils-uniqueness").plugin;
+const { createSagaRule } = require("@md-code/eslint-plugin/rule/create-saga-rule");
+const { euPlugin } = require("@md-code/entities-uniqueness");
+const { cuPlugin } = require("@md-code/component-uniqueness");
+const { uuPlugin } = require("@md-code/utils-uniqueness");
+const { faPlugin } = require("@md-code/follow-architecture");
+
+const entitiesRule = createSagaRule(euPlugin);
+const componentsRule = createSagaRule(cuPlugin);
+const utilsRule = createSagaRule(uuPlugin);
+const architectureRule = createSagaRule(faPlugin);
 
 // These presets still ship legacy string configs only; FlatCompat translates them.
 const compat = new FlatCompat({
@@ -37,6 +44,7 @@ const IGNORE = [
 	"**/*.js",
 	"**/*.cjs",
 	"**/*.mjs",
+	"**/node_modules/**",
 	"**/dist/**",
 	"**/build/**",
 	"**/out/**",
@@ -182,15 +190,20 @@ module.exports = [
 	{
 		files: ["packages/**/*.ts", "packages/**/*.tsx"],
 		plugins: {
-			"md-code-entities": entities,
-			"md-code-components": components,
-			"md-code-utils": utils,
+			"md-code-entities": { rules: { "entities-uniqueness": entitiesRule } },
+			"md-code-components": { rules: { "component-uniqueness": componentsRule } },
+			"md-code-utils": { rules: { "utils-uniqueness": utilsRule } },
+			"md-code-arch": { rules: { "follow-architecture": architectureRule } },
+		},
+		settings: {
+			memory: { budgetMb: 1024, batchSize: 200 },
+			concurrency: { normalizeWorkers: 1, matchWorkers: 1, rescheduleEvery: 20 },
 		},
 		rules: {
 			"md-code-entities/entities-uniqueness": "error",
-			// The canonical layers: a component may only duplicate one from a higher layer.
-			"md-code-components/component-uniqueness": ["error", { componentsFolder: ["packages/components/atoms", "packages/components/molecules", "packages/sections"] }],
-			"md-code-utils/utils-uniqueness": ["error", { utilsFolder: ["packages/utils"] }],
+			"md-code-components/component-uniqueness": "error",
+			"md-code-utils/utils-uniqueness": "error",
+			"md-code-arch/follow-architecture": ["error", { architecturePath: "architecture.yaml" }],
 		},
 	},
 ];

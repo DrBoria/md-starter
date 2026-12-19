@@ -21,7 +21,7 @@ aliases:
 # ── entities ────────────────────────────────────────────────────────────────
 #
 # An entity describes a PIECE of code — a function, a binding, a type — because that
-# is what a candidate is. A palette token (`colors.sectionContent`) is a member
+# is what a piece is. A palette token (`colors.sectionContent`) is a member
 # of an object literal, not a piece, so the colour FAMILIES are not entities: they
 # are facts of the token (`name`, `value`, `css`) and the pairing with the
 # property that reads it is a rule (`proper-naming`).
@@ -30,7 +30,7 @@ entities:
   # ── module boundaries ──────────────────────────────────────────────────────
   # A BARREL is a file that declares nothing of its own and only re-exports what
   # other files declare: the module's public surface. It is a PLACE, not a piece
-  # — that is why it is inferred from the FILE's facts, not from a candidate. It
+  # — that is why it is inferred from the FILE's facts, not from a piece. It
   # must be named `index` (`barrel-named-index` below enforces the name) and a
   # folder has at most one, so a second index is not a second surface.
   - slug: barrel
@@ -1625,13 +1625,13 @@ rules:
   - id: one-responsibility
     infer:
       - and:
-          - candidates:
+          - fileEntities:
               any:
                 framework:
                   css:
                     templates:
                       length: { gt: 0 }
-          - candidates: { any: { framework: { component: { equals: true } } } }
+          - fileEntities: { any: { framework: { component: { equals: true } } } }
         report:
           code: split
           description: "This file declares both style blocks and components ({entities}). Styles and markup are two reasons to open a file."

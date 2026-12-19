@@ -3,5 +3,4 @@ out/
 *.tgz
 reports/
 dist/
-.artifacts/
 .turbo/

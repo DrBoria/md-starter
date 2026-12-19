@@ -17,6 +17,6 @@
     "forceConsistentCasingInFileNames": true,
     "types": ["node"]
   },
-  "include": ["error-handler.ts", "config/**/*.ts", "index/**/*.ts", "report/**/*.ts", "rule/**/*.ts"],
+  "include": ["error-handler.ts", "index.ts", "storage/**/*.ts", "report/**/*.ts", "rule/**/*.ts", "paths/**/*.ts", "runner/**/*.ts"],
   "exclude": ["node_modules", "dist", "tests"]
 }

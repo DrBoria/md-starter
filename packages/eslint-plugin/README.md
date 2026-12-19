@@ -1,82 +1,32 @@
 # @md-code/eslint-plugin
 
-The shared shell of the md-code ESLint rules. It holds only what the four rules
-(`entities-uniqueness`, `utils-uniqueness`, `component-uniqueness`,
-`follow-architecture`) have in common. A product package holds only what is its
-own: `rules/`, `config/`, `normalizer/`, `filter/`, `matcher/`,
-`decision-maker.ts` and `report/`.
+The shared, domain-blind shell of the md-code ESLint rules (§1.2 of the architecture document): one Saga coordinator, one index pass and worker pool, one SQLite WAL store, one canonical path/alias pass, one CLI report, one atomic HTML report and one failure handler. A product package (`cu`, `eu`, `uu`, `fa`) holds only what is its own: `config/{schema,layers,framework}`, `normalize/`, `filter/`, `matcher/`, `decision-maker/` and its own report texts — and all domain options are that product's, delivered through ESLint v9 `context.settings`.
 
-| Subpath | Entity | What it does |
+| Subpath | Pattern | What it does |
 | --- | --- | --- |
-| `./rule` | Controller + Singleton | the ONLY controller: ESLint's file list → scope → index → normalizer → workflow → save → report. 50–150 lines, a list of calls |
-| `./config` | Value Object | the base `{ files, aliases, tsconfig, overviewPath, weights, threshold, progress }`, its closed ESLint schema and the deep merge |
-| `./config/aliases` | Value Object | the project's import aliases: shape, schema, and alias-prefixed path resolution |
-| `./index/worker` | Worker | ONE pass over the project: `fs/imports` → generic graph → `islandsOf` → `utils/index/cache` → `utils/index/persist`, plus the rule's normalized data |
-| `./report/cli` | Data Mapper | match + group → ESLint message, the cold pass progress, the error line, and the measured operations |
-| `./report/html` | Gateway | the overview page → one file |
-| `./error-handler` | Gateway | the global failure handler of the eslint extension |
+| `.` | Factory | the standard ESLint v9 plugin entry: `{ meta, rules, configs }` — nothing domain-named inside |
+| `./rule/types` | Controller contract | the Saga contract: `SagaRulePlugin`, `SagaStreamContext`, `SagaOutput`, `DiagnosticReportItem`, `NamespaceLayerHashes` (L2–L4 of one namespace), `SharedLayerHash`/`SharedLayerPayload` (the shared L1 of the run) |
+| `./rule/session` | Controller | the one session of a run: opens the store, plans invalidation, drives the pool, commits deltas, closes with checkpoint + quick_check |
+| `./rule/create-saga-rule` | Controller | the domain-blind factory of a standard ESLint v9 rule over the session; reports diagnostics through `emitCliDiagnostics` |
+| `./paths` | Canonicalizer | cross-platform canonical path keys and tsconfig loading — before any filesystem read |
+| `./runner` | Controller + Worker pool | the ONLY owner of the ts-morph `Project` and of the two-phase worker pool: heavy normalize workers, light match workers |
+| `./storage` | Repository | the owner of the SQLite WAL DDL (`index.sqlite`) and the binary `index.csr.bin` snapshot |
+| `./report/cli` | Data Mapper | the one console output: `emitCliDiagnostics(context, programNode, items)` — every session diagnostic to `context.report`, once per item |
+| `./report/html` | Gateway | the atomic HTML output: `SagaOutput.htmlPayload` is written through a `.tmp` file and `rename`, so a reader never sees a half report |
+| `./error-handler` | Gateway | failure interception and classification of a Saga run (`withSagaErrorHandler`), the WAL `quick_check` helper (`walQuickCheck`) |
 
-Nothing else exists in this package: `options/`, `constants.ts`, `progress/`,
-`scope/`, `manifest/`, `aliases.ts`, `index/contract.ts`, `index/pass.ts`,
-`index/ts.ts` and the old root barrel are gone.
+There is no base config here and there is no `config/` folder: the plugin is strictly within the ESLint v9 contract (`files`, `ignores`, `meta.schema`, `meta.defaultOptions`, `context.settings`), every domain option belongs to the products (§1.1). The old `config/` layer, `index/worker` and the progress pacing are gone.
 
-## The controller
+## The report
 
-```ts
-import { createSharedRule } from "@md-code/eslint-plugin/rule";
-import { configSchema } from "@md-code/eslint-plugin/config";
+- `report/cli` says WHERE and WHICH message: a session diagnostic (`DiagnosticReportItem`) is reported through `context.report` at its line and column; `endLine`/`endColumn` absent means the end is its start. Nothing else in the package writes to the console/ESLint, and there is no progress pacing from any base config — the base config does not exist.
+- `report/html` writes the run's `htmlPayload` atomically: the bytes go to a `.tmp` file beside the target and are moved into place with `rename`; a failure leaves no half report in the target directory.
 
-const productConfig = { ...config, utilsFolder: [], /* the product's own keys */ };
+## The database
 
-const descriptor = { config: { schema: configSchema(productConfig, OPTIONS) } };
-const META = { id: "utils-uniqueness", description: "…", messages: { duplicate: "{{reason}}" } };
-const uncut = {
-	defaults: productConfig,
-	// The files the rule indexes besides ESLint's list — a canon folder outside
-	// the root, say. The pass stats each one, reads what changed and keeps its
-	// normalized data on the same terms as a linted file.
-	files: ({ root, config }): readonly string[] => canonFilesOf(root, config),
-	normalizer: (file) => entitiesOf(file.imports), // indexed file → the rule's normalized data
-	workflow,
-};
-export const rule = createSharedRule(descriptor, META, uncut);
-```
-
-## Which files a run covers
-
-The list is ESLint's answer, never `config.files`: one `ESLint` instance whose
-`lintFiles` runs no rule answers the project's own `files` / `ignores`, and
-`calculateConfigForFile` says which of those files the rule is on for. ESLint
-answers a promise and a rule's `create` is synchronous, so `index/worker` asks
-the question in a child Node process and reads the list back as JSON; the pass
-itself runs in the ESLint thread, and CLI and editor both wait for it there.
-
-## The index
-
-- The SQLite file lives at `<root>/node_modules/.cache/md-code/index.sqlite` —
-  the one place of the package that decides it is `index/worker.ts`. `persist`
-  only receives an open connection.
-- A first pass reads every file once, resolves its imports with `fs/imports`,
-  stores one graph node per file (with the file's stat and imports as JSON
-  props) and one edge per project import.
-- A later pass loads the stored graph into the in-memory cache; a changed file
-  makes its whole `islandsOf` island stale and only those files are read again.
-- What the rule's `normalizer` answers for a file is that file's NORMALIZED
-  DATA. It is stored under the rule's id, one row per file, in
-  `<id>_normalized`, and reaches the workflow as `indexed.files[i].normalized` —
-  on a warm run for a file this run did not read, it is the stored answer.
-- The in-memory cache is the graph AND a table (`indexed.cache.normalized`, path
-  → normalized data), so a workflow reads the normalized data from the cache.
-- The index holds what depends on the file alone. There is no mark of the
-  settings: changed settings run the workflow again over the stored data, call
-  the normalizer not once and read no file.
-
-## Logging
-
-`report/cli` measures every operation that costs time or memory: its duration,
-the heap it peaked at and how many times it was called. The counters are written
-once at the end of the run (`flushMeasurements`), and `setLogging(false)` turns
-them off. The cold pass progress line is separate and follows `config.progress`.
+- The store lives at `<root>/node_modules/.cache/md-code/index.sqlite`; the binary companion is `index.csr.bin`, written as one atomic snapshot after the deltas are committed.
+- The session closes the run with `wal_checkpoint(TRUNCATE)` + `quick_check` + `close`; `error-handler.walQuickCheck` gives the same `quick_check` check for a caller that opened a store directly.
+- Only the match and verdict deltas are written to the database; the report itself is never stored (§1.4, step 6).
 
 ## Building and checking
 

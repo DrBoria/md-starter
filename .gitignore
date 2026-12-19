@@ -19,9 +19,6 @@ coverage
 # Turbo
 .turbo
 
-# Publication / verification artifacts
-.artifacts
-
 # Local semantic-search index (codescan MCP)
 .codescan/
 

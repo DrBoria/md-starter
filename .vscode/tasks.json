@@ -202,6 +202,16 @@
 			"label": "cu-index-probe-parent",
 			"type": "shell",
 			"command": "cd /home/legion/Documents/fun/md-starter && timeout 500 node --expose-gc packages/eslint-plugin/dist/index/cli.js apps/Jabberwock > .artifacts/cycle/batch-03/run-16/cu-consumer-run.log 2>&1; echo \"RUN_EXIT:$?\"; tail -5 .artifacts/cycle/batch-03/run-16/cu-consumer-run.log"
+		},
+		{
+			"label": "cu-index-probe-parent",
+			"type": "shell",
+			"command": "cd /home/legion/Documents/fun/md-starter"
+		},
+		{
+			"label": "k13-tsc-check",
+			"type": "shell",
+			"command": "cd /home/legion/Documents/fun/md-starter/packages/utils && npx tsc -p tsconfig.json --noEmit > .scratch/tsc-k13.log 2>&1; echo \"TSC_EXIT:$?\"; tail -25 .scratch/tsc-k13.log"
 		}
 	]
 }

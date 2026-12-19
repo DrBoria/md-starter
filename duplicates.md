@@ -253,3 +253,37 @@ type ScanContext = _F<_SC<ResolveContext, Project>>;
 export type { FileContext, ScanContext };
 ```
 <!-- Entity -->
+
+
+
+<!-- Layout HTML  -->
+<article class="card">
+  <header>
+    <h2>Заголовок карточки</h2>
+  </header>
+  <figure>
+    <img src="image.jpg" alt="Краткое описание изображения" width="300" height="200">
+  </figure>
+  <p>Краткое описание содержимого карточки.</p>
+  <footer>
+    <a href="/details">Подробнее</a>
+  </footer>
+</article>
+
+
+
+<div class="card">
+  <div class="card-header">
+    <div class="card-title">Заголовок карточки</div>
+  </div>
+  <div class="card-media">
+    <img src="image.jpg" alt="Краткое описание изображения" width="300" height="200">
+  </div>
+  <div class="card-body">
+    <div class="card-text">Краткое описание содержимого карточки.</div>
+  </div>
+  <div class="card-footer">
+    <a href="/details">Подробнее</a>
+  </div>
+</div>
+<!-- Layout HTML  -->
