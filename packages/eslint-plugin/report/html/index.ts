@@ -84,15 +84,33 @@ export const renderReportPage = (viewModule: string, payload: unknown): Promise<
 const escapeAttribute = (text: string): string =>
 	text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+/** One rendered product section: its id attribute and the markup the writer places in the page. */
+interface RenderedProductSection {
+	readonly namespace: string;
+	readonly htmlViewModule: string;
+	readonly payloadId: string;
+	readonly markup: string;
+}
+
+/** The id of the JSON script of one product's rendered markup: the first `<script type="application/json" id="…">`. */
+const payloadIdOf = (markup: string): string => {
+	const match = /<script\s+type="application\/json"\s+id="([^"]+)"/.exec(markup);
+
+	return match?.[1] ?? "";
+};
+
 /**
- * Render the product entries server-side to static markup when a renderer is
- * registered or passed through `options.render`; an empty string otherwise (the
- * mount point stays empty and the JSON payload remains the source of truth).
+ * Render every product entry server-side to static markup, keeping the namespace,
+ * the view module and the id of the JSON script the markup carries. A product with
+ * no `htmlViewModule` or with an empty rendering contributes no section.
  */
-const renderStaticMarkup = (payload: unknown, options: WriteHtmlReportOptions | undefined): string => {
+const renderProductSections = (
+	payload: unknown,
+	options: WriteHtmlReportOptions | undefined,
+): readonly RenderedProductSection[] => {
 	const perCall = options?.render;
-	if (perCall === undefined && registeredRenderers.size === 0) return "";
-	const parts: string[] = [];
+	if (perCall === undefined && registeredRenderers.size === 0) return [];
+	const sections: RenderedProductSection[] = [];
 	for (const product of productsOf(payload)) {
 		if (product.htmlViewModule === undefined) continue;
 		const rendered =
@@ -105,10 +123,46 @@ const renderStaticMarkup = (payload: unknown, options: WriteHtmlReportOptions | 
 			);
 		}
 		if (rendered === "") continue;
-		parts.push(`<section data-report-namespace="${escapeAttribute(product.namespace)}">${rendered}</section>`);
+		sections.push({
+			namespace: product.namespace,
+			htmlViewModule: product.htmlViewModule,
+			payloadId: payloadIdOf(rendered),
+			markup: `<section data-report-namespace="${escapeAttribute(product.namespace)}">${rendered}</section>`,
+		});
 	}
 
-	return parts.join("\n");
+	return sections;
+};
+
+/**
+ * The core envelope (`<script id="md-code-report">`): one reference per product,
+ * `{ namespace, htmlViewModule, payloadId }`, never the payload. The payload text
+ * is written once, inside the product's own rendered markup; the envelope only
+ * points at the id of the JSON script that carries it.
+ */
+const envelopeOf = (
+	payload: unknown,
+	sections: readonly RenderedProductSection[],
+): { readonly products: readonly { readonly namespace: string; readonly htmlViewModule: string; readonly payloadId: string }[] } => {
+	if (sections.length === 0) {
+		// No product was rendered (no renderer): fall back to the reference list of
+		// the collected entries so a reader still learns which products the run had.
+		const products = productsOf(payload).map((product) => ({
+			namespace: product.namespace,
+			htmlViewModule: product.htmlViewModule ?? "",
+			payloadId: "",
+		}));
+
+		return { products };
+	}
+
+	return {
+		products: sections.map((section) => ({
+			namespace: section.namespace,
+			htmlViewModule: section.htmlViewModule,
+			payloadId: section.payloadId,
+		})),
+	};
 };
 
 /** The page head and the root container: one for all reports of the run. */
@@ -151,8 +205,10 @@ export const writeHtmlReport = (
 	const abs = resolve(outPath);
 	mkdirSync(dirname(abs), { recursive: true });
 	const tmpPath = `${abs}.${process.pid}.tmp`;
-	const staticMarkup = renderStaticMarkup(payload, options);
-	const body = `${htmlHead(staticMarkup)}\n${escapeForScript(payloadText(payload))}</script>\n</body>\n</html>\n`;
+	const sections = renderProductSections(payload, options);
+	const staticMarkup = sections.map((section) => section.markup).join("\n");
+	const envelope = envelopeOf(payload, sections);
+	const body = `${htmlHead(staticMarkup)}\n${escapeForScript(payloadText(envelope))}</script>\n</body>\n</html>\n`;
 	const fd = openSync(tmpPath, "w");
 	let bytes = 0;
 	try {

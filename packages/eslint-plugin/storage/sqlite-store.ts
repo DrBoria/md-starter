@@ -231,19 +231,32 @@ export interface LayerVersionRow {
 
 
 
-/** Write (or replace) the per-namespace layer hashes (L2, L3, L4) and the DF epoch. */
+/**
+ * Write (or replace) the per-namespace layer hashes (L2, L3, L4) and the DF epoch.
+ * The cache rows of every replaced generation go in the same transaction: a
+ * namespace keeps at most one `l3_match_hash` in `match_cache` and one
+ * `l4_policy_hash` in `verdicts_cache`.
+ */
 export function upsertLayerVersions(db: DatabaseSync, row: LayerVersionRow): void {
-	db
-		.prepare(
-			`INSERT INTO layer_versions(namespace_id, l2_index_hash, l3_match_hash, l4_policy_hash, df_epoch)
-			 VALUES (?, ?, ?, ?, ?)
-			 ON CONFLICT(namespace_id) DO UPDATE SET
-			   l2_index_hash = excluded.l2_index_hash,
-			   l3_match_hash = excluded.l3_match_hash,
-			   l4_policy_hash = excluded.l4_policy_hash,
-			   df_epoch = excluded.df_epoch`,
-		)
-		.run(row.namespace_id, row.l2_index_hash, row.l3_match_hash, row.l4_policy_hash, row.df_epoch);
+	withTransaction(db, () => {
+		db
+			.prepare(
+				`INSERT INTO layer_versions(namespace_id, l2_index_hash, l3_match_hash, l4_policy_hash, df_epoch)
+				 VALUES (?, ?, ?, ?, ?)
+				 ON CONFLICT(namespace_id) DO UPDATE SET
+				   l2_index_hash = excluded.l2_index_hash,
+				   l3_match_hash = excluded.l3_match_hash,
+				   l4_policy_hash = excluded.l4_policy_hash,
+				   df_epoch = excluded.df_epoch`,
+			)
+			.run(row.namespace_id, row.l2_index_hash, row.l3_match_hash, row.l4_policy_hash, row.df_epoch);
+		db
+			.prepare("DELETE FROM match_cache WHERE namespace_id = ? AND l3_match_hash <> ?")
+			.run(row.namespace_id, row.l3_match_hash);
+		db
+			.prepare("DELETE FROM verdicts_cache WHERE namespace_id = ? AND l4_policy_hash <> ?")
+			.run(row.namespace_id, row.l4_policy_hash);
+	});
 }
 
 /** The layer hash vectors of a namespace (or `null`). */
@@ -750,11 +763,17 @@ export interface RecordWriteInput {
 export function deleteRecordsOfFiles(db: DatabaseSync, namespaceId: number, fileIds: readonly number[]): void {
 	const deleteBlob = db.prepare("DELETE FROM record_blobs WHERE record_id = ?");
 	const deletePosting = db.prepare("DELETE FROM postings WHERE record_id = ?");
+	const deleteMatch = db.prepare("DELETE FROM match_cache WHERE namespace_id = ? AND (record_a = ? OR record_b = ?)");
+	const deleteVerdict = db.prepare("DELETE FROM verdicts_cache WHERE namespace_id = ? AND (record_a = ? OR record_b = ?)");
 	const deleteRecord = db.prepare("DELETE FROM records WHERE record_id = ?");
 	const deleteEdge = db.prepare("DELETE FROM edges WHERE src_file_id = ?");
 	for (const fileId of fileIds) {
 		for (const row of recordsByFile(db, fileId)) {
 			if (row.namespace_id !== namespaceId) continue;
+			// The cache tables carry no foreign key to `records`: their rows of the
+			// old record ids are dropped by hand before the records are rewritten.
+			deleteMatch.run(namespaceId, row.record_id, row.record_id);
+			deleteVerdict.run(namespaceId, row.record_id, row.record_id);
 			deleteBlob.run(row.record_id);
 			deletePosting.run(row.record_id);
 			deleteRecord.run(row.record_id);
@@ -877,24 +896,35 @@ export function upsertMatchCache(db: DatabaseSync, row: MatchCacheRow): void {
 		);
 }
 
-/** Read a pair's match. */
+/**
+ * Read a pair's match under BOTH records' current form hashes (§3.2
+ * «Свежесть места», rule 2): the row also has to hold the form hashes THIS run
+ * computed (`form_hash_a`, `form_hash_b`), because a form can change under the
+ * same record ids — a line above the file shifts every element's origin, the
+ * form hash changes, and the cached match no longer describes the pairs as
+ * they are written. A row kept from the old form must NOT be read.
+ */
 export function getMatchCache(
 	db: DatabaseSync,
 	namespaceId: number,
 	l3MatchHash: Uint8Array,
 	recordA: number,
 	recordB: number,
+	formHashA: bigint,
+	formHashB: bigint,
 ): MatchCacheRow | null {
 	return (
 		queryRow<MatchCacheRow>(
 			prepared(
 				db,
-				"SELECT namespace_id, l3_match_hash, record_a, record_b, form_hash_a, form_hash_b, match_blob FROM match_cache WHERE namespace_id = ? AND l3_match_hash = ? AND record_a = ? AND record_b = ?",
+				"SELECT namespace_id, l3_match_hash, record_a, record_b, form_hash_a, form_hash_b, match_blob FROM match_cache WHERE namespace_id = ? AND l3_match_hash = ? AND record_a = ? AND record_b = ? AND form_hash_a = ? AND form_hash_b = ?",
 			),
 			namespaceId,
 			l3MatchHash,
 			recordA,
 			recordB,
+			bigUint64ToBytes(formHashA),
+			bigUint64ToBytes(formHashB),
 		) ?? null
 	);
 }

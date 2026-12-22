@@ -20,7 +20,7 @@ import { partitionTopologicalBatches } from "@md-code/utils/algos";
 import { decodeBlobZstd, withDerivedPostings } from "@md-code/utils/csr";
 import type { EdgeCsrView, PostingCsrView } from "@md-code/utils/csr";
 import type { Json } from "@md-code/utils/chain";
-import { blake2b64, hashNormalizeLayer, mergeNormalizeLayers } from "@md-code/utils/hash/layer-hash";
+import { blake2b64, hashNormalizeLayers } from "@md-code/utils/hash/layer-hash";
 import type { NormalizeLayerPayload } from "@md-code/utils/hash/layer-hash";
 import { pathGlobMatches } from "@md-code/utils/normalize/glob-match";
 import { scanImports } from "@md-code/utils/fs/imports";
@@ -65,7 +65,7 @@ import type { RecordWriteInput } from "../storage";
 import type { BatchResult, MatchJob, NormalizeJob, WorkerPoolOptions } from "../runner";
 import { relationCodeOfName, subkindCodeOf } from "./relation-codes";
 import { runMatchPhase, runNormalizePhase, runSinglePassBatch } from "../runner";
-import { reportDiagnostic, reportHtmlWriteFailure } from "../error-handler";
+import { reportDiagnostic, reportFailure, reportHtmlWriteFailure } from "../error-handler";
 import { writeHtmlReport } from "../report/html";
 import type { DiagnosticReportItem, NamespaceLayerHashes, NormalizerTap, RecordMeta, SagaOutput, SagaRulePlugin, SagaStreamContext, SharedLayerPayload } from "./types";
 
@@ -527,26 +527,177 @@ function bigUint64ToBytes(value: bigint): Uint8Array {
 }
 
 /**
- * File content hash for comparison with `files.content_hash` (L0a, §3.1:
- * "mtime_ms, size_bytes -> content_hash"). Stats (mtime+size) — the cheap
- * first test; when they match but the content changed (reshuffle within the
- * same length), the file is still dirty. The return is the same blake2b64 as for
- * all hashes of the package (§3.2: hashes are hashed under one convention, big-endian);
- * the file is read whole (it already passed the cheap stat test).
+ * The content hash of one file on disk (L0a, §3.1: "mtime_ms, size_bytes ->
+ * content_hash"), or `null` when it vanished before the read. The file is read
+ * only after the cheap mtime/size test did not settle the question.
  */
-const contentHashMatches = (storedHash: Uint8Array, filePath: string): boolean => {
-	let text: string;
+const currentContentHash = (osPath: string): bigint | null => {
 	try {
-		text = readFileSync(filePath, "utf8");
+		return blake2b64(readFileSync(osPath, "utf8"));
 	} catch {
-		// The file vanished between stat and read — treat the content as unchanged.
-		return true;
+		return null;
 	}
-	const current = blake2b64(text);
-	const stored = new DataView(storedHash.buffer, storedHash.byteOffset, 8).getBigUint64(0, false);
-
-	return stored === current;
 };
+
+/** The stored 8-byte content hash as a bigint. */
+const storedHashValue = (stored: Uint8Array): bigint =>
+	new DataView(stored.buffer, stored.byteOffset, 8).getBigUint64(0, false);
+
+/** One run's dirty files for a root: their ids and canonical keys (classification result). */
+interface DirtySet {
+	readonly fileIds: readonly number[];
+	readonly keyById: ReadonlyMap<number, string>;
+}
+
+/**
+ * Direct importers of the given files: every source file with an edge into one of
+ * them (EdgeCSR reverse offsets). A dependency's change can change the importer's
+ * exported-API view, so the importers join the dirty set (L0b, §3.1).
+ */
+const importersOfFiles = (edges: EdgeCsrView, fileIds: readonly number[]): number[] => {
+	const importers = new Set<number>();
+	for (const fileId of fileIds) {
+		if (fileId < 0 || fileId + 1 >= edges.revOffsets.length) continue;
+		const start = edges.revOffsets[fileId] ?? 0;
+		const end = edges.revOffsets[fileId + 1] ?? start;
+		for (let index = start; index < end; index += 1) {
+			const source = edges.revSrcIds[index];
+			if (source !== undefined && source !== fileId) importers.add(source);
+		}
+	}
+
+	return [...importers].sort((left, right) => left - right);
+};
+
+/**
+ * Classify every file ESLint lints against the `files` table (L0a, §3.1): a file
+ * with no row is new (its row is created), a row whose mtime/size/content_hash
+ * differs is changed (its row is updated), an equal row is clean. The dirty
+ * files' direct importers join the set (L0b). Computed once per root per run.
+ */
+const dirtySetOf = (
+	rootDir: string,
+	db: ReturnType<typeof openSqliteStore>,
+	canonicalizer: PathCanonicalizer,
+	scan: ScanScope,
+	visitedFile: string,
+	edges: EdgeCsrView,
+): DirtySet => {
+	const rootKey = resolve(rootDir);
+	const existing = normalizedRunsByRoot.get(rootKey);
+	if (existing !== undefined) return { fileIds: existing.dirtyFileIds, keyById: existing.dirtyKeyById };
+
+	const keys = lintedFilesOf(scan, visitedFile)
+		.map((absPath) => canonicalizer.toCanonicalKey(absPath))
+		.sort((left, right) => left.localeCompare(right));
+	const fileIds: number[] = [];
+	const keyById = new Map<number, string>();
+	for (const key of keys) {
+		const osPath = canonicalizer.toOsPath(key);
+		let mtimeMs: number;
+		let sizeBytes: number;
+		try {
+			const stat = statSync(osPath);
+			mtimeMs = stat.mtimeMs;
+			sizeBytes = stat.size;
+		} catch {
+			// The file vanished between the scan and the stat — skip it.
+			continue;
+		}
+		const row = getFileByKey(db, key);
+		if (row === null) {
+			const contentDigest = currentContentHash(osPath);
+			if (contentDigest === null) continue;
+			const fileId = upsertFile(db, {
+				canonical_key: key,
+				mtime_ms: mtimeMs,
+				size_bytes: sizeBytes,
+				content_hash: bigUint64ToBytes(contentDigest),
+				exported_api_hash: bigUint64ToBytes(0n),
+				dts_stub: null,
+			});
+			fileIds.push(fileId);
+			keyById.set(fileId, key);
+			continue;
+		}
+		const statDiffers = row.mtime_ms !== mtimeMs || row.size_bytes !== sizeBytes;
+		let currentHash: bigint | null = null;
+		let dirty = statDiffers;
+		if (!dirty) {
+			currentHash = currentContentHash(osPath);
+			if (currentHash === null) continue;
+			dirty = storedHashValue(row.content_hash) !== currentHash;
+		}
+		if (!dirty) continue;
+		if (currentHash === null) {
+			currentHash = currentContentHash(osPath);
+			if (currentHash === null) continue;
+		}
+		upsertFile(db, {
+			canonical_key: key,
+			mtime_ms: mtimeMs,
+			size_bytes: sizeBytes,
+			content_hash: bigUint64ToBytes(currentHash),
+			exported_api_hash: row.exported_api_hash,
+			dts_stub: row.dts_stub,
+		});
+		fileIds.push(row.file_id);
+		keyById.set(row.file_id, key);
+	}
+	for (const importerId of importersOfFiles(edges, fileIds)) {
+		if (keyById.has(importerId)) continue;
+		const importer = getFile(db, importerId);
+		if (importer === null) continue;
+		try {
+			statSync(canonicalizer.toOsPath(importer.canonical_key));
+		} catch {
+			continue;
+		}
+		fileIds.push(importerId);
+		keyById.set(importerId, importer.canonical_key);
+	}
+	fileIds.sort((left, right) => left - right);
+	const result: DirtySet = { fileIds, keyById };
+	normalizedRunsByRoot.set(rootKey, {
+		dirtyFileIds: result.fileIds,
+		dirtyKeyById: result.keyById,
+		namespaces: new Set<string>(),
+	});
+
+	return result;
+};
+
+/**
+ * The record ids whose pairs touch a dirty record: the dirty records and every
+ * record sharing a non-stop posting key with one of them. The product filter stage
+ * restricts BOTH ends of every selected pair, so the restriction must carry the
+ * unchanged partner of every pair a dirty record can form.
+ */
+const affectedRecordIdsOf = (view: PostingCsrView, dirtyIds: ReadonlySet<number>): Set<number> => {
+	const affected = new Set<number>(dirtyIds);
+	if (dirtyIds.size === 0) return affected;
+	for (let feature = 0; feature < view.featureCount; feature += 1) {
+		if ((view.stopFlags[feature] ?? 0) !== 0) continue;
+		const start = view.offsets[feature] ?? 0;
+		const end = view.offsets[feature + 1] ?? start;
+		let touches = false;
+		for (let row = start; row < end; row += 1) {
+			const recordId = view.recordIds[row];
+			if (recordId !== undefined && dirtyIds.has(recordId)) {
+				touches = true;
+				break;
+			}
+		}
+		if (!touches) continue;
+		for (let row = start; row < end; row += 1) {
+			const recordId = view.recordIds[row];
+			if (recordId !== undefined) affected.add(recordId);
+		}
+	}
+
+	return affected;
+};
+
 /** All file ids in the DB (for a full re-parse on L1_FULL_NORMALIZE). */
 const allFileIds = (db: ReturnType<typeof openSqliteStore>): number[] =>
 	db.prepare("SELECT file_id FROM files ORDER BY file_id").all().map((row) => (row as { file_id: number }).file_id);
@@ -681,8 +832,12 @@ const activeTapsFor = (
  * the exact file-id set, so any other run — or another dirty set — parses.
  */
 interface NormalizedRun {
-	readonly l1Hash: bigint;
-	readonly fileIdsKey: string;
+	/** The dirty set of this root's run: computed once by the first session, reused by the rest. */
+	readonly dirtyFileIds: readonly number[];
+	readonly dirtyKeyById: ReadonlyMap<number, string>;
+	/** The normalization executed in this process, filled once the shared pass ran. */
+	readonly l1Hash?: bigint;
+	readonly fileIdsKey?: string;
 	readonly namespaces: ReadonlySet<string>;
 }
 
@@ -733,6 +888,43 @@ const activeNormalizePayloads = (
  * run returns the already-opened session and does NOT call `close()`.
  */
 const openSessions = new Map<string, SagaSession>();
+
+/**
+ * Registry of failed sessions, keyed exactly like `openSessions`
+ * (`(rootDir, namespace)`): a run that threw is remembered as failed for the rest
+ * of the process, so the `Program` visitor of every following file returns the
+ * dead session instead of re-running the whole session from scratch (observed on
+ * a consumer with 1341 files: one throw meant 1341 full runs). The failure lives
+ * exactly as long as a cached session — the module holds both registries for the
+ * life of the process; no explicit reset exists today and none is added here.
+ */
+const failedSessions = new Map<string, Error>();
+
+/**
+ * The session handed out after a failed run for the same `(rootDir, namespace)`:
+ * it emits nothing (empty diagnostics by namespace) and does not throw. The
+ * `Program` visitor reads `diagnosticsByNamespace` and finds no items, so the
+ * product emits nothing for the rest of the process.
+ */
+const deadSession = (): SagaSession => ({
+	// A pass-through canonicalizer: the visitor asks for fileKey only to look it up
+	// in the (empty) diagnostics map, so returning the path unchanged is correct.
+	// The remaining members are unreachable because the map is empty; this is the
+	// minimal honest stand-in, no product behaviour is derived from it.
+	canonicalizer: {
+		rootRealPosix: "",
+		aliases: [],
+		toCanonicalKey: (filePath: string): string => filePath,
+		resolveSpecifier: (specifier: string): string | null => specifier,
+		toOsPath: (canonicalKey: string): string => canonicalKey,
+	},
+	diagnosticsByNamespace: new Map(),
+	plan: "CACHE_HIT",
+	l1Normalize: 0n,
+	close: () => {
+		// The open store was closed in the catch of the failed run; nothing to close.
+	},
+});
 const sessionKey = (rootDir: string, namespace: string): string => `${rootDir}|${namespace}`;
 
 /** One product's entry in the HTML report envelope: no product payload is inspected here. */
@@ -942,444 +1134,445 @@ export const getOrRunSession = <TOptions, TConfig>(
 	const key = sessionKey(resolved.rootDir, plugin.namespace);
 	const existing = openSessions.get(key);
 	if (existing !== undefined) return existing;
-
-	const db = openSqliteStore({ dbPath: resolved.dbPath, mmapBytes: resolved.budget.mmapBytes, cacheSizeKib: resolved.budget.cacheSizeKib });
-
-	// ── Step 1. The session opens — the previous run is read ──────────────────
-	const namespaceId = createNamespace(db, plugin.namespace);
-	const prevRow = getLayerVersions(db, namespaceId);
-	// L1 (normalization) is shared: one codec, one hash per run, no namespace —
-	// stored once in `run_meta` as a decimal string. Absent — the L1 changed.
-	const prevL1Text = getRunMeta(db, "l1_norm_hash");
-	const prevL1 = prevL1Text === null ? null : BigInt(prevL1Text);
-	const prev: NamespaceLayerHashes | null = prevRow
-		? {
-			l2Index: bytesToBigUint64(prevRow.l2_index_hash),
-			l3Match: bytesToBigUint64(prevRow.l3_match_hash),
-			l4Policy: bytesToBigUint64(prevRow.l4_policy_hash),
-		}
-		: null;
-
-	// The CSR snapshot as one piece (§2.1). With a stale snapshot
-	// (csr_generation_hash does not match run_meta) it is rebuilt from SQLite and read again.
-	let snapshot = readCsrSnapshot(resolved.csrBinPath, db);
-	if (snapshot === null) {
-		buildCsrSnapshot(resolved.csrBinPath, db);
-		snapshot = readCsrSnapshot(resolved.csrBinPath, db);
-	}
-	const postings: PostingCsrView = snapshot.postings;
-	const edges: EdgeCsrView = snapshot.edges;
-
-	// ── Step 2. The product describes itself ──────────────────────────────────
-	const compiled = plugin.compileConfig(context.options, context.settings, resolved.rootDir);
-	const config = compiled.config;
-	const layers: NamespaceLayerHashes = compiled.layers;
-	// L1 (normalization) is shared: one codec, one hash per run, no namespace.
-	// The payload is the UNION of all active products' L1 payloads (§3.1): every
-	// product contributes its normalizeVersion, framework and capabilities; no
-	// product overrides another. One hash for the whole run goes to every
-	// product's `SagaStreamContext` and to `run_meta['l1_norm_hash']`.
-	const activePayloads = activeNormalizePayloads(resolved.rootDir, plugin.namespace, compiled.normalizeLayer);
-	const frameworks = [...new Set(activePayloads.map((payload) => payload.framework))];
-	if (frameworks.length > 1) {
-		reportDiagnostic(
-			`shared L1: active products disagree on the framework (${frameworks.join(", ")}); using "${activePayloads[0]?.framework ?? ""}"`,
-		);
-	}
-	const l1Payload = mergeNormalizeLayers(activePayloads);
-	const l1Hash = hashNormalizeLayer(l1Payload);
-	const l1Changed = prevL1 === null || prevL1 !== l1Hash;
-
-	// The project tsconfig — from loadTsconfigs (nearest upward), if there is one:
-	// compilerOptions/paths give the resolver the resolution of relative specifiers
-	// (§1.3 "Extensions do not work separately": resolution is one function, config — tsconfig).
-	const tsconfigPaths = loadTsconfigs(resolved.rootDir);
-	const canonicalizer = createPathCanonicalizer(resolved.rootDir, compiled.aliasMaps ?? [], tsconfigPaths);
-	const scan: ScanScope =
-		inputs?.scan !== undefined && typeof inputs.scan.root === "string" ? inputs.scan : scanScopeOf(canonicalizer.rootRealPosix);
-
-	// L0a: dirty files (§3.1: "mtime_ms, size_bytes -> content_hash", the files
-	// table — "L0a and L0b — check against the current files"). A file not on disk — is
-	// not dirty: its records live in the DB until the next full run.
-	const canonicalKey = canonicalizer.toCanonicalKey(context.filename);
-	const fileRow = getFileByKey(db, canonicalKey);
-	let currentStat: { readonly mtimeMs: number; readonly sizeBytes: number } | null = null;
+	// A failed session is remembered as failed for the rest of the process: the next
+	// call does NOT re-run the session, it returns a dead session that emits nothing.
+	if (failedSessions.has(key)) return deadSession();
+	let db: ReturnType<typeof openSqliteStore> | undefined;
 	try {
-		const stat = statSync(canonicalizer.toOsPath(canonicalKey));
-		currentStat = { mtimeMs: stat.mtimeMs, sizeBytes: stat.size };
-	} catch {
-		currentStat = null;
-	}
-	const isDirty =
-		currentStat !== null &&
-		(fileRow === null ||
-			fileRow.mtime_ms !== currentStat.mtimeMs ||
-			fileRow.size_bytes !== currentStat.sizeBytes ||
-			!contentHashMatches(fileRow.content_hash, canonicalizer.toOsPath(canonicalKey)));
-	const changedFileIds = isDirty && fileRow !== null ? [fileRow.file_id] : [];
-
-	// ── Step 3. It is decided what to recompute ───────────────────────────────
-	const plan = planNamespaceInvalidation(l1Changed, prev, layers, isDirty);
-
-	// ── Step 4. Recompute — only if needed (§1.4, four cases) ─────────────────
-	// Case 1. `L1_FULL_NORMALIZE` (the shared L1 changed): re-parse ALL
-	// files of the scan — the normalizer version of every record is new.
-	// Case 2. any other plan except CACHE_HIT with dirty files (a source edit —
-	// §3.2 comment: "dirty files are the input of the normalize stage; the
-	// delta-normalization executes on any plan below L1"): re-parse only the
-	// dirty files, even when the plan is L2/L3/L4.
-	// Case 3. `L2_REINDEX_FROM_STREAM1` without dirty files: `reindexFromStream1`
-	// reads ready record_blobs — zero TS parsing. Case 4. `CACHE_HIT`: nothing
-	// is recomputed (the match phase below is not a Case).
-	const fileCount = (db.prepare("SELECT COUNT(*) AS c FROM files").get() as { c: number }).c;
-	const isCold = fileCount === 0;
-	const needsFullReparse = plan === "L1_FULL_NORMALIZE" && !isCold;
-	const hasDeltaFiles = changedFileIds.length > 0;
-	if (isCold || needsFullReparse || hasDeltaFiles) {
-		// §2.3, step 1: "input is dirtyFileIds (cold run: all ~30 000; PR: ~25).
-		// Files are cut into batches of 200 in topological order: the imported
-		// before the importer". A cold run (the DB knows no file) normalizes ALL
-		// files ESLint lints: the root is `context.cwd` and the flat config's
-		// `files` / global `ignores` decide the set (§1.3, §1.4) — never a list
-		// of the core's own.
-		let fileIdsToNormalize: number[] = [];
-		let keyById = new Map<number, string>();
-		if (needsFullReparse) {
-			fileIdsToNormalize = allFileIds(db);
-			keyById = keyByIdOfFiles(db, fileIdsToNormalize);
-		} else if (isCold) {
-			// Canonical keys of the linted files → id (upsertFile); the keys are needed
-			// for the dependency graph too and for the job given to the worker. The scan
-			// is sorted by canonical key so record ids (and therefore which member of a
-			// pair is A) never depend on the filesystem's directory order.
-			const scanned = lintedFilesOf(scan, resolved.visitedFile)
-				.map((absPath) => ({ key: canonicalizer.toCanonicalKey(absPath) }))
-				.sort((left, right) => left.key.localeCompare(right.key));
-			for (const { key } of scanned) {
-				const stat = statSync(canonicalizer.toOsPath(key));
-				const text = readFileSync(canonicalizer.toOsPath(key), "utf8");
-				const fileId = upsertFile(db, {
-					canonical_key: key,
-					mtime_ms: stat.mtimeMs,
-					size_bytes: stat.size,
-					content_hash: bigUint64ToBytes(blake2b64(text)),
-					exported_api_hash: bigUint64ToBytes(0n),
-					dts_stub: null,
-				});
-				keyById.set(fileId, key);
-				fileIdsToNormalize.push(fileId);
+		db = openSqliteStore({ dbPath: resolved.dbPath, mmapBytes: resolved.budget.mmapBytes, cacheSizeKib: resolved.budget.cacheSizeKib });
+	
+		// ── Step 1. The session opens — the previous run is read ──────────────────
+		const namespaceId = createNamespace(db, plugin.namespace);
+		const prevRow = getLayerVersions(db, namespaceId);
+		// L1 (normalization) is shared: one codec, one hash per run, no namespace —
+		// stored once in `run_meta` as a decimal string. Absent — the L1 changed.
+		const prevL1Text = getRunMeta(db, "l1_norm_hash");
+		const prevL1 = prevL1Text === null ? null : BigInt(prevL1Text);
+		const prev: NamespaceLayerHashes | null = prevRow
+			? {
+				l2Index: bytesToBigUint64(prevRow.l2_index_hash),
+				l3Match: bytesToBigUint64(prevRow.l3_match_hash),
+				l4Policy: bytesToBigUint64(prevRow.l4_policy_hash),
 			}
-		} else {
-			// Delta run (Case 2): normalize only the changed files. For them the
-			// id→canonical key must be assembled (the job for the worker and
-			// `writeBatch` read `keyById`); the key is already in the DB from the
-			// previous run (`records`).
-			fileIdsToNormalize = [...changedFileIds];
-			keyById = keyByIdOfFiles(db, fileIdsToNormalize);
+			: null;
+
+		// The CSR snapshot as one piece (§2.1). With a stale snapshot
+		// (csr_generation_hash does not match run_meta) it is rebuilt from SQLite and read again.
+		let snapshot = readCsrSnapshot(resolved.csrBinPath, db);
+		if (snapshot === null) {
+			buildCsrSnapshot(resolved.csrBinPath, db);
+			snapshot = readCsrSnapshot(resolved.csrBinPath, db);
+		}
+		const postings: PostingCsrView = snapshot.postings;
+		const edges: EdgeCsrView = snapshot.edges;
+
+		// ── Step 2. The product describes itself ──────────────────────────────────
+		const compiled = plugin.compileConfig(context.options, context.settings, resolved.rootDir);
+		const config = compiled.config;
+		const layers: NamespaceLayerHashes = compiled.layers;
+		// L1 (normalization) is shared: one codec, one hash per run, no namespace.
+		// The hash is over EVERY active product's payload (§3.1): each product's
+		// normalizeVersion is part of it on its own, so raising one product's version
+		// changes the hash even when another product's version is already higher.
+		// One hash for the whole run goes to every product's `SagaStreamContext`
+		// and to `run_meta['l1_norm_hash']`.
+		const activePayloads = activeNormalizePayloads(resolved.rootDir, plugin.namespace, compiled.normalizeLayer);
+		const frameworks = [...new Set(activePayloads.map((payload) => payload.framework))];
+		if (frameworks.length > 1) {
+			reportDiagnostic(
+				`shared L1: active products disagree on the framework (${frameworks.join(", ")}); using "${activePayloads[0]?.framework ?? ""}"`,
+			);
+		}
+		const l1Hash = hashNormalizeLayers(activePayloads);
+		const l1Changed = prevL1 === null || prevL1 !== l1Hash;
+
+		// The project tsconfig — from loadTsconfigs (nearest upward), if there is one:
+		// compilerOptions/paths give the resolver the resolution of relative specifiers
+		// (§1.3 "Extensions do not work separately": resolution is one function, config — tsconfig).
+		const tsconfigPaths = loadTsconfigs(resolved.rootDir);
+		const canonicalizer = createPathCanonicalizer(resolved.rootDir, compiled.aliasMaps ?? [], tsconfigPaths);
+		const scan: ScanScope =
+			inputs?.scan !== undefined && typeof inputs.scan.root === "string" ? inputs.scan : scanScopeOf(canonicalizer.rootRealPosix);
+
+		// The file table is read before the dirty scan: a cold run (no file row yet)
+		// must stay distinguishable after the scan creates the new rows.
+		const fileCount = (db.prepare("SELECT COUNT(*) AS c FROM files").get() as { c: number }).c;
+		const isCold = fileCount === 0;
+
+		// L0a: dirty files (§3.1: "mtime_ms, size_bytes -> content_hash", the files
+		// table — "L0a and L0b — check against the current files"). Every file ESLint
+		// lints is classified against the table; the set is computed once per root per
+		// run and its direct importers join it (L0b). A file not on disk is skipped.
+		const dirtySet = dirtySetOf(resolved.rootDir, db, canonicalizer, scan, resolved.visitedFile, edges);
+		const changedFileIds = dirtySet.fileIds;
+
+		// ── Step 3. It is decided what to recompute ───────────────────────────────
+		const plan = planNamespaceInvalidation(l1Changed, prev, layers, changedFileIds.length > 0);
+
+		// ── Step 4. Recompute — only if needed (§1.4, four cases) ─────────────────
+		// Case 1. `L1_FULL_NORMALIZE` (the shared L1 changed): re-parse ALL
+		// files of the scan — the normalizer version of every record is new.
+		// Case 2. any other plan except CACHE_HIT with dirty files (a source edit —
+		// §3.2 comment: "dirty files are the input of the normalize stage; the
+		// delta-normalization executes on any plan below L1"): re-parse only the
+		// dirty files, even when the plan is L2/L3/L4.
+		// Case 3. `L2_REINDEX_FROM_STREAM1` without dirty files: `reindexFromStream1`
+		// reads ready record_blobs — zero TS parsing. Case 4. `CACHE_HIT`: nothing
+		// is recomputed (the match phase below is not a Case).
+		const needsFullReparse = plan === "L1_FULL_NORMALIZE" && !isCold;
+		const hasDeltaFiles = changedFileIds.length > 0;
+		if (isCold || needsFullReparse || hasDeltaFiles) {
+			// §2.3, step 1: "input is dirtyFileIds (cold run: all ~30 000; PR: ~25).
+			// Files are cut into batches of 200 in topological order: the imported
+			// before the importer". A cold run (the DB knows no file) normalizes ALL
+			// files ESLint lints: the root is `context.cwd` and the flat config's
+			// `files` / global `ignores` decide the set (§1.3, §1.4) — never a list
+			// of the core's own.
+			let fileIdsToNormalize: number[] = [];
+			let keyById = new Map<number, string>();
+			if (needsFullReparse) {
+				fileIdsToNormalize = allFileIds(db);
+				keyById = keyByIdOfFiles(db, fileIdsToNormalize);
+			} else {
+				// Cold run or delta (Case 2): the dirty set's ids and canonical keys —
+				// a new file's key is carried from the classification step.
+				fileIdsToNormalize = [...changedFileIds];
+				keyById = new Map(dirtySet.keyById);
+			}
+
+			// One parse per run, all active taps (§2.3 step 2): the first session that
+			// normalizes this file-id set under this shared L1 hash already ran the pass
+			// with every active tap and wrote every active namespace's records; a later
+			// session of the same process does not parse the same files again.
+			const normalizedFileIdsKey = fileIdsKeyOf(fileIdsToNormalize);
+			const alreadyNormalized =
+				!isCold && normalizedRunOf(resolved.rootDir, l1Hash, plugin.namespace, fileIdsToNormalize);
+			if (alreadyNormalized) fileIdsToNormalize = [];
+
+			// importsOf: the dependencies of a file — the ids of the files it references.
+			// Import statements are read by the canonical scanner `scanImports` (one implementation
+			// for all files; not a list in code), the specifier is resolved by the canonicalizer
+			// (aliases `aliasMaps` + tsconfig via `resolveSpecifier`). A target outside
+			// the known-set is dropped by the partition.
+			const importsOf = (id: number): readonly number[] => {
+				const key = keyById.get(id);
+				if (key === undefined) return [];
+				const osPath = canonicalizer.toOsPath(key);
+				const text = readFileSync(osPath, "utf8");
+				const { imports } = scanImports(text, osPath);
+				const deps: number[] = [];
+				const seen = new Set<number>();
+				for (const statement of imports) {
+					const targetKey = canonicalizer.resolveSpecifier(statement.specifier, key);
+					if (targetKey === null) continue;
+					const target = getFileByKey(db, targetKey);
+					if (target !== null && !seen.has(target.file_id)) {
+						seen.add(target.file_id);
+						deps.push(target.file_id);
+					}
+				}
+				return deps;
+			};
+
+			const activeTaps = activeTapsFor(resolved.rootDir, plugin.namespace, compiled.normalizerTap, config);
+			const normalizedNamespaces = new Set<string>();
+			const batches = partitionTopologicalBatches(fileIdsToNormalize, importsOf, resolved.pool.poolOptions.batchSize);
+			for (const batchFileIds of batches) {
+				if (batchFileIds.length === 0) continue;
+				// The Phase 1 job: batch ids + id→key + key→OS path (the worker
+				// gets the data; the tap — a module specifier from `normalizeJobs`).
+				const job: NormalizeJob = {
+					batchFileIds,
+					fileKeys: batchFileIds.map((fileId) => ({ fileId, fileKey: keyById.get(fileId) ?? canonicalizer.toCanonicalKey(canonicalizer.toOsPath(getFile(db, fileId)?.canonical_key ?? "")) })),
+					osPaths: batchFileIds.map((fileId) => {
+						const key = keyById.get(fileId) ?? canonicalizer.toCanonicalKey(canonicalizer.toOsPath(getFile(db, fileId)?.canonical_key ?? ""));
+						return { key, osPath: canonicalizer.toOsPath(key) };
+					}),
+					dtsStubDeps: [],
+					aliasMaps: compiled.aliasMaps ?? [],
+					tsconfigs: tsconfigPaths,
+					rootDir: resolved.rootDir,
+					activeTaps: resolved.pool.normalizeJobs[0]?.activeTaps ?? [],
+				};
+				// The pool cuts the input ids into batches by `batchSize` itself and returns
+				// an answer for each; `batchFileIds` here is exactly one topological batch, so
+				// the answer is one. §2.3, step 4: "the result is written in one transaction" —
+				// each BatchResult goes into `writeBatch` with its own id slice; the
+				// index.csr.bin snapshot is built once after all batches (step 6), here it is not built.
+				// A product rule that carries no worker tap specifier normalizes with ALL
+				// active taps in this thread — one parse, one projection per product
+				// (§2.3 step 2); the pool path (specifiers supplied) keeps its job's taps.
+				const answers =
+					resolved.pool.normalizeJobs.length === 0
+						? [
+								{
+									ok: true as const,
+									result: runSinglePassBatch(
+										batchFileIds,
+										(id: number) => keyById.get(id) ?? "",
+										(key: string) => canonicalizer.toOsPath(key),
+										new Map<string, string>(),
+										activeTaps,
+										canonicalizer,
+										(canonicalKey: string) => {
+											for (const id of batchFileIds) if (keyById.get(id) === canonicalKey) return id;
+											return null;
+										},
+									),
+								},
+							]
+						: runNormalizePhase(batchFileIds, [job], resolved.pool.poolOptions);
+				const answer = answers[0];
+				if (answer === undefined || !answer.ok || answer.result === undefined) {
+					throw new Error(`getOrRunSession: the normalize worker failed: ${answer?.message ?? "no answer"}`);
+				}
+				writeBatch(db, canonicalizer, batchFileIds, keyById, answer.result);
+				for (const namespaceName of answer.result.byNamespace.keys()) normalizedNamespaces.add(namespaceName);
+			}
+			// The dictionary metadata of every namespace this pass wrote is derived
+			// once from the committed postings: df_count, is_stop (df_count > DF_MAX)
+			// and the namespace-local DF-Rank (§2.1 posting_dict).
+			if (normalizedNamespaces.size > 0) {
+				withTransaction(db, () => {
+					for (const namespaceName of normalizedNamespaces) {
+						refreshPostingDictStats(db, createNamespace(db, namespaceName));
+					}
+				});
+				const previousRun = normalizedRunsByRoot.get(resolve(resolved.rootDir));
+				normalizedRunsByRoot.set(resolve(resolved.rootDir), {
+					dirtyFileIds: previousRun?.dirtyFileIds ?? changedFileIds,
+					dirtyKeyById: previousRun?.dirtyKeyById ?? new Map(dirtySet.keyById),
+					l1Hash,
+					fileIdsKey: normalizedFileIdsKey,
+					namespaces: normalizedNamespaces,
+				});
+			}
 		}
 
-		// One parse per run, all active taps (§2.3 step 2): the first session that
-		// normalizes this file-id set under this shared L1 hash already ran the pass
-		// with every active tap and wrote every active namespace's records; a later
-		// session of the same process does not parse the same files again.
-		const normalizedFileIdsKey = fileIdsKeyOf(fileIdsToNormalize);
-		const alreadyNormalized =
-			!isCold && normalizedRunOf(resolved.rootDir, l1Hash, plugin.namespace, fileIdsToNormalize);
-		if (alreadyNormalized) fileIdsToNormalize = [];
+		// Case 3: L2 without dirty files — the index is rebuilt from the ready
+		// record_blobs (`reindexFromStream1`, zero TS parsing). When the plan came
+		// with dirty files (Case 2), the normalize phase above already rewrote the
+		// records of the dirty files, and the rebuild from `record_blobs` over all
+		// records is not needed — the snapshot after step 6 covers their new keys.
+		const reindexed = plan === "L2_REINDEX_FROM_STREAM1" && !isCold && !hasDeltaFiles;
+		if (reindexed) {
+			reindexFromStream1(db, namespaceId, config, compiled.reindexFromStream1);
+		}
 
-		// importsOf: the dependencies of a file — the ids of the files it references.
-		// Import statements are read by the canonical scanner `scanImports` (one implementation
-		// for all files; not a list in code), the specifier is resolved by the canonicalizer
-		// (aliases `aliasMaps` + tsconfig via `resolveSpecifier`). A target outside
-		// the known-set is dropped by the partition.
-		const importsOf = (id: number): readonly number[] => {
-			const key = keyById.get(id);
-			if (key === undefined) return [];
-			const osPath = canonicalizer.toOsPath(key);
-			const text = readFileSync(osPath, "utf8");
-			const { imports } = scanImports(text, osPath);
-			const deps: number[] = [];
-			const seen = new Set<number>();
-			for (const statement of imports) {
-				const targetKey = canonicalizer.resolveSpecifier(statement.specifier, key);
-				if (targetKey === null) continue;
-				const target = getFileByKey(db, targetKey);
-				if (target !== null && !seen.has(target.file_id)) {
-					seen.add(target.file_id);
-					deps.push(target.file_id);
-				}
+		// L2/L3: the match phase of the pool recomputes the filters and matchers (§3.1: at L2/L3
+		// normalization and parsing are not needed, only the matchers); L4_POLICY_ONLY runs no
+		// matcher — the decision-maker re-evaluates over the cached matches (§3.1, L4 row).
+		if (plan === "L2_REINDEX_FROM_STREAM1" || plan === "L3_MATCH_AND_POLICY") {
+			if (resolved.pool.matchJobs.length > 0 && resolved.pool.matchChunks.length > 0) {
+				runMatchPhase(resolved.pool.matchChunks, resolved.pool.matchJobs, resolved.pool.poolOptions);
 			}
-			return deps;
+		}
+
+		// { fileId, fileKey, parentRecordId } of EVERY record of the namespace (§1.4 step 5):
+		// one query over `records` ⋈ `files`, read into one map before the product runs.
+		const recordMetaByRecord = recordMetaOfNamespace(db, namespaceId);
+
+		// Step 4 wrote records, postings and edges (normalize of the dirty files and/or the L2
+		// reindex): the product judges over the index just written, so the in-memory Stream 2 is
+		// built from the committed tables before `runSaga` (§1.4 step 5). The view is restricted
+		// to THIS namespace's records: the shared DB and snapshot hold all four namespaces'
+		// postings, while each product judges only its own projection (§2.1 isolation). The
+		// `index.csr.bin` snapshot is rebuilt atomically after the commit in step 6.
+		const wroteStream2 = isCold || needsFullReparse || hasDeltaFiles || reindexed;
+		const streamPostings: PostingCsrView = wroteStream2
+			? buildPostingCsrViewFromRows(postingDictOfNamespace(db, namespaceId), postingsOfNamespace(db, namespaceId))
+			: restrictPostingCsrViewToRecords(postings, (recordId) => recordMetaByRecord.has(recordId));
+		const streamEdges: EdgeCsrView = wroteStream2 ? buildEdgeCsrViewFromRows(allEdges(db)) : edges;
+
+		// ── Step 5. The product judges — isolated per namespace ───────────────────
+		const l3Hash = bigUint64ToBytes(layers.l3Match);
+		const dirtyRecordIds = recordIdsOfFilesInNamespace(db, namespaceId, changedFileIds);
+		// With unchanged layers only the pairs touching a dirty record are affected:
+		// the product selects every pair with both ends inside the restriction, so the
+		// restriction carries the dirty records and their posting-key partners. When a
+		// namespace layer changed every pair is affected and the restriction is empty.
+		const namespaceLayersChanged =
+			prev === null ||
+			prev.l2Index !== layers.l2Index ||
+			prev.l3Match !== layers.l3Match ||
+			prev.l4Policy !== layers.l4Policy;
+		const changedRecordIds = namespaceLayersChanged
+			? new Set<number>()
+			: affectedRecordIdsOf(streamPostings, new Set(dirtyRecordIds));
+		const childrenByParent = new Map<number, { readonly recordId: number; readonly meta: RecordMeta }[]>();
+		for (const [recordId, meta] of recordMetaByRecord) {
+			if (meta.parentRecordId === null) continue;
+			const list = childrenByParent.get(recordId) ?? [];
+			list.push({ recordId, meta });
+			childrenByParent.set(recordId, list);
+		}		let currentPostings: PostingCsrView = streamPostings;
+		const indexedFileCount = (db.prepare("SELECT COUNT(*) AS c FROM files").get() as { c: number }).c;
+		const stream: SagaStreamContext<TConfig> = {
+			namespace: plugin.namespace,
+			config,
+			rootDir: resolved.rootDir,
+			indexedFileCount,
+			recordCount: recordMetaByRecord.size,
+			l1Normalize: l1Hash,
+			prevLayers: prev,
+			nextLayers: layers,
+			changedFileIds: new Set(changedFileIds),
+			// The record ids whose pairs are affected in this namespace (§1.4 step 5): the
+			// pair selection of the filter stage takes these, not the file ids. Empty when
+			// no file is dirty, on a cold run or when a layer changed — the product then
+			// selects over every record (§1.4).
+			changedRecordIds,
+			// { fileId, fileKey, parentRecordId } for ANY record of the namespace — the warm
+			// pair's unchanged end included (§1.4 step 5). One query over `records` ⋈ `files`.
+			recordMeta: (recordId: number) => recordMetaByRecord.get(recordId) ?? null,
+			childRecords: (recordId: number) => childrenByParent.get(recordId) ?? [],
+			get postings(): PostingCsrView {
+				return currentPostings;
+			},
+			addDerivedKeys: (entries) => {
+				currentPostings = withDerivedPostings(currentPostings, entries);
+			},
+			edges: streamEdges,
+			readBlob: <T>(recordId: number): T | null => {
+				const blob = getRecordBlob(db, recordId);
+				if (blob === null) return null;
+
+				return decodeBlobZstd(blob.form_blob) as T;
+			},
+			// match_cache (§2.1, table 10 and "Why" of group D): a pair's match under
+			// the current l3_match_hash AND both records' current form hashes (§3.2
+			// rule 2). No row — null; a row — its match_blob.
+			readCachedMatches: (recordA: number, recordB: number, formHashA: bigint, formHashB: bigint): Uint8Array | null =>
+				getMatchCache(db, namespaceId, l3Hash, recordA, recordB, formHashA, formHashB)?.match_blob ?? null,
+			// verdicts_cache (§3.3 scenario 4): the pair's verdict under the CURRENT
+			// l4_policy_hash. No row — null (the decision-maker recomputes); a row —
+			// its score/tier/groupId/metaBlob, so L4_POLICY_ONLY never re-runs the
+			// matchers over a pair whose match has not changed.
+			readCachedVerdicts: (recordA: number, recordB: number) => {
+				const row = getVerdictsCache(db, namespaceId, bigUint64ToBytes(layers.l4Policy), recordA, recordB);
+				if (row === null) return null;
+				return { score: row.score, tier: row.tier, groupId: row.group_id, metaBlob: row.meta_blob };
+			},
+			// The two-phase pool (§2.3): chunks go to the pool's Phase 2
+			// (runner/worker-pool → match-worker) — light Match-workers with a { readonly: true } connection
+			// to SQLite WAL, NOT runSync in the current thread. The matcher is loaded by the worker by
+			// module specifier (workerUrl); the DB path (readonly) is carried by shared —
+			// without it the match-worker will not open the index (§2.3; runner/match-worker.ts:
+			// `new DatabaseSync(task.dbPath, { readOnly: true })`). The worker count
+			// of the pool comes from the pool numbers, not a constant.
+			runInMatchWorkers: <TIn, TOut>(workerUrl: string, chunks: readonly TIn[], shared: unknown): readonly TOut[] => {
+				const sharedRecord = asRecord(shared);
+				const exportName = typeof sharedRecord?.["exportName"] === "string" ? sharedRecord["exportName"] : undefined;
+				const config = (sharedRecord?.["config"] ?? {}) as Json;
+				// worker by specifier (workerUrl), the chunks are passed by the call and the pool
+				// slices them itself. The matcher is a pure function of its slice of chunks and the
+				// config; the worker opens no DB of its own — the pair's raw bytes and the
+				// observations are data that travel in the job. The result — one element per chunk
+				// (chunks order).
+				const job: MatchJob = {
+					chunks: [],
+					matcherModule: workerUrl,
+					exportName,
+					config,
+					dbPath: resolved.dbPath,
+				};
+				const results = runMatchPhase([...chunks] as Json[], [job], resolved.pool.poolOptions);
+
+				return results as readonly TOut[];
+			},
 		};
 
-		const activeTaps = activeTapsFor(resolved.rootDir, plugin.namespace, compiled.normalizerTap, config);
-		const normalizedNamespaces = new Set<string>();
-		const batches = partitionTopologicalBatches(fileIdsToNormalize, importsOf, resolved.pool.poolOptions.batchSize);
-		for (const batchFileIds of batches) {
-			if (batchFileIds.length === 0) continue;
-			// The Phase 1 job: batch ids + id→key + key→OS path (the worker
-			// gets the data; the tap — a module specifier from `normalizeJobs`).
-			const job: NormalizeJob = {
-				batchFileIds,
-				fileKeys: batchFileIds.map((fileId) => ({ fileId, fileKey: keyById.get(fileId) ?? canonicalizer.toCanonicalKey(canonicalizer.toOsPath(getFile(db, fileId)?.canonical_key ?? "")) })),
-				osPaths: batchFileIds.map((fileId) => {
-					const key = keyById.get(fileId) ?? canonicalizer.toCanonicalKey(canonicalizer.toOsPath(getFile(db, fileId)?.canonical_key ?? ""));
-					return { key, osPath: canonicalizer.toOsPath(key) };
-				}),
-				dtsStubDeps: [],
-				aliasMaps: compiled.aliasMaps ?? [],
-				tsconfigs: tsconfigPaths,
-				rootDir: resolved.rootDir,
-				activeTaps: resolved.pool.normalizeJobs[0]?.activeTaps ?? [],
-			};
-			// The pool cuts the input ids into batches by `batchSize` itself and returns
-			// an answer for each; `batchFileIds` here is exactly one topological batch, so
-			// the answer is one. §2.3, step 4: "the result is written in one transaction" —
-			// each BatchResult goes into `writeBatch` with its own id slice; the
-			// index.csr.bin snapshot is built once after all batches (step 6), here it is not built.
-			// A product rule that carries no worker tap specifier normalizes with ALL
-			// active taps in this thread — one parse, one projection per product
-			// (§2.3 step 2); the pool path (specifiers supplied) keeps its job's taps.
-			const answers =
-				resolved.pool.normalizeJobs.length === 0
-					? [
-							{
-								ok: true as const,
-								result: runSinglePassBatch(
-									batchFileIds,
-									(id: number) => keyById.get(id) ?? "",
-									(key: string) => canonicalizer.toOsPath(key),
-									new Map<string, string>(),
-									activeTaps,
-									canonicalizer,
-									(canonicalKey: string) => {
-										for (const id of batchFileIds) if (keyById.get(id) === canonicalKey) return id;
-										return null;
-									},
-								),
-							},
-						]
-					: runNormalizePhase(batchFileIds, [job], resolved.pool.poolOptions);
-			const answer = answers[0];
-			if (answer === undefined || !answer.ok || answer.result === undefined) {
-				throw new Error(`getOrRunSession: the normalize worker failed: ${answer?.message ?? "no answer"}`);
-			}
-			writeBatch(db, canonicalizer, batchFileIds, keyById, answer.result);
-			for (const namespaceName of answer.result.byNamespace.keys()) normalizedNamespaces.add(namespaceName);
+		const output: SagaOutput = plugin.runSaga(stream);
+
+		// ── Step 6. The result is fixed and goes outward ─────────────────────────
+		const diagnosticsByNamespace = new Map<string, Map<string, readonly DiagnosticReportItem[]>>();
+		const perFile = new Map<string, DiagnosticReportItem[]>();
+		for (const item of output.diagnostics) {
+			const bucket = perFile.get(item.fileKey) ?? [];
+			bucket.push(item);
+			perFile.set(item.fileKey, bucket);
 		}
-		// The dictionary metadata of every namespace this pass wrote is derived
-		// once from the committed postings: df_count, is_stop (df_count > DF_MAX)
-		// and the namespace-local DF-Rank (§2.1 posting_dict).
-		if (normalizedNamespaces.size > 0) {
+		diagnosticsByNamespace.set(plugin.namespace, perFile);
+
+		// Only the match and verdict deltas go into the DB; the report does not go into the DB (§1.4, step 6).
+		// One transaction for the whole delta: a large delta is committed once, not row by row.
+		const matchesDelta = output.matchesDelta ?? [];
+		const verdictsDelta = output.verdictsDelta ?? [];
+		if (matchesDelta.length > 0 || verdictsDelta.length > 0) {
+			const l3Bytes = bigUint64ToBytes(layers.l3Match);
+			const l4Bytes = bigUint64ToBytes(layers.l4Policy);
 			withTransaction(db, () => {
-				for (const namespaceName of normalizedNamespaces) {
-					refreshPostingDictStats(db, createNamespace(db, namespaceName));
+				for (const match of matchesDelta) {
+					upsertMatchCache(db, {
+						namespace_id: namespaceId,
+						l3_match_hash: l3Bytes,
+						record_a: match.recordA,
+						record_b: match.recordB,
+						form_hash_a: bigUint64ToBytes(match.formHashA),
+						form_hash_b: bigUint64ToBytes(match.formHashB),
+						match_blob: match.payload,
+					});
+				}
+				for (const verdict of verdictsDelta) {
+					upsertVerdictsCache(db, {
+						namespace_id: namespaceId,
+						l4_policy_hash: l4Bytes,
+						record_a: verdict.recordA,
+						record_b: verdict.recordB,
+						score: verdict.score,
+						tier: verdict.tier,
+						group_id: verdict.groupId,
+						meta_blob: verdict.metaBlob,
+					});
 				}
 			});
-			normalizedRunsByRoot.set(resolve(resolved.rootDir), {
-				l1Hash,
-				fileIdsKey: normalizedFileIdsKey,
-				namespaces: normalizedNamespaces,
-			});
 		}
-	}
 
-	// Case 3: L2 without dirty files — the index is rebuilt from the ready
-	// record_blobs (`reindexFromStream1`, zero TS parsing). When the plan came
-	// with dirty files (Case 2), the normalize phase above already rewrote the
-	// records of the dirty files, and the rebuild from `record_blobs` over all
-	// records is not needed — the snapshot after step 6 covers their new keys.
-	const reindexed = plan === "L2_REINDEX_FROM_STREAM1" && !isCold && !hasDeltaFiles;
-	if (reindexed) {
-		reindexFromStream1(db, namespaceId, config, compiled.reindexFromStream1);
-	}
-
-	// L2/L3: the match phase of the pool recomputes the filters and matchers (§3.1: at L2/L3
-	// normalization and parsing are not needed, only the matchers); L4_POLICY_ONLY runs no
-	// matcher — the decision-maker re-evaluates over the cached matches (§3.1, L4 row).
-	if (plan === "L2_REINDEX_FROM_STREAM1" || plan === "L3_MATCH_AND_POLICY") {
-		if (resolved.pool.matchJobs.length > 0 && resolved.pool.matchChunks.length > 0) {
-			runMatchPhase(resolved.pool.matchChunks, resolved.pool.matchJobs, resolved.pool.poolOptions);
-		}
-	}
-
-	// { fileId, fileKey, parentRecordId } of EVERY record of the namespace (§1.4 step 5):
-	// one query over `records` ⋈ `files`, read into one map before the product runs.
-	const recordMetaByRecord = recordMetaOfNamespace(db, namespaceId);
-
-	// Step 4 wrote records, postings and edges (normalize of the dirty files and/or the L2
-	// reindex): the product judges over the index just written, so the in-memory Stream 2 is
-	// built from the committed tables before `runSaga` (§1.4 step 5). The view is restricted
-	// to THIS namespace's records: the shared DB and snapshot hold all four namespaces'
-	// postings, while each product judges only its own projection (§2.1 isolation). The
-	// `index.csr.bin` snapshot is rebuilt atomically after the commit in step 6.
-	const wroteStream2 = isCold || needsFullReparse || hasDeltaFiles || reindexed;
-	const streamPostings: PostingCsrView = wroteStream2
-		? buildPostingCsrViewFromRows(postingDictOfNamespace(db, namespaceId), postingsOfNamespace(db, namespaceId))
-		: restrictPostingCsrViewToRecords(postings, (recordId) => recordMetaByRecord.has(recordId));
-	const streamEdges: EdgeCsrView = wroteStream2 ? buildEdgeCsrViewFromRows(allEdges(db)) : edges;
-
-	// ── Step 5. The product judges — isolated per namespace ───────────────────
-	const l3Hash = bigUint64ToBytes(layers.l3Match);
-	const changedRecordIds = recordIdsOfFilesInNamespace(db, namespaceId, changedFileIds);
-	const childrenByParent = new Map<number, { readonly recordId: number; readonly meta: RecordMeta }[]>();
-	for (const [recordId, meta] of recordMetaByRecord) {
-		if (meta.parentRecordId === null) continue;
-		const list = childrenByParent.get(meta.parentRecordId) ?? [];
-		list.push({ recordId, meta });
-		childrenByParent.set(meta.parentRecordId, list);
-	}
-	let currentPostings: PostingCsrView = streamPostings;
-	const stream: SagaStreamContext<TConfig> = {
-		namespace: plugin.namespace,
-		config,
-		l1Normalize: l1Hash,
-		prevLayers: prev,
-		nextLayers: layers,
-		changedFileIds: new Set(changedFileIds),
-		// The record ids of the changed files in this namespace (§1.4 step 5): the pair
-		// selection of the filter stage takes these, not the file ids. Empty when no file
-		// is dirty or on a cold run — the product then selects over every record (§1.4).
-		changedRecordIds: new Set(changedRecordIds),
-		// { fileId, fileKey, parentRecordId } for ANY record of the namespace — the warm
-		// pair's unchanged end included (§1.4 step 5). One query over `records` ⋈ `files`.
-		recordMeta: (recordId: number) => recordMetaByRecord.get(recordId) ?? null,
-		childRecords: (recordId: number) => childrenByParent.get(recordId) ?? [],
-		get postings(): PostingCsrView {
-			return currentPostings;
-		},
-		addDerivedKeys: (entries) => {
-			currentPostings = withDerivedPostings(currentPostings, entries);
-		},
-		edges: streamEdges,
-		readBlob: <T>(recordId: number): T | null => {
-			const blob = getRecordBlob(db, recordId);
-			if (blob === null) return null;
-
-			return decodeBlobZstd(blob.form_blob) as T;
-		},
-		// match_cache (§2.1, table 10 and "Why" of group D): a pair's match under
-		// the current l3_match_hash. No row — null; a row — its match_blob.
-		readCachedMatches: (recordA: number, recordB: number): Uint8Array | null =>
-			getMatchCache(db, namespaceId, l3Hash, recordA, recordB)?.match_blob ?? null,
-		// verdicts_cache (§3.3 scenario 4): the pair's verdict under the CURRENT
-		// l4_policy_hash. No row — null (the decision-maker recomputes); a row —
-		// its score/tier/groupId/metaBlob, so L4_POLICY_ONLY never re-runs the
-		// matchers over a pair whose match has not changed.
-		readCachedVerdicts: (recordA: number, recordB: number) => {
-			const row = getVerdictsCache(db, namespaceId, bigUint64ToBytes(layers.l4Policy), recordA, recordB);
-			if (row === null) return null;
-			return { score: row.score, tier: row.tier, groupId: row.group_id, metaBlob: row.meta_blob };
-		},
-		// The two-phase pool (§2.3): chunks go to the pool's Phase 2
-		// (runner/worker-pool → match-worker) — light Match-workers with a { readonly: true } connection
-		// to SQLite WAL, NOT runSync in the current thread. The matcher is loaded by the worker by
-		// module specifier (workerUrl); the DB path (readonly) is carried by shared —
-		// without it the match-worker will not open the index (§2.3; runner/match-worker.ts:
-		// `new DatabaseSync(task.dbPath, { readOnly: true })`). The worker count
-		// of the pool comes from the pool numbers, not a constant.
-		runInMatchWorkers: <TIn, TOut>(workerUrl: string, chunks: readonly TIn[], shared: unknown): readonly TOut[] => {
-			const sharedRecord = asRecord(shared);
-			const exportName = typeof sharedRecord?.["exportName"] === "string" ? sharedRecord["exportName"] : undefined;
-			const config = (sharedRecord?.["config"] ?? {}) as Json;
-			// worker by specifier (workerUrl), the chunks are passed by the call and the pool
-			// slices them itself. The matcher is a pure function of its slice of chunks and the
-			// config; the worker opens no DB of its own — the pair's raw bytes and the
-			// observations are data that travel in the job. The result — one element per chunk
-			// (chunks order).
-			const job: MatchJob = {
-				chunks: [],
-				matcherModule: workerUrl,
-				exportName,
-				config,
-				dbPath: resolved.dbPath,
-			};
-			const results = runMatchPhase([...chunks] as Json[], [job], resolved.pool.poolOptions);
-
-			return results as readonly TOut[];
-		},
-	};
-
-	const output: SagaOutput = plugin.runSaga(stream);
-
-	// ── Step 6. The result is fixed and goes outward ─────────────────────────
-	const diagnosticsByNamespace = new Map<string, Map<string, readonly DiagnosticReportItem[]>>();
-	const perFile = new Map<string, DiagnosticReportItem[]>();
-	for (const item of output.diagnostics) {
-		const bucket = perFile.get(item.fileKey) ?? [];
-		bucket.push(item);
-		perFile.set(item.fileKey, bucket);
-	}
-	diagnosticsByNamespace.set(plugin.namespace, perFile);
-
-	// Only the match and verdict deltas go into the DB; the report does not go into the DB (§1.4, step 6).
-	// One transaction for the whole delta: a large delta is committed once, not row by row.
-	const matchesDelta = output.matchesDelta ?? [];
-	const verdictsDelta = output.verdictsDelta ?? [];
-	if (matchesDelta.length > 0 || verdictsDelta.length > 0) {
-		const l3Bytes = bigUint64ToBytes(layers.l3Match);
-		const l4Bytes = bigUint64ToBytes(layers.l4Policy);
-		withTransaction(db, () => {
-			for (const match of matchesDelta) {
-				upsertMatchCache(db, {
-					namespace_id: namespaceId,
-					l3_match_hash: l3Bytes,
-					record_a: match.recordA,
-					record_b: match.recordB,
-					form_hash_a: bigUint64ToBytes(match.formHashA),
-					form_hash_b: bigUint64ToBytes(match.formHashB),
-					match_blob: match.payload,
-				});
-			}
-			for (const verdict of verdictsDelta) {
-				upsertVerdictsCache(db, {
-					namespace_id: namespaceId,
-					l4_policy_hash: l4Bytes,
-					record_a: verdict.recordA,
-					record_b: verdict.recordB,
-					score: verdict.score,
-					tier: verdict.tier,
-					group_id: verdict.groupId,
-					meta_blob: verdict.metaBlob,
-				});
-			}
+		// L1 (normalization) is shared: one hash per run, no namespace — written once
+		// in `run_meta`, not per namespace.
+		setRunMeta(db, "l1_norm_hash", String(l1Hash));
+		// Update layer_versions with the namespace layer vector (§3.1: the product sets
+		// the layers; no l1 — it lives in run_meta above).
+		upsertLayerVersions(db, {
+			namespace_id: namespaceId,
+			l2_index_hash: bigUint64ToBytes(layers.l2Index),
+			l3_match_hash: bigUint64ToBytes(layers.l3Match),
+			l4_policy_hash: bigUint64ToBytes(layers.l4Policy),
+			df_epoch: prevRow?.df_epoch ?? 1,
 		});
+
+		// Atomic index.csr.bin snapshot after committing the deltas (§2.3, step 4).
+		buildCsrSnapshot(resolved.csrBinPath, db);
+
+		// Step 6, atomic HTML output: once per session run, after the commit; the
+		// core collects `{ namespace, htmlViewModule, payload }` per product and writes
+		// `{ products: [...] }` without looking inside any product payload.
+		writeRunHtmlReport(resolved.reportHtmlPath, plugin.namespace, plugin.htmlViewModule, output.htmlPayload);
+
+		const session: SagaSession = {
+			canonicalizer,
+			diagnosticsByNamespace,
+			plan,
+			l1Normalize: l1Hash,
+			close: () => {
+				db.exec("PRAGMA wal_checkpoint(TRUNCATE);");
+				db.exec("PRAGMA quick_check;");
+				db.close();
+			},
+		};
+
+		openSessions.set(key, session);
+
+		return session;
+	} catch (error) {
+		// A failed session is remembered for the rest of the process: the next file
+		// does NOT re-run the whole session from scratch. The failure line is announced
+		// once (the handler de-duplicates by text), the store is closed so no resource
+		// leaks, and every following call for this key gets a dead session that emits
+		// nothing — the `Program` visitor reads empty diagnostics and throws nothing.
+		try { db?.close(); } catch { /* the store may have been closed already */ }
+		reportFailure(error);
+		failedSessions.set(key, error instanceof Error ? error : new Error(String(error)));
+		return deadSession();
 	}
-
-	// L1 (normalization) is shared: one hash per run, no namespace — written once
-	// in `run_meta`, not per namespace.
-	setRunMeta(db, "l1_norm_hash", String(l1Hash));
-	// Update layer_versions with the namespace layer vector (§3.1: the product sets
-	// the layers; no l1 — it lives in run_meta above).
-	upsertLayerVersions(db, {
-		namespace_id: namespaceId,
-		l2_index_hash: bigUint64ToBytes(layers.l2Index),
-		l3_match_hash: bigUint64ToBytes(layers.l3Match),
-		l4_policy_hash: bigUint64ToBytes(layers.l4Policy),
-		df_epoch: prevRow?.df_epoch ?? 1,
-	});
-
-	// Atomic index.csr.bin snapshot after committing the deltas (§2.3, step 4).
-	buildCsrSnapshot(resolved.csrBinPath, db);
-
-	// Step 6, atomic HTML output: once per session run, after the commit; the
-	// core collects `{ namespace, htmlViewModule, payload }` per product and writes
-	// `{ products: [...] }` without looking inside any product payload.
-	writeRunHtmlReport(resolved.reportHtmlPath, plugin.namespace, plugin.htmlViewModule, output.htmlPayload);
-
-	const session: SagaSession = {
-		canonicalizer,
-		diagnosticsByNamespace,
-		plan,
-		l1Normalize: l1Hash,
-		close: () => {
-			db.exec("PRAGMA wal_checkpoint(TRUNCATE);");
-			db.exec("PRAGMA quick_check;");
-			db.close();
-		},
-	};
-
-	openSessions.set(key, session);
-
-	return session;
 };

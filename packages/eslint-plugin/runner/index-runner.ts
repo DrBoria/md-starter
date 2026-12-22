@@ -10,9 +10,11 @@
 // Calls were NOT fitted to real @md-code/utils signatures: encodeBlobZstd(value: unknown)
 // and NormalizerTap/EmittedRecord already match the contract.
 
+import { readFileSync } from "node:fs";
 import { Project, ts } from "ts-morph";
 import type { SourceFile, TypeChecker } from "ts-morph";
-import { createLookup, setLookup, type Lookup } from "@md-code/utils/collection/lookup";
+import type { Lookup } from "@md-code/utils/collection/lookup";
+import { createLookup, setLookup } from "@md-code/utils/collection/lookup";
 import { blake2b64 } from "@md-code/utils/hash/layer-hash";
 import { encodeBlobZstd } from "@md-code/utils/csr";
 import {
@@ -23,20 +25,23 @@ import {
 	tsFunctionToCanonicalIr,
 	tsModuleRelations,
 } from "@md-code/utils/normalize/ast";
-import type { EntityTypeContext, NamedDeclaration } from "@md-code/utils/normalize/ast";
+import type { NamedDeclaration } from "@md-code/utils/normalize/ast";
 import { styledTemplateToCssDecls, tailwindToCssDecls, tailwindTokensOfTree } from "@md-code/utils/normalize/css";
 import { reactHtmlToCanonicalTree } from "@md-code/utils/normalize/markup";
 import type { CanonicalValuePiece, Layer1Kind, Relation } from "@md-code/utils/normalize";
 
-import { resolveRelationTarget } from "./relation-targets";
-import type { PathCanonicalizer } from "../paths";
+import { importBindingsOf, importBindingsOfText, parseSourceText, resolveRelationTarget } from "./relation-targets";
+import type { ImportBindings, RelationTargetShape } from "./relation-targets";
+import type { ComponentSource, ReactHtmlLimits } from "@md-code/utils/normalize/markup/react-html";
+import type { PathCanonicalizer } from "@md-code/eslint-plugin/paths";
 import type {
 	EmittedRecord,
 	NormalizedFile,
 	NormalizedPiece,
 	NormalizedPieceSourceKind,
 	NormalizerTap,
-} from "../rule/types";
+	RelationResolutions,
+} from "@md-code/eslint-plugin/rule/types";
 
 /** The result of one batch: file updates and records per namespace. */
 export interface BatchResult {
@@ -154,18 +159,23 @@ const declarationSourceKind = (
 	return "value";
 };
 
-/** Does the subtree carry a JSX node? The markup codec reads only such text. */
-const hasJsxNode = (root: ts.Node): boolean => {
-	let found = false;
-	const visit = (node: ts.Node): void => {
-		if (found) return;
+/** Is this node a named declaration piece of its own (the same rule as `namedDeclarationsOf`)? */
+const isNamedPieceNode = (node: ts.Node): boolean =>
+	(ts.isVariableDeclaration(node) || ts.isDeclarationStatement(node)) && node.name !== undefined;
+
+/** The first JSX node of THIS piece: nested named declarations are other pieces, not this one's markup. */
+const ownJsxNodeOf = (root: ts.Node): ts.Node | null => {
+	let found: ts.Node | null = null;
+	const visit = (node: ts.Node, isRoot: boolean): void => {
+		if (found !== null) return;
 		if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node)) {
-			found = true;
+			found = node;
 			return;
 		}
-		node.forEachChild(visit);
+		if (!isRoot && isNamedPieceNode(node)) return;
+		node.forEachChild((child) => visit(child, false));
 	};
-	visit(root);
+	visit(root, true);
 	return found;
 };
 
@@ -173,22 +183,41 @@ const hasJsxNode = (root: ts.Node): boolean => {
  * Attach the markup tree and the Tailwind declarations to the piece whose JSX carries
  * them (§2.6: markup is per piece, never a file-level pseudo-piece).
  */
+interface MarkupResolution {
+        readonly resolveComponent?: (tag: string, fromFileName: string | undefined) => ComponentSource | null;
+        readonly limits?: ReactHtmlLimits;
+}
+
 const attachMarkupAndTailwind = (
-	base: object,
-	pieceText: string,
-	jsxRoot: ts.Node,
-	declaration: NamedDeclaration,
-	tagAliases: Lookup<string>,
-	fileKey: string,
+        base: object,
+        jsxRoot: ts.Node,
+        declaration: NamedDeclaration,
+        tagAliases: Lookup<string>,
+        fileKey: string,
+        resolution: MarkupResolution = {},
 ): { readonly canonical: unknown; readonly relations: readonly Relation[] } => {
-	if (!hasJsxNode(jsxRoot)) return { canonical: base, relations: [] };
-	const markup = reactHtmlToCanonicalTree(pieceText, fileKey, {
-		tagAliases,
-		from: declaration.localKey,
-	});
+	const jsxNode = ownJsxNodeOf(jsxRoot);
+	if (jsxNode === null) return { canonical: base, relations: [] };
+	const source = jsxRoot.getSourceFile();
+	const lineOfNode = (node: ts.Node): number => source.getLineAndCharacterOfPosition(node.getStart(source)).line;
+	// Lines stay relative to the piece declaration's start, as before; the slice only
+	// owns the piece's own JSX, so its offset within the piece is added back.
+        const lineOffset = lineOfNode(jsxNode);
+        // The JSX slice starts at the node's own token: a node on the slice's
+        // first line needs the slice's column added to its span.
+        const columnOffset = source.getLineAndCharacterOfPosition(jsxNode.getStart(source)).character;
+        const markup = reactHtmlToCanonicalTree(jsxNode.getText(source), fileKey, {
+                tagAliases,
+                from: declaration.localKey,
+                lineOffset,
+                columnOffset,
+                fileSourceText: source.getFullText(),
+                ...(resolution.resolveComponent === undefined ? {} : { resolveComponent: resolution.resolveComponent }),
+                ...(resolution.limits === undefined ? {} : { limits: resolution.limits }),
+        });
 	const pieceRelations: Relation[] = [...markup.relations];
 	if (markup.canonical === null) return { canonical: base, relations: pieceRelations };
-	const tokens = tailwindTokensOfTree(markup.canonical);
+        const tokens = tailwindTokensOfTree(markup.canonical, { authoredOnly: true });
 	if (tokens.length === 0) {
 		return { canonical: { ...base, markup: markup.canonical }, relations: pieceRelations };
 	}
@@ -224,11 +253,7 @@ const valueCanonicalOf = (
 	};
 };
 
-const normalizeFile = (
-	sourceFile: SourceFile,
-	fileKey: string,
-	typeContext: EntityTypeContext | undefined,
-): NormalizedFile => {
+const normalizeFile = (sourceFile: SourceFile, fileKey: string, markupResolution: MarkupResolution = {}): NormalizedFile => {
 	const fullText = sourceFile.getFullText();
 	const compilerSource = sourceFile.compilerNode;
 	const relations: Relation[] = [...tsModuleRelations(fullText, fileKey)];
@@ -272,21 +297,19 @@ const normalizeFile = (
 			const normalized = tsFunctionToCanonicalIr(fullText, fileKey, declaration.name);
 			if (normalized.canonical !== null) {
 				pieceRelations.push(...normalized.relations);
-				const pieceText =
-					initializer === undefined ? node.getText(compilerSource) : initializer.getText(compilerSource);
-				const attached = attachMarkupAndTailwind(
-					normalized.canonical,
-					pieceText,
-					initializer ?? node,
-					declaration,
-					tagAliases,
-					fileKey,
-				);
+                        const attached = attachMarkupAndTailwind(
+                                normalized.canonical,
+                                initializer ?? node,
+                                declaration,
+                                tagAliases,
+                                fileKey,
+                                markupResolution,
+                        );
 				canonical = attached.canonical;
 				pieceRelations.push(...attached.relations);
 			}
 		} else if (sourceKind === "entity") {
-			const shape = entityToCanonicalShape(fullText, declaration.name, fileKey, typeContext);
+			const shape = entityToCanonicalShape(fullText, declaration.name, fileKey);
 			if (shape.canonical !== null) {
 				canonical = shape.canonical;
 				pieceRelations.push(...shape.relations);
@@ -300,20 +323,28 @@ const normalizeFile = (
 				const elementPath = ts.isPropertyAccessExpression(tag)
 					? tag.name.getText(compilerSource)
 					: tag.getText(compilerSource);
-				const styled = styledTemplateToCssDecls(templateText, elementPath, declaration.localKey, declaration.lineStart);
+				// The template content begins right after the opening backtick: its
+				// 0-based line and column anchor every declaration's origin span.
+				const contentStart = compilerSource.getLineAndCharacterOfPosition(
+					initializer.template.getStart(compilerSource) + 1,
+				);
+				const styled = styledTemplateToCssDecls(templateText, elementPath, declaration.localKey, {
+					line: contentStart.line,
+					column: contentStart.character,
+				});
 				canonical = styled.canonical;
 				pieceRelations.push(...styled.relations);
 			}
 		} else {
 			const valueCanonical = valueCanonicalOf(node, initializer, kind, compilerSource);
-			const attached = attachMarkupAndTailwind(
-				valueCanonical,
-				valueCanonical.text,
-				initializer ?? node,
-				declaration,
-				tagAliases,
-				fileKey,
-			);
+                        const attached = attachMarkupAndTailwind(
+                                valueCanonical,
+                                initializer ?? node,
+                                declaration,
+                                tagAliases,
+                                fileKey,
+                                markupResolution,
+                        );
 			canonical = attached.canonical;
 			pieceRelations.push(...attached.relations);
 		}
@@ -372,8 +403,9 @@ const edgeDraftOf = (
 	fileKey: string,
 	canonicalizer: PathCanonicalizer,
 	fileIdOf: (canonicalKey: string) => number | null,
+	bindings: ImportBindings,
 ): EdgeDraft => {
-	const target = resolveRelationTarget(relation, canonicalizer, fileKey);
+	const target = resolveRelationTarget(relation, canonicalizer, fileKey, bindings);
 
 	return {
 		srcFileId,
@@ -395,6 +427,122 @@ const edgeDraftOf = (
  * byNamespace (records with stream1Blob), the finished normal forms and the relations of the
  * batch as EdgeDrafts — the relations are one set for the whole batch, not one per product (§4.3).
  */
+const reexportedNameOf = (sf: ts.SourceFile, name: string): { readonly moduleSpecifier: string; readonly importedName: string } | null => {
+	for (const statement of sf.statements) {
+		if (!ts.isExportDeclaration(statement) || statement.moduleSpecifier === undefined || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
+		const clause = statement.exportClause;
+		if (clause === undefined || !ts.isNamedExports(clause)) continue;
+		for (const element of clause.elements) {
+			if (element.name.text !== name) continue;
+			return {
+				moduleSpecifier: statement.moduleSpecifier.text,
+				importedName: element.propertyName?.text ?? element.name.text,
+			};
+		}
+	}
+	return null;
+};
+
+const declaresComponentName = (sf: ts.SourceFile, name: string): boolean => {
+	let found = false;
+	const visit = (node: ts.Node): void => {
+		if (found) return;
+		if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.name.text === name) {
+			found = true;
+			return;
+		}
+		if (ts.isFunctionDeclaration(node) && node.name?.text === name) {
+			found = true;
+			return;
+		}
+		if (name === "default") {
+			if (ts.isExportAssignment(node)) {
+				found = true;
+				return;
+			}
+			if (ts.isFunctionDeclaration(node) && (node.modifiers ?? []).some((modifier) => modifier.kind === ts.SyntaxKind.DefaultKeyword)) {
+				found = true;
+				return;
+			}
+		}
+		node.forEachChild(visit);
+	};
+	sf.forEachChild(visit);
+	return found;
+};
+
+interface ComponentResolverInput {
+	readonly canonicalizer: PathCanonicalizer;
+	readonly osPathOf: (key: string) => string;
+	readonly rootFileKey: string;
+	readonly rootSourceText: string;
+	readonly rootBindings: ImportBindings;
+}
+
+/** Resolve an imported component tag to the text of the file that declares it. */
+const createComponentResolver = (input: ComponentResolverInput): ((tag: string, fromFileName: string | undefined) => ComponentSource | null) => {
+	const texts = new Map<string, string | null>([[input.rootFileKey, input.rootSourceText]]);
+	const bindings = new Map<string, ImportBindings>([[input.rootFileKey, input.rootBindings]]);
+	const cache = new Map<string, ComponentSource | null>();
+	const textOf = (key: string): string | null => {
+		if (texts.has(key)) return texts.get(key) ?? null;
+		let text: string | null = null;
+		try {
+			text = readFileSync(input.osPathOf(key), "utf8");
+		} catch {
+			text = null;
+		}
+		texts.set(key, text);
+		return text;
+	};
+	const bindingsOf = (key: string): ImportBindings | null => {
+		const cached = bindings.get(key);
+		if (cached !== undefined) return cached;
+		const text = textOf(key);
+		if (text === null) return null;
+		const parsed = importBindingsOfText(key, text);
+		bindings.set(key, parsed);
+		return parsed;
+	};
+	return (tag, fromFileName) => {
+		const fromKey = fromFileName ?? input.rootFileKey;
+		const cacheKey = `${fromKey}\u0000${tag}`;
+		if (cache.has(cacheKey)) return cache.get(cacheKey) ?? null;
+		const dot = tag.indexOf(".");
+		if (dot !== -1) {
+			cache.set(cacheKey, null);
+			return null;
+		}
+		const binding = bindingsOf(fromKey)?.get(tag);
+		if (binding === undefined) {
+			cache.set(cacheKey, null);
+			return null;
+		}
+		let moduleSpecifier = binding.moduleSpecifier;
+		let importedName = binding.importedName ?? "default";
+		let owner = fromKey;
+		for (let step = 0; step < 8; step += 1) {
+			const resolvedKey = input.canonicalizer.resolveSpecifier(moduleSpecifier, owner);
+			if (resolvedKey === null) break;
+			const text = textOf(resolvedKey);
+			if (text === null) break;
+			const parsed = parseSourceText(resolvedKey, text);
+			if (declaresComponentName(parsed, importedName)) {
+				const result: ComponentSource = { sourceText: text, fileName: resolvedKey, tag: importedName };
+				cache.set(cacheKey, result);
+				return result;
+			}
+			const reexport = reexportedNameOf(parsed, importedName);
+			if (reexport === null) break;
+			moduleSpecifier = reexport.moduleSpecifier;
+			importedName = reexport.importedName;
+			owner = resolvedKey;
+		}
+		cache.set(cacheKey, null);
+		return null;
+	};
+};
+
 export const runSinglePassBatch = (
 	batchFileIds: readonly number[],
 	fileKeyOf: (id: number) => string,
@@ -429,26 +577,87 @@ export const runSinglePassBatch = (
 		return { fileId, fileKey, sourceFile: project.addSourceFileAtPath(osPathOf(fileKey)) };
 	});
 
-	const checker = needsChecker ? project.getTypeChecker() : null;
-	const byNamespace = new Map<string, Array<{ fileId: number; record: EmittedRecord; stream1Blob: Uint8Array }>>();
-	for (const { tap } of activeTaps) byNamespace.set(tap.namespace, []);
+        const checker = needsChecker ? project.getTypeChecker() : null;
+        const markupLimits = activeTaps
+                .map(({ tap, config }) => tap.markupLimits?.(config))
+                .find((value) => value !== undefined);
+        const byNamespace = new Map<string, Array<{ fileId: number; record: EmittedRecord; stream1Blob: Uint8Array }>>();
+        for (const { tap } of activeTaps) byNamespace.set(tap.namespace, []);
 
 	const fileUpdates: BatchResult["fileUpdates"] = [];
 	const edges: EdgeDraft[] = [];
 	const files: NormalizedFile[] = [];
+
+	// Pass 1 — the shared layer ONE per file (§1.2, §2.3 step 2), BEFORE any tap sees the
+	// file: the codec writes the normal form of every piece and the relations between them,
+	// and the single §1.3 resolver names every target. Sharedness is a batch fact counted
+	// here: a target is shared when two or more distinct source pieces of this batch
+	// resolved a `call`/`framework` relation to the same target string.
+	interface BatchFile {
+		readonly fileId: number;
+		readonly fileKey: string;
+		readonly sourceFile: SourceFile;
+		readonly file: NormalizedFile;
+		readonly bindings: ImportBindings;
+	}
+	const batchFiles: BatchFile[] = [];
+	const sourcesByTarget = new Map<string, Set<string>>();
+	const shapesByTarget = new Map<string, RelationTargetShape>();
 	for (const { fileId, fileKey, sourceFile } of loaded) {
-		// The shared layer is built ONCE per file, before any product sees it (§1.2, §2.3
-		// step 2): the codec writes the normal form of every piece and the relations between
-		// them, and every tap below only PROJECTS that form. The entity codec receives the
-		// ONE Project's checker and parse — it never creates a program of its own.
-		const typeContext: EntityTypeContext | undefined =
-			checker === null
-				? undefined
-				: { checker: checker.compilerObject, sourceFile: sourceFile.compilerNode };
-		const file = normalizeFile(sourceFile, fileKey, typeContext);
+		// The entity codec receives the ONE Project's checker and parse — it never creates a
+		// program of its own.
+		const bindings = importBindingsOf(sourceFile.compilerNode);
+		const resolveComponent = createComponentResolver({
+			canonicalizer,
+			osPathOf,
+			rootFileKey: fileKey,
+			rootSourceText: sourceFile.getFullText(),
+			rootBindings: bindings,
+		});
+		const file = normalizeFile(sourceFile, fileKey, {
+			resolveComponent,
+			...(markupLimits === undefined ? {} : { limits: markupLimits }),
+		});
 		files.push(file);
+		batchFiles.push({ fileId, fileKey, sourceFile, file, bindings });
+		for (const relation of file.relations) {
+			// Only a `call`/`framework` relation is a component usage (§4.3): `import` binds,
+			// `read`/`assign` move data — none of them is a use of a target, so none of them
+			// makes a target shared.
+			if (relation.kind !== "call" || relation.subkind !== "framework") continue;
+			const target = resolveRelationTarget(relation, canonicalizer, fileKey, bindings);
+			shapesByTarget.set(target.targetSymbol, target.shape);
+			let sources = sourcesByTarget.get(target.targetSymbol);
+			if (sources === undefined) {
+				sources = new Set<string>();
+				sourcesByTarget.set(target.targetSymbol, sources);
+			}
+			sources.add(`${fileId}\u0000${relation.from}`);
+		}
+	}
+
+	// The facts every tap receives about this batch: the resolved target of one relation and
+	// the sharedness of a target — domain-blind, only §1.3 shapes. A target is shared when
+	// two or more distinct source pieces of this batch resolved to it AND the plugin named it
+	// a project file or a package; a `global#…` target is the markup language, never a shared
+	// import (§1.1). NOTE: the runner holds no database, so sharedness is counted over THIS
+	// batch's relations only — a target split across two topological batches is not shared at
+	// normalize time.
+	const resolutionsOf = (fileKey: string, bindings: ImportBindings): RelationResolutions => ({
+		targetOf: (relation) => resolveRelationTarget(relation, canonicalizer, fileKey, bindings).targetSymbol,
+		isSharedTarget: (target) => {
+			const sources = sourcesByTarget.get(target);
+			if (sources === undefined || sources.size < 2) return false;
+			const shape = shapesByTarget.get(target);
+			return shape === "project-file" || shape === "package";
+		},
+	});
+
+	// Pass 2 — every tap PROJECTS the finished normal form over the batch's resolved facts.
+	for (const { fileId, fileKey, sourceFile, file, bindings } of batchFiles) {
+		const resolutions = resolutionsOf(fileKey, bindings);
 		for (const { tap, config } of activeTaps) {
-			const emitted = tap.extract(file, checker, config);
+			const emitted = tap.extract(file, checker, config, resolutions);
 			const bucket = byNamespace.get(tap.namespace)!;
 			for (const record of emitted) {
 				bucket.push({ fileId, record, stream1Blob: encodeBlobZstd(record.stream1Form) });
@@ -457,9 +666,10 @@ export const runSinglePassBatch = (
 		// The edges of one file are collected here — the relations belong to the FILE, not to
 		// a product, so one file yields ONE set of drafts (§4.3). The source of each edge is
 		// the piece the codec named; its `record_id` is resolved by the session, once the
-		// records are inserted.
+		// records are inserted. A markup tag is resolved through this file's import
+		// bindings (`<Edit />` → the module it was imported from).
 		for (const relation of file.relations) {
-			edges.push(edgeDraftOf(fileId, relation, fileKey, canonicalizer, fileIdOf));
+			edges.push(edgeDraftOf(fileId, relation, fileKey, canonicalizer, fileIdOf, bindings));
 		}
 		fileUpdates.push(extractFileApiAndStub(fileId, sourceFile, checker));
 	}

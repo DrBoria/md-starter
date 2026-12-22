@@ -3,6 +3,7 @@ import type { Rule } from "eslint";
 import type { TypeChecker } from "ts-morph";
 import type { DerivedPostingEntry, PostingCsrView, EdgeCsrView } from "@md-code/utils/csr";
 import type { Layer1Kind, Relation } from "@md-code/utils/normalize";
+import type { ReactHtmlLimits } from "@md-code/utils/normalize/markup/react-html";
 
 /** The product layer hashes of ONE namespace: L2, L3, L4. L1 is shared and has no namespace. */
 export interface NamespaceLayerHashes {
@@ -86,15 +87,46 @@ export interface NormalizedFile {
   };
 }
 
+/**
+ * Batch-scoped facts about the relations the level-1 codec produced for one batch. Relations
+ * bypass the taps and are written to `edges` by the IndexRunner (§2.3 step 3), but the runner
+ * hands them back to each tap as resolved target strings so a tap can filter its records by
+ * relation identity BEFORE its product's L2 keys are written. Domain-blind: it knows nothing
+ * of any product's vocabulary, only resolved target strings (§1.3) and the sharedness count.
+ */
+export interface RelationResolutions {
+  /** The resolved target string of one relation (§1.3), or `null` when it stays unresolved. */
+  targetOf(relation: Relation): string | null;
+  /**
+   * True when `target` is an imported-component target (a `node_modules/…#sym` or
+   * `<file>#sym` shape, never a `global#…` native-tag shape) held by two or more distinct
+   * records of this batch — the target the level-1 codec resolved from two different places.
+   */
+  isSharedTarget(target: string): boolean;
+}
+
 export interface NormalizerTap<TConfig> {
   readonly namespace: string;
   readonly needsTypeChecker: boolean;
   /**
-   * Project the FINISHED normal form under the product's question (§1.2: the tap is not a
-   * normalizer). It receives `NormalizedFile`, not a raw `SourceFile`: the codec already
-   * ran once for the whole file, and the relations are not the tap's business at all.
+   * The product's budgets for the shared markup resolver (unfold depth, node
+   * budget, literal depth/count). The product config owns the numbers; the
+   * runner passes them to the level-1 codec, which holds no literal limit.
    */
-  readonly extract: (file: NormalizedFile, checker: TypeChecker | null, config: TConfig) => readonly EmittedRecord[];
+  readonly markupLimits?: (config: TConfig) => ReactHtmlLimits | undefined;
+  /**
+   * Project the FINISHED normal form under the product's question (§1.2: the tap is not a
+   * normalizer). It receives `NormalizedFile`, not a raw `SourceFile`: the codec already ran
+   * once for the whole file. The tap does not count or return relations — those go to `edges`
+   * — but it receives `resolutions`, the batch-scoped resolved target strings and sharedness
+   * facts, so it can filter records by relation identity before its L2 keys are written.
+   */
+  readonly extract: (
+    file: NormalizedFile,
+    checker: TypeChecker | null,
+    config: TConfig,
+    resolutions: RelationResolutions,
+  ) => readonly EmittedRecord[];
 }
 
 /**
@@ -125,6 +157,12 @@ export type RecordMetaLookup = (recordId: number) => RecordMeta | null;
 export interface SagaStreamContext<TConfig> {
   readonly namespace: string;
   readonly config: TConfig;
+  /** The absolute root directory of the run (the ESLint cwd the index is rooted at). */
+  readonly rootDir: string;
+  /** How many files the shared `files` table holds — the run's scan size. */
+  readonly indexedFileCount: number;
+  /** How many records of this namespace the run's index holds (`recordMeta` size). */
+  readonly recordCount: number;
   /** The shared L1 (normalization) hash of this run — one per run, no namespace. */
   readonly l1Normalize: bigint;
   readonly prevLayers: NamespaceLayerHashes | null;
@@ -162,7 +200,15 @@ export interface SagaStreamContext<TConfig> {
   readonly addDerivedKeys: (entries: readonly DerivedPostingEntry[]) => void;
   readonly edges: EdgeCsrView;
   readonly readBlob: <T>(recordId: number) => T | null;
-  readonly readCachedMatches: (recordA: number, recordB: number) => Uint8Array | null;
+  /** A pair's match blob under the CURRENT form hashes of both records (§3.2
+   * rule 2): a cached row kept from an older form of either record is not
+   * read — `null` means "no usable match", the caller recomputes. */
+  readonly readCachedMatches: (
+    recordA: number,
+    recordB: number,
+    formHashA: bigint,
+    formHashB: bigint,
+  ) => Uint8Array | null;
   /**
    * The verdict this pair already carries under the CURRENT L4 policy (§3.3
    * scenario 4, L4_POLICY_ONLY): `null` when the pair has no cached verdict for

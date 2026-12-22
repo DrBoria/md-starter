@@ -19,11 +19,11 @@ import { createRequire } from "node:module";
 
 import { workerEntry } from "@md-code/utils/chain/node";
 
-import { createPathCanonicalizer } from "../paths";
+import { createPathCanonicalizer } from "@md-code/eslint-plugin/paths";
 import { runSinglePassBatch } from "./index-runner";
 import type { BatchResult } from "./index-runner";
 import type { Json } from "@md-code/utils/chain";
-import type { NormalizerTap } from "../rule/types";
+import type { NormalizerTap } from "@md-code/eslint-plugin/rule/types";
 
 /** One job: a batch of files + flat data for runSinglePassBatch. */
 interface NormalizeTaskJson {
@@ -97,7 +97,7 @@ workerEntry((raw: Json) => {
 	const result: BatchResult = runSinglePassBatch(
 		task.batchFileIds,
 		(id) => keyMap.get(id) ?? "",
-		(key) => pathMap.get(key) ?? key,
+		(key) => pathMap.get(key) ?? canonicalizer.toOsPath(key),
 		stubs,
 		taps,
 		canonicalizer,

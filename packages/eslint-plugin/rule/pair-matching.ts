@@ -58,7 +58,11 @@ export const matchPairsInBatches = <TConfig>(
 ): PairMatchStageResult => {
 	const slots = new Array<NonNullable<SagaOutput["matchesDelta"]>[number] | undefined>(pairs.length);
 	const freshMatches = new Map<string, Uint8Array>();
-	let batch: Array<{ readonly index: number; readonly recordA: number; readonly recordB: number }> = [];
+	let batch: Array<{
+		readonly index: number;
+		readonly recordA: number;
+		readonly recordB: number;
+	}> = [];
 
 	const flush = (): void => {
 		if (batch.length === 0) return;
@@ -91,7 +95,14 @@ export const matchPairsInBatches = <TConfig>(
 	for (let index = 0; index < pairs.length; index += 1) {
 		const pair = pairs[index];
 		if (pair === undefined) continue;
-		if (stream.readCachedMatches(pair.a, pair.b) !== null) continue;
+		// A cached match only holds when BOTH records' form hashes are current
+		// (§3.2 rule 2): a row kept from an older form of either record is
+		// recomputed, and the fresh match overwrites it on the way out.
+		const metaA = stream.recordMeta(pair.a);
+		const metaB = stream.recordMeta(pair.b);
+		if (metaA !== null && metaB !== null && stream.readCachedMatches(pair.a, pair.b, metaA.formHash, metaB.formHash) !== null) {
+			continue;
+		}
 		batch.push({ index, recordA: pair.a, recordB: pair.b });
 		if (batch.length >= PAIR_BATCH_SIZE) flush();
 	}

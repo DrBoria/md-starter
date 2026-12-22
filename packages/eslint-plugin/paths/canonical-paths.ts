@@ -144,13 +144,19 @@ export const createPathCanonicalizer = (
 	});
 	// probe = resolveImports for one specifier: the TypeScript-resolver itself
 	// knows the project's `paths` (via options) and the extensions (via options).
-	// The resolution anchor — the OS path of the root plus the key itself: a "bare"
-	// relative key is resolved from baseUrl, and a "./" specifier — from the anchor;
-	// both give either a file or null.
+	// The anchor is the OS path of the ROOT: a canonical key is relative to the
+	// root, so it is probed as a RELATIVE specifier (`./<key>`) from the root —
+	// the one spelling TypeScript resolves against the containing file. A bare
+	// key (`src/api`) is read as a package name and never as a file, and an
+	// anchor equal to the key itself resolves nothing (a file is not its own
+	// containing folder).
 	const probeCanonical = (keyToProbe: string): string | null => {
-		const statement: ImportStatement = { specifier: keyToProbe, kind: "import", names: [] };
-		const anchor = path.join(resolvedRoot, ...keyToProbe.split("/"));
-		const resolved = resolveImports([statement], { fileName: anchor, options: resolveOptions })[0];
+		const relative =
+			keyToProbe.startsWith("./") || keyToProbe.startsWith("../")
+				? keyToProbe
+				: `./${keyToProbe.replace(/^\/+/, "")}`;
+		const statement: ImportStatement = { specifier: relative, kind: "import", names: [] };
+		const resolved = resolveImports([statement], { fileName: anchorFile, options: resolveOptions })[0];
 		const file = resolved?.file;
 
 		return file === null || file === undefined ? null : toCanonicalKey(file);
