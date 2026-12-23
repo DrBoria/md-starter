@@ -3,8 +3,8 @@ import ReactDOM from "react-dom";
 import styled, { keyframes } from "styled-components";
 
 
-import { PageTitle, useModal } from "@md/components/keystone";
-import { CreateItemForm, EditItemForm } from "@md/sections";
+import { PageTitle, useModal } from "@/admin/components/keystone";
+import { CreateItemForm, EditItemForm } from "@/admin/sections";
 // import type { TOperation } from "@/types";
 import type { TSideBarModalDataKeystone } from "@/types";
 
@@ -63,14 +63,14 @@ const RightSideBarContainer = styled.div<{ $isClosing?: boolean }>`
   width: ${({ theme }) => theme.elements.sidebar.width}; /* 740px approx */
   height: 100%;
   overflow-y: auto;
-  box-shadow: ${({ theme }) => theme.shadows.medium};
+  box-shadow: ${({ theme }) => theme.shadows.notification};
   animation: ${({ $isClosing }) => ($isClosing ? slideOutAnimation : slideInAnimation)} 0.2s forwards;
 `;
 
 const Overlay = styled.div<{ $isClosing?: boolean }>`
   position: fixed;
   inset: 0;
-  background-color: ${({ theme }) => theme.colors.overlayBackground};
+  background-color: ${({ theme }) => theme.colors.overlay};
   cursor: pointer;
   animation: ${({ $isClosing }) => ($isClosing ? fadeOut : fadeIn)} 0.2s forwards;
 `;

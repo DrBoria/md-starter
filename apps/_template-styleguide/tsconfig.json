@@ -1,9 +1,25 @@
 {
-  "extends": "@md/tsconfig/react.json",
+  "extends": "@md-code/config/tsconfig/react.json",
   "compilerOptions": {
     "outDir": "./dist",
     "rootDir": ".",
-    "noImplicitAny": false
+    "noImplicitAny": false,
+    "baseUrl": ".",
+    /*
+     * styled-components declares an optional `react-native` peer, so pnpm
+     * materialises one instance per peer environment (the app gets the
+     * react-native@0.76 hash, @md-code/components the 0.83 hash pulled in by the
+     * lint toolchain). TypeScript's node10 resolution walks up from the
+     * importing file and therefore sees two module instances, which splits
+     * the `DefaultTheme` augmentation. Webpack already collapses this by
+     * resolving from the root/app `node_modules` first; mirror that here so
+     * every import in the app program — including @md/* d.ts files — reaches
+     * the single app-level instance.
+     */
+    "paths": {
+      "styled-components": ["./node_modules/styled-components"],
+      "styled-components/*": ["./node_modules/styled-components/*"]
+    }
   },
   "include": [
     "**/*.ts",

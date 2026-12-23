@@ -73,7 +73,7 @@ export default withAuth(
         ],
         () => {
           const localFavicon = path.join(process.cwd(), "public", "favicon.ico");
-          const defaultFavicon = path.join(process.cwd(), "../../packages/components/default/common/assets/favicon.ico");
+          const defaultFavicon = path.join(process.cwd(), "../../packages/components/assets/favicon.ico");
           const inputPath =
             fs.existsSync(localFavicon) ? localFavicon : defaultFavicon;
 

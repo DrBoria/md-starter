@@ -1,5 +1,5 @@
 {
-  "extends": "@md/tsconfig/react-native.json",
+  "extends": "@md-code/config/tsconfig/react-native.json",
   "compilerOptions": {
     "outDir": "./dist",
     "baseUrl": ".",
@@ -7,10 +7,10 @@
       "@md/native/*": [
         "../../packages/native/*"
       ],
-      "@md/styles": [
+      "@md-code/styles": [
         "../../packages/styles"
       ],
-      "@md/styles/*": [
+      "@md-code/styles/*": [
         "../../packages/styles/*"
       ]
     }

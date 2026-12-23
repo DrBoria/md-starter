@@ -51,40 +51,24 @@ const sections = [
     components: getComponentPathPatterns(path.resolve(__dirname, "./components")),
   },
   {
-    name: "@md/components",
+    name: "@md-code/components",
     sections: [
       {
-        name: "Forms",
-        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/components/default/forms")),
+        name: "Atoms",
+        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/components/atoms")),
       },
       {
-        name: "Navigation",
-        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/components/default/navigation")),
+        name: "Molecules",
+        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/components/molecules")),
       },
       {
-        name: "Data Display",
-        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/components/default/data-display")),
-      },
-      {
-        name: "Feedback",
-        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/components/default/feedback")),
-      },
-      {
-        name: "Overlays",
-        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/components/default/overlays")),
-      },
-      {
-        name: "Layout",
-        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/components/default/layout")),
-      },
-      {
-        name: "Common",
-        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/components/default/common")),
+        name: "Shared",
+        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/components/shared")),
       },
     ],
   },
   {
-    name: "@md/sections",
+    name: "@md-code/sections",
     sections: [
       {
         name: "Feedback",
@@ -94,63 +78,9 @@ const sections = [
         name: "Navigation",
         components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/sections/default/navigation")),
       },
-    ],
-  },
-  {
-    name: "@md/components/keystone",
-    sections: [
-      {
-        name: "Forms",
-        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/components/keystone/forms")),
-      },
-      {
-        name: "Navigation",
-        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/components/keystone/navigation")),
-      },
       {
         name: "Data Display",
-        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/components/keystone/data-display")),
-      },
-      {
-        name: "Feedback",
-        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/components/keystone/feedback")),
-      },
-      {
-        name: "Overlays",
-        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/components/keystone/overlays")),
-      },
-      {
-        name: "Common",
-        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/components/keystone/common")),
-      },
-    ],
-  },
-  {
-    name: "@md/sections/keystone",
-    sections: [
-      {
-        name: "Forms",
-        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/sections/keystone/forms")),
-      },
-      {
-        name: "Data Display",
-        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/sections/keystone/data-display")),
-      },
-      {
-        name: "Feedback",
-        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/sections/keystone/feedback")),
-      },
-      {
-        name: "Overlays",
-        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/sections/keystone/overlays")),
-      },
-      {
-        name: "Layout",
-        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/sections/keystone/layout")),
-      },
-      {
-        name: "Common",
-        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/sections/keystone/common")),
+        components: getComponentPathPatterns(path.resolve(__dirname, "../../packages/sections/default/data-display")),
       },
     ],
   },
@@ -188,7 +118,6 @@ module.exports = {
     '**/types.ts',
     '**/styles.ts',
     '**/use*.tsx',
-    '**/keystone/common/Icons/index.tsx',
   ],
   moduleAliases: {
     components: path.resolve(__dirname, "../../packages/components"),
@@ -223,14 +152,19 @@ module.exports = {
       },
     },
     resolve: {
+      /*
+       * The copied code-diff modules use ESM-style `.js` specifiers that point
+       * at `.ts`/`.tsx` sources (the original package's convention). Map them
+       * for webpack exactly like TypeScript/Vite already do.
+       */
+      extensionAlias: {
+        ".js": [".ts", ".tsx", ".js"],
+        ".mjs": [".mts", ".mjs"],
+      },
       alias: {
         "react-native$": "react-native-web",
         components: path.resolve(__dirname, "../../packages/components"),
         "@md/native": path.resolve(__dirname, "../../packages/native"),
-        "@md/sections": path.resolve(__dirname, "../../packages/sections"),
-        "@md/components": path.resolve(__dirname, "../../packages/components"),
-        "@md/styles": path.resolve(__dirname, "../../packages/styles"),
-        "@md/utils": path.resolve(__dirname, "../../packages/utils"),
         "@md/api": path.resolve(__dirname, "../../packages/api"),
       },
       modules: [

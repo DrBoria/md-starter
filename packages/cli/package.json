@@ -1,41 +1,44 @@
 {
-    "name": "md-starter",
-    "version": "1.2.0",
-    "description": "CLI generator for MD Starter using the Sculptor approach",
-    "main": "dist/index.js",
-    "bin": {
-        "md-starter": "./bin/cli.js",
-        "create-md-starter": "./bin/cli.js"
-    },
-    "files": [
-        "dist",
-        "bin",
-        "templates",
-        "README.md"
-    ],
-    "scripts": {
-        "clean": "rm -rf dist",
-        "generate:registry": "node scripts/generate-registry.mjs",
-        "sync:templates": "node scripts/sync-templates.mjs",
-        "build": "npm run sync:templates && npm run generate:registry && tsc",
-        "dev": "tsc -w",
-        "bundle:templates": "ts-node scripts/bundle-templates.ts",
-        "prepublishOnly": "npm run build && npm run bundle:templates",
-        "login": "npm login",
-        "publish": "npm publish",
-        "postpublish": "rm -rf templates"
-    },
-    "dependencies": {
-        "@clack/prompts": "^0.7.0",
-        "chalk": "^4.1.2",
-        "commander": "^11.1.0",
-        "fs-extra": "^11.2.0",
-        "ts-morph": "^21.0.1"
-    },
-    "devDependencies": {
-        "@types/fs-extra": "^11.0.4",
-        "@types/node": "^20.11.17",
-        "ts-node": "^10.9.2",
-        "typescript": "^5.3.3"
-    }
+	"name": "md-starter",
+	"version": "1.2.0",
+	"description": "CLI generator for MD Starter using the Sculptor approach",
+	"main": "dist/index.js",
+	"bin": {
+		"md-starter": "./bin/cli.js",
+		"create-md-starter": "./bin/cli.js"
+	},
+	"files": [
+		"dist",
+		"bin",
+		"templates",
+		"README.md"
+	],
+	"scripts": {
+		"format": "prettier --write \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
+		"format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path ../../.prettierignore",
+		"typecheck": "tsc -p tsconfig.json --noEmit",
+		"clean": "rm -rf dist",
+		"generate:registry": "node scripts/generate-registry.mjs",
+		"sync:templates": "node scripts/sync-templates.mjs",
+		"build": "npm run sync:templates && npm run generate:registry && tsc",
+		"dev": "tsc -w",
+		"bundle:templates": "ts-node scripts/bundle-templates.ts",
+		"prepublishOnly": "npm run build && npm run bundle:templates",
+		"login": "npm login",
+		"publish": "npm publish",
+		"postpublish": "rm -rf templates"
+	},
+	"dependencies": {
+		"@clack/prompts": "^0.7.0",
+		"chalk": "^4.1.2",
+		"commander": "^11.1.0",
+		"fs-extra": "^11.2.0",
+		"ts-morph": "^21.0.1"
+	},
+	"devDependencies": {
+		"@types/fs-extra": "^11.0.4",
+		"@types/node": "^20.11.17",
+		"ts-node": "^10.9.2",
+		"typescript": "^5.3.3"
+	}
 }

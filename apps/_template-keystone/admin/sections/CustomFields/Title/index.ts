@@ -1,0 +1,1 @@
+import type { TextFieldConfig } from '@keystone-6/core/fields'; import { text } from '@keystone-6/core/fields'; export function Title(config: TextFieldConfig<never>) { const ui = { ...config.ui, views: '@/admin/sections/CustomFields/Title/views' }; return text({ ...config, ui }); }

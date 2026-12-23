@@ -10,7 +10,7 @@ import React, { useEffect, useState } from 'react';
 import { useColorScheme } from 'react-native';
 import { HamburgerMenu, LoadingSpinner, ThemeProvider } from '@md/native/components';
 import { ApolloProvider } from '@apollo/client';
-import { viking, liquidGlass } from '@md/styles/themes';
+import { viking, liquidGlass } from '@md-code/styles/themes';
 import { NativeRouter, Route, Routes } from 'react-router-native';
 import PostsScreen from './pages/posts';
 import IdPostPage from './pages/[id]';

@@ -1,4 +1,4 @@
-const nativeConfig = require("@md/eslint/react-native");
+const nativeConfig = require("@md-code/config/eslint/react-native");
 
 module.exports = [
   ...nativeConfig,

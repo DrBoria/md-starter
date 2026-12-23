@@ -1,9 +1,28 @@
 {
+  "search.followSymlinks": false,
   "eslint.workingDirectories": [
     {
       "mode": "auto"
     }
   ],
   "CodeGPT.apiKey": "grok",
-  "mdSearch.prettier": true
+  "mdSearch.prettier": true,
+  "git.autoRepositoryDetection": "subFolders",
+  "git.repositoryScanMaxDepth": 4,
+  "git.scanRepositories": [
+    "packages/api",
+    "packages/cli",
+    "packages/components",
+    "packages/component-uniqueness",
+    "packages/config",
+    "packages/entities-uniqueness",
+    "packages/follow-architecture",
+    "packages/infrastructure",
+    "packages/native",
+    "packages/sections",
+    "packages/styles",
+    "packages/utils",
+    "packages/utils-uniqueness",
+    "packages/vscode-extension-devtool-mcp"
+  ]
 }

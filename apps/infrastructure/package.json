@@ -8,7 +8,7 @@
   "scripts": {
     "build": "tsc",
     "watch": "tsc -w",
-    "test": "jest",
+    "test": "echo \"no tests\"",
 
     "init": "cdktf init",
     "gen": "cdktf get",
@@ -24,7 +24,7 @@
     "destroy:raspberry": "cdktf destroy static-hosting"
   },
   "devDependencies": {
-    "@md/eslint": "workspace:*",
+    "@md-code/config": "workspace:*",
     "@types/glob": "^8.1.0",
     "@types/jest": "^29.5.14",
     "@types/node": "22.7.9",

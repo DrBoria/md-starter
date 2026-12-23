@@ -1,27 +1,21 @@
 import { gql, useMutation } from "@apollo/client";
 
-import { upperCaseFirstLetter } from "@md/utils";
+import { upperCaseFirstLetter } from "@md-code/utils";
 
 // Define the variables interface for the create mutation
 interface TCreateVariables {
-  data: Record<string, unknown>;
+	data: Record<string, unknown>;
 }
 
 interface IUseCreateMutation {
-  listName: string;
-  selectedFields?: string;
+	listName: string;
+	selectedFields?: string;
 }
 
-const useCreateMutation = <TData>({
-  listName,
-  selectedFields = "",
-}: IUseCreateMutation) => {
-  // Use the useMutation hook for creating
-  const [
-    createFunction,
-    { loading, error: errorMutation, data: dataMutation },
-  ] = useMutation<TData, TCreateVariables>(
-    gql`
+const useCreateMutation = <TData>({ listName, selectedFields = "" }: IUseCreateMutation) => {
+	// Use the useMutation hook for creating
+	const [createFunction, { loading, error: errorMutation, data: dataMutation }] = useMutation<TData, TCreateVariables>(
+		gql`
       mutation Create($data: ${upperCaseFirstLetter(listName)}CreateInput!) {
         item: create${upperCaseFirstLetter(listName)}(data: $data) {
           id
@@ -30,26 +24,26 @@ const useCreateMutation = <TData>({
         }
       }
     `,
-    {
-      errorPolicy: "all",
-    },
-  );
+		{
+			errorPolicy: "all",
+		},
+	);
 
-  // Fires create mutation with the provided data
-  const executeCreate = (data: TCreateVariables["data"]) => {
-    return createFunction({
-      variables: {
-        data,
-      },
-    });
-  };
+	// Fires create mutation with the provided data
+	const executeCreate = (data: TCreateVariables["data"]) => {
+		return createFunction({
+			variables: {
+				data,
+			},
+		});
+	};
 
-  return {
-    createMutation: executeCreate,
-    error: errorMutation,
-    loading,
-    data: dataMutation,
-  };
+	return {
+		createMutation: executeCreate,
+		error: errorMutation,
+		loading,
+		data: dataMutation,
+	};
 };
 
 export { useCreateMutation };
