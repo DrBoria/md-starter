@@ -98,6 +98,9 @@ findings and a two-sided diff with member tabs for the uniqueness rules).
   explains how it is checked and what every violation means.
 - **Publishing** — [`PUBLISHING.md`](PUBLISHING.md): changesets, build, `check:packages`,
   tarball tests, then `changeset publish`. Versions change only through changesets.
+  For a manual, package-by-package publish use `pnpm publish:npm`
+  (`node scripts/publish-npm.mjs`): a checkbox list of all `@md-code/*` packages,
+  Enter publishes the selected ones and opens npm's browser login for each OTP.
 
 ## Structure
 

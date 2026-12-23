@@ -16,7 +16,8 @@
     "format:check": "prettier --check \"packages/**/*.{ts,tsx,js,jsx,css,json}\" --ignore-path .prettierignore --cache --cache-location .turbo/.prettier-cache",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "release": "pnpm build && changeset publish"
+    "release": "pnpm build && changeset publish",
+    "publish:npm": "node scripts/publish-npm.mjs"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
